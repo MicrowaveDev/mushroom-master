@@ -38,7 +38,7 @@ The meadow opens with Journey on the left, warm Arena on the right and the hero 
 
 Use Vue for application state, accessible controls and navigation. Lazy-load Phaser for one scene, input, cameras, sprites and effects. Keep route planning and gate state transitions pure and unit-testable. Phaser avoids building a scene lifecycle and camera system around PixiJS. Vue remains responsible for all game-service calls.
 
-[ADR 0001](adr/0001-home-field-renderer.md) pins Phaser 3.88.x and specifies MultiAtlas. Start there. Compare [Phaser 4](https://phaser.io/download/stable) in an isolated experiment on the same devices and scene. Record compressed size, time to input, frame timing, renderer fallback and teardown. A change requires a follow-up ADR before adoption. Revisit the choice above 1.2 MB gzip per the ADR.
+[ADR 0001](adr/0001-home-field-renderer.md) pins Phaser 3.88.x and specifies MultiAtlas. Start there. A separate optional [Phaser 4](https://phaser.io/download/stable) comparison can use the same devices and scene after A1. It does not block the 3.88.x pilot. Record compressed size, time to input, frame timing, renderer fallback and teardown. A change requires a follow-up ADR before adoption. Revisit the choice above 1.2 MB gzip per the ADR.
 
 Use one world-to-screen transform for drawing, pointer inversion and DOM overlays. Fit the two entrances and spawn inside the usable viewport after Telegram insets and HUD. Crop decorative margins first. If portrait readability fails, test a narrower layout with its own matching blockers and anchors. Never copy the preview's mobile CSS offsets into gameplay.
 
@@ -46,7 +46,9 @@ Stage A must resolve the [old camera formula](home-field-ingame-plan.md#camera-m
 
 ## Delivery
 
-All stages are pending. The coordinator freezes interfaces, integrates changes, records evidence here and owns final handoff. Each worker edits only its named scope and returns findings for the coordinator to record. Serialize edits to shared files. After A, B and C can run in parallel. D needs A and can proceed with a stand-in alongside B/C. E1 joins B and D without waiting for C. E2 needs E1 and C. F follows E2.
+Use the [agent session guide](home-field-sessions.md) for individual assignments, mandatory independent reviews and live status. A splits into A1 and A2, E2 into E2a and E2b.
+
+The coordinator freezes interfaces, integrates changes, records evidence here and owns final handoff. Each worker edits only its named scope and returns findings for the coordinator to record. Serialize edits to shared files. After A, B and C can run in parallel. D needs A and can proceed with a stand-in alongside B/C. E1 joins B and D without waiting for C. E2 needs E1 and C. F follows E2.
 
 | Stage and inputs | Owner and write scope | Output and verification |
 |---|---|---|

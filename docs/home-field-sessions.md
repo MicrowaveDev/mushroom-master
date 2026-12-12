@@ -1,0 +1,117 @@
+# Home Field · Agent sessions
+
+## Source of truth
+
+The user wants separate agent sessions, concrete completion criteria and independent subagent review of every result. This is the execution companion to the [playable launch plan](home-field-playable-plan.md). Its scope, release checks and open daily-limit decision still apply. A session is complete only when the checks below pass and an independent reviewer accepts the exact result. No feature work has started in this document.
+
+**Contents** · [Handoff](#handoff) · [Review](#review) · [Sessions](#sessions) · [Record](#record)
+
+## Handoff
+
+Copy this prompt into a new session, replacing A1 with one row ID.
+
+> В mushroom-master выполни только сессию A1 из docs/home-field-sessions.md по связанному плану. Проверь входные условия и предыдущие отчёты. Реализуй задание, выполни проверки, передай фактический результат независимому сабагенту по разделу Review. Исправь замечания и повтори ревью. Запиши проверяемый итог в журнал, назови готовые следующие сессии и остановись. Не запускай следующий этап автоматически.
+
+| ID | Required PASS records | Result | Status |
+|---|---|---|---|
+| A1 | None | Scene lifecycle | READY |
+| A2 | A1 | Camera and input contract | PENDING |
+| B | A2 | Walkable field | PENDING |
+| C | A2 | Thalla candidate evidence | PENDING |
+| D | A2 | Accessible Home controls | PENDING |
+| E1 | B, D | Playable development build | PENDING |
+| E2a | E1, C and human approval of the exact art | Animated scene | PENDING |
+| E2b | E2a | Pilot eligibility and recovery | PENDING |
+| F | E2b | Closed pilot QA decision | PENDING |
+
+Start from the hub with `npm run task:context -- mushroom-master`. In Mushroom read the linked plan, [game requirements §15](game-requirements.md#15-home-field-hub), [design §11](design-requirements.md#11-home-field-chibi-requirements) and [user flows](user-flows.md) before UI work. Use [script aliases](../app/scripts/README.md). Check prerequisites against the current checkout and evidence, not status alone. Missing or invalidated prerequisites block only dependent work. A changed interface or artifact reopens affected checks and reviews.
+
+B, C and D can proceed independently after A2. E1 can proceed while C is blocked. Serialize edits in the same checkout, including shared tests, scripts, flow docs, this ledger and pushes to main. The coordinator integrates and publishes, and records any necessary shared flow or suite registration updates. Use separate test filenames per session under `tests/game/`. No edits to nested core or production switches. New scope requires an explicit handoff.
+
+## Review
+
+Use the [repository proof loop](../AGENTS.md#repo-local-proof-loop) for every session. Alongside its product scope each owner maintains `.agent/tasks/home-field-<lowercase-id>/` (e.g. `home-field-e2a`). Resume in that same directory.
+
+1. Before implementation freeze `spec.md` with the request, scope, constraints, non-goals, assumptions and checks. Assign stable AC1, AC2, … to each independently testable Done condition, review challenge and applicable shared check.
+2. After implementation capture fresh results in `raw/` and summarize per AC in `evidence.md` and `evidence.json`. Use PASS, FAIL or UNKNOWN with commands, paths and the reviewed revision. Include screenshot regeneration commands and sidecars. Keep candidate originals in their designated workspace and record hashes. Exclude credentials and private account data.
+3. The independent reviewer verifies current files and reruns safe checks where practical. The coordinator saves the returned AC → evidence → finding matrix and overall review decision in `verdict.json` and links it in the ledger. FAIL maps to CHANGES, missing proof to BLOCKED. For any non-PASS write `problems.md` with reproduction, expected and actual behavior, affected files and smallest repair per AC. Refresh proof after fixes and repeat independent review.
+
+Every owner runs the session checks first. For code, run `npm run game:test` and `npm run game:build`. For changed UI run relevant Playwright flows via `npm run game:test:e2e`, with fresh 390 × 844 and 1440 × 900 captures and executable visibility, reachability and non-overlap assertions. Prefix tests with matching requirement IDs. C uses candidate evidence instead of runtime build checks. Record command results, including skipped or unavailable checks. Keep test accounts isolated.
+
+Before publishing, spawn a separate read-only reviewer for **this session**, including when the output is only art or QA. Supply the following prompt with actual values.
+
+> Проверь только результат сессии <ID> по docs/home-field-sessions.md, связанному плану и требованиям. База <SHA>, результат <commit или список файлов и контрольные суммы>, доказательства <пути>. Можно читать относящиеся к этапу исходники, diff, тесты и артефакты. По возможности повтори безопасные проверки без записи. Ничего не меняй, не публикуй, не генерируй ассеты. Сверь каждый критерий с фактическим результатом, проверь негативный сценарий этапа. Для скриншотов открой сначала JSON, затем PNG обоих размеров. Для движения просмотри запись или последовательность кадров. Верни PASS, CHANGES или BLOCKED, таблицу «критерий / доказательство / результат», замечания с приоритетом, файлом и строкой или кадром, способом воспроизведения и ожидаемым поведением. Заверши после проверки всех критериев.
+
+- **PASS** requires evidence for every mandatory check and no unresolved correctness, regression or scope issues. Record optional improvements separately. Never substitute author self-review for the subagent.
+- **CHANGES** returns to the same owner. Verify findings, fix, rerun affected checks, send the new revision back for review and record the outcome. A changed deliverable invalidates the earlier verdict.
+- **BLOCKED** covers missing input, reviewer, device, proof or capability. Record precisely what is missing and the next recovery step. Do not publish incomplete work as accepted. Art review never grants human approval.
+- Coordinator verifies the final file hashes against the reviewed revision, follows repo commit/push rules and updates [Record](#record). A documentation-only ledger entry is outside the reviewed payload.
+
+## Sessions
+
+### A1 — Scene lifecycle
+
+- **Inputs and edits** — [ADR 0001](adr/0001-home-field-renderer.md), Vue Home and bootstrap. Own package files, development mount in `web/src/pages/HomeScreen.js`, runtime shell in `web/src/home-field/` and lifecycle tests.
+- **Done** — lazy Phaser 3.88.x on authenticated development Home only. Classic and public preview load no engine chunk. Resize preserves one canvas. Background pauses, return resumes. Three mount/unmount cycles leave zero canvases and no live scene callbacks after each exit. Compare mobile and desktop gzip size, ready time, frame timing, renderer fallback and teardown. Keep any Phaser 4 comparison isolated and document the ADR decision before switching.
+- **Review challenge** — navigate away while import is pending. A late completion must never attach a canvas.
+
+### A2 — Camera and event interfaces
+
+- **Inputs and edits** — A1, [map](../app/shared/home-field/home-field-map.json), approved art. Own camera, input conversion, event contracts, camera tests and [camera notes](home-field-ingame-plan.md#camera-math).
+- **Done** — show both gates and stand-in inside the usable safe frame at both sizes and 1280 × 800 with no scrolling. Project sprites, DOM targets and debug bounds from one transform. Automated world → screen → world error at spawn and both gates ≤1 world pixel before and after rotation. Publish typed or documented gate, cancellation, locale and lifecycle events with payloads and ownership.
+- **Review challenge** — reproduce the old portrait crop, then verify both label boxes and tappable areas remain aligned after resize.
+
+### B — Movement and interaction
+
+- **Inputs and edits** — A2 and existing map. Own navigation module, map, validator and movement tests. Use development art only.
+- **Done** — tap, hold, mouse and keyboard reach both gate approaches from spawn without crossing solids. Align both hotspots to visible gates. Debug view shows foot position, trigger and blocker geometry. Collision clears target and updates facing. A new target cancels pending entry. Emit one intent per entry, no server calls. Run `npm run game:home-field:validate -- --production` and save route traces.
+- **Review challenge** — tap behind an obstacle, redirect mid-walk, then remain inside a trigger for multiple frames. Verify zero stale or repeated entries.
+
+### C — Thalla proof
+
+- **Inputs and edits** — A2, [candidate contract](home-field-chibi-candidate-contract.md) and positive references. Only queue-designated local workspace files under `.agent/home-field-workspace/`. Start with `npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof` and follow its recovery instructions. No public files or approvals.
+- **Done** — fresh permitted source, passing mandatory queue checks, 512 × 256 sheet with four directional rows of eight 64px frames, two idle and six walk frames each. Supply source and candidate hashes, alpha and palette reports, contact sheet, composed previews and motion evidence. Verify identity, grounded feet, actual alternating steps and separate shadow. Record the actual queue verdict. A rejected or exhausted source blocks C.
+- **Review challenge** — compare raw, repaired and field-scale art to the liked reference. Reject mechanical passes with weak identity or fake walking. PASS means ready for human review only. If B or any later change alters composition, invalidate C’s affected proof and any human approval. Regenerate combined previews, repeat independent review and obtain renewed human approval of those exact images before E2a.
+
+### D — Controls and gate adapter
+
+- **Inputs and edits** — A2 events and existing Home actions. Own `web/src/home-field/ui/`, translations and isolated UI tests. Use mocked events.
+- **Done** — hero nameplate, level, balances, daily limit, drawer, run state, keyboard controls, direct Start/Resume and classic switch are reachable. Test active run, no selection → picker, limit → explanation with neither action, starting → suppress repeats, rejection → retry. Journey opens localized modal without a request. Back closes modal before drawer. Live locale change preserves scene and position.
+- **Review challenge** — combine Enter and a gate event on the same tick. Verify exactly one action and no action for an ineligible hero. Keep classic resume behavior unchanged.
+
+### E1 — Playable development build
+
+- **Inputs and edits** — B and D, authenticated development account. Coordinator owns Home wiring, scene controller, integration flows and tests. A stand-in is allowed here.
+- **Done** — walk from spawn into Arena, start one real solo run, return and resume that same run without creating another. Exercise direct shortcut, rejected request and retry. Resolve or abandon, then verify refreshed bootstrap, balances and spawn. Capture network counts and both viewport journeys. No production exposure.
+- **Review challenge** — switch heroes mid-route and attempt Journey. Neither action may start a stale run. Confirm public preview cannot mutate gameplay.
+
+### E2a — Approved art and animation
+
+- **Inputs and edits** — E1, C and explicit human approval tied to exact evidence. Own approved registry, review manifest, public assets, atlas build, scene animations and motion tests.
+- **Done** — match hashes before promotion. Validate production scope including the selected hero. Demonstrate interruptible arrival, four-way walk, blink, idle, shadow, depth behind props, ripple, gate pulse, particles and transition. Verify both reduced-motion sources independently freeze ambient loops and teleport to valid targets. Supply combined clean scenes and timed movement evidence.
+- **Review challenge** — interrupt arrival immediately, reverse direction behind foliage and return from battle. Check for lost input, foot sliding, stale atlas frames and duplicate effects.
+
+### E2b — Eligibility and recovery
+
+- **Inputs and edits** — E2a and bootstrap flags. Own client eligibility, loader, cache version integration, fallback events and fault-injection tests.
+- **Done** — demonstrate the full [release matrix](home-field-playable-plan.md#release-checks) for enabled, disabled, forced, unsupported, unapproved, no selection and hero switch. Simulate schema, atlas, gate, hero and renderer failure, missing decoration and late load. Verify same-route classic recovery by five seconds, correct event reasons, preserved controls and cache refresh when PNG bytes change.
+- **Review challenge** — resolve a timed-out import after fallback. Confirm no second mount. A missing decorative prop must log once and leave the field usable.
+
+### F — Closed pilot QA
+
+- **Inputs and edits** — E2b build SHA. Own regression specs and QA evidence only. Coordinator uses a closed test environment with global production flag unchanged.
+- **Done** — run the full release commands in the linked plan and exercise forced rollback on fresh bootstrap. Attach iOS Telegram, Android Telegram and desktop results with actual device, cold/warm readiness, 30-second walk frame timing, ten round trips and memory trend. Report 60/30 FPS targets versus measured results. Separate emulation from hardware. Record failed cases and retest on the corrected build.
+- **Review challenge** — reconcile request counts, screenshots, traces and rollback with the exact build. Missing device evidence blocks sign-off. Broken runs, inaccessible controls or leaks require fixes and repeat review. PASS covers the closed pilot only.
+
+## Record
+
+Coordinator updates the row above and appends one entry per attempt. Mark a dependent row READY only when its inputs are present. Store local evidence with immutable paths or hashes and identify where it can be retrieved. Ignored candidates do not travel with Git. Recheck availability and hashes in the receiving session.
+
+```text
+ID / date / owner / status / prerequisite revisions
+Base SHA / reviewed files and hashes or commit / changed scope
+Commands, counts, relevant requirement IDs and evidence paths
+Reviewer / verdict / criterion results / findings → fixes → recheck
+Human approval reference and candidate hashes where applicable
+Remaining risks / blocked reason and recovery / next eligible IDs
+```
