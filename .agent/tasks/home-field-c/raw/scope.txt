@@ -1,0 +1,4 @@
+?? .agent/tasks/home-field-c/
+tracked diff exit 0
+404cb25e7d9dfb95f6ddeb9bdaab71f46f28ec9bda099f34f08ea0fe6eac04d6  web/public/home-field/characters/thalla/spritesheet.png
+404cb25e7d9dfb95f6ddeb9bdaab71f46f28ec9bda099f34f08ea0fe6eac04d6  -

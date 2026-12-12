@@ -1,0 +1,18 @@
+comfy absent
+comfyui absent
+invokeai-web absent
+sd-cli absent
+draw-things-cli absent
+diffusers-cli absent
+mflux-generate absent
+{'torch': False, 'diffusers': False, 'mlx': False, 'PIL': True}
+/Applications/Draw Things.app absent
+/Applications/ComfyUI.app absent
+/Applications/DiffusionBee.app absent
+/Applications/InvokeAI.app absent
+/Users/microwavedev/.cache/huggingface/hub present
+/Users/microwavedev/ComfyUI/models absent
+8188 unavailable
+7860 unavailable
+9090 unavailable
+HF hub contains only version.txt
