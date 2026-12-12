@@ -2,20 +2,24 @@
 
 ## Source of truth
 
-The user wants separate agent sessions, concrete completion criteria and independent subagent review of every result. This is the execution companion to the [playable launch plan](home-field-playable-plan.md). Its scope, release checks and open daily-limit decision still apply. A session is complete only when the checks below pass and an independent reviewer accepts the exact result. No feature work has started in this document.
+The user wants separate agent sessions, concrete completion criteria and independent subagent review of every result. This is the execution companion to the [playable launch plan](home-field-playable-plan.md). Its scope, release checks and open daily-limit decision still apply. A session is complete only when the checks below pass and an independent reviewer accepts the exact result. Track delivery in [issue #11](https://github.com/MicrowaveDev/mushroom-master/issues/11) and the ledger below.
 
 **Contents** · [Handoff](#handoff) · [Review](#review) · [Sessions](#sessions) · [Record](#record)
 
 ## Handoff
 
-Copy this prompt into a new session, replacing A1 with one row ID.
+Starting with A2, the coordinator opens a **new Codex project chat per stage** on the shared local checkout. Implementation stays with that chat. Subagents are read-only reviewers only. A1 was already assigned when this workflow changed. Keep follow-up fixes in the owning chat. A replacement chat must resume from the last verified record and inspect existing work before editing.
 
-> В mushroom-master выполни только сессию A1 из docs/home-field-sessions.md по связанному плану. Проверь входные условия и предыдущие отчёты. Реализуй задание, выполни проверки, передай фактический результат независимому сабагенту по разделу Review. Исправь замечания и повтори ревью. Запиши проверяемый итог в журнал, назови готовые следующие сессии и остановись. Не запускай следующий этап автоматически.
+The coordinator monitors the active chat through review, resolves cross-stage blockers, verifies the reviewed files and owns publication. One writer at a time on this checkout. Do not start a dependent chat without the recorded PASS and any required human sign-off. On BLOCKED, hand off an independent ready stage if possible. Keep chat links in the coordinating conversation and use portable Git revisions and evidence paths in the repo.
+
+Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry command, known limitations and outstanding decisions.
+
+> В mushroom-master выполни только сессию <ID> из docs/home-field-sessions.md по связанному плану. Проверь входные условия и предыдущие отчёты. Реализуй задание, выполни проверки, передай фактический результат независимому сабагенту по разделу Review. Исправь замечания и повтори ревью. Верни координатору статус, список файлов с контрольными суммами, путь к доказательствам, матрицу ревью, инструкции запуска, риски и следующие доступные этапы. Журнал, коммит и публикацию выполняет координатор. Остановись. Не запускай следующий этап автоматически.
 
 | ID | Required PASS records | Result | Status |
 |---|---|---|---|
-| A1 | None | Scene lifecycle | READY |
-| A2 | A1 | Camera and input contract | PENDING |
+| A1 | None | Scene lifecycle | PASS |
+| A2 | A1 | Camera and input contract | READY |
 | B | A2 | Walkable field | PENDING |
 | C | A2 | Thalla candidate evidence | PENDING |
 | D | A2 | Accessible Home controls | PENDING |
@@ -115,3 +119,6 @@ Reviewer / verdict / criterion results / findings → fixes → recheck
 Human approval reference and candidate hashes where applicable
 Remaining risks / blocked reason and recovery / next eligible IDs
 ```
+
+- 2026-12-12 · A1 began at `e2db7e6`. From A2 each implementation has a dedicated project chat, with independent reviewer subagents.
+- A1 · PASS · lifecycle / review_a1 · [evidence](../.agent/tasks/home-field-a1/evidence.md) · [independent verdict](../.agent/tasks/home-field-a1/verdict.json). All seven criteria passed at base `e2db7e6` plus reviewed hashes. 666 unit, 6 browser tests, build passed. Check Phaser global visibility listeners on devices in F. Next A2.

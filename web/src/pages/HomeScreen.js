@@ -3,6 +3,7 @@ import { getNextRunAchievementHint, getRunAchievementsByIds } from '../../../app
 import { getSeasonProgressSummary } from '../../../app/shared/season-levels.js';
 import { artifactFusionRecipes } from '../../../app/shared/artifact-fusions.js';
 import { buildFriendInviteLink, shareTelegramText } from '../helpers/telegram-links.js';
+import { HomeField, playground } from '../home-field/HomeField.js';
 
 function normalizeProgression(progression = {}) {
   return Object.fromEntries(Object.entries(progression).map(([id, entry]) => [
@@ -19,7 +20,7 @@ function normalizeProgression(progression = {}) {
 
 export const HomeScreen = {
   name: 'HomeScreen',
-  components: { CoreHomeScreen },
+  components: { CoreHomeScreen, HomeField },
   props: [
     'state', 't', 'activeMushroom', 'builderTotals',
     'renderArtifactFigure', 'getArtifact', 'getMushroom',
@@ -36,6 +37,7 @@ export const HomeScreen = {
   ],
   data() {
     return {
+      useClassic: false,
       homeAdapters: {
         getSeasonProgressSummary,
         getRunAchievementsByIds,
@@ -55,6 +57,10 @@ export const HomeScreen = {
     };
   },
   computed: {
+    showFieldOption() {
+      return playground && this.state.sessionKey && this.state.bootstrapReady
+        && this.state.bootstrap?.player?.id && !this.state.bootstrap.homeField?.forceFallback;
+    },
     normalizedState() {
       const source = this.state;
       const bootstrap = source.bootstrap || {};
@@ -92,7 +98,10 @@ export const HomeScreen = {
     }
   },
   template: `
-    <CoreHomeScreen
+    <HomeField v-if="showFieldOption && !useClassic" :t="t" @classic="useClassic = true" />
+    <button v-if="showFieldOption && useClassic" type="button" class="secondary"
+      data-testid="home-field-reopen" @click="useClassic = false">{{ t.homeFieldOpen }}</button>
+    <CoreHomeScreen v-if="!showFieldOption || useClassic"
       :state="normalizedState"
       :t="normalizedText"
       :active-character="activeMushroom"

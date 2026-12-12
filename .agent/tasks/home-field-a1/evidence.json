@@ -1,0 +1,71 @@
+{
+  "base": "e2db7e68a87d1cac20263ed2128414646b6293f4",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "commands": [
+    "npm run game:test",
+    "npm run game:build",
+    "PLAYWRIGHT_SPEC=home-field-lifecycle.spec.js npm run game:test:e2e"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "result": "Anonymous entry, classic Home and public lab request no engine. Only authenticated development opt-in loads the field. Production build has no mountField chunk.",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "result": "At both sizes canvas and return button pass visibility, overlap and click checks. The same canvas matches the host dimensions after rotation. Both sidecars are clean. Both screenshots show centered mushroom and reachable return.",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js",
+        "raw/screenshots/lifecycle-desktop.json",
+        "raw/screenshots/lifecycle-desktop.png",
+        "raw/screenshots/lifecycle-mobile.json",
+        "raw/screenshots/lifecycle-mobile.png"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "result": "Synthetic document visibility changes stop scene updates during two animation frames and resume them on return.",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "result": "Each of the four viewport and renderer combinations passed three exits with real destroy events, stopped update counters, stopped loop and zero attached canvases.",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "result": "Delayed network response was released after leaving. Neither the detached host nor document received a canvas. A subsequent mount succeeded.",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "result": "Measured compressed lazy JS, ready time, 20 update intervals and three teardowns each in headless Chromium. Forced WebGL absence produced Canvas.",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "result": "666 unit tests and six focused Playwright tests passed. Production build passed with existing bundle warnings.",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ]
+    }
+  }
+}

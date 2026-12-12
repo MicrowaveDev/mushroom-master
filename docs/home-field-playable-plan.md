@@ -48,7 +48,7 @@ Stage A must resolve the [old camera formula](home-field-ingame-plan.md#camera-m
 
 Use the [agent session guide](home-field-sessions.md) for individual assignments, mandatory independent reviews and live status. A splits into A1 and A2, E2 into E2a and E2b.
 
-The coordinator freezes interfaces, integrates changes, records evidence here and owns final handoff. Each worker edits only its named scope and returns findings for the coordinator to record. Serialize edits to shared files. After A, B and C can run in parallel. D needs A and can proceed with a stand-in alongside B/C. E1 joins B and D without waiting for C. E2 needs E1 and C. F follows E2.
+The coordinator freezes interfaces, integrates changes, records evidence here and owns final handoff. Each worker edits only its named scope and returns findings for the coordinator to record. Serialize edits to shared files. After A, B, C and D are independent. Schedule one dedicated implementation chat at a time on the shared checkout. Reserve subagents for review. E1 joins B and D without waiting for C. E2 needs E1 and C. F follows E2.
 
 | Stage and inputs | Owner and write scope | Output and verification |
 |---|---|---|

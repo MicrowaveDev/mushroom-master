@@ -1,0 +1,54 @@
+npm run game:test
+1..666
+# tests 666
+# suites 0
+# pass 666
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49830.00375
+
+npm run game:build
+> telegram-mushroom-archiver@1.0.0 game:build
+> vite build --config web/vite.config.js
+
+vite v8.0.3 building client environment for production...
+
+transforming...✓ 164 modules transformed.
+rendering chunks...
+computing gzip size...
+web/dist/index.html                       2.77 kB │ gzip:   0.93 kB
+web/dist/assets/index-B_8YJG7s.css      173.92 kB │ gzip:  34.48 kB
+web/dist/assets/ReplayDuel-DOQw92L3.js    4.46 kB │ gzip:   1.60 kB
+web/dist/assets/index-6PBXFzOg.js       809.58 kB │ gzip: 223.43 kB
+
+[INEFFECTIVE_DYNAMIC_IMPORT] Warning: vendor/backpack-game-core/src/vue/components/ArtifactGridBoard.js is dynamically imported by vendor/backpack-game-core/src/vue/pages/HomeScreen.js but also statically imported by vendor/backpack-game-core/src/vue/components.js, vendor/backpack-game-core/src/vue/components/HomeSocialSidebar.js, dynamic import will not move module into another chunk.
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.33s
+
+PLAYWRIGHT_SPEC=home-field-lifecycle.spec.js npm run game:test:e2e
+[1/6]tests/game/home-field-lifecycle.spec.js:23:1 › [Req 15-L] anonymous Home, classic and public preview request no field engine
+[2/6] tests/game/home-field-lifecycle.spec.js:36:1 › [Req 15-L] leaving before lazy import resolves cannot mount a stale canvas
+[3/6] tests/game/home-field-lifecycle.spec.js:67:5 › [Req 15-B] field lifecycle mobile auto
+tests/game/home-field-lifecycle.spec.js:67:5 › [Req 15-B] field lifecycle mobile auto
+A1 {"name":"mobile","fallback":false,"gzip":317591,"readyMs":483.40000009536743,"renderer":"WebGL","meanFrameMs":8.295000000000005,"teardownMs":[27.899999976158142,21.899999976158142,22.600000023841858]}
+
+[4/6] tests/game/home-field-lifecycle.spec.js:67:5 › [Req 15-B] field lifecycle mobile without WebGL
+tests/game/home-field-lifecycle.spec.js:67:5 › [Req 15-B] field lifecycle mobile without WebGL
+A1 {"name":"mobile","fallback":true,"gzip":317591,"readyMs":485.6999999284744,"renderer":"Canvas","meanFrameMs":8.340000000000003,"teardownMs":[26.299999952316284,20.700000047683716,22.600000023841858]}
+
+[5/6] tests/game/home-field-lifecycle.spec.js:67:5 › [Req 15-B] field lifecycle desktop auto
+tests/game/home-field-lifecycle.spec.js:67:5 › [Req 15-B] field lifecycle desktop auto
+A1 {"name":"desktop","fallback":false,"gzip":317591,"readyMs":492.10000002384186,"renderer":"WebGL","meanFrameMs":8.334999999999997,"teardownMs":[28.399999976158142,22.5,23.799999952316284]}
+
+[6/6] tests/game/home-field-lifecycle.spec.js:67:5 › [Req 15-B] field lifecycle desktop without WebGL
+tests/game/home-field-lifecycle.spec.js:67:5 › [Req 15-B] field lifecycle desktop without WebGL
+A1 {"name":"desktop","fallback":true,"gzip":317591,"readyMs":483.5,"renderer":"Canvas","meanFrameMs":8.290000000000003,"teardownMs":[26,21.899999976158142,23.5]}
+
+  6 passed (14.9s)

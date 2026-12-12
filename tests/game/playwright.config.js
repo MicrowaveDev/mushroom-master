@@ -7,13 +7,15 @@ const testBackendPort = Number(process.env.PLAYWRIGHT_TEST_BACKEND_PORT || 3321)
 const testFrontendPort = Number(process.env.PLAYWRIGHT_TEST_FRONTEND_PORT || 4374);
 const testBackendOrigin = `http://127.0.0.1:${testBackendPort}`;
 const testFrontendOrigin = `http://127.0.0.1:${testFrontendPort}`;
+// Keep the test-only playground and its Phaser instrumentation out of web/dist.
+const testDist = `../tmp/playwright-${testFrontendPort}/dist`;
 const testSqliteStorage = `tmp/playwright-e2e-${testBackendPort}.sqlite`;
 const replayAutoplayMs = process.env.VITE_REPLAY_AUTOPLAY_MS || '320';
 const replayAutoplayFastMs = process.env.VITE_REPLAY_AUTOPLAY_FAST_MS || '180';
 
 export default defineConfig({
   testDir: path.join(repoRoot, 'tests/game'),
-  testMatch: '*.spec.js',
+  testMatch: process.env.PLAYWRIGHT_SPEC || '*.spec.js',
   timeout: 120000,
   // One retry as a safety net for any residual flake. Root causes are
   // addressed by:
@@ -60,7 +62,7 @@ export default defineConfig({
       // interact with the UI before Vue's reactive state catches up with
       // the server response. A prebuilt bundle has no compile step, so
       // every test sees a warm, deterministic load. See docs/flaky-tests.md.
-      command: `VITE_BACKEND_ORIGIN=${testBackendOrigin} VITE_DEV_PORT=${testFrontendPort} VITE_REPLAY_AUTOPLAY_MS=${replayAutoplayMs} VITE_REPLAY_AUTOPLAY_FAST_MS=${replayAutoplayFastMs} npx vite build --config web/vite.config.js && VITE_BACKEND_ORIGIN=${testBackendOrigin} VITE_DEV_PORT=${testFrontendPort} npx vite preview --config web/vite.config.js --host 127.0.0.1 --port ${testFrontendPort} --strictPort`,
+      command: `VITE_BACKEND_ORIGIN=${testBackendOrigin} VITE_DEV_PORT=${testFrontendPort} VITE_REPLAY_AUTOPLAY_MS=${replayAutoplayMs} VITE_REPLAY_AUTOPLAY_FAST_MS=${replayAutoplayFastMs} npx vite build --mode home-field-test --outDir ${testDist} --config web/vite.config.js && VITE_BACKEND_ORIGIN=${testBackendOrigin} VITE_DEV_PORT=${testFrontendPort} npx vite preview --outDir ${testDist} --config web/vite.config.js --host 127.0.0.1 --port ${testFrontendPort} --strictPort`,
       port: testFrontendPort,
       reuseExistingServer: false,
       cwd: repoRoot,

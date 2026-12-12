@@ -1,0 +1,69 @@
+{
+  "reviewer": "review_a1",
+  "base": "e2db7e68a87d1cac20263ed2128414646b6293f4",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ],
+      "verification": "Lazy guard and production assets inspected."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js",
+        "raw/screenshots/lifecycle-desktop.json",
+        "raw/screenshots/lifecycle-desktop.png",
+        "raw/screenshots/lifecycle-mobile.json",
+        "raw/screenshots/lifecycle-mobile.png"
+      ],
+      "verification": "Both sidecars and screenshots checked, resize assertions present."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ],
+      "verification": "Visibility pause and resume checked."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ],
+      "verification": "Three destroy cycles per configuration, no live loop."
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ],
+      "verification": "Delayed import cannot attach after exit."
+    },
+    "AC6": {
+      "status": "PASS",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ],
+      "verification": "Four measurements across two renderer modes."
+    },
+    "AC7": {
+      "status": "PASS",
+      "proof": [
+        "raw/checks.txt",
+        "tests/game/home-field-lifecycle.spec.js"
+      ],
+      "verification": "666 unit and 6 browser tests passed, build succeeded."
+    }
+  },
+  "followUp": "F should measure Phaser global visibility listeners after repeated entries on devices."
+}
