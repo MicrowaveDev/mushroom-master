@@ -4,7 +4,7 @@
 > - **What the system must do**: see the **Renderer Contract**, **Locked Decisions**, **Telegram Integration**, **Loading And State UX**, and **Locale Strategy** sections below — those are the authoritative contracts.
 > - **Current asset-generation contract**: see `app/shared/home-field/README.md`, `docs/home-field-imagegen-requirements.md`, `docs/home-field-agent-flow.md`, `docs/home-field-scale-contract.md`, `docs/home-field-tileset-contract.md`, and `docs/home-field-chibi-candidate-contract.md`. Those newer files supersede older prompt-flow details in this plan.
 > - **How we got here**: the **Research Findings**, **Game UX Research Conclusions**, and **Visual Concept** sections are background; treat them as design rationale, not as live contracts.
-> - **What to build next**: the **Implementation Phases** and **Agent Implementation Flow** sections drive sequencing.
+> - **What to build next** — follow the [playable launch plan](home-field-playable-plan.md) for sequencing and release checks. The phases below preserve the original roadmap.
 >
 > When per-step "deferred" bullets appear, they are point-in-time snapshots. As contracts harden after Phase 0, extract them into a dedicated reference doc (`docs/home-field-contract.md`) and treat that as the live source of truth — this plan describes how we got there.
 
@@ -302,8 +302,8 @@ Within the objects layer:
 ### Camera Math
 
 - The camera centers on `cameraCenter` (initialized to `camera.initialTarget` from `home-field-map.json`).
-- **Zoom formula**: `zoom = max(viewport.w / safeFrame.w, viewport.h / safeFrame.h)` clamped to `[0.5, 2.0]`.
-  - `max` (not `min`) ensures the entire `mobileSafeFrame` is always inside the viewport — overflow on the *other* axis is cropped instead of showing empty world edges.
+- **Historical zoom formula, superseded for the pilot**: `zoom = max(viewport.w / safeFrame.w, viewport.h / safeFrame.h)` clamped to `[0.5, 2.0]`.
+  - This covers the viewport but crops the safe frame in portrait. Use the [pilot camera checks](home-field-playable-plan.md#technology) before implementing follow and bounds.
 - **World-to-screen**: `screen = (world - cameraCenter) * zoom + viewportCenter`.
 - **Camera bounds**: `cameraCenter` is clamped so the viewport never shows world edges; min/max derived from `world.width/height` and current zoom.
 - **Camera follow**: when the chibi exits a `200 × 200` deadzone around `initialTarget`, the camera lerps toward the chibi at `lerp = 0.08` per frame; when the chibi returns inside the deadzone, the camera lerps back to `initialTarget`.
