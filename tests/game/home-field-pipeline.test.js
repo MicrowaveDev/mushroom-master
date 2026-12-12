@@ -1582,7 +1582,7 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.doesNotMatch(result.stdout, /OPENAI_IMAGEGEN_API_KEY/);
   assert.doesNotMatch(result.stdout, /referenceInputs/);
   assert.doesNotMatch(result.stdout, /view_image/);
-  assert.doesNotMatch(result.stdout, /image_gen/);
+  assert.match(result.stdout, /image_gen.*without asking again.*text-only/);
   assert.match(result.stdout, /npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof/);
   assert.match(result.stdout, /generation queue is the workflow authority\. This command only renders the queue-selected prompt/);
   assert.match(result.stdout, /current sourceGate is blocked_reference_proxy_palette_audit_failed/);
@@ -1591,10 +1591,10 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.doesNotMatch(result.stdout, /current default path is supplied local-source mode/);
   assert.match(result.stdout, new RegExp(chibiQueueLocalSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.doesNotMatch(result.stdout, /queue-printed --source archive\/stage commands/);
-  assert.match(result.stdout, /Do not infer \.env, do not retry the exhausted built-in imagegen path, do not use paid API fallback/);
+  assert.match(result.stdout, /Do not infer \.env, do not retry the exhausted reference-staging path, do not use paid API fallback/);
   assert.doesNotMatch(result.stdout, /styleReferences for visual review only in local-source mode, not as active imagegen inputs/);
   assert.doesNotMatch(result.stdout, /After source preflight passes, run `npm run game:home-field:archive-stale-chibi-proof -- thalla --source=/);
-  assert.match(result.stdout, /Continue only after replacing the queue sourcePath with a new authored complete 8x4 local state sheet/);
+  assert.match(result.stdout, /Use --source with a new authored complete 8x4 local state sheet/);
   assert.match(result.stdout, /SourceGate recovery production attempt/);
   assert.match(result.stdout, /Exhausted repair sources that must not be reused/);
   assert.match(result.stdout, new RegExp(chibiExhaustedRepairSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
@@ -1628,7 +1628,7 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.match(result.stdout, /better than older rejected lineages|better than older old-monk\/skull-mask\/anime failures|better than old-monk\/skull-mask\/anime failures/);
   assert.match(result.stdout, /visual fail checks must not be flipped|flip fail visual checks to pass/);
   assert.match(result.stdout, /mechanical validators/);
-  assert.match(result.stdout, /do not split, produce a candidate, generate evidence, preview, record a verdict, run imagegen, or overwrite app-facing PNGs while the sourceGate is blocked/);
+  assert.match(result.stdout, /do not split, produce a candidate, generate evidence, preview, record a verdict or overwrite app-facing PNGs for the blocked hash/);
   assert.match(result.stdout, /Stop here while sourceGate is blocked; do not run split, producer, validation, evidence, preview, or verdict commands/);
   assert.match(result.stdout, /Report the blocked source path\/hash, failed reference proxy hash, failed palette counts/);
   assert.match(result.stdout, /For another production-ready run, give only the queue-only launcher/);
@@ -1692,7 +1692,7 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.match(result.stdout, /docs\/reference\/home-field\/chibi-style-agent-log-reference\.png/);
   assert.match(result.stdout, /styleReferences for visual review only/);
   assert.match(result.stdout, /not proof sources/);
-  assert.match(result.stdout, /new supplied complete 8x4 local state-sheet source or an intentional future method change/);
+  assert.match(result.stdout, /Generate a fresh 8x4 sheet with text-only built-in image_gen without asking again/);
   assert.match(result.stdout, /field-sprite leader/);
   assert.match(result.stdout, /compact visible dark oval\/almond doll eyes/);
   assert.match(result.stdout, /no visible hair bangs or wig fringe/);
@@ -1809,7 +1809,7 @@ test('[home-field] Thalla chibi prompt details persist the local-source default 
   assert.match(prompt.details, /missing fresh authored-source capability/);
   assert.match(prompt.details, /clean blocker is not production-ready output/);
   assert.match(prompt.size, /one new authored supplied complete 8x4 state sheet, or explicitly repair-approved candidate-repair sheet whose source\/candidate hashes are not listed as exhausted/);
-  assert.match(prompt.constraints, /Stage 1 blocked local-source validation until sourceGate is cleared/);
+  assert.match(prompt.constraints, /Stage 1 blocked local-source validation applies only to rejected hashes/);
   assert.match(prompt.constraints, /exhausted repair sources/);
   assert.match(prompt.constraints, /sourceGateRecovery\.exhaustedRepairSources/);
   assert.match(prompt.constraints, new RegExp(chibiStyleRejectedSourceSha256));
@@ -1852,7 +1852,7 @@ test('[home-field] Thalla chibi prompt details persist the local-source default 
   assert.doesNotMatch(prompt.details, /attach or same-context stage/);
   assert.doesNotMatch(prompt.details, /passive view_image reference exposure/);
   assert.doesNotMatch(prompt.details, /chibi-reference-api-proof/);
-  assert.doesNotMatch(prompt.details, /image_gen/);
+  assert.match(prompt.details, /image_gen.*without asking again.*text-only/);
   assert.doesNotMatch(prompt.constraints, /attached or staged as actual same-context image inputs/);
   assert.doesNotMatch(prompt.constraints, /passive view_image-only generation/);
 });
@@ -1913,7 +1913,7 @@ test('[home-field] chibi proof launcher carries explicit local-source workflow',
   assert.match(prompt, /archive-stale-chibi-proof -- thalla --source=<queue localSourceMode\.sourcePath>/);
   assert.match(prompt, /stage-chibi-local-source -- --source=<queue localSourceMode\.sourcePath>/);
   assert.match(prompt, /Do not infer `\.env`/);
-  assert.match(prompt, /do not retry the exhausted built-in imagegen path/);
+  assert.match(prompt, /do not retry the exhausted reference-staging path/);
   assert.match(prompt, /do not use paid API fallback in the default local-source run/);
   assert.match(prompt, /Use `--show-fallbacks` on the queue command only when intentionally inspecting inactive methods/);
   assert.doesNotMatch(prompt, /default launcher now uses explicit CLI\/API fallback/);
@@ -1947,7 +1947,7 @@ test('[home-field] imagegen requirements keep fallback methods out of default qu
   assert.match(requirements, /app\/shared\/home-field\/home-field-generation-queue\.json/);
   assert.match(requirements, /default output must describe the active run path only/);
   assert.match(requirements, /inactive built-in\/API fallback history is printed only with `--show-fallbacks`/);
-  assert.match(requirements, /active default path is not imagegen/);
+  assert.match(requirements, /text-only generation is authorized before local staging/);
   assert.match(requirements, /Prompt issuance is source-hash gated/);
   assert.match(requirements, /A supplied local `sourcePath` can make the queue ready only until that exact source hash fails/);
   assert.match(requirements, /default queue output must stop issuing a production launcher for that same hash/);
@@ -2012,6 +2012,7 @@ test('[home-field] local chibi source queue sourcePath rule is persisted in agen
 
   for (const filePath of files) {
     const text = fs.readFileSync(filePath, 'utf8');
+    assert.match(text, /built-in image_gen.*without asking again.*text-only.*Never attach styleReferences/, filePath);
     assert.match(text, sourcePathRule, filePath);
     assert.match(text, /--source/, filePath);
     assert.doesNotMatch(text, /HOME_FIELD_CHIBI_LOCAL_IMAGE_INPUTS/, filePath);
@@ -2175,7 +2176,11 @@ test('[home-field] structured generation queue encodes Thalla chibi gates', () =
   assert.match(item.promptPolicy.action, /Do not issue another production launcher/);
   assert.match(item.promptPolicy.action, /failed the hard palette audit/);
   assert.match(item.promptPolicy.action, /sourcePath/);
+  assert.match(item.sourceGateRecovery.authorization, /built-in image_gen.*without asking again.*8x4.*text-only.*Never attach styleReferences/);
+  assert.match(item.sourceGateRecovery.saveSource, /supplied\/.*SHA-256/);
   assert.match(item.promptPolicy.blockedPromptAction, /new authored complete 8x4 local state-sheet PNG/);
+  assert.match(item.sourceGateRecovery.authorization, /built-in image_gen.*without asking again.*8x4.*text-only.*Never attach styleReferences/);
+  assert.match(item.sourceGateRecovery.saveSource, /supplied\/.*SHA-256/);
   assert.match(item.promptPolicy.blockedPromptAction, /repair method is secondary/);
   assert.match(item.promptPolicy.blockedShortResponse, /current supplied local source hash failed/);
   assert.equal(item.sourceGateRecovery.mode, 'method-change-production-attempt');
@@ -2432,7 +2437,7 @@ test('[home-field] structured generation queue encodes Thalla chibi gates', () =
   assert.ok(item.stopRules.some((rule) => /large glossy\/white eyes/.test(rule)));
   assert.ok(item.stopRules.some((rule) => /hair\/bangs\/wig fringe/.test(rule)));
   assert.ok(item.stopRules.some((rule) => /brooch\/medallion\/clasp ornament/.test(rule)));
-  assert.ok(item.stopRules.some((rule) => /Do not run reference imagegen, built-in imagegen, or paid API fallback in the default local-source run/.test(rule)));
+  assert.ok(item.stopRules.some((rule) => /Do not run reference imagegen or paid API fallback/.test(rule)));
   assert.ok(item.finalResponseMustReport.includes('supplied source path and sha256'));
   assert.ok(item.finalResponseMustReport.includes('archive result and staged local-source provenance manifest'));
   assert.ok(item.finalResponseMustReport.includes('statement that reference imagegen was skipped and a deterministic reference proxy was derived'));
@@ -2574,7 +2579,11 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.doesNotMatch(result.stdout, /recordVerdict: .*--reason-file/);
   assert.match(result.stdout, /Do not rerun preflight\/archive\/stage for the current generationContract\.stateSheet\.localSourceMode\.sourcePath/);
   assert.match(result.stdout, /sourceGate records that this exact source hash failed the reference palette audit/);
-  assert.match(result.stdout, /If the user supplies a new complete 8x4 local state-sheet source/);
+  assert.match(result.stdout, /built-in image_gen.*without asking again.*text-only.*fresh authored PNG/);
+  assert.match(result.stdout, /Fresh text-only prompt: .*512x256.*8 columns by 4 rows/);
+  assert.match(result.stdout, /Omit referenced_image_paths and num_last_images_to_include.*supplied\/.*SHA-256/);
+  assert.doesNotMatch(result.stdout, /--source=\S*thalla_tetro_cleaned|Do not use built-in imagegen/);
+  assert.match(result.stdout, /Pass the new complete 8x4 local state-sheet source/);
   assert.match(result.stdout, /new authored complete 8x4 source/);
   assert.match(result.stdout, /not a production-ready shortcut/);
   assert.match(result.stdout, /Do not rerun the exhausted repair source/);
@@ -2623,9 +2632,9 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.match(result.stdout, /Blocked local-source plan:/);
   assert.match(result.stdout, new RegExp(`source path: ${chibiQueueLocalSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   assert.match(result.stdout, /source exists: (yes|no)/);
-  assert.match(result.stdout, /preflight command: npm run game:home-field:preflight-chibi-proof -- --source=.*thalla_tetro_cleaned_2026-06-30\.states\.source\.png/);
-  assert.match(result.stdout, /archive command: npm run game:home-field:archive-stale-chibi-proof -- thalla --source=.*thalla_tetro_cleaned_2026-06-30\.states\.source\.png/);
-  assert.match(result.stdout, /stage command: npm run game:home-field:stage-chibi-local-source -- --source=.*thalla_tetro_cleaned_2026-06-30\.states\.source\.png/);
+  assert.match(result.stdout, /preflight command: npm run game:home-field:preflight-chibi-proof -- --source=<new-source-png>/);
+  assert.match(result.stdout, /archive command: npm run game:home-field:archive-stale-chibi-proof -- thalla --source=<new-source-png>/);
+  assert.match(result.stdout, /stage command: npm run game:home-field:stage-chibi-local-source -- --source=<new-source-png>/);
   assert.doesNotMatch(result.stdout, /env override:/i);
   assert.doesNotMatch(result.stdout, /HOME_FIELD_CHIBI_LOCAL_IMAGE_INPUTS/);
   assert.match(result.stdout, /reference proxy: .*thalla_chibi_turnaround\.reference\.png/);
@@ -2647,7 +2656,7 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.doesNotMatch(result.stdout, /referenceApiProof:/);
   assert.match(result.stdout, /active mode: supplied local 8x4 source ->/);
   assert.match(result.stdout, /state sheet generation: skipped; staged from supplied source/);
-  assert.match(result.stdout, /Do not run reference imagegen, built-in imagegen, or paid API fallback in the default local-source run/);
+  assert.match(result.stdout, /Do not run reference imagegen or paid API fallback/);
   assert.match(result.stdout, /supplied source path and sha256/);
   assert.match(result.stdout, /archive result and staged local-source provenance manifest/);
   assert.match(result.stdout, /that no app-facing PNG was overwritten/);
@@ -2721,11 +2730,10 @@ test('[home-field] chibi reference api proof refuses plain OpenAI API key', () =
   });
 
   assert.equal(result.status, 1, result.stderr || result.stdout);
-  assert.match(result.stderr, /OPENAI_IMAGEGEN_API_KEY is missing/);
-  assert.match(result.stderr, /Plain OPENAI_API_KEY is ignored/);
+  assert.match(result.stderr, /Paid API disabled/);
 });
 
-test('[home-field] chibi reference api proof requires explicit unavailable fallback flag', () => {
+test('[home-field] chibi reference api proof refuses dedicated API key', () => {
   const result = spawnSync(process.execPath, [
     chibiReferenceApiProofScriptPath,
     '--allow-process-env',
@@ -2737,13 +2745,12 @@ test('[home-field] chibi reference api proof requires explicit unavailable fallb
       ...process.env,
       OPENAI_API_KEY: '',
       OPENAI_IMAGEGEN_API_KEY: 'test-imagegen-key',
-      HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE: ''
+      HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE: '1'
     }
   });
 
   assert.equal(result.status, 1, result.stderr || result.stdout);
-  assert.match(result.stderr, /HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE=1/);
-  assert.match(result.stderr, /built-in\/imagegen skill output is unavailable/);
+  assert.match(result.stderr, /Paid API disabled/);
 });
 
 test('[home-field] package exposes chibi proof helper aliases', () => {
@@ -3298,16 +3305,7 @@ test('[home-field] chibi proof preflight honors exhausted queue method gate befo
   assert.match(result.stderr, /Preflight failed/);
   assert.match(result.stderr, /HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1/);
   assert.match(result.stderr, /HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1/);
-  assert.match(result.stderr, /different reference-capable generation\/editing method/);
-  assert.match(result.stderr, /do not reuse the exhausted built-in same-context staging path unchanged/);
-  assert.match(result.stderr, /Fresh Codex sessions do not inherit HOME_FIELD_\* flags from prior chats/);
-  assert.match(result.stderr, /queue method gate is authoritative/);
-  assert.match(result.stderr, /Do not rerun this preflight with only HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1/);
-  assert.match(result.stderr, /exhausted same-context built-in path/);
-  assert.match(result.stderr, /Passive viewing is not enough: a view_image step counts only when/);
-  assert.match(result.stderr, /following built-in image_gen call explicitly uses those visible images as references/);
-  assert.match(result.stderr, /Do not run the built-in output diagnostic or built-in imagegen retry/);
-  assert.match(result.stderr, /queue method gate blocks this unchanged built-in path/);
+  assert.match(result.stderr, /image_gen text-only without asking again/);
   assert.match(result.stderr, /supplied local proof source PNG path outside docs\/reference/);
   assert.doesNotMatch(result.stderr, /run one tiny diagnostic non-candidate image_gen probe/);
   assert.doesNotMatch(result.stderr, /find-imagegen-output -- --since-minutes=5/);
@@ -3352,7 +3350,7 @@ test('[home-field] chibi proof preflight ignores plain OpenAI API key for paid f
   }
 });
 
-test('[home-field] chibi proof preflight accepts explicit paid API fallback env file', () => {
+test('[home-field] chibi proof preflight rejects explicit paid API fallback env file', () => {
   const fixtureDir = path.join(repoRoot, 'tmp/home-field-chibi-preflight-env-file-test');
   const fakeCodexHome = path.join(fixtureDir, 'codex-home');
   const fakeCli = path.join(fakeCodexHome, 'skills/.system/imagegen/scripts/image_gen.py');
@@ -3386,15 +3384,13 @@ test('[home-field] chibi proof preflight accepts explicit paid API fallback env 
       encoding: 'utf8'
     });
 
-    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.equal(result.status, 1, result.stderr || result.stdout);
+    assert.match(result.stderr, /Paid API disabled/);
     assert.match(result.stdout, /Explicit env file: tmp\/home-field-chibi-preflight-env-file-test\/\.env/);
     assert.match(result.stdout, /OPENAI_IMAGEGEN_API_KEY: set from explicit env file/);
     assert.match(result.stdout, /OPENAI_API_KEY: not used/);
     assert.match(result.stdout, /imagegen skill unavailable explicitly confirmed: yes/);
-    assert.match(result.stdout, /API fallback ready: yes/);
-    assert.match(result.stdout, /Preflight passed/);
-    assert.match(result.stdout, /queue method gate still blocks the exhausted built-in same-context path/);
-    assert.match(result.stdout, /preflight passed through a non-built-in path/);
+    assert.match(result.stdout, /API fallback ready: no/);
   } finally {
     fs.rmSync(fixtureDir, { recursive: true, force: true });
   }
@@ -3420,9 +3416,9 @@ test('[home-field] chibi proof preflight rejects checked-in style references as 
   assert.equal(result.status, 1, result.stderr || result.stdout);
   assert.match(result.stdout, /local image inputs supplied: 1/);
   assert.match(result.stdout, /rejected local image inputs: docs\/reference\/home-field\/chibi-thalla-previous-best-2026-06-26-state-sheet\.png/);
-  assert.match(result.stderr, /checked-in docs\/reference style images/);
+  assert.match(result.stderr, /Checked-in docs\/reference style images/);
   assert.match(result.stderr, /style\/reference material only/);
-  assert.match(result.stderr, /must not be used to bypass reference-capable imagegen/);
+  assert.match(result.stderr, /Never attach them/);
 });
 
 test('[home-field] chibi proof preflight blocks output probe when queue method gate is exhausted', () => {
@@ -3499,7 +3495,7 @@ test('[home-field] chibi proof preflight blocks exhausted built-in path even wit
   assert.doesNotMatch(result.stdout, /Preflight passed/);
 });
 
-test('[home-field] chibi proof preflight accepts supplied local source argument', () => {
+test('[home-field] chibi proof preflight rejects incomplete supplied file before archive', () => {
   const fixtureDir = path.join(repoRoot, 'tmp/home-field-chibi-preflight-test');
   const localInput = path.join(fixtureDir, 'thalla-reference.png');
   fs.rmSync(fixtureDir, { recursive: true, force: true });
@@ -3521,8 +3517,8 @@ test('[home-field] chibi proof preflight accepts supplied local source argument'
       encoding: 'utf8'
     });
 
-    assert.equal(result.status, 0, result.stderr || result.stdout);
-    assert.match(result.stdout, /Preflight passed/);
+    assert.equal(result.status, 1, result.stderr || result.stdout);
+    assert.match(result.stderr, /Require a complete 8x4 PNG/);
     assert.match(result.stdout, /local image inputs supplied: 1/);
   } finally {
     fs.rmSync(fixtureDir, { recursive: true, force: true });
@@ -3645,6 +3641,14 @@ test('[home-field] chibi proof preflight blocks a source matching exhausted repa
       assert.match(result.stderr, /new authored source or a stronger explicit repair method first/);
       assert.doesNotMatch(result.stderr, /OPENAI_IMAGEGEN_API_KEY|HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE|Plain OPENAI_API_KEY|built-in imagegen/);
       assert.doesNotMatch(result.stdout, /Preflight passed/);
+
+      // An exhausted candidate cannot re-enter as a renamed source.
+      const entry = item.sourceGateRecovery.exhaustedRepairSources[0];
+      [entry.sourceSha256, entry.candidateSha256] = [entry.candidateSha256, entry.sourceSha256];
+      fs.writeFileSync(homeFieldGenerationQueuePath, JSON.stringify(queue));
+      const renamed = spawnSync(process.execPath, [chibiPreflightScriptPath, `--source=${localInput}`], { cwd: repoRoot, encoding: 'utf8' });
+      assert.equal(renamed.status, 1);
+      assert.match(renamed.stdout, /current --source exhausted repair: yes/);
     } finally {
       fs.rmSync(fixtureDir, { recursive: true, force: true });
     }

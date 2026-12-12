@@ -146,7 +146,7 @@ function chibiExhaustedRepairSummary() {
     if (source.reason) parts.push(`reason ${source.reason}`);
     return parts.join(', ');
   });
-  return `Exhausted repair sources that must not be reused: ${entries.join('; ')}. If only these exhausted repair sources exist, stop and report missing fresh authored-source capability instead of rerunning gates or committing the same verdict.`;
+  return `Exhausted repair sources that must not be reused: ${entries.join('; ')}. If text-only capture is unavailable and only these exhausted repair sources exist, stop and report missing fresh authored-source capability instead of rerunning gates or committing the same verdict.`;
 }
 
 function chibiSourceGateBlocked() {
@@ -317,10 +317,12 @@ function chibiLocalSourceDetails(asset) {
   const opening = sourceBlocked
       ? [
         'BLOCKED STAGE 1 LOCAL-SOURCE PROOF: the current queue-supplied complete 8x4 local state-sheet source already failed a hard sourceGate; do not produce a candidate from this hash.',
-        `First run npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof and follow the printed blocker. The blocked source path is ${sourcePath}; sourceGate status ${sourceGate?.status || '<missing>'}; source sha256 ${sourceGate?.sourceSha256 || '<missing>'}; failed reference proxy sha256 ${sourceGate?.referenceProxySha256 || '<missing>'}. Do not preflight, archive, stage, split, produce, validate, evidence, preview, record a verdict, run imagegen, or overwrite app-facing PNGs for this same source hash. Replace the queue sourcePath with a new authored complete 8x4 local source. Use repair only as an explicit secondary candidate-repair method with evidence, and do not claim production-ready from repair unless visual review clears the original defects.`,
+        `First run npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof and follow the printed blocker. The blocked source path is ${sourcePath}; sourceGate status ${sourceGate?.status || '<missing>'}; source sha256 ${sourceGate?.sourceSha256 || '<missing>'}; failed reference proxy sha256 ${sourceGate?.referenceProxySha256 || '<missing>'}. Do not preflight, archive, stage, split, produce, validate, evidence, preview, record a verdict, run imagegen, or overwrite app-facing PNGs for this same source hash. Pass --source with a new authored complete 8x4 local source. Use repair only as an explicit secondary candidate-repair method with evidence, and do not claim production-ready from repair unless visual review clears the original defects.`,
+        chibiSourceGateRecovery()?.authorization,
+        chibiSourceGateRecovery()?.saveSource,
         exhaustedRepairSummary,
         'If the user asked for another production-ready run, give only the queue-only launcher from sourceGateRecovery.copyablePrompt; the runner must use the printed queue SourceGate recovery production attempt results, and a clean blocker is not production-ready output.',
-        'Keep the requirements below only as the next-source acceptance contract. Once the sourceGate is cleared, the queue must print fresh first-class --source commands for a new authored source, or an explicitly repair-approved candidate-repair source, from preflight through verdict recording.'
+        'Keep the requirements below only as the next-source acceptance contract. Use the queue recovery --source commands for a new authored source, or an explicitly repair-approved candidate-repair source, from preflight through verdict recording.'
       ].filter(Boolean)
     : [
         'CANDIDATE-ONLY STAGE 1 LOCAL-SOURCE PROOF: validate Thalla only from the queue-supplied complete 8x4 local state-sheet source. Do not run reference imagegen, built-in imagegen, paid API fallback, or text-only generation in this default run.',
@@ -357,7 +359,7 @@ function promptConstraintsForOutput(asset, promptEntry, { chibiCandidate = false
   const sourceBlocked = chibiSourceGateBlocked();
   return [
     sourceBlocked
-      ? 'Stage 1 blocked local-source validation until sourceGate is cleared. Generate only Thalla after the queue sourcePath is replaced with a new authored source, or after a documented secondary repair method is explicitly adopted with source/candidate hashes that do not match exhausted repair sources. No full-roster batch, no stale rejected raw-frame reuse, no app-facing overwrite, no approval, no accepted=true.'
+      ? 'Stage 1 blocked local-source validation applies only to rejected hashes. Process only Thalla using --source with a new authored source, or after a documented secondary repair method is explicitly adopted with source/candidate hashes that do not match exhausted repair sources. No full-roster batch, no stale rejected raw-frame reuse, no app-facing overwrite, no approval, no accepted=true.'
       : 'Stage 1 candidate-only local-source validation. Generate only Thalla. No full-roster batch, no stale rejected raw-frame reuse, no app-facing overwrite, no approval, no accepted=true.',
     sourceBlocked
       ? 'The current sourceGate blocks the existing supplied complete 8x4 local state sheet hash, and sourceGateRecovery.exhaustedRepairSources blocks the recorded repair source/candidate hashes, including user-rejected old-monk, beige-mascot-pawn, and skull-mask/pin-dot-eye style hashes; do not stage any of those hashes again through the queue --source command. The checked-in PNGs under docs/reference/home-field/ are styleReferences for visual review only, not active imagegen inputs, not proof sources, and not files to attach to imagegen in this run.'
@@ -376,7 +378,7 @@ function promptSizeForOutput(asset, promptEntry, { chibiCandidate = false } = {}
     return promptEntry.size;
   }
   if (chibiSourceGateBlocked()) {
-    return 'one new authored supplied complete 8x4 state sheet, or explicitly repair-approved candidate-repair sheet whose source/candidate hashes are not listed as exhausted, after sourceGate is cleared; then split into 32 64x64 raw frames and composed into a 512x256 candidate sheet';
+    return 'one new authored supplied complete 8x4 state sheet, or explicitly repair-approved candidate-repair sheet whose source/candidate hashes are not listed as exhausted, after preflight, archive, stage and audits pass; then split into 32 64x64 raw frames and composed into a 512x256 candidate sheet';
   }
   return 'one supplied complete 8x4 state sheet staged as .agent/home-field-workspace/raw/thalla_chibi.states.source.png, split into 32 64x64 raw frames and composed into a 512x256 candidate sheet';
 }
@@ -416,7 +418,7 @@ function formatAssetPrompt({ asset, promptEntry, anchor, idx, total, fieldContex
     if (localSource?.sourcePath) {
       lines.push(`Supplied local state-sheet sourcePath from queue JSON: ${localSource.sourcePath}`);
       lines.push(sourceBlocked
-        ? `Supplied local state-sheet command after sourceGate is cleared: ${localSource.stageCommand}; do not run it for the blocked source hash.`
+        ? 'For a fresh source only, stage after preflight and archive with npm run game:home-field:stage-chibi-local-source -- --source=<new-source-png>.'
         : `Supplied local state-sheet command: ${localSource.stageCommand}; this copies the queue sourcePath here and derives the reference proxy.`);
     } else {
       lines.push('Supplied local state-sheet path: use --source=<png> with npm run game:home-field:stage-chibi-local-source to copy one complete 8x4 local PNG outside docs/reference here and derive the reference proxy; do not run reference imagegen for that local-source path.');
@@ -512,8 +514,8 @@ function formatAssetPrompt({ asset, promptEntry, anchor, idx, total, fieldContex
       lines.push(`SourceGate-blocked state: do not run ${localSource?.stageCommand || 'stage-chibi-local-source -- --source=<png>'}, split, producer, validation, evidence, preview, verdict, imagegen, or app-facing overwrite commands for the current source hash.`);
       lines.push('Report the blocked source path/hash, failed reference proxy hash, palette audit counts, and that no candidate/app-facing PNG was produced.');
       lines.push('For another production-ready run, give only the queue-only launcher and have the runner use the printed queue SourceGate recovery production attempt results; do not hand off this blocked helper as a production launcher.');
-      lines.push('Continue only after the queue sourcePath is replaced with a new authored complete 8x4 local PNG. Use palette-cleanup/repair only as a secondary explicit candidate-repair method with evidence gates, and do not call repair production-ready unless visual review clears the original defects.');
-      lines.push('After sourceGate is cleared, rerun the queue and use its printed first-class --source commands from preflight through candidate evidence.');
+      lines.push('Pass --source with a new authored complete 8x4 local PNG. Use palette-cleanup/repair only as a secondary explicit candidate-repair method with evidence gates, and do not call repair production-ready unless visual review clears the original defects.');
+      lines.push('The gate applies to the recorded hash. Use the printed recovery --source commands without editing the queue.');
     } else {
       lines.push(`For a supplied complete 8x4 local state-sheet source, first run: ${localSource?.stageCommand || 'npm run game:home-field:stage-chibi-local-source -- --source=<png>'}`);
       lines.push('That helper copies the supplied source to .agent/home-field-workspace/raw/thalla_chibi.states.source.png and derives .agent/home-field-workspace/reference/thalla_chibi_turnaround.reference.png as a non-production reference proxy for evidence. Skip reference imagegen for that local-source path.');
@@ -534,7 +536,7 @@ function formatAssetPrompt({ asset, promptEntry, anchor, idx, total, fieldContex
   }
   if (sourceBlocked) {
     lines.push('Do not run the recommended producer command while sourceGate is blocked.');
-    lines.push('Request a new authored supplied complete 8x4 local source first; use palette-cleanup/repair only as a secondary explicit candidate-repair method with evidence.');
+    lines.push('Generate a fresh 8x4 sheet with text-only built-in image_gen without asking again or use a fresh authored PNG. Repair remains secondary and requires evidence.');
     return lines.join('\n');
   }
   lines.push('Then run the recommended producer command:');
@@ -609,19 +611,19 @@ function chibiReferenceTurnaroundPromptBlock(asset, { chibiCandidate = false, sh
       '',
       'Review target: the staged 8x4 sheet should preserve the compact grouped-sheet charm while satisfying the current proof contract: 12-18 artist-visible colors, fewer than 20 total design colors excluding transparency and #ff00ff, compact visible dark oval/almond doll eyes with minimal/no white sclera, cap-as-biology, no visible hair bangs or wig fringe, no brooch/medallion/clasp ornament, no royal/status ornament clusters, no skull-mask or hollow pin-dot face, no baked foot ovals or ground shadows, no pixel-art or flat-vector overcorrection, no charm-destroying quantization, no hard toy-like palette repair, no cute-but-generic anime/chibi character-sheet style, and no large anime/fashion/showcase proportions. If palette repair is used, the final verdict must say whether charm survived palette repair.',
       '',
-      'If the supplied source fails these checks, stop after verifier/audit/evidence, record the visual verdict, and request a new supplied complete 8x4 local state-sheet source or an intentional future method change.'
+      'On failure stop this attempt, record the failed check and follow queue recovery for any new attempt.'
     ].join('\n');
   }
   return [
     '## Copyable Sprite-Box Reference Prompt',
-    'Before imagegen, attach or same-context stage these checked-in PNGs as actual image inputs and label their roles:',
+    'Historical example only. Reference inputs and paid API calls are disabled. Never execute this prompt.',
     '- `docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png` — positive compact grouped-sheet proportions and charm; fix palette bloat/ornament.',
     '- `docs/reference/home-field/chibi-thalla-liked-2026-06-23.png` — primary positive youthful little-girl Thalla face/cap/robe appeal with cute dark storybook warmth, a simple BJD-inspired chibi doll face, smooth BJD-like face planes, rounded cheeks, and compact visible oval/almond doll eyes; simplify heavily.',
     '- `docs/reference/home-field/chibi-style-agent-log-reference.png` — target scale, outline weight, and scene-scale simplicity only; do not copy symbols/costumes.',
     '',
-    'Paste this exact prompt into imagegen for the non-production reference sheet, with those local PNGs attached or same-context staged as actual image inputs. For the built-in path, load each local PNG with view_image only as the current imagegen skill\'s same-context input-staging step, then call built-in image_gen in that same context and explicitly name those visible images as references. Do not hand-compose or add extra style terms. Do not run this as another text-only generation; passive viewing, listing filesystem paths, or mentioning paths in the prompt is not enough. If the imagegen path cannot attach or use the checked-in PNGs as actual same-context image inputs to the generation call, stop and report that image-guided generation is required.',
+    'The old reference workflow used attached PNGs. Current Thalla creation is text-only.',
     '',
-    'Method gate after rollout codex-019f1eb1-1027-7752-95cf-d4f37cb0041c: do not run the queue-backed built-in same-context reference-staging path again unchanged. That path used same-context view_image staging of all three reference PNGs, a same-context built-in image_gen call with the visible images named as references, and save/claim handoff, but still produced a 1448x1086 oversized turnaround with blobs up to 249x332 and 91 significant exact colors. The built-in staging method is exhausted for unchanged Thalla proof runs. Continue only with a different reference-capable generation/editing method, supplied local proof source PNGs outside docs/reference, or explicit user-approved fallback; otherwise stop and report this blocker. The checked-in docs/reference PNGs are style references, not supplied proof source PNGs.',
+    'The same-context reference method is exhausted. See the queue for the active method.',
     '',
     '```text',
     'Create one non-production sprite-box reference sheet for Thalla only, for the Mushroom Battles Home Field chibi proof.',
@@ -854,8 +856,8 @@ function main() {
     const localStage = localSource?.stageCommand || 'npm run game:home-field:stage-chibi-local-source -- --source=<png>';
     if (chibiSourceBlocked) {
       console.log(`  0. The generation queue is the workflow authority. This command only renders the queue-selected prompt. The current sourceGate is ${sourceGate?.status || '<missing>'} for sourcePath ${sourcePath}; do not run \`${localPreflight}\`, \`${localArchive}\`, or \`${localStage}\` for that same source hash.`);
-      console.log('  1. Use the prompt block below only as next-source requirements. If the user asked for another production-ready run, give only the queue-only launcher from sourceGateRecovery.copyablePrompt and have the runner use the printed queue SourceGate recovery production attempt results. Continue only after replacing the queue sourcePath with a new authored complete 8x4 local state sheet. Use repair only as a secondary evidence-backed candidate-repair method.');
-      console.log('  2. Do not infer .env, do not retry the exhausted built-in imagegen path, do not use paid API fallback, and do not split, produce a candidate, generate evidence, preview, record a verdict, run imagegen, or overwrite app-facing PNGs while the sourceGate is blocked.');
+      console.log('  1. Use the prompt block below only as next-source requirements. If the user asked for another production-ready run, give only the queue-only launcher from sourceGateRecovery.copyablePrompt and have the runner use the printed queue SourceGate recovery production attempt results. Use --source with a new authored complete 8x4 local state sheet. Use repair only as a secondary evidence-backed candidate-repair method.');
+      console.log('  2. Do not infer .env, do not retry the exhausted reference-staging path, do not use paid API fallback, and do not split, produce a candidate, generate evidence, preview, record a verdict or overwrite app-facing PNGs for the blocked hash.');
     } else {
       console.log(`  0. The generation queue is the workflow authority. This command only renders the queue-selected prompt. Preflight the queue-owned local source with \`${localPreflight}\`; sourcePath ${sourcePath}. Follow only the queue-printed archive/stage commands.`);
       console.log('  1. Read the prompt block below; use the checked-in reference PNGs as styleReferences for visual review only in local-source mode, not as active imagegen inputs.');

@@ -1,0 +1,32 @@
+{
+  "stage": "CG",
+  "reviewer": "review_cg",
+  "base": "2a47a3ac53c865302c5f8a9f4c0d0838e195f25d",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "b85c13f15496d5dcc5e91678652674041c1b21549cdcde1eebbaa634f043ee29",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": ["AGENTS.md", "app/shared/home-field/RUN_CHIBI_PROOF_PROMPT.md:5,24", "raw/queue.txt:27", "raw/prompt.txt"],
+      "finding": "Постоянное разрешение на встроенный image_gen ограничено локальными кандидатами."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": ["raw/queue.txt:27-33", "raw/cli.txt", "raw/prompt.txt"],
+      "finding": "Ревьюер повторил queue и next, выводы побайтово совпали. Есть текстовый промпт 8×4 без входных изображений, проверка сохранения в supplied по SHA-256, альтернативный авторский лист и единый --source."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": ["raw/queue.txt:39-53,197-207", "raw/cli.txt", "app/scripts/checks/preflight-home-field-chibi-proof.js", "app/scripts/workflows/run-home-field-chibi-reference-api-proof.js"],
+      "finding": "Ревьюер повторно проверил отказ для заблокированного листа, платного вызова и preflight без листа при старых флагах и тестовом ключе. Сохранены визуальные критерии, исключения и ручное одобрение."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": ["raw/cli.txt", "raw/game-test.txt", "raw/reviewed.sha256", "git diff --check"],
+      "finding": "По журналам 66/66 и 670/670. Все 18 хешей совпали. Проверка diff чистая, runtime, public и журнал сессий не изменены."
+    }
+  },
+  "issues": [],
+  "handoff": "CG only. C remains BLOCKED pending a fresh source, gates and separate art review. No generation or human approval."
+}

@@ -5,8 +5,7 @@
  * The proof pipeline must produce real PNG files under .agent/home-field-workspace.
  * The proof cannot continue from chat-visible images alone. It needs a real
  * PNG that the filesystem pipeline can hash, split, validate, and preview.
- * Current Thalla reference generation also needs real reference-image input
- * binding; merely viewing local PNGs in the agent chat context is not enough.
+ * Text-only creation happens before preflight. References are comparison only.
  */
 
 import fs from 'node:fs';
@@ -33,8 +32,8 @@ function usage() {
     'Checks whether the current Thalla chibi proof run has an allowed way to produce real PNG files.',
     '',
     'Options:',
-    '  --env-file=<path>  Load OPENAI_IMAGEGEN_API_KEY and related imagegen env from an explicit file before checking API fallback readiness.',
-    '  --source=<png>     Check one supplied complete local 8x4 state-sheet PNG from the queue sourcePath.'
+    '  --env-file=<path>  Legacy diagnostic only. Paid API disabled.',
+    '  --source=<png>     Check one supplied complete local 8x4 state-sheet PNG from text-only capture or an authored source.'
   ].join('\n');
 }
 
@@ -142,6 +141,7 @@ function readQueueGate() {
   try {
     const queue = JSON.parse(fs.readFileSync(queueFile, 'utf8'));
     const item = (queue.items || []).find((entry) => entry.id === generationQueueItemId);
+    if (!item) throw new Error('Missing Thalla queue item');
     const inactiveBuiltin = (item?.inactiveMethods || []).find((method) => method.methodGate || method.id === 'builtin_same_context_reference_staging');
     return {
       queuePath: generationQueuePath,
@@ -178,7 +178,6 @@ function main() {
   const hasImagegenApiKeyFromEnvFile = Boolean(envFromFile.OPENAI_IMAGEGEN_API_KEY);
   const hasPlainOpenAiApiKey = Boolean(effectiveEnv.OPENAI_API_KEY);
   const apiFallbackUnavailableConfirmed = effectiveEnv.HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE === '1';
-  const cliReady = hasCli && hasImagegenApiKey && apiFallbackUnavailableConfirmed;
   const builtinDisabled = effectiveEnv.HOME_FIELD_DISABLE_BUILTIN_IMAGEGEN === '1';
   const builtinDiskConfirmed = effectiveEnv.HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE === '1';
   const builtinReferencesConfirmed = effectiveEnv.HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES === '1';
@@ -195,7 +194,7 @@ function main() {
     ? queueGate.sourceGateRecovery.exhaustedRepairSources
     : [];
   const exhaustedRepairSourceSha256s = new Set(exhaustedRepairSources
-    .map((source) => source.sourceSha256)
+    .flatMap((source) => [source.sourceSha256, source.candidateSha256])
     .filter(Boolean));
   const blockedLocalSourceInputs = localInputInfos.filter((info) => (
     localSourceGateBlocked &&
@@ -212,7 +211,7 @@ function main() {
   const localSourceGateBlocksExhaustedRepair = exhaustedRepairLocalSourceInputs.length > 0;
   const ok = (localSourceGateBlocksInput || localSourceGateBlocksExhaustedRepair)
     ? false
-    : cliReady || builtinReady || localInputsReady;
+    : !queueGate.error && localInputsReady && completeLocalStateSheetInputs.length === 1;
 
   console.log('# Home Field Chibi Proof Preflight');
   console.log('');
@@ -259,7 +258,7 @@ function main() {
     console.log(`- OPENAI_IMAGEGEN_API_KEY: ${hasImagegenApiKey ? (hasImagegenApiKeyFromEnvFile ? 'set from explicit env file' : 'set') : 'missing'}`);
     console.log(`- OPENAI_API_KEY: ${hasPlainOpenAiApiKey ? 'present but ignored for Home Field image generation' : 'not used'}`);
     console.log(`- imagegen skill unavailable explicitly confirmed: ${apiFallbackUnavailableConfirmed ? 'yes' : 'no'}`);
-    console.log(`- API fallback ready: ${cliReady ? 'yes' : 'no'}`);
+    console.log('- API fallback ready: no (paid API disabled)');
     console.log(`- built-in Codex Desktop imagegen proof-art ready: ${builtinReady ? 'yes' : `no${builtinMethodGateBlocked ? ' (blocked by queue method gate)' : ''}`}`);
     console.log(`- built-in imagegen disk save explicitly confirmed: ${builtinDiskConfirmed ? 'yes' : 'no'}`);
     console.log(`- built-in imagegen reference-input explicitly confirmed: ${builtinReferencesConfirmed ? 'yes' : 'no'}`);
@@ -276,7 +275,7 @@ function main() {
       console.log(`- status: ${methodGateStatus || 'not set'}`);
       console.log(`- built-in same-context path blocked: ${builtinMethodGateBlocked ? 'yes' : 'no'}`);
       if (queueGate.methodGate.reason) console.log(`- reason: ${queueGate.methodGate.reason}`);
-      if (queueGate.methodGate.allowedPath) console.log(`- allowed path: ${queueGate.methodGate.allowedPath}`);
+      if (queueGate.sourceGateRecovery?.authorization) console.log(queueGate.sourceGateRecovery.authorization);
       if (queueGate.methodGate.stopIf) console.log(`- stop if: ${queueGate.methodGate.stopIf}`);
     }
   }
@@ -331,54 +330,17 @@ function main() {
           if (source.candidateSha256) console.error(`Exhausted repair candidate sha256: ${source.candidateSha256}`);
         }
       }
-      console.error('Continue only after replacing the queue sourcePath with a different authored complete 8x4 local source PNG whose sha256 does not match the sourceGate failure or any exhausted repair source, or after explicitly adopting a stronger documented repair method with evidence whose source/candidate hashes are not listed as exhausted.');
+      console.error('Use --source with a different authored complete 8x4 local source PNG whose sha256 does not match the sourceGate failure or any exhausted repair source, or after explicitly adopting a stronger documented repair method with evidence whose source/candidate hashes are not listed as exhausted.');
       console.error(localSourceGateBlocksExhaustedRepair
         ? 'The supplied --source PNG matches a queue-recorded exhausted repair source. Do not archive or stage it again unchanged; use a new authored source or a stronger explicit repair method first.'
         : 'The supplied --source PNG matches a queue-recorded failed local-source hash. Do not archive or stage it again unchanged; replace the source with a new authored source or explicitly adopt a documented secondary repair method first.');
       process.exit(1);
     }
-    console.error('Preflight failed: no allowed reference-capable way to produce image PNGs for the required repo paths.');
-    console.error('');
-    console.error('Before archiving stale Thalla raw/candidate files, provide one of:');
-    if (builtinMethodGateBlocked) {
-      console.error('- a different reference-capable generation/editing method or explicit user-approved path that satisfies the queue method gate; do not reuse the exhausted built-in same-context staging path unchanged');
-    } else {
-      console.error('- HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 and HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1 after confirming built-in image_gen writes discoverable PNG files and can attach/use the checked-in reference PNGs as actual image inputs from the same agent context that will run imagegen');
-    }
-    console.error('- HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE=1 plus OPENAI_IMAGEGEN_API_KEY with the installed imagegen CLI helper, preferably loaded through `npm run game:home-field:preflight-chibi-proof -- --env-file=<explicit-env-file>`, only when built-in/imagegen skill output is unavailable for this run');
-    console.error('- --source=<png> with an existing supplied local proof source PNG path outside docs/reference; checked-in docs/reference style images do not count');
-    if (localSourceGateBlocksInput || localSourceGateBlocksExhaustedRepair) {
-      console.error('- a different authored complete 8x4 local source PNG whose sha256 does not match the queue sourceGate failure or any exhausted repair source, or a queue-approved stronger secondary repair method with evidence');
-    }
-    console.error('');
-    if (builtinMethodGateBlocked) {
-      console.error('Fresh Codex sessions do not inherit HOME_FIELD_* flags from prior chats, and the queue method gate is authoritative. Do not rerun this preflight with only HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1; those flags would only prove the exhausted same-context built-in path, not a different method or source-input path. If using explicit API fallback, rerun this preflight with `--env-file=<explicit-env-file>` containing OPENAI_IMAGEGEN_API_KEY and HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE=1.');
-    } else {
-      console.error('Fresh Codex sessions do not inherit HOME_FIELD_* flags from prior chats. Prefer built-in/imagegen skill output when it can save files and attach/use reference inputs. For the built-in path, first make the local reference PNGs visible to the same imagegen context using the current imagegen skill instructions, then run the built-in image_gen call in that same context. If using explicit API fallback, rerun this preflight with `--env-file=<explicit-env-file>` containing OPENAI_IMAGEGEN_API_KEY and HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE=1. If the launcher/user explicitly confirmed built-in save plus reference-image input support for this same session, rerun this preflight with HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1.');
-    }
-    console.error('');
-    console.error('Plain OPENAI_API_KEY is intentionally ignored for Home Field image generation; set OPENAI_IMAGEGEN_API_KEY only for an explicit paid API fallback.');
-    console.error('');
-    console.error('Passive viewing is not enough: a view_image step counts only when it is the current imagegen skill\'s same-context input-staging step and the following built-in image_gen call explicitly uses those visible images as references.');
-    if (rejectedLocalInputs.length > 0) {
-      console.error('The checked-in docs/reference PNGs are style/reference material only. They are not supplied proof source PNGs and must not be used to bypass reference-capable imagegen.');
-    }
-    if (localSourceGateBlocksInput || localSourceGateBlocksExhaustedRepair) {
-      console.error(localSourceGateBlocksExhaustedRepair
-        ? 'The supplied --source PNG matches a queue-recorded exhausted repair source. Do not archive or stage it again unchanged; use a new authored source or a stronger explicit repair method first.'
-        : 'The supplied --source PNG matches a queue-recorded failed local-source hash. Do not archive or stage it again unchanged; replace the source with a new authored source or explicitly adopt a documented secondary repair method first.');
-    }
-    console.error('');
-    if (builtinMethodGateBlocked) {
-      console.error('Do not run the built-in output diagnostic or built-in imagegen retry: the queue method gate blocks this unchanged built-in path before archive/imagegen.');
-    } else if (!builtinDisabled && !builtinReferencesConfirmed) {
-      console.error('Do not run the built-in output diagnostic yet: it proves disk capture only and cannot unblock this Thalla proof until reference-image input binding is confirmed.');
-      console.error('First provide a reference-capable imagegen path, supplied local proof source PNG inputs outside docs/reference, or explicit reference-capable CLI fallback.');
-    } else if (!builtinDisabled && !builtinDiskConfirmed) {
-      console.error('Because reference-image input binding is already confirmed and built-in disk capture is the remaining blocker, run one tiny diagnostic non-candidate image_gen probe in this same agent context, then run `npm run game:home-field:find-imagegen-output -- --since-minutes=5`.');
-      console.error('Count only a file newer than the probe start; use `--include-temp` for one bounded retry. If a file is found, rerun this preflight with HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 plus HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1.');
-    }
-    console.error('Do not archive stale files before preflight passes.');
+    console.error('Preflight failed. Paid API disabled. Plain OPENAI_API_KEY is intentionally ignored.');
+    console.error('Require a complete 8x4 PNG with square cells of at least 64px. Use built-in image_gen text-only without asking again or provide a fresh authored sheet. Pass --source=<png> with a supplied local proof source PNG path outside docs/reference.');
+    console.error('Do not archive stale files before preflight passes. Do not rerun this preflight with only HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1.');
+    console.error('Do not run the built-in output diagnostic or built-in imagegen retry with references. The queue method gate blocks this unchanged built-in path.');
+    console.error('Checked-in docs/reference style images are style/reference material only. Never attach them or use them as sources.');
     process.exit(1);
   }
 

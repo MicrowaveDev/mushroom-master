@@ -21,7 +21,7 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | A1 | None | Scene lifecycle | PASS |
 | A2 | A1 | Camera and input contract | PASS |
 | B | A2 | Walkable field | PASS |
-| C | A2 | Thalla candidate evidence | BLOCKED |
+| C | A2 | Thalla candidate evidence | READY |
 | D | A2 | Accessible Home controls | PASS |
 | E1 | B, D | Playable development build | PASS |
 | E2a | E1, C and human approval of the exact art | Animated scene | PENDING |
@@ -127,3 +127,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - D · PASS · [evidence](../.agent/tasks/home-field-d/evidence.md) · [independent verdict](../.agent/tasks/home-field-d/verdict.json). 8 criteria passed. 670 unit and 19 browser tests, 7 control rechecks, build passed. E1 must replace the mocked run actions.
 - E1 · PASS · [evidence](../.agent/tasks/home-field-e1/evidence.md) · [independent verdict](../.agent/tasks/home-field-e1/verdict.json). 8 criteria passed. 670 unit, 25 regression and 4 integration browser tests, build passed. One real start and resume of the same run in isolated SQLite. E2a requires C and explicit human approval.
 - C · BLOCKED · [evidence](../.agent/tasks/home-field-c/evidence.md) · [independent verdict](../.agent/tasks/home-field-c/verdict.json). AC1, AC2 and AC8 verified. AC3–AC7 pending. No eligible source in 43 supplied PNGs, blocked proxy has 31 significant colors against 20 allowed. See [recovery steps](../.agent/tasks/home-field-c/problems.md). No public art changed. Resume C with a fresh authored sheet or an approved method change before E2a.
+- CG · PASS · [generation policy evidence](../.agent/tasks/home-field-cg/evidence.md) · [independent verdict](../.agent/tasks/home-field-cg/verdict.json). All 18 hashes verified, 66 CLI and 670 game tests passed. Built-in generation of new local Home Field candidates has standing authorization. Resume C with the current queue and a fresh text-only sheet. The previous palette rejection and separate human promotion gate still apply.

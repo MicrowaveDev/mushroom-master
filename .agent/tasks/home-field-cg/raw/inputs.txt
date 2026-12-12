@@ -1,0 +1,6 @@
+.agent/tasks/home-field-a1/verdict.json PASS manifest f5430d7dd430be435eb17294c4c36ef6fc9270eb91713a5272edf1e415f8fe3b
+.agent/tasks/home-field-a2/verdict.json PASS manifest 0590dcb1f1d3ddf36f3324dd7f4a1d314ba00e547079a835c9998818a3c5c8dd
+.agent/tasks/home-field-b/verdict.json PASS manifest d736e5ebb786891c59fd4eb8c2150842a076bbd57216ae26330bc38152d4dc94
+.agent/tasks/home-field-c/verdict.json BLOCKED manifest 71961d9ff6753bf94080ccf47d920e9f97d58fe845209e4dead6d7cba6b63369
+.agent/tasks/home-field-d/verdict.json PASS manifest 2c6ff5eee362b11f172af924abb0efd79d12dacd697c7d2e0a39ea22cc3b1116
+.agent/tasks/home-field-e1/verdict.json PASS manifest 83cc54660830ec7a48cd05ae039f2947391736a9aff6b45ac55022543182b731

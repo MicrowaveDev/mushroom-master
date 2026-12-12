@@ -215,6 +215,11 @@ function validateSourceGateRecovery(issues, itemId, recovery, queueCommand) {
       }
     }
   }
+  if (!/built-in image_gen.*without asking again.*text-only.*Never attach styleReferences.*paid APIs/.test(recovery.authorization) ||
+      !/8 columns by 4 rows/.test(recovery.textOnlyPrompt) ||
+      !/supplied\/.*SHA-256/.test(recovery.saveSource)) {
+    issues.push(`${itemId}: recovery requires standing text-only authorization and verified local capture`);
+  }
   const requiredText = (recovery.requiredActions || []).join('\n');
   const criteriaText = (recovery.successCriteria || []).join('\n');
   if (!/method-change details/i.test(requiredText) || !/copyable user prompt/i.test(requiredText)) {
@@ -485,11 +490,22 @@ function printPromptPolicy(item) {
   console.log('');
 }
 
+function sourceCommand(item, command) {
+  return localSourceGateBlocked(item) ? command.replace(/--source=\S+/, '--source=<new-source-png>') : command;
+}
+
 function printSourceGateRecovery(item) {
   const recovery = item.sourceGateRecovery;
   if (!recovery || !localSourceGateBlocked(item)) return;
   console.log('SourceGate recovery production attempt:');
   console.log(`  mode: ${recovery.mode}`);
+  console.log(`  ${recovery.authorization}`);
+  console.log(`  Fresh text-only prompt: ${recovery.textOnlyPrompt}`);
+  console.log(`  ${recovery.saveSource}`);
+  console.log('  For either source, screen blocked and exhausted hashes below first. Stop at each failure. Use the same new path in order:');
+  for (const key of ['preflight', 'archiveStale', 'stageLocalSource']) {
+    console.log('    ' + sourceCommand(item, item.commands[key]));
+  }
   if (recovery.summary) console.log(`  summary: ${recovery.summary}`);
   if (recovery.copyablePrompt) {
     console.log('  copyable queue-only prompt:');
@@ -529,9 +545,9 @@ function printLocalSourceMode(item) {
   console.log(`  source exists: ${sourcePathExists(localSourceMode.sourcePath) ? 'yes' : 'no'}`);
   console.log(`  source kind: ${localSourceMode.sourceKind || 'complete 8x4 local state-sheet'}`);
   console.log(`  allowed source: one complete 8x4 local PNG outside ${localSourceMode.sourceMustBeOutside}`);
-  console.log(`  preflight command: ${localSourceMode.preflightCommand}`);
-  console.log(`  archive command: ${localSourceMode.archiveCommand}`);
-  console.log(`  stage command: ${localSourceMode.stageCommand}`);
+  console.log(`  preflight command: ${sourceCommand(item, localSourceMode.preflightCommand)}`);
+  console.log(`  archive command: ${sourceCommand(item, localSourceMode.archiveCommand)}`);
+  console.log(`  stage command: ${sourceCommand(item, localSourceMode.stageCommand)}`);
   console.log(`  stages to: ${localSourceMode.stagesTo}`);
   console.log(`  reference proxy: ${localSourceMode.derivesReferenceProxy}`);
   console.log(`  continue at: ${localSourceMode.continueAt}`);
@@ -585,7 +601,7 @@ function printCommands(item) {
     'preview',
     'recordVerdict'
   ]) {
-    if (item.commands?.[key]) console.log(`  ${key}: ${item.commands[key]}`);
+    if (item.commands?.[key]) console.log(`  ${key}: ${sourceCommand(item, item.commands[key])}`);
   }
   console.log('');
 }
@@ -595,7 +611,7 @@ function printStateSheetGate(item) {
   const localSourceMode = stateSheet.localSourceMode;
   console.log('Production state-sheet gate:');
   if (localSourceMode?.completeStateSheetAllowed && item.activeSourceMode === 'supplied_local_state_sheet') {
-    console.log(`  active mode: supplied local 8x4 source -> ${localSourceMode.stageCommand}`);
+    console.log(`  active mode: supplied local 8x4 source -> ${sourceCommand(item, localSourceMode.stageCommand)}`);
     console.log('  state sheet generation: skipped; staged from supplied source');
     console.log(`  reference proxy: ${localSourceMode.derivesReferenceProxy}`);
   } else {

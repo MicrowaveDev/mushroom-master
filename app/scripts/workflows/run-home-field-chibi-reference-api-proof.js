@@ -225,6 +225,7 @@ function fileHash(filePath) {
 function main() {
   try {
     const opts = parseArgs(process.argv.slice(2));
+    if (!opts.dryRun) throw new Error('Paid API disabled for Home Field. Use the queue text-only recovery or a fresh authored PNG.');
     const promptText = extractReferencePrompt();
     const outputPath = opts.normalizeReference ? apiSourcePath : referencePath;
 

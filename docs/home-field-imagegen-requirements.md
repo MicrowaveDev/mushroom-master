@@ -34,9 +34,9 @@ Every imagegen run must start with a stated scope:
 
 Do not broaden a scoped run because a prompt, helper, or generated output suggests more assets. For the current chibi proof, the scope is `thalla` only.
 
-Queue-backed runs must keep the pasted launcher short and put operational detail in the queue response. The queue command must print, by default, the run title, canonical run doc, prompt-issuance gate, local-source agent instructions, style references, output paths, first-class `--source` commands, validation/evidence commands, stop gates, and final-response fields. For the current Thalla proof, the active default path is not imagegen. It is the supplied complete local state-sheet path in `generationContract.stateSheet.localSourceMode.sourcePath`: `.agent/home-field-workspace/supplied/thalla_tetro_cleaned_2026-06-30.states.source.png`.
+Queue-backed runs must keep the pasted launcher short and put operational detail in the queue response. The queue command must print, by default, the run title, canonical run doc, prompt-issuance gate, local-source agent instructions, style references, output paths, first-class `--source` commands, validation/evidence commands, stop gates, and final-response fields. For the current Thalla proof, text-only generation is authorized before local staging. The rejected historical path is recorded in `generationContract.stateSheet.localSourceMode.sourcePath`: `.agent/home-field-workspace/supplied/thalla_tetro_cleaned_2026-06-30.states.source.png`.
 
-For queue-backed local-source runs, the default queue output must say `issue launcher when: ready`, not `Prompt issuance gate (blocked)`, when a concrete supplied source path is present. The agent instructions must lead with the source path and exact local commands:
+For queue-backed local-source runs, the default queue output must say `issue launcher when: ready`, not `Prompt issuance gate (blocked)`, when a concrete supplied source path passes its gate. The agent instructions must lead with the source path and exact local commands:
 
 - `npm run game:home-field:preflight-chibi-proof -- --source=<queue localSourceMode.sourcePath>`;
 - `npm run game:home-field:archive-stale-chibi-proof -- thalla --source=<queue localSourceMode.sourcePath>`;
@@ -56,47 +56,16 @@ When a queue item is blocked by `sourceGate` and the user asks for another produ
 
 The pipeline requires a real PNG at a known filesystem path. A generated image that is only visible in chat is not enough.
 
-Allowed source paths are:
+Standing authorization covers built-in image_gen for fresh local Home Field candidates without asking again. For Thalla, generate a new complete 8x4 sheet text-only or use a fresh authored PNG. Never attach styleReferences (comparison only), use paid APIs, promote automatically or write public files.
 
-- confirmed built-in imagegen output that the same agent context can save or recover as a file, and for image-guided Thalla proof art can attach or stage the checked-in reference PNGs as actual same-context image inputs;
-- supplied local proof-source PNG inputs named by the run, not checked-in style/reference PNGs;
-- one supplied complete `8x4` local Thalla state-sheet source PNG outside `docs/reference/home-field/`, either from the queue JSON `localSourceMode.sourcePath` or an explicit `--source=<png>` override, staged with `npm run game:home-field:stage-chibi-local-source -- --source=<png>` into `.agent/home-field-workspace/raw/thalla_chibi.states.source.png`; the helper derives `.agent/home-field-workspace/reference/thalla_chibi_turnaround.reference.png` as a non-production reference proxy for evidence and does not run imagegen;
-- explicit paid API fallback only when built-in/imagegen skill output is unavailable for the run and `OPENAI_IMAGEGEN_API_KEY` plus `HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE=1` are configured.
-
-Plain `OPENAI_API_KEY` must not be used as an image-generation trigger for Home Field. The dedicated fallback key is `OPENAI_IMAGEGEN_API_KEY`, so general OpenAI credentials are not silently spent on imagegen.
+Record UTC start before rendering. Omit referenced_image_paths and num_last_images_to_include. Save returned PNG bytes to a unique .agent/home-field-workspace/supplied/<run>.png without overwriting, or claim the single identified fresh output with npm run game:home-field:claim-imagegen-output -- --since=<start-iso> --dest=.agent/home-field-workspace/supplied/<run>.png. Verify PNG decoding, dimensions and all 32 cells, compare SHA-256 of original and saved bytes (shasum -a 256), record prompt, time, path and hash. Stop on missing, ambiguous, mismatched or rejected output. A chat render alone is insufficient.
 
 Do not report a generated asset as complete until the PNG exists at the documented repo path and the stage-specific verifier has passed. A filesystem path to a PNG under `docs/reference/home-field/` is reference material only. It is not a source-input method, not a proof source PNG, and not a substitute for actual reference-image binding in the generation call. For the built-in imagegen path only, loading each local reference PNG with `view_image` is allowed as the current imagegen skill's same-context input-staging step when the next built-in `image_gen` call explicitly uses those visible images as references. Passive viewing, path listing, or a later text-only prompt still does not count.
 
 ### IG-3. Preflight Must Be The First Expensive Gate
 
-When a family-specific preflight exists, run it immediately after the launcher/context command and before expensive setup. Do not spawn generation/review sub-agents, read the full reference stack, archive stale files, replace candidate folders, or start a regeneration flow until preflight says a real source PNG path is available.
-
-For chibi:
-
-```bash
-npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof
-npm run game:home-field:preflight-chibi-proof -- --source=<queue localSourceMode.sourcePath>
-```
-
-Fresh Codex sessions do not inherit shell environment variables or capability confirmations from prior chats. Prefer the built-in/imagegen skill path when it can both save discoverable PNGs and attach or stage the checked-in reference PNGs as actual same-context image inputs. If the current imagegen skill says local images become usable inputs after `view_image`, load all required reference PNGs in the same context before the built-in `image_gen` call and explicitly name them as input images in that call. If the launcher/user explicitly confirms that Codex Desktop built-in imagegen can do both from the same agent context, run the chibi proof helper commands with:
-
-```bash
-HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1 <command>
-```
-
-Use the paid API fallback only when the built-in/imagegen skill output path is unavailable for this run. Its explicit env file must contain both:
-
-```bash
-OPENAI_IMAGEGEN_API_KEY=<imagegen-only-key>
-HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE=1
-```
-
-Do not search neighboring repos for credentials, guess `mushroom-master/.env`, or treat ambient `OPENAI_API_KEY` as usable for image generation. Plain `OPENAI_API_KEY` is intentionally ignored by the Home Field chibi preflight and API helper.
-
-If preflight fails, stop and report the image-output blocker. Do not archive stale evidence, delete files, create deterministic fallback art, or pretend that existing `.agent` files prove a fresh run. This is an intentional clean block, not a failed imagegen attempt.
-
-The chibi preflight must also read the structured queue method gate. If the queue marks the built-in same-context path as blocked or exhausted, preflight must not pass from `HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1` plus `HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1` alone, and it must not suggest the built-in disk-output diagnostic. In that state, only a non-built-in path such as explicit paid API fallback, supplied local proof source PNGs outside `docs/reference`, or a different queue-approved generation method can pass.
-
+Run `npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof` first. Use its SourceGate recovery production attempt when the recorded `localSourceMode.sourcePath` is blocked. Keep the original under `.agent/home-field-workspace/supplied/` and verify its SHA-256 against the saved bytes and exclusions. Pass the same fresh `--source` to preflight, archive and stage in order. Stop on failure. Verify and palette-audit the derived reference proxy and grouped sheet before split, then follow all candidate, evidence, preview, visual and verdict gates. Human approval remains separate.
+For Thalla the queue check precedes source creation. Local preflight requires a saved file. Neither legacy flags nor credentials bypass it. Do not infer an env file or run reference probes.
 For supplied complete local state-sheet source runs, preflight should print whether the single local PNG is a complete `8x4` sheet with square cells. For queue-backed runs, use the queue-owned source path with `--source` for preflight, archive, and stage. A different supplied local state-sheet PNG must also use `--source` or a queue source-path update, never an ambient runtime override. After preflight and stale-file archive pass, use:
 
 ```bash
@@ -105,48 +74,13 @@ npm run game:home-field:stage-chibi-local-source -- --source=<queue localSourceM
 
 Then verify and audit both the derived reference proxy and staged state sheet before splitting. Do not reinterpret this mode as permission to run reference imagegen, to reuse stale `.agent` files, or to treat `docs/reference/home-field/*.png` as proof sources.
 
-Prompt issuance is source-hash gated. A supplied local `sourcePath` can make the queue ready only until that exact source hash fails a hard verifier, palette audit, or visual gate. After a failed source run, the queue must record a `sourceGate` with rollout, source hash, failed command, evidence counts, and next action; the default queue output must stop issuing a production launcher for that same hash. Preflight must reject a `--source` PNG whose sha256 matches a blocked `sourceGate`, even if the file exists and still has a complete `8x4` layout. Continue only after replacing `generationContract.stateSheet.localSourceMode.sourcePath` with a new authored complete `8x4` local source outside `docs/reference`. A palette-cleanup/repair method is allowed only as an explicit secondary candidate-repair method with manifest evidence and the same visual gates.
+Prompt issuance is source-hash gated. A supplied local `sourcePath` can make the queue ready only until that exact source hash fails a hard verifier, palette audit, or visual gate. After a failed source run, the queue must record a `sourceGate` with rollout, source hash, failed command, evidence counts, and next action; the default queue output must stop issuing a production launcher for that same hash. Preflight must reject a `--source` PNG whose sha256 matches a blocked `sourceGate`, even if the file exists and still has a complete `8x4` layout. Pass `--source` with a new authored complete `8x4` local source outside `docs/reference`. A palette-cleanup/repair method is allowed only as an explicit secondary candidate-repair method with manifest evidence and the same visual gates.
 
-The queue must also record any repair lineage that already reached a `needs_regen` verdict, and any recovery source/candidate the user rejected for missing the required style read, in `sourceGateRecovery.exhaustedRepairSources`, including the source hash and candidate hash. This includes candidates that pass mechanical gates but are only relative improvements over older rejected lineages. The default queue printer and `preflight-chibi-proof -- --source=<png>` must reject those exhausted source hashes before archive/stage. A later repair attempt is valid only if it uses a stronger explicit method and produces source/candidate hashes not listed as exhausted. If the only available replacement source is an exhausted repair source, stop and report missing fresh authored-source capability instead of rerunning gates or committing the same verdict.
+The queue must also record any repair lineage that already reached a `needs_regen` verdict, and any recovery source/candidate the user rejected for missing the required style read, in `sourceGateRecovery.exhaustedRepairSources`, including the source hash and candidate hash. This includes candidates that pass mechanical gates but are only relative improvements over older rejected lineages. The default queue printer and `preflight-chibi-proof -- --source=<png>` must reject those exhausted source hashes before archive/stage. A later repair attempt is valid only if it uses a stronger explicit method and produces source/candidate hashes not listed as exhausted. If text-only capture is unavailable and the only available replacement source is an exhausted repair source, stop and report missing fresh authored-source capability instead of rerunning gates or committing the same verdict.
 
 Do not evaluate a sourceGate-blocked run as "healthy" when the active user request was production-ready PNGs. It can be healthy queue behavior and still be an incomplete production attempt. The correct next handoff is either a blocker report, when the user asked only for diagnosis, or the queue-only `sourceGateRecovery.copyablePrompt`, when the user asked for another production-ready run. The receiving agent must then use the printed queue `SourceGate recovery production attempt` results for the actual new-source or repair-method workflow.
 
-The same default-path rule applies to `npm run game:home-field:next -- --preset=chibi-proof` and `app/shared/home-field/RUN_CHIBI_PROOF_PROMPT.md`: their default Thalla local-source output must not tell the worker to attach `docs/reference` images to imagegen, run `chibi-reference-api-proof`, claim built-in outputs, or regenerate the state sheet. They may show inactive method history only by pointing to the queue `--show-fallbacks` view or, for fallback tooling, by running `npm run game:home-field:next -- --preset=chibi-proof -- --show-fallbacks`.
-
-For paid API fallback only, preflight uses:
-
-```bash
-npm run game:home-field:preflight-chibi-proof -- --env-file=<explicit-env-file>
-```
-
-If the intended path is built-in imagegen and preflight fails only because built-in disk output is unconfirmed while reference-image input binding is already confirmed, one narrow diagnostic exception is allowed before the clean stop: run exactly one tiny non-candidate built-in `image_gen` probe in the same agent context that would run imagegen. The probe must not depict Thalla, a Home Field asset, a reference sheet, or a state sheet, and it must not archive or mutate candidate files. Do not run this probe when reference-image input binding is unavailable; it proves file capture only and cannot unblock current Thalla proof art by itself.
-
-After that diagnostic render, run:
-
-```bash
-npm run game:home-field:find-imagegen-output -- --since-minutes=5
-```
-
-Count only a file whose timestamp is newer than the probe start, and record its path, timestamp, and hash. Use `--include-temp` for only one bounded retry. If a file is found, rerun preflight with `HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1` plus `HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1`. Current Thalla reference generation requires that binding: set `HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1` only when the actual imagegen call can attach or use the checked-in PNGs as same-context image inputs. A `view_image` call counts only as the built-in tool's input-staging step when the following built-in `image_gen` call explicitly uses those visible images as references. Passive viewing, mentioning the PNGs in the text prompt, or listing repository paths to them is not reference-image binding. If no file is found, or if reference-image binding is unavailable, stop and ask for fresh proof source PNG inputs or explicit reference-capable paid API fallback; do not run broad filesystem searches, create fallback art, run a disk-output probe, or move stale evidence.
-
-For actual proof art after preflight passes, do not repeat the manual finder/copy/hash/verifier loop. If built-in imagegen writes a discoverable file outside the repo, claim it into the documented proof path:
-
-```bash
-npm run game:home-field:claim-imagegen-output -- --since=<render-start-iso> --dest=<documented-path> --verify=<reference|state-sheet>
-```
-
-For the Thalla reference sheet through paid API fallback, do not hand-roll credential discovery, Python SDK setup, prompt extraction, resize normalization, verifier, palette audit, and blocker-note writing. Use:
-
-```bash
-npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof
-npm run game:home-field:preflight-chibi-proof -- --env-file=<explicit-env-file>
-npm run game:home-field:archive-stale-chibi-proof -- thalla --env-file=<explicit-env-file>
-npm run game:home-field:chibi-reference-api-proof -- --env-file=<explicit-env-file>
-```
-
-Load fallback credentials through the explicit env file instead of searching neighboring repos, assuming inherited shell state, or guessing `mushroom-master/.env`. The structured queue item records `doNotInferEnvFile: true`; rollout `codex-019f1dbd-e6dd-70e0-a7fe-53977b1cc831` correctly blocked because the guessed `.env` did not provide the required imagegen fallback environment. Future paid API fallback files must contain `OPENAI_IMAGEGEN_API_KEY` and `HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE=1`; plain `OPENAI_API_KEY` does not count. The helper keeps the prompt source in `npm run game:home-field:next -- --preset=chibi-proof`, passes the checked-in reference PNGs as actual `--image` inputs, preserves an API-size source PNG, normalizes it to the current `512x384` sprite-box reference when needed, then runs `verify-chibi-proof-files -- --reference` and `palette-audit --fail-on-bloat` serially. A normalized reference still fails if palette bloat, status ornament, hair/wig reads, or other visual gate issues remain.
-
-This helper is reference-only. It does not produce production-ready sprites by itself. After the reference gate passes, the grouped `8x4` state sheet must be generated through a reference-capable image path with the approved reference PNG attached as an actual image input. If only prompt-text state-sheet generation is available, stop and report the production-readiness blocker rather than burning another unguided attempt.
+The same default-path rule applies to `npm run game:home-field:next -- --preset=chibi-proof` and `app/shared/home-field/RUN_CHIBI_PROOF_PROMPT.md`: their default Thalla local-source output must not tell the worker to attach `docs/reference` images to imagegen, run `chibi-reference-api-proof`, or regenerate a staged state sheet. They may show inactive method history only by pointing to the queue `--show-fallbacks` view or, for fallback tooling, by running `npm run game:home-field:next -- --preset=chibi-proof -- --show-fallbacks`.
 
 The claim helper considers only files newer than `--since`, copies the newest bounded result, records source/destination hashes, and runs the matching chibi file verifier. Keep `game:home-field:find-imagegen-output` for the one diagnostic preflight probe only.
 
@@ -176,7 +110,7 @@ Every run must preserve enough evidence to explain where the asset came from:
 
 Rejected source images and candidates are negative examples. Archive them under `.agent/home-field-workspace/rejected/` when the workflow says to clear the live workspace; do not delete them as a way to make the evidence simpler.
 
-For Thalla chibi proof reruns, use `npm run game:home-field:archive-stale-chibi-proof -- thalla --env-file=<explicit-env-file>` instead of ad hoc `rg`, `find`, or shell moves. The helper reruns preflight with the same explicit environment and moves only the documented live reference, raw, and candidate paths after preflight passes.
+For Thalla chibi proof reruns, use `npm run game:home-field:archive-stale-chibi-proof -- thalla --source=<new-source-png>` instead of ad hoc `rg`, `find`, or shell moves. The helper reruns preflight with the same explicit source and moves only the documented live reference, raw, and candidate paths after preflight passes.
 
 ### IG-6. Prompt For Runtime Assets, Not Pretty Standalone Pictures
 
@@ -274,7 +208,7 @@ Object-layer assets need transparent backgrounds, broad silhouettes, safe visibl
 
 ### Chibi
 
-Active-roster chibi candidates must follow `docs/home-field-chibi-candidate-contract.md`. The current proof is `thalla` only, candidate-only, with one non-production reference sheet followed by one coherent grouped `8x4` state sheet split into 32 character-only frames. The grouped sheet must author idle bob and walk motion; post-split processing may not synthesize animation. Character-only means no detached motion/action lines, squiggle marks, speed lines, punctuation-like accents, text marks, stray specks, baked shadows, floor/background pieces, or other non-character components outside the main sprite body. Generate chibis with a deliberately small sprite palette: prefer `12-18` artist-visible colors and stay under `20`, excluding transparency and chroma-key.
+Active-roster chibi candidates must follow `docs/home-field-chibi-candidate-contract.md`. The current proof is `thalla` only, candidate-only, with a derived non-production reference proxy and one coherent grouped `8x4` state sheet split into 32 character-only frames. The grouped sheet must author idle bob and walk motion; post-split processing may not synthesize animation. Character-only means no detached motion/action lines, squiggle marks, speed lines, punctuation-like accents, text marks, stray specks, baked shadows, floor/background pieces, or other non-character components outside the main sprite body. Generate chibis with a deliberately small sprite palette: prefer `12-18` artist-visible colors and stay under `20`, excluding transparency and chroma-key.
 
 Run the palette audit helper on each chibi proof stage before treating palette discipline as reviewed:
 
