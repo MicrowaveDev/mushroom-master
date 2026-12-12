@@ -1,0 +1,49 @@
+
+> telegram-mushroom-archiver@1.0.0 game:test:e2e
+> node app/scripts/runners/run-game-playwright.js --suite=e2e
+
+[game:test:e2e] backend port 3321
+[game:test:e2e] frontend port 4374
+[WebServer] (node:32510) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:32587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:32641) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] Warning: vendor/backpack-game-core/src/vue/components/ArtifactGridBoard.js is dynamically imported by vendor/backpack-game-core/src/vue/pages/HomeScreen.js but also statically imported by vendor/backpack-game-core/src/vue/components.js, vendor/backpack-game-core/src/vue/components/HomeSocialSidebar.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] (node:33050) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:33305) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 7 tests using 1 worker
+
+(node:33698) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:33698) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/7] tests/game/home-field-controls.spec.js:76:3 › [Req 15-B] [Req 15-C] [Req 15-G] [Req 15-K] HUD and simultaneous Arena actions mobile
+[2/7] tests/game/home-field-controls.spec.js:120:3 › [Req 15-F] [Req 15-J] [Req 15-M] localized drawer, Journey and Telegram Back mobile
+[3/7] tests/game/home-field-controls.spec.js:76:3 › [Req 15-B] [Req 15-C] [Req 15-G] [Req 15-K] HUD and simultaneous Arena actions desktop
+[4/7] tests/game/home-field-controls.spec.js:120:3 › [Req 15-F] [Req 15-J] [Req 15-M] localized drawer, Journey and Telegram Back desktop
+[5/7] tests/game/home-field-controls.spec.js:170:1 › [Req 15-A] [Req 15-E] no selection opens the classic picker
+[6/7] tests/game/home-field-controls.spec.js:182:3 › [Req 15-D] daily cap suppresses both paths, active=false
+[7/7] tests/game/home-field-controls.spec.js:182:3 › [Req 15-D] daily cap suppresses both paths, active=true
+  7 passed (18.3s)

@@ -142,6 +142,18 @@ Development checkpoint B (same authenticated development entry)
   Screenshots: .agent/tasks/home-field-b/raw/screenshots/{mobile,desktop}-{1,2,3}.png
   Frames show spawn, the walk toward Arena and arrival. debug.png shows collision.
 
+Development checkpoint D (same entry, simulated Arena only)
+  [Req 15-C/G/K] Walk to a gate or focus it and press Enter/Space. The direct Arena
+  button below the field uses the same selected-hero decision. Dev shows a preview
+  notice. Playwright injects deferred start/resume mocks and tests retry.
+  [Req 15-D/E] At limit both field actions explain the lock. Classic retains resume.
+  Missing selection opens the classic roster. Initial onboarding is unchanged.
+  [Req 15-F/J/M] Stats expands under the HUD. Journey opens a localized dialog.
+  Escape or Telegram Back closes the dialog first, then Stats. RU/EN preserves position.
+  Test: PLAYWRIGHT_SPEC=home-field-controls.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-d/raw/screenshots/{hud,stats,journey}-{mobile,desktop}.png
+  E1 interface: .agent/tasks/home-field-d/handoff.md
+
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeFieldCanvasScene.js (Phaser canvas)
   Plan: docs/home-field-ingame-plan.md

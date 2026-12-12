@@ -1,0 +1,92 @@
+
+> telegram-mushroom-archiver@1.0.0 game:test:e2e
+> node app/scripts/runners/run-game-playwright.js --suite=e2e
+
+[game:test:e2e] backend port 3321
+[game:test:e2e] frontend port 4374
+[WebServer] (node:29461) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] [create-app] web/src is newer than web/dist (src=2026-12-12T22:31:18.847Z, dist=2026-12-12T22:29:14.350Z). Express serves dist, so the running app would load the OLD CSS/JS bundle. Auto-rebuilding now...
+
+[WebServer] (node:29519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] Warning: vendor/backpack-game-core/src/vue/components/ArtifactGridBoard.js is dynamically imported by vendor/backpack-game-core/src/vue/pages/HomeScreen.js but also statically imported by vendor/backpack-game-core/src/vue/components.js, vendor/backpack-game-core/src/vue/components/HomeSocialSidebar.js, dynamic import will not move module into another chunk.
+[WebServer] 
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] (node:29537) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:29574) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] Warning: vendor/backpack-game-core/src/vue/components/ArtifactGridBoard.js is dynamically imported by vendor/backpack-game-core/src/vue/pages/HomeScreen.js but also statically imported by vendor/backpack-game-core/src/vue/components.js, vendor/backpack-game-core/src/vue/components/HomeSocialSidebar.js, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[WebServer] (node:29618) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:29691) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 19 tests using 1 worker
+
+(node:30019) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:30019) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/19] tests/game/home-field-controls.spec.js:68:3 › [Req 15-B] [Req 15-C] [Req 15-G] [Req 15-K] HUD and simultaneous Arena actions mobile
+[2/19] tests/game/home-field-controls.spec.js:116:3 › [Req 15-F] [Req 15-J] [Req 15-M] localized drawer, Journey and Telegram Back mobile
+[3/19] tests/game/home-field-controls.spec.js:68:3 › [Req 15-B] [Req 15-C] [Req 15-G] [Req 15-K] HUD and simultaneous Arena actions desktop
+[4/19] tests/game/home-field-controls.spec.js:116:3 › [Req 15-F] [Req 15-J] [Req 15-M] localized drawer, Journey and Telegram Back desktop
+[5/19] tests/game/home-field-controls.spec.js:166:1 › [Req 15-A] [Req 15-E] no selection opens the classic picker
+[6/19] tests/game/home-field-controls.spec.js:178:3 › [Req 15-D] daily cap suppresses both paths, active=false
+[7/19] tests/game/home-field-controls.spec.js:178:3 › [Req 15-D] daily cap suppresses both paths, active=true
+[8/19] tests/game/home-field-d-camera.spec.js:13:1 › [Req 15-B] historical cover zoom loses both entrances in portrait
+tests/game/home-field-d-camera.spec.js:13:1 › [Req 15-B] historical cover zoom loses both entrances in portrait
+cover { zoom: 1.055, centers: [ 494.62, -104.62 ] }
+
+[9/19] tests/game/home-field-d-camera.spec.js:94:1 › [Req 15-B] [Req 15-J] gates, labels and pointer alignment survive rotation and locale
+tests/game/home-field-d-camera.spec.js:94:1 › [Req 15-B] [Req 15-J] gates, labels and pointer alignment survive rotation and locale
+camera {"size":{"width":1280,"height":800},"measured":[{"id":"arena","frame":{"x":499.2,"y":52.176000000000016,"width":206.4,"height":169.24799999999996},"worldBounds":{"type":5,"x":1008,"y":178.96,"width":344,"height":282.0799999999999},"visible":true,"error":0.000027026847937186437},{"id":"journey","frame":{"x":162.52800000000002,"y":55.78800000000001,"width":198.144,"height":162.02399999999997},"worldBounds":{"type":5,"x":446.88,"y":184.98,"width":330.24,"height":270.03999999999996},"visible":true,"error":0.00001538574866786203},{"id":"player","frame":{"x":406.704,"y":345,"width":50.59200000000003,"height":55.8},"worldBounds":{"type":5,"x":853.84,"y":667,"width":84.32000000000005,"height":93},"visible":true,"error":0.000027244241100882777}]}
+
+camera {"size":{"width":390,"height":844},"measured":[{"id":"arena","frame":{"x":223.03125,"y":59.964218750000015,"width":122.953125,"height":100.82156249999997},"worldBounds":{"type":5,"x":1008,"y":178.96,"width":344,"height":282.0799999999999},"visible":true,"error":0},{"id":"journey","frame":{"x":22.474687499999987,"y":62.11589843750001,"width":118.035,"height":96.51820312499999},"worldBounds":{"type":5,"x":446.88,"y":184.98,"width":330.24,"height":270.03999999999996},"visible":true,"error":0},{"id":"player","frame":{"x":159.42666666666668,"y":215.64062500000003,"width":47.14666666666667,"height":51.99999999999998},"worldBounds":{"type":5,"x":830.0461930783242,"y":614.5136612021859,"width":131.90761384335156,"height":145.48633879781414},"visible":true,"error":0}]}
+
+camera {"size":{"width":844,"height":390},"measured":[{"id":"arena","frame":{"x":243.66666666666669,"y":25.863333333333344,"width":100.33333333333334,"height":82.27333333333331},"worldBounds":{"type":5,"x":1008,"y":178.96,"width":344,"height":282.0799999999999},"visible":true,"error":0.000022856129698508443},{"id":"journey","frame":{"x":80.00666666666666,"y":27.619166666666672,"width":96.32000000000001,"height":78.76166666666666},"worldBounds":{"type":5,"x":446.88,"y":184.98,"width":330.24,"height":270.03999999999996},"visible":true,"error":0.00002281651803200057},{"id":"player","frame":{"x":187.42666666666665,"y":143.33333333333334,"width":47.14666666666669,"height":51.999999999999986},"worldBounds":{"type":5,"x":815.1771428571428,"y":581.7142857142858,"width":161.64571428571435,"height":178.28571428571422},"visible":true,"error":0.000021580907476564434}]}
+
+camera {"size":{"width":390,"height":844},"measured":[{"id":"arena","frame":{"x":223.03125,"y":59.964218750000015,"width":122.953125,"height":100.82156249999997},"worldBounds":{"type":5,"x":1008,"y":178.96,"width":344,"height":282.0799999999999},"visible":true,"error":0},{"id":"journey","frame":{"x":22.474687499999987,"y":62.11589843750001,"width":118.035,"height":96.51820312499999},"worldBounds":{"type":5,"x":446.88,"y":184.98,"width":330.24,"height":270.03999999999996},"visible":true,"error":0},{"id":"player","frame":{"x":159.42666666666668,"y":215.64062500000003,"width":47.14666666666667,"height":51.99999999999998},"worldBounds":{"type":5,"x":830.0461930783242,"y":614.5136612021859,"width":131.90761384335156,"height":145.48633879781414},"visible":true,"error":0}]}
+
+camera {"size":{"width":1440,"height":900},"measured":[{"id":"arena","frame":{"x":549.6,"y":59.19800000000001,"width":232.20000000000002,"height":190.40399999999997},"worldBounds":{"type":5,"x":1008,"y":178.96,"width":344,"height":282.0799999999999},"visible":true,"error":0.0000055234678696837055},{"id":"journey","frame":{"x":170.844,"y":63.261499999999984,"width":222.91200000000003,"height":182.277},"worldBounds":{"type":5,"x":446.88,"y":184.98,"width":330.24,"height":270.03999999999996},"visible":true,"error":0.000015012747757509586},{"id":"player","frame":{"x":445.54200000000003,"y":388.625,"width":56.91600000000004,"height":62.775000000000006},"worldBounds":{"type":5,"x":853.84,"y":667,"width":84.32000000000005,"height":93},"visible":true,"error":0.000010863806810256637}]}
+
+camera {"size":{"width":900,"height":1440},"measured":[{"id":"arena","frame":{"x":519.3333333333334,"y":66.25523809523813,"width":262.0952380952381,"height":214.91809523809516},"worldBounds":{"type":5,"x":1008,"y":178.96,"width":344,"height":282.0799999999999},"visible":true,"error":0.00001610170252790558},{"id":"journey","frame":{"x":91.81333333333333,"y":70.8419047619048,"width":251.61142857142858,"height":205.74476190476187},"worldBounds":{"type":5,"x":446.88,"y":184.98,"width":330.24,"height":270.03999999999996},"visible":true,"error":0.0000068833848833783556},{"id":"player","frame":{"x":401.8780952380953,"y":438.0952380952381,"width":64.24380952380956,"height":70.85714285714285},"worldBounds":{"type":5,"x":853.84,"y":667,"width":84.32000000000005,"height":93},"visible":true,"error":0.000016570332133085824}]}
+
+camera {"size":{"width":390,"height":844},"measured":[{"id":"arena","frame":{"x":208.40625,"y":56.76984375000001,"width":114.890625,"height":94.21031249999997},"worldBounds":{"type":5,"x":1008,"y":178.96,"width":344,"height":282.0799999999999},"visible":true,"error":5.684341886080802e-14},{"id":"journey","frame":{"x":21.000937499999992,"y":58.7804296875,"width":110.295,"height":90.189140625},"worldBounds":{"type":5,"x":446.88,"y":184.98,"width":330.24,"height":270.03999999999996},"visible":true,"error":5.684341886080802e-14},{"id":"player","frame":{"x":147.42666666666668,"y":198.828125,"width":47.146666666666675,"height":52},"worldBounds":{"type":5,"x":825.4178557504873,"y":604.3040935672515,"width":141.16428849902536,"height":155.69590643274853},"visible":true,"error":0}]}
+
+[10/19] tests/game/home-field-d-move.spec.js:90:5 › [Req 15-G] [Req 15-H] tap to arena from spawn
+[11/19] tests/game/home-field-d-move.spec.js:90:5 › [Req 15-G] [Req 15-H] hold to arena from spawn
+[12/19] tests/game/home-field-d-move.spec.js:90:5 › [Req 15-G] [Req 15-H] mouse to arena from spawn
+[13/19] tests/game/home-field-d-move.spec.js:90:5 › [Req 15-G] [Req 15-H] keys to arena from spawn
+[14/19] tests/game/home-field-d-move.spec.js:90:5 › [Req 15-G] [Req 15-H] tap to journey from spawn
+[15/19] tests/game/home-field-d-move.spec.js:90:5 › [Req 15-G] [Req 15-H] hold to journey from spawn
+[16/19] tests/game/home-field-d-move.spec.js:90:5 › [Req 15-G] [Req 15-H] mouse to journey from spawn
+[17/19] tests/game/home-field-d-move.spec.js:90:5 › [Req 15-G] [Req 15-H] keys to journey from spawn
+[18/19] tests/game/home-field-d-move.spec.js:137:1 › [Req 15-H] blocked tap, redirect behind bush, replace Arena with Journey and dwell
+[19/19] tests/game/home-field-d-move.spec.js:159:1 › [Req 15-B] [Req 15-H] phone edges, rotation and classic teardown during a walk
+  19 passed (59.4s)

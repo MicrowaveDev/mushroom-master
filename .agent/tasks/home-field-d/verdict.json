@@ -1,0 +1,135 @@
+{
+  "reviewer": "review_d",
+  "base": "250a170b1cd8425dd8848a3c908086a75ffe6f19",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "2c6ff5eee362b11f172af924abb0efd79d12dacd697c7d2e0a39ea22cc3b1116",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/screenshots/hud-mobile.json",
+        "raw/screenshots/hud-mobile.png",
+        "raw/screenshots/hud-desktop.json",
+        "raw/screenshots/hud-desktop.png",
+        "raw/screenshots/stats-mobile.json",
+        "raw/screenshots/stats-mobile.png",
+        "raw/screenshots/stats-desktop.json",
+        "raw/screenshots/stats-desktop.png"
+      ],
+      "reviewEvidence": "raw/screenshots/hud-{mobile,desktop}, stats-desktop, raw/controls.txt",
+      "verification": "Герой, уровень, баланс, лимит и управление под полем видны без перекрытия."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/browser.txt",
+        "raw/tap-arena.json",
+        "raw/mouse-arena.json",
+        "raw/screenshots/mobile-1.json",
+        "raw/screenshots/mobile-1.png",
+        "raw/screenshots/mobile-2.json",
+        "raw/screenshots/mobile-2.png",
+        "raw/screenshots/mobile-3.json",
+        "raw/screenshots/mobile-3.png"
+      ],
+      "reviewEvidence": "HomeField.js:56–79, home-field-controls.spec.js:64–118, raw/tap-arena.json, mobile-1…3.png",
+      "verification": "Enter и вход одним тактом вызывают один Start или Resume. Повторы блокируются."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md"
+      ],
+      "reviewEvidence": "home-field-controls.spec.js:170–179, независимая проверка entry и activate",
+      "verification": "Нет выбора — фокус на первом персонаже. Неизвестный и устаревший ID не запускают игру."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/screenshots/locked-active.json",
+        "raw/screenshots/locked-active.png",
+        "raw/screenshots/locked-new.json",
+        "raw/screenshots/locked-new.png"
+      ],
+      "reviewEvidence": "raw/screenshots/locked-active.png, home-field-controls.spec.js:182–203",
+      "verification": "Лимит блокирует оба действия, доступно объяснение. Классический Resume сохранён."
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md"
+      ],
+      "reviewEvidence": "HomeField.js:73–78, home-field-controls.spec.js:105–117",
+      "verification": "Отказ освобождает блокировку и разрешает повтор."
+    },
+    "AC6": {
+      "status": "PASS",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/screenshots/journey-mobile.json",
+        "raw/screenshots/journey-mobile.png",
+        "raw/screenshots/journey-desktop.json",
+        "raw/screenshots/journey-desktop.png"
+      ],
+      "reviewEvidence": "raw/screenshots/journey-mobile.png, home-field-controls.spec.js:120–168",
+      "verification": "Journey без запроса, Back и Escape сначала закрывают диалог, затем статистику. Подписка снимается."
+    },
+    "AC7": {
+      "status": "PASS",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/screenshots/journey-mobile.json",
+        "raw/screenshots/journey-mobile.png",
+        "raw/screenshots/journey-desktop.json",
+        "raw/screenshots/journey-desktop.png"
+      ],
+      "reviewEvidence": "home-field-controls.spec.js:120–148, raw/controls.txt",
+      "verification": "Смена RU → EN сохраняет canvas и координаты после движения."
+    },
+    "AC8": {
+      "status": "PASS",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/browser.txt",
+        "raw/tap-arena.json",
+        "raw/mouse-arena.json",
+        "raw/unit.txt",
+        "raw/build.txt",
+        "handoff.md",
+        "raw/screenshots/desktop-1.json",
+        "raw/screenshots/desktop-1.png",
+        "raw/screenshots/desktop-2.json",
+        "raw/screenshots/desktop-2.png",
+        "raw/screenshots/desktop-3.json",
+        "raw/screenshots/desktop-3.png",
+        "raw/screenshots/debug-laptop.json",
+        "raw/screenshots/debug-laptop.png"
+      ],
+      "reviewEvidence": "raw/{browser,controls,build,unit}.txt, 16 JSON, PNG обоих размеров и мобильная последовательность, handoff.md",
+      "verification": "670 unit, 19 браузерных проверок, повторно 7 проверок управления, сборка успешна."
+    }
+  },
+  "findings": [],
+  "independentChecks": "git diff --check, проверка манифеста и 24 комбинации вызовов методов с разным порядком событий, выбором героя, лимитом и активным забегом. Все прошли. Записывающие тесты ревьюер не перезапускал.",
+  "limitations": "Реальный Telegram и сетевой запуск остаются за пределами D."
+}

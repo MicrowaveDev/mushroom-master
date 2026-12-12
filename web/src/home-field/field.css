@@ -70,3 +70,104 @@
   width: 100% !important;
   height: 100% !important;
 }
+
+.field-shell .field-gate {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  overflow: visible;
+}
+.field-locked .field-gate--arena, .field-empty .field-gate--arena {
+  backdrop-filter: saturate(.55);
+  border-radius: 50% 50% 16% 16%;
+}
+.field-empty .field-gate--arena::before,
+.field-locked .field-gate--arena::before {
+  content: '?';
+  margin: auto;
+  color: white;
+  font: bold 22px Georgia, serif;
+  background: #382f25;
+  border-radius: 50%;
+  padding: 5px 10px;
+}
+.field-locked .field-gate--arena { backdrop-filter: grayscale(.9) brightness(.65); }
+.field-locked .field-gate--arena::before { content: '🔒'; }
+.field-shell button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }
+.field-shell .field-gate:focus-visible { outline-color: #fff4b6; }
+
+.field-hud, .field-dialog {
+  background: #fffaf0;
+  border: 1px solid #d9c6a6;
+  border-radius: 20px;
+  padding: 14px;
+  color: #422f20;
+  box-shadow: 0 4px 12px #6244100d;
+}
+.field-info, .field-hero, .field-actions, .field-values {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.field-info { justify-content: space-between; }
+.field-hero img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  object-position: center 24%;
+  border: 2px solid #bd9456;
+  border-radius: 50%;
+  background: #eadbb9;
+}
+.field-hero strong { font-size: 19px; }
+.field-hero small { display: block; color: #67523e; margin-top: 3px; }
+.field-values {
+  background: #eef0dc;
+  border-radius: 13px;
+  padding: 8px 0;
+  color: #425432;
+  font-size: 13px;
+  text-align: center;
+  gap: 0;
+}
+.field-values div { flex: 1; padding-inline: 12px; white-space: nowrap; }
+.field-values div + div { border-left: 1px solid #cbd1b6; }
+.field-values b { display: block; margin-top: 3px; font-size: 16px; }
+.field-actions { margin-top: 12px; }
+.field-hud button, .field-dialog button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+  border-radius: 13px;
+}
+.field-hud .field-main {
+  flex: 1;
+  background: linear-gradient(#ad5027, #853417);
+  color: #fff8db;
+  border: 1px solid #793018;
+  box-shadow: inset 0 1px #ffca79, 0 2px #68321e;
+  font: bold 18px Georgia, serif;
+}
+.field-hud .field-main[aria-disabled=true], .field-hud .field-main:disabled {
+  background: #625744;
+  box-shadow: none;
+}
+.field-dialog { width: min(340px, 85vw); text-align: center; margin: auto; }
+.field-dialog::backdrop { background: #25302480; }
+#field-stats { display: grid; gap: 10px; margin-top: 10px; }
+@container (min-width: 641px) {
+  #field-stats { grid-template-columns: 1fr auto; align-items: center; }
+}
+@container (max-width: 640px) {
+  .field-info { align-items: stretch; flex-direction: column; }
+  .field-values div { padding-inline: 3px; white-space: normal; }
+  .field-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .field-actions .field-main { grid-column: 1 / -1; grid-row: 1; }
+}
+@media (max-height: 700px) and (orientation: landscape) {
+  .field-hud { padding: 0; border: none; background: none; display: flex; flex-direction: column; gap: 10px; }
+  .field-actions { order: -1; margin: 0; display: flex; gap: 4px; }
+  .field-actions button { padding: 4px 6px; font-size: 13px; }
+}

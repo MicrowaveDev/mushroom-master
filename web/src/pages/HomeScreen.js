@@ -93,12 +93,18 @@ export const HomeScreen = {
     }
   },
   methods: {
+    async openRoster() {
+      this.useClassic = true;
+      await this.$nextTick();
+      document.querySelector('.home-mushroom-row')?.focus();
+    },
     resolveWalletSurface() {
       return globalThis.Telegram?.WebApp ? 'telegram_mini_app' : 'web';
     }
   },
   template: `
-    <HomeField v-if="showFieldOption && !useClassic" :t="t" :hero-id="normalizedState.bootstrap.activeCharacterId" @classic="useClassic = true" />
+    <HomeField v-if="showFieldOption && !useClassic" :t="normalizedText" :state="normalizedState"
+      @picker="openRoster" @classic="useClassic = true" />
     <button v-if="showFieldOption && useClassic" type="button" class="secondary"
       data-testid="home-field-reopen" @click="useClassic = false">{{ t.homeFieldOpen }}</button>
     <CoreHomeScreen v-if="!showFieldOption || useClassic"

@@ -1,0 +1,127 @@
+{
+  "base": "250a170b1cd8425dd8848a3c908086a75ffe6f19",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "commands": [
+    "PLAYWRIGHT_SPEC='home-field-{controls,d-camera,d-move}.spec.js' npm run game:test:e2e",
+    "PLAYWRIGHT_SPEC=home-field-controls.spec.js npm run game:test:e2e",
+    "npm run game:test",
+    "npm run game:build"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "verification": "HUD below the canvas, localized hero and level 4, balances 17 and 29, 3/10, run state, stats drawer, shortcut and Classic. Measured visibility and non-overlap with simulated safe insets.",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/screenshots/hud-mobile.json",
+        "raw/screenshots/hud-mobile.png",
+        "raw/screenshots/hud-desktop.json",
+        "raw/screenshots/hud-desktop.png",
+        "raw/screenshots/stats-mobile.json",
+        "raw/screenshots/stats-mobile.png",
+        "raw/screenshots/stats-desktop.json",
+        "raw/screenshots/stats-desktop.png"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "verification": "Enter plus field-entry calls one selected-hero mock. Pending Space and further entry are ignored. Both solo and run 42 resume tested. A real walk reaches the mock too.",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/browser.txt",
+        "raw/tap-arena.json",
+        "raw/mouse-arena.json",
+        "raw/screenshots/mobile-1.json",
+        "raw/screenshots/mobile-1.png",
+        "raw/screenshots/mobile-2.json",
+        "raw/screenshots/mobile-2.png",
+        "raw/screenshots/mobile-3.json",
+        "raw/screenshots/mobile-3.png"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "verification": "Stale hero ignored. Null selection via Home history opens and focuses classic roster from gate and shortcut.",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "verification": "Cap at 10/10, simultaneous Enter and entry, repeated entry, explanation with zero actions. Classic resume remains enabled for active run.",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/screenshots/locked-active.json",
+        "raw/screenshots/locked-active.png",
+        "raw/screenshots/locked-new.json",
+        "raw/screenshots/locked-new.png"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "verification": "Rejected promise displays localized retry. Second invocation succeeds for start and resume.",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "verification": "Journey uses no API after locale save. Native dialog, Telegram Back visibility, stack order, Escape and cleanup checked.",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/screenshots/journey-mobile.json",
+        "raw/screenshots/journey-mobile.png",
+        "raw/screenshots/journey-desktop.json",
+        "raw/screenshots/journey-desktop.png"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "verification": "RU to EN after keyboard movement keeps same canvas and foot coordinates. Localized hero, allowance, stats, CTA, Journey.",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/screenshots/journey-mobile.json",
+        "raw/screenshots/journey-mobile.png",
+        "raw/screenshots/journey-desktop.json",
+        "raw/screenshots/journey-desktop.png"
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "verification": "670 unit checks, build, 12 camera/movement regressions and 7 controls checks. Physical Telegram and real gameplay services excluded. Build reports existing bundle-size and dynamic import warnings.",
+      "proof": [
+        "raw/controls.txt",
+        "tests/game/home-field-controls.spec.js",
+        "regenerate.md",
+        "raw/browser.txt",
+        "raw/tap-arena.json",
+        "raw/mouse-arena.json",
+        "raw/unit.txt",
+        "raw/build.txt",
+        "handoff.md",
+        "raw/screenshots/desktop-1.json",
+        "raw/screenshots/desktop-1.png",
+        "raw/screenshots/desktop-2.json",
+        "raw/screenshots/desktop-2.png",
+        "raw/screenshots/desktop-3.json",
+        "raw/screenshots/desktop-3.png",
+        "raw/screenshots/debug-laptop.json",
+        "raw/screenshots/debug-laptop.png"
+      ]
+    }
+  }
+}
