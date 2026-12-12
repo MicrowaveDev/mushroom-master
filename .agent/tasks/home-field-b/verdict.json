@@ -1,0 +1,52 @@
+{
+  "reviewer": "review_b",
+  "base": "2d6de9e3e63889fc3414d2f711bec8bf4eece77a",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "d736e5ebb786891c59fd4eb8c2150842a076bbd57216ae26330bc38152d4dc94",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": ["app/shared/home-field/home-field-map.json", "app/shared/home-field/home-field-validator.js", "tests/game/home-field-navigation.test.js"],
+      "verification": "Центры ворот сохранены. Повторный тест некорректных геометрий прошёл."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": ["raw/tap-arena.json", "raw/tap-journey.json", "raw/hold-arena.json", "raw/hold-journey.json", "raw/mouse-arena.json", "raw/mouse-journey.json", "raw/keys-arena.json", "raw/keys-journey.json"],
+      "verification": "Все восемь трасс достигают точек подхода. Независимая проверка всех кадров не обнаружила пересечений препятствий."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": ["raw/screenshots/debug.png", "raw/screenshots/debug-laptop.png", "raw/redirect.json", "tests/game/home-field-navigation.test.js"],
+      "verification": "Проверены обе отладочные проекции и кадр 50. Повторён тест столкновения."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": ["raw/redirect.json", "tests/game/home-field-navigation.test.js", "tests/game/home-field-movement.spec.js"],
+      "verification": "Кадры 233, 315, 452. Запрос Arena №4 отменён, единственный вход Journey №5. Смена героя и демонтаж проверены."
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": ["web/src/home-field/navigation/walk.js", "tests/game/home-field-navigation.test.js", "tests/game/home-field-movement.spec.js", "raw/checks.txt"],
+      "verification": "Независимо проверены углы обоих триггеров при 8, 16, 33, 87 и 1000 мс. Каждый проход даёт один вход. Пройдены проверки ожидания, выхода, повторного входа и отсутствия API-вызовов."
+    },
+    "AC6": {
+      "status": "PASS",
+      "proof": ["raw/screenshots/", "raw/bounds.json", "raw/checks.txt"],
+      "verification": "Просмотрены обновлённые JSON, затем PNG обоих размеров, последовательности кадров 1–3, две отладочные проекции, поворот и трасса границ. Маркер не обрезается."
+    },
+    "AC7": {
+      "status": "PASS",
+      "proof": ["raw/checks.txt", "raw/reviewed.sha256"],
+      "verification": "Совпали 44 хеша. Подтверждены 670 успешных тестов, сборка, production validation и 12 E2E. Ревьюер повторил четыре теста навигации и git diff --check. Ожидание первого кадра добавлено."
+    }
+  },
+  "previousReview": {
+    "manifestSha256": "b9615d2a1a3b91a23f78a9434a663ced8fadcd093750270caef433950829d395",
+    "verdict": "CHANGES",
+    "failed": ["AC5"],
+    "resolution": "P2 в walk.js закрыт проверкой всего отрезка. См. problems.md."
+  },
+  "findings": [],
+  "limitations": "Ревьюер не повторял полные проверки с записью артефактов. Браузерные проверки проводились в Chromium с эмуляцией касаний."
+}

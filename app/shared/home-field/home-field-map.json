@@ -311,18 +311,88 @@
       "h": 64
     },
     {
-      "id": "arenaArchBase",
-      "x": 1216,
-      "y": 320,
-      "w": 192,
-      "h": 96
+      "id": "arena",
+      "x": 1024,
+      "y": 208,
+      "w": 312,
+      "h": 244
     },
     {
-      "id": "journeyGateBase",
-      "x": 448,
-      "y": 320,
-      "w": 192,
-      "h": 96
+      "id": "journey",
+      "x": 456,
+      "y": 208,
+      "w": 312,
+      "h": 244
+    },
+    {
+      "id": "bush_dark_top_left",
+      "x": 196,
+      "y": 226,
+      "w": 216,
+      "h": 64
+    },
+    {
+      "id": "bush_light_top_center",
+      "x": 776,
+      "y": 198,
+      "w": 216,
+      "h": 64
+    },
+    {
+      "id": "bush_dark_top_right",
+      "x": 1400,
+      "y": 238,
+      "w": 216,
+      "h": 64
+    },
+    {
+      "id": "bush_dark_bottom_left",
+      "x": 142,
+      "y": 872,
+      "w": 216,
+      "h": 64
+    },
+    {
+      "id": "bush_light_bottom_center",
+      "x": 786,
+      "y": 884,
+      "w": 216,
+      "h": 64
+    },
+    {
+      "id": "bush_dark_bottom_right",
+      "x": 1410,
+      "y": 868,
+      "w": 216,
+      "h": 64
+    },
+    {
+      "id": "mushroom_cluster_amber_1",
+      "x": 270,
+      "y": 680,
+      "w": 100,
+      "h": 64
+    },
+    {
+      "id": "mushroom_cluster_violet_1",
+      "x": 1550,
+      "y": 680,
+      "w": 100,
+      "h": 64
+    },
+    {
+      "id": "mushroom_cap_red_1",
+      "x": 398,
+      "y": 840,
+      "w": 100,
+      "h": 64
+    },
+    {
+      "id": "fallen_branch",
+      "x": 1294,
+      "y": 840,
+      "w": 100,
+      "h": 64
     }
   ],
   "hotspots": [
@@ -331,10 +401,14 @@
       "action": "arena",
       "labelKey": "homeArenaExit",
       "rect": {
-        "x": 1024,
-        "y": 128,
-        "w": 512,
-        "h": 256
+        "x": 1092,
+        "y": 484,
+        "w": 176,
+        "h": 84
+      },
+      "approach": {
+        "x": 1180,
+        "y": 536
       }
     },
     {
@@ -342,11 +416,21 @@
       "action": "journey",
       "labelKey": "homeJourneyExit",
       "rect": {
-        "x": 256,
-        "y": 128,
-        "w": 512,
-        "h": 256
+        "x": 524,
+        "y": 484,
+        "w": 176,
+        "h": 84
+      },
+      "approach": {
+        "x": 612,
+        "y": 536
       }
     }
-  ]
+  ],
+  "walkBounds": {
+    "x": 480,
+    "y": 310,
+    "w": 832,
+    "h": 574
+  }
 }

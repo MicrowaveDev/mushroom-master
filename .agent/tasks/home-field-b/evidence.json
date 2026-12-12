@@ -1,0 +1,111 @@
+{
+  "base": "2d6de9e3e63889fc3414d2f711bec8bf4eece77a",
+  "revision": "raw/reviewed.sha256",
+  "commands": [
+    "npm run game:test",
+    "npm run game:build",
+    "npm run game:home-field:validate -- --production",
+    "sed 's@home-field-a2/raw@home-field-b/raw@g' tests/game/home-field-camera.spec.js > tests/game/home-field-camera-b.spec.js",
+    "PLAYWRIGHT_SPEC='home-field-{movement,camera-b}.spec.js' npm run game:test:e2e",
+    "mv tests/game/home-field-camera-b.spec.js tmp/home-field-camera-b-$$.js",
+    "git diff --check"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "finding": "Centered gate bases and trigger rectangles. Approach points (1180,536) and (612,536) have clear swept paths from spawn. Negative map mutations rejected.",
+      "proof": [
+        "raw/checks.txt",
+        "app/shared/home-field/home-field-map.json",
+        "app/shared/home-field/home-field-validator.js"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "finding": "Eight spawn walks via tap, held touch drag, click, arrows or WASD. Traces contain positions and targets by frame. Grid detour and visibility pruning tested independently.",
+      "proof": [
+        "raw/checks.txt",
+        "raw/bounds.json",
+        "raw/hold-arena.json",
+        "raw/hold-journey.json",
+        "raw/keys-arena.json",
+        "raw/keys-journey.json",
+        "raw/mouse-arena.json",
+        "raw/mouse-journey.json",
+        "raw/redirect.json",
+        "raw/tap-arena.json",
+        "raw/tap-journey.json",
+        "web/src/home-field/navigation/input.js",
+        "web/src/home-field/navigation/routes.js"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "finding": "Blocked tap and long-frame collision clear the target and set cardinal facing. Debug shows red solids, cyan triggers and yellow foot.",
+      "proof": [
+        "raw/checks.txt",
+        "raw/redirect.json",
+        "raw/screenshots/debug.json",
+        "raw/screenshots/debug.png"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "finding": "Detour interrupted by Arena, then redirected to Journey. Stale ID, hero change and disposal covered by navigation tests.",
+      "proof": [
+        "raw/checks.txt",
+        "raw/redirect.json",
+        "tests/game/home-field-navigation.test.js"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "finding": "Exactly one entry with thalla per browser walk, zero API requests during movement. Dwell, exit, reentry and corner crossing at 8/16/33/1000 ms covered.",
+      "proof": [
+        "raw/checks.txt",
+        "raw/bounds.json",
+        "raw/hold-arena.json",
+        "raw/hold-journey.json",
+        "raw/keys-arena.json",
+        "raw/keys-journey.json",
+        "raw/mouse-arena.json",
+        "raw/mouse-journey.json",
+        "raw/redirect.json",
+        "raw/tap-arena.json",
+        "raw/tap-journey.json",
+        "tests/game/home-field-movement.spec.js"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "finding": "Fixed foot bounds fit the common visible area. Browser checks marker bounds per frame, label separation, exit reachability, rotation and camera projection.",
+      "proof": [
+        "raw/checks.txt",
+        "raw/bounds.json",
+        "raw/screenshots/debug-laptop.json",
+        "raw/screenshots/debug-laptop.png",
+        "raw/screenshots/debug.json",
+        "raw/screenshots/debug.png",
+        "raw/screenshots/desktop-1.json",
+        "raw/screenshots/desktop-1.png",
+        "raw/screenshots/desktop-2.json",
+        "raw/screenshots/desktop-2.png",
+        "raw/screenshots/desktop-3.json",
+        "raw/screenshots/desktop-3.png",
+        "raw/screenshots/mobile-1.json",
+        "raw/screenshots/mobile-1.png",
+        "raw/screenshots/mobile-2.json",
+        "raw/screenshots/mobile-2.png",
+        "raw/screenshots/mobile-3.json",
+        "raw/screenshots/mobile-3.png"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "finding": "Game unit suite, build, production asset validation, camera and movement E2E, diff check passed.",
+      "proof": [
+        "raw/checks.txt"
+      ]
+    }
+  }
+}

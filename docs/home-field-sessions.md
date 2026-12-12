@@ -20,7 +20,7 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 |---|---|---|---|
 | A1 | None | Scene lifecycle | PASS |
 | A2 | A1 | Camera and input contract | PASS |
-| B | A2 | Walkable field | READY |
+| B | A2 | Walkable field | PASS |
 | C | A2 | Thalla candidate evidence | READY |
 | D | A2 | Accessible Home controls | READY |
 | E1 | B, D | Playable development build | PENDING |
@@ -123,3 +123,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - 2026-12-12 · A1 began at `e2db7e6`. From A2 each implementation has a dedicated project chat, with independent reviewer subagents.
 - A1 · PASS · lifecycle / review_a1 · [evidence](../.agent/tasks/home-field-a1/evidence.md) · [independent verdict](../.agent/tasks/home-field-a1/verdict.json). All seven criteria passed at base `e2db7e6` plus reviewed hashes. 666 unit, 6 browser tests, build passed. Check Phaser global visibility listeners on devices in F. Next A2.
 - A2 · PASS · [evidence](../.agent/tasks/home-field-a2/evidence.md) · [independent verdict](../.agent/tasks/home-field-a2/verdict.json). All 5 checks passed on ef1cee9 plus reviewed files. 666 unit, 8 browser tests, build and asset validation passed. Maximum coordinate error 0.000028 world pixels. B, C and D ready.
+- B · PASS · [evidence](../.agent/tasks/home-field-b/evidence.md) · [independent verdict](../.agent/tasks/home-field-b/verdict.json). 670 unit and 12 browser tests, build and validation passed. Fixed trigger-corner entry and rechecked. D next. E1 waits for D.

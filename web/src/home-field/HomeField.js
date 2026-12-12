@@ -5,7 +5,7 @@ export const playground = development && new URLSearchParams(window.location.sea
 // route that was left while the engine was downloading.
 export const HomeField = {
   name: 'HomeField',
-  props: ['t'],
+  props: ['t', 'heroId'],
   emits: ['classic'],
   data() {
     return { ready: false, targets: [] };
@@ -16,7 +16,7 @@ export const HomeField = {
     try {
       const { mountField } = await import('./mountField.js');
       if (this.$refs.stage !== host) return;
-      this.dispose = mountField(host, () => { this.ready = true; }, targets => { this.targets = targets; });
+      this.dispose = mountField(host, () => { this.ready = true; }, targets => { this.targets = targets; }, () => this.heroId);
     } catch (error) {
       if (this.$refs.stage !== host) return;
       console.error('Home Field initialization failed', error);
@@ -31,7 +31,7 @@ export const HomeField = {
       <div class="field-window">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready"
           style="height:100%"></div>
-        <div v-for="gate in targets" :key="gate.id" class="field-gate" :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
+        <div v-for="gate in targets" :key="gate.id" class="field-gate" :data-gate="gate.id" :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
           :style="{ left: gate.x + 'px', top: gate.y + 'px', width: gate.width + 'px', height: gate.height + 'px' }">
           <span>{{ t[gate.labelKey] }}</span>
         </div>

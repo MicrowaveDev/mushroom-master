@@ -1,0 +1,78 @@
+import { contact, inside } from '../../../../app/shared/home-field/geometry.js';
+import { clampPoint, firstHit, route } from './routes.js';
+
+export function createWalk(map, hero, emit) {
+  const foot = { ...map.spawn };
+  let path = [];
+  let pending;
+  let occupied;
+  let sequence = 0;
+  let steering = false;
+
+  function cancel(reason) {
+    path = [];
+    steering = false;
+    const previous = pending;
+    pending = null;
+    if (previous) emit('field-cancel', { requestId: previous.requestId, reason });
+  }
+
+  function move(destination, gate, requestId = sequence + 1, direct = false) {
+    if (!Number.isSafeInteger(requestId) || requestId <= sequence) return;
+    cancel('redirect');
+    sequence = requestId;
+    pending = { requestId, gate, heroId: hero() };
+    steering = direct;
+    path = direct ? [destination] : route(map, foot, clampPoint(destination, map.walkBounds));
+  }
+
+  function update(ms) {
+    if (pending && pending.heroId !== hero()) return cancel('hero-change');
+    let remaining = ms * 0.24;
+    while (path.length && remaining > 0) {
+      const { x, y } = path[0];
+      const dx = x - foot.x;
+      const dy = y - foot.y;
+      const distance = Math.hypot(dx, dy);
+      if (!distance) {
+        path.shift();
+        continue;
+      }
+      foot.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+      // Keep each sweep shorter than the gap between the two gates.
+      const step = Math.min(distance, remaining, 8);
+      const next = step === distance ? { x, y } : { x: foot.x + dx * step / distance, y: foot.y + dy * step / distance };
+      const bounded = clampPoint(next, map.walkBounds);
+      const hit = firstHit(map, foot, bounded);
+      const fraction = Math.max(0, Math.min(1, hit - 0.0001));
+      const start = { x: foot.x, y: foot.y };
+      foot.x += (bounded.x - foot.x) * fraction;
+      foot.y += (bounded.y - foot.y) * fraction;
+      remaining -= step;
+      if (step === distance) path.shift();
+
+      // A diagonal can clip a corner between frames with both endpoints
+      // outside. Sweep only the distance actually walked, without padding.
+      const entered = map.hotspots.find(h => h.id !== occupied && contact(start, foot, h.rect, 0) <= 1);
+      occupied = map.hotspots.find(h => inside(foot, h.rect))?.id;
+      if (entered && (!pending.gate || pending.gate === entered.id)) {
+        emit('field-entry', { ...pending, gate: entered.id });
+      }
+      if (hit <= 1 || bounded.x !== next.x || bounded.y !== next.y) return cancel('collision');
+    }
+  }
+
+  return {
+    foot, move, update, cancel,
+    get target() { return path.at(-1) ?? null; },
+    get nextId() { return sequence + 1; },
+    targetGate({ gate, requestId }) {
+      const h = map.hotspots.find(h => h.id === gate);
+      if (h) move(h.approach, gate, requestId);
+    },
+    steer(dx, dy) {
+      if (dx || dy) move({ x: foot.x + dx * 2000, y: foot.y + dy * 2000 }, null, undefined, true);
+      else if (steering) path = [];
+    }
+  };
+}

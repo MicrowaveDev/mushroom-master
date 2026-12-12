@@ -98,7 +98,7 @@ export const HomeScreen = {
     }
   },
   template: `
-    <HomeField v-if="showFieldOption && !useClassic" :t="t" @classic="useClassic = true" />
+    <HomeField v-if="showFieldOption && !useClassic" :t="t" :hero-id="normalizedState.bootstrap.activeCharacterId" @classic="useClassic = true" />
     <button v-if="showFieldOption && useClassic" type="button" class="secondary"
       data-testid="home-field-reopen" @click="useClassic = false">{{ t.homeFieldOpen }}</button>
     <CoreHomeScreen v-if="!showFieldOption || useClassic"

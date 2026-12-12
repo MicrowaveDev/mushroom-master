@@ -133,6 +133,15 @@ Development checkpoint A2 (separate from the pilot below)
   Test: PLAYWRIGHT_SPEC=home-field-lifecycle.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-a2/raw/screenshots/lifecycle-{mobile,desktop}.png
 
+Development checkpoint B (same authenticated development entry)
+  [Req 15-G] Tap or click a gate, drag while holding, or walk with arrows/WASD.
+  One field-entry per crossing with the captured hero. No run or service action.
+  [Req 15-H] Tap open grass to route around solids. Tap a solid to stop at contact.
+  A new destination cancels the pending request. Add &fieldDebug=1 for geometry.
+  Test: PLAYWRIGHT_SPEC=home-field-movement.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-b/raw/screenshots/{mobile,desktop}-{1,2,3}.png
+  Frames show spawn, the walk toward Arena and arrival. debug.png shows collision.
+
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeFieldCanvasScene.js (Phaser canvas)
   Plan: docs/home-field-ingame-plan.md

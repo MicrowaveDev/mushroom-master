@@ -1,4 +1,7 @@
 import './field.css';
+import { radius } from '../../../app/shared/home-field/geometry.js';
+import { createWalk } from './navigation/walk.js';
+import { bindInput } from './navigation/input.js';
 import Phaser from 'phaser';
 import map from '../../../app/shared/home-field/home-field-map.json';
 import registry from '../../../app/shared/home-field/home-field-assets.json';
@@ -77,6 +80,35 @@ class Meadow extends Phaser.Scene {
     const shadow = this.add.ellipse(x, y, 112, 26, 0x213521, 0.36).setDepth(y - 1);
     const player = this.add.image(x, y, marker, 'player').setName('player').setOrigin(0.5, 1).setDepth(y);
     const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(2000);
+    const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
+    this.game.unbindInput = bindInput(this, walk);
+    const field = this.game.canvas.closest('.field-window');
+    const paint = () => {
+      const { x, y } = walk.foot;
+      const scale = player.scale;
+      player.setPosition(x, y).setDepth(y);
+      halo.setPosition(x, y - 50 * scale).setScale(scale).setDepth(y - 2);
+      shadow.setPosition(x, y - 7 * scale).setScale(scale).setDepth(y - 1);
+      field.classList.toggle('field-near', y < 750 || Boolean(debug && (x !== map.spawn.x || y !== map.spawn.y)));
+      if (!debug) return;
+      const line = 1.5 / this.view.zoom;
+      debug.clear().lineStyle(line, 0xffffff);
+      for (const sprite of [player, ...gates.map(g => g.sprite)]) debug.strokeRectShape(sprite.getBounds());
+      const box = ({ x, y, w, h }) => debug.strokeRect(x, y, w, h);
+      box(map.walkBounds);
+      debug.lineStyle(line, 0xff5349);
+      map.collision.forEach(box);
+      debug.lineStyle(line, 0x50ffff);
+      for (const { rect, approach } of map.hotspots) {
+        box(rect);
+        debug.strokeCircle(approach.x, approach.y, 10);
+      }
+      debug.lineStyle(line, 0xffff00).strokeCircle(x, y, radius).fillStyle(0xffff00).fillCircle(x, y, 5);
+    };
+    this.events.on('update', (_, delta) => {
+      walk.update(delta);
+      if (walk.foot.x !== player.x || walk.foot.y !== player.y) paint();
+    });
     const layout = ({ width, height }) => {
       const center = map.camera.initialTarget;
       const view = this.view = fieldCamera(width, height, center);
@@ -84,15 +116,10 @@ class Meadow extends Phaser.Scene {
       // The development marker stays readable at phone scale.
       const scale = Phaser.Math.Clamp(52 / (150 * view.zoom), 0.62, 1.28);
       player.setScale(scale);
-      halo.setPosition(x, y - 50 * scale).setScale(scale);
-      shadow.setPosition(x, y - 7 * scale).setScale(scale);
+      paint();
       const targets = gates.map(({ sprite, labelKey }) => ({
         id: sprite.name, labelKey, ...view.bounds(sprite.getBounds())
       }));
-      if (debug) {
-        debug.clear().lineStyle(1 / view.zoom, 0xffffff);
-        for (const sprite of [player, ...gates.map(g => g.sprite)]) debug.strokeRectShape(sprite.getBounds());
-      }
       this.game.events.emit('field-layout', targets);
     };
     layout(this.scale.gameSize);
@@ -102,7 +129,7 @@ class Meadow extends Phaser.Scene {
   }
 }
 
-export function mountField(host, ready, layout) {
+export function mountField(host, ready, layout, hero) {
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: host,
@@ -114,6 +141,7 @@ export function mountField(host, ready, layout) {
     banner: false,
     scene: Meadow
   });
+  game.hero = hero;
   // Playwright observes the real Phaser loop, including after DOM removal.
   if (import.meta.env.MODE === 'home-field-test') host.fieldGame = game;
   game.events.on('field-layout', layout);
@@ -130,6 +158,7 @@ export function mountField(host, ready, layout) {
   syncVisibility();
 
   return () => {
+    game.unbindInput?.();
     resize.disconnect();
     document.removeEventListener('visibilitychange', syncVisibility);
     game.events.off('field-layout', layout);

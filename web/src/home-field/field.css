@@ -18,6 +18,9 @@
   border-radius: 20px;
   background: #455f43;
   isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
 }
 
 .field-window::after {
@@ -52,4 +55,18 @@
 
 .field-gate--arena span {
   background: #773820;
+}
+
+/* Keep captions clear of the marker during the final approach. */
+.field-near .field-gate span {
+  top: auto;
+  bottom: 100%;
+}
+
+/* Keep the entire backing buffer visible while ResizeObserver catches up
+   with an orientation change. Phaser writes inline dimensions. */
+.field-window canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
 }

@@ -1,3 +1,5 @@
+import { contact, inside } from './geometry.js';
+
 /**
  * Home Field validator — pure JS field checks, no external schema library.
  * Mirrors the lightweight validation style used by the artifact and season-image pipelines
@@ -387,6 +389,32 @@ export function validateMap(mapDoc, knownAssetIds) {
     });
   }
 
+  // Asset-only fixtures and terrain pairs have no navigation layer.
+  if (mapDoc.walkBounds || mapDoc.hotspots || mapDoc.layers?.some?.(layer => layer?.id === 'objects')) {
+    const bounds = mapDoc.walkBounds;
+    const solids = Array.isArray(mapDoc.collision) ? mapDoc.collision.filter(isRect) : [];
+    if (!isRect(bounds) || bounds.x < 0 || bounds.y < 0 ||
+        bounds.x + bounds.w > world.width || bounds.y + bounds.h > world.height ||
+        !spawn || !inside(spawn, bounds)) {
+      pushErr(errors, 'walk.bounds', 'walkBounds must fit the world and include spawn');
+    }
+    for (const id of ['arena', 'journey']) {
+      const gates = Array.isArray(mapDoc.hotspots) ? mapDoc.hotspots.filter(h => h?.id === id) : [];
+      const gate = gates[0];
+      const obj = mapDoc.layers?.find?.(l => l?.id === 'objects')?.objects?.find?.(o => o?.hotspotId === id);
+      const base = solids.find(c => c.id === id);
+      const point = gate?.approach;
+      if (gates.length !== 1 || !obj || !base || !isRect(gate?.rect) || gate.action !== id ||
+          base.x + base.w / 2 !== obj.x || !inside(obj, base) ||
+          gate.rect.x + gate.rect.w / 2 !== obj.x || gate.rect.y < base.y + base.h ||
+          !isInt(point?.x) || !isInt(point?.y) || point.x !== obj.x || !inside(point, gate.rect) ||
+          !isRect(bounds) || !inside(point, bounds) || !spawn || inside(spawn, gate.rect) ||
+          solids.some(c => contact(spawn, point, c) <= 1)) {
+        pushErr(errors, 'hotspot.approach', id + ' needs a centered base, trigger and clear approach from spawn');
+      }
+    }
+  }
+
   if (Array.isArray(mapDoc.hotspots)) {
     mapDoc.hotspots.forEach((h, hIdx) => {
       if (!h || typeof h.id !== 'string') {
@@ -417,8 +445,8 @@ export function validateMap(mapDoc, knownAssetIds) {
 
   if (camera && isRect(camera.mobileSafeFrame) && Array.isArray(mapDoc.hotspots)) {
     const sf = camera.mobileSafeFrame;
-    const arena = mapDoc.hotspots.find((h) => h.id === 'arena');
-    const journey = mapDoc.hotspots.find((h) => h.id === 'journey');
+    const arena = mapDoc.hotspots.find((h) => h?.id === 'arena');
+    const journey = mapDoc.hotspots.find((h) => h?.id === 'journey');
     for (const [name, h] of [['arena', arena], ['journey', journey]]) {
       if (!h || !isRect(h.rect)) continue;
       const r = h.rect;
