@@ -5,7 +5,7 @@
  * The proof pipeline must produce real PNG files under .agent/home-field-workspace.
  * The proof cannot continue from chat-visible images alone. It needs a real
  * PNG that the filesystem pipeline can hash, split, validate, and preview.
- * Text-only creation happens before preflight. References are comparison only.
+ * Portrait-guided creation happens before local preflight.
  */
 
 import fs from 'node:fs';
@@ -33,7 +33,7 @@ function usage() {
     '',
     'Options:',
     '  --env-file=<path>  Legacy diagnostic only. Paid API disabled.',
-    '  --source=<png>     Check one supplied complete local 8x4 state-sheet PNG from text-only capture or an authored source.'
+    '  --source=<png>     Check one supplied complete local 8x4 state-sheet PNG from portrait-guided capture or an authored source.'
   ].join('\n');
 }
 
@@ -337,10 +337,10 @@ function main() {
       process.exit(1);
     }
     console.error('Preflight failed. Paid API disabled. Plain OPENAI_API_KEY is intentionally ignored.');
-    console.error('Require a complete 8x4 PNG with square cells of at least 64px. Use built-in image_gen text-only without asking again or provide a fresh authored sheet. Pass --source=<png> with a supplied local proof source PNG path outside docs/reference.');
+    console.error('Require a complete 8x4 PNG with square cells of at least 64px. Use built-in image_gen with the inspected game portrait via referenced_image_paths without asking again or provide a fresh authored sheet. Pass --source=<png> with a supplied local proof source PNG path outside docs/reference.');
     console.error('Do not archive stale files before preflight passes. Do not rerun this preflight with only HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1.');
-    console.error('Do not run the built-in output diagnostic or built-in imagegen retry with references. The queue method gate blocks this unchanged built-in path.');
-    console.error('Checked-in docs/reference style images are style/reference material only. Never attach them or use them as sources.');
+    console.error('Do not run the built-in output diagnostic or built-in imagegen retry with the retired three-reference method. The queue method gate blocks this unchanged built-in path.');
+    console.error('Checked-in docs/reference style images are style/reference material only. Never use them as proof sources. Only the June 26 sheet may follow the portrait as an optional second image.');
     process.exit(1);
   }
 

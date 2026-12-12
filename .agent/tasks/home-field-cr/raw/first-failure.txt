@@ -1,0 +1,27 @@
+not ok 363 - [Req 4-T] character item appears in all three solo offer phases: initial, refresh, between-round
+  ---
+  duration_ms: 48.194875
+  type: 'test'
+  location: '/Users/microwavedev/workspace/microwave-hub/mushroom-master/tests/game/round-resolution.test.js:945:1'
+  failureType: 'testCodeFailure'
+  error: 'phase 2 (manual refresh) must include a character item'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///Users/microwavedev/workspace/microwave-hub/mushroom-master/tests/game/round-resolution.test.js:972:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: [row-id] buyRunShopItem returns the newly inserted row id
+1..671
+# tests 671
+# suites 0
+# pass 670
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47009.859375

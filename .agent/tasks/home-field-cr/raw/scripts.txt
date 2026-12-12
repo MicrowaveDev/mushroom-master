@@ -1,0 +1,5 @@
+
+> telegram-mushroom-archiver@1.0.0 scripts:docs:check
+> backpack-game-core scripts:docs:check --repo-root .
+
+Script documentation OK: 80 commands in 10 families and 6 directories, 25 game:home-field: aliases.

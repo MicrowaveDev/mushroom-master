@@ -1,93 +1,39 @@
 # Home Field Chibi Style Reference
 
-Date: 2026-05-26
+Standing authorization covers built-in image_gen for fresh local Home Field candidates without asking again. Before generating any hero, open the canonical game portrait web/public/portraits/<hero>/default.png with view_image. Record its path, SHA-256 and visible identity anchors. Attach that exact portrait via referenced_image_paths (absolute path) for likeness. Stop if unavailable, unreadable or impossible to attach. Never guess or fall back to text alone. Portrait first and mandatory. For Thalla alone, optional second image docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png may guide large compact chibi proportions and drawing style only. Never copy identity, headwear or defects such as detached marks. No other legacy or rejected images. Never use paid APIs, promote automatically or write public files. Human approval remains separate. Thalla uses web/public/portraits/thalla/default.png. Draw Thalla as a simple hand-drawn adult mushroom-elf chibi with bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered. After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen the portrait, verify path, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames.
 
-This is the checked-in reference for the chibi screenshot discussed in the agent run logs and current review thread. The bitmap was extracted from:
+## Legacy images
 
-`/Users/microwavedev/workspace/microwave-hub/agent-viewer/temp/codex-019e28e1-1f3a-76b1-bc82-fe49df517631-rollout-2026-05-15T00-45-02-019e28e1-1f3a-76b1-bc82-fe49df517631.jsonl`
+Only the June 26 sheet may follow the mandatory portrait. All others are excluded from generation.
 
-Source line: `7731`, user note: "i think it should be simpler like here".
+- Game portrait SHA-256 `114acdb63ca5c1c0355bb3d0dec3b4a475f789c37bc8e847a6a2949f0d71ab95` at 781e70e. Inspect the current bytes and record their hash for every run.
+- Optional June 26 sheet SHA-256 `cc42d08ef259b2293747fc53343ad9e391d9cdc644f6e90331b2fa78aa41b127`. Its broad outline and compact body are useful. Ignore the hat, pale face, costume, extra trim and stray motion marks.
 
-Local reference image:
+![Excluded agent-log image](reference/home-field/chibi-style-agent-log-reference.png)
 
-![Agent-log chibi style reference](reference/home-field/chibi-style-agent-log-reference.png)
-
-Additional liked Thalla direction from the 2026-06-22 Stage 1 rerun review:
-
-![Liked Thalla chibi direction](reference/home-field/chibi-thalla-liked-2026-06-23.png)
-
-Liked Thalla reference provenance:
-
-- Source rollout: `/Users/microwavedev/workspace/microwave-hub/agent-viewer/temp/codex-019e69b6-1972-7462-a5ee-da953cc7723b-rollout-2026-05-27T14-53-22-019e69b6-1972-7462-a5ee-da953cc7723b.jsonl`
-- Source event: user asked to save the liked image from the chat logs in the 2026-06-22 Stage 1 rerun review.
-- Original attachment path in chat context: `/var/folders/3j/mvvy2gqj3d544j9n9pn0mxkc0000gn/T/codex-clipboard-8c17e4ed-b6cf-4cf7-8405-1c3afe8329b9.png`
-- Local checked-in path: `docs/reference/home-field/chibi-thalla-liked-2026-06-23.png`
-- Intent: positive user-preference snapshot for Thalla's face/cap/robe appeal and simple BJD-inspired chibi direction; not a runtime-ready sprite, not a canonical exact costume, and not permission to copy exact composition.
-
-Previous best generated state-sheet direction from the 2026-06-26 Stage 1 run:
+![Excluded earlier Thalla image](reference/home-field/chibi-thalla-liked-2026-06-23.png)
 
 ![Previous best Thalla state-sheet direction](reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png)
 
-Previous best state-sheet provenance:
-
-- Source local evidence: `.agent/home-field-workspace/rejected/chibi-thalla-state-attempt-20260626T213339Z/thalla_chibi.states.source.png`
-- Source sha256: `cc42d08ef259b2293747fc53343ad9e391d9cdc644f6e90331b2fa78aa41b127`
-- Local checked-in path: `docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png`
-- Intent: positive reference for compact state-sheet proportions, appealing cap/body/face read, and coherent grouped-sheet identity. It is not approved production art: it still has too many visible design colors, too much ornament, and too much sticker/anime softness. Preserve its compact field-sprite charm while reducing palette and detail.
-
-The screenshot is a non-owned external style reference, so do not copy characters, costumes, symbols, props, composition, or exact facial designs from it. Use it only to calibrate Home Field chibi proportions, top-down field readability, outline weight, BJD-inspired doll simplicity, and scene-scale simplicity.
-
-## Target Read
-
-Home Field chibis should feel close to the reference in these ways:
-
-- squat field-sprite proportions with an oversized head and tiny grounded body;
-- simple costume blocks that read immediately at mobile size;
-- warm dark irregular outline, not clean vector icon edges;
-- visible planted feet/base over the shared separate chibi shadow layer;
-- expressive face that remains simple at `64px`;
-- slightly elevated 2.5D field camera, with enough top/head/cap visible to belong on the map;
-- cozy dark storybook mood, readable over muted green grass.
-- BJD-inspired chibi doll appeal: smooth porcelain/resin-like face planes, small calm face features, rounded cheeks, simple mitten hands, tiny planted feet, and a quiet collectible-doll posture translated into hand-drawn game art.
-- extremely low ornament count: one readable cap silhouette, one robe/body block, and only a few large gold identity marks.
-- deliberately small sprite palette: `12-18` artist-visible colors, fewer than `20` total design colors, with shared cap/robe/skin/gold ramps rather than many near-duplicate tones.
-- the 2026-06-23 liked Thalla image is the primary positive direction for the warmer youthful little-girl face/cap/robe appeal: rounded cheeks, sweet simple expression, compact but visible oval/almond doll eyes, tiny childlike body, and soft hand-drawn field-sprite charm, simplified and shifted to an elevated map-sprite read before runtime use.
-- the 2026-06-26 previous-best state sheet is a positive direction for compact grouped-sheet proportions and charm, but its palette bloat and ornament must be fixed.
+## Target read
+Use an elevated 2.5D camera, squat silhouette, oversized head, compact facial features, simple shapes, warm dark outline and planted feet. The shoulder fans must remain distinct from the hair at 64px. Preserve likeness through palette repair.
 
 ## Palette Research Note
-
 The current chibi problem is not only scale; it is palette discipline. Small game sprites read best when every color has a job. External sprite-art references point in the same direction:
 
 - [2D Will Never Die's 16-color sprite workflow](https://2dwillneverdie.com/tutorial/so-you-want-your-sprites-to-be-16-colors/) treats color count as a real production constraint and shows that a sprite can often be reduced by merging tiny local shades into shared colors.
 - [Derek Yu's pixel art tutorial](https://www.derekyu.com/makegames/pixelart.html) frames pixel art around tight constraints and notes that `16` and `32` color palettes are common; for our smaller `64px` runtime character, the lower end is the right target.
 - [Lospec's palette database](https://lospec.com/palette-list) is built around finite palettes for pixel art, including many `16`-color examples; this supports picking a tiny swatch set up front instead of letting imagegen invent new shades.
-- [Aseprite palette guidance](https://community.aseprite.org/t/how-do-i-make-cohesive-color-palettes-on-aseprite/7983) recommends shared/intersecting ramps and fewer shades for smaller sprites; that maps directly to Thalla's cap/robe/skin/gold problem.
 
-For Home Field, the rule is therefore: generate the reference and grouped state sheet as if the artist had a visible swatch strip of fewer than `20` colors. Use one warm dark outline, shared dark shadows, shared bone highlights, a compact cap ramp, a compact robe/body ramp, a compact face ramp, and two gold identity tones. Do not let imagegen solve softness with extra beige, cream, blush, glow, or gold micro-tones. Palette reduction must preserve charm; softness comes from pillowy shapes, rounded cheeks, warm outline, and broad two-tone ramps, not color bloat.
+For Home Field, the rule is therefore: generate the grouped state sheet as if the artist had a visible swatch strip of fewer than `20` colors. Use one warm dark outline, shared dark shadows, shared bone highlights, a compact cap ramp, a compact robe/body ramp, a compact face ramp, and two gold identity tones. Do not let imagegen solve softness with extra beige, cream, blush, glow, or gold micro-tones. Palette reduction must preserve charm; softness comes from pillowy shapes, rounded cheeks, warm outline, and broad two-tone ramps, not color bloat.
 
-For tool and measurement follow-up, read [`docs/home-field-chibi-palette-cleanup-research.md`](home-field-chibi-palette-cleanup-research.md). That research records the 2026-06-30 Aseprite palette captures, the developer-cleaned Retro/Tetro-style sheet, and the recommendation to add a palette-audit helper. Palette cleanup can support diagnostics, but it does not override the biology/style gate: hair under the cap, glossy anime eyes, ornament, and large turnaround composition remain rejection signals even if the dominant color count improves.
-
-## Important Differences
-
-Do not copy the reference directly. For Mushroom Battles:
-
-- reduce eye size versus the largest reference reads while preserving a clear childlike face: eyes must be compact but visible dark oval/almond doll features with a soft cute-girl expression, more alive than the rejected old-monk and skull-mask candidates, and must not collapse into hollow pin-dots, dominate the head, become glossy anime eyes, eyelashes, or huge white portrait eyes;
-- keep Thalla's canon identity: ancient gold-white mushroom-elf sovereign, black eyes with fiery-gold life, visible elf ears when shown, restrained bone/gold/white/brown palette;
-- keep the chibi read youthful and little-girl-like even though Thalla is ancient; do not let "ancient" or "sovereign" become an elderly monk, elderly gnome, beige mascot pawn, faceless mushroom token, or generic robed elder;
-- show authority through cap silhouette, robe blocks, posture, and `1-2` flat mycelium/spore marks only; do not translate "sovereign", "regal", or "sacred regalia" into royal regalia, crown jewels, forehead gems, brooches, chest medallions, pendants, jewelry-like cap crests, gold filigree, scalloped collars, ornamental robe borders, decorative trim clusters, sleeve cuff trim, clasps, collar jewels, or repeated gold badges;
-- use mushroom-elf biology, not animal/mascot/cult-character biology, not human hair or wig fringe under a mushroom hat;
-- avoid the reference's exact crown/horn/mask shapes, symbols, costumes, flowers, and UI/composition;
 - keep final frames isolated on transparent backgrounds; no scene crops.
-- do not become a realistic doll photo, glossy plastic toy render, fashion doll, or porcelain figurine render. The target is an illustration informed by BJD photos, not a photo-real object.
-- do not add dense cap spotting, many gold droplets, lace-like robe marks, or facial micro-detail. At runtime scale, Thalla should read simpler and more doll-like than the current ornate candidate.
 - do not use a large soft illustration palette. More than roughly `20` visible design colors is a style failure for this chibi surface.
 - do not overcorrect the palette rule into hard pixel art, clean vector/cel icon art, a large standalone anime turnaround sheet, quadrant-filling character art, or a cold "exactly 16 swatches" exercise that loses the warmer hand-drawn field-sprite charm.
-- preserve the old liked prompt charm: cute dark storybook, simple BJD-inspired chibi doll face, smooth BJD-like face planes, and rounded cheeks; do not let palette cleanup, quantization, or chroma repair make Thalla hard toy-like, flat-icon-like, or a generic mascot.
-- do not accept cute-but-generic anime/chibi character-sheet art as a substitute for the liked reference. Large glossy/white eye shines, visible human hair/bangs/wig fringe under the mushroom cap, and brooch/medallion/clasp-like chest ornament are rejection signals even when the sheet is mechanically clean and palette-compliant.
 - do not add earrings, jewelry clusters, fashion-doll styling, or baked foot/ground ovals like the stopped 2026-06-28 rerun; those are regressions from the previous better direction.
 - do not add royal regalia, crown jewels, forehead gems, brooches, chest medallions, pendants, jewelry-like cap crests, gold filigree, scalloped collars, ornamental robe borders, decorative trim clusters, sleeve cuff trim, clasps, collar jewels, or repeated gold badges like the later stopped 2026-06-28 reference-gate reruns; those turn the field sprite back into a soft ornate showcase turnaround.
 
-## Current Rejection Note
+## Historical rejections (superseded appearance targets, hash exclusions still apply)
 
 Rejected examples:
 

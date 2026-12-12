@@ -28,6 +28,8 @@ When a source is larger than its runtime read, keep the art simple. Extra pixels
 
 ## Visual Footprint Rules
 
+Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames. Compare the hero against nearby grass, landmarks and props. Keep the feet fixed and judge silhouette, face and costume at normal phone zoom.
+
 Within the source canvas, the object should occupy the same relative scale it will have on the field:
 
 - Small field tokens, such as tiny mushroom clusters, sprouts, and fallen branches: readable at `32-52px`; keep them compact, low, and simple.

@@ -1,0 +1,678 @@
+ok 1 - [fusion] finds portal-cut sickle recipe from adjacent placed row ids
+ok 2 - [fusion] ships multiple deterministic recipe results
+ok 3 - [fusion] finds the lore-border recipe wave from adjacent ingredients
+ok 4 - [fusion] finds the garden, ash, star, and memory recipe wave
+ok 5 - [fusion] finds the rotlight, vinegar, voidflash, and throne recipe wave
+ok 6 - [fusion] ignores bags, starter-only rows, and existing fusion results
+ok 7 - [fusion] consumes each duplicate row only once
+ok 8 - [fusion] does not reuse one row for repeated same-artifact ingredients
+ok 9 - [fusion] ignores backpack rows and non-adjacent grid rows
+ok 10 - [fusion] can skip a non-adjacent duplicate and use the adjacent copy
+ok 11 - FAMILY_CAPS has exactly the expected families
+ok 12 - familyCaps defaults to damage for unknown families
+ok 13 - [Req 5-A] isBag: true for bag family, false for combat families
+ok 14 - isCombatArtifact: true for damage/armor/stun, false for bag
+ok 15 - [Req 2-C] isContainerItem: true for x<0 or y<0
+ok 16 - [Req 2-C, 2-D, 5-F] contributesStats: placed combat items contribute, container and bags do not
+ok 17 - artifact visual classification maps gameplay family to role color
+ok 18 - artifact visual classification maps specialness to shine tier
+ok 19 - every artifact has role and shine CSS classes for UI rendering
+ok 20 - every artifact projects deterministic visual taxonomy metadata
+ok 21 - artifact visual classification snapshot stays stable for the full catalog
+ok 22 - telegram auth and shared session bootstrap work
+ok 23 - web auth creates a browser-playable session without Telegram initData
+ok 24 - shared profile runtime drives Mushroom login, bootstrap, and character selection
+ok 25 - browser fallback auth code can be confirmed through the bot start flow
+ok 26 - telegram webhook confirms fallback auth code and replies to start command
+ok 27 - telegram auth rejects stale signed init data
+ok 28 - [production-db] auth pruning removes expired sessions and browser auth codes
+ok 29 - Mushroom adapter preserves duplicate row identity and awaits the strict save
+ok 30 - Mushroom adapter rolls back every preparation bucket after a rejected save
+ok 31 - [bag-active] freshly bought bag lands with active=0
+ok 32 - [bag-active] applyRunLoadoutPlacements persists active=1 on a bag entry
+ok 33 - [bag-active] round copy-forward preserves the active flag
+ok 34 - [bag-active] getActiveGameRun exposes active in loadoutItems
+ok 35 - [bag-active] non-bag rows always have active=0 even if the client sends active:1
+ok 36 - [Req 5-A, 5-B, 5-C] bag items exist in artifacts with family=bag
+ok 37 - [Req 3-D, 4-W, 5-F] combatArtifacts excludes bags, starter-only, character shop, and fusion-only items
+ok 38 - [Req 4-V, 6-L] general lore artifacts are shop-eligible effect carriers
+ok 39 - [production-content] player-visible artifacts have localized copy and canon links
+ok 40 - [Req 5-A] validateLoadoutItems accepts inactive bag alongside placed item
+ok 41 - [Req 5-A] validateLoadoutItems rejects inactive bag with grid coordinates
+ok 42 - [Req 2-B] validateLoadoutItems accepts artifact inside active bag
+ok 43 - [Req 5-A] validateLoadoutItems rejects overlapping active bags
+ok 44 - [Req 5-B, 5-C] validateLoadoutItems rejects uncovered item cells
+ok 45 - [Req 5-A] validateLoadoutItems rejects item outside active bag coverage
+ok 46 - [Req 5-F] buildArtifactSummary excludes bags from combat stats
+ok 47 - [Req 5-D] shop offer on game run start includes bag tracking
+ok 48 - [Req 5-A] applyRunLoadoutPlacements accepts active bag grid coordinates
+ok 49 - [regression] applyRunLoadoutPlacements rejects a grid item outside active bag coverage
+ok 50 - [Req 5-A] insertLoadoutItem normalizes bag coords to (-1,-1) on buy
+ok 51 - [Req 12-D, 5-A] absolute bag/item coords survive PUT /artifact-loadout + copy-forward to round 2
+ok 52 - [Req 4-L] sellRunItem blocks selling non-empty bag
+ok 53 - [Req 7-G] round loadout rows remain after each solo round (unified snapshot, §2.4)
+ok 54 - [Req 13-A] replay events use step_start type and step field
+ok 55 - [Req 1-E] getGameRunHistory returns completed runs
+ok 56 - [Req 1-G] getGameRunHistory excludes active runs
+ok 57 - [Req 1-A] bootstrap.gameRunHistory lists one entry per run, not per battle
+ok 58 - [Req 4-B, 4-C] coins carry over between rounds
+ok 59 - [Req 9-B] full run pays completion bonus based on wins
+ok 60 - [bag-rotated] freshly bought bag lands with rotated=0
+ok 61 - [bag-rotated] applyRunLoadoutPlacements stores quarter-turn rotation through a bag entry
+ok 62 - [bag-rotated] round copy-forward preserves the rotation state
+ok 63 - [bag-rotated] getActiveGameRun exposes rotated in loadoutItems
+ok 64 - [bag-rotated] non-bag rows persist orientation through placement and unchanged save
+ok 65 - [bag-shape] defaultRectangleShape fills every cell
+ok 66 - [bag-shape] getBagShape falls back to landscape rectangle for legacy bags
+ok 67 - [bag-shape] getBagShape returns the explicit mask for shape-bearing bags
+ok 68 - [bag-shape] rotateShape rotates 90° clockwise, swapping cols and rows
+ok 69 - [bag-shape] getEffectiveShape applies four quarter-turn states
+ok 70 - [bag-shape] getEffectiveDimensions reports cols and rows for both orientations
+ok 71 - [bag-shape] normalizeRotation preserves 0..3 and wraps legacy values
+ok 72 - [bag-shape] isCellInShape true for filled cells, false for empty / OOB
+ok 73 - [bag-shape] every tetromino bag has slotCount = shapeArea
+ok 74 - [bag-shape] validateItemCoverage accepts items placed on shape cells of a T-bag
+ok 75 - [bag-shape] validateItemCoverage rejects an item on a non-shape cell of a T-bag
+ok 76 - [bag-shape] validateItemCoverage rejects a 1×2 item that straddles a shape edge
+ok 77 - [bag-shape] validateItemCoverage accepts a 1×2 item that lies fully inside an I-bag
+ok 78 - [bag-shape] validateItemCoverage respects the shape after a bag is rotated
+ok 79 - [bag-shape] validateItemCoverage respects 180-degree bag rotation
+ok 80 - [Req 6-G] battle_end event state matches final combatant HP
+ok 81 - [Req 6-G] last action event state matches battle_end state when battle ends by death
+ok 82 - [Req 6-H] step_cap ending has both combatants alive with endReason set
+ok 83 - [Req 6-H] step_cap winner is the side with the higher HP%
+ok 84 - [Req 6-G] battle_end endReason is "death" when loser hits 0 HP
+ok 85 - [Req 6-A] each step has at most two action/skip events before the next step_start
+ok 86 - [Req 6-B] faster combatant acts first
+ok 87 - [Req 6-B] Morga breaks speed ties in her favor
+ok 88 - [Req 6-B] base speed breaks ties when Morga is not involved
+ok 89 - [Req 6-C] damage is at least 1 even against high armor
+ok 90 - [Req 6-D] Kirt ignores 2 points of enemy armor
+ok 91 - [Req 6-E] stun chance is capped at MAX_STUN_CHANCE
+ok 92 - [Req 6-F] stunned combatant skips exactly one action then acts normally
+ok 93 - [Req 6-J] Dalamar Ashen Veil reduces enemy defense by 1 per hit
+ok 94 - [Req 6-J] Dalamar Ashen Veil defense does not go below 0
+ok 95 - [Req 6-I] same seed produces identical battle results (deterministic)
+ok 96 - [Req 6-K] action events include per-artifact attribution for damage, stun, and armor
+ok 97 - [Req 6-L] lore artifact battle effects are emitted as replay metadata
+ok 98 - [Req 1-B] battle ends at STEP_CAP (150) with endReason step_cap
+ok 99 - [Req 7-E, 7-F] bot loadout generates successfully for all mushrooms at default 5-coin budget
+ok 100 - [Req 7-D] bot loadout handles high budgets without failing
+ok 101 - [Req 7-D, 7-E] first-round budget floor still buys a placed combat artifact
+ok 102 - [Req 2-A] bot loadout never exceeds grid area
+ok 103 - [Req 2-B, 7-D] high-budget bot loadouts buy bags and place items inside expanded bag cells
+ok 104 - [Req 2-G, 7-D] bot ghost bags use compact first-fit anchors instead of random scattered anchors
+ok 105 - [Req 4-O, 7-D] bot loadout respects coin budget (shop spend + preset)
+ok 106 - [Req 7-C] createBotGhostSnapshot returns valid snapshot with given mushroom
+ok 107 - bridge: applyRunLoadoutPlacements does not touch coins
+ok 108 - bridge: applyRunLoadoutPlacements does not touch shop state
+ok 109 - bridge: applyRunLoadoutPlacements does not write to game_run_refunds
+ok 110 - bridge: applyRunLoadoutPlacements rejects out-of-bounds placement
+ok 111 - bridge: applyRunLoadoutPlacements rejects dimension lies
+ok 112 - bridge: applyRunLoadoutPlacements body stays small (structural pin)
+ok 113 - [Req 8-G] challenge run isolation: reads and mutations stay scoped per player
+ok 114 - [Req 4-S, 4-U] challenge character-item eligibility is capped by min(viewerLevel, opponentLevel) and viewer-scoped
+ok 115 - [Req 8-A, 8-C] creating and accepting a challenge run
+ok 116 - [Req 1-G] challenge run rejects if challenger has active run
+ok 117 - [Req 8-A] challenge run rejects non-friends
+ok 118 - [Req 8-A, 9-A] challenge round resolution gives opposite outcomes
+ok 119 - [Req 11-E] challenge fusion reveal events persist for reconnect
+ok 120 - [Req 8-E] challenge mode has no per-round Elo changes
+ok 121 - [Req 1-F] challenge abandon ends run for both players
+ok 122 - [Req 10-B, 10-D] challenge run applies batch Elo on abandon
+ok 123 - [Req 9-C] challenge winner receives winner bonus spore and mycelium
+ok 124 - [Req 9-C] challenge winner spore delta exactly matches expected components
+ok 125 - [Req 8-D] challenge ends when one player hits STARTING_LIVES losses
+ok 126 - [core-submodule] backpack-game-core nested submodule is initialized
+ok 127 - [core-submodule] package-name imports resolve reusable core helpers
+ok 128 - [regression] validateGridItems: out-of-bounds maps to 400, not 500
+ok 129 - [regression] validateGridItems: dimension mismatch maps to 400
+ok 130 - [regression] validateGridItems: overlap maps to 400
+ok 131 - [regression] validateGridItems: bag-with-grid-coords maps to 400
+ok 132 - [regression] validateBagContents: bag full maps to 400
+ok 133 - [regression] validateBagContents: bag-inside-bag maps to 400
+ok 134 - [regression] validateCoinBudget: budget exceeded maps to 400
+ok 135 - [Req 14-F] gacha release gates map to 400
+ok 136 - unknown application errors still fall through to 500
+ok 137 - existing keywords still resolve
+ok 138 - [Req 14-F] gacha admin API requires token, actor, and gacha operator role
+ok 139 - [Req 14-F] gacha admin API uploads, edits, reviews, and audits season plan images
+ok 140 - [Req 14-F] gacha admin API promotes ready season plan images into runtime pack assets
+ok 141 - [Req 14-F] gacha admin API can author, validate, publish, and audit a database pack
+ok 142 - [Req 14-F] gacha admin API clones approved packs for edits and supports emergency disable
+ok 143 - [Req 14-F] gacha admin API exports, dry-runs, imports, and audits JSON fixtures
+ok 144 - [Req 14-F] gacha odds simulation uses current weighted roll semantics
+ok 145 - [Req 14-F] gacha odds simulation excludes owned and missing pack items
+ok 146 - [Req 14-F] gacha odds simulation includes owned items for duplicate-enabled packs
+ok 147 - [Req 14-F] gacha odds simulation respects duplicate copy caps
+ok 148 - [Req 14-F] gacha odds simulation supports multi-slot pack openings
+ok 149 - [Req 14-F] gacha odds simulation applies configured guarantees
+ok 150 - [Req 14-F] runtime gacha odds simulation supports DB packs with promoted plan assets
+ok 151 - [Req 1-A, 1-C, 4-A] starting a solo run creates an active game run
+ok 152 - [Req 1-G] only one active solo run per mushroom is allowed
+ok 153 - [Req 1-G] active solo runs can coexist for different mushrooms
+ok 154 - getActiveGameRun returns null when no active run exists
+ok 155 - getActiveGameRun returns the active run
+ok 156 - [Req 1-F] abandoning a run sets status to abandoned and clears active flag
+ok 157 - [Req 1-F, 1-G] a new run can be started after abandoning
+ok 158 - getGameRun returns run summary for participant
+ok 159 - getGameRun returns persisted completed-run recap for refreshable runComplete route
+ok 160 - getGameRun rejects non-participant
+ok 161 - [Req 12-D] bootstrap includes activeGameRun when a run is active
+ok 162 - [Req 1-G, 12-D] bootstrap activeGameRun follows selected mushroom
+ok 163 - [Req 1-G, 12-D] bootstrap maps legacy active runs to selected mushroom
+ok 164 - bootstrap has null activeGameRun when no run is active
+ok 165 - [Req 1-H] daily limit counts game runs started
+ok 166 - Mushroom configures its portrait catalog for shared Geesome tooling
+ok 167 - Mushroom supplies only its remote namespace to the core provider
+ok 168 - Google configuration defaults off and rejects incomplete opt-in
+ok 169 - verified Google users keep their player, language and progress without merging other providers
+ok 170 - Google callback validates CSRF and token before issuing an authenticated browser session
+ok 171 - [Req 15-A, 15-L] bootstrap returns homeField config block
+ok 172 - [Req 15-L] bootstrap honors HOME_FIELD_FORCE_FALLBACK kill switch
+ok 173 - [Req 15-G] validator rejects displaced base, offset trigger, blocked or missing approach
+ok 174 - [Req 15-H] smooth grid detour around bottom bush and swept collision on a long frame
+ok 175 - [Req 15-G] redirect, stale ID, hero change, dwell, exit, reentry and disposal
+ok 176 - [Req 15-G] diagonal corner crossing emits one entry independent of frame interval
+ok 177 - [home-field] produce supports chroma-keyed prop cutouts
+ok 178 - [home-field] produce rejects opaque checkerboard-like prop mattes
+ok 179 - [home-field] animated asset preparation delegates its state machine to core
+ok 180 - [home-field] animated strip production preserves transparent hidden RGB bytes
+ok 181 - [home-field] produce supports object-layer candidate root
+ok 182 - [home-field] alpha sheet renders transparent candidate props
+ok 183 - [home-field] mobile readability sheet renders small prop proofs
+ok 184 - [home-field] candidate evidence manifest binds candidate output hashes
+ok 185 - [home-field] chibi candidate evidence binds reference, grouped source, and split frames
+ok 186 - [home-field] candidate evidence ignores stale recovered failure notes
+ok 187 - [home-field] chibi candidate evidence fails without grouped state source
+ok 188 - [home-field] chibi palette audit writes JSON and swatch evidence
+ok 189 - [home-field] validation catches visible magenta alpha fringe
+ok 190 - [home-field] validation catches too-small visible prop bounds
+ok 191 - [home-field] runtime readiness rejects clipped edges and floating anchors
+ok 192 - [home-field] validation catches obvious terrain edge profile mismatch
+ok 193 - [home-field] production validation scopes to active shipped scene by default
+ok 194 - [home-field] full-registry production validation still blocks deferred assets
+ok 195 - [home-field] grass-family producer crops three tiles from one shared meadow source
+ok 196 - [home-field] grass-family producer supports alternate crop plans
+ok 197 - [home-field] grass-family sheet renders focused repeat and mix proof
+ok 198 - [home-field] next-tiles blocks while existing candidates still need review
+ok 199 - [home-field] rerun grass queue can re-emit approved/needs_review/needs_regen grass tiles
+ok 200 - [home-field] object candidate rerun emits candidate-root producer and evidence commands
+ok 201 - [home-field] path family rerun emits terrain candidate producer and adjacency evidence
+ok 202 - [home-field] chibi proof blocks failed local source before candidate commands
+ok 203 - [home-field] placeholder chibi prompt stays legacy-only
+ok 204 - [home-field] Thalla chibi prompt details persist the local-source default path
+ok 205 - [home-field] chibi proof launcher carries explicit local-source workflow
+ok 206 - [home-field] imagegen requirements keep fallback methods out of default queue output
+ok 207 - [11-C] each Home Field hero uses their own inspected game portrait
+ok 208 - [home-field] local chibi source queue sourcePath rule is persisted in agent docs
+ok 209 - [home-field] repo agent instructions distinguish sourceGate blockers from production readiness
+ok 210 - [home-field] chibi proof file verifier checks generated PNG paths
+ok 211 - [home-field] chibi proof reference verifier accepts compact sprite-box blobs
+ok 212 - [home-field] chibi proof reference verifier rejects oversized turnaround blobs
+ok 213 - [home-field] imagegen output claim copies only newer bounded files
+ok 214 - [home-field] chibi proof helper commands expose documented help
+ok 215 - [home-field] structured generation queue encodes Thalla chibi gates
+ok 216 - [home-field] generation queue printer exposes local-source defaults without fallback dirt
+ok 217 - [home-field] generation queue printer shows fallback history only on request
+ok 218 - [home-field] chibi reference api proof dry-run prints normalized serial gate plan
+ok 219 - [home-field] chibi reference api proof refuses plain OpenAI API key
+ok 220 - [home-field] chibi reference api proof refuses dedicated API key
+ok 221 - [home-field] package exposes chibi proof helper aliases
+ok 222 - [home-field] chibi local state-sheet source staging writes proof paths and provenance
+ok 223 - [home-field] produce assets --help exits before asset lookup
+ok 224 - [home-field] record chibi verdict copies hashes from candidate evidence
+ok 225 - [home-field] record chibi verdict accepts reason text from stdin
+ok 226 - [home-field] record chibi verdict rejects stale default tmp candidate evidence
+ok 227 - [home-field] chibi state sheet splitter writes canonical raw frame chunks
+ok 228 - [home-field] chibi state sheet splitter resizes odd proportional source sheets before slicing
+ok 229 - [home-field] chibi animation validator rejects static replicated walk frames
+ok 230 - [home-field] chibi quality validator rejects soft low-contrast sheets
+ok 231 - [home-field] chibi proof preflight honors exhausted queue method gate before built-in retry
+ok 232 - [home-field] chibi proof preflight ignores plain OpenAI API key for paid fallback
+ok 233 - [home-field] chibi proof preflight rejects explicit paid API fallback env file
+ok 234 - [home-field] chibi proof preflight rejects checked-in style references as local source inputs
+ok 235 - [home-field] chibi proof preflight blocks output probe when queue method gate is exhausted
+ok 236 - [home-field] chibi proof preflight blocks built-in imagegen when method gate is exhausted
+ok 237 - [home-field] chibi proof preflight blocks exhausted built-in path even with confirmed disk output and reference inputs
+ok 238 - [home-field] chibi proof preflight rejects incomplete supplied file before archive
+ok 239 - [home-field] chibi proof preflight blocks a source matching queue sourceGate hash
+ok 240 - [home-field] chibi proof preflight blocks a source matching exhausted repair hash
+ok 241 - [home-field] chibi proof preflight identifies supplied complete local state sheet
+ok 242 - [home-field] field-context grass queue asks for larger meadow context and center crop
+ok 243 - [home-field] grass-family queue emits one shared-source prompt and producer command
+ok 244 - http responses include baseline production hardening headers
+ok 245 - [Req 4-Z] app config exposes payment support links for wallet UI
+ok 246 - [telegram-auth] verification polling has a separate sustainable rate-limit bucket
+ok 247 - [Req 4-Z] paid asset routes use separate abuse-control buckets
+ok 248 - [Req 2-A] duplicate artifacts create distinct loadout rows
+ok 249 - [Req 12-D] reload preserves loadout layout for current round
+ok 250 - [Req 11-A] round 1 loadout rows remain frozen after round 2 resolves
+ok 251 - [Req 7-G] ghost lookup returns rows from another real player at the matching round
+ok 252 - [Req 3-A, 3-B] startGameRun seeds starter bag + 2-item preset into game_run_loadout_items
+ok 253 - [Req 11-C] shop state row for round 1 remains after round 2 resolves
+ok 254 - [Req 11-C] buyRunShopItem in round 2 reads round 2 shop state, not round 1
+ok 255 - [Req 4-K, 11-A] item bought in round 1 and sold in round 2 refunds at half price
+ok 256 - [Req 4-J, 4-K] same-round sell vs later-round sell: full vs half price (paired assertion)
+ok 257 - [Req 4-M, 4-N] runtime budget ceiling = cumulative_round_income + preset_cost
+ok 258 - [Req 8-G] cross-run mutation is rejected
+ok 259 - [Req 3-C, 4-M, 4-N] auto-seeded preset + full shop spend resolves round 1 without budget error
+ok 260 - [Req 7-G] bot ghost fallback writes real rows into game_run_loadout_items
+ok 261 - [Req 2-H] bag relocation commits evacuation and guards stale full-state saves
+ok 262 - [Req 14-A] computeLevel: level 1 at 0 mycelium
+ok 263 - [Req 14-A] computeLevel: level 2 at exactly 100 mycelium
+ok 264 - [Req 14-A] computeLevel: stays level 1 at 99 mycelium
+ok 265 - [Req 14-A] computeLevel: level 5 at exactly 350 mycelium (Mycel tier starts)
+ok 266 - [Req 14-A] computeLevel: level 10 at exactly 1200 mycelium (Root tier starts)
+ok 267 - [Req 14-A] computeLevel: level 15 at exactly 2500 mycelium (Cap tier starts)
+ok 268 - [Req 14-A] computeLevel: level 20 at exactly 4000 mycelium (Eternal)
+ok 269 - [Req 14-A] computeLevel: stays level 20 above 4000 mycelium
+ok 270 - [Req 14-A] MYCELIUM_LEVEL_CURVE has 19 entries (levels 2–20)
+ok 271 - [Req 14-A, 14-H] character XP level helpers preserve legacy mycelium compatibility
+ok 272 - [Req 14-B] getTier: Spore for levels 1–4
+ok 273 - [Req 14-B] getTier: Mycel for levels 5–9
+ok 274 - [Req 14-B] getTier: Root for levels 10–14
+ok 275 - [Req 14-B] getTier: Cap for levels 15–19
+ok 276 - [Req 14-B] getTier: Eternal for level 20
+ok 277 - [Req 14-D] WIKI_TIER_THRESHOLDS: tier 0 always unlocked, tiers 1–3 gated
+ok 278 - [Req 14-D] wiki: tier 1 locked below 100 mycelium
+ok 279 - [Req 14-D] wiki: tier 1 unlocked at exactly 100 mycelium
+ok 280 - [Req 14-D] wiki: tier 2 locked at 999 mycelium, unlocked at 1000
+ok 281 - [Req 14-D] wiki: tier 3 locked at 2999 mycelium, unlocked at 3000
+ok 282 - [Req 14-D] wiki: all sections visible when mycelium=Infinity (default)
+ok 283 - [Req 14-D] wiki: non-character sections always fully visible
+ok 284 - [Req 14-B] getPlayerState progression includes tier field
+ok 285 - [Req 14-F] P1 PORTRAIT_VARIANTS: every mushroom has an entry; first variant is always default with wallet price 0
+ok 286 - [Req 14-F] P2 getPlayerState portraits[].owned reflects profile asset ownership, not mycelium threshold
+ok 287 - [Req 14-F] P3 getPlayerState activePortraitUrl reflects equipped portrait asset
+ok 288 - [Req 14-F] P4 switchPortrait happy path: owned portrait asset → persisted in equipment and compatibility DB
+ok 289 - [Req 14-F] P5 switchPortrait gate: paid portrait not owned → 403, no DB change
+ok 290 - [Req 14-F] P6 switchPortrait unknown portrait id → 400
+ok 291 - [Req 14-F] P7 switchPortrait unknown mushroom id → 404
+ok 292 - [Req 14-G] V1 STARTER_PRESET_VARIANTS: every mushroom has 3 variants; first is default with requiredLevel 0
+ok 293 - [Req 14-G] V2 getStarterPreset returns correct item pair for each named variant
+ok 294 - [Req 14-G] V3 getStarterPreset falls back to default for unknown preset id
+ok 295 - [Req 14-G] V4 getPlayerState presets[].unlocked reflects level threshold
+ok 296 - [Req 14-G] V5 getPlayerState activePreset reflects active_preset column
+ok 297 - [Req 14-G] V6 startGameRun seeds the active preset items, not always default
+ok 298 - [Req 14-G] V7 switchPreset happy path: level met → persisted in DB
+ok 299 - [Req 14-G] V8 switchPreset gate: level too low → 403, no DB change
+ok 300 - [Req 14-G] V9 switchPreset unknown preset id → 400
+ok 301 - [Req 14-G] V10 switchPreset unknown mushroom id → 404
+ok 302 - [Req 14-C] mycelium is per-mushroom: playing thalla does not advance axilin
+ok 303 - [Req 14-H] battle-engine source has no mycelium/level dependency
+ok 304 - [Req 14-H] ghost budget formula uses only spent coins and round index, not mycelium/level
+ok 305 - [e2e-db] Playwright backend uses isolated sqlite storage
+ok 306 - mushrooms[].imagePath resolves to a file on disk
+ok 307 - mushrooms[].imagePath is bare (no ?v= until response time)
+ok 308 - PORTRAIT_VARIANTS paths resolve to a file on disk
+ok 309 - every mushroom has an entry in PORTRAIT_VARIANTS with a default
+ok 310 - mushroomsForResponse() stamps every imagePath with a ?v= cache-buster
+ok 311 - portraitVariantsForResponse() stamps every variant path with a ?v= cache-buster
+ok 312 - mushroomsForResponse() cache-buster updates when file mtime changes
+ok 313 - [production-db] production refuses to boot without PostgreSQL DATABASE_URL
+ok 314 - [Req 8-B] setReady marks player as ready
+ok 315 - [Req 8-B] areBothReady returns false with one player ready
+ok 316 - [Req 8-B] areBothReady returns true with both players ready
+ok 317 - [Req 8-B] setUnready reverts ready state
+ok 318 - [Req 8-B] clearRound resets all ready states
+ok 319 - [Req 8-B] clearRun removes all state
+ok 320 - [Req 12-C] getIdleRunIds returns runs idle longer than timeout
+ok 321 - replay portrait config covers every character portrait variant
+ok 322 - replayPortraitConfig falls back to the character default, then global default
+ok 323 - [Req 1-D, 9-A] resolving a round updates wins or losses and pays rewards
+ok 324 - [Req 10-A] Elo is updated per round in solo mode
+ok 325 - [fusion] eligible artifacts fuse after round resolution and before next shop
+ok 326 - [Req 11-E] fusion requires placed adjacent grid ingredients
+ok 327 - [fusion] fusion-only result is excluded from normal combat shop pool
+ok 328 - [Req 1-E] elimination at 5 losses ends the run
+ok 329 - [Req 1-A, 1-E, 11-A] solo run reaches max rounds while artifact rows update and copy forward
+ok 330 - [Req 1-D] no draw outcome in runs — forced to loss
+ok 331 - [Req 1-E] cannot resolve round on completed run
+ok 332 - [Req 4-G] shop refresh costs 1 coin for first 3 refreshes
+ok 333 - [Req 4-G] shop refresh costs 2 coins from refresh 4 onward
+ok 334 - [Req 4-G, 4-I] shop refresh rejects when not enough coins
+ok 335 - [Req 4-J] sell item same round gives full refund
+ok 336 - sell non-existent item rejects
+ok 337 - [Req 1-D] player loses exactly one life per round loss (not per combat step)
+ok 338 - [Req 7-D] round 1 ghost budget has grace factor (≤ 70% of player spend)
+ok 339 - [Req 14-H] player battle snapshot preserves active portrait variant for replay config
+ok 340 - [Req 7-C, 7-E] round 1 ghost snapshot includes a bought combat artifact beyond preset
+ok 341 - [Req 7-D] round 2 ghost budget has lighter grace factor (≤ 85%)
+ok 342 - [Req 7-D, 7-E] ghost budget is capped by cumulative round income
+ok 343 - [Req 9-B] getCompletionBonus pins every tier of the bonus table
+ok 344 - [Req 9-B, 10-D] abandon pays completion bonus based on wins
+ok 345 - [Req 3-D] shop offer never contains starterOnly artifacts
+ok 346 - [Req 3-D] manual refreshRunShop never returns starterOnly artifacts (integration)
+ok 347 - [Req 3-D, 7-F] bot loadout never injects starterOnly artifacts beyond the preset
+ok 348 - [Req 4-H] first shop refresh costs 1 coin (not free)
+ok 349 - [Req 4-G] refresh cost escalates after SHOP_REFRESH_CHEAP_LIMIT
+ok 350 - [Req 5-D] bag pity guarantees a bag after BAG_PITY_THRESHOLD bagless rounds
+ok 351 - [Req 5-D] bag pity does NOT trigger below BAG_PITY_THRESHOLD (probability path is the only source)
+ok 352 - [Req 5-E] roundsSinceBag escalation curve is monotonic
+ok 353 - [Req 5-E] roundsSinceBag=1 gives higher bag chance than roundsSinceBag=0 would
+ok 354 - [Req 7-A, 7-B] ghost round-robin excludes player mushroom and cycles all others
+ok 355 - [Req 11-D] shop refresh_count resets to 0 on round transition
+ok 356 - [Req 4-A] round income matches ROUND_INCOME table for each round
+ok 357 - [Req 4-P] characterShopItems contains one item per mushroom
+ok 358 - [Req 4-Q] getEligibleCharacterItems returns items when level meets threshold
+ok 359 - [Req 4-Q] getEligibleCharacterItems returns nothing when level is too low
+ok 360 - [Req 4-R] generateShopOffer includes character item when eligible pool is non-empty
+ok 361 - [Req 4-R] generateShopOffer works normally when no eligible items
+ok 362 - [Req 4-P, 4-R] solo run shop includes character item at level 5
+ok 363 - [Req 4-T] character item appears in all three solo offer phases: initial, refresh, between-round
+ok 364 - [row-id] buyRunShopItem returns the newly inserted row id
+ok 365 - [row-id] sellRunItem with {id} deletes the exact row even when a duplicate exists
+ok 366 - [row-id] sellRunItem without {id} falls back to last-by-sort-order (legacy shape)
+ok 367 - [row-id] applyRunLoadoutPlacements respects row id when disambiguating duplicates
+ok 368 - [row-id] applyRunLoadoutPlacements still works for legacy payloads without row ids
+ok 369 - idempotency: no header passes through untouched
+ok 370 - idempotency: first call runs handler, second replays cached response
+ok 371 - idempotency: scoped per playerId — same key across players does not collide
+ok 372 - idempotency: 5xx responses are NOT cached (must be retryable)
+ok 373 - idempotency: 4xx responses ARE cached (client error is deterministic)
+ok 374 - rate-limit: allows burst up to capacity
+ok 375 - rate-limit: 429 includes retry-after header and error body
+ok 376 - rate-limit: scoped per playerId — one player's burst does not starve another
+ok 377 - rate-limit: tokens refill over time
+ok 378 - rate-limit: unauthenticated requests bypass the limiter
+ok 379 - rate-limit: custom keyFn supports public IP-scoped buckets
+ok 380 - [Req 11-A] copy-forward: round N rows are byte-identical in round N+1 except fresh_purchase
+ok 381 - [Req 11-A] copy-forward: duplicate artifacts survive as two distinct rows
+ok 382 - [Req 11-A] copy-forward: purchased_round is preserved (not reset to N+1)
+ok 383 - [Req 7-G] bot ghost rows appear in game_run_loadout_items after a solo round
+ok 384 - [Req 7-H] pruneOldGhostSnapshots deletes synthetic ghost:bot rows older than maxAge
+ok 385 - [Req 7-H] pruneOldGhostSnapshots does not touch real-player rows
+ok 386 - concurrent buyRunShopItem calls never over-spend the player
+ok 387 - concurrent refreshRunShop + buyRunShopItem serialize cleanly
+ok 388 - [scripts] deprecated generators and one-off runners stay removed
+ok 389 - [scripts] artifact rendering helper remains available to the web UI
+ok 390 - [deployment] Docker image includes the file-based core dependency in build and runtime stages
+ok 391 - [deployment] production updater normalizes the pinned core before checking cleanliness
+ok 392 - [scripts] entry points are grouped by responsibility
+ok 393 - [scripts] lore commands are grouped and leave the src root implementation-free
+ok 394 - [scripts] lore command router rejects unknown aliases without loading a handler
+ok 395 - [scripts] Playwright runner builds suite arguments and isolated environment
+ok 396 - [scripts] Home Field preview scopes resolve through one runner
+ok 397 - [scripts] Home Field status does not treat existence as production readiness
+ok 398 - [scripts] placeholder generator is isolated from production assets
+ok 399 - [scripts] documentation and manifest cover the supported command surface
+ok 400 - season award persistence is idempotent per player and run
+ok 401 - season achievements already earned in older runs are returned as earned, not new
+ok 402 - resolved run completion returns persisted season and newly earned achievements
+ok 403 - abandoned runs still persist season recap without clear bonus
+ok 404 - losses and exits can reduce persisted season score
+ok 405 - season rank drops exactly at threshold while preserving peak rank
+ok 406 - season scoring caps win farming within a single run
+ok 407 - abandon before any completed round uses the smaller exit penalty
+ok 408 - [Req 4-AA, 2-H] shop drop rejects without spending then atomically buys a bag and persists
+ok 409 - friend codes + challenge accept creates a shared game run
+ok 410 - wiki pages and local ai lab route are available in non-production
+ok 411 - [Req 1-A, 3-A, 4-B, 4-J, 4-K, 7-G, 11-A, 12-D] solo run scenario: start → buy → reload → resolve → sell → ghost → history
+ok 412 - [Req 14-B] L1 resolveRound returns levelBefore and levelAfter; levelAfter > levelBefore on threshold crossing
+ok 413 - SQLite read-then-write transaction survives a competing connection writer
+ok 414 - [Req 4-D, 4-E] buyRunShopItem deducts coins and removes item from offer
+ok 415 - [Req 4-D] buyRunShopItem rejects item not in offer
+ok 416 - buyRunShopItem rejects when coins insufficient
+ok 417 - [Req 1-G] startGameRun rejects invalid mode
+ok 418 - [Req 8-F] acceptFriendChallenge rejects expired challenge
+ok 419 - [Req 8-F] declineFriendChallenge rejects already declined challenge
+ok 420 - [Req 10-C] rating never drops below RATING_FLOOR after round
+ok 421 - [Req 10-C] player already at RATING_FLOOR stays at exactly 100 across many losses
+ok 422 - [Req 9-A] round resolution awards mycelium to player mushroom
+ok 423 - [Req 9-A] round resolution awards spore to player
+ok 424 - [Req 4-Z] support admin API requires configured token and actor id
+ok 425 - [Req 4-Z] support admin API enforces configured operator roles
+ok 426 - [Req 4-Z] support admin API can require a second operator approval for mutations
+ok 427 - [Req 4-Z] support admin API can grant wallet currency and search support packet
+ok 428 - [Req 4-Z, 14-F] support admin API can grant, freeze, unfreeze, and revoke assets
+ok 429 - [Req 4-Z] support admin API can mark completed purchases refunded
+ok 430 - [Req 4-Z] money support lookup resolves provider refs into wallet and asset context
+ok 431 - [Req 4-Z] support wallet grant and revoke create immutable audit actions
+ok 432 - [Req 4-Z, 14-F] support asset grant and revoke audit ownership changes
+ok 433 - [Req 4-Z, 14-F] support can freeze, unfreeze, and revoke disputed assets
+ok 434 - [Req 4-Z, 14-F] support can target disputed asset instances directly
+ok 435 - [Req 4-Z] support can mark a completed purchase refunded with audit evidence
+ok 436 - [telegram-game] callback launch URL carries game and message context
+ok 437 - [telegram-game] score payload targets chat messages or inline game messages
+ok 438 - [telegram-game] webhook answers game callbacks through Bot API
+ok 439 - [telegram-game] builds production webhook URL from public game URL
+ok 440 - [telegram-game] ensureTelegramWebhook sets webhook when missing
+ok 441 - [telegram-game] ensureTelegramWebhook skips set when URL already matches
+ok 442 - [telegram-game] mention replies include playable Telegram links
+ok 443 - [Req 2-J] validateGridItems accepts absolute placed artifacts
+ok 444 - [Req 2-J] validateLoadoutItems accepts items inside a bag whose footprint extends past BAG_ROWS
+ok 445 - [Req 2-J] validateGridItems rejects item overlap and bounds
+ok 446 - [Req 2-K] validateBagPlacement accepts active starter bag anchors
+ok 447 - [Req 2-K] validateBagPlacement rejects overlapping active bags
+ok 448 - [Req 2-J] validateItemCoverage accepts item inside one bag
+ok 449 - [Req 2-J] validateItemCoverage accepts item spanning two bags
+ok 450 - [Req 2-J] validateItemCoverage rejects uncovered item cells
+ok 451 - [Req 2-J] bagsContainingItem derives many-to-many membership
+ok 452 - [Req 4-M, 4-N] validateCoinBudget passes under budget, rejects over
+ok 453 - validateLoadoutItems orchestrates flat-grid validators
+ok 454 - [Req 2-C, 2-D] buildArtifactSummary follows placement state
+ok 455 - validateLoadoutItems rejects non-arrays
+ok 456 - grid constants remain available
+ok 457 - [Req 14-F] asset catalog acquisition policy respects defaults and overrides
+ok 458 - [Req 4-Y, 9-A] run rewards grant profile wallet currency and keep players.spore mirrored
+ok 459 - [Req 4-Z] crypto purchase intent completion grants wallet currency exactly once
+ok 460 - [Req 4-Z] purchase providers create real checkout data when configured and respect payment surface policy
+ok 461 - [Req 4-Z] idempotent checkout retries reuse one provider invoice
+ok 462 - [Req 4-Z] checkout retries wait for an in-progress database checkout claim
+ok 463 - [Req 4-Z] stale checkout claims can be reclaimed without a new intent
+ok 464 - [Req 4-Z] payment webhook signatures are provider-specific
+ok 465 - [Req 4-Z] payment webhook timestamp freshness is enforced when present or required
+ok 466 - [Req 4-Z] payment webhook route rejects stale timestamped deliveries before processing
+ok 467 - [Req 4-Z] provider webhooks ignore incomplete statuses and complete settled payments once
+ok 468 - [Req 4-Z] payment webhook event replay returns stored result without reprocessing
+ok 469 - [Req 4-Z] payment webhook replay with changed payload is rejected
+ok 470 - [Req 4-Z] provider webhooks validate fiat amount and currency before granting
+ok 471 - [Req 4-Z] BTCPay settlement can verify invoice amount through provider lookup
+ok 472 - [Req 4-Z] terminal provider payment statuses are recorded without granting coins
+ok 473 - [Req 4-Z] post-completion provider refund claws back wallet currency once
+ok 474 - [Req 4-Z] post-completion provider refund records support follow-up when balance is spent
+ok 475 - [Req 4-Z] post-completion provider dispute is recorded for support review without clawback
+ok 476 - [Req 4-Y] concurrent wallet spends cannot overdraw the profile balance
+ok 477 - [Req 4-Y] wallet audit reports missing rows and mirror drift
+ok 478 - [Req 4-Z] Telegram Stars pre-checkout validates pending intents and successful payment completes once
+ok 479 - [Req 4-Y, 14-F] wallet currency earned on Thalla can buy and equip an Axilin portrait
+ok 480 - [Req 4-Y, 14-F] direct asset purchase waits for an active database mutation claim
+ok 481 - [Req 14-F] gacha mode blocks configured direct buys and rolls unowned pack assets without duplicate spend
+ok 482 - [Req 14-F] approved database gacha packs override static packs and hide drafts
+ok 483 - [Req 14-F] approved database gacha pack can roll and spend from runtime config
+ok 484 - [Req 14-F] multi-item gacha pack spends once and grants slot-weighted unowned assets
+ok 485 - [Req 14-F] duplicate-enabled gacha packs can roll owned skins as active copies
+ok 486 - [Req 14-F] duplicate-enabled gacha packs can cap active copies per asset
+ok 487 - [Req 14-F] duplicate burn exchanges spare copies for a random rare pack item
+ok 488 - [Req 14-F] duplicate burn target policy can prefer or require unowned targets
+ok 489 - [Req 14-F] static gacha guarantees upgrade multi-item openings
+ok 490 - [Req 14-F] pack-scoped pity guarantees the next eligible gacha opening
+ok 491 - [Req 14-F] invalid gacha pack authoring is visible and blocks rolls without spending
+ok 492 - [Req 14-F] gacha roll reclaims a stale database mutation claim
+ok 493 - [Req 14-F] inactive or expired gacha pack rejects rolls without spending
+ok 494 - [Req 4-Z] bot answers payment support commands
+ok 495 - [Req 4-Z] payment support links are sourced from public payment env
+ok 496 - [Req 4-Z] wallet ops check stays quiet when wallet and payment reconciliation are clean
+ok 497 - [Req 4-Z] wallet ops check posts alert payload when reconciliation issues exist
+ok 498 - [Req 4-Z] wallet payment reconciliation is clean after a normal provider completion
+ok 499 - [Req 4-Z] wallet payment reconciliation is clean after a completed refund clawback
+ok 500 - [Req 4-Z] wallet payment reconciliation reports local payment mismatches
+ok 501 - [Req 4-Z] stale pending wallet purchase intents expire without touching terminal purchases
+ok 502 - [Req 4-Z] stale intent expiry skips active checkout creation claims
+ok 503 - [Req 4-Z] provider settlement import stores clean external reconciliation records
+ok 504 - [Req 4-Z] provider settlement import reports missing local intents and local mismatch categories
+ok 505 - [Req 4-Z] provider refund settlement records require local wallet clawback
+ok 506 - [Req 4-Z] settlement normalizer handles provider status and minor amount shapes
+ok 507 - [Req 4-Z] provider settlement adapters parse BTCPay CSV exports
+ok 508 - [Req 4-Z] Telegram Stars settlement rows reconcile by invoice payload intent id
+ok 509 - [Req 4-Z] provider settlement adapters parse NOWPayments JSON payloads
+ok 510 - run result routes carry the completed game run id and push browser history
+ok 511 - telegram game launch context is parsed from callback URL params
+ok 512 - mushroom game API client unwraps envelopes and applies route auth
+ok 513 - [artifact-grid] builds occupied cell maps through the shared core helper
+ok 514 - [artifact-grid] preserves shaped-bag preview orientation through the shared helper
+ok 515 - [artifact-grid] preview methods share canonical core orientation rules
+ok 516 - [artifact-grid] fighter card keeps the Mushroom compatibility prop over core
+ok 517 - [artifact-grid] storage zone keeps Mushroom compatibility over core
+ok 518 - [artifact-grid] backpack zone keeps Mushroom compatibility over core
+ok 519 - [artifact-grid] prep HUD and sell zone keep Mushroom compatibility over core
+ok 520 - [artifact-grid] prep actions keep Mushroom compatibility over core
+ok 521 - [artifact-grid] fusion reveal keeps Mushroom compatibility over core
+ok 522 - [artifact-grid] shop zone shapes offer rows through the shared core helper
+ok 523 - [artifact-grid] recipe surfaces keep Mushroom compatibility over core recipe shells
+ok 524 - [artifact-grid] artifact catalog browser keeps Mushroom compatibility over core shell
+ok 525 - multi-cell artifacts render one continuous artwork over the cell board
+ok 526 - tall artifacts keep one full-height bitmap over stacked cells
+ok 527 - rotated artifacts rotate bitmap instead of stretching canonical art
+ok 528 - lore artifact proxies can reuse approved bitmap art by imageId
+ok 529 - irregular bag masks keep empty cells as layout holes under one artwork overlay
+ok 530 - rectangular bags use displayed landscape bag shape for bitmap fallback rendering
+ok 531 - artifact figures expose UI-driven role glyphs for each role
+ok 532 - [artifact-stats] derives loadout totals through the shared core helper
+ok 533 - [artifact-stats] formats stat summary chips through the shared entry DTO
+ok 534 - [grid-only bag placement] each bag type uses a non-overlapping compact orientation
+ok 535 - [grid-only bag placement] mycelium vine uses the upper gap beside spiral cap
+ok 536 - customization flows use shared wallet and roll status contracts
+ok 537 - customization flows use shared wallet and roll mutation view-state contracts
+ok 538 - friends screen delegates neutral page structure and provider actions to core
+ok 539 - [grid-cls] base inventory cells classify as base-inv before any bag is consulted
+ok 540 - [grid-cls] cell outside every bag is bag-empty (visible drop target)
+ok 541 - [grid-cls] rectangular bag: all cells within bbox are slots
+ok 542 - [grid-cls] tetromino mask gap inside bbox but outside enabled classifies as bag-box (hidden)
+ok 543 - [grid-cls][regression] overlapping bags: slot match wins over bbox match
+ok 544 - [grid-cls][regression] overlap preserves the mask-gap hiding for truly-empty cells
+ok 545 - [grid-cls] two rectangular bags in same row: both slot areas classify correctly; gap between them is empty
+ok 546 - [grid-cls] bagRowEntryFor is null outside every bag (used by the renderer to mean "empty")
+ok 547 - [grid-cls][regression] occupied cells include the full artifact footprint
+ok 548 - [grid-cls] board DTO rows expose render-ready cell and piece state
+ok 549 - home screen exposes persisted season progress and recent achievements
+ok 550 - home screen exposes next achievement hint when no recent achievements exist
+ok 551 - home wallet popover exposes payment support links and checkout status
+ok 552 - home skin picker summarizes roll pack availability and odds
+ok 553 - home skin picker keeps duplicate-complete packs rollable and burnable
+ok 554 - home skin picker summarizes capped duplicate packs as copy-complete
+ok 555 - home skin picker describes gacha roll results and known failures
+ok 556 - [projection] placed non-bag items land in builderItems with absolute coords
+ok 557 - [projection] container non-bag items land in containerItems
+ok 558 - [projection] active bags preserve server anchors
+ok 559 - [projection] inactive bags land in containerItems
+ok 560 - [projection] flat spanning item stays one absolute builder item
+ok 561 - [projection] freshPurchase items get their artifactId in freshPurchases
+ok 562 - [projection] duplicate bags preserve row identity and rotation state
+ok 563 - [grid-props] returns items + bagRows + totalRows for flat loadout
+ok 564 - [grid-props] empty loadout returns no items, no bagRows, BAG_ROWS floor
+ok 565 - [grid-props] bag rows themselves are layout, not pieces
+ok 566 - [Req 4-A, 4-D] prep screen delegates neutral layout shell to core
+ok 567 - profile journal groups earned and locked achievements
+ok 568 - recipes screen delegates generic catalog page shell to core
+ok 569 - [Req 13-A] replay duel wrapper delegates the neutral shell to core
+ok 570 - [Req 6-K] replay attribution chips are absent for legacy action events
+ok 571 - [Req 6-K] replay attribution groups resolve artifact names and values
+ok 572 - useReplay routes battle loading and speed persistence through the shared route client
+ok 573 - useReplay applies shared playback state while keeping timers local
+ok 574 - useDevTools routes local lab and inventory review through the shared route client
+ok 575 - [Req 13-E] replay fighter effects are side-symmetric for attacks
+ok 576 - [Req 13-E] replay fighter effects separate actor, target, and skip states
+ok 577 - [Req 13-G] replay fighter effects tolerate legacy and non-combat events
+ok 578 - [Req 13-E] replay fighter status labels localize compact combat terms
+ok 579 - [Req 6-L, 13-G] replay fighter effects keep lore artifact effect tags out of portrait labels
+ok 580 - [Req 13-E, 13-G] replay fighter effects keep portrait labels compact
+ok 581 - [Req 6-L, 13-G] replay action bubble narrates lore effects caused during the turn
+ok 582 - [Req 13-A] replay screen wrapper delegates neutral page shell to core
+ok 583 - [Req 1-E, 13-B] replay rewards use fresh resolved run totals after terminal loss
+ok 584 - [Req 13-B] replay rewards fall back to active run totals before result payload exists
+ok 585 - [Req 13-B] replay screen shapes result DTOs for the shared page shell
+ok 586 - replay log rows adapt visible events for the shared BattleLog component
+ok 587 - long battle replay speed boost stays off for short battles
+ok 588 - long battle replay speed boost advances from 2x to 4x as the replay drags on
+ok 589 - run achievements catalogue is split into general and every character list
+ok 590 - season levels use bronze silver gold diamond thresholds
+ok 591 - run complete recap uses final result stats and last battle details
+ok 592 - run complete page delegates its rendering to the shared core component
+ok 593 - fallback achievement calculation preserves season type styling
+ok 594 - achievement awarding paces first full-clear unlocks
+ok 595 - achievement awarding rolls forward delayed matching achievements
+ok 596 - achievement awarding includes late character mastery after early milestones are earned
+ok 597 - run complete recap handles max-round clears and challenge bonus maps
+ok 598 - run complete recap prefers persisted season and achievement unlocks
+ok 599 - run complete recap shows already-earned achievements without marking them new
+ok 600 - run complete game-feel hooks log client events when session exists
+ok 601 - support admin gacha view model delegates checklist and season-plan rows through core helpers
+ok 602 - [telegram-auth] reads direct Mini App initData first
+ok 603 - [telegram-auth] falls back to tgWebAppData query params
+ok 604 - [telegram-auth] falls back to tgWebAppData hash params
+ok 605 - [telegram-auth] returns empty string when no initData exists
+ok 606 - [telegram-links] detects Telegram Mini App environment
+ok 607 - [telegram-links] builds friend ref start params
+ok 608 - [telegram-links] builds Telegram Mini App links
+ok 609 - [telegram-links] builds website invite links outside Telegram
+ok 610 - [telegram-links] chooses Telegram link only inside Mini App with configured bot
+ok 611 - [telegram-links] builds Telegram share URLs and prefers WebApp openTelegramLink
+ok 612 - [lang] preferred language storage validates supported locales
+ok 613 - [telegram-auth] rate-limited verification remains a retryable poll result
+ok 614 - [telegram-auth] starts bot-code login and can cancel it
+ok 615 - [telegram-auth] uses bot-code login even when Mini App initData exists
+ok 616 - [lang] refreshBootstrap keeps selected local language and persists over stale server setting
+ok 617 - [auth-routes] saveCharacter uses the shared route client
+ok 618 - useCustomization rolls asset packs through the shared route client
+ok 619 - useCustomization loads wallet bundles and opens web checkout through shared state helpers
+ok 620 - useGameRun routes run mutations through the shared route client
+ok 621 - useGameRun serializes loadout saves and flushes the final layout before Ready
+ok 622 - useGameRun applies shared game-run response patches
+ok 623 - [reduced-motion][AC1] system preference alone yields true
+ok 624 - [reduced-motion][AC2] app preference alone yields true
+ok 625 - [reduced-motion][AC5] truth table — neither yields false
+ok 626 - [reduced-motion][AC5] truth table — both yields true
+ok 627 - [reduced-motion][AC3] system change fires subscribers
+ok 628 - [reduced-motion][AC3] app change fires subscribers (dedup identical writes)
+ok 629 - [reduced-motion][AC4] SSR-safe: no window does not throw
+ok 630 - [reduced-motion] destroy detaches system listener and clears subscribers
+ok 631 - [reduced-motion] legacy Safari-style addListener/removeListener is supported
+ok 632 - [Req 2-F] activating two bags packs them alongside the base inventory in unified coords
+ok 633 - [bag-relayout] deactivating an empty bag preserves a side-by-side bag’s slot identity
+ok 634 - [bag-relayout] rotating an empty bag refits when its current anchor would overlap another bag
+ok 635 - [bag-relayout] rotating an empty bag succeeds when the rotated footprint stays clear
+ok 636 - [bag-relayout][regression] rotating birchbark hook repacks the L shape into the compact gap
+ok 637 - [bag-relayout] every rotatable bag shape rotates by row id and repacks to first fit
+ok 638 - [bag-relayout][regression] birchbark hook cycles through all four rotation states
+ok 639 - [bag-relayout] deactivating a non-empty bag unplaces overlapping items
+ok 640 - deactivateBag still works when no downstream items exist
+ok 641 - [bag-shape] container drop into a non-shape cell of a tetromino bag is rejected
+ok 642 - [bag-shape] container drop into a shape cell of a tetromino bag succeeds
+ok 643 - [regression] autoPlaceFromContainer activates a duplicate bag by row id
+ok 644 - onInventoryCellDrop (source=inventory) rejects drops into disabled cells
+ok 645 - [regression] placeFromContainer with a duplicate preserves the already-placed copy
+ok 646 - [regression] placeFromContainer pops only one duplicate when multiple are in container
+ok 647 - [regression] unplaceToContainer(item) returns only the clicked duplicate
+ok 648 - [regression] dragging one duplicate in the grid moves only that copy
+ok 649 - [row-id] placeFromContainer threads the row id onto the placed builderItem
+ok 650 - [row-id] unplaceToContainer preserves the row id on the returned container slot
+ok 651 - [row-id] activateBag / deactivateBag keep the bag row id attached
+ok 652 - [row-id] dragging a placed item to a new cell preserves its row id
+ok 653 - [row-id] rotatePlacedArtifact preserves the row id on the rotated instance
+ok 654 - [regression] rotatePlacedArtifact rotates only the targeted duplicate
+ok 655 - [bag-rotated] rotateBag toggles the rotated slot and persists via persistRunLoadout
+ok 656 - [bag-rotated] rotateBag preserves rotation state across a deactivate+activate round-trip
+ok 657 - [Req 2-H] canMoveBag is true even when items overlap the bag
+ok 658 - [Req 2-H] onBagChipDragStart still stages drag context when the bag has items
+ok 659 - [Req 2-H] onBagChipDragStart stages drag context for an empty bag
+ok 660 - [Req 2-H] dropping an empty bag chip onto a unified-grid cell sets the anchor
+ok 661 - [Req 2-H] bag chip drop is rejected when the new anchor would overlap another bag
+ok 662 - [Req 2-H] bag chip drop is rejected when the new anchor overflows BAG_COLUMNS
+ok 663 - [regression] container drop succeeds when the footprint spans two active bags
+ok 664 - [regression] inventory move succeeds when the footprint spans two active bags
+ok 665 - [phase 6A] placement preview mirrors valid container placement without mutating state
+ok 666 - [phase 6A] placement preview marks occupied or uncovered cells invalid
+ok 667 - [phase 6A] bag chip preview uses bag shape cells and overlap rules
+ok 668 - useSocial routes social and wiki calls through the shared route client
+ok 669 - [telegram-webapp] version comparison handles dotted versions
+ok 670 - [telegram-webapp] adapter no-ops outside Telegram
+ok 671 - [telegram-webapp] adapter syncs theme, viewport, safe areas, and haptics
+# tests 671
+# pass 671
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42929.124292

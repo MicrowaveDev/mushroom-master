@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: [Req 4-T] character item appears in all three solo offer phases: initial, refresh, between-round
+ok 1 - [Req 4-T] character item appears in all three solo offer phases: initial, refresh, between-round
+  ---
+  duration_ms: 122.731875
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 324.333292

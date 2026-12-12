@@ -4,6 +4,7 @@
  */
 
 import fs from 'node:fs';
+import { portraitInstructions, thallaStyleSheet } from '../lib/home-field-portrait.js';
 import path from 'node:path';
 import { repoRoot } from '../../shared/repo-root.js';
 
@@ -215,10 +216,16 @@ function validateSourceGateRecovery(issues, itemId, recovery, queueCommand) {
       }
     }
   }
-  if (!/built-in image_gen.*without asking again.*text-only.*Never attach styleReferences.*paid APIs/.test(recovery.authorization) ||
-      !/8 columns by 4 rows/.test(recovery.textOnlyPrompt) ||
+  if (!/built-in image_gen.*without asking again.*view_image.*SHA-256.*visible identity anchors.*referenced_image_paths.*Portrait first and mandatory.*optional second image.*paid APIs/.test(recovery.authorization) ||
+      !/8 columns by 4 rows/.test(recovery.portraitPrompt) ||
       !/supplied\/.*SHA-256/.test(recovery.saveSource)) {
-    issues.push(`${itemId}: recovery requires standing text-only authorization and verified local capture`);
+    issues.push(`${itemId}: recovery requires standing portrait-guided authorization and verified local capture`);
+  }
+  if (recovery.portraitPath !== 'web/public/portraits/thalla/default.png' ||
+      !relExists(recovery.portraitPath) ||
+      !/adult.*bronze skin.*short white hair.*golden eyes.*elf ears.*fan mushrooms.*dark waist/.test(recovery.portraitPrompt) ||
+      !/independent reviewer.*SHA-256.*attachment evidence.*mobile likeness/.test(recovery.successCriteria?.join(' '))) {
+    issues.push(`${itemId}: missing canonical Thalla portrait, identity anchors or mobile review`);
   }
   const requiredText = (recovery.requiredActions || []).join('\n');
   const criteriaText = (recovery.successCriteria || []).join('\n');
@@ -249,8 +256,8 @@ function validateSourceGateRecovery(issues, itemId, recovery, queueCommand) {
   if (!/generic anime/i.test(requiredText) || !/glossy\/white anime eyes/i.test(requiredText)) {
     issues.push(`${itemId}: sourceGateRecovery.requiredActions must reject cute-but-generic anime styling and glossy anime eyes`);
   }
-  if (!/hair.*bangs.*wig/i.test(requiredText) || !/brooch.*medallion.*clasp/i.test(requiredText)) {
-    issues.push(`${itemId}: sourceGateRecovery.requiredActions must reject hair/wig cap drift and brooch/medallion/clasp ornament`);
+  if (!/short white hair/i.test(requiredText) || !/brooch.*medallion.*clasp/i.test(requiredText)) {
+    issues.push(`${itemId}: sourceGateRecovery.requiredActions must reject head cap drift and brooch/medallion/clasp ornament`);
   }
   if (!/oversized polished character sheet/i.test(requiredText) || !/normalization as technical processing only/i.test(requiredText)) {
     issues.push(`${itemId}: sourceGateRecovery.requiredActions must say oversized polished sheets are not style-approved by normalization`);
@@ -273,7 +280,7 @@ function validateSourceGateRecovery(issues, itemId, recovery, queueCommand) {
   if (!/production-ready candidate output from an intentional blocker/i.test(criteriaText)) {
     issues.push(`${itemId}: sourceGateRecovery.successCriteria must distinguish production-ready output from a blocker`);
   }
-  if (!/merely an improvement over older rejected lineages/i.test(criteriaText) || !/positive references/i.test(criteriaText)) {
+  if (!/merely an improvement over older rejected lineages/i.test(criteriaText) || !/game portrait/i.test(criteriaText)) {
     issues.push(`${itemId}: sourceGateRecovery.successCriteria must reject relative-improvement-only candidates`);
   }
   if (!/mechanical validators alone cannot upgrade/i.test(criteriaText)) {
@@ -285,8 +292,8 @@ function validateSourceGateRecovery(issues, itemId, recovery, queueCommand) {
   if (!/generic anime\/doll turnaround/i.test(criteriaText) || !/minimal\/no white sclera/i.test(criteriaText)) {
     issues.push(`${itemId}: sourceGateRecovery.successCriteria must reject generic anime/doll turnaround eyes`);
   }
-  if (!/hair\/wig fringe/i.test(criteriaText) || !/brooch\/medallion\/clasp/i.test(criteriaText)) {
-    issues.push(`${itemId}: sourceGateRecovery.successCriteria must reject hair/wig fringe and brooch/medallion/clasp drift`);
+  if (!/short white hair/i.test(criteriaText) || !/brooch\/medallion\/clasp/i.test(criteriaText)) {
+    issues.push(`${itemId}: sourceGateRecovery.successCriteria must require white hair and reject brooch/medallion/clasp drift`);
   }
   if (!/must not match .*exhausted repair source\/candidate hash/i.test(criteriaText)) {
     issues.push(`${itemId}: sourceGateRecovery.successCriteria must reject blocked/exhausted repair source and candidate hashes`);
@@ -371,14 +378,16 @@ function validateQueue(queue) {
       if (/OPENAI_IMAGEGEN_API_KEY|HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE|OPENAI_API_KEY|built-in imagegen path|referenceInputs/i.test(agentInstructionText)) {
         issues.push(`${item.id}: supplied local-source agentInstructions must not lead with env/API/built-in/referenceInputs details`);
       }
-      if (!/styleReferences as visual review references only/i.test(agentInstructionText)) {
-        issues.push(`${item.id}: supplied local-source agentInstructions must describe styleReferences as visual review references`);
+      if (!/optional second image.*drawing style only/i.test(agentInstructionText)) {
+        issues.push(`${item.id}: supplied local-source agentInstructions must restrict the optional second image to proportions and drawing style`);
       }
       if (!/skips reference imagegen|reference imagegen is skipped/i.test(agentInstructionText)) {
         issues.push(`${item.id}: supplied local-source agentInstructions must say reference imagegen is skipped`);
       }
-      if (!Array.isArray(item.styleReferences) || item.styleReferences.length === 0) {
-        issues.push(`${item.id}: supplied local-source queue item must include styleReferences`);
+      if (!Array.isArray(item.styleReferences) || item.styleReferences.length !== 1 ||
+          item.styleReferences[0]?.path !== thallaStyleSheet ||
+          !item.sourceGateRecovery?.authorization?.includes(item.styleReferences[0].path)) {
+        issues.push(`${item.id}: supplied local-source queue item must allow only the June 26 sheet as optional second image`);
       }
       if (!Array.isArray(item.inactiveMethods) || item.inactiveMethods.length === 0) {
         issues.push(`${item.id}: supplied local-source queue item must keep fallback history in inactiveMethods`);
@@ -442,12 +451,12 @@ function validateQueue(queue) {
     for (const reference of item.styleReferences || item.referenceInputs || []) {
       if (!reference.path) {
         issues.push(`${item.id}: style/reference input missing path`);
-      } else if (!relExists(reference.path)) {
+      } else if (!activeLocalSource && !relExists(reference.path)) {
         issues.push(`${item.id}: missing style/reference input ${reference.path}`);
       }
       if (!reference.role) issues.push(`${item.id}: style/reference input ${reference.path || '<missing>'} missing role`);
-      if (activeLocalSource && !/visual style reference|visual review reference/i.test(reference.usage || '')) {
-        issues.push(`${item.id}: styleReference ${reference.path || '<missing>'} must be visual review only in local-source mode`);
+      if (activeLocalSource && !/Never copy identity, headwear or defects/i.test(reference.usage || '')) {
+        issues.push(`${item.id}: styleReference ${reference.path || '<missing>'} must forbid copying identity, headwear or defects`);
       }
     }
 
@@ -500,7 +509,8 @@ function printSourceGateRecovery(item) {
   console.log('SourceGate recovery production attempt:');
   console.log(`  mode: ${recovery.mode}`);
   console.log(`  ${recovery.authorization}`);
-  console.log(`  Fresh text-only prompt: ${recovery.textOnlyPrompt}`);
+  for (const line of portraitInstructions(item.assetId)) console.log(`  ${line}`);
+  console.log(`  Fresh portrait-guided prompt: ${recovery.portraitPrompt}`);
   console.log(`  ${recovery.saveSource}`);
   console.log('  For either source, screen blocked and exhausted hashes below first. Stop at each failure. Use the same new path in order:');
   for (const key of ['preflight', 'archiveStale', 'stageLocalSource']) {
@@ -551,7 +561,7 @@ function printLocalSourceMode(item) {
   console.log(`  stages to: ${localSourceMode.stagesTo}`);
   console.log(`  reference proxy: ${localSourceMode.derivesReferenceProxy}`);
   console.log(`  continue at: ${localSourceMode.continueAt}`);
-  console.log(`  reference imagegen skipped: ${localSourceMode.skipImagegen ? 'yes' : 'no'}`);
+  console.log(`  during staging only, separate proxy reference imagegen skipped: ${localSourceMode.skipImagegen ? 'yes' : 'no'}`);
   if (sourceGate) {
     console.log('  source gate:');
     console.log(`    rollout: ${sourceGate.rollout || '<missing>'}`);
@@ -571,7 +581,7 @@ function printLocalSourceMode(item) {
 function printStyleReferences(item) {
   const references = item.styleReferences || item.referenceInputs || [];
   if (references.length === 0) return;
-  console.log(item.styleReferences ? 'Style references (visual review only):' : 'References:');
+  console.log(item.styleReferences ? 'Optional second image (Thalla only):' : 'References:');
   for (const reference of references) {
     const usage = reference.usage ? `; ${reference.usage}` : '';
     console.log(`  - ${reference.path} (${reference.role}${usage})`);

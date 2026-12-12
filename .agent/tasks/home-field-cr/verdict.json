@@ -1,0 +1,72 @@
+{
+  "stage": "CR",
+  "issue": 11,
+  "base": "781e70e380ec0174e9b0754512e5419d8b50c942",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "e69a8d6087bfc09e8151cacceda37f4ea367916eb9d60b2a550a4914c21c1111",
+  "reviewer": "review_cr",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "app/scripts/lib/home-field-portrait.js:8–21",
+        "tests/game/home-field-pipeline.test.js:2004",
+        "raw/queue.txt",
+        "raw/prompt.txt",
+        "raw/game-test.txt"
+      ],
+      "finding": "Портрет первым для каждого героя. Отсутствующий портрет блокирует генерацию. Сверены все шесть героев."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "docs/design-requirements.md:132",
+        "docs/home-field-chibi-candidate-contract.md:194",
+        "tests/game/home-field-pipeline.test.js:2037",
+        "raw/inputs.sha256",
+        "raw/queue.txt",
+        "raw/prompt.txt"
+      ],
+      "finding": "Взрослая Тхалла соответствует признакам игрового портрета. Повторно проверены видимые белые волосы и регрессионный тест."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "app/scripts/workflows/run-home-field-chibi-reference-api-proof.js:228",
+        "raw/queue.txt:27,122",
+        "raw/gates.txt",
+        "raw/queue.txt",
+        "raw/game-test.txt"
+      ],
+      "finding": "Обязательная сверка, 13 исключённых хешей, запрет платного API и одобрение перед публикацией сохранены."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "raw/manifest-check.txt",
+        "raw/first-failure.txt",
+        "raw/shop-recheck.txt",
+        "raw/game-test.txt",
+        "raw/build.txt",
+        "raw/scripts.txt",
+        "raw/reviewed.sha256"
+      ],
+      "finding": "23/23 хеша. Повторные выводы обоих CLI совпали с evidence. По итоговым журналам 671/671, сборка прошла. Первый сбой магазина зафиксирован."
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": [
+        "docs/home-field-scale-contract.md:31",
+        "raw/queue.txt:29–34,122",
+        "raw/inputs.sha256",
+        "raw/queue.txt",
+        "raw/prompt.txt",
+        "raw/game-test.txt"
+      ],
+      "finding": "Только Тхалле разрешён второй лист 26 июня для пропорций и рисовки. Концепты 76–92 CSS px, кадры 64 px, маркер 52 px не задаёт размер."
+    }
+  },
+  "findings": [],
+  "scope": "23 files, rules and commands only. No art approval."
+}

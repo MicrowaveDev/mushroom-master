@@ -66,7 +66,7 @@ Do not treat any of these as an approval shortcut. A cleanup tool can make a she
 
 ## Recommended Workflow Use
 
-1. Keep the current reference gate. If the reference fails hair/cap biology, glossy eyes, ornament, or sprite occupancy, stop before grouped state generation.
+1. Keep the current reference gate. If the reference fails portrait likeness, glossy eyes, ornament, or sprite occupancy, stop before grouped state generation.
 2. Run the checked-in palette-audit helper before calling a reference "visually close":
 
    ```bash
@@ -83,7 +83,7 @@ Do not treat any of these as an approval shortcut. A cleanup tool can make a she
    - a pass/warn/fail note for the `<20` visible design-color target.
 3. Use palette cleanup only as a diagnostic or candidate-repair experiment unless it is followed by the same visual gate and runtime proof.
 4. If using a Retro/Tetro-style cleanup path, constrain it with the Home Field reference palette and style rules, then reject outputs that introduce or preserve:
-   - hair or wig reads under the mushroom cap;
+   - missing short white hair;
    - glossy anime eyes or eyelashes;
    - jewelry, clasps, medallions, cap crests, repeated gold badges, or robe trim;
    - large character-turnaround proportions instead of tiny source-sprite occupancy;

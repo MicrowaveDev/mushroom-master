@@ -1,0 +1,3 @@
+# User amendment before implementing the visibility change
+«их совсем не видно на игровом поле, у нас же уже были удачные варианты, почему мы не можем сгенерировать чтото похожее?»
+AC5 supersedes AC2 scale-only for one optional second input to Thalla. Only docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png may follow the mandatory game portrait for large compact proportions and drawing style, never identity, headwear or defects. Compare concepts at 76–92 CSS px high on mobile. 52px marker is not a display rule. Keep 64px frames. Check CLI, docs and tests with independent reviewer.
