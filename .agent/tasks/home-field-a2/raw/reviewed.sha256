@@ -1,0 +1,17 @@
+420ae712c207f7dd25db04f329032fcb14615d27de265bd6201ab4da9030c733  docs/home-field-ingame-plan.md
+357a8b429a2e3c7fdc424760a0893f80f7f133363621b30dad7e16cae58d8978  tests/game/home-field-lifecycle.spec.js
+bb165adbe57c2d9219a178167cf26da6ff18e4f1088e3506e3a4afe88fc18555  tests/game/home-field-camera.spec.js
+ab93f429b80ddbc6f15cd460b500060b322fae9b741ac2ecff1e9dec5f0d02f4  web/src/home-field/HomeField.js
+ddcff2c076e3ad798c827f4d6a12a25d139865c5911769912355255acc8fb0d0  web/src/home-field/mountField.js
+cb338ee277ab102d051c8921e066222a35b782e019ff441e8b539c8f3e1d232e  web/src/home-field/camera.js
+caf58c0b2b14c2e59c05cd9c382a2f350e21bfa6e13cbb9217be2c2bca2fa617  web/src/home-field/field.css
+b851f0e78e9ffc8c349ddf966eeaf7b71b9f681a2bb53e310f8b7ef4918a1de3  .agent/tasks/home-field-a2/spec.md
+d6d70e1ea1d3026823f020ce1b60d015910d7b3428b538fce704ec2f31cd195b  .agent/tasks/home-field-a2/evidence.md
+1f244170eff8fc998b7781eee8917b415a782564a47ec7709b7147881a0bd63c  .agent/tasks/home-field-a2/evidence.json
+b3b81caf3443531e9faa4f157b8821dffef505977ddfd3f7df63f2dd810f529d  .agent/tasks/home-field-a2/raw/checks.txt
+5d26b863b3e2f41f6673863dbb33346d2302f4a7eac5caf6d9316ff04863845c  .agent/tasks/home-field-a2/raw/screenshots/debug-laptop.json
+c025cda7d80b799952f77ad59b26976c4808318a45229869041750df7ed0843f  .agent/tasks/home-field-a2/raw/screenshots/debug-laptop.png
+11ed13ae5201fe669768e2c069bc7376754cfff64175c5c31eb1a162846df642  .agent/tasks/home-field-a2/raw/screenshots/lifecycle-desktop.json
+70cb85a4e2901b7800bd67b2f044ed7eb6cf055340964e73e1299b2ee859a723  .agent/tasks/home-field-a2/raw/screenshots/lifecycle-desktop.png
+806f8edbf405920bc332acc52eec3f2c7508462caf127d93994657d4ab762c72  .agent/tasks/home-field-a2/raw/screenshots/lifecycle-mobile.json
+efdaa60b20ec6025027cf04ede8c0cf09477f0635dedf4685cc3bfa048e08d49  .agent/tasks/home-field-a2/raw/screenshots/lifecycle-mobile.png

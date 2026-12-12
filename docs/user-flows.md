@@ -124,14 +124,14 @@ Step 3: Character Select
 ## Flow B: Solo Game Run (Main Loop)
 
 ```
-Development checkpoint A1 (separate from the pilot below)
+Development checkpoint A2 (separate from the pilot below)
   Entry: authenticated /home?field=1 on Vite dev or the isolated Playwright test build.
-  [Req 15-B] One resizing Phaser canvas, grass and a red mushroom development fixture.
+  [Req 15-B] One resizing Phaser canvas, both localized gates and a red mushroom development marker.
   [Req 15-L] Use classic start unmounts the scene. Open meadow remounts it.
   Background pauses updates. Leaving while the lazy import is pending cancels mounting.
   Classic /home, public /home-field-preview and unauthenticated entry load no Phaser chunk.
   Test: PLAYWRIGHT_SPEC=home-field-lifecycle.spec.js npm run game:test:e2e
-  Screenshots: .agent/tasks/home-field-a1/raw/screenshots/lifecycle-{mobile,desktop}.png
+  Screenshots: .agent/tasks/home-field-a2/raw/screenshots/lifecycle-{mobile,desktop}.png
 
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeFieldCanvasScene.js (Phaser canvas)

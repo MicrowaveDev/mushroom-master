@@ -8,7 +8,7 @@ export const HomeField = {
   props: ['t'],
   emits: ['classic'],
   data() {
-    return { ready: false };
+    return { ready: false, targets: [] };
   },
   async mounted() {
     if (!development) return;
@@ -16,7 +16,7 @@ export const HomeField = {
     try {
       const { mountField } = await import('./mountField.js');
       if (this.$refs.stage !== host) return;
-      this.dispose = mountField(host, () => { this.ready = true; });
+      this.dispose = mountField(host, () => { this.ready = true; }, targets => { this.targets = targets; });
     } catch (error) {
       if (this.$refs.stage !== host) return;
       console.error('Home Field initialization failed', error);
@@ -27,10 +27,14 @@ export const HomeField = {
     this.dispose?.();
   },
   template: `
-    <section data-testid="home-field" class="stack" style="min-width:0">
-      <div style="position:relative">
+    <section data-testid="home-field" class="stack field-shell">
+      <div class="field-window">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready"
-          style="height:clamp(240px, 60dvh, 640px);background:#455f43;overflow:hidden;border-radius:20px"></div>
+          style="height:100%"></div>
+        <div v-for="gate in targets" :key="gate.id" class="field-gate" :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
+          :style="{ left: gate.x + 'px', top: gate.y + 'px', width: gate.width + 'px', height: gate.height + 'px' }">
+          <span>{{ t[gate.labelKey] }}</span>
+        </div>
         <span v-if="!ready" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
       <button type="button" class="secondary" data-testid="home-field-classic" @click="$emit('classic')">{{ t.homeFieldFallbackUseClassic }}</button>

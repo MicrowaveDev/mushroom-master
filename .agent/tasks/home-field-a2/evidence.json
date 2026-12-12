@@ -1,0 +1,74 @@
+{
+  "base": "ef1cee91639c2309477828c1ac464e860e435e53",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "commands": [
+    "npm run game:test",
+    "npm run game:build",
+    "npm run game:home-field:validate -- --production",
+    "PLAYWRIGHT_SPEC=home-field-lifecycle.spec.js npm run game:test:e2e",
+    "PLAYWRIGHT_SPEC=home-field-camera.spec.js npm run game:test:e2e"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "result": "Both gates and the red development marker fit the world safe frame and visible stage at all three requested sizes. Approved registry entries only. Sidecars and images inspected. Only peripheral foliage and props crop.",
+      "proof": [
+        "raw/checks.txt",
+        "raw/screenshots/debug-laptop.json",
+        "raw/screenshots/debug-laptop.png",
+        "raw/screenshots/lifecycle-desktop.json",
+        "raw/screenshots/lifecycle-desktop.png",
+        "raw/screenshots/lifecycle-mobile.json",
+        "raw/screenshots/lifecycle-mobile.png",
+        "web/src/home-field/mountField.js"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "result": "Historical portrait zoom puts gate centers at −104.62 and 494.62 CSS pixels. Projected gate rectangles, labels, hit testing and separation pass after rotation and with simulated insets. Debug bounds use the same Phaser sprites.",
+      "proof": [
+        "raw/checks.txt",
+        "raw/screenshots/debug-laptop.json",
+        "raw/screenshots/debug-laptop.png",
+        "raw/screenshots/lifecycle-desktop.json",
+        "raw/screenshots/lifecycle-desktop.png",
+        "raw/screenshots/lifecycle-mobile.json",
+        "raw/screenshots/lifecycle-mobile.png",
+        "tests/game/home-field-camera.spec.js",
+        "web/src/home-field/field.css"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "result": "21 samples across seven layouts at both gates and spawn. Maximum world error below 0.000028 against Phaser and client inversion. Fixed the odd-size camera matrix rounding found at 844 × 390.",
+      "proof": [
+        "raw/checks.txt",
+        "web/src/home-field/camera.js",
+        "tests/game/home-field-camera.spec.js"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "result": "Camera Math defines signals and ownership. Live RU to EN update retains canvas. Readiness, late import, visibility, resize and three teardowns per renderer and viewport pass.",
+      "proof": [
+        "raw/checks.txt",
+        "docs/home-field-ingame-plan.md",
+        "web/src/home-field/HomeField.js",
+        "tests/game/home-field-lifecycle.spec.js"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "result": "666 unit tests, production build, 12 approved environment assets, six lifecycle and two camera tests passed. Build retains chunk warnings. Independent decision recorded separately in verdict.json.",
+      "proof": [
+        "raw/checks.txt",
+        "raw/screenshots/debug-laptop.json",
+        "raw/screenshots/debug-laptop.png",
+        "raw/screenshots/lifecycle-desktop.json",
+        "raw/screenshots/lifecycle-desktop.png",
+        "raw/screenshots/lifecycle-mobile.json",
+        "raw/screenshots/lifecycle-mobile.png"
+      ]
+    }
+  }
+}

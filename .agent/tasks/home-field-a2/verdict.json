@@ -1,0 +1,36 @@
+{
+  "reviewer": "review_a2_resume",
+  "base": "ef1cee91639c2309477828c1ac464e860e435e53",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "0590dcb1f1d3ddf36f3324dd7f4a1d314ba00e547079a835c9998818a3c5c8dd",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": ["app/shared/home-field/home-field-assets.json", "raw/screenshots/lifecycle-mobile.json", "raw/screenshots/lifecycle-mobile.png", "raw/screenshots/lifecycle-desktop.json", "raw/screenshots/lifecycle-desktop.png", "raw/screenshots/debug-laptop.json", "raw/screenshots/debug-laptop.png"],
+      "verification": "Независимо проверил статус всех 12 ассетов карты. Просмотрел JSON и затем PNG. Оба входа, надписи, герой и возврат видны. Размеры документа равны viewport."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": ["web/src/home-field/mountField.js", "tests/game/home-field-camera.spec.js", "raw/checks.txt"],
+      "verification": "Воспроизвёл прежнее кадрирование при 390 × 844. Центры оказались на −104,62 и 494,62 px. Проекции и debug используют границы одних спрайтов. Проверены положение подписей, пробные клики, разделение и resize. Минимальная сторона цели в логах 78,76 px."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": ["web/src/home-field/camera.js", "raw/checks.txt"],
+      "verification": "Повторил прямое и обратное преобразования для пяти размеров сцены. Проверил 21 измерение с учётом матрицы Phaser. Максимальная ошибка 0,00002725 мирового пикселя."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": ["docs/home-field-ingame-plan.md#camera-math", "web/src/home-field/HomeField.js", "web/src/home-field/mountField.js", "tests/game/home-field-lifecycle.spec.js", "raw/checks.txt"],
+      "verification": "Camera Math фиксирует отправителей, получателей, данные и время событий. field-ready следует за первичной раскладкой. Проверены подписки и очистка, смена языка без замены canvas, поздний импорт, пауза и три цикла размонтирования по логам и коду."
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": ["raw/checks.txt", "raw/reviewed.sha256"],
+      "verification": "Сверены все 17 файлов. Подтверждены 666 успешных unit-тестов, сборка, проверка ассетов, 6 lifecycle и 2 camera E2E. Независимый git diff --check прошёл."
+    }
+  },
+  "findings": [],
+  "limitations": "Сборку и браузерные тесты ревьюер повторно не запускал в режиме read-only. Ходьба, действия, финальный персонаж и реальные устройства за рамками A2."
+}

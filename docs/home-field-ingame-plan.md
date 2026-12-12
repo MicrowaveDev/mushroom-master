@@ -304,10 +304,25 @@ Within the objects layer:
 - The camera centers on `cameraCenter` (initialized to `camera.initialTarget` from `home-field-map.json`).
 - **Historical zoom formula, superseded for the pilot**: `zoom = max(viewport.w / safeFrame.w, viewport.h / safeFrame.h)` clamped to `[0.5, 2.0]`.
   - This covers the viewport but crops the safe frame in portrait. Use the [pilot camera checks](home-field-playable-plan.md#technology) before implementing follow and bounds.
-- **World-to-screen**: `screen = (world - cameraCenter) * zoom + viewportCenter`.
-- **Camera bounds**: `cameraCenter` is clamped so the viewport never shows world edges; min/max derived from `world.width/height` and current zoom.
-- **Camera follow**: when the chibi exits a `200 × 200` deadzone around `initialTarget`, the camera lerps toward the chibi at `lerp = 0.08` per frame; when the chibi returns inside the deadzone, the camera lerps back to `initialTarget`.
-- **Wide desktop** (`viewport.w / viewport.h > 1.75`): world sits centered with empty Mycelium-fog gutters (CSS `background: url(/home-field/edge_fog.png) repeat-x`); world itself is not stretched.
+- **A2 pilot** — use the measured stage after shell padding, Telegram content insets, header and classic return. Reserve any future HUD outside that stage. Limit its aspect ratio so decorative grass covers it. Fit the central 1024 × 840 world units around the initial target with `zoom = min(width / 1024, height / 840)`. Gate silhouettes and spawn sit inside the map's mobile safe frame. The outer scenery may crop. Follow and movement bounds belong to navigation.
+- **Coordinates** — [fieldCamera](../web/src/home-field/camera.js) projects each axis as `round(stageSize / 2) + (world - center) * zoom`. Phaser 3 rounds the matrix origin even when pixel rounding is off. Use `scene.view.fromClient(event, canvas.getBoundingClientRect())` for pointer input. The canvas, debug rectangles (`&fieldDebug=1`) and DOM targets share sprite bounds. Anchors are the gate centers and the marker's bottom center. Transparent PNG margins are excluded. The approved red cap is development-only as a player marker.
+- **B** — keep map object centers as visual anchors. Define reachable approaches and correct the old offset blockers and triggers together. A DOM target is the visible entrance, separate from the on-foot trigger.
+
+#### Pilot event contract
+
+Use one Phaser game emitter per mount. Vue owns UI state and service calls. Release subscriptions on dispose. The following interfaces are scoped to that mount.
+
+| Signal | Owner → receiver | Payload and timing |
+|---|---|---|
+| `field-layout` | Meadow → Vue | Array of `{id, labelKey, x, y, width, height}` in stage CSS pixels on create and resize. Vue centers labels under each target. |
+| `field-ready` | Meadow → host | No payload, once after initial layout and asset loading. Clears busy state. |
+| `visibilitychange` / `destroy` | document → host / Phaser → observers | Host reads document.hidden to pause or resume. On unmount Vue disposes the resize observer and listeners, then requests game.destroy(true). Phaser emits destroy without an application payload. |
+| `update:locale` | shell → Vue | Locale code ru or en. Reactive t changes labels in place. No scene command or remount. |
+| `field-target` (B/D) | DOM or input adapter → navigation | `{gate: 'arena' or 'journey', requestId: number}` requests a route, never a game action. |
+| `field-cancel` (B/D) | navigation or controller → pending consumers | `{requestId: number, reason: 'redirect' or 'collision' or 'hero-change' or 'dispose'}` invalidates that request before replacement or teardown. |
+| `field-entry` (B/D) | navigation → Vue gate adapter | `{gate, requestId: number, heroId: string or null}` once per entry. Use the captured hero. Reject stale requests. Direct actions and entries share the adapter's duplicate guard. |
+
+The last three signals are contracts for later sessions. A2 attaches no gameplay actions.
 
 ### Tap-To-Move Feedback
 

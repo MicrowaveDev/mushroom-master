@@ -5,7 +5,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const screenshots = path.join(repoRoot, '.agent/tasks/home-field-a1/raw/screenshots');
+const screenshots = path.join(repoRoot, '.agent/tasks/home-field-a2/raw/screenshots');
 const engine = /\/assets\/mountField-[\w-]+\.js/;
 const field = '/home?field=1';
 const sizes = {
@@ -93,7 +93,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
         await assertImagesLoaded(page);
         await assertNoHorizontalOverflow(page);
         await captureScreenshot(page, screenshots, `lifecycle-${name}.png`, {
-          description: 'Authenticated Phaser lifecycle fixture with a grass tile, development mushroom and reachable classic return.'
+          description: 'Authenticated Phaser lifecycle meadow with both entrances, development mushroom and reachable classic return.'
         });
       }
       const stats = await stage.evaluate(async el => {

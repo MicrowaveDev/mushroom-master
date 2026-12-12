@@ -1,0 +1,55 @@
+.field-shell {
+  min-width: 0;
+  width: min(100%, 108dvh, 1080px);
+  width: round(down, min(100%, 108dvh, 1080px), 1px);
+  margin-inline: auto;
+  container-type: inline-size;
+  padding: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top)) + var(--tg-content-safe-area-inset-top, 0px))
+    calc(var(--tg-safe-area-inset-right, env(safe-area-inset-right)) + var(--tg-content-safe-area-inset-right, 0px))
+    calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom)) + var(--tg-content-safe-area-inset-bottom, 0px))
+    calc(var(--tg-safe-area-inset-left, env(safe-area-inset-left)) + var(--tg-content-safe-area-inset-left, 0px));
+}
+
+.field-window {
+  position: relative;
+  height: min(98cqw, 63dvh, 640px);
+  height: round(down, min(98cqw, 63dvh, 640px), 1px);
+  overflow: hidden;
+  border-radius: 20px;
+  background: #455f43;
+  isolation: isolate;
+}
+
+.field-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 8cqw #18372788;
+  border-radius: inherit;
+}
+
+.field-gate {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 1;
+}
+
+.field-gate span {
+  position: absolute;
+  top: 100%;
+  white-space: nowrap;
+  font: bold clamp(12px, 3.4cqw, 19px) Georgia, serif;
+  color: #fff2cd;
+  padding: 0.32em 0.8em;
+  border-radius: 1em;
+  background: #304a36;
+  border: 1px solid #ffedb2;
+  box-shadow: 0 2px 4px #1d291d55;
+}
+
+.field-gate--arena span {
+  background: #773820;
+}
