@@ -135,17 +135,17 @@ Development checkpoint A2 (separate from the pilot below)
 
 Development checkpoint B (same authenticated development entry)
   [Req 15-G] Tap or click a gate, drag while holding, or walk with arrows/WASD.
-  One field-entry per crossing with the captured hero. No run or service action.
+  One field-entry per crossing with the captured hero. The movement spec stubs Arena to observe dwell frames.
   [Req 15-H] Tap open grass to route around solids. Tap a solid to stop at contact.
   A new destination cancels the pending request. Add &fieldDebug=1 for geometry.
   Test: PLAYWRIGHT_SPEC=home-field-movement.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-b/raw/screenshots/{mobile,desktop}-{1,2,3}.png
   Frames show spawn, the walk toward Arena and arrival. debug.png shows collision.
 
-Development checkpoint D (same entry, simulated Arena only)
+Development checkpoint D (same entry, simulated Arena in controls spec)
   [Req 15-C/G/K] Walk to a gate or focus it and press Enter/Space. The direct Arena
-  button below the field uses the same selected-hero decision. Dev shows a preview
-  notice. Playwright injects deferred start/resume mocks and tests retry.
+  button below the field uses the same selected-hero decision. The controls spec
+  in Playwright injects deferred start/resume mocks and tests retry.
   [Req 15-D/E] At limit both field actions explain the lock. Classic retains resume.
   Missing selection opens the classic roster. Initial onboarding is unchanged.
   [Req 15-F/J/M] Stats expands under the HUD. Journey opens a localized dialog.
@@ -153,6 +153,17 @@ Development checkpoint D (same entry, simulated Arena only)
   Test: PLAYWRIGHT_SPEC=home-field-controls.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-d/raw/screenshots/{hud,stats,journey}-{mobile,desktop}.png
   E1 interface: .agent/tasks/home-field-d/handoff.md
+
+Development checkpoint E1 (real runs, development marker)
+  Start with npm run game:start and open /home?field=1 after login and character selection.
+  [Req 15-K] Walk into Arena or use the shortcut to start solo. Wait for prep.
+  Back returns to the meadow. Reload and use Continue to reopen the same run.
+  The field query survives local login and navigation. A failed start enables Retry.
+  [Req 15-N] Abandon in prep, confirm, then choose Home on the summary.
+  Check the refreshed balances, daily usage, spawn and restored start action.
+  [Req 15-F/G] Switching via Classic cancels the walk. Journey and public preview never start runs.
+  Test: PLAYWRIGHT_SPEC=home-field-playable.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-e1/raw/screenshots/{mobile,desktop}-{clean,walk,resume,return}.png
 
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeFieldCanvasScene.js (Phaser canvas)

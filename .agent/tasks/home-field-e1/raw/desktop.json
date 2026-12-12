@@ -1,0 +1,18 @@
+{
+  "mutations": [
+    "/api/game-run/start",
+    "/api/game-run/run_9bf3534844a847899d6c2817c79c556e/abandon"
+  ],
+  "prep": "/game-run/run_9bf3534844a847899d6c2817c79c556e?field=1",
+  "resumed": "/game-run/run_9bf3534844a847899d6c2817c79c556e",
+  "balances": [
+    "0",
+    "0",
+    "1 / 10"
+  ],
+  "spawn": {
+    "x": 896,
+    "y": 760,
+    "facing": "up"
+  }
+}

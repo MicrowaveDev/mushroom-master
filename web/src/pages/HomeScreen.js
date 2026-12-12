@@ -3,6 +3,7 @@ import { getNextRunAchievementHint, getRunAchievementsByIds } from '../../../app
 import { getSeasonProgressSummary } from '../../../app/shared/season-levels.js';
 import { artifactFusionRecipes } from '../../../app/shared/artifact-fusions.js';
 import { buildFriendInviteLink, shareTelegramText } from '../helpers/telegram-links.js';
+import { arenaState } from '../home-field/ui/arena.js';
 import { HomeField, playground } from '../home-field/HomeField.js';
 
 function normalizeProgression(progression = {}) {
@@ -22,7 +23,7 @@ export const HomeScreen = {
   name: 'HomeScreen',
   components: { CoreHomeScreen, HomeField },
   props: [
-    'state', 't', 'activeMushroom', 'builderTotals',
+    'startFieldRun', 'resumeFieldRun', 'state', 't', 'activeMushroom', 'builderTotals',
     'renderArtifactFigure', 'getArtifact', 'getMushroom',
     'describeRun', 'formatDelta', 'formatArtifactBonus', 'portraitPosition', 'portraitPositionFor'
   ],
@@ -93,6 +94,21 @@ export const HomeScreen = {
     }
   },
   methods: {
+    async performArena(intent) {
+      const { hero, run, locked } = arenaState(this.normalizedState.bootstrap);
+      if (!this.showFieldOption || this.useClassic || this.state.startingRun || locked ||
+          !hero || hero.id !== intent.heroId || run?.id !== intent.run?.id) {
+        throw new Error('Arena selection changed');
+      }
+      if (run && intent.type === 'resume-run') {
+        this.state.gameRun = run;
+        return this.resumeFieldRun({ skipTransition: true });
+      }
+      if (!run && intent.type === 'start-run') {
+        return this.startFieldRun('solo', { skipTransition: true, throwOnError: true });
+      }
+      throw new Error('Invalid Arena action');
+    },
     async openRoster() {
       this.useClassic = true;
       await this.$nextTick();
@@ -104,7 +120,7 @@ export const HomeScreen = {
   },
   template: `
     <HomeField v-if="showFieldOption && !useClassic" :t="normalizedText" :state="normalizedState"
-      @picker="openRoster" @classic="useClassic = true" />
+      :perform-arena="performArena" @picker="openRoster" @classic="useClassic = true" />
     <button v-if="showFieldOption && useClassic" type="button" class="secondary"
       data-testid="home-field-reopen" @click="useClassic = false">{{ t.homeFieldOpen }}</button>
     <CoreHomeScreen v-if="!showFieldOption || useClassic"

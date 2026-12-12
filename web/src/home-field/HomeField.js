@@ -9,7 +9,7 @@ export const HomeField = {
   props: ['t', 'state', 'performArena'],
   emits: ['classic', 'picker'],
   data() {
-    return { ready: false, targets: [], drawer: false, modal: '', preview: false, pending: false, failed: false };
+    return { ready: false, targets: [], drawer: false, modal: '', pending: false, failed: false };
   },
   computed: {
     arena() { return arenaState(this.state.bootstrap); },
@@ -21,7 +21,7 @@ export const HomeField = {
     action() { return this.t[this.busy ? 'homeArenaStarting' : this.arena.label]; }
   },
   watch: {
-    heroId() { this.failed = this.preview = false; },
+    heroId() { this.failed = false; },
     drawer: 'syncBack',
     modal: 'syncBack'
   },
@@ -67,9 +67,8 @@ export const HomeField = {
       this.pending = true;
       this.failed = false;
       try {
-        const perform = this.performArena || (import.meta.env.MODE === 'home-field-test' && window.fieldMock);
-        if (perform) await perform(arenaIntent(this.arena));
-        else this.preview = true;
+        const perform = (import.meta.env.MODE === 'home-field-test' && window.fieldMock) || this.performArena;
+        await perform(arenaIntent(this.arena));
       } catch {
         if (this.heroId === heroId) this.failed = true;
       } finally {
@@ -144,7 +143,6 @@ export const HomeField = {
             :aria-disabled="arena.locked" @click="activate('arena')">{{ failed ? t.fieldRetry : action }}</button>
           <button class="secondary" data-testid="home-field-classic" :disabled="busy" @click="$emit('classic')">{{ t.fieldClassic }}</button>
         </div>
-        <small role="status" v-if="preview">{{ t.fieldPreview }}</small>
         <section id="field-stats" :aria-label="t.homeFieldDrawerStats" v-show="drawer">
           <div class="field-values">
             <div v-for="key in ['wins','draws','losses']" :key="key">{{ t[key] }}<b>{{ stats[key] || 0 }}</b></div>

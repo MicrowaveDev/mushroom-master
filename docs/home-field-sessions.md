@@ -23,7 +23,7 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | B | A2 | Walkable field | PASS |
 | C | A2 | Thalla candidate evidence | READY |
 | D | A2 | Accessible Home controls | PASS |
-| E1 | B, D | Playable development build | READY |
+| E1 | B, D | Playable development build | PASS |
 | E2a | E1, C and human approval of the exact art | Animated scene | PENDING |
 | E2b | E2a | Pilot eligibility and recovery | PENDING |
 | F | E2b | Closed pilot QA decision | PENDING |
@@ -125,3 +125,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - A2 · PASS · [evidence](../.agent/tasks/home-field-a2/evidence.md) · [independent verdict](../.agent/tasks/home-field-a2/verdict.json). All 5 checks passed on ef1cee9 plus reviewed files. 666 unit, 8 browser tests, build and asset validation passed. Maximum coordinate error 0.000028 world pixels. B, C and D ready.
 - B · PASS · [evidence](../.agent/tasks/home-field-b/evidence.md) · [independent verdict](../.agent/tasks/home-field-b/verdict.json). 670 unit and 12 browser tests, build and validation passed. Fixed trigger-corner entry and rechecked. D next. E1 waits for D.
 - D · PASS · [evidence](../.agent/tasks/home-field-d/evidence.md) · [independent verdict](../.agent/tasks/home-field-d/verdict.json). 8 criteria passed. 670 unit and 19 browser tests, 7 control rechecks, build passed. E1 must replace the mocked run actions.
+- E1 · PASS · [evidence](../.agent/tasks/home-field-e1/evidence.md) · [independent verdict](../.agent/tasks/home-field-e1/verdict.json). 8 criteria passed. 670 unit, 25 regression and 4 integration browser tests, build passed. One real start and resume of the same run in isolated SQLite. E2a requires C and explicit human approval.

@@ -129,6 +129,10 @@ export function setScreenQuery(screen, extra = {}, options = {}) {
     path += `/${encodeURIComponent(extra[paramKey])}`;
   }
   if (window.location.pathname === path) return;
+  if ((import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test') &&
+      new URLSearchParams(window.location.search).get('field') === '1') {
+    path += '?field=1';
+  }
   const method = options.replaceHistory ? 'replaceState' : 'pushState';
   window.history[method]({}, '', path);
 }

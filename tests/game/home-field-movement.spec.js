@@ -13,7 +13,11 @@ async function open(page, request, mobile, debug = false) {
   await resetDevDb(request);
   const user = await createSession(request, { telegramId: 6403, username: 'walker', name: 'Walker' });
   await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
-  await page.addInitScript(key => localStorage.setItem('sessionKey', key), user.sessionKey);
+  await page.addInitScript(key => {
+    localStorage.setItem('sessionKey', key);
+    // Keep observing dwell frames after arrival. Real navigation is covered by E1.
+    window.fieldMock = async () => {};
+  }, user.sessionKey);
   await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto('/home?field=1' + (debug ? '&fieldDebug=1' : ''));
   const stage = page.getByTestId('home-field-stage');

@@ -799,6 +799,7 @@ const App = {
         />
 
         <home-screen v-else-if="state.screen === 'home'"
+          :start-field-run="startNewGameRun" :resume-field-run="resumeGameRun"
           :state="state" :t="t" :active-mushroom="activeMushroom" :builder-totals="builderTotals"
           :render-artifact-figure="renderArtifactFigure" :get-artifact="getArtifact" :get-mushroom="getMushroom"
           :describe-replay="describeReplay" :describe-run="describeRun" :format-delta="formatDelta"

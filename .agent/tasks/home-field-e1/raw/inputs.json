@@ -1,0 +1,17 @@
+{
+  "b": {
+    "verdict": "PASS",
+    "manifest": "d736e5ebb786891c59fd4eb8c2150842a076bbd57216ae26330bc38152d4dc94",
+    "supersededAtBase": [
+      "docs/user-flows.md",
+      "web/src/home-field/HomeField.js",
+      "web/src/home-field/field.css",
+      "web/src/pages/HomeScreen.js"
+    ]
+  },
+  "d": {
+    "verdict": "PASS",
+    "manifest": "2c6ff5eee362b11f172af924abb0efd79d12dacd697c7d2e0a39ea22cc3b1116",
+    "supersededAtBase": []
+  }
+}

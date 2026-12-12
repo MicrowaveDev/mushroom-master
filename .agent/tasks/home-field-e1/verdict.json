@@ -1,0 +1,120 @@
+{
+  "reviewer": "review_e1",
+  "base": "d8839611aa34c0e0353033645c63b2eb6dd331f8",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "83cc54660830ec7a48cd05ae039f2947391736a9aff6b45ac55022543182b731",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "tests/game/home-field-playable.spec.js",
+        "raw/playable.txt",
+        "raw/mobile.json",
+        "raw/desktop.json"
+      ],
+      "verification": "Тест 49–68 и сетевые отчёты обоих размеров подтверждают по одному реальному solo-старту после движения к Arena.",
+      "findings": []
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "tests/game/home-field-playable.spec.js",
+        "raw/playable.txt",
+        "raw/mobile.json",
+        "raw/desktop.json",
+        "web/src/api.js:132–135",
+        "web/src/pages/HomeScreen.js:97–111"
+      ],
+      "verification": "Тест 69–80. При входе, Back и reload сохранён field=1. Продолжение открывает тот же ID без нового старта.",
+      "findings": []
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "tests/game/home-field-playable.spec.js",
+        "raw/playable.txt",
+        "web/src/composables/useGameRun.js",
+        "web/src/home-field/HomeField.js:67–78"
+      ],
+      "verification": "Тест 105–125. Повторный Enter заблокирован. После HTTP 409 доступен Retry, затем открывается prep.",
+      "findings": []
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "tests/game/home-field-playable.spec.js",
+        "raw/playable.txt",
+        "raw/mobile.json",
+        "raw/desktop.json",
+        "raw/screenshots/mobile-return.png",
+        "raw/screenshots/desktop-return.png"
+      ],
+      "verification": "Тест 81–100. После abandon нет активных забегов, bootstrap подтверждает Тхаллу, 0/0, 1 из 10, spawn (896,760).",
+      "findings": []
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": [
+        "tests/game/home-field-playable.spec.js",
+        "raw/playable.txt",
+        "web/src/home-field/HomeField.js:56–62"
+      ],
+      "verification": "Тест 127–149. Смена героя в пути, старое событие и Journey не запускают забег. Независимо проверены вызовы performArena для старого героя, лимита, отказа и сменившегося забега.",
+      "findings": []
+    },
+    "AC6": {
+      "status": "PASS",
+      "proof": [
+        "tests/game/home-field-playable.spec.js",
+        "raw/playable.txt",
+        "raw/regression.txt",
+        "raw/build.txt",
+        "web/dist/assets"
+      ],
+      "verification": "Тест 142–149. Превью инертно. В production-бандле отсутствуют fieldMock, mountField- и field=1.",
+      "findings": []
+    },
+    "AC7": {
+      "status": "PASS",
+      "proof": [
+        "tests/game/home-field-playable.spec.js",
+        "raw/playable.txt",
+        "raw/screenshots/desktop-clean.json",
+        "raw/screenshots/desktop-clean.png",
+        "raw/screenshots/desktop-resume.json",
+        "raw/screenshots/desktop-resume.png",
+        "raw/screenshots/desktop-return.json",
+        "raw/screenshots/desktop-return.png",
+        "raw/screenshots/desktop-walk.json",
+        "raw/screenshots/desktop-walk.png",
+        "raw/screenshots/mobile-clean.json",
+        "raw/screenshots/mobile-clean.png",
+        "raw/screenshots/mobile-resume.json",
+        "raw/screenshots/mobile-resume.png",
+        "raw/screenshots/mobile-return.json",
+        "raw/screenshots/mobile-return.png",
+        "raw/screenshots/mobile-walk.json",
+        "raw/screenshots/mobile-walk.png"
+      ],
+      "verification": "Тест 31–45. Проверены JSON и затем восемь кадров. Видны движение и смена состояния. Нет битых изображений, переполнения и перекрытия контролов.",
+      "findings": []
+    },
+    "AC8": {
+      "status": "PASS",
+      "proof": [
+        "raw/unit.txt",
+        "raw/regression.txt",
+        "raw/playable.txt",
+        "raw/build.txt",
+        "raw/inputs.json",
+        "handoff.md",
+        "raw/reviewed.sha256"
+      ],
+      "verification": "670 unit, 25 регрессионных, 4 интеграционных теста, сборка успешна. Ревьюер повторил 4 теста навигации, node --check, git diff --check и сверил 36 хешей.",
+      "findings": []
+    }
+  },
+  "findings": [],
+  "limitations": "E1 only. Emulated viewports. Reviewer inspected Playwright results without rewriting evidence or resetting SQLite."
+}

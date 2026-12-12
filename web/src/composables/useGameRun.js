@@ -147,16 +147,17 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       attachActiveRunToBootstrap(viewState.run);
       goTo('prep', {}, { skipTransition: !!options.skipTransition });
     } catch (error) {
+      if (options.throwOnError) throw error;
       state.error = error.message || 'Could not start game run';
     } finally {
       state.startingRun = false;
     }
   }
 
-  function resumeGameRun() {
+  function resumeGameRun(options = {}) {
     if (!state.gameRun) return;
     state.gameRunResult = null;
-    goTo('prep');
+    goTo('prep', {}, options);
   }
 
   async function signalReady() {
