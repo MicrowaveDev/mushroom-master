@@ -1,23 +1,8 @@
-# C · missing authored input
+# C after CS · BLOCKED · AC6 FAIL
+Required: two grounded idle poses with gentle dip and six walking frames per direction showing alternate foot support, weight transfer and opposite free arm. P0. Candidate 6095081b… is rejected for motion.
 
-Reproduce each item from mushroom-master with npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof and raw/screening.md. All paths below relative to .agent/home-field-workspace. Stop before preflight.
+Open cs-b/motion.html, select 80 px and «Шаг», pause and step through columns 2–7. Compare rows 3 and 4 of cs-b/sprite-mobile-sequence-80.png with .agent/home-field-workspace/supplied/thalla_cs_71c610b_5.png. Zero-based columns 2, 4 and 7 repeat the near leading boot. Facing left, 5 still reaches forward on that side. Facing right, the empty hand stays back. Idle right 0–1 blinks at 58 px without a clear dip. A bottom at y=61 does not prove planted contact. Sliding cannot be ruled out. The same issue is visible on desktop.
 
-## AC3 UNKNOWN · Obtain fresh permitted complete source with provenance and unique hash, pass preflight/archive/stage.
+After independent review, fresh #8 and #9 still repeat near-leg leads. Smallest recovery is a newly authored full B sheet with spatially distinct opposing contact poses, empty arm counter-swing and 1–3 px idle dip. Keep B and both references. Recheck all directions at all sizes before human review. No post-split synthesis or reuse of the failed candidate.
 
-No fresh source. Stopped before preflight, archive and staging. No provenance manifest. Supply a newly authored paletted 8×4 PNG under supplied/ or authorize a new generation method. Check exclusions before passing identical new --source to preflight, archive and stage.
-
-## AC4 UNKNOWN · Verify proxy, sheet, split frames and candidate with hashes, alpha, palette and contact sheet. Transparent 512×256, down/up/left/right, 8×64px per row, two idle and six walk.
-
-No new proxy, split, candidate, palette audits, alpha or contact sheet. After AC3 follow queue lines 170–181 for reference/, raw/, candidates/ and review/. Stop at first failure.
-
-## AC5 UNKNOWN · Compare raw, any repair and both composed field sizes against positive references. Reject weak likeness, detached marks and flattened style even if validators pass.
-
-Historical triage only. No new candidate or composed mobile and desktop previews. After AC4 regenerate review/ previews in current E1 composition at 390×844 and 1440×900. Compare both references before judgment.
-
-## AC6 UNKNOWN · Verify motion loops, grounded alternating steps without sliding, idle bob and separate shadow in current composition.
-
-No fresh motion sequence or shadow evidence. After AC4 inspect candidates/ loops in context and capture a frame sequence with the renderer shadow separate.
-
-## AC7 UNKNOWN · Record actual queue candidate verdict after evidence and preview. No approval.
-
-SourceGate blocked_reference_proxy_palette_audit_failed. No new verdict written. Historical needs_regen stands. After visual checks use queue recordVerdict for the exact candidate. Repeat independent review before requesting human approval.
+P1 in the first review was fixed in the viewer. Default playback now has a fixed background. The moving demonstration stops after four cycles without resetting the camera. See cs-b/loops.log.

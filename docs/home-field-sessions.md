@@ -22,7 +22,7 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | A2 | A1 | Camera and input contract | PASS |
 | B | A2 | Walkable field | PASS |
 | CS | A2, CR | Shared field style and selected references | PASS |
-| C | A2, CS | Thalla candidate evidence | READY |
+| C | A2, CS | Thalla candidate evidence | BLOCKED |
 | D | A2 | Accessible Home controls | PASS |
 | E1 | B, D | Playable development build | PASS |
 | E2a | E1, C and human approval of the exact art | Animated scene | PENDING |
@@ -138,3 +138,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - C · PAUSED at f652d9d · [draft handoff](../.agent/tasks/home-field-c/handoff-cg.md). Three local 8×4 sources captured, hashes verified. Stopped before preflight at the user's request for a simpler mobile silhouette. Compare three static designs at actual on-screen size before resuming the sheet. Concept choice does not approve final art. No candidate was promoted.
 - CR · PASS · [evidence](../.agent/tasks/home-field-cr/evidence.md) · [independent verdict](../.agent/tasks/home-field-cr/verdict.json). All 23 reviewed hashes match. Build, both CLI checks and 671 tests passed on rerun. Inspect and attach the canonical portrait first. Thalla may use the June 26 sheet second for style and proportions only. The mobile comparisons remain exploratory. The wide robe and hidden legs in the first compact concept obscure the body silhouette. C remains paused before final art selection.
 - CS · PASS · [evidence](../.agent/tasks/home-field-cs/evidence.md) · [independent verdict](../.agent/tasks/home-field-cs/verdict.json). Verified 29 hashes, 672 game tests, 27 focused checks, build and both commands. The user selected B with a handheld lantern. This supersedes CG text-only generation and the CR June reference. Resume C directly from the selected still. Approval of the animated sheet remains separate.
+- 2026-12-13 · C · BLOCKED · [review](../.agent/tasks/home-field-c/verdict.json) · [motion viewer](../.agent/tasks/home-field-c/cs-b/motion.html) · [reproduction](../.agent/tasks/home-field-c/problems.md). Nine grouped attempts using the portrait and selected B. Candidate 5 retained the left-hand lantern and passed all six technical checks. Independent review failed AC6 on both profile walks and right idle. The extra attempts still repeat the leading foot. Keep this candidate out of public assets. Resume with a new grouped sheet proving alternate support, arm counter-swing and idle motion before E2a. Local initial captures remain under raw/screenshots/cs-b-initial.

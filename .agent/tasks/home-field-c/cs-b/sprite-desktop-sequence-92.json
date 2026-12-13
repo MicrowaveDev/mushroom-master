@@ -1,0 +1,1 @@
+{"name":"desktop","viewport":{"width":1440,"height":900},"pos":{"x":720,"y":530},"id":"sprite","sheet":".agent/home-field-workspace/candidates/chibi-active-roster/latest/web/public/home-field/characters/thalla/spritesheet.png","key":"sequence-92","bottom":62,"visible":59,"shadow":"separate ellipse","sizes":[76,80,92],"sequence":"down up left right, idle 0-1 walk 2-7"}

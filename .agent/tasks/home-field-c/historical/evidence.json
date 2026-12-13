@@ -1,0 +1,86 @@
+{
+  "base": "bf492d5858ab1e4e99435948db73904bbde83f3e",
+  "stage": "C",
+  "status": "BLOCKED",
+  "criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Verify base, prerequisite A2 and B/D/E1 composition context against manifests.",
+      "status": "PASS",
+      "evidence": [
+        "raw/inputs.txt",
+        "raw/history.txt"
+      ],
+      "finding": "PASS records and manifest digests match. Earlier mismatches match original commits. Latest reviewed versions match across 144 paths."
+    },
+    {
+      "id": "AC2",
+      "criterion": "Run queue, verify blocked source and exclusions, investigate local authoring and repair.",
+      "status": "PASS",
+      "evidence": [
+        "raw/queue.txt",
+        "raw/inventory.txt",
+        "raw/screening.md",
+        "raw/tools.txt"
+      ],
+      "finding": "Blocked hash confirmed. No eligible local source or permitted generator identified."
+    },
+    {
+      "id": "AC3",
+      "criterion": "Obtain fresh permitted complete source with provenance and unique hash, pass preflight/archive/stage.",
+      "status": "UNKNOWN",
+      "evidence": [
+        "raw/inventory.txt",
+        "raw/screening.md",
+        "raw/tools.txt"
+      ],
+      "finding": "No fresh source. Stopped before preflight, archive and staging. No provenance manifest."
+    },
+    {
+      "id": "AC4",
+      "criterion": "Verify proxy, sheet, split frames and candidate with hashes, alpha, palette and contact sheet. Transparent 512\u00d7256, down/up/left/right, 8\u00d764px per row, two idle and six walk.",
+      "status": "UNKNOWN",
+      "evidence": [
+        "raw/queue.txt"
+      ],
+      "finding": "No new proxy, split, candidate, palette audits, alpha or contact sheet."
+    },
+    {
+      "id": "AC5",
+      "criterion": "Compare raw, any repair and both composed field sizes against positive references. Reject weak likeness, detached marks and flattened style even if validators pass.",
+      "status": "UNKNOWN",
+      "evidence": [
+        "raw/screening.md"
+      ],
+      "finding": "Historical triage only. No new candidate or composed mobile and desktop previews."
+    },
+    {
+      "id": "AC6",
+      "criterion": "Verify motion loops, grounded alternating steps without sliding, idle bob and separate shadow in current composition.",
+      "status": "UNKNOWN",
+      "evidence": [
+        "raw/queue.txt"
+      ],
+      "finding": "No fresh motion sequence or shadow evidence."
+    },
+    {
+      "id": "AC7",
+      "criterion": "Record actual queue candidate verdict after evidence and preview. No approval.",
+      "status": "UNKNOWN",
+      "evidence": [
+        "raw/queue.txt"
+      ],
+      "finding": "SourceGate blocked_reference_proxy_palette_audit_failed. No new verdict written. Historical needs_regen stands."
+    },
+    {
+      "id": "AC8",
+      "criterion": "Verify scope and stop rules via git and workspace inventory. No reuse or promotion.",
+      "status": "PASS",
+      "evidence": [
+        "raw/scope.txt",
+        "raw/inventory.txt"
+      ],
+      "finding": "No tracked or public edits. No promotion or reuse. Only C report added."
+    }
+  ]
+}

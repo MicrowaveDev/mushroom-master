@@ -1,25 +1,24 @@
 {
-  "reviewer": "review_c",
-  "base": "bf492d5858ab1e4e99435948db73904bbde83f3e",
-  "reviewedFiles": "raw/reviewed.sha256",
-  "manifestSha256": "71961d9ff6753bf94080ccf47d920e9f97d58fe845209e4dead6d7cba6b63369",
-  "verdict": "BLOCKED",
-  "humanApproval": false,
-  "verification": "11 файлов проверены. Повторный запуск очереди воспроизвёл raw/queue.txt без отличий. Замечаний к оформлению блокера нет.",
-  "matrix": [
-    {"id":"AC1","status":"PASS","evidence":"raw/inputs.txt, raw/history.txt","finding":"Повторная проверка четырёх verdict и 144 актуальных путей."},
-    {"id":"AC2","status":"PASS","evidence":"raw/queue.txt:130–136,152–159, raw/inventory.txt, raw/tools.txt, raw/screening.md:5–10","finding":"Сверены 43 входных PNG и оба положительных референса."},
-    {"id":"AC3","status":"UNKNOWN","evidence":"raw/screening.md:6–10, problems.md:5–7","finding":"Нет пригодного нового исходника или разрешённого средства создания."},
-    {"id":"AC4","status":"UNKNOWN","evidence":"raw/queue.txt:166–181, problems.md:9–11","finding":"Нет новых proxy, split, аудитов и кандидата."},
-    {"id":"AC5","status":"UNKNOWN","evidence":"raw/screening.md:5–8, problems.md:13–15","finding":"Исторические варианты не проходят сравнение. Новых композиций и sidecar нет."},
-    {"id":"AC6","status":"UNKNOWN","evidence":"problems.md:17–19","finding":"Нет новой последовательности кадров для оценки шага, опоры и тени."},
-    {"id":"AC7","status":"UNKNOWN","evidence":"raw/queue.txt:154–159, problems.md:21–23","finding":"Действует blocked_reference_proxy_palette_audit_failed, нового вердикта кандидата нет."},
-    {"id":"AC8","status":"PASS","evidence":"raw/scope.txt, git diff HEAD -- web app docs","finding":"SHA публичного PNG 404cb25e… совпадает."}
+  "stage":"C",
+  "base":"71c610b199d92b53ec4d89ce8d7ce7c2df09687b",
+  "reviewer":"review_cs_b",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"c2d9508de3e1d5f77914dbd713aa64120d0e910509fbe3c6dfe073dedaac4e88",
+  "verification":"188/188 changed and supporting files verified. No changes in app, web or docs.",
+  "verdict":"BLOCKED",
+  "candidateVerdict":"needs_regen",
+  "candidateSha256":"6095081b51ad7387afc89749cf94656cd4387738e3cff0ce13b095f4c7217aec",
+  "humanApproval":false,
+  "initialReview":"CHANGES. P1 camera reset fixed, P0 gait persists after two additional attempts.",
+  "proofRoot":"cs-b",
+  "matrix":[
+    {"id":"AC1","status":"PASS","evidence":"inputs.txt, start1–9.txt, оба обязательных изображения, B-*-sizes.png","finding":"Порядок и хеши входов подтверждены."},
+    {"id":"AC2","status":"PASS","evidence":"capture1–9.txt, repair.json, preflight, archiveStale, stageLocalSource","finding":"Оригиналы совпали с копиями."},
+    {"id":"AC3","status":"PASS","evidence":"checks.log, measure.log, три аудита, thalla.png","finding":"6/6 технических проверок, 32 кадра, 18 цветов, отдельная тень."},
+    {"id":"AC4","status":"PASS","evidence":"Оригинал №5, ground18, спрайт и обе композиции при 76/80/92 px","finding":"Узнаваемость сохранена. Золото глаз и наклон головы слабее B."},
+    {"id":"AC5","status":"PASS","evidence":"Все шесть sprite-*-sequence-*.png","finding":"Фонарь остаётся в левой руке."},
+    {"id":"AC6","status":"FAIL","evidence":"Профили №5, столбцы 2, 4, 5, 7 с нуля, контрольные попытки №8 и №9","finding":"Нет убедительной смены опоры и противохода руки."},
+    {"id":"AC7","status":"PASS","evidence":"motion.html:15–30, loops.log, record.sh, queue-verdict.json","finding":"P1 исправлен. Вердикт записан в изолированной копии для кандидата 6095081b…, accepted false."}
   ],
-  "blocker": {
-    "priority":"P0","id":"AC3",
-    "reproduce":"npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof и сравнение хешей с raw/inventory.txt",
-    "actual":"Запрещённый источник 19eb3f1a… дал 31 значимый цвет при лимите 20. Текущие staged/latest совпадают с исключённой попыткой 3. На raw_imagegen_attempt1.png вниз 0–1 видна чёлка, на attempt2.png вниз и влево 0 видны узкая шапочка и однообразный силуэт маскота. Одна коррекция палитры не устранит эти дефекты.",
-    "recovery":"Нужен свежий авторский лист 8×4 либо разрешённая смена метода, затем полный цикл C и повторное ревью."
-  }
+  "blocker":{"priority":"P0","id":"AC6","reproduce":"В покадровом режиме «Шаг» сравнить профили на 80 px.","actual":"Ближний ботинок повторно выходит вперёд. В правом профиле покоя высота обоих кадров 58 px, видимого приседания нет. №8 повторяет позу в столбцах 2 и 4, №9 сохраняет светлый ближний ботинок впереди даже при смене положения руки.","recovery":"Нужен свежий авторский лист с противоположными фазами шага и мягким снижением на 1–3 px в покое."}
 }

@@ -1,0 +1,33 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><title>Тхалла B · Проверка шага</title>
+<style>body{margin:24px auto;max-width:980px;background:#1e261e;color:#ffeccc;font:16px system-ui}select,button{padding:9px;border-radius:8px;font:inherit;background:#f7dfb3;color:#251a0d}canvas{display:block;margin:16px 0;border-radius:12px}summary{cursor:pointer}img{max-width:100%}output{margin:10px}</style>
+<h1>Тхалла B · Поляна</h1>
+<select id="scene"><option value="mobile">Телефон</option><option value="desktop">Компьютер</option></select>
+<select id="size"><option>76</option><option selected>80</option><option>92</option></select> px
+<select id="mode"><option value="walk">Шаг</option><option value="idle">Покой</option></select>
+<button id="travel">Пройти 4 цикла</button> <button id="pause">Пауза</button> <button id="step">Кадр →</button><output id="frame"></output>
+<p>По умолчанию шаг на месте. Кнопка прохода включает плавное движение фона до остановки. Слева направо — вниз, вверх, влево, вправо.</p>
+<canvas width="880" height="196"></canvas>
+<details open><summary>Все кадры в порядке листа</summary><img id="seq" alt="Два кадра покоя и шесть шагов"></details>
+<p>Выбранный образ B и спрайт на поляне при 76, 80 и 92 px</p>
+<img id="ref" alt="Образ B"><img id="actual" alt="Спрайт">
+<script>
+const $=s=>document.getElementById(s),g=document.querySelector('canvas').getContext('2d'),sprite=new Image,field=new Image;
+let travel=false,run=true,clock=0,last=0;
+sprite.src='thalla.png';
+function reset(){travel=false;clock=0;if(!run)toggle();let n=$('scene').value;field.src=n+'-field.png';$('seq').src='sprite-'+n+'-sequence-'+$('size').value+'.png';$('ref').src='B-'+n+'-sizes.png';$('actual').src='sprite-'+n+'-sizes.png'}
+function toggle(){run=!run;$('pause').textContent=run?'Пауза':'Пуск'}
+$('travel').onclick=()=>{$('mode').value='walk';reset();travel=true};$('pause').onclick=toggle;$('step').onclick=()=>{if(run)toggle();if(travel&&clock>=3600)return;clock=(Math.floor(clock/150)+1)*150};
+for(let s of document.querySelectorAll('select'))s.onchange=reset;
+function draw(t){
+if(run)clock+=Math.min(50,t-last);last=t;
+if(travel&&clock>=3600){clock=3600;if(run)toggle()}
+let mobile=$('scene').value==='mobile',h=+$('size').value,k=h/59,walk=$('mode').value==='walk',i=walk?2+Math.floor(clock/150)%6:Math.floor(clock/150)%2;
+$('frame').value='Кадр '+i;
+if(sprite.naturalWidth&&field.naturalWidth)for(let r=0;r<4;r++){
+ let u=travel?(clock/900-2)*h*.42:0,x=mobile?195:720,y=mobile?339:530;
+ g.drawImage(field,x-110+[0,0,-1,1][r]*u,y-138+[1,-1,0,0][r]*u,220,196,r*220,0,220,196);
+ g.fillStyle='#28321f77';g.beginPath();g.ellipse(r*220+110,138,h*.21,h*.055,0,0,7);g.fill();
+ g.drawImage(sprite,i*64,r*64,64,64,r*220+110-32*k,138-62*k,64*k,64*k)}
+requestAnimationFrame(draw)}
+reset();requestAnimationFrame(draw)
+</script></html>

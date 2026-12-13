@@ -1,0 +1,25 @@
+{
+  "reviewer": "review_c",
+  "base": "bf492d5858ab1e4e99435948db73904bbde83f3e",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "71961d9ff6753bf94080ccf47d920e9f97d58fe845209e4dead6d7cba6b63369",
+  "verdict": "BLOCKED",
+  "humanApproval": false,
+  "verification": "11 файлов проверены. Повторный запуск очереди воспроизвёл raw/queue.txt без отличий. Замечаний к оформлению блокера нет.",
+  "matrix": [
+    {"id":"AC1","status":"PASS","evidence":"raw/inputs.txt, raw/history.txt","finding":"Повторная проверка четырёх verdict и 144 актуальных путей."},
+    {"id":"AC2","status":"PASS","evidence":"raw/queue.txt:130–136,152–159, raw/inventory.txt, raw/tools.txt, raw/screening.md:5–10","finding":"Сверены 43 входных PNG и оба положительных референса."},
+    {"id":"AC3","status":"UNKNOWN","evidence":"raw/screening.md:6–10, problems.md:5–7","finding":"Нет пригодного нового исходника или разрешённого средства создания."},
+    {"id":"AC4","status":"UNKNOWN","evidence":"raw/queue.txt:166–181, problems.md:9–11","finding":"Нет новых proxy, split, аудитов и кандидата."},
+    {"id":"AC5","status":"UNKNOWN","evidence":"raw/screening.md:5–8, problems.md:13–15","finding":"Исторические варианты не проходят сравнение. Новых композиций и sidecar нет."},
+    {"id":"AC6","status":"UNKNOWN","evidence":"problems.md:17–19","finding":"Нет новой последовательности кадров для оценки шага, опоры и тени."},
+    {"id":"AC7","status":"UNKNOWN","evidence":"raw/queue.txt:154–159, problems.md:21–23","finding":"Действует blocked_reference_proxy_palette_audit_failed, нового вердикта кандидата нет."},
+    {"id":"AC8","status":"PASS","evidence":"raw/scope.txt, git diff HEAD -- web app docs","finding":"SHA публичного PNG 404cb25e… совпадает."}
+  ],
+  "blocker": {
+    "priority":"P0","id":"AC3",
+    "reproduce":"npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof и сравнение хешей с raw/inventory.txt",
+    "actual":"Запрещённый источник 19eb3f1a… дал 31 значимый цвет при лимите 20. Текущие staged/latest совпадают с исключённой попыткой 3. На raw_imagegen_attempt1.png вниз 0–1 видна чёлка, на attempt2.png вниз и влево 0 видны узкая шапочка и однообразный силуэт маскота. Одна коррекция палитры не устранит эти дефекты.",
+    "recovery":"Нужен свежий авторский лист 8×4 либо разрешённая смена метода, затем полный цикл C и повторное ревью."
+  }
+}

@@ -1,16 +1,10 @@
-# C · Thalla proof · #11
-Base bf492d5858ab1e4e99435948db73904bbde83f3e. Request from coordinator
-> Выполни только этап C в mushroom-master по docs/home-field-sessions.md и связанному плану. Проверь доступные средства для нового исходника, придерживайся контракта и очереди, не переиспользуй отклонённые хеши. Если реально заблокировано, передай BLOCKED с проверяемой причиной, problems.md и независимым ревью. Ни продвижения арта без пользователя, ни правок production. Только локальные кандидаты и отчёт сессии C.
-
-Follow sessions §Review, playable plan C, candidate contract, design §11 and raw/queue.txt recovery. Assume no method change authorized. Only .agent/home-field-workspace for art and this task directory for proof. No journal, commits, publishing, later stages or runtime edits.
-## Acceptance and checks
-- AC1 Verify base, prerequisite A2 and B/D/E1 composition context against manifests.
-- AC2 Run queue, verify blocked source and exclusions, investigate local authoring and repair.
-- AC3 Obtain fresh permitted complete source with provenance and unique hash, pass preflight/archive/stage.
-- AC4 Verify proxy, sheet, split frames and candidate with hashes, alpha, palette and contact sheet. Transparent 512×256, down/up/left/right, 8×64px per row, two idle and six walk.
-- AC5 Compare raw, any repair and both composed field sizes against positive references. Reject weak likeness, detached marks and flattened style even if validators pass.
-- AC6 Verify motion loops, grounded alternating steps without sliding, idle bob and separate shadow in current composition.
-- AC7 Record actual queue candidate verdict after evidence and preview. No approval.
-- AC8 Verify scope and stop rules via git and workspace inventory. No reuse or promotion.
-
-Run queue sequence only on eligible input. On stop preserve prior state, mark dependent checks UNKNOWN and document recovery. Independent read-only review of hashed evidence required.
+# C after CS · 71c610b199d92b53ec4d89ce8d7ce7c2df09687b
+Request: Юная Тхалла B с фонариком. Оба референса обязательны. Проверь B на поляне при 76/80/92 CSS px и движении. Оставь воспроизводимые локальные сравнения со спрайтом и визуальную последовательность кадров для пользователя.
+Follow sessions C, queue recovery and §11. No concepts, paid API, text-only fallback, public edits, promotion, journal, Git writes or E2a. Local browser harness only. Independent review before human review. Historical runs excluded.
+AC1 Verify A2, E1 composition, CS, both inspected hashed attachments and selected B field still before generation.
+AC2 Fresh capture, complete 32 cells, provenance, exclusion and recovery gates through staging.
+AC3 Proxy/sheet/candidate verification, palette, split, contact, alpha, separate shadow, 512×256 and 4×8 layout.
+AC4 Portrait and B identity in raw, normalized, candidate and field at 76/80/92 on both screens.
+AC5 Lantern attached to anatomical left hand in all views.
+AC6 Two grounded idle poses, six walk frames per row, opposite contacts, arm swing, stable feet and loops at field scale in four directions.
+AC7 Reproducible previews, sequence, actual queue verdict and scope check.

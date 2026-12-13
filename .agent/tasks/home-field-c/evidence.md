@@ -1,12 +1,10 @@
-# C · BLOCKED · bf492d5858ab1e4e99435948db73904bbde83f3e
+# C · B with lantern · 71c610b199d92b53ec4d89ce8d7ce7c2df09687b
+BLOCKED by rejected gait. Current proof is cs-b/ and raw/reviewed.sha256. Historical reports under historical/, raw/queue*.txt, cs-b/initial/ and the preliminary raw/visual.sha256 are superseded. No publication. Open cs-b/motion.html with sibling files present. See cs-b/README.md for reproduction. Commands below run from mushroom-master.
 
-Run npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof. Exit 0 prints instructions. See raw/screening.md for checks. Verify prior stages with shasum -a 256 -c on each reviewed.sha256 and git show REV:path | shasum -a 256 for superseded files. No runtime change. Build, game tests and Playwright skipped per C. No screenshots to regenerate.
-
-- AC1 PASS — PASS records and manifest digests match. Earlier mismatches match original commits. Latest reviewed versions match across 144 paths. raw/inputs.txt, raw/history.txt
-- AC2 PASS — Blocked hash confirmed. No eligible local source or permitted generator identified. raw/queue.txt, raw/inventory.txt, raw/screening.md, raw/tools.txt
-- AC3 UNKNOWN — No fresh source. Stopped before preflight, archive and staging. No provenance manifest. raw/inventory.txt, raw/screening.md, raw/tools.txt
-- AC4 UNKNOWN — No new proxy, split, candidate, palette audits, alpha or contact sheet. raw/queue.txt
-- AC5 UNKNOWN — Historical triage only. No new candidate or composed mobile and desktop previews. raw/screening.md
-- AC6 UNKNOWN — No fresh motion sequence or shadow evidence. raw/queue.txt
-- AC7 UNKNOWN — SourceGate blocked_reference_proxy_palette_audit_failed. No new verdict written. Historical needs_regen stands. raw/queue.txt
-- AC8 PASS — No tracked or public edits. No promotion or reuse. Only C report added. raw/scope.txt, raw/inventory.txt
+- AC1 PASS. inputs.txt records A2, E1, CS and SHA-256. Inspected both mandatory images with view_image. start1–9.txt and capture1–9.txt record the two attachments per call in order, UTC, original and saved hashes. Before generation, B-mobile-sizes and B-desktop-sizes showed a readable face, white fans, boots and separate lantern even at 76 px. Golden eyes read better at 92.
+- AC2 PASS. npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof and game:home-field:next -- --preset=chibi-proof. Confirmed blocked tetro 19eb3f1a… and historical proxy 8eb95c9f… at 31 significant colors, 98 minor, 57 coarse. No rejected hashes reused. See repair.json and preflight, archiveStale and stageLocalSource logs. Derived proxy directly from ground18. No paid or separate proxy generation.
+- AC3 PASS. Three 18-color audits, 32 split frames, all six validation commands in validate.sh passed. measure.log confirms one connected sprite per slot, transparent margins and lowest pixel at y=61. Separate ellipse in compare.cjs and motion.html. Contact, alpha, palette and candidate-evidence files under .agent/home-field-workspace/review/.
+- AC4 PASS for likeness. Raw 5, ground18 and thalla.png preserve warm bronze face, fringe, long ears, pale fans, dark belt, light tunic, curious expression and charm. The gold irises have less contrast and the head is straighter than B. At 76 the face loses tiny detail, at 80 the silhouette and hand read well, at 92 the outline is coarser. Same in both E1 views. See B and sprite sizes PNGs.
+- AC5 PASS. Left hand remains attached, screen right down, screen left up, near in left profile, far in right profile. Check all six sequence boards.
+- AC6 FAIL. See problems.md. Independent reviewer found repeated lead and weak arm swing. Two follow-up generations failed visual screening. Earlier technical PASS only establishes frame variation.
+- AC7 PASS for evidence and recording. Temporary isolated field test and queue preview passed. loops.log covers 12 screen/size/mode combinations and continuous travel. record.sh ran the queue alias against a private copy of the registry. queue-verdict.json records needs_regen, accepted false. The alias retains pre-existing review flags such as identityCheck, styleCohesionCheck and detailBudgetCheck. They were not changed or used as fresh observations. No UI change or runtime build. Camera spec omitted because the harness captured both live E1 fields without altering A2 evidence.

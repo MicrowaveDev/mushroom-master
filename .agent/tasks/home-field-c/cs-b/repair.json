@@ -1,0 +1,27 @@
+{
+  "source": ".agent/home-field-workspace/supplied/thalla_cs_71c610b_5.png",
+  "sourceHash": "9adcb4870027573d04c40a5190c77d509cc96c6b5a2722586f6d18a9df5dbadb",
+  "target": ".agent/home-field-workspace/supplied/thalla_cs_71c610b_5.ground18.png",
+  "targetHash": "63f8544c4aead5ae9cbead6f1026ccc8dd42799ca0fa9ecc3318d2679391421b",
+  "palette": [
+    "24130f",
+    "391d12",
+    "502a18",
+    "67381f",
+    "814527",
+    "9c562e",
+    "ba6b39",
+    "d88047",
+    "e79a5b",
+    "f2af70",
+    "9a704e",
+    "c09167",
+    "d8b08b",
+    "ebcdac",
+    "f8e4cc",
+    "fff8e9",
+    "e9a130",
+    "ffda65"
+  ],
+  "method": "Entire atlas area sampling 8x8, remove magenta contamination, nearest warm RGB palette 18 plus chroma. Normalize bottom padding to 2px without altering foreground pixels. No pose edits or redrawing."
+}
