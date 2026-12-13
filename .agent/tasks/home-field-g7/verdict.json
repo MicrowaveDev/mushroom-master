@@ -1,0 +1,28 @@
+{
+  "stage":"G7",
+  "issue":11,
+  "base":"cbf720c3a8ffaa083c19f2c3e056a79347bfc6f1",
+  "reviewer":"review_g7",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"d61e96e045cb0470ba27dddf87dcd6954370d0a139b0ac8905a8117766426d17",
+  "closedBuildSha256":"8508c742edc29a62b151b81c8f96ce75653c3a347ccc4ea2f6ea6ed68804d757",
+  "verdict":"PASS",
+  "scope":"Local G7 only",
+  "verification":"Independent read-only review. 213/213 reviewed entries and 990/990 prior hashes. Repeated check.py, input verdict checks and git diff --check. Temporary clone removed. Paths relative to G7.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":"raw/input.log, raw/{build,ordinary}.sha256, raw/{validation,production,unit,list,full,camera,candidate}.log","finding":"Обе валидации и сборки, 673 unit, 125 E2E и один opt-in отдельно, камера 2/2. Проверена идентичность 33 полевых ассетов F и G7."},
+    "AC2":{"status":"PASS","evidence":"raw/pilot.log, raw/full.log, raw/{desktop,mobile}.json, raw/screenshots/{desktop,mobile}/{canopy,fallback,severe,canvas}.png","finding":"Принудительный откат без загрузки сцены, критические отказы возвращают Classic. При отсутствии тёмных кустов одно предупреждение, управление доступно."},
+    "AC3":{"status":"PASS","evidence":"raw/full.log, raw/screenshots/isolated/full/tasks/home-field-e1/raw/{desktop,mobile}.json","finding":"Повторные активации, retry, лимит, коллизии, Journey и Back покрыты. Один старт, тот же ID, отказ от забега, возврат на спавн, 1/10."},
+    "AC4":{"status":"PASS","evidence":"raw/screenshots/{desktop,mobile,depth-desktop,depth-mobile}, raw/camera.log, raw/screenshots/isolated/full/tasks/home-field-e2a/raw","finding":"После JSON просмотрел PNG обоих размеров и последовательности подхода, перекрытия, разворота и выхода. Движение в обе стороны подтверждено. Снижение движения, язык, поворот и ввод проверены."},
+    "AC5":{"status":"PASS","evidence":"raw/desktop.json, raw/network.log","finding":"439/245,7 мс, 30,001 с, 120,034 FPS, p95 9,2 мс. При паузе 0, после 66 кадров."},
+    "AC6":{"status":"PASS","evidence":"raw/mobile.json, raw/network.log","finding":"Эмуляция 390×844, 343,6/292,6 мс, 30,001 с, 119,968 FPS, p95 9,3 мс. Пауза 0, после 67 кадров."},
+    "AC7":{"status":"PASS","evidence":"raw/{desktop,mobile,long-desktop,long-mobile}.json, raw/check.log","finding":"120 возвратов и 40 изменений размера, 14 путей на возврат. Стабильны 115/67 текстур, после выхода ноль игр, текстур и обработчиков Phaser. Устойчивого накопления сцены не выявил."},
+    "AC8":{"status":"PASS","evidence":"raw/f-check.log, raw/paired*.json, evidence.md, handoff.md","finding":"Сравнение воспроизведено на данных 8 пар для каждого профиля. Указаны деградация загрузки и новый digest для физических проверок."}
+  },
+  "blockingFindings":[],
+  "observations":[{"priority":"P2","evidence":"raw/paired.json, paired.mjs, evidence.md AC8","finding":"Без параллельного E2E во всех восьми парах каждого профиля G7 загружался медленнее F. Разница медиан около +49 мс холодного и +64 мс тёплого старта. Бюджет частоты кадров и порог отказа 5 с соблюдены.","followUp":"На физических устройствах проверить стоимость отрисовки при запуске и память."}],
+  "physicalTelegram":"UNKNOWN",
+  "noviceStudy":"UNKNOWN",
+  "dailyLimitDecision":"OPEN",
+  "releaseApproved":false
+}

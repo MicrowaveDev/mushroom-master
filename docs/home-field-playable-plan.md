@@ -104,3 +104,7 @@ Before implementation read [game requirements §15](game-requirements.md#15-home
 7. **G7 · Regression and performance.** Repeat F local gates on the integrated build including both validations, builds, unit and full E2E, recovery, network, cold/warm loads, 30-second walks, ten returns, memory, retained listeners and textures. Compare with F and recheck any regressions after fixes. Record measured results and hand off device checks against the new digest.
 
 Local completion does not approve release. Physical Telegram iOS and Android, the novice study and the existing daily-limit decision remain separate before expansion. Keep the public flag off.
+
+### Local outcome
+
+2026-12-13 · G1–G7 passed independent local review. G5a corrected sideways foliage after player feedback. The [tested build](../.agent/tasks/home-field-g7/raw/build.sha256) uses product revision `cbf720c`. See [G7 results](../.agent/tasks/home-field-g7/evidence.md) and [hardware handoff](../.agent/tasks/home-field-g7/handoff.md). Paired local medians increased by about 49 ms cold and 64 ms warm. Profile readiness and live texture memory on Telegram devices before expanding. The [novice study](../.agent/tasks/home-field-g6/novices.md) is still pending. No public rollout.

@@ -1,0 +1,11 @@
+*
+!.gitignore
+!reviewed.sha256
+!build.sha256
+!ordinary.sha256
+!paired.json
+!paired-loaded.json
+!host.log
+!input.log
+!source.log
+!compare.log

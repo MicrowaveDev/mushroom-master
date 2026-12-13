@@ -1,0 +1,10 @@
+ web/src/home-field/HomeField.js        | 120 ++++++++++++-----
+ web/src/home-field/camera.js           |  54 +++++---
+ web/src/home-field/clearing.js         | 126 ++++++++++++++++++
+ web/src/home-field/effects.js          |  13 +-
+ web/src/home-field/field.css           | 227 ++++++++++++++++++++++-----------
+ web/src/home-field/mountField.js       |  99 ++++++++++----
+ web/src/home-field/navigation/input.js |  15 ++-
+ web/src/i18n.js                        |  12 ++
+ web/src/pages/HomeScreen.js            |   2 +-
+ 9 files changed, 512 insertions(+), 156 deletions(-)

@@ -1,0 +1,22 @@
+{
+  "stage": "G7",
+  "issue": 11,
+  "base": "cbf720c3a8ffaa083c19f2c3e056a79347bfc6f1",
+  "scope": "Local Chromium only. No physical or human sign-off.",
+  "closed": "8508c742edc29a62b151b81c8f96ce75653c3a347ccc4ea2f6ea6ed68804d757",
+  "ordinary": "ea71546672c83293d55f23a19b8a7950df313be9a934a9fc8b10477a5a360253",
+  "baseline": "9acce0531a8e658cec66124b963739e1df6ece2ce2b92b617b2ae0ee8ad85beb",
+  "commands": ["bash start.sh","bash suite.sh","bash baseline.sh","bash measure.sh pilot dev network long probe depth","bash measure.sh paired","bash finish.sh","python3 check.py","bash manifest.sh"],
+  "workingDirectory": "mushroom-master. Prefix each script path with .agent/tasks/home-field-g7/. See handoff.md for order, input hashes and loaded comparison.",
+  "criteria": {
+    "AC1": {"status":"PASS","proof":["raw/input.log","raw/prior.sha256","raw/before","raw/after","raw/compare.log","raw/tested.log","raw/production.log","raw/validation.log","raw/build.log","raw/closed.log","raw/build.sha256","raw/ordinary.sha256","raw/unit.log","raw/list.log","raw/full.log","raw/camera.log","raw/candidate.log","raw/check.log"]},
+    "AC2": {"status":"PASS","proof":["raw/dev.log","raw/pilot.log","raw/full.log","raw/desktop.json","raw/mobile.json","raw/screenshots/{desktop,mobile}/{canopy,canvas,fallback}.json"]},
+    "AC3": {"status":"PASS","proof":["raw/full.log","raw/screenshots/isolated/full/tasks/home-field-e1/raw/{desktop,mobile}.json","raw/{desktop,mobile}.json"]},
+    "AC4": {"status":"PASS","proof":["raw/screenshots/{desktop,mobile}/*.json","raw/screenshots/depth-{desktop,mobile}/*.json","raw/screenshots/isolated/full/tasks/home-field-e2a/raw/{desktop,mobile}.json","raw/full.log","raw/camera.log"],"images":"Adjacent PNGs. See evidence.md for actual movement and shot sequence."},
+    "AC5": {"status":"PASS","proof":["raw/desktop.json","raw/network.log","raw/screenshots/desktop/{limited,moderate,severe}.json","raw/host.log"],"coldWarmMs":[439,245.7],"elapsedMs":30000.9,"draws":3601,"fps":120.034,"p50p95maxMs":[8.3,9.2,13.8]},
+    "AC6": {"status":"PASS","proof":["raw/mobile.json","raw/network.log","raw/screenshots/mobile/{limited,moderate,severe}.json","raw/host.log"],"coldWarmMs":[343.6,292.6],"elapsedMs":30001.4,"draws":3600,"fps":119.968,"p50p95maxMs":[8.3,9.3,16.5]},
+    "AC7": {"status":"PASS","proof":["raw/{desktop,mobile,long-desktop,long-mobile}.json","raw/long.log","raw/probe.log","raw/check.log"],"returns":120,"viewportChanges":40,"disposedGames":0,"disposedWebGLTextures":0,"disposedArrayBuffers":68},
+    "AC8": {"status":"PASS","proof":["raw/f-check.log","raw/f-build.log","raw/source.log","raw/paired-loaded.json","raw/paired.json","evidence.md","handoff.md"]}
+  },
+  "external": {"physicalTelegramIOS":"UNKNOWN","physicalTelegramAndroid":"UNKNOWN","novices":"UNKNOWN","releaseApproved":false}
+}

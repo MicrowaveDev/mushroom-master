@@ -1,0 +1,42 @@
+{
+  w: 390,
+  h: 844,
+  missing: false,
+  upright: 24,
+  unchangedCommands: 'ef28721eff2f6dd8a2b2f44304006debed408a2924a6d54251ea7d1e052b9ada'
+}
+{
+  w: 390,
+  h: 844,
+  missing: true,
+  upright: 0,
+  unchangedCommands: '63ca785ddabf2010c0e9ac03ed34bc4ef3a81d716ee8557881ae4350e775d992'
+}
+{
+  w: 1440,
+  h: 900,
+  missing: false,
+  upright: 24,
+  unchangedCommands: '77a13f888989c801cdda0e789ad0bd66aaae571e203a5d1bdfa96717581c2b3a'
+}
+{
+  w: 1440,
+  h: 900,
+  missing: true,
+  upright: 0,
+  unchangedCommands: 'd9573a611f1d6dc3b5c42c2dae20240e90924d9de7ac9801b7a8a476628124ba'
+}
+{
+  w: 568,
+  h: 320,
+  missing: false,
+  upright: 24,
+  unchangedCommands: '6d7cba2f4449bac56e3857ce37e28af53a63a1e029f36fa7a40dc404e46aa15c'
+}
+{
+  w: 568,
+  h: 320,
+  missing: true,
+  upright: 0,
+  unchangedCommands: 'f2397aeb180620ba6ba03c2bfb5d7c51e84b42244b7d4938f0f00ee0c4680a7c'
+}

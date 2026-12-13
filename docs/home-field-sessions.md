@@ -37,7 +37,7 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | G5 | G4 | Forest and paths | PASS |
 | G6 | G5 | Interaction audit | PASS |
 | G5a | G6, player feedback | Upright side foliage | PASS |
-| G7 | G6, G5a | Performance and regression | READY |
+| G7 | G6, G5a | Performance and regression | PASS |
 
 Follow [G1–G7 acceptance checks](home-field-playable-plan.md#immersive-home). Each PASS applies to the local scope only.
 
@@ -171,3 +171,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - G5 · PASS · [evidence](../.agent/tasks/home-field-g5/evidence.md) · [independent verdict](../.agent/tasks/home-field-g5/verdict.json). 119 local hashes, 673 unit and 66 browser tests. [Scene handoff](../.agent/tasks/home-field-g5/handoff.md). Foreground leaves briefly overlap boots on desktop.
 - G6 · PASS · [evidence](../.agent/tasks/home-field-g6/evidence.md) · [independent verdict](../.agent/tasks/home-field-g6/verdict.json). 158 local hashes, 673 unit and 69 browser tests. [Novice study](../.agent/tasks/home-field-g6/novices.md) pending real participants. [G7 handoff](../.agent/tasks/home-field-g6/handoff.md).
 - G5a · PASS · [evidence](../.agent/tasks/home-field-g5a/evidence.md) · [independent verdict](../.agent/tasks/home-field-g5a/verdict.json). Side crowns now lean at most 8°. 86 local hashes, 673 unit and 19 browser checks. [Updated scene](../.agent/tasks/home-field-g5a/handoff.md).
+- G7 · PASS · [evidence](../.agent/tasks/home-field-g7/evidence.md) · [independent verdict](../.agent/tasks/home-field-g7/verdict.json). Verified 213 review hashes and all 691 preview files. 673 unit, 125 default E2E plus separate opt-in, 120 returns and 40 resizes. [Device handoff](../.agent/tasks/home-field-g7/handoff.md) pending. Local only.
