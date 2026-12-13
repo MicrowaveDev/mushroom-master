@@ -1,5 +1,5 @@
 import { ActivityFeed, WalletPanel } from '@microwavedev/backpack-game-core/vue/components';
-import { CharactersScreen } from '@microwavedev/backpack-game-core/vue/pages';
+import { FieldSquad } from './FieldSquad.js';
 import { createMushroomGameApiClient } from '../api.js';
 import { FriendsScreen } from '../pages/FriendsScreen.js';
 import { LeaderboardScreen } from '../pages/LeaderboardScreen.js';
@@ -10,11 +10,11 @@ import { WikiDetailScreen } from '../pages/WikiDetailScreen.js';
 
 export const FieldPage = {
   name: 'FieldPage',
-  components: { ActivityFeed, WalletPanel, CharactersScreen, FriendsScreen, LeaderboardScreen,
+  components: { ActivityFeed, WalletPanel, FieldSquad, FriendsScreen, LeaderboardScreen,
     RecipesScreen, SettingsScreen, WikiScreen, WikiDetailScreen },
   props: ['page', 'state', 't', 'actions', 'activityGroups', 'stats', 'spores',
-    'resolveWalletSurface', 'getArtifact', 'portraitPosition'],
-  emits: ['article', 'artifact', 'back'],
+    'resolveWalletSurface', 'getArtifact'],
+  emits: ['article', 'artifact', 'back', 'skins'],
   data() {
     return { loading: false, failed: false, selectedWiki: null };
   },
@@ -50,10 +50,6 @@ export const FieldPage = {
     },
     artifact(id) {
       if (id !== this.page.entry) this.$emit('artifact', id, document.activeElement);
-    },
-    select(id) {
-      if (id !== this.state.bootstrap.activeCharacterId) this.actions.saveCharacter(id);
-      this.$emit('back');
     }
   },
   template: `
@@ -62,8 +58,9 @@ export const FieldPage = {
       <p role="alert">{{ t.fieldLoadFailed }}</p>
       <button @click="load">{{ t.fieldReload }}</button>
     </template>
-    <CharactersScreen v-else-if="page.name === 'squad'" native-buttons :characters="state.bootstrap.characters"
-      :locale="state.lang" :portrait-position="portraitPosition" @select-character="select" />
+    <FieldSquad v-else-if="page.name === 'squad' || page.name === 'skins'" :page="page"
+      :state="state" :actions="actions" :t="t" @back="$emit('back')"
+      @skins="(id, origin) => $emit('skins', id, origin)" />
     <template v-else-if="page.name === 'wallet'">
       <div class="field-values">
         <div>{{ t.progressionCurrency }} <b>{{ stats.progressionCurrency || 0 }}</b></div>
@@ -86,6 +83,6 @@ export const FieldPage = {
     <RecipesScreen v-else-if="page.name === 'recipes' || page.name === 'artifact'"
       :open-artifact="artifact" :initial-artifact-id="page.entry" :state="state" :t="t" :get-artifact="getArtifact" />
     <SettingsScreen v-else-if="page.name === 'settings'" :state="state" :t="t" @save-settings="actions.saveSettings" />
-    <p v-if="state.error" role="alert">{{ state.error }}</p>
+    <p v-if="state.error && page.name !== 'skins'" role="alert">{{ state.error }}</p>
   `
 };

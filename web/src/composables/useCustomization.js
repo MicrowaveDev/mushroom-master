@@ -44,15 +44,20 @@ export function useCustomization(state, refreshBootstrap) {
     if (viewState.errorMessage) state.error = viewState.errorMessage;
   }
 
-  async function switchPortrait({ mushroomId, portraitId }) {
+  async function switchPortrait({ mushroomId, portraitId }, refreshPortrait) {
     try {
       const api = gameApi();
       const result = await api.request(api.routePath('switchPortrait', { mushroomId }), {
         method: 'PUT',
         body: { portraitId }
       });
+      if (refreshPortrait && result?.portraitId === portraitId) {
+        await refreshPortrait(mushroomId);
+        return true;
+      }
       if (result?.success) await refreshBootstrap();
     } catch (error) {
+      if (refreshPortrait) return false;
       state.error = error.message || 'Failed to switch portrait';
     }
   }

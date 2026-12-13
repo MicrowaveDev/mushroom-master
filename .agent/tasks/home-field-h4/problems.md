@@ -1,0 +1,5 @@
+# H4 · Local findings before independent review
+
+- AC2 · Open Squad on 2ea4f375 and compare raw/before/390-squad.png to raw/after/390-squad.png. The first replacement cropped the middle of the figure. Expected six recognizable faces. FieldSquad.js and field.css now center each original PNG independently. The H2 window animation also started at partial opacity. Squad now moves without fading. raw/modes.log checks every sampled frame on entry.
+- AC4 · At 375 with motion reduced, resize with Dalamar selected, then Telegram Back. Hiding the HUD with visibility prevented return to the portrait. Compare raw/trace-initial.log to raw/trace.log. Use zero opacity with native dialog modality and verify keyboard focus after return.
+- AC6 · The first isolated entitlement fixture selected the free default via purchaseAvailable. Exclude default, verify server ownership before opening the window and cover a forced 503 followed by a successful retry. See tests/game/home-field-squad.spec.js and raw/squad-final.log.

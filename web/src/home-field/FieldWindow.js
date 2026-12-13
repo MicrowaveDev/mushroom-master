@@ -34,7 +34,7 @@ export const FieldWindow = {
     },
     title() {
       return {
-        ...this.entries, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad,
+        ...this.entries, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         wallet: this.t.fieldWallet, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         journey: this.journey, limit: this.t.homeArenaDailyLimit
       }[this.top];
@@ -106,7 +106,7 @@ export const FieldWindow = {
   },
   template: `
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
-      :class="{ 'field-large': ['profile','wiki','article','squad','recipes'].includes(top), 'field-index': top === 'menu' }"
+      :class="{ 'field-large': ['profile','wiki','article','recipes'].includes(top), 'field-index': top === 'menu' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
       <template #close>{{ pages.length > 1 ? '←' : '×' }}</template>
       <div v-for="page in pages" :key="page.token" v-show="page === pages.at(-1)" class="field-panel" :data-page="page.name">
@@ -133,7 +133,8 @@ export const FieldWindow = {
         <FieldPage v-else-if="!['profile','journey','limit'].includes(page.name)"
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
-          :get-artifact="getArtifact" :portrait-position="portraitPosition"
+          :get-artifact="getArtifact"
+          @skins="(id, origin) => open('skins', origin, id)"
           @artifact="(id, origin) => open('artifact', origin, id)"
           @article="(entry, origin) => open('article', origin, entry)" @back="back" />
         <div v-if="page.name === 'profile'" class="field-record">

@@ -148,7 +148,7 @@ export const HomeField = !fieldBuild ? null : {
     this.field = null;
   },
   template: `
-    <section data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
+    <section :class="{ 'squad-open': drawer === 'squad' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
       <div class="field-window" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
         <template v-if="ready && hero && cue && !learned && !busy && !drawer">
@@ -172,7 +172,9 @@ export const HomeField = !fieldBuild ? null : {
           <button ref="squad" data-testid="field-squad" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
             :aria-expanded="drawer === 'squad'" :disabled="busy" @click="openDrawer('squad')">
             <span v-if="hero?.imagePath" class="field-face">
-              <img :src="stats.activePortraitUrl || hero.imagePath" alt="">
+              <img :src="stats.activePortraitUrl || hero.imagePath" alt=""
+                :class="{ 'field-skin': stats.activePortrait && stats.activePortrait !== 'default' }"
+                :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }">
             </span>
             <span><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
               <small v-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>

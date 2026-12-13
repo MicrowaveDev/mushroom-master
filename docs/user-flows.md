@@ -262,6 +262,17 @@ H3a · Woodland glass (#11)
   Test: PLAYWRIGHT_SPEC=home-field-navigation.spec.js npm run game:test:e2e
   Captures and glass tokens: .agent/tasks/home-field-h3a/handoff.md
 
+H4 · Squad and skins (#11)
+  [Req 15-B/J/M, 14-F] From the meadow portrait, the check marks your current
+  fighter. The gold ring tracks the preview. Compare six fighters without saving.
+  Skins opens inside the same window. Only unlocked skins can be equipped, and
+  equipping a skin does not select its fighter. Back cancels an unconfirmed
+  preview one level at a time. Done returns unchanged. Select confirms a switch
+  after the Classic warning. Choosing Thalla again restores access to her own
+  game. An existing player never starts another game by changing fighters.
+  Test: PLAYWRIGHT_SPEC=home-field-squad.spec.js npm run game:test:e2e
+  Captures: .agent/tasks/home-field-h4/raw/frames/ and raw/pilot/390-thalla.png
+
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)
   Plan: docs/home-field-ingame-plan.md

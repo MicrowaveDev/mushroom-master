@@ -217,6 +217,15 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     }
   }
 
+  // Keep the paused meadow mounted while refreshing its portrait and cached ownership.
+  async function refreshPortrait(mushroomId) {
+    const key = state.sessionKey;
+    const bootstrap = await gameApi().getRoute('bootstrap');
+    if (key !== state.sessionKey) return;
+    state.bootstrap.progression[mushroomId] = bootstrap.progression[mushroomId];
+    writeCachedBootstrap(key, bootstrap);
+  }
+
   async function refreshBootstrap() {
     try {
       state.appConfig = await gameApi('').getRoute('appConfig');
@@ -535,7 +544,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   }
 
   return {
-    applyTelegramTheme, refreshBootstrap, loadHomeList,
+    applyTelegramTheme, refreshBootstrap, refreshPortrait, loadHomeList,
     loginViaTelegram, loginViaBrowserCode, loginViaDevSession,
     cancelTelegramCodeLogin,
     persistPreferredLanguage,

@@ -643,6 +643,8 @@ const App = {
 
     const acceptChallenge = () => social.acceptChallenge(replay.autoplayReplay);
     const fieldActions = {
+      portraitPositionFor: gs.portraitPositionFor,
+      switchPortrait: payload => customization.switchPortrait(payload, auth.refreshPortrait),
       saveCharacter, acceptChallenge, loadHomeList: auth.loadHomeList,
       saveSettings: async () => {
         await auth.saveSettings({ refresh: false });

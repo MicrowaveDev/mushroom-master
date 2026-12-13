@@ -1,0 +1,84 @@
+{
+  "stage": "H4",
+  "issue": 11,
+  "base": "2ea4f375a974a4de87259f38f7eec8e21cc39601",
+  "revision": "raw/reviewed.sha256",
+  "command": "bash .agent/tasks/home-field-h4/check.sh <mode>",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "summary": "PASS. G7 through H3a verdict and hash checks including superseded source via Git. Ordinary remains Classic with field=1. Development uses explicit flag. Closed pilot works on /home. Forced and unsupported stay outside Phaser.",
+      "checks": "python3 .agent/tasks/home-field-h4/proof.py, input.log, before on base, before/390-squad.png, build, modes.log, browser.log",
+      "evidence": [
+        "raw/history-final.log",
+        "raw/before/390-squad.png",
+        "raw/modes.log",
+        "raw/browser.log"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "summary": "PASS. Compact glass and six face crops. Header, illustration and thumbnails stay opaque over the paused field. 23 samples of the 390 pilot opening check full dialog opacity, ivory backgrounds and crop coordinates.",
+      "checks": "build, modes.log, pilot/390-thalla.png, pilot/375-dalamar.png, pilot/1440-lomie.png, squad, frames/375-ru-fallback.png",
+      "evidence": [
+        "raw/modes.log",
+        "raw/pilot/390-thalla.png",
+        "raw/pilot/375-dalamar.png",
+        "raw/pilot/1440-lomie.png",
+        "raw/frames/375-ru-fallback.png"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "summary": "PASS. All six in RU and EN with insets on three sizes. Hero, header and eight controls keep coordinates across the six. Hit tests, minimum 46px, minimum 13px for roles and 14px for parameter names. Reduced motion and resize on 375.",
+      "checks": "squad, squad-final.log, frames/390-en-lomie.png, frames/1440-ru-thalla.png and full matrix in frames/",
+      "evidence": [
+        "raw/frames",
+        "raw/squad-final.log"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "summary": "PASS. Single header action, keyboard cycle through six faces, skins and confirmation. Cancel by Escape, browser or simulated Telegram Back returns focus. Current Done and previews make zero selection, equip or start requests.",
+      "checks": "squad, squad-final.log, trace.log, browser, windows/",
+      "evidence": [
+        "raw/trace.log",
+        "raw/squad-final.log",
+        "raw/windows"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "summary": "PASS. Explicit Classic warning, Lomie selection without scene, return to Thalla resumes the exact saved run. Exactly one start for each fresh onboarding and empty pilot case, zero for reselection.",
+      "checks": "squad, squad-final.log tests 7, 8 and 12, frames/375-ru-dalamar.png",
+      "evidence": [
+        "raw/squad-final.log",
+        "raw/frames/375-ru-dalamar.png"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "summary": "PASS. Disposable wallet fixture in test SQLite only. Locked disabled, owned preview cancelled without mutation, simulated 503 then successful equipment, same canvas, server readback and reload.",
+      "checks": "squad, squad-final.log tests 9–11, frames/375-skins.png, frames/390-equipped.png, frames/1440-skins.png",
+      "evidence": [
+        "raw/frames/375-skins.png",
+        "raw/frames/1440-skins.png",
+        "raw/frames/390-equipped.png",
+        "raw/squad-final.log"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "summary": "PASS locally. Public GameDialog and product composition. Playwright default *.spec.js, docs/user-flows.md. No new core API.",
+      "checks": "unit, build, squad, browser, navigation. unit.log, build.log, pilot.log, squad-final.log, browser.log, navigation.log. Independent decision in verdict.json",
+      "evidence": [
+        "raw/unit.log",
+        "raw/build.log",
+        "raw/pilot.log",
+        "raw/browser.log",
+        "raw/navigation.log",
+        "raw/squad-final.log"
+      ]
+    }
+  }
+}

@@ -238,7 +238,10 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduced-motion) .field-dialog[open] { animation: field-appear 160ms ease-out; }
+  html:not(.reduced-motion) .squad-open .field-dialog[open] { animation-name: squad-appear; }
 }
+/* Never fade the opaque portrait along with its glass shell. */
+@keyframes squad-appear { from { transform: translateY(12px); } }
 @keyframes field-appear { from { transform: translateY(12px); opacity: .6; } }
 @container (max-width: 650px) {
   .field-actions { align-self: center; }
@@ -317,10 +320,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .field-panel .setting-control { max-width: 100%; }
 .field-panel .setting-select { max-width: 100%; }
 .field-panel .primary { background: #ffc65c; color: #30200c; }
-.field-panel .character-grid { width: min(100%, 726px); margin: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.field-panel .character-card { padding: 0; overflow: hidden; }
-.field-panel .character-card-meta { padding: 8px; }
-.field-panel .character-portrait { width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; }
 .field-panel .home-wallet-links a { display: inline-flex; align-items: center; min-height: 46px; }
 .field-panel .home-wallet-bundle { text-align: left; }
 .field-panel .wiki-category-tabs { flex-wrap: wrap; }
@@ -338,8 +337,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   box-shadow: none;
 }
 @media (max-width: 720px) {
-  .field-panel .character-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .field-panel .character-card-meta { font-size: 13px; }
   .field-panel .wiki-category-tab { padding-inline: 8px; }
 }
 
@@ -439,7 +436,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   border-radius: 50%;
 }
 /* Light reading surface retains contrast for existing embedded pages. */
-.field-panel:not([data-page=menu]) {
+.field-panel:not([data-page=menu], [data-page=squad], [data-page=skins]) {
   background: #faf4df;
   color: var(--ink);
   margin: 6px;
@@ -542,4 +539,117 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   .field-index .field-links button { padding-block: 2px; gap: 2px; }
   .field-index .field-links img { width: 44px; height: 44px; }
   .field-index .field-tools { padding-top: 3px; }
+}
+
+/* Native modality already blocks input. Keep the origin focusable during close. */
+.squad-open :is(.field-hud, .field-gate, .field-ring, .field-hint) { opacity: 0; }
+.field-panel:is([data-page=squad], [data-page=skins]) {
+  gap: 10px;
+  font: bold 14px/1.25 Arial, sans-serif;
+  color: var(--cream);
+}
+.squad-lead {
+  display: grid;
+  grid-template-columns: 47% 1fr;
+  gap: 5%;
+  align-items: center;
+}
+.forest-portrait {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  object-position: center top;
+  background: #faf4df;
+  border-radius: 16px;
+}
+.squad-lead small, .squad-lead span, .squad-lead dt { color: var(--mist); font-size: 14px; }
+.squad-lead h3 {
+  margin: 4px 0;
+  color: var(--honey);
+  font: bold clamp(24px, 6vw, 34px)/1.1 Georgia, serif;
+}
+.squad-lead dl { margin: 14px 0 0; }
+.squad-lead dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 5px 0;
+}
+.squad-lead dd { margin: 0; font: bold 24px/1 DigitsSerif, Georgia, serif; font-variant-numeric: tabular-nums; }
+.field-panel .squad-row[role=group] {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: clamp(6px, 1.6vw, 12px);
+  padding: 5px;
+}
+.field-panel button.squad-face {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #faf4df;
+  border: none;
+  padding: 0;
+}
+/* Centers in the original six full-length Mushroom illustrations. */
+.squad-face span { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.squad-face img {
+  position: absolute;
+  width: 320%;
+  max-width: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -16%);
+}
+.squad-face .lomie img { transform: translate(-50%, -23%); }
+.squad-face .axilin img { transform: translate(-49%, -13%); }
+.squad-face .kirt img { transform: translate(-49%, -16%); }
+.squad-face .morga img { transform: translate(-45%, -28%); }
+.squad-face .dalamar img { transform: translate(-50%, -16%); }
+.squad-face b {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  border-radius: 50%;
+  background: #145441;
+  color: white;
+  border: 1px solid var(--mist);
+  width: 21px;
+  line-height: 19px;
+}
+.field-panel button.squad-face[aria-pressed=true] { background: #faf4df; box-shadow: 0 0 0 2px var(--pine), 0 0 0 5px var(--honey); }
+.squad-note { color: var(--mist); min-height: 2.5em; text-align: center; display: grid; align-items: center; }
+.squad-actions { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; }
+.squad-actions button, .squad-skins button {
+  background: var(--pine);
+  border-color: var(--edge);
+  color: var(--cream);
+}
+.field-panel .squad-gold {
+  background: linear-gradient(#ffe6a0, #ffba53);
+  color: #452710;
+  border: 2px solid #fff2bd;
+  box-shadow: 0 3px #99521e;
+  font-size: 18px;
+}
+.squad-skins { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.squad-skins button { font-size: 14px; padding: 6px; }
+.squad-skins img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; background: #faf4df; border-radius: 12px; margin-bottom: 5px; }
+.squad-skins button[aria-pressed=true] { outline: 2px solid var(--honey); }
+.squad-skins :disabled img { filter: grayscale(1); }
+.field-panel .squad-gold:disabled { background: var(--pine); color: var(--mist); border-color: var(--line); box-shadow: none; }
+.field-panel:is([data-page=squad],[data-page=skins]) button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+@media (max-width: 540px) {
+  .squad-lead dl { margin-top: 8px; }
+  .squad-lead dl div { padding: 4px 0; }
+  .squad-lead dd { font-size: 20px; }
+  .squad-lead span { font-size: 13px; }
+  .field-panel .squad-row[role=group] { padding-inline: 0; }
+}
+
+.field-face img.field-skin { height: 100%; object-fit: cover; transform: none; }
+@media (max-width: 354px) {
+  .field-panel .squad-row[role=group] { grid-template-columns: repeat(3, 1fr); justify-items: center; }
+  .field-panel button.squad-face { width: 46px; }
 }

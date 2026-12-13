@@ -1,0 +1,22 @@
+{
+  "stage": "H4",
+  "issue": 11,
+  "base": "2ea4f375a974a4de87259f38f7eec8e21cc39601",
+  "reviewer": "review_h4",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "75d0ee75363224c76af1c64094ef125b0374f8968b791d71c953cc7e988cd41a",
+  "checked": 613,
+  "verdict": "PASS",
+  "scope": "Локальная приёмка H4",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["proof.py","check.sh","raw/modes.log","raw/browser.log"],"finding":"Входные ревизии согласованы, SQLite изолирована, пилот без флага, ordinary, forced и unsupported проверены."},
+    "AC2": {"status":"PASS","evidence":["raw/pilot/390-thalla.png","raw/pilot/375-dalamar.png","raw/pilot/1440-lomie.png","raw/frames/375-ru-fallback.png","raw/modes.log"],"finding":"На просмотренных кадрах видны все шесть лиц, HUD скрыт, фон непрозрачен без blur. В 23 замерах открытия проверялись непрозрачность и положение лиц."},
+    "AC3": {"status":"PASS","evidence":["raw/squad-final.log","raw/frames/390-en-lomie.png"],"finding":"Независимо пересчитал 36 записей геометрии. В каждой группе из шести совпадают позиции, кнопки доступны, минимум 13 px. На коротком экране действие занимает y 588–634 с отступами Telegram."},
+    "AC4": {"status":"PASS","evidence":["tests/game/home-field-squad.spec.js","raw/trace.log","raw/squad-final.log"],"finding":"Порядок Tab, Escape, браузерный и имитированный Telegram Back возвращают фокус. Просмотр и повторное подтверждение текущего героя не отправляют мутаций."},
+    "AC5": {"status":"PASS","evidence":["raw/squad-final.log","tests/game/home-field-squad.spec.js"],"finding":"Тесты 7, 8, 12. Ломиэ переходит в Классику с предупреждением, canvas удалён. Возврат к Тхалле возобновляет её забег. Первичный выбор в обоих сценариях создаёт по одному забегу."},
+    "AC6": {"status":"PASS","evidence":["raw/frames/375-skins.png","raw/frames/1440-skins.png","raw/squad-final.log"],"finding":"Тесты 9–11. Закрытый облик недоступен, отмена без записи, после 503 доступен повтор. Проверены серверное состояние, сохранение сцены и перезагрузка."},
+    "AC7": {"status":"PASS","evidence":["docs/user-flows.md","raw/unit.log","raw/build.log","raw/pilot.log","raw/browser.log","raw/navigation.log","raw/squad-final.log"],"finding":"Ядро чистое, используется GameDialog. 675 unit, 12 H4, 46 регрессионных сценариев, повтор 5 навигационных, обе сборки."}
+  },
+  "blockers": [],
+  "reviewNotes": "Повторил git diff --check, proof.py, проверку манифеста и расчёт геометрии. Сборки и браузерные прогоны оценил по исходникам и логам без перезапуска. 46 регрессионных сценариев начаты до последней правки анимации, итоговую версию покрывают повтор навигации, H4 и closed-pilot. Физический Telegram вне локальной приёмки."
+}

@@ -6,7 +6,7 @@ import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } fro
 
 const folder = path.join(repoRoot, '.agent/tasks/home-field-h3/raw/navigation');
 const paths = {
-  squad: ['.character-card', 'Отряд', 'Squad'],
+  squad: ['.squad-face', 'Отряд', 'Squad'],
   wallet: ['.home-wallet-bundle', 'Кошелёк', 'Wallet'],
   profile: ['.profile-header', 'Журнал', 'Journal'],
   friends: ['.friends-code-value', 'Друзья', 'Friends'],
