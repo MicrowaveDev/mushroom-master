@@ -1,0 +1,19 @@
+{
+  "screenshot": "desktop-2.png",
+  "description": "Marker walking diagonally from spawn toward Arena.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "scrollHeight": 900,
+    "clientHeight": 900,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

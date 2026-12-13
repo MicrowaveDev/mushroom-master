@@ -466,7 +466,7 @@ The home screen is a walkable in-game field hub (see [`docs/home-field-ingame-pl
 
 - **15-A.** Home renders the **selected mushroom's chibi sprite** at the configured spawn point declared in `home-field-map.json`. If the player has no active mushroom (`player_active_character.mushroom_id` null), the hub still renders but Arena shows the `noActiveMushroom` locked state and routes to the character picker.
 
-- **15-B.** On initial render at the mobile viewport (`390 × 844`), the **Arena entrance, Journey entrance, and selected chibi are all visible inside the declared `camera.mobileSafeFrame` without scrolling**. The same visibility holds on desktop (`1440 × 900`). On playable Field Home only, the canvas fills the available viewport. Fit gates, captions, spawn and walking limits between safe controls in portrait and landscape. Keep art proportional and extend terrain to every edge. Resize, rotation and Telegram inset changes must preserve logical position and align pointer projection, blockers and gate targets without scrolling.
+- **15-B.** On initial render at the mobile viewport (`390 × 844`), the **Arena entrance, Journey entrance, and selected chibi are all visible inside the declared `camera.mobileSafeFrame` without scrolling**. The same visibility holds on desktop (`1440 × 900`). On playable Field Home only, the canvas fills the available viewport. Fit gates, captions, spawn and walking limits between safe controls in portrait and landscape. Keep art proportional and extend terrain to every edge. Resize, rotation and Telegram inset changes must preserve logical position and align pointer projection, blockers and gate targets without scrolling. On playable Field Home replace the site header and action strips with floating portrait/name/level, progression and wallet balances, menu and one quick Arena button showing the current daily usage and limit or unlimited status. The profile opens statistics and run status. The menu offers language and Classic.
 
 - **15-C.** Tapping/clicking the Arena entrance (either the DOM hotspot button or walking the chibi into the Arena hotspot AABB) **starts a new run** when no active run exists for the selected mushroom (emit `start-run`, `'solo'`) and **resumes an active run** when one exists (`state.gameRun = activeRun; emit('resume-run')`). The CTA copy reflects the state.
 
@@ -474,7 +474,7 @@ The home screen is a walkable in-game field hub (see [`docs/home-field-ingame-pl
 
 - **15-E.** When the player has no active mushroom, Arena renders the **`noActiveMushroom` locked state**: arch slightly desaturated, "?" silhouette under the arch; the DOM button label uses `homeArenaPickMushroom` and routes to the character picker on activation.
 
-- **15-F.** Tapping the Journey entrance opens the **under-construction modal** with the `homeJourneyUnderConstruction` localized message. No backend call fires. Telegram BackButton closes the modal.
+- **15-F.** Label Journey as coming soon in both languages. Tapping the Journey entrance opens the **under-construction modal** with the `homeJourneyUnderConstruction` localized message. No backend call fires. Telegram BackButton closes the modal.
 
 - **15-G.** Walking the chibi into the Arena hotspot AABB declared in `home-field-map.json` surfaces the **same Arena CTA** as tapping the DOM button (idempotent activation through both paths).
 
@@ -482,13 +482,13 @@ The home screen is a walkable in-game field hub (see [`docs/home-field-ingame-pl
 
 - **15-I.** When `prefers-reduced-motion: reduce` matches or `player_settings.reduced_motion` is true, **all ambient animation loops freeze on their declared `stillFrameIndex`** and the chibi walk animation is replaced by an instant teleport to the target (no walk cycle, no camera lerp).
 
-- **15-J.** Switching language **updates every hub text overlay** (chibi nameplate, hotspot labels, daily-limit pill, drawer tabs, Journey modal) **without reinitializing the Phaser scene**. World sprites, camera position, and chibi position are preserved.
+- **15-J.** Switching language **updates every hub text overlay** (chibi nameplate, hotspot labels, quick action and daily status, statistics and menu, Journey modal) **without reinitializing the Phaser scene**. World sprites, camera position, and chibi position are preserved.
 
 - **15-K.** While the home-hub state machine is in `startingRun`, **duplicate Arena activation is debounced** — repeated taps/keypresses during the same `startingRun` are dropped. Server-side, only one `start-run` request fires per activation.
 
 - **15-L.** When the home-field validator fails, the atlas fetch fails, or `HOME_FIELD_FORCE_FALLBACK=true`, the client renders the **legacy dashboard start/resume path** on the same route and logs `home_field_fallback` with `reason ∈ {schema, atlas, webgl, timeout, forced}`. The legacy path remains a real working code path through at least one release after general availability.
 
-- **15-M.** `Telegram.WebApp.BackButton` is wired to the drawer/modal stack: it closes the Journey modal first, then any open drawer; otherwise it is hidden. `Telegram.WebApp.MainButton` is not used on the hub screen.
+- **15-M.** `Telegram.WebApp.BackButton` is wired to the drawer/modal stack: it closes the Journey modal first, then any open profile or menu, otherwise it is hidden. Escape follows the same order. Return focus to the opener. HUD input must never steer the hero or dispatch gate entries. Cancel held input and pending walks on HUD interaction and block field input behind dialogs. `Telegram.WebApp.MainButton` is not used on the hub screen.
 
 - **15-N.** Returning from a battle (run resolution or abandonment) lands the user **back on the hub**, not the legacy dashboard. The chibi spawns at the configured post-battle position (same as initial spawn in v1) and the hub re-fetches bootstrap so the daily-limit pill, mycelium, and roster reflect the run's outcome.
 

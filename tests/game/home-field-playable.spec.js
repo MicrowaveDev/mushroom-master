@@ -31,7 +31,7 @@ async function open(page, request) {
 async function geometry(page) {
   const boxes = [];
   for (const node of [page.getByTestId('gate-arena'), page.getByTestId('gate-journey'),
-    page.locator('.field-hero'), page.locator('.field-info .field-values'), ...await page.locator('.field-actions button').all()]) {
+    page.locator('.field-hero'), page.locator('.field-info .field-values'), page.getByTestId('field-menu'), ...await page.locator('.field-actions button').all()]) {
     await expect(node).toBeInViewport({ ratio: 1 });
     await node.click({ trial: true });
     const b = await node.boundingBox();
@@ -67,11 +67,11 @@ for (const [size, viewport] of Object.entries(sizes)) {
       const prep = '/game-run/' + run.id + '?field=1';
       expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(prep);
       await page.goBack();
-      await expect(action).toHaveText('Продолжить');
+      await expect(action).toHaveAccessibleName('Продолжить');
       await expect(stage).toHaveAttribute('aria-busy', 'false');
       await page.reload();
       await expect(stage).toHaveAttribute('aria-busy', 'false');
-      await expect(action).toHaveText('Продолжить');
+      await expect(action).toHaveAccessibleName('Продолжить');
       await shot('resume');
       await action.click();
       await waitForPrepReady(page);
@@ -107,8 +107,8 @@ for (const [size, viewport] of Object.entries(sizes)) {
       const stats = b.progression.thalla;
       const balances = [String(stats.progressionCurrency ?? stats.mycelium),
         String(b.wallet.balances.soft_coin), b.battleLimit.used + ' / ' + b.battleLimit.limit];
-      await expect(page.locator('.field-info b')).toHaveText(balances);
-      await expect(action).toHaveText('Войти на арену');
+      await expect(page.locator('.field-info b, #field-daily b')).toHaveText(balances);
+      await expect(action).toHaveAccessibleName('Войти на арену');
       const spawn = await foot();
       expect(spawn).toMatchObject(map.spawn);
       await geometry(page);
@@ -132,7 +132,7 @@ test('[Req 15-K] rejected shortcut releases lock and retries once', async ({ pag
   await expect(action).toBeDisabled();
   await gate.press('Enter');
   release();
-  await expect(action).toHaveText(/Попробовать снова/);
+  await expect(action).toHaveAccessibleName(/Попробовать снова/);
   expect(mutations).toEqual([start]);
   await action.click();
   await waitForPrepReady(page);
@@ -145,6 +145,7 @@ test('[Req 15-D] [Req 15-K] switch mid-walk, Journey and public preview stay ine
   await gate.click();
   await expect.poll(async () => (await foot()).x).toBeGreaterThan(930);
   expect(await stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.target)).toBeTruthy();
+  await page.getByTestId('field-menu').click();
   await page.getByTestId('home-field-classic').click();
   const refresh = page.waitForResponse('**/api/bootstrap');
   await page.locator('.home-mushroom-row:not(.home-mushroom-row--active)').first().click();
@@ -155,7 +156,7 @@ test('[Req 15-D] [Req 15-K] switch mid-walk, Journey and public preview stay ine
   await expect(page.locator('.field-hero strong')).not.toHaveText('Тхалла');
   await stage.evaluate(el => el.fieldGame.events.emit('field-entry', { gate: 'arena', heroId: 'thalla' }));
   await page.getByTestId('gate-journey').click();
-  await expect(page.locator('.field-dialog')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeVisible();
   await page.goto('/home-field-preview?field=1');
   await page.getByTestId('home-field-preview-arena').click();
   await expect(stage).toHaveCount(0);

@@ -7,7 +7,7 @@ export const HomeField = !fieldBuild ? null : {
   props: ['t', 'state', 'performArena'],
   emits: ['classic', 'picker'],
   data() {
-    return { field: null, ready: false, targets: [], drawer: false, modal: '', pending: false, failed: false };
+    return { field: null, ready: false, targets: [], drawer: '', modal: '', pending: false, failed: false };
   },
   computed: {
     arena() { return arenaState(this.state.bootstrap); },
@@ -16,6 +16,7 @@ export const HomeField = !fieldBuild ? null : {
     stats() { return this.state.bootstrap.progression[this.heroId] || {}; },
     spores() { return resolveWalletBalance(this.state.bootstrap); },
     busy() { return this.pending || this.state.startingRun; },
+    journey() { return this.t.homeJourneyExit + ' · ' + this.t.fieldSoon; },
     action() { return this.t[this.busy ? 'homeArenaStarting' : this.arena.label]; }
   },
   watch: {
@@ -28,20 +29,26 @@ export const HomeField = !fieldBuild ? null : {
       if (this.drawer || this.modal) this.backButton?.show();
       else this.backButton?.hide();
     },
+    openDrawer(name) {
+      if (this.busy || this.modal || this.drawer) return;
+      this.drawer = name;
+      this.$nextTick(() => { if (this.drawer) this.$refs.panel?.showModal(); });
+    },
     back() {
       if (this.modal) {
         this.$refs.dialog.close();
         this.modal = '';
       } else if (this.drawer) {
-        this.drawer = false;
-        this.$refs.toggle.focus();
+        this.$refs.panel.close();
+        this.$refs[this.drawer].focus();
+        this.drawer = '';
       }
     },
     keyboard(event) {
       if (event.key === 'Escape' && (this.drawer || this.modal)) {
         event.preventDefault();
         this.back();
-      } else if ((this.modal || this.busy) && /^(Arrow|Key[WASD]$)/.test(event.code)) {
+      } else if ((this.modal || this.drawer || this.busy || event.target.closest?.('.field-hud')) && /^(Arrow|Key[WASD]$)/.test(event.code)) {
         event.stopImmediatePropagation();
       }
     },
@@ -52,10 +59,10 @@ export const HomeField = !fieldBuild ? null : {
       });
     },
     entry({ heroId, gate }) {
-      if (heroId === this.heroId) this.activate(gate);
+      if (!this.drawer && heroId === this.heroId) this.activate(gate);
     },
     async activate(gate) {
-      if (this.modal || this.busy) return;
+      if (this.modal || this.busy || (this.drawer && gate !== 'journey')) return;
       this.field?.interrupt();
       if (gate === 'journey') {
         this.field?.journey();
@@ -145,50 +152,72 @@ export const HomeField = !fieldBuild ? null : {
   },
   template: `
     <section data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
-      <div class="field-window" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
+      <div class="field-window" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
         <button type="button" v-for="gate in targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
           :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
-          :aria-label="gate.id === 'arena' ? action : t[gate.labelKey]"
+          :aria-label="gate.id === 'arena' ? action : journey"
           :aria-disabled="busy || (gate.id === 'arena' && arena.locked)"
           @keydown.enter="$event.repeat && $event.preventDefault()" @click="!$event.detail && activate(gate.id)"
           :style="{ left: gate.x + 'px', top: gate.y + 'px', width: gate.width + 'px', height: gate.height + 'px' }">
-          <span>{{ t[gate.labelKey] }}</span>
+          <span>{{ gate.id === 'journey' ? journey : t.fieldArena }}</span>
         </button>
         <span v-if="!ready" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
       <div class="field-hud">
         <div class="field-info">
-          <div class="field-hero">
+          <button ref="profile" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
+            :aria-expanded="drawer === 'profile'" :disabled="busy" @click="openDrawer('profile')">
             <img v-if="hero?.imagePath" :src="stats.activePortraitUrl || hero.imagePath" alt="">
-            <div><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
-              <small v-if="hero">{{ t.level }} {{ stats.level || 1 }} · {{ arena.run ? t.fieldActive : t.fieldNew }}</small>
-            </div>
-          </div>
+            <span><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
+              <small v-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>
+              <span class="field-sr">{{ t.homeFieldDrawerStats }}</span>
+            </span>
+          </button>
           <div class="field-values">
-            <div>{{ t.progressionCurrency }}<b>{{ stats.progressionCurrency || 0 }}</b></div>
-            <div>{{ t.profileCurrency }}<b>{{ spores }}</b></div>
-            <div>{{ t.battleLimit }}<b>{{ arena.allowance || t.unlimited }}</b></div>
+            <div>{{ t.progressionCurrency }} <b>{{ stats.progressionCurrency || 0 }}</b></div>
+            <div>{{ t.profileCurrency }} <b>{{ spores }}</b></div>
           </div>
+          <button ref="menu" class="field-menu" aria-controls="field-panel" data-testid="field-menu" aria-haspopup="dialog"
+            :aria-label="t.fieldMenu" :aria-expanded="drawer === 'menu'" :disabled="busy"
+            @click="openDrawer('menu')">≡</button>
         </div>
         <div class="field-play" data-testid="field-play"></div>
         <div class="field-actions">
-          <button ref="toggle" class="secondary" :aria-expanded="drawer" aria-controls="field-stats"
-            @click="drawer = !drawer">{{ t.homeFieldDrawerStats }}</button>
           <button class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
-            :aria-disabled="arena.locked" @click="activate('arena')">{{ failed ? t.fieldRetry : action }}</button>
-          <button class="secondary" data-testid="home-field-classic" :disabled="busy" @click="$emit('classic')">{{ t.fieldClassic }}</button>
+            :aria-disabled="arena.locked" aria-labelledby="field-command" aria-describedby="field-daily" @click="activate('arena')">
+            <span id="field-command">{{ failed ? t.fieldRetry : action }}</span>
+            <small id="field-daily">{{ t.fieldBattles }} <b>{{ arena.allowance || t.unlimited }}</b></small>
+          </button>
         </div>
-        <section id="field-stats" :aria-label="t.homeFieldDrawerStats" v-show="drawer">
-          <div class="field-values">
-            <div v-for="key in ['wins','draws','losses']" :key="key">{{ t[key] }}<b>{{ stats[key] || 0 }}</b></div>
-          </div>
-          <button class="secondary" @click="activate('journey')">{{ t.homeJourneyExit }}</button>
-        </section>
       </div>
-      <dialog ref="dialog" class="field-dialog" aria-labelledby="field-message" @cancel.prevent="back">
-        <p id="field-message">{{ t[modal] }}</p>
-        <button class="secondary" @click="back">{{ t.close }}</button>
+      <dialog ref="panel" id="field-panel" class="field-dialog" :aria-label="drawer === 'menu' ? t.fieldMenu : t.homeFieldDrawerStats"
+        @cancel.prevent="back" @click.self="back">
+        <div class="field-panel">
+          <template v-if="drawer === 'menu'">
+            <strong>{{ t.fieldMenu }}</strong>
+            <div role="group" :aria-label="t.language">
+              <button v-for="lang in ['ru','en']" :key="lang" class="secondary" :aria-pressed="state.lang === lang"
+                @click="state.lang = lang">{{ lang.toUpperCase() }}</button>
+            </div>
+            <button class="secondary" data-testid="home-field-classic" @click="$emit('classic')">{{ t.fieldClassic }}</button>
+          </template>
+          <div v-else id="field-stats">
+            <strong>{{ t.homeFieldDrawerStats }}</strong>
+            <p>{{ hero ? (arena.run ? t.fieldActive : t.fieldNew) : t.homeArenaPickMushroom }}</p>
+            <div class="field-values">
+              <div v-for="key in ['wins','draws','losses']" :key="key">{{ t[key] }} <b>{{ stats[key] || 0 }}</b></div>
+            </div>
+            <button class="secondary" @click="activate('journey')">{{ journey }}</button>
+          </div>
+          <button class="secondary" @click="back">{{ t.close }}</button>
+        </div>
+      </dialog>
+      <dialog ref="dialog" class="field-dialog" aria-labelledby="field-message" @cancel.prevent="back" @click.self="back">
+        <div class="field-panel">
+          <p id="field-message">{{ t[modal] }}</p>
+          <button class="secondary" @click="back">{{ t.close }}</button>
+        </div>
       </dialog>
     </section>
   `

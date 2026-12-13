@@ -1,0 +1,7 @@
+# G3 · #11
+Local development via npm run game:start, authenticate and select Thalla, then /home?field=1. For isolated reproduction use bash .agent/tasks/home-field-g3/check.sh from mushroom-master in a disposable evidence checkout. It uses a temporary APFS clone and SQLite, writes only G3 proof back and cleans up. Copy this harness with a new evidence root for later stages. Keep prior directories immutable.
+
+- Profile opens statistics and run status. Menu (field-menu) opens RU/EN and home-field-classic. The ordinary header returns in Classic. Escape and Telegram Back close the top layer. A tap outside also closes the top dialog. Language still persists through the existing state.lang watcher.
+- HUD focus, pointer down and click cancel captured input and pending routes. Dialogs use native modal focus. While a HUD button has focus, Tab to a gate or press the grass to return to movement. The field-play box still drives projection. No changes to map or camera code.
+- G4 should observe movement on the actual scene and avoid treating HUD cancellation or focus as success. G5 retains forest and path work. G6 should include real touch, keyboard and narrow layouts with long balances. For G7 copy F's probe and click field-menu before home-field-classic (line 190), plus G2's projection and route changes. field-action has command text in #field-command and an accessible daily description in #field-daily.
+- Local only. No physical Telegram, novice trial, full G7 matrix, or release approval. #12 still applies. No new art or public enablement.

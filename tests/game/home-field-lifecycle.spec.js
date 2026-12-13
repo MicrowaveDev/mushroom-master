@@ -45,6 +45,7 @@ test('[Req 15-L] leaving before lazy import resolves cannot mount a stale canvas
   await page.goto(field, { waitUntil: 'domcontentloaded' });
   await pending.promise;
   const oldHost = await page.getByTestId('home-field-stage').elementHandle();
+  await page.getByTestId('field-menu').click();
   await page.getByTestId('home-field-classic').click();
   await expect(page.getByTestId('home-screen')).toBeVisible();
   const loaded = page.waitForResponse(engine);
@@ -81,7 +82,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
       page.on('pageerror', error => errors.push(error.message));
       const stage = page.getByTestId('home-field-stage');
       const canvas = stage.locator('canvas');
-      const exit = page.getByTestId('home-field-classic');
+      const exit = page.getByTestId('field-menu');
       const loaded = page.waitForResponse(engine);
       await page.goto(field, { waitUntil: 'domcontentloaded' });
       await expect(stage).toHaveAttribute('aria-busy', 'false');
@@ -186,6 +187,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
         }, i);
         const start = await page.evaluate(() => performance.now());
         await exit.click();
+        await page.getByTestId('home-field-classic').click();
         await expect(page.getByTestId('home-screen')).toBeVisible();
         await expect(page.locator('canvas')).toHaveCount(0);
         const result = await probe.evaluate(read => read());

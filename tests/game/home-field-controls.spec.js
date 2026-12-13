@@ -4,7 +4,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const shots = path.join(repoRoot, '.agent/tasks/home-field-d/raw/screenshots');
+const shots = path.join(repoRoot, '.agent/tasks/home-field-g3/raw/controls');
 const sizes = { mobile: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
 
 async function open(page, request, { size = 'mobile', active, locked, empty } = {}) {
@@ -78,12 +78,12 @@ for (const size of Object.keys(sizes)) {
     const { stage, action, gate, calls, requests, entry } = await open(page, request, { size, active });
     await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 18px; --tg-safe-area-inset-bottom: 20px; }' });
     await expect(page.locator('.field-hero')).toContainText('Тхалла');
-    await expect(page.locator('.field-hero small')).toHaveText('Уровень 4 · ' + (active ? 'Забег начат' : 'Новый забег'));
-    await expect(page.locator('.field-info b')).toHaveText(['17', '29', '3 / 10']);
-    await expect(action).toHaveText(active ? 'Продолжить' : 'Войти на арену');
-    await expect(gate).toHaveAccessibleName(await action.innerText());
+    await expect(page.locator('.field-hero small')).toHaveText('Уровень 4');
+    await expect(page.locator('.field-info b, #field-daily b')).toHaveText(['17', '29', '3 / 10']);
+    await expect(action).toHaveAccessibleName(active ? 'Продолжить' : 'Войти на арену');
+    await expect(gate).toHaveAccessibleName(await action.locator('#field-command').innerText());
     const boxes = [];
-    for (const node of [page.getByTestId('gate-arena'), page.getByTestId('gate-journey'), page.locator('.field-hero'), page.locator('.field-info .field-values'),
+    for (const node of [page.getByTestId('gate-arena'), page.getByTestId('gate-journey'), page.locator('.field-hero'), page.locator('.field-info .field-values'), page.getByTestId('field-menu'),
       ...await page.locator('.field-actions button').all()]) {
       await expect(node).toBeInViewport({ ratio: 1 });
       await node.click({ trial: true });
@@ -99,14 +99,31 @@ for (const size of Object.keys(sizes)) {
     expect(await calls()).toEqual([]);
     await simultaneous(stage, active ? gate : action);
     await expect(action).toBeDisabled();
-    await expect(action).toHaveText('Запуск…');
+    await expect(action).toHaveAccessibleName('Запуск…');
     await gate.press('Space');
     await entry();
     const expected = active ? { type: 'resume-run', heroId: 'thalla', run: expect.objectContaining({ id: 42 }) }
       : { type: 'start-run', heroId: 'thalla', mode: 'solo' };
     expect(await calls()).toEqual([expected]);
     await page.evaluate(() => window.fail());
-    await expect(action).toHaveText(/Попробовать снова/);
+    await expect(action).toHaveAccessibleName(/Попробовать снова/);
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await capture(page, 'retry-' + size, 'Retry after a rejected Arena request.');
+    if (size === 'mobile') {
+      await page.setViewportSize({ width: 568, height: 320 });
+      const inset = await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 54px; }' });
+      await expect.poll(() => stage.evaluate(el => el.querySelector('canvas').width)).toBe(568);
+      await expect(action).toBeInViewport({ ratio: 1 });
+      expect((await action.boundingBox()).height).toBeLessThanOrEqual(44);
+      for (const id of ['gate-journey', 'gate-arena']) {
+        const target = page.getByTestId(id);
+        await target.click({ trial: true });
+        expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      }
+      await capture(page, 'retry-short', 'Landscape retry and both gates inside Telegram insets.');
+      await inset.evaluate(node => node.remove());
+      await page.setViewportSize(sizes[size]);
+    }
     await action.click();
     expect(await calls()).toEqual([expected, expected]);
     await page.evaluate(() => window.finish());
@@ -126,24 +143,35 @@ for (const size of Object.keys(sizes)) {
     await expect.poll(async () => (await foot()).x).toBeLessThan(start.x - 12);
     await page.keyboard.up('ArrowLeft');
     const moved = await foot();
-    const toggle = page.locator('[aria-controls="field-stats"]');
+    const toggle = page.locator('.field-hero');
     await toggle.click();
     await expect(page.locator('#field-stats b')).toHaveText(['6','0','0']);
     await expect(page.locator('#field-stats button')).toBeInViewport({ ratio: 1 });
     await capture(page, 'stats-' + size, 'Expanded statistics drawer above the action buttons.');
+    await expect(page.locator('#field-stats')).toContainText('Новый забег');
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    const menu = page.getByTestId('field-menu');
+    await menu.press('Enter');
+    await capture(page, 'menu-' + size, 'Menu with language, Classic and close.');
     const saved = page.waitForResponse('**/api/settings');
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await saved;
     expect(await canvas.evaluate(c => c.isConnected)).toBe(true);
     expect(await foot()).toEqual(moved);
-    await expect(toggle).toHaveText('Stats');
+    await expect(menu).toHaveAccessibleName('Menu');
+    await page.evaluate(() => window.back());
+    await expect(menu).toBeFocused();
+    await expect(page.locator('.app-header')).toBeHidden();
     await expect(page.locator('.field-hero')).toContainText('Thalla');
-    await expect(page.locator('.field-values').first()).toContainText('Battle limit');
-    await expect(page.getByTestId('field-action')).toHaveText('Enter Arena');
-    await expect(page.getByTestId('gate-journey')).toHaveText('Journey');
+    await expect(page.locator('#field-daily')).toContainText('Battles');
+    await expect(page.getByTestId('field-action')).toHaveAccessibleName('Enter Arena');
+    await expect(page.getByTestId('gate-journey')).toHaveText('Journey · Soon');
     requests.length = 0;
-    await page.getByTestId('gate-journey').press('Space');
-    const modal = page.getByRole('dialog');
+    await toggle.press('Space');
+    await expect(page.locator('#field-stats')).toContainText('Stats');
+    await page.locator('#field-stats button').click();
+    const modal = page.locator('[aria-labelledby="field-message"]');
     await expect(modal).toContainText('Journey is under construction');
     await modal.getByRole('button').click({ trial: true });
     await capture(page, 'journey-' + size, 'Localized Journey dialog above the open drawer.');
@@ -154,22 +182,23 @@ for (const size of Object.keys(sizes)) {
     await page.evaluate(() => window.back());
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(await page.evaluate(() => window.shown)).toBe(false);
-    await toggle.click();
-    await page.locator('#field-stats button').click();
+    await page.getByTestId('gate-journey').press('Space');
     await page.keyboard.press('Escape');
     await expect(modal).toBeHidden();
-    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('gate-journey')).toBeFocused();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(await calls()).toEqual([]);
     expect(requests).toEqual([]);
+    await page.getByTestId('field-menu').click();
     await page.getByTestId('home-field-classic').click();
+    await expect(page.locator('.app-header')).toBeVisible();
     expect(await page.evaluate(() => window.back)).toBeNull();
   });
 }
 
 test('[Req 15-A] [Req 15-E] no selection opens the classic picker', async ({ page, request }) => {
   const { action, calls, entry } = await open(page, request, { empty: true });
-  await expect(action).toHaveText('Выбери гриб');
+  await expect(action).toHaveAccessibleName('Выбери гриб');
   await entry(null);
   await expect(page.locator('.home-mushroom-row').first()).toBeFocused();
   await page.getByTestId('home-field-reopen').click();
@@ -184,8 +213,8 @@ for (const active of [false, true]) {
     await expect(action).toBeDisabled();
     await expect(gate).toBeDisabled();
     await expect(gate).toHaveAccessibleName('Дневной лимит исчерпан');
-    await expect(action).toHaveText('Дневной лимит исчерпан');
-    await expect(page.locator('.field-info b').last()).toHaveText('10 / 10');
+    await expect(action).toHaveAccessibleName('Дневной лимит исчерпан');
+    await expect(page.locator('.field-info b, #field-daily b').last()).toHaveText('10 / 10');
     await capture(page, 'locked-' + (active ? 'active' : 'new'), 'Daily limit locks the portal and shortcut.');
     await simultaneous(stage, action);
     await expect(page.getByRole('dialog')).toContainText('Сегодня нельзя');
@@ -195,6 +224,7 @@ for (const active of [false, true]) {
     await page.keyboard.press('Escape');
     expect(await calls()).toEqual([]);
     expect(requests).toEqual([]);
+    await page.getByTestId('field-menu').click();
     await page.getByTestId('home-field-classic').click();
     const classic = page.locator('.home-roster-action-buttons .primary');
     if (active) {
@@ -203,3 +233,59 @@ for (const active of [false, true]) {
     } else await expect(classic).toBeDisabled();
   });
 }
+
+test.describe('floating controls', () => {
+  test.use({ hasTouch: true });
+  test('[Req 15-G] [Req 15-M] controls isolate touch, captured drag, held keys and stale entries', async ({ page, request }) => {
+    const { stage, entry, calls, gate, action } = await open(page, request);
+    const menu = page.getByTestId('field-menu');
+    const profile = page.locator('.field-hero');
+    const snapshot = () => stage.evaluate(async el => {
+      const scene = el.fieldGame.scene.scenes[0];
+      for (let i = 0; i < 4; i++) await new Promise(resolve => scene.events.once('postupdate', resolve));
+      return { ...scene.walk.foot, target: scene.walk.target, next: scene.walk.nextId };
+    });
+    await expect(page.getByTestId('gate-journey')).toHaveText('Путешествие · Скоро');
+    await gate.tap();
+    await menu.tap();
+    const stopped = await snapshot();
+    expect(stopped.target).toBeNull();
+    await entry();
+    await page.keyboard.press('Tab');
+    await page.keyboard.down('ArrowRight');
+    expect(await snapshot()).toEqual(stopped);
+    await page.keyboard.up('ArrowRight');
+    await page.touchscreen.tap(30, 420);
+    await expect(menu).toBeFocused();
+    for (const control of [menu, profile, action]) {
+      await control.focus();
+      await page.keyboard.down('w');
+      expect(await snapshot()).toEqual(stopped);
+      await page.keyboard.up('w');
+    }
+    await page.locator('.field-values').first().tap();
+    await profile.tap();
+    await entry();
+    await page.keyboard.press('Escape');
+    await expect(profile).toBeFocused();
+    expect(await snapshot()).toEqual(stopped);
+    await page.mouse.move(200, 530);
+    await page.mouse.down();
+    const box = await menu.boundingBox();
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.move(120, 440);
+    await page.mouse.up();
+    const drag = await snapshot();
+    expect(drag.target).toBeNull();
+    expect(drag.next).toBe(stopped.next + 1);
+    await page.keyboard.down('ArrowLeft');
+    await expect.poll(async () => (await snapshot()).x).toBeLessThan(drag.x);
+    await menu.tap();
+    const held = await snapshot();
+    await page.keyboard.press('Escape');
+    await page.keyboard.up('ArrowLeft');
+    expect(await snapshot()).toEqual(held);
+    expect(await calls()).toEqual([]);
+    console.log('Control isolation', { stopped, drag, held });
+  });
+});

@@ -1,0 +1,21 @@
+{
+  "stage": "G3",
+  "issue": 11,
+  "base": "b234d162c292a5e38cf43316551979d1cca13fca",
+  "reviewer": "review_g3",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "9e2691b0e886675cbe86fa7e72fc0dbbdc0300b906415f5bac9d01fdde9b10ba",
+  "verdict": "PASS",
+  "scope": "Local G3 only. Physical Telegram, #12 and release remain separate.",
+  "verification": "Read-only independent review. 152/152 hashes, git diff --check, sidecars.mjs. Build and browser and unit results inspected via logs. Evidence paths relative to raw/ unless repository paths.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":"input.log, auth.log, base.log, g1.log, g2.log, f-recheck.log, ../check.sh","finding":"Подтверждены входные статусы, изоляция и совпадение 412 архивных хешей."},
+    "AC2": {"status":"PASS","evidence":"camera.log, screenshots/{390,1440,short-insets}.{json,png}, sidecars.log","finding":"Открыл JSON перед PNG обоих размеров. Поле, плавающие элементы и обе подписи читаемы, перекрытий нет. Повторно проверил 52 пары."},
+    "AC3": {"status":"PASS","evidence":"controls.log, controls/{menu-mobile,stats-mobile,journey-desktop}.*, field.log","finding":"Статистика и статус доступны, смена языка сохраняет сцену, Escape и Telegram Back закрывают верхний слой, фокус возвращается, Classic доступна."},
+    "AC4": {"status":"PASS","evidence":"controls.log, motion/screenshots/mobile-{1,2,3}.*, tests/game/home-field-controls.spec.js:239, web/src/home-field/navigation/input.js:15","finding":"Проверены последовательность движения, остановка маршрута, удержание клавиши, перетаскивание через меню, касание фона, устаревший вход. Лишних активаций нет."},
+    "AC5": {"status":"PASS","evidence":"controls/{locked-active,retry-short}.*, controls.log, field.log","finding":"Защита от повторного запуска, лимит, повтор, выбор героя, продолжение, возврат, reduced motion и fallback покрыты."},
+    "AC6": {"status":"PASS","evidence":"build.log, unit.log, camera.log, controls.log, field.log, tested.log, ../handoff.md","finding":"Сборка, 673 модульных и 62 целевых браузерных теста по журналам. Повторил git diff --check, проверку хешей и sidecars.mjs без записи."}
+  },
+  "blockingFindings": [],
+  "optional": ["tests/game/home-field-controls.spec.js:157–159 — проверить успешный HTTP-статус сохранения языка и восстановление EN после перезагрузки. Сейчас тест ожидает ответ и проверяет локализацию в текущей сцене."]
+}

@@ -207,7 +207,8 @@ Closed pilot E2b (authenticated /home, issue #11)
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)
   Plan: docs/home-field-ingame-plan.md
-  Screenshot: screenshots/run/solo-01-home-hub-mobile.png, screenshots/run/solo-01-home-hub-desktop.png
+  Playable controls: docs/home-field-playable-plan.md (G3), home-field-controls.spec.js and home-field-camera.spec.js
+  Local captures: .agent/tasks/home-field-g3/raw/screenshots/{390,1440}.png
   Layout preview: /home-field-preview → HomeFieldPreviewScreen.js
   Layout preview screenshot: screenshots/home-field-preview/home-field-preview-mobile.png, screenshots/home-field-preview/home-field-preview-desktop.png
   Layout preview E2E: home-field-preview.spec.js — asserts 7x4 tile composition, object-layer placement, mobile safe-frame containment, and non-overlap.
@@ -215,10 +216,9 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - [Req 15-B] Walkable green field with selected mushroom chibi at lower-middle spawn
     - [Req 15-B] Arena entrance (top-right of field) with localized signpost text
     - [Req 15-B] Journey entrance (top-left of field) marked as under construction
-    - Top-left nameplate overlay: active mushroom portrait + name + level + mycelium pill
-    - Top-right HUD: spore count + battle limit pill (X / 10)
-    - Bottom corner: drawer toggle icon (History / Friends / Leaderboard / Stats)
-  Desktop note (1280x800): same composition; drawer becomes a collapsible side panel
+    - Floating portrait, name and level open statistics and run status. Both balances sit beside the portrait.
+    - Top-right menu opens language and Classic. The site header returns on Classic.
+    - Bottom quick action shows daily usage and limit or unlimited status. It moves to bottom right on desktop.
   Sees:
     - [Req 15-A] Selected mushroom chibi at spawn (idle animation)
     - [Req 15-B] Both Arena and Journey entrances visible inside mobile safe frame
@@ -227,16 +227,15 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
       - no active run → "Enter Arena" / "Войти на арену"
       - [Req 15-D] daily limit reached → desaturated arch + lock icon + "Daily limit reached"
       - [Req 15-E] no active mushroom → desaturated + "?" + "Choose a mushroom"
-    - Journey entrance: dim lanterns + vine rope + signpost reading "Journey" / "Путешествие"
-    - Tap ripple sprite on pointerdown anywhere in the field
-    - Recent game-run history (up to 5) accessible via History drawer tab [Req 1-A]
-    - Friends list + Leaderboard accessible via drawer tabs
+    - Journey entrance marked “Путешествие · Скоро” / “Journey · Soon”
+    - History, friends and leaderboard via Classic
   Actions and outcomes:
-    - Tap/click on Arena hotspot button → [Req 15-C] start-run or resume-run emit; debounced via [Req 15-K]
-    - Tap/click anywhere in the field → chibi walks toward the tap point; [Req 15-G] walking into Arena AABB activates the same CTA
-    - Tap/click on Journey hotspot → [Req 15-F] under-construction modal opens (closed by tap-outside or Telegram BackButton [Req 15-M])
-    - Open drawer → chibi continues walking but new field taps are ignored
-    - Switch language → [Req 15-J] all overlays re-render; scene state preserved
+    - Tap a gate to walk there, or activate its focused button with Enter or Space.
+    - [Req 15-C/G/K] Arena entry and the quick action share one guarded start or resume path.
+    - [Req 15-F/M] Journey opens the under-construction dialog from the gate or profile.
+    - HUD interaction cancels pending movement. While a panel is open, keyboard and pointer input cannot steer the hero.
+    - Escape or Telegram Back closes the top dialog and restores focus. Tap the backdrop to dismiss.
+    - [Req 15-J] Change language in the menu without replacing the scene or moving the hero.
   Expected:
     - [Req 1-G] Only one active run allowed; Arena CTA toggles between start/resume
     - [Req 1-H] Rejected if daily limit (10) reached

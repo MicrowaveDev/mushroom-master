@@ -99,6 +99,7 @@ test('[Req 15-A] [Req 15-K] switch during Arena walk drops draft and pending act
   page.on('request', r => { if (r.url().endsWith('/api/game-run/start')) starts.push(r.method()); });
   await page.getByTestId('gate-arena').click();
   await page.waitForFunction(el => el.frames.some(f => f.target && f.key === 'thalla-draft'), await stage.elementHandle());
+  await page.getByTestId('field-menu').click();
   await page.getByTestId('home-field-classic').click();
   const refresh = page.waitForResponse('**/api/bootstrap');
   await page.locator('.home-mushroom-row:not(.home-mushroom-row--active)').first().click();

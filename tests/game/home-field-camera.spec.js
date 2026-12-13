@@ -5,7 +5,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const screenshots = path.join(repoRoot, '.agent/tasks/home-field-g2/raw/screenshots');
+const screenshots = path.join(repoRoot, '.agent/tasks/home-field-g3/raw/screenshots');
 const { initialTarget, mobileSafeFrame: safe } = map.camera;
 const gates = map.layers.find(layer => layer.id === 'objects').objects.filter(o => o.hotspotId);
 const points = [...gates, { ...map.spawn, id: 'player' }];
@@ -24,7 +24,7 @@ async function checkLayout(page, stage, height = page.viewportSize().height) {
     return c.width === el.clientWidth && c.height === el.clientHeight;
   })).toBe(true);
   await expect(canvas).toBeInViewport({ ratio: 1 });
-  const exit = page.getByTestId('home-field-classic');
+  const exit = page.getByTestId('field-menu');
   await expect(exit).toBeInViewport({ ratio: 1 });
   await exit.click({ trial: true });
   const box = await canvas.boundingBox();
@@ -104,7 +104,7 @@ async function checkLayout(page, stage, height = page.viewportSize().height) {
     expect(caption.x + caption.width).toBeLessThanOrEqual(box.x + box.width);
     boxes.push(caption);
   }
-  for (const node of [page.locator('.app-header'), page.locator('.field-info'), ...await page.locator('.field-actions button').all()]) {
+  for (const node of [...await page.locator('.field-info > *').all(), ...await page.locator('.field-actions button').all()]) {
     await expect(node).toBeInViewport({ ratio: 1 });
     if (await node.evaluate(el => el.matches('button'))) await node.click({ trial: true });
     boxes.push(await node.boundingBox());
@@ -141,19 +141,21 @@ test('[Req 15-B] [Req 15-J] gates, labels and pointer alignment survive rotation
     }
     if (width !== 1280) {
       await captureScreenshot(page, screenshots, (height === 480 ? '320-short' : width) + '.png', {
-        description: 'Full viewport, gates, Thalla and temporary controls.'
+        description: 'Full viewport, gates, Thalla and floating controls.'
       });
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-left: 12px; --tg-content-safe-area-inset-right: 22px; --tg-safe-area-inset-bottom: 19px; --tg-content-safe-area-inset-top: 20px; }' });
+  await page.getByTestId('field-menu').click();
   await page.getByRole('button', { name: 'EN', exact: true }).click();
-  await expect(page.getByTestId('gate-arena')).toHaveText('Mushroom Battles');
-  await expect(page.getByTestId('gate-journey')).toHaveText('Journey');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('gate-arena')).toHaveText('Arena');
+  await expect(page.getByTestId('gate-journey')).toHaveText('Journey · Soon');
   await checkLayout(page, stage);
-  const exit = await page.getByTestId('home-field-classic').boundingBox();
+  const exit = await page.getByTestId('field-action').boundingBox();
   expect(exit.y + exit.height).toBeLessThanOrEqual(844 - 19);
-  expect((await page.locator('.app-header').boundingBox()).y).toBeGreaterThanOrEqual(20);
+  expect((await page.locator('.field-info').boundingBox()).y).toBeGreaterThanOrEqual(20);
   const play = await page.getByTestId('field-play').boundingBox();
   expect(play.x).toBeGreaterThanOrEqual(12);
   expect(play.x + play.width).toBeLessThanOrEqual(390 - 22);

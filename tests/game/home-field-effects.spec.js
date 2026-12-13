@@ -109,7 +109,7 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     await wait(h => !h.frames.at(-1).blink);
     await shot('open-eyes');
     await page.getByTestId('gate-journey').click();
-    await expect(page.locator('.field-dialog')).toBeVisible();
+    await expect(page.getByRole('dialog')).toBeVisible();
     await wait(h => h.frames.some(f => Math.abs(f.journey - 612) > 3));
     await page.keyboard.press('Escape');
     await el.evaluate(h => { h.freeze = f => f.pulse > 300; });
@@ -133,6 +133,7 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     await save(size + '-back', repeat);
     await expect(page.locator('canvas')).toHaveCount(1);
     expect(await back.el.evaluate(h => h.fieldGame.scene.scenes[0].children.list.filter(c => c.name.startsWith('spore-')).length)).toBe(18);
+    await page.getByTestId('field-menu').click();
     await page.getByTestId('home-field-classic').click();
     for (const host of [el, back.el]) {
       await page.waitForFunction(h => !h.fieldGame.loop.running, host);
@@ -184,7 +185,7 @@ for (const phase of ['start', 'resume', 'late-response']) {
       await waitForPrepReady(page);
       await page.goBack();
       scene = await observe(page);
-      await expect(action).toHaveText('Продолжить');
+      await expect(action).toHaveAccessibleName('Продолжить');
     }
     const { el, wait } = scene;
     const held = Promise.withResolvers();
@@ -202,8 +203,12 @@ for (const phase of ['start', 'resume', 'late-response']) {
     await action.click();
     if (phase === 'late-response') await held.promise;
     else await wait(h => h.fieldGame.isPaused);
-    await page.locator('.menu-toggle').click();
-    await page.locator('.nav-sidebar button[data-screen-id="settings"]').click();
+    // Field Home has no shell navigation. Exercise a live history transition
+    // while the Arena action owns the lock, without reloading the app.
+    await page.evaluate(() => {
+      history.pushState({}, '', '/settings');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
     await expect(page.getByTestId('home-field-stage')).toHaveCount(0);
     if (phase === 'late-response') {
       const done = page.waitForResponse('**/api/game-run/start');

@@ -12,12 +12,24 @@ export function bindInput(scene, walk, effects) {
   const keys = new Set();
   let pointer;
   let lastGate;
+  // Drop held keys and captured drags as well as an unfinished gate route.
+  function stopForControls() {
+    keys.clear();
+    pointer = null;
+    walk.cancel('controls');
+  }
+  const hud = field.parentElement.querySelector('.field-hud');
+  for (const type of ['pointerdown', 'focusin', 'click']) {
+    hud.addEventListener(type, stopForControls, options);
+  }
   function point(event) {
     return scene.view.fromClient(event, canvas.getBoundingClientRect());
   }
   function aim(event, down) {
     const p = point(event);
-    const gate = document.elementFromPoint(event.clientX, event.clientY)?.closest('.field-gate')?.dataset.gate;
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    if (hit?.closest('.field-hud, dialog')) return stopForControls();
+    const gate = hit?.closest('.field-gate')?.dataset.gate;
     if (down) effects.tap(p);
     if (gate) {
       if (down || gate !== lastGate) events.emit('field-target', { gate, requestId: walk.nextId });
@@ -28,6 +40,7 @@ export function bindInput(scene, walk, effects) {
   }
   field.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
+    field.focus({ preventScroll: true });
     keys.clear();
     pointer = event.pointerId;
     field.setPointerCapture(pointer);

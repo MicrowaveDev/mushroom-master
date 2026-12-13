@@ -69,7 +69,7 @@ test('[Req 15-A] [Req 15-E] fresh empty roster and picker', async ({ page, reque
   await page.goto('/home');
   await ready(page);
   await expect(page.locator('.field-empty')).toBeVisible();
-  await expect(page.getByTestId('gate-arena')).toHaveAccessibleName(await page.getByTestId('field-action').innerText());
+  await expect(page.getByTestId('gate-arena')).toHaveAccessibleName(await page.locator('#field-command').innerText());
   await page.getByTestId('field-action').click();
   await expect(page.locator('.home-mushroom-row').first()).toBeFocused();
   expect(urls.some(url => /game-run\/start|spritesheet/.test(url))).toBe(false);
@@ -80,6 +80,7 @@ test('[Req 15-A] [Req 15-K] only approved roster selection can reopen', async ({
   await page.goto('/home');
   await ready(page);
   await page.getByTestId('gate-arena').click();
+  await page.getByTestId('field-menu').click();
   await page.getByTestId('home-field-classic').click();
   const selected = page.locator('.home-mushroom-row--active');
   const index = await selected.evaluate(el => [...document.querySelectorAll('.home-mushroom-row')].indexOf(el));
@@ -180,7 +181,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
     expect(assets.every(url => url.searchParams.get('v') === version)).toBe(true);
     console.log(size, assets.map(url => url.pathname + url.search));
     const boxes = [];
-    for (const id of ['gate-arena', 'gate-journey', 'field-action', 'home-field-classic']) {
+    for (const id of ['gate-arena', 'gate-journey', 'field-action', 'field-menu']) {
       const node = page.getByTestId(id);
       await expect(node).toBeInViewport({ ratio: 1 });
       await node.click({ trial: true });
