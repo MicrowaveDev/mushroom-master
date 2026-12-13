@@ -113,7 +113,7 @@
   border-radius: 50%;
   margin: 0;
 }
-.field-utilities button:focus-visible { outline-color: #fff1a6; outline-offset: -3px; }
+.field-shell .field-utilities button:focus-visible { outline-color: #fff1a6; outline-offset: -3px; }
 .field-bell img { display: block; margin: auto; object-fit: contain; }
 .field-dock {
   position: relative;

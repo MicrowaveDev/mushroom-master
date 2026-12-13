@@ -1,0 +1,11 @@
+{
+ "stage":"C2","issue":11,"base":"8b0e618e7471ae2f74b58e578bad23383640ef4b","core":"7b832090a98b0f5f401b92b90a02312eef62e869",
+ "change":"web/src/home-field/field-hud.css:116","commands":"evidence.md","previous":"raw/interim.json",
+ "criteria":{
+ "AC1":{"status":"PASS","proof":["raw/after/348-ru-large-closed.png","raw/after/1440-en-closed.png","raw/after.log","raw/movement/mobile-ru.png","raw/movement/mobile-end.png","raw/plain.log"]},
+ "AC2":{"status":"PASS","proof":["raw/after/348-en-large-open.png","raw/focus/348-ru-large-closed.png","raw/after/348-ru-large-closed.png","raw/freeze/freeze-1.png","raw/freeze/freeze-2.png","raw/browser.log","read.mjs"]},
+ "AC3":{"status":"PASS","proof":["raw/probe.log","raw/before/348-ru-large-bell.png","raw/after/348-ru-large-bell.png","raw/after/390-ru-journal.png","raw/after/390-en-shop.png","raw/after.log"]},
+ "AC4":{"status":"PASS","proof":["raw/ordinary.log","raw/pilot.log","raw/unit.log","raw/browser.log","raw/plain.log","raw/plain.diff","raw/classic.log","raw/empty.log","raw/gallery.html","problems.md","handoff.md"]}
+ },
+ "pairs":213,"unit":679,"registered":27,"plain":21,"classic":8
+}

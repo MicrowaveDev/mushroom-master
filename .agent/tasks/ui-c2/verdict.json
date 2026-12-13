@@ -1,0 +1,36 @@
+{
+  "stage": "C2",
+  "base": "8b0e618e7471ae2f74b58e578bad23383640ef4b",
+  "core": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "/root/review_c2_interim",
+  "verdict": "PASS",
+  "manifestSha256": "df8ca28fe774a2d517173da630214a608fbf8ad5d142878a2c80c86d22cf501b",
+  "verifiedFiles": 475,
+  "verifiedBundles": 39,
+  "verifiedBeforeFiles": 200,
+  "verifiedPairs": 213,
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": ["raw/after/348-ru-large-closed.png", "raw/after/1440-en-large-closed.png", "raw/movement/mobile-en.png", "raw/movement/mobile-step.png", "raw/movement/mobile-end.png", "tests/game/home-field-first.spec.js:50-65"],
+      "finding": "Панель В оставляет видимыми героя, дорогу и порталы. Отступ сумм 17 px. Герой идёт вниз к метке, подсказка исчезает, проверены обе координаты."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": ["web/src/home-field/field-hud.css:116", "raw/focus/348-ru-large-closed.png", "raw/after/348-ru-large-closed.png", "raw/after/348-ru-large-open.png", "raw/after/1440-en-large-open.png", "raw/freeze", "read.mjs:203-240"],
+      "finding": "Светлая внутренняя обводка восстановлена локальным селектором. Меню скрывает HUD, сетка и подписи читаемы. Проверены блокировка ввода и десять циклов остановки и возврата."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": ["raw/before/348-ru-large-bell.png", "raw/after/348-ru-large-bell.png", "raw/probe.log", "raw/after.log", "raw/after/390-en-shop.png", "raw/after/390-ru-journal.png"],
+      "finding": "Предыдущее замечание устранено. Крестик доступен в 46/46 точках во всех 20 состояниях, справа 11 px в проблемном случае. Превью без записи и возврат фокуса подтверждены."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": ["raw/plain.diff", "raw/plain.log", "raw/browser.log", "raw/empty.log", "raw/unit.log", "raw/classic.log", "raw/bundles.sha256", "handoff.md"],
+      "finding": "Предусловия onboarding и входа без query разделены. Enter без героя проверен в RU и EN. Обе сборки, 679/679 модульных, 27/27 штатных и 21/21 дополнительных E2E, 8/8 Classic. verify.py и git diff --check прошли."
+    }
+  },
+  "issues": [],
+  "limits": "Локальная приёмка. Telegram эмулирован. Эскиз вне копии не открывался, компоновка сверена с контрактом UI-C2-panel. Предварительные сбои отражены в problems.md."
+}
