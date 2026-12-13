@@ -1,0 +1,19 @@
+{
+  "screenshot": "retry-short.png",
+  "description": "Landscape retry and both gates inside Telegram insets.",
+  "viewport": {
+    "width": 568,
+    "height": 320
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 568,
+    "clientWidth": 568,
+    "scrollHeight": 320,
+    "clientHeight": 320,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

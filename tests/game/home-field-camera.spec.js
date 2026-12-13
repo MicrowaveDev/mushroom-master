@@ -1,6 +1,8 @@
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import map from '../../app/shared/home-field/home-field-map.json' with { type: 'json' };
+import { firstHit, clampPoint } from '../../web/src/home-field/navigation/routes.js';
+import { contact } from '../../app/shared/home-field/geometry.js';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
@@ -109,6 +111,24 @@ async function checkLayout(page, stage, height = page.viewportSize().height) {
     if (await node.evaluate(el => el.matches('button'))) await node.click({ trial: true });
     boxes.push(await node.boundingBox());
   }
+  for (const id of ['field-hint', 'field-ring']) {
+    const cue = page.getByTestId(id);
+    await expect(cue).toBeInViewport({ ratio: 1 });
+    await expect(cue).toHaveCSS('pointer-events', 'none');
+    const bounds = await cue.boundingBox();
+    if (id === 'field-ring') {
+      const point = await stage.evaluate((el, b) => {
+        const x = b.x + b.width / 2;
+        const y = b.y + b.height / 2;
+        if (document.elementFromPoint(x, y) !== el.fieldGame.canvas) return null;
+        return el.fieldGame.scene.scenes[0].view.invert({ x, y });
+      }, bounds);
+      expect(point).toEqual(clampPoint(point, map.walkBounds));
+      expect(firstHit(map, map.spawn, point)).toBeGreaterThan(1);
+      for (const gate of map.hotspots) expect(contact(map.spawn, point, gate.rect, 0)).toBeGreaterThan(1);
+    }
+    boxes.push(bounds);
+  }
   for (const [i, a] of boxes.entries()) {
     for (const b of boxes.slice(i + 1)) {
       expect(a.x + a.width <= b.x || b.x + b.width <= a.x ||
@@ -141,7 +161,7 @@ test('[Req 15-B] [Req 15-J] gates, labels and pointer alignment survive rotation
     }
     if (width !== 1280) {
       await captureScreenshot(page, screenshots, (height === 480 ? '320-short' : width) + '.png', {
-        description: 'Full viewport, gates, Thalla and floating controls.'
+        description: 'First movement hint and ring clear of gates, Thalla and floating controls.'
       });
     }
   }

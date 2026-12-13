@@ -1,0 +1,86 @@
+{
+  "stage": "G4",
+  "issue": 11,
+  "base": "f4ae376e590d4658cb571ae5eb00584d4b5a9880",
+  "revision": "raw/reviewed.sha256",
+  "commands": [
+    "bash .agent/tasks/home-field-g4/check.sh",
+    "npm run game:build",
+    "npm run game:start",
+    "npm run game:test",
+    "PLAYWRIGHT_SPEC='home-field-camera.spec.js' npm run game:test:e2e",
+    "PLAYWRIGHT_SPEC='home-field-controls.spec.js' npm run game:test:e2e",
+    "PLAYWRIGHT_SPEC='home-field-first.spec.js' npm run game:test:e2e",
+    "PLAYWRIGHT_SPEC='home-field-{effects,thalla,movement,lifecycle,playable,recovery}.spec.js' npm run game:test:e2e",
+    "node .agent/tasks/home-field-g4/sidecars.mjs",
+    "git diff --check"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "result": "G1–3 PASS and F availableQA PASS. Verified 550 prior artifact hashes before and after. Local auth, Thalla draft digest, keyboard Journey, Classic and teardown. Temporary clones removed.",
+      "proof": [
+        "input.log",
+        "g1.log",
+        "g2.log",
+        "g3.log",
+        "f-recheck.log",
+        "auth.log"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "result": "Real touch emulation and mouse RU/EN copy, live locale, passive status, CSS pulse and system or player reduced motion. Russian captures include arrival fade.",
+      "proof": [
+        "first.log",
+        "first/{mobile,desktop}-{ru,en}.{json,png}",
+        "screenshots/{390,1440}.{json,png}"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "result": "Measured play rectangle, clear path from spawn, canvas hit, full visibility, non-overlap, rotation and Telegram insets. Inspected both sizes after sidecar checks.",
+      "proof": [
+        "camera.log",
+        "screenshots/{390,1440,320-short,480,short-insets,insets}.{json,png}",
+        "sidecars.log"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "result": "No automatic step or Arena. HUD key and boundary collision preserve hint. First click or tap through ring reaches target. Arrow and reduced-motion teleport count. The small tap ripple in step frames belongs to the existing Phaser effect.",
+      "proof": [
+        "first.log",
+        "controls.log",
+        "field.log",
+        "first/{mobile,desktop}-{en,step,end}.{json,png}"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "result": "Return and two local accounts with the same hero, separate history. Empty selection shows neither cue. Classic, recovery and run behavior retained.",
+      "proof": [
+        "first.log",
+        "controls.log",
+        "field.log"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "result": "Build passed with existing chunk size and ArtifactGridBoard warnings. Unit 673/673 on fresh retry after one unrelated Req 4-T failure. Targeted Playwright 2+8+4+52. Requirements, flow and test coverage updated. Review decision in verdict.json.",
+      "proof": [
+        "build.log",
+        "initial-unit.log",
+        "unit.log",
+        "camera.log",
+        "controls.log",
+        "first.log",
+        "field.log",
+        "product.sha256",
+        "tested.log",
+        "../problems.md",
+        "../handoff.md"
+      ]
+    }
+  }
+}

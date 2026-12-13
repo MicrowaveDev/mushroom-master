@@ -1,0 +1,21 @@
+{
+  "stage": "G4",
+  "issue": 11,
+  "base": "f4ae376e590d4658cb571ae5eb00584d4b5a9880",
+  "reviewer": "review_g4",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "7bd2a5c0ad65a8ced1460ed3e9df74ef9dbfaaa3529c44cb618262a137c8689d",
+  "verdict": "PASS",
+  "scope": "Local G4 only. Physical Telegram and release excluded.",
+  "verification": "Independent read-only review, 96/96 hashes. Evidence relative to raw/ unless repository path.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":"input.log, auth.log, g1.log, g2.log, g3.log, f-recheck.log, ../check.sh","finding":"База и входные статусы подтверждены. Повторно сверил 550 архивных хешей. Временных копий G4 не осталось."},
+    "AC2": {"status":"PASS","evidence":"first.log, first/{mobile,desktop}-{ru,en}.{json,png}, web/src/home-field/{field.css,HomeField.js}","finding":"RU/EN для касания и мыши со стрелками. Оба режима reduced motion отключают пульс."},
+    "AC3": {"status":"PASS","evidence":"camera.log, screenshots/{320-short,short-insets}.*, first/*, sidecars.log","finding":"Проверил JSON перед PNG, 31 пару. На обоих целевых размерах и двух малых экранах кольцо, герой, ворота и управление разделены. Геометрия маршрута и прохождение клика проверены тестом."},
+    "AC4": {"status":"PASS","evidence":"first.log, controls.log, field.log, first/{mobile,desktop}-{en,step,end}.*, web/src/home-field/mountField.js:215–217","finding":"Просмотрел обе последовательности. Кольцо обучения исчезает при реальном шаге. Повторил безопасную проверку createWalk с 16 мс и Infinity. Отмена и упор в границу сохраняют позицию, допустимый ход перемещает героя без входа в бой."},
+    "AC5": {"status":"PASS","evidence":"first.log, controls.log, tests/game/home-field-first.spec.js:63–73, tests/game/home-field-controls.spec.js:199–203, web/src/pages/HomeScreen.js:133","finding":"Возврат, два игрока с одним героем, отсутствие выбора и раздельное локальное сохранение подтверждены."},
+    "AC6": {"status":"PASS","evidence":"build.log, initial-unit.log, unit.log, camera.log, controls.log, first.log, field.log, ../problems.md, docs/game-requirements.md, docs/user-flows.md","finding":"Повторил git diff --check и sidecars.mjs. По журналам сборка прошла, 673/673 после повторного запуска, 66/66 Playwright. Требования и сценарий G4 обновлены."}
+  },
+  "findings": [],
+  "risks": ["Первичный сбой Req 4-T документирован, причина не установлена.", "Память обучения ограничена текущим браузером."]
+}

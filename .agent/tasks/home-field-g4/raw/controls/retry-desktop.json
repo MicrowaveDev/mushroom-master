@@ -1,0 +1,19 @@
+{
+  "screenshot": "retry-desktop.png",
+  "description": "Retry after a rejected Arena request.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "scrollHeight": 900,
+    "clientHeight": 900,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

@@ -130,7 +130,7 @@ export const HomeScreen = {
     }
   },
   template: `
-    <HomeField :key="normalizedState.bootstrap.activeCharacterId" v-if="showFieldOption && !useClassic" :t="normalizedText" :state="normalizedState"
+    <HomeField :key="normalizedState.bootstrap.player?.id + ':' + normalizedState.bootstrap.activeCharacterId" v-if="showFieldOption && !useClassic" :t="normalizedText" :state="normalizedState"
       :perform-arena="performArena" @picker="openRoster" @classic="useClassic = true" />
     <button v-if="showFieldOption && useClassic" type="button" class="secondary"
       data-testid="home-field-reopen" @click="useClassic = false">{{ t.homeFieldOpen }}</button>

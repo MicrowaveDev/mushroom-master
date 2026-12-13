@@ -220,3 +220,41 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   .field-hud .field-main { font-size: 16px; min-height: 44px; padding-block: 1px; line-height: 18px; }
   .field-gate span { font-size: 11px; padding-inline: 3px; }
 }
+
+.field-hint, .field-ring {
+  position: absolute;
+  pointer-events: none;
+  color: #fff3d4;
+  background: #204736;
+  border: 1px solid currentColor;
+  border-radius: 24px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  font: bold clamp(13px, 3.8cqw, 18px)/1.15 Arial, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
+.field-hint-side {
+  width: 150px;
+  padding: 3px 6px;
+  font-size: 13px;
+  white-space: normal;
+}
+.field-ring {
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 3px solid #fff3d4;
+  background: transparent;
+  box-shadow: 0 0 0 2px #204736, inset 0 0 0 2px #204736;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .field-ring {
+    animation: grass-pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes grass-pulse {
+  from { scale: .9; transform-origin: 0 0; }
+  to { scale: 1; transform-origin: 0 0; }
+}

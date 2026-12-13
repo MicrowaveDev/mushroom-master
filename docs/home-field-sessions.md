@@ -33,8 +33,8 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | G1 | F recheck local QA | Concept comparison | PASS |
 | G2 | G1 | Full viewport and camera | PASS |
 | G3 | G2 | Floating controls | PASS |
-| G4 | G3 | First movement | READY |
-| G5 | G4 | Forest and paths | PENDING |
+| G4 | G3 | First movement | PASS |
+| G5 | G4 | Forest and paths | READY |
 | G6 | G5 | Interaction audit | PENDING |
 | G7 | G6 | Performance and regression | PENDING |
 
@@ -166,3 +166,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - G1 · PASS · [evidence](../.agent/tasks/home-field-g1/evidence.md) · [independent verdict](../.agent/tasks/home-field-g1/verdict.json). Six comparable screens reviewed, 26 local hashes. Use [Cozy forest](../.agent/tasks/home-field-g1/handoff.md) with restrained quick action. Ignored logs remain local.
 - G2 · PASS · [evidence](../.agent/tasks/home-field-g2/evidence.md) · [independent verdict](../.agent/tasks/home-field-g2/verdict.json). 134 hashes, 673 unit and 61 browser tests. [Projection and overlay handoff](../.agent/tasks/home-field-g2/handoff.md).
 - G3 · PASS · [evidence](../.agent/tasks/home-field-g3/evidence.md) · [independent verdict](../.agent/tasks/home-field-g3/verdict.json). 152 hashes, 673 unit and 62 browser checks. [HUD integration](../.agent/tasks/home-field-g3/handoff.md). Retest language persistence in G6.
+- G4 · PASS · [evidence](../.agent/tasks/home-field-g4/evidence.md) · [independent verdict](../.agent/tasks/home-field-g4/verdict.json). 96 local hashes, 673 unit and 66 browser tests. [First movement](../.agent/tasks/home-field-g4/handoff.md) remembered per player in this browser.

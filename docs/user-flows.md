@@ -124,6 +124,13 @@ Step 3: Character Select
 ## Flow B: Solo Game Run (Main Loop)
 
 ```
+Playable Home G4 · first movement
+  [Req 15-B/I/J] On /home?field=1 with a selected hero and no local movement history,
+  tap the grass or click it or use arrow keys. The ring is static under reduced motion.
+  A blocked key keeps guidance. Moving clears it across return visits for this player.
+  Test: PLAYWRIGHT_SPEC=home-field-first.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-g4/raw/first/{mobile,desktop}-{ru,en,step,end}.png
+
 Playable Home G2 (supersedes the earlier card layout)
   Entry: authenticated /home?field=1 on Vite dev or isolated Playwright.
   [Req 15-B/J] Canvas edge to edge. Safe menu, RU/EN, profile and balances above,

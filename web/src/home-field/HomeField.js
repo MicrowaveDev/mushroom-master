@@ -7,7 +7,13 @@ export const HomeField = !fieldBuild ? null : {
   props: ['t', 'state', 'performArena'],
   emits: ['classic', 'picker'],
   data() {
-    return { field: null, ready: false, targets: [], drawer: '', modal: '', pending: false, failed: false };
+    const player = this.state.bootstrap.player?.id;
+    const key = player && 'mushroom-field-walked:' + player;
+    let learned = false;
+    try { learned = !!key && localStorage.getItem(key) === '1'; } catch { /* Storage may be disabled. */ }
+    return {
+      learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
+      field: null, ready: false, targets: [], drawer: '', modal: '', pending: false, failed: false };
   },
   computed: {
     arena() { return arenaState(this.state.bootstrap); },
@@ -25,6 +31,11 @@ export const HomeField = !fieldBuild ? null : {
     modal: 'syncBack'
   },
   methods: {
+    walked() {
+      if (!this.hero || this.learned) return;
+      this.learned = true;
+      try { if (this.progressKey) localStorage.setItem(this.progressKey, '1'); } catch { /* Keep this visit usable. */ }
+    },
     syncBack() {
       if (this.drawer || this.modal) this.backButton?.show();
       else this.backButton?.hide();
@@ -130,9 +141,16 @@ export const HomeField = !fieldBuild ? null : {
         if (expired()) return;
         clearTimeout(vm.timer);
         this.on('field-entry', vm.entry);
-        vm.unsubscribe = () => this.off('field-entry', vm.entry);
+        this.on('field-walked', vm.walked);
+        vm.unsubscribe = () => {
+          this.off('field-entry', vm.entry);
+          this.off('field-walked', vm.walked);
+        };
         vm.ready = true;
-      }, targets => { this.targets = targets; }, () => this.heroId, assets, fail);
+      }, (targets, cue) => {
+        this.targets = targets;
+        this.cue = cue;
+      }, () => this.heroId, assets, fail);
     } catch (error) {
       fail(error?.reason || reason);
     }
@@ -154,6 +172,12 @@ export const HomeField = !fieldBuild ? null : {
     <section data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
       <div class="field-window" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
+        <template v-if="ready && hero && cue && !learned && !busy && !drawer && !modal">
+          <span class="field-ring" aria-hidden="true" data-testid="field-ring"
+            :style="{ left: cue.x + 'px', top: cue.y + 'px' }"></span>
+          <span class="field-hint" role="status" data-testid="field-hint" :class="{ 'field-hint-side': cue.side }"
+            :style="{ left: cue.labelX + 'px', top: cue.labelY + 'px' }">{{ touch ? t.fieldTap : t.fieldClick }}</span>
+        </template>
         <button type="button" v-for="gate in targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
           :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
           :aria-label="gate.id === 'arena' ? action : journey"

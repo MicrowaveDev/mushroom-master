@@ -212,7 +212,9 @@ class Meadow extends Phaser.Scene {
     this.events.on('update', (_, delta) => {
       const reduced = effects.reduced();
       // Consume the finite path in one update, retaining collision and gate sweeps.
+      const { x, y } = walk.foot;
       walk.update(reduced ? Infinity : delta);
+      if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
       paint(delta, !reduced && moved && !!walk.target, reduced);
       effects.update(delta, reduced, elapsed);
@@ -242,7 +244,18 @@ class Meadow extends Phaser.Scene {
       const targets = gates.map(({ sprite, labelKey }) => ({
         id: sprite.name, labelKey, ...view.bounds(sprite.getBounds())
       }));
-      this.game.events.emit('field-layout', targets);
+      // Anchor both cues to the projected spawn. In shallow landscapes use
+      // the grass left of the hero instead of the strip above the action.
+      const feet = view.project(map.spawn);
+      const room = area.y + area.height - feet.y;
+      const side = room < 78 && area.width >= 400;
+      this.game.events.emit('field-layout', targets, {
+        x: feet.x + Math.min(115, Math.max(50, view.zoom * 178)),
+        y: feet.y + (side ? 0 : Math.min(32, room - 70)),
+        labelX: feet.x - (side ? 118 : 0),
+        labelY: feet.y + (side ? -16 : Math.min(90, room - 38)),
+        side
+      });
     };
     layout(this.scale.gameSize);
     this.scale.on('resize', layout);

@@ -1,0 +1,6 @@
+# G4 · #11 · local handoff
+From mushroom-master use npm run game:start, authenticate, select Thalla and visit /home?field=1 with a fresh browser profile. For a repeatable isolated run use bash .agent/tasks/home-field-g4/check.sh in a disposable checkout. Copy and retarget its evidence outputs for future stages. It uses macOS APFS and a temporary SQLite database, without .env.
+
+First displacement inside walk.update stores mushroom-field-walked:<bootstrap.player.id> = 1 on this origin. In a restricted browser, storage failure leaves the current visit usable. Clearing storage or switching devices may repeat guidance. The initial primary pointer media query chooses copy. The ring and status are passive overlays anchored to projected spawn. Short layouts use space to the left. The ring is static with either reduced motion preference.
+
+G5 can reuse the camera assertions for clearance and projection. Keep the spawn-to-ring route free of visual obstacles as well as blockers. For clean idle captures move first or seed the isolated player's completion. G6 should measure first visits before moving. Existing #12, physical Telegram checks, novice validation and daily-limit decision remain separate. No release sign-off.

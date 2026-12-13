@@ -198,6 +198,8 @@ for (const size of Object.keys(sizes)) {
 
 test('[Req 15-A] [Req 15-E] no selection opens the classic picker', async ({ page, request }) => {
   const { action, calls, entry } = await open(page, request, { empty: true });
+  await expect(page.getByTestId('field-hint')).toHaveCount(0);
+  await expect(page.getByTestId('field-ring')).toHaveCount(0);
   await expect(action).toHaveAccessibleName('Выбери гриб');
   await entry(null);
   await expect(page.locator('.home-mushroom-row').first()).toBeFocused();
