@@ -308,7 +308,8 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       const lastRound = run?.rounds?.length ? run.rounds[run.rounds.length - 1] : null;
       const missedRoundResult = isReconnecting && run && run.mode === 'challenge' && lastRound &&
         lastRound.roundNumber === run.currentRound - 1 && lastRound.battleId &&
-        !state.gameRunResult;
+        !state.gameRunResult && !(fieldMode(state.bootstrap) === 'field' && !state.classicHome &&
+          sessionStorage.getItem('seenRound:' + state.bootstrap.player.id) === lastRound.battleId);
 
       // Store missed battle for main.js to pick up after bootstrap
       state.pendingReconnectBattleId = missedRoundResult ? lastRound.battleId : null;

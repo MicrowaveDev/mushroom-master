@@ -5,7 +5,7 @@ import { RunCompleteScreen as CoreRunCompleteScreen } from '@microwavedev/backpa
 export const RunCompleteScreen = {
   name: 'RunCompleteScreen',
   components: { CoreRunCompleteScreen },
-  props: ['state', 't'],
+  props: ['state', 't', 'immersive'],
   emits: ['go-home', 'play-again'],
   computed: {
     player() {
@@ -129,17 +129,23 @@ export const RunCompleteScreen = {
     endReason() {
       return this.state.gameRun?.endReason || this.state.gameRunResult?.endReason || null;
     },
+    wonChallenge() {
+      return this.immersive && !!this.state.gameRunResult?.challengeWinnerBonus;
+    },
     outcomeTone() {
+      if (this.wonChallenge) return 'cleared';
       if (this.endReason === 'max_rounds') return 'cleared';
       if (this.endReason === 'max_losses') return 'eliminated';
       return 'ended';
     },
     titleText() {
+      if (this.wonChallenge) return this.t.outcomeWin;
       if (this.endReason === 'max_rounds') return this.t.runCompleteClearedTitle || this.t.runComplete;
       if (this.endReason === 'max_losses') return this.t.outcomeLoss || this.t.runCompleteEliminatedTitle || this.t.runComplete;
       return this.t.runComplete;
     },
     reasonText() {
+      if (this.wonChallenge && this.endReason === 'max_losses') return this.t.recapWinner;
       if (this.endReason === 'max_rounds') return this.t.runCompleteClearedText || this.t.maxRounds;
       if (this.endReason === 'max_losses') return this.t.eliminated || this.t.runCompleteEliminatedText;
       return this.t.runCompleteAbandonedText || this.t.abandonRun;
@@ -175,6 +181,11 @@ export const RunCompleteScreen = {
         spore += Number(bonus.spore || 0);
         mycelium += Number(bonus.mycelium || 0);
       }
+      const winner = this.immersive && this.state.gameRunResult?.challengeWinnerBonus;
+      if (winner) {
+        spore += Number(winner.spore || 0);
+        mycelium += Number(winner.mycelium || 0);
+      }
       return { spore, mycelium };
     },
     runEarnedText() {
@@ -208,8 +219,8 @@ export const RunCompleteScreen = {
         title: this.titleText,
         reason: this.reasonText,
         timelineLabel: `${this.t.wins}: ${this.wins}, ${this.t.losses}: ${this.losses}`,
-        timeline: this.roundTimeline,
-        earnings: this.runEarnedText ? {
+        timeline: this.immersive ? [] : this.roundTimeline,
+        earnings: !this.immersive && this.runEarnedText ? {
           label: this.t.earnedThisRun,
           value: this.runEarnedText
         } : null,
@@ -239,8 +250,8 @@ export const RunCompleteScreen = {
           title: this.t.achievementsEarned,
           items: this.earnedAchievements,
           newLabel: this.t.newAchievement,
-          earnedLabel: this.t.alreadyEarned,
-          emptyTitle: this.t.achievementNoneTitle,
+          earnedLabel: this.immersive ? this.t.recapOwned : this.t.alreadyEarned,
+          emptyTitle: this.immersive ? this.t.recapEmpty : this.t.achievementNoneTitle,
           emptyHint: this.t.achievementNoneHint,
           imageBasePath: '/achievements'
         }
@@ -248,10 +259,29 @@ export const RunCompleteScreen = {
     }
   },
   mounted() {
-    this.emitGameFeelHooks();
+    if (this.immersive) {
+      this.telegram = window.Telegram?.WebApp?.BackButton;
+      this.telegram?.onClick(this.home);
+      this.telegram?.show();
+      window.addEventListener('keydown', this.escape);
+      this.$el.querySelector('.secondary')?.focus({ preventScroll:true });
+    }
+    const id = this.state.gameRunResult?.id;
+    const key = 'recapSeen:' + this.state.bootstrap?.player?.id + ':' + id;
+    if (!this.immersive || !id || !sessionStorage.getItem(key)) {
+      this.emitGameFeelHooks();
+      if (this.immersive && id) sessionStorage.setItem(key,'1');
+    }
     this.reportTelegramGameScore();
   },
+  beforeUnmount() {
+    this.telegram?.offClick(this.home);
+    this.telegram?.hide();
+    window.removeEventListener('keydown', this.escape);
+  },
   methods: {
+    home() { if (!this.state.startingRun) this.$emit('go-home'); },
+    escape(event) { if (event.key === 'Escape' && !event.repeat) this.home(); },
     telegramScoreValue() {
       const rawScore = this.seasonSummary?.points
         ?? this.seasonSummary?.totalPoints
@@ -355,9 +385,32 @@ export const RunCompleteScreen = {
   },
   template: `
     <CoreRunCompleteScreen
-      :summary="summary"
+      :summary="summary" :class="{ recap: immersive }" :aria-busy="state.startingRun"
+      :inert="immersive && state.startingRun"
       @primary="$emit('play-again')"
-      @secondary="$emit('go-home')"
-    />
+      @secondary="home"
+    >
+      <template v-if="immersive" #record>
+        <div class="recap-record">
+          <span v-for="(value, label) in { [t.wins]:wins, [t.losses]:losses, [t.roundsCompleted]:roundsCompleted, [t.runWinRate]:winRate+'%' }" :key="label">
+            <b>{{ value }}</b>{{ label }}
+          </span>
+        </div>
+        <div class="reward-values" data-testid="run-earnings" role="group" :aria-label="t.earnedThisRun">
+          <div><img src="/achievements/season_silver_thread.png" alt=""><b>{{ runTotals.mycelium }}</b><small>{{ t.mycelium }}</small></div>
+          <div><img src="/achievements/last_spore.png" alt=""><b>{{ runTotals.spore }}</b><small>{{ t.spore }}</small></div>
+        </div>
+      </template>
+      <template v-if="immersive" #breakdown>
+        <details>
+          <summary>{{ t.recapDetails }}</summary>
+          <p>{{ seasonBreakdownText }}</p>
+          <p>{{ t.seasonRulesHint }}</p>
+          <p v-if="lastRound">{{ t.lastBattle }} · {{ lastRoundOutcomeLabel }} · {{ lastRoundRewardText }}</p>
+          <p v-if="hasBonus">{{ t.completionBonus }} · {{ bonus.mycelium }} {{ t.mycelium }} · {{ bonus.spore }} {{ t.spore }}</p>
+          <p v-if="state.gameRunResult.challengeWinnerBonus">{{ t.challengeSection }} · {{ state.gameRunResult.challengeWinnerBonus.mycelium }} {{ t.mycelium }} · {{ state.gameRunResult.challengeWinnerBonus.spore }} {{ t.spore }}</p>
+        </details>
+      </template>
+    </CoreRunCompleteScreen>
   `
 };

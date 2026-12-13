@@ -1,0 +1,139 @@
+:is(.round-sheet,.recap) .reward-values, .recap-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 6px;
+  padding: 10px 0;
+  color: var(--mist);
+  font: bold 14px/1.2 Arial, sans-serif;
+}
+.reward-values > div {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 4px;
+}
+.reward-values img { width: clamp(28px,8vw,44px); grid-row: span 2; }
+.reward-values small { grid-row: 2; font-size: 13px; grid-column: -2; }
+.reward-values b, .recap-record b, .recap .run-season-points-value {
+  display: block;
+  color: var(--cream);
+  font: bold 26px/1.1 DigitsSerif, Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.recap.run-complete-screen {
+  position: relative;
+  margin: auto;
+  width: min(100%, 740px);
+  max-height: calc(min(100dvh,var(--tg-viewport-height,100dvh)) - var(--ft) - var(--fb));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 12px clamp(10px,2vw,22px);
+  color: var(--cream);
+  --ink: var(--cream);
+  border-radius: 24px;
+  border: 1px solid var(--edge);
+  border-top-color: #fff3bc;
+  font: 15px/1.25 Arial,sans-serif;
+}
+.recap .run-complete-card { display: contents; }
+.recap .run-complete-hero { text-align: center; }
+.recap :is(.run-complete-hero,.recap-record,.reward-values) { flex: none; }
+.recap .run-complete-card h2 { color: var(--honey); font: bold clamp(26px,4vw,36px)/1 Georgia,serif; }
+.recap .run-end-reason { color: var(--cream); font-size: 15px; margin: 5px auto; }
+.recap-record { border-bottom: 1px solid var(--line); }
+.recap-record span { flex: 1; }
+.recap .run-complete-details {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: 0;
+  max-width: none;
+  border-block: 1px solid var(--line);
+}
+.recap :is(.run-season-card,.run-achievements,.run-achievement) {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 8px 0;
+  gap: 6px;
+}
+.recap .run-season-header { grid-template-columns: auto 1fr auto; gap: 10px; }
+.recap .run-season-header .run-season-emblem, .recap .run-season-emblem img {
+  width: clamp(52px,12vw,80px) !important;
+  height: auto !important;
+}
+.recap .run-season-header .run-season-points-block {
+  grid-area: auto;
+  flex-direction: column;
+  align-items: end;
+  white-space: normal;
+  gap: 2px;
+  padding: 0;
+  background: none;
+}
+.recap .run-season-header .run-season-copy { grid-area: auto; }
+.recap :is(.run-complete-kicker,.run-season-points-label,.run-season-copy p:last-child,.run-season-peak,.run-season-next,.run-achievement p,.run-achievements-empty-copy,.run-achievement-earned) {
+  margin: 0;
+  color: var(--mist);
+  font: 14px/1.25 Arial,sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.recap .run-season-copy h3 { color: var(--honey); font: bold 24px/1.2 Georgia,serif; }
+.recap .run-season-run-points { color: var(--honey); }
+.recap .run-season-run-points--negative { color: #ffcab4; }
+.recap .run-season-progress { background: #021f20; height: 7px; }
+.recap .run-season-progress span { background: var(--honey); }
+.recap .run-season-meter-footer { gap: 4px; }
+.recap details { font-size: 14px; }
+.recap summary { cursor: pointer; min-height: 46px; align-content: center; font-weight: bold; }
+.recap .run-achievements { border-top: 1px solid var(--line); border-radius: 0; }
+.recap .run-achievements .run-complete-kicker { color: var(--honey); font: bold 19px Georgia,serif; }
+.recap .run-achievements-empty-title { color: var(--cream); margin: 4px 0; }
+.recap .run-achievements-empty-copy:empty { display: none; }
+.recap .run-achievements-count { color: var(--cream); background: none; }
+.recap .run-achievement-list { grid-template-columns: repeat(auto-fit,minmax(min(280px,100%),1fr)); gap: 4px 12px; }
+.recap .run-achievement { grid-template-columns: 54px 1fr; min-height: 0; max-width: 335px; opacity: 1; transform: none; }
+.recap .run-achievement .achievement-badge { width: 54px; height: 54px; }
+.recap .run-achievement-new { color: var(--honey); font-size: 12px; background: none; }
+.recap .run-complete-actions { order: 5; flex-shrink: 0; padding-top: 10px; flex-wrap: nowrap; }
+.recap .run-complete-action {
+  min-height: 48px;
+  min-width: 46px;
+  flex: 1;
+  border-radius: 16px;
+  margin: 0;
+  padding: 6px;
+  background: linear-gradient(#ffe6a0,#ffba53);
+  color: #452710;
+  font: bold 17px Arial,sans-serif;
+  animation: none;
+}
+.recap .run-complete-action--secondary { background: var(--pine); color: var(--cream); border: 1px solid var(--edge); }
+.recap .secondary:hover { background: #144c40; }
+.recap .secondary:active { background: #021f20; }
+.recap :focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.recap .primary:focus-visible { outline-color: #237365; }
+@media (max-height: 480px) {
+  .recap.run-complete-screen { display: block; overflow: auto; }
+  .recap .run-complete-actions { position: sticky; bottom: 0; background: var(--pine); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap *, .recap *::after { animation: none !important; transition: none !important; }
+}
+html.reduced-motion .recap *, html.reduced-motion .recap *::after { animation: none !important; transition: none !important; }
+.recap-loading {
+  position: relative;
+  margin: auto;
+  padding: 20px;
+  width: min(460px,100%);
+  border-radius: 24px;
+  color: var(--cream);
+  text-align: center;
+  display: grid;
+  gap: 12px;
+}

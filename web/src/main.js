@@ -168,6 +168,7 @@ const App = {
       localLabInput: 'Step 1: Thalla uses Spore Lash, deals 8 damage, and stuns the target.',
       gameRun: null,
       gameRunResult: null,
+      failedRecap: '',
       gameRunRounds: [],
       gameRunSummary: null,
       gameRunShopOffer: [],
@@ -243,7 +244,11 @@ const App = {
     const gameRun = useGameRun(state, gs.goTo, gs.getArtifact, auth.refreshBootstrap, replay.loadReplay, telegram);
     const shop = useShop(state, gs.getArtifact, gameRun.persistRunLoadout, telegram);
     const social = useSocial(state, gs.goTo);
-    const sse = useSSE(state, gs.goTo, replay.loadReplay);
+    const sse = useSSE(state, gs.goTo, replay.loadReplay, {
+      enabled: () => presentation(state).immersive,
+      round: gameRun.receiveChallenge,
+      complete: gameRun.loadRunComplete
+    });
     const backpackInteraction = useMushroomBackpackInteraction({
       state,
       interactionState: reactive(createBackpackInteractionState()),
@@ -352,7 +357,10 @@ const App = {
     const customization = useCustomization(state, auth.refreshBootstrap);
     const devTools = useDevTools(state);
 
+    const useRecap = computed(() => state.screen === 'runComplete' && presentation(state).immersive);
     function handleRunComplete() {
+      if (state.startingRun) return;
+      const pilot = useRecap.value;
       state.gameRun = null;
       state.gameRunResult = null;
       state.gameRunRounds = [];
@@ -360,10 +368,16 @@ const App = {
       // catalogs before it can apply the cached and then fresh player state.
       state.bootstrapReady = false;
       auth.refreshBootstrap();
-      gs.goTo('home');
+      gs.goTo('home', {}, { skipTransition:pilot, replaceHistory:pilot });
     }
 
     async function handleRunRetry() {
+      if (useRecap.value) {
+        if (!state.gameRunResult || state.startingRun) return;
+        await gameRun.startNewGameRun('solo', { skipTransition:true });
+        if (state.screen === 'prep') await auth.refreshWallet();
+        return;
+      }
       state.gameRun = null;
       state.gameRunResult = null;
       state.gameRunRounds = [];
@@ -397,6 +411,17 @@ const App = {
     async function openArena(id, routeOptions) {
       failedReplay.value = '';
       await loadArena();
+      // Only this tab's unfinished final replay may resume a completed run.
+      const finalId = history.state?.finalReplay;
+      if (finalId && !state.gameRun) {
+        try {
+          const run = await createMushroomGameApiClient(state.sessionKey).getRoute('gameRun', { gameRunId:finalId });
+          if (run.status === 'completed' && run.lastRound?.battleId === id) {
+            state.gameRun = run;
+            state.gameRunResult = run;
+          }
+        } catch { /* Unavailable run still allows a standalone replay. */ }
+      }
       await replay.loadReplay(id, {
         routeOptions,
         onUnavailable() {
@@ -411,6 +436,9 @@ const App = {
     const arenaRound = computed(() => {
       const last = state.gameRunResult?.lastRound || state.gameRun?.rounds?.at(-1);
       return state.gameRun && last?.battleId === state.currentBattle?.id ? last : null;
+    });
+    watch(() => arenaLayout.value && arenaRound.value && state.gameRun.status === 'completed', final => {
+      if (final) history.replaceState({ ...history.state, finalReplay:state.gameRun.id }, '');
     });
     const arenaFighter = (id, options) => gs.buildReplayFighter(id, { ...options, arena: true });
     const arenaSpeech = computed(() => {
@@ -519,6 +547,7 @@ const App = {
     async function openRoute(startParams, routeOptions = {}) {
       const options = { routeOptions };
       if (startParams.screen === 'runComplete' && startParams.gameRunId && state.sessionKey) {
+        if (presentation(state).immersive) await import('./home-field/field.css');
         await gameRun.loadRunComplete(startParams.gameRunId, options);
       } else if (startParams.screen === 'runSummary' && startParams.gameRunId && state.sessionKey) {
         await gameRun.loadRunSummary(startParams.gameRunId, options);
@@ -556,15 +585,20 @@ const App = {
           runEnded: state.gameRun.status === 'completed' || state.gameRun.status === 'abandoned',
           endReason: state.gameRun.endReason || ''
         });
+        const route = arenaLayout.value ? { replaceHistory:true, skipTransition:true } : {};
+        if (arenaLayout.value && state.gameRun.mode === 'challenge') {
+          sessionStorage.setItem('seenRound:' + state.bootstrap.player.id, state.currentBattle.id);
+        }
         if (state.gameRun.status === 'completed' || state.gameRun.status === 'abandoned') {
-          gs.goTo('runComplete', { gameRunId: state.gameRunResult?.id || state.gameRun.id });
+          gs.goTo('runComplete', { gameRunId: state.gameRunResult?.id || state.gameRun.id }, route);
         } else if (state.gameRunResult) {
-          await gameRun.continueToNextRound();
+          await gameRun.continueToNextRound(route);
           await tutorial.emit(roundTutorialEvent);
         } else {
           // Replay loaded standalone (e.g. via URL param) but a game run is active —
           // return to prep instead of the results screen.
-          gs.goTo('prep');
+          if (arenaLayout.value) state.fusionRevealQueue = state.gameRun.pendingFusions || [];
+          gs.goTo('prep', {}, route);
         }
       } else {
         // Standalone replay (no active game run) — return to home.
@@ -705,7 +739,15 @@ const App = {
       }
       await openRoute(parseStartParams(), { replaceHistory: true });
       const onPopstate = () => {
-        openRoute(parseStartParams(), { skipHistory: true, skipTransition: true });
+        const target = parseStartParams();
+        // RoundRewards owns same-URL history. Never fetch the finished battle
+        // again while its sheet is folding or advancing to the workshop.
+        if (arenaLayout.value && arenaRound.value && target.replay === state.currentBattle?.id) return;
+        if (useRecap.value && ['game-run','replay','prep'].includes(target.screen)) {
+          handleRunComplete();
+          return;
+        }
+        openRoute(target, { skipHistory: true, skipTransition: true });
       };
       window.addEventListener('popstate', onPopstate);
       cleanupPopstate = () => window.removeEventListener('popstate', onPopstate);
@@ -759,7 +801,7 @@ const App = {
 
     return {
       failedReplay, openArena, arenaLayout, arenaFighter, arenaSpeech, arenaRound,
-      prepBook, useWorkshop, requestPrepExit, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
+      useRecap, prepBook, useWorkshop, requestPrepExit, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
       shellScreenRegistry,
@@ -1016,9 +1058,17 @@ const App = {
         />
 
         <run-complete-screen v-else-if="state.screen === 'runComplete' && state.gameRunResult"
-          :state="state" :t="t" @go-home="handleRunComplete" @play-again="handleRunRetry"
+          :state="state" :t="t" :immersive="useRecap" :key="state.gameRunResult.id" @go-home="handleRunComplete" @play-again="handleRunRetry"
         />
 
+        <section v-else-if="useRecap" class="recap recap-loading" data-testid="run-complete-loading">
+          <template v-if="state.failedRecap">
+            <p role="alert">{{ t.journalError }}</p>
+            <button class="run-complete-action primary" @click="loadRunComplete(state.failedRecap)">{{ t.journalRetry }}</button>
+            <button class="run-complete-action secondary run-complete-action--secondary" @click="handleRunComplete">{{ t.home }}</button>
+          </template>
+          <p v-else role="status">{{ t.loading }}</p>
+        </section>
         <section v-else-if="state.screen === 'runComplete'" class="route-loading-screen" data-testid="run-complete-loading">
           <div class="route-loading-card panel">
             <span class="route-loading-spinner" aria-hidden="true"></span>
@@ -1110,7 +1160,7 @@ const App = {
 
       <template #overlays>
       <tutorial-popup
-        v-if="tutorial.activeStep"
+        v-if="tutorial.activeStep && !arenaLayout && !useRecap && !(useWorkshop && state.fusionRevealQueue?.length)"
         :step="useWorkshop && tutorial.activeStep.id === 'buy_first_item'
             ? { ...tutorial.activeStep, body: t.workshopBuy } : tutorial.activeStep"
         :reduced-motion="Boolean(state.bootstrap?.settings?.reducedMotion)"

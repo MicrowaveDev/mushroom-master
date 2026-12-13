@@ -9,7 +9,7 @@
  * @param {function} [loadReplay] - optional pre-fetch hook so the replay
  *   payload is ready when the user clicks "View Replay" on round-result.
  */
-export function useSSE(state, goTo, loadReplay = null) {
+export function useSSE(state, goTo, loadReplay = null, pilot = null) {
   let eventSource = null;
 
   function connect() {
@@ -17,6 +17,8 @@ export function useSSE(state, goTo, loadReplay = null) {
     if (!state.gameRun || state.gameRun.mode !== 'challenge') return;
     if (!state.sessionKey) return;
 
+    const gameRunId = state.gameRun.id;
+    let receivedBattle = false;
     const url = `/api/game-run/${state.gameRun.id}/events`;
     eventSource = new EventSource(url, {
       // Note: EventSource doesn't support custom headers natively.
@@ -39,6 +41,11 @@ export function useSSE(state, goTo, loadReplay = null) {
     eventSource.addEventListener('round_result', async (e) => {
       try {
         const data = JSON.parse(e.data);
+        if (pilot?.enabled() && data.lastRound?.battleId) {
+          receivedBattle = true;
+          if (state.gameRun?.id === gameRunId) await pilot.round(data);
+          return;
+        }
         state.gameRunResult = data;
         if (data.status === 'completed' || data.status === 'abandoned') {
           state.gameRun = { ...state.gameRun, status: data.status, endReason: data.endReason };
@@ -56,6 +63,13 @@ export function useSSE(state, goTo, loadReplay = null) {
     });
 
     eventSource.addEventListener('opponent_abandoned', () => {
+      if (pilot?.enabled()) {
+        if (!receivedBattle && state.screen === 'prep' && state.gameRun?.id === gameRunId) {
+          disconnect();
+          pilot.complete(gameRunId);
+        }
+        return;
+      }
       state.error = state.lang === 'ru' ? 'Противник покинул игру' : 'Opponent left the game';
       state.gameRun = state.gameRun ? { ...state.gameRun, status: 'abandoned', endReason: 'opponent_abandoned' } : null;
       disconnect();
@@ -63,6 +77,13 @@ export function useSSE(state, goTo, loadReplay = null) {
     });
 
     eventSource.addEventListener('run_ended', (e) => {
+      if (pilot?.enabled()) {
+        if (!receivedBattle && state.screen === 'prep' && state.gameRun?.id === gameRunId) {
+          disconnect();
+          pilot.complete(gameRunId);
+        }
+        return;
+      }
       try {
         const data = JSON.parse(e.data);
         if (state.gameRun) {

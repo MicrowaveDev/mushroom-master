@@ -1,10 +1,10 @@
-import { ReplayScreen as ResultSheet } from '@microwavedev/backpack-game-core/vue/components';
+import RoundRewards from './RoundRewards.js';
 import './field.css';
 import './arena.css';
 
 export default {
   name: 'Arena',
-  components: { ResultSheet },
+  components: { RoundRewards },
   inheritAttrs: false,
   inject: ['replayView'],
   provide: { arena: true },
@@ -19,7 +19,7 @@ export default {
   },
   watch: {
     finished(done) {
-      if (done) this.$nextTick(() => this.$el?.querySelector('.replay-sheet-toggle, .replay-result-button-full')?.focus({ preventScroll: true }));
+      if (done && !this.result) this.$nextTick(() => this.$el?.querySelector('.replay-result-button-full')?.focus({ preventScroll: true }));
     }
   },
   methods: {
@@ -49,7 +49,7 @@ export default {
         </div>
         <button v-if="finished && !result" class="primary replay-result-button-full" @click="$emit('go-results')">{{ t.home }}</button>
       </div>
-      <ResultSheet v-if="result" v-bind="$attrs" finished :result-collapsed="resultCollapsed"
+      <RoundRewards v-if="result" v-bind="$attrs" :result-collapsed="resultCollapsed"
         @toggle-result="$emit('toggle-result')" @go-results="$emit('go-results')" />
     </section>
   `

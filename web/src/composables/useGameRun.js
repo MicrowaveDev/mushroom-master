@@ -1,4 +1,5 @@
 import { getBackpackLoadoutRevision } from '@microwavedev/backpack-game-core/modules/loadout';
+import { presentation } from '../home-field/eligibility.js';
 import { mushroomBackpackRows } from './useBackpackInteraction.js';
 import { createMushroomGameApiClient } from '../api.js';
 import { getArtifactPrice } from '../artifacts/grid.js';
@@ -161,6 +162,28 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     goTo('prep', {}, options);
   }
 
+  // Challenge HTTP and SSE may both deliver the same player's partial
+  // result. Resolve the full run once, including its status and bonuses.
+  let challengeBattle = '';
+  async function receiveChallenge(data) {
+    const battleId = data.lastRound?.battleId;
+    const gameRunId = state.gameRun?.id;
+    if (!battleId || !gameRunId || challengeBattle === battleId || state.screen !== 'prep') return;
+    challengeBattle = battleId;
+    try {
+      const run = await gameApi().getRoute('gameRun', { gameRunId });
+      if (state.screen !== 'prep' || state.gameRun?.id !== gameRunId || run.lastRound?.battleId !== battleId) return;
+      state.gameRun = run;
+      state.gameRunRounds = run.rounds.filter(r => r.playerId === state.bootstrap.player.id);
+      state.gameRunResult = { ...run, loadoutItems:data.loadoutItems, fusions:data.fusions || run.fusions };
+      await loadReplay(battleId, { battle:data.battle });
+    } catch (error) {
+      challengeBattle = '';
+      state.error = error.message;
+      await refreshBootstrap();
+    }
+  }
+
   async function signalReady() {
     if (!state.gameRun || state.actionInFlight) return;
     state.actionInFlight = true;
@@ -175,9 +198,10 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       });
       haptics.impact('medium');
       if (data.waiting) return;
+      if (state.gameRun.mode === 'challenge' && presentation(state).immersive) return await receiveChallenge(data);
       const viewState = gameRunReadyResultViewState(data, {
         run: state.gameRun,
-        previousRounds: state.gameRunRounds
+        previousRounds: presentation(state).immersive ? state.gameRun.rounds : state.gameRunRounds
       });
       state.gameRunResult = viewState.result;
       state.gameRunRounds = viewState.rounds;
@@ -203,7 +227,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
   }
 
-  async function continueToNextRound() {
+  async function continueToNextRound(options) {
     if (!state.gameRunResult || !state.gameRun) return;
     const resolvedRun = state.gameRunResult;
     const viewState = gameRunRoundTransitionViewState(resolvedRun, { run: state.gameRun });
@@ -234,7 +258,8 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
 
     state.fusionRevealQueue = viewState.fusionRevealQueue;
-    goTo('prep');
+    if (options) goTo('prep', {}, options);
+    else goTo('prep');
   }
 
   async function loadRunShopOffer() {
@@ -259,9 +284,16 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
 
   async function loadRunComplete(runId, options = {}) {
     if (!runId) return;
+    const pilot = presentation(state).immersive;
+    if (pilot) {
+      state.failedRecap = '';
+      state.gameRunResult = null;
+      goTo('runComplete', { gameRunId:runId }, { ...options.routeOptions, skipTransition:true });
+    }
     try {
       state.error = '';
       const data = await gameApi().getRoute('gameRun', { gameRunId: runId });
+      if (pilot && state.screen !== 'runComplete') return;
       if (data.status !== 'completed' && data.status !== 'abandoned') {
         state.gameRun = data;
         state.gameRunResult = null;
@@ -272,8 +304,12 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       state.gameRun = viewState.run;
       state.gameRunResult = viewState.result;
       state.gameRunRounds = viewState.rounds;
-      goTo('runComplete', { gameRunId: data.id }, options.routeOptions || {});
+      if (!pilot) goTo('runComplete', { gameRunId: data.id }, options.routeOptions || {});
     } catch (error) {
+      if (pilot) {
+        state.failedRecap = runId;
+        return;
+      }
       state.error = error.message || 'Could not load completed run';
       goTo('home');
     }
@@ -315,6 +351,10 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
         method: 'POST'
       });
       state.abandonConfirmOpen = false;
+      if (presentation(state).immersive) {
+        await loadRunComplete(data.id, { routeOptions:{ skipTransition:true } });
+        return;
+      }
       const viewState = gameRunCompletionResultViewState(data);
       state.gameRun = viewState.run;
       state.gameRunResult = viewState.result;
@@ -494,7 +534,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
 
   return {
     startNewGameRun, resumeGameRun, signalReady,
-    continueToNextRound, requestAbandonRun, cancelAbandonRun, confirmAbandonRun, loadRunShopOffer, loadRunSummary, loadRunComplete,
+    receiveChallenge, continueToNextRound, requestAbandonRun, cancelAbandonRun, confirmAbandonRun, loadRunShopOffer, loadRunSummary, loadRunComplete,
     refreshRunShop, sellRunItemAction, buyRunShopItem,
     getRunRefreshCost, getRunSellPrice, persistRunLoadout, reloadRunLoadout,
     onSellZoneDragOver, onSellZoneDragLeave, onSellZoneDrop

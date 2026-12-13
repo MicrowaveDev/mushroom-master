@@ -71,6 +71,21 @@ const runServicePort = createMushroomRunServicePort({
   query,
   withTransaction,
   challengeWinnerBonus: CHALLENGE_WINNER_BONUS,
+  async readSeasonDeltas(playerId, seasonId, through) {
+    const { rows } = await query(
+      `SELECT r.game_run_id, r.points, p.total_points, p.peak_points
+       FROM player_season_runs r
+       LEFT JOIN player_season_progress p ON p.player_id = r.player_id
+         AND p.season_id = r.season_id AND p.updated_at = r.created_at
+       WHERE r.player_id = $1 AND r.season_id = $2 AND r.created_at <= $3
+       ORDER BY r.created_at, r.id`,
+      [playerId, seasonId, through]
+    );
+    return rows.map(row => ({
+      gameRunId: row.game_run_id, points: row.points,
+      totalPoints: row.total_points, peakPoints: row.peak_points
+    }));
+  },
   getEligibleCharacterItems,
   dailyBattleLimit: DAILY_BATTLE_LIMIT,
   getArtifactById,

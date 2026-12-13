@@ -85,13 +85,13 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
   await expect(page.getByTestId('replay-rewards')).toHaveCount(1,{timeout:30000});
   const next=page.locator('.replay-result-button-full');
   await expect(next).toHaveText(/Продолжить|Continue/);
-  await expect(page.locator('.replay-sheet-toggle')).toBeFocused();
+  await expect(page.locator('.round-sheet header button')).toBeFocused();
   expect((await page.getByTestId('replay-rewards').boundingBox()).height).toBeGreaterThan(48);
   await expect(next).toBeInViewport({ratio:1});
   await shot(page,'rewards');
-  await page.locator('.replay-sheet-toggle').tap();
+  await page.locator('.round-sheet header button').tap();
   await expect(next).toBeHidden();
-  await page.locator('.replay-sheet-toggle').tap();
+  await page.getByTestId('restore-result').tap();
   await next.evaluate(el=>{el.click();el.click();});
   await waitForPrepReady(page);
   expect(ready).toBe(1);

@@ -100,15 +100,6 @@
   border-color: var(--honey);
 }
 .arena-log button { width: 100%; text-align: left; }
-.arena .replay-layout { min-height: 0; padding: 0; }
-.arena .replay-result-overlay { padding: 0 var(--fr) var(--fb) var(--fl); }
-.arena .replay-result-sheet { background: var(--glass); border-color: var(--edge); }
-.arena .replay-result-sheet::before { display: none; }
-.arena .replay-result-overlay--collapsed .replay-sheet-body { visibility: hidden; }
-.arena :is(.replay-result-hero,.battle-summary-card,.replay-result-sheet .replay-rewards-card) {
-  background: #faf4df;
-  color: #382819;
-}
 .arena .replay-result-button-full {
   background: linear-gradient(#ffe6a0,#ffba53);
   color: #452710;
@@ -126,15 +117,40 @@ html.reduced-motion .arena * { animation: none !important; transition: none !imp
 .arena .fighter-effect-pop--blocked { background: #ffecba; color: #593310; }
 .arena .fighter-effect-pop--stun { background: #edddff; color: #49236a; }
 .arena .journal-duel :is(.arena-log,.duel-loadout-side) { grid-row: 5; }
-.arena .replay-sheet-body { grid-auto-rows: max-content; gap: 6px; padding: 8px; }
-.arena .replay-result-hero { min-height: auto; padding: 10px; gap: 4px; }
-.arena .replay-result-hero h3 { font-size: 26px; }
-.arena .replay-sheet-chevron { color: var(--cream); }
-.arena .replay-sheet-grip { background: var(--honey); }
-.arena .replay-result-kicker { color: #59422c; }
-.arena .replay-rewards-card .stat-grid { padding: 6px 0; }
-.arena .replay-rewards-card .stat { padding: 4px; }
-.arena .replay-sheet-toggle { border-radius: 20px 20px 0 0; margin: 0; }
-.arena .replay-sheet-body .replay-result-button-full { margin-top: 0; }
-.arena .replay-result-overlay--collapsed .replay-result-sheet { transform: translateY(calc(100% - 46px)); }
-.arena:has(.replay-result-overlay--collapsed) { margin-bottom: 54px; }
+.arena .round-sheet.field-dialog {
+  width: min(460px,var(--span));
+  margin: auto auto 0;
+  text-align: left;
+}
+.arena .round-sheet header { margin: 0; }
+.arena .round-sheet header button { margin: 0; }
+.arena .round-sheet footer { padding: 0 12px 12px; }
+.arena .round-sheet .primary { font-size: 19px; margin: 0; }
+.arena .round-sheet .primary:focus-visible { outline-color: #237365; }
+.round-body { overflow: auto; overscroll-behavior: contain; padding: 0 14px; }
+.round-body summary {
+  align-content: center;
+  min-height: 46px;
+  color: var(--mist);
+  cursor: pointer;
+}
+.round-body summary:focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.round-level, .round-comparison { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 14px; }
+.round-level b, .round-comparison strong { color: var(--honey); }
+.round-comparison article { flex: 1; }
+.round-comparison p { margin: 8px 0; font-weight: normal; }
+.round-level div { width: 100%; height: 7px; background: #001d19; border-radius: 8px; overflow: hidden; }
+.round-level i { display:block; height:100%; background: var(--honey); transform-origin: left; transform: scaleX(var(--end)); }
+.arena .restore-result { position: sticky; bottom: var(--fb); width: 100%; border-color: var(--edge); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .round-sheet .reward-values { animation: field-appear 160ms 120ms backwards; }
+  html:not(.reduced-motion) .round-level i { animation: gain 450ms 280ms backwards; }
+  html:not(.reduced-motion) .round-level i.promotion { animation: promote 950ms 280ms backwards; }
+  html:not(.reduced-motion) .round-level [data-testid] { animation: field-appear 160ms 680ms backwards; }
+}
+@keyframes gain { from { transform: scaleX(var(--start)); } }
+@keyframes promote {
+  from { transform: scaleX(var(--start)); }
+  40%, 52% { transform: scaleX(1); background: white; }
+  53% { transform: scaleX(0); }
+}

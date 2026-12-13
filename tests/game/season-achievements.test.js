@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { query, withTransaction } from '../../app/server/db.js';
-import { abandonGameRun, resolveRound } from '../../app/server/services/run-service.js';
+import { abandonGameRun, getGameRun, resolveRound } from '../../app/server/services/run-service.js';
 import { awardRunSeasonProgress } from '../../app/server/services/season-service.js';
 import { getPlayerState } from '../../app/server/services/player-service.js';
 import { freshDb, bootRun } from './helpers.js';
@@ -227,6 +227,10 @@ test('season rank drops exactly at threshold while preserving peak rank', async 
   assert.equal(result.season.peakPoints, 70);
   assert.equal(result.season.peakLevelId, 'gold');
   assert.equal(result.season.leveledDown, true);
+  const reloaded = await getGameRun(run.id, playerId);
+  for (const key of ['runPoints','totalPoints','levelId','peakPoints','peakLevelId','leveledDown']) {
+    assert.equal(reloaded.season[key], result.season[key], key);
+  }
 });
 
 test('season scoring caps win farming within a single run', async () => {

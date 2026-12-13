@@ -1,0 +1,268 @@
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import { repoRoot } from '../../app/shared/repo-root.js';
+import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
+import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
+
+test.use({ hasTouch:true, viewport:{width:375,height:667} });
+
+async function shot(page,name,description) {
+  await assertNoHorizontalOverflow(page);
+  await assertImagesLoaded(page);
+  await captureScreenshot(page,path.join(repoRoot,'.agent/tasks/home-field-h11/raw/frames'),name+'.png',
+    {fullPage:false,preserveScroll:true,description});
+}
+
+async function setup(page,request) {
+  page.setDefaultTimeout(12000);
+  await resetDevDb(request);
+  const user=await createSession(request,{telegramId:5551,username:'sprout'});
+  const call=(url,method,data)=>api(request,user.sessionKey,url,method,data);
+  await call('/api/active-character','PUT',{mushroomId:'thalla'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(key=>{
+    localStorage.setItem('sessionKey',key);
+    const handlers=new Set();
+    window.Telegram={WebApp:{BackButton:{
+      show(){},hide(){},onClick(fn){handlers.add(fn);},offClick(fn){handlers.delete(fn);}
+    }}};
+    window.telegramBack=()=>handlers.forEach(fn=>fn());
+  },user.sessionKey);
+  const counts={starts:0,ready:0,unlock:0};
+  page.on('request',r=>{
+    if(r.url().endsWith('/game-run/start')) counts.starts++;
+    if(r.url().endsWith('/ready')) counts.ready++;
+    if(r.url().endsWith('/client-events') && r.postDataJSON().event==='achievement_unlock') counts.unlock++;
+  });
+  return {call,user,counts};
+}
+
+async function geometry(page,selector) {
+  await page.addStyleTag({content:':root{--tg-content-safe-area-inset-top:24px;--tg-safe-area-inset-bottom:12px;--tg-content-safe-area-inset-left:5px;--tg-safe-area-inset-right:4px}'});
+  for(const [width,height] of [[1440,900],[390,844],[375,667]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    const boxes=await page.locator(selector+' button').evaluateAll(els=>els.map(el=>{
+      const {left,top,right,bottom,width,height}=el.getBoundingClientRect();
+      return {left,top,right,bottom,width,height,hit:el.contains(document.elementFromPoint(left+width/2,top+height/2))};
+    }));
+    expect(boxes).toHaveLength(2);
+    for(const b of boxes) {
+      expect(b.hit,JSON.stringify(boxes)).toBe(true);
+      expect(b.top).toBeGreaterThanOrEqual(30);
+      expect(b.bottom).toBeLessThanOrEqual(height-18);
+      expect(Math.min(b.width,b.height)).toBeGreaterThanOrEqual(46);
+      expect(b.left>=11 && b.right<=width-10).toBeTruthy();
+    }
+    expect(boxes[0].right<=boxes[1].left || boxes[0].bottom<=boxes[1].top).toBe(true);
+    expect(await page.locator(selector).evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0);
+    await shot(page,selector.slice(1)+'-'+width,'Reduced motion and Telegram insets, '+selector+' actions visible');
+  }
+}
+
+const twice=el=>{el.click();el.click();};
+async function result(page) {
+  await page.locator('.arena .fighter-hp').first().waitFor();
+  await expect(page.getByTestId('replay-rewards')).toBeVisible({timeout:30000});
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  await expect(page.locator('canvas')).toHaveCount(0);
+}
+async function balance(call) {
+  const b=await call('/api/bootstrap');
+  return {spore:b.wallet.balances.soft_coin,mycelium:b.progression.thalla.mycelium,
+    rank:b.season.levelId,points:b.season.totalPoints,peak:b.season.peakPoints,awards:b.season.achievements.map(a=>a.id).sort()};
+}
+async function credited(page,call,initial) {
+  const after=await balance(call);
+  console.log('persisted',initial,after);
+  await expect(page.getByTestId('run-earnings').locator('b')).toHaveText([
+    String(after.mycelium-initial.mycelium),String(after.spore-initial.spore)
+  ]);
+  await expect(page.locator('.run-season-points-value')).toHaveText(String(after.points));
+  await expect(page.locator('.run-season-peak')).toContainText(String(after.peak));
+  await expect(page.locator('.run-season-card')).toHaveClass(new RegExp('run-season-card--'+after.rank));
+  return after;
+}
+
+test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',async({page,request})=>{
+  const {call,counts}=await setup(page,request);
+  const initial=await balance(call);
+  const run=await call('/api/game-run/start','POST',{mode:'solo'});
+  const route='/api/game-run/'+run.id;
+  await page.goto('/prep?field=1');
+  for(let round=1;round<=9;round++) {
+    await waitForPrepReady(page);
+    await page.locator('.prep-ready-btn').tap();
+    await result(page);
+    const data=await call(route);
+    expect(counts.ready).toBe(round);
+    if(round===1){
+      await expect(page.getByTestId('replay-rank')).toBeVisible();
+      await expect(page.locator('dialog header button')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.locator('dialog summary')).toBeFocused();
+      await page.keyboard.press('Enter');
+      await geometry(page,'.round-sheet');
+      await page.keyboard.press('Tab');
+      await expect(page.locator('dialog .primary')).toBeFocused();
+      for(const back of [()=>page.keyboard.press('Escape'),()=>page.goBack(),()=>page.evaluate(()=>window.telegramBack())]){
+        await back();
+        await expect(page.getByTestId('restore-result')).toBeFocused();
+        await page.getByTestId('restore-result').tap();
+        await expect(page.locator('dialog header button')).toBeFocused();
+      }
+    }
+    if(data.status==='completed'){
+      const settled=await balance(call);
+      await page.reload();
+      await result(page);
+      expect(await balance(call)).toEqual(settled);
+    }
+    await page.locator('.replay-result-button-full').evaluate(twice);
+    if(data.status==='completed') break;
+    await waitForPrepReady(page);
+    if(round===1) {
+      await page.getByTestId('prep-book').tap();
+      await expect(page.getByRole('dialog')).toHaveCount(1);
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('prep-book')).toBeFocused();
+      await page.locator('.prep-actions .ghost').tap();
+      await expect(page.getByRole('dialog')).toHaveCount(1);
+      await page.goBack();
+      await expect(page.locator('dialog')).toHaveCount(0);
+      await shot(page,'returned','Workshop after closing recipes and abandon, round two ready');
+    }
+  }
+  await expect(page.locator('.recap .secondary')).toBeFocused();
+  await expect(page.locator('.run-achievement-new').nth(1)).toBeVisible();
+  await geometry(page,'.recap');
+  const after=await credited(page,call,initial);
+  await page.locator('.recap summary').tap();
+  await page.locator('.recap details p').last().evaluate(el=>el.scrollIntoView({block:'nearest'}));
+  await shot(page,'breakdown','Run point breakdown, last fight, fixed actions');
+  await page.reload();
+  expect(await credited(page,call,initial)).toEqual(after);
+  expect(counts.unlock).toBe(1);
+  await page.locator('.recap .secondary').tap();
+  await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy','false');
+  await expect(page.getByTestId('field-wallet').locator('b')).toHaveText([String(after.mycelium),String(after.spore)]);
+  expect((await call('/api/bootstrap')).activeGameRun).toBeFalsy();
+  expect(counts.starts).toBe(0);
+  await shot(page,'home','Meadow with credited wallet, no run started');
+  console.log('solo',counts);
+});
+
+test('[Req 1-F, 9-E/G] abandon, empty collection, rejected retry and explicit single restart',async({page,request})=>{
+  const {call,counts}=await setup(page,request);
+  await call('/api/game-run/start','POST',{mode:'solo'});
+  await page.goto('/prep?field=1');
+  await waitForPrepReady(page);
+  await page.locator('.prep-actions .ghost').tap();
+  await page.locator('.confirm-danger').tap();
+  await expect(page.locator('.recap')).toBeVisible();
+  await expect(page.locator('.run-season-run-points')).toContainText('-2');
+  await shot(page,'abandoned','Abandonment penalty, zero currencies and actions');
+  await page.route('**/api/game-run/*',async r=>{
+    const response=await r.fetch();
+    const json=await response.json();
+    json.data.achievements=[];
+    await r.fulfill({response,json});
+  },{times:1});
+  await page.reload();
+  await expect(page.locator('.run-achievements-empty-title')).toHaveText('В этой партии нет достижений.');
+  await shot(page,'empty','Simulated no matching achievements, quiet empty message');
+  await page.route('**/api/game-run/start',r=>r.fulfill({status:409,json:{success:false,error:'Unavailable'}}),{times:1});
+  await page.locator('.recap .primary').evaluate(twice);
+  await expect(page.getByTestId('error-notification')).toBeVisible();
+  await expect(page.locator('.recap .primary')).toBeEnabled();
+  expect(counts.starts).toBe(1);
+  await page.locator('.recap .primary').evaluate(twice);
+  await waitForPrepReady(page);
+  expect(counts.starts).toBe(2);
+  expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(1);
+  await shot(page,'again','Single new solo workshop after explicit retry');
+});
+
+test('[Req 8-D, 9-A/B, 12-B] challenge HTTP and SSE share one replay and one final recap',async({page,request})=>{
+  const {call,counts}=await setup(page,request);
+  const b=await createSession(request,{telegramId:5552,username:'leaf'});
+  const other=(url,method,data)=>api(request,b.sessionKey,url,method,data);
+  await other('/api/active-character','PUT',{mushroomId:'thalla'});
+  for(const [self,friend] of [[call,other],[other,call]]) {
+    const {player}=await friend('/api/bootstrap');
+    await self('/api/friends/add-by-code','POST',{friendCode:player.friendCode});
+  }
+  const initial=await balance(call);
+  const invite=await call('/api/game-run/challenge','POST',{friendPlayerId:b.player.id});
+  const run=await other('/api/friends/challenges/'+invite.id+'/accept','POST',{});
+  const route='/api/game-run/'+run.id;
+  await page.goto('/prep?field=1');
+  const replays=[];
+  page.on('framenavigated',f=>{if(f===page.mainFrame()&&f.url().includes('/replay/'))replays.push(f.url());});
+  for(let round=1;round<=9;round++){
+    await waitForPrepReady(page);
+    console.log('challenge prep',round,page.url());
+    const ready=page.waitForResponse('**/ready',{timeout:10000});
+    if(round%2===0)await other(route+'/ready','POST',{});
+    await page.locator('.prep-ready-btn').tap();
+    expect((await ready).ok()).toBe(true);
+    if(round%2)await other(route+'/ready','POST',{});
+    await result(page);
+    const data=await call(route);
+    expect(counts.ready).toBe(round);
+    if(data.status==='completed')await shot(page,'challenge-end','Last challenge fight, Continue before final recap');
+    console.log('challenge finished battle',round,page.url());
+    await page.locator('dialog .primary').evaluate(twice);
+    if(data.status==='completed')break;
+    await waitForPrepReady(page);
+    if(round===1) {
+      await page.reload();
+      await waitForPrepReady(page);
+      await expect(page.locator('.workshop')).toBeVisible();
+    }
+  }
+  await expect(page.locator('.recap')).toBeVisible();
+  const after=await credited(page,call,initial);
+  await shot(page,'challenge','Challenge recap with viewer rewards and rank');
+  await page.reload();
+  expect(await credited(page,call,initial)).toEqual(after);
+  expect(new Set(replays).size).toBe(counts.ready);
+  await page.evaluate(()=>window.telegramBack());
+  await expect(page.getByTestId('home-field-stage')).toBeVisible();
+  expect(counts.starts).toBe(0);
+  console.log('challenge',counts);
+  // The other participant sees the same run with a different personal award.
+  const second=await page.context().browser().newPage({baseURL: new URL(page.url()).origin, viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await second.addInitScript(key=>localStorage.setItem("sessionKey",key),b.sessionKey);
+  await second.goto('/run-complete/'+run.id+'?field=1');
+  const opponent=await credited(second,other,initial);
+  const winner=after.spore>opponent.spore ? page : second;
+  if(winner===page) {
+    await page.goto('/run-complete/'+run.id+'?field=1');
+  }
+  await expect(winner.locator('.run-complete-hero h2')).toHaveText('Победа');
+  await winner.locator('.recap summary').click();
+  await winner.locator('.recap details p').last().evaluate(el=>el.scrollIntoView({block:'nearest'}));
+  await shot(winner,'winner','Challenge winner, completion and additional winner bonus');
+  await second.close();
+});
+
+test('[Req 1-F, 9-E] unavailable recap retries a read only, Escape returns Home',async({page,request})=>{
+  const {call,counts}=await setup(page,request);
+  const run=await call('/api/game-run/start','POST',{mode:'solo'});
+  const route='/api/game-run/'+run.id;
+  await call(route+'/abandon','POST',{});
+  const gate=Promise.withResolvers();
+  await page.route('**'+route,r=>gate.resolve(r),{times:1});
+  await page.goto('/run-complete/'+run.id+'?field=1');
+  const response=await gate.promise;
+  await expect(page.locator('.recap-loading [role=status]')).toBeVisible();
+  await response.fulfill({json:{success:true,data:null}});
+  await expect(page.locator('.recap-loading [role=alert]')).toBeVisible();
+  await shot(page,'retry','Unavailable recap and read-only retry');
+  await page.locator('.recap-loading .primary').tap();
+  await expect(page.locator('.recap .secondary')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('home-field-stage')).toBeVisible();
+  expect(counts.starts+counts.ready).toBe(0);
+});

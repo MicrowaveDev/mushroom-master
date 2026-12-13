@@ -1,0 +1,47 @@
+{
+  "stage": "H11",
+  "issue": 11,
+  "base": "b0aa6720f501f097926e551604214619081e4d97",
+  "coreBase": "4a70f67a475f1eee8da4525d51739ad76a488493",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "evidenceRoot": "raw/",
+  "commands": [
+    "bash .agent/tasks/home-field-h11/check.sh before",
+    "bash .agent/tasks/home-field-h11/check.sh core",
+    "bash .agent/tasks/home-field-h11/check.sh unit",
+    "bash .agent/tasks/home-field-h11/check.sh rewards",
+    "bash .agent/tasks/home-field-h11/check.sh browser",
+    "bash .agent/tasks/home-field-h11/check.sh build",
+    "python3 .agent/tasks/home-field-h11/proof.py"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": "input.log, proof.log, before/ и pilot/. 13 входных решений и манифестов с проверкой заменённых исходников в Git. 12 исходных кадров интерфейса."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": "rewards/round-sheet-*, challenge-end, browser.log, journal/*-replay. Одна панель поверх остановки, прогресс при наличии, сравнение, раскрытие и сворачивание, фокус. История возвращает фильтры и прокрутку."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": "rewards/{recap-375,breakdown,empty,abandoned,challenge,winner}, unit.log. Сверка GET и bootstrap, в том числе 70 → 64 при сохранении пика 70. Пустой список задан подменой ответа."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": "rewards.log, rewards/{returned,again,retry,home}, browser.log. Соло 5 готовностей, вызов 7, по одному событию открытия достижений, ноль самопроизвольных стартов. Соло 5 спор и 25 мицелия, вызов 32 и 95 против 9 и 55. Обновление страницы, HTTP и SSE, повтор после 409, возврат к рецептам, отмена выхода и слияние."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": "modes.log, pilot/{motion-*,closed-pilot-*}, rewards/{round-sheet-*,recap-*}. Две серии по 5 кадров и отдельная проверка отсутствия анимаций. RU/EN 375, 390, 1440. Проверены попадание по центру, размеры, границы, insets, resize, Tab, Escape, Back и Telegram mock."
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": "build.log, pilot.log, modes.log. npm run game:start, авторизация и /home?field=1. Preview closed-pilot без query, обычный Classic даже с query, принудительный откат, неподдерживаемый герой и отключение через ответы bootstrap."
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": "core.log 532, unit.log 675, rewards.log 4, browser.log 54. Оба варианта game:build. Playwright подхватывает *.spec.js. См. check.sh для точных фильтров и docs/user-flows.md для маршрутов."
+    }
+  }
+}

@@ -1,7 +1,8 @@
+@import './rewards.css';
 @import './book.css';
 @import './workshop.css';
 /* Keep shell chrome and the play rectangle on the same inset contract. */
-.game-application:has(.field-shell), .game-application:has(.workshop, .arena), .prep-book {
+.game-application:has(.field-shell), .game-application:has(.workshop, .arena, .recap), .prep-book {
   --ft: calc(var(--tg-safe-area-inset-top, var(--app-safe-area-top)) + var(--tg-content-safe-area-inset-top, 0px) + 6px);
   --fb: calc(var(--tg-safe-area-inset-bottom, var(--app-safe-area-bottom)) + var(--tg-content-safe-area-inset-bottom, 0px) + 6px);
   --fl: calc(var(--tg-safe-area-inset-left, var(--app-safe-area-left)) + var(--tg-content-safe-area-inset-left, 0px) + 6px);
@@ -325,7 +326,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .field-panel .home-wallet-links a { display: inline-flex; align-items: center; min-height: 46px; }
 .field-panel .home-wallet-bundle { text-align: left; }
 /* Woodland materials stay inside the field, including the top-layer dialog. */
-.field-shell, .workshop, .arena, .prep-book {
+.field-shell, .workshop, .arena, .recap, .prep-book {
   --pine: #092e29;
   --cream: #fff6da;
   --honey: #ffdf91;

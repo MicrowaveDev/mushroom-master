@@ -1,0 +1,23 @@
+{
+  "stage":"H11",
+  "issue":11,
+  "base":"b0aa6720f501f097926e551604214619081e4d97",
+  "coreBase":"4a70f67a475f1eee8da4525d51739ad76a488493",
+  "reviewer":"review_h11",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"15fbc6b9dd47841ae58ecd7ae26b89a5306fc950050ba97dc1a160f1539c70d2",
+  "verifiedFiles":327,
+  "verdict":"PASS",
+  "scope":"Локальный H11. Chromium с эмуляцией Telegram. Для старых вызовов бонус берётся из текущей конфигурации.",
+  "verification":"Независимый ревьюер сверил обе базы, 327/327 хешей, proof.py и git diff --check в обоих деревьях. Серверы, сборки и тесты повторно не запускал.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":["proof.py","raw/input.log","check.sh","raw/before/","raw/pilot/"],"finding":"Проверены 13 входных решений и исторические хеши, одноразовая SQLite и APFS-копия."},
+    "AC2":{"status":"PASS","evidence":["RoundRewards.js","Arena.js","raw/rewards/round-sheet-*","raw/journal/*-replay","raw/browser.log"],"finding":"Итог над остановленным боем, сворачивание, лог, отдельный повтор истории и возврат к фильтрам."},
+    "AC3":{"status":"PASS","evidence":["raw/rewards/{winner,empty,breakdown,recap-375}","season-achievements.test.js","raw/unit.log"],"finding":"Фактический финал, личные суммы и бонусы, два состояния достижений, повторное чтение 70 → 64 при пике 70. Выплаты не менялись."},
+    "AC4":{"status":"PASS","evidence":["raw/rewards.log","raw/browser.log","home-field-rewards.spec.js"],"finding":"Двойное нажатие, 5 и 7 готовностей, ноль самопроизвольных стартов, одно событие достижений, сверка балансов после reload. Обработаны 409, недоступный итог, возврат в мастерскую, рецепты и отмена выхода."},
+    "AC5":{"status":"PASS","evidence":["raw/pilot/closed-pilot-*","raw/pilot/motion-*-0…4","raw/rewards/round-sheet-*","raw/rewards/recap-*","modes.mjs","home-field-rewards.spec.js"],"finding":"Проверены JSON и PNG, обе серии движения. Стекло H3a, RU/EN, три размера, фиксированные действия, insets, фокус, Back, уменьшение движения."},
+    "AC6":{"status":"PASS","evidence":["raw/modes.log","raw/build.log","raw/pilot.log"],"finding":"Закрытая сборка без query, dev после авторизации, Classic, откат, отключение и неподдерживаемый герой."},
+    "AC7":{"status":"PASS","evidence":["raw/core.log","raw/unit.log","raw/rewards.log","raw/browser.log","docs/user-flows.md"],"finding":"532, 675, 4 и 54 успешных проверки соответственно. Обе сборки, регистрация *.spec.js и документация."}
+  },
+  "findings":[{"priority":"P3","blocking":false,"file":"tests/game/home-field-rewards.spec.js:229","finding":"При повторной навигации на один URL new Set(replays) скроет дубликат. В реализации дубли HTTP/SSE отсеиваются до загрузки боя.","suggestion":"Считать открытия панели по battleId, исключая служебные записи history.pushState."}]
+}

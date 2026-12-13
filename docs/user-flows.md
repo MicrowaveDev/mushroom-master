@@ -509,6 +509,25 @@ Step 3: Battle Replay (auto-shown after ready)
     - Run ended: navigate to runComplete
     - Standalone: navigate back to home
 
+Closed pilot · H11 · Flow B and Flow C
+  On the last battle of the current run, the stopped arena stays behind a
+  single reward dialog. Back, Escape and Telegram Back collapse it. Open the
+  log, then use Show result to return. Battle Summary expands inside the
+  dialog. The solo level meter uses the live response when available.
+  Continue once to the workshop (fusion before tutorial), or to the actual
+  /run-complete/:gameRunId screen after the final round. Reload in the same
+  tab can recover that final replay before Continue. Standalone history has
+  no continuation or awards. Journal Back keeps its record and scroll.
+  The recap keeps Play again and Home visible while the season details and
+  achievements scroll. Expand the points row for the breakdown, season rules,
+  last battle and applicable bonuses. Home refreshes the meadow balances.
+  Only an explicit Play again starts a solo run. An unavailable recap can be
+  retried without starting or settling a run.
+  E2E: home-field-rewards.spec.js, home-field-arena.spec.js,
+  home-field-workshop.spec.js, home-field-journal.spec.js
+  Local evidence: .agent/tasks/home-field-h11/raw/pilot/
+  closed-pilot-{round,final}-{375,390,1440}-{ru,en}.png and JSON sidecars
+
 Step 4: Run Complete (run ended)
   Screen: runComplete → RunCompleteScreen.js
   Screenshot: screenshots/run/solo-09-run-complete.png
