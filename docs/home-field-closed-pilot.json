@@ -1,0 +1,32 @@
+{
+  "scope": "closed-pilot",
+  "hero": "thalla",
+  "status": "approved",
+  "review": {
+    "id": "thalla",
+    "verdict": "approved",
+    "accepted": true,
+    "reason": "2026-12-13 human exception «берем для закрытого пилота» for B sheet 3 only. No general release approval.",
+    "candidateRoot": ".agent/tasks/home-field-c/stride-6825060",
+    "candidateSha256": "4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5",
+    "source": ".agent/home-field-workspace/supplied/thalla_stride_6825060_3.png",
+    "sourceSha256": "eba4c0550080ff84c7e9c3a03533c139575610bfc6369187a0eeae1622690bd9",
+    "evidenceSha256": {
+      "capture3.txt": "4a380ddf11977aa8c9fb5f546be6dbcd29f479cbc747d9483013cf3397fd8d8e",
+      "thalla.png": "4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5",
+      "mobile-field.png": "213c2933adefcda37fd8e460b1fb0508406734f1da16410a965746a254a9665e",
+      "desktop-field.png": "eceb280eeb26c149009d2dd6f7df5489b106b6cf611ee9342db4ce01c5fc7375",
+      "motion.html": "028387be2028f125574e7ef7e5f36e6bfe04aefe4a7ae9b61154bbf40197fb2a",
+      "raw/reviewed.sha256": "f5d3ed0b306563f078f4b0bb405e25a0bffa211fd809b3ab9d4ab50fb4bde3ef"
+    },
+    "gait": "C AC6 failed, deferred to #12",
+    "repeatCheck": "not_applicable",
+    "connectorCheck": "not_applicable",
+    "cleanPreviewCheck": "pass",
+    "sceneFitCheck": "pass",
+    "familyCohesionCheck": "not_applicable",
+    "styleCohesionCheck": "pass",
+    "alphaCheck": "pass",
+    "scaleCheck": "pass"
+  }
+}

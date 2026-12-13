@@ -161,6 +161,16 @@ Development checkpoint E2a-dev (same authenticated entry as E1)
   Test: PLAYWRIGHT_SPEC=home-field-thalla.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e2a-dev/raw/screenshots/{mobile,desktop}-{idle,walk,reverse,stop}.png
 
+Development checkpoint E2a (same entry, isolated closed-pilot art exception)
+  [Req 15-A/G/I] Thalla B sheet 3 arrives with gathering spores and an Arena pulse.
+  Tap during arrival to cancel it and walk immediately. Reverse behind the foreground sprout,
+  face down and wait for a blink. Shadows follow the feet. Either motion preference skips
+  the introduction, ambient motion, ripple and transition and snaps to reachable positions.
+  [Req 15-K/L] Journey rustles. Arena brightens on successful entry. Back from prep
+  returns to one meadow with a short arrival. Classic stops all effects.
+  Test: PLAYWRIGHT_SPEC=home-field-effects.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-e2a/raw/screenshots/{mobile,desktop}-*.png
+
 Development checkpoint E1 (real runs)
   Start with npm run game:start and open /home?field=1 after login and character selection.
   [Req 15-K] Walk into Arena or use the shortcut to start solo. Wait for prep.

@@ -1,0 +1,96 @@
+{
+  "base": "cebd2687c5b079bedf47fd6dcc784bddc0e69732",
+  "manifest": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "finding": "E1 and E2a-dev PASS. C blocked with gait deferred. 193 + 107 input hashes checked. 15-V evidence bound to exact approval, modified bytes rejected.",
+      "proof": [
+        "raw/check.log",
+        "raw/dev.log"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "finding": "Closed build validates Thalla and 12 assets, atlas mapping and review. Test atlas and PNG match pilot. Tampering fails. Ordinary output and shared public exclude candidate. No server change.",
+      "proof": [
+        "raw/pilot.log",
+        "raw/ordinary.log",
+        "raw/exclusion.log",
+        "raw/check.log"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "finding": "Live tap moves on the first ripple frame, drops gathering and pulse. Initial reveal, settle, pulse and short return.",
+      "proof": [
+        "raw/interrupt.json",
+        "raw/mobile.json",
+        "raw/desktop.json",
+        "raw/mobile-back.json",
+        "raw/desktop-back.json"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "finding": "Four facings and directional idle, blink, depth reversal, matching foot and shadow. Existing gait excluded.",
+      "proof": [
+        "raw/mobile.json",
+        "raw/desktop.json",
+        "raw/regression/thalla/mobile.json",
+        "raw/regression/thalla/desktop.json"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "finding": "Sway, drifting motes, Journey rustle, successful Arena flare and 409 retry.",
+      "proof": [
+        "raw/mobile.json",
+        "raw/desktop.json",
+        "raw/regress2.log"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "finding": "Each source alone, still scene across teleport and no exit flare.",
+      "proof": [
+        "raw/app.json",
+        "raw/system.json",
+        "raw/motion2.log"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "finding": "Back from real solo prep to one canvas and 18 particles. Old loops stopped. Settings wins during start, resume and delayed start response. Resume and abandon via isolated database.",
+      "proof": [
+        "raw/motion2.log",
+        "raw/regression/playable/mobile.json",
+        "raw/regression/playable/desktop.json",
+        "raw/regress2.log"
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "finding": "672 unit, 35 regression and 8 motion tests pass. Geometry assertions in camera, controls and playable. 52 sidecars checked. View mobile and desktop arrival, idle, behind-left/right, blink, open-eyes, transition PNGs in raw/screenshots.",
+      "proof": [
+        "raw/unit.log",
+        "raw/scripts.log",
+        "raw/regress2.log",
+        "raw/motion2.log",
+        "raw/check.log",
+        "raw/pilot.log",
+        "raw/ordinary.log"
+      ]
+    }
+  },
+  "commands": [
+    "npm run game:test",
+    "npm run scripts:docs:check",
+    "npm run game:build -- --mode closed-pilot",
+    "npm run game:build",
+    "python3 .agent/tasks/home-field-e2a-dev/exclusion.py",
+    "bash .agent/tasks/home-field-e2a/regress.sh",
+    "PLAYWRIGHT_SPEC=home-field-effects.spec.js npm run game:test:e2e",
+    "python3 .agent/tasks/home-field-e2a/check.py"
+  ]
+}

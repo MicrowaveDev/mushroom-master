@@ -1,5 +1,5 @@
+import { meadowEffects } from './effects.js';
 import './field.css';
-import draftUrl from './dev/thalla-draft.png';
 import { radius } from '../../../app/shared/home-field/geometry.js';
 import { createWalk } from './navigation/walk.js';
 import { bindInput } from './navigation/input.js';
@@ -8,7 +8,7 @@ import map from '../../../app/shared/home-field/home-field-map.json';
 import registry from '../../../app/shared/home-field/home-field-assets.json';
 import { fieldCamera } from './camera.js';
 
-// Only loaded by the development/test playground. Draft gait tracked in #12.
+// Dev, test and explicitly approved closed build only. Draft gait tracked in #12.
 const draft = 'thalla-draft';
 const rows = { down: 0, up: 1, left: 2, right: 3 };
 const terrain = map.layers.find(layer => layer.id === 'terrain').tiles;
@@ -37,7 +37,8 @@ function light(scene, key, stops) {
 class Meadow extends Phaser.Scene {
   preload() {
     if (this.game.hero() === 'thalla') {
-      this.load.image(draft, draftUrl);
+      if (import.meta.env.DEV) this.load.image(draft, '/src/home-field/dev/thalla-draft.png');
+      else this.load.multiatlas(draft, '/home-field/atlases/main.json', '/home-field/atlases/');
     }
     const ids = new Set([...terrain, ...objects].map(item => item.assetId));
     ids.add(marker);
@@ -62,27 +63,28 @@ class Meadow extends Phaser.Scene {
     this.add.image(1200, 485, 'gold').setDisplaySize(540, 235).setAlpha(0.28);
 
     const gates = [];
+    const sprouts = [];
     for (const obj of objects) {
       if (!obj.hotspotId) {
         const size = obj.id.startsWith('bush') ? 330 : obj.assetId === marker ? 118 : 184;
-        this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, obj.y > 800 ? 0.68 : 0.5)
-          .setDisplaySize(size, size).setDepth(obj.y);
+        const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, obj.y > 800 ? 0.68 : 0.5)
+          .setDisplaySize(size, size).setDepth(obj.y).setName(obj.id);
+        if (obj.id.startsWith('sprout')) sprouts.push(prop);
         continue;
       }
       const { id, assetId, x, y } = obj;
       this.textures.get(assetId).add(id, 0, ...frames[id]);
       this.add.ellipse(x, y + 124, 312, 54, 0x243524, 0.24).setDepth(y);
       const sprite = this.add.image(x, y, assetId, id).setName(id).setScale(0.86).setDepth(y + 140);
-      if (id === 'arena') {
-        this.add.image(x, y + 14, 'gold').setDisplaySize(164, 250).setDepth(y + 141);
-      } else {
-        this.add.image(x, y - 18, 'mist').setDisplaySize(66, 116).setDepth(y + 141);
-      }
-      gates.push({ sprite, labelKey: map.hotspots.find(h => h.id === obj.hotspotId).labelKey });
+      const light = id === 'arena'
+        ? this.add.image(x, y + 14, 'gold').setDisplaySize(164, 250)
+        : this.add.image(x, y - 18, 'mist').setDisplaySize(66, 116);
+      light.setDepth(y + 141).setName(id + '-light');
+      gates.push({ sprite, light, labelKey: map.hotspots.find(h => h.id === obj.hotspotId).labelKey });
     }
 
     this.textures.get(marker).add('player', 0, ...frames.player);
-    if (this.textures.exists(draft)) {
+    if (import.meta.env.DEV && this.textures.exists(draft)) {
       // Exclude only the eight transparent side columns so the bounds fit at both walk limits.
       const sheet = this.textures.get(draft);
       for (let i = 0; i < 32; i++) sheet.add(i, 0, (i % 8) * 64 + 8, Math.floor(i / 8) * 64, 48, 64);
@@ -93,9 +95,9 @@ class Meadow extends Phaser.Scene {
     const player = this.add.image(x, y, marker, 'player').setName('player').setOrigin(0.5, 1).setDepth(y);
     const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(2000);
     const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
-    this.game.unbindInput = bindInput(this, walk);
+    const effects = this.game.effects = meadowEffects(this, player, gates, sprouts);
+    this.game.unbindInput = bindInput(this, walk, effects);
     const field = this.game.canvas.closest('.field-window');
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const clearance = y - Math.max(...gates.map(({ sprite }) => sprite.getBounds().bottom));
     let draftScale;
     let pose;
@@ -140,11 +142,12 @@ class Meadow extends Phaser.Scene {
       debug.lineStyle(line, 0xffff00).strokeCircle(x, y, radius).fillStyle(0xffff00).fillCircle(x, y, 5);
     };
     this.events.on('update', (_, delta) => {
-      const reduced = motion.matches || document.documentElement.classList.contains('reduced-motion');
+      const reduced = effects.reduced();
       // Consume the finite path in one update, retaining collision and gate sweeps.
       walk.update(reduced ? Infinity : delta);
       const moved = walk.foot.x !== player.x || walk.foot.y !== player.y;
       paint(delta, !reduced && moved && !!walk.target, reduced);
+      effects.update(delta, reduced, elapsed);
     });
     const layout = ({ width, height }) => {
       const center = map.camera.initialTarget;
@@ -154,6 +157,7 @@ class Meadow extends Phaser.Scene {
       const caption = 1.1 * Phaser.Math.Clamp(width * 0.034, 12, 19) + 5;
       draftScale = Math.max(0.5, Math.min(4, 80 / (56 * view.zoom), (clearance - caption / view.zoom) / 62));
       paint();
+      effects.update(0, effects.reduced(), elapsed);
       const targets = gates.map(({ sprite, labelKey }) => ({
         id: sprite.name, labelKey, ...view.bounds(sprite.getBounds())
       }));
@@ -190,11 +194,20 @@ export function mountField(host, ready, layout, hero) {
     }
   });
   resize.observe(host);
-  const syncVisibility = () => document.hidden ? game.pause() : game.resume();
+  const syncVisibility = () => {
+    if (document.hidden) {
+      game.effects?.complete();
+      game.pause();
+    } else game.resume();
+  };
   document.addEventListener('visibilitychange', syncVisibility);
   syncVisibility();
 
-  return () => {
+  let disposed = false;
+  const dispose = () => {
+    disposed = true;
+    game.effects?.complete(false);
+    game.effects = null;
     game.unbindInput?.();
     resize.disconnect();
     document.removeEventListener('visibilitychange', syncVisibility);
@@ -202,4 +215,6 @@ export function mountField(host, ready, layout, hero) {
     game.events.off('field-ready', ready);
     game.destroy(true);
   };
+  return { dispose, interrupt: () => game.effects?.interrupt(), journey: () => game.effects?.journey(),
+    depart: () => disposed ? false : game.effects?.depart() };
 }

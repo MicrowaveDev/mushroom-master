@@ -15,6 +15,7 @@
  *   npm run game:home-field:validate -- --check-chibi-animation
  *   npm run game:home-field:validate -- --check-chibi-quality
  *   npm run game:home-field:validate -- --production
+ *   npm run game:home-field:validate -- --production --closed-pilot
  *   npm run game:home-field:validate -- --production --full-registry-production
  *
  * Default behavior validates schema only (does not require any PNGs to exist yet),
@@ -23,6 +24,7 @@
  * to assert that neighboring tile-layer edge connector tokens match.
  */
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +69,35 @@ const REVIEW_CHECKS = [
 ];
 const REVIEW_CHECK_VALUES = new Set(['pass', 'fail', 'pending', 'placeholder', 'not_applicable']);
 const DEFAULT_ALPHA_HALO_THRESHOLD = 0;
+
+// Apply the exception only to the closed build, never to the general registry.
+const pilot = process.argv.includes('--closed-pilot') && loadJson(path.join(repoRoot, 'docs/home-field-closed-pilot.json'));
+function assetFile(outputPath) {
+  if (!pilot) return path.join(ASSET_ROOT, outputPath);
+  return path.join(process.env.HOME_FIELD_PILOT_DIR || path.join(repoRoot, 'tmp/closed-pilot/dist'),
+    path.relative('web/public', outputPath));
+}
+
+function applyPilot(assetsDoc) {
+  const hero = assetsDoc.characters.find(c => c.id === 'thalla');
+  if (!hero || pilot.scope !== 'closed-pilot' || pilot.hero !== hero.id || pilot.status !== 'approved' ||
+      pilot.review.id !== hero.id || pilot.review.candidateSha256 !==
+      '4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5') {
+    throw new Error('Missing closed pilot approval');
+  }
+  hero.status = pilot.status;
+  const atlas = loadJson(assetFile('web/public/home-field/atlases/main.json'));
+  const texture = atlas.textures[0];
+  if (atlas.textures.length !== 1 || path.posix.join('/home-field/atlases', texture.image) !== hero.publicPath ||
+      hero.outputPath !== 'web/public' + hero.publicPath || texture.frames.length !== 32 ||
+      texture.frames.some(({ filename, frame, rotated, trimmed }, i) =>
+        filename !== i || rotated || trimmed || frame.x !== i % 8 * 64 + 8 ||
+        frame.y !== Math.floor(i / 8) * 64 || frame.w !== 48 || frame.h !== 64)) {
+    throw new Error('Invalid closed pilot Thalla MultiAtlas');
+  }
+  const hash = createHash('sha256').update(fs.readFileSync(assetFile(hero.outputPath))).digest('hex');
+  if (hash !== pilot.review.candidateSha256) throw new Error('Closed pilot sheet hash mismatch');
+}
 
 function loadJson(p) {
   return JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -120,7 +151,7 @@ function checkFiles(assetsDoc, errors, { ids = null } = {}) {
     }))
   ], ids);
   for (const a of allEntries) {
-    const abs = path.join(ASSET_ROOT, a.outputPath);
+    const abs = assetFile(a.outputPath);
     if (!fs.existsSync(abs)) {
       errors.push({ scope: 'files', code: 'missing', message: `asset "${a.id}" output missing: ${a.outputPath}` });
       continue;
@@ -150,7 +181,7 @@ function isVisibleChromaFringe(r, g, b, a) {
 function checkAlphaHalo(assetsDoc, errors, { ids = null, threshold = DEFAULT_ALPHA_HALO_THRESHOLD } = {}) {
   for (const asset of scopedEntries(allEntries(assetsDoc), ids)) {
     if (asset.type === 'terrain') continue;
-    const abs = path.join(ASSET_ROOT, asset.outputPath);
+    const abs = assetFile(asset.outputPath);
     if (!fs.existsSync(abs)) {
       errors.push({ scope: 'alpha_halo', code: 'missing', message: `asset "${asset.id}" output missing: ${asset.outputPath}` });
       continue;
@@ -189,7 +220,7 @@ function checkObjectReadabilityBounds(assetsDoc, errors, { ids = null } = {}) {
   for (const asset of scopedEntries(allEntries(assetsDoc), ids)) {
     const rule = asset.readability;
     if (!rule || asset.type === 'terrain') continue;
-    const abs = path.join(ASSET_ROOT, asset.outputPath);
+    const abs = assetFile(asset.outputPath);
     if (!fs.existsSync(abs)) {
       errors.push({ scope: 'readability', code: 'missing', message: `asset "${asset.id}" output missing: ${asset.outputPath}` });
       continue;
@@ -229,7 +260,7 @@ function checkRuntimeReadiness(assetsDoc, errors, {
   for (const asset of scopedEntries(allEntries(assetsDoc), ids)) {
     if (asset.type === 'terrain') continue;
     if (asset.status === 'missing') continue;
-    const abs = path.join(ASSET_ROOT, asset.outputPath);
+    const abs = assetFile(asset.outputPath);
     if (!fs.existsSync(abs)) {
       errors.push({ scope: 'runtime_readiness', code: 'missing', message: `asset "${asset.id}" output missing: ${asset.outputPath}` });
       continue;
@@ -423,7 +454,7 @@ function checkChibiQuality(assetsDoc, errors, {
     if (!character.spritesheet) continue;
     if (character.status === 'missing') continue;
     const s = character.spritesheet;
-    const abs = path.join(ASSET_ROOT, character.outputPath);
+    const abs = assetFile(character.outputPath);
     if (!fs.existsSync(abs)) {
       errors.push({ scope: 'chibi_quality', code: 'missing', message: `character "${character.id}" output missing: ${character.outputPath}` });
       continue;
@@ -515,7 +546,7 @@ function checkChibiIdleAnimation(assetsDoc, errors, {
     const s = character.spritesheet;
     const idleCols = s.framesPerRow?.idle || [];
     if (idleCols.length < 2) continue;
-    const abs = path.join(ASSET_ROOT, character.outputPath);
+    const abs = assetFile(character.outputPath);
     if (!fs.existsSync(abs)) {
       errors.push({ scope: 'chibi_animation', code: 'missing', message: `character "${character.id}" output missing: ${character.outputPath}` });
       continue;
@@ -576,7 +607,7 @@ function checkChibiWalkAnimation(assetsDoc, errors, {
     const s = character.spritesheet;
     const walkCols = s.framesPerRow?.walk || [];
     if (walkCols.length === 0) continue;
-    const abs = path.join(ASSET_ROOT, character.outputPath);
+    const abs = assetFile(character.outputPath);
     if (!fs.existsSync(abs)) {
       errors.push({ scope: 'chibi_animation', code: 'missing', message: `character "${character.id}" output missing: ${character.outputPath}` });
       continue;
@@ -628,7 +659,7 @@ function checkTerrainFamilyCohesion(assetsDoc, errors, { ids = null } = {}) {
   const imageCache = new Map();
   const imageFor = (asset) => {
     if (imageCache.has(asset.id)) return imageCache.get(asset.id);
-    const abs = path.join(ASSET_ROOT, asset.outputPath);
+    const abs = assetFile(asset.outputPath);
     if (!fs.existsSync(abs)) return null;
     const image = readPngRgba(abs);
     imageCache.set(asset.id, image);
@@ -727,7 +758,7 @@ function checkTerrainEdgeProfiles(assetsDoc, mapDoc, errors, { ids = null } = {}
   const imageCache = new Map();
   const imageFor = (asset) => {
     if (imageCache.has(asset.id)) return imageCache.get(asset.id);
-    const abs = path.join(ASSET_ROOT, asset.outputPath);
+    const abs = assetFile(asset.outputPath);
     if (!fs.existsSync(abs)) return null;
     const image = readPngRgba(abs);
     imageCache.set(asset.id, image);
@@ -804,6 +835,7 @@ function allEntries(assetsDoc) {
 function checkReview(assetsDoc, errors, { production = false, ids = null } = {}) {
   const reviewDoc = loadReviewDoc(errors);
   if (!reviewDoc) return;
+  if (pilot) reviewDoc.assets = reviewDoc.assets.map(row => row.id === pilot.hero ? pilot.review : row);
   const reviews = new Map((reviewDoc.assets || []).map((entry) => [entry.id, entry]));
   const knownIds = new Set(allEntries(assetsDoc).map((asset) => asset.id));
   const approvedIds = [];
@@ -941,6 +973,10 @@ function main() {
 
   const assetsDoc = loadJson(ASSETS_PATH);
   const mapDoc = loadJson(MAP_PATH);
+  if (pilot) {
+    if (!wantProduction || ids || wantStatus) throw new Error('Closed pilot requires complete active production validation');
+    applyPilot(assetsDoc);
+  }
   if (profile && !['minimal-production', 'full-registry-production'].includes(profile)) {
     console.error(`unknown validation profile "${profile}"; expected minimal-production or full-registry-production`);
     process.exit(2);

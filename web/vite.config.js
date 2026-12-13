@@ -1,3 +1,4 @@
+import { pilotAtlas } from './home-field-pilot.js';
 import { defineConfig } from 'vite';
 import path from 'path';
 import { repoRoot } from '../app/shared/repo-root.js';
@@ -11,7 +12,8 @@ const proxy = {
   '/gacha-plan': backendOrigin
 };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  plugins: ['home-field-test', 'closed-pilot'].includes(mode) ? [pilotAtlas(mode === 'closed-pilot')] : [],
   root: path.resolve(repoRoot, 'web'),
   server: {
     host: '127.0.0.1',
@@ -24,7 +26,7 @@ export default defineConfig({
     proxy
   },
   build: {
-    outDir: path.resolve(repoRoot, 'web/dist'),
+    outDir: path.resolve(repoRoot, mode === 'closed-pilot' ? 'tmp/closed-pilot/dist' : 'web/dist'),
     emptyOutDir: true
   }
-});
+}));

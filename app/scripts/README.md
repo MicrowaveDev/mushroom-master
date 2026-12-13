@@ -95,6 +95,8 @@ queue-owned prompt renderer, not an independent launcher.
 | Start backend and frontend development servers | `npm run game:start` | runtime |
 | Start only the backend | `npm run game:start:backend` | runtime |
 | Build the web application | `npm run game:build` | temporary output |
+| Build the isolated Home Field pilot with Thalla B sheet 3 and validate its MultiAtlas | `npm run game:build -- --mode closed-pilot` | `tmp/closed-pilot/dist` only |
+| Recheck the closed build including the approved hero | `npm run game:home-field:validate -- --production --closed-pilot` | none |
 | Check the core submodule and fusion catalog | `npm run game:core:check`; `npm run game:fusions:check` | none |
 | Generate the social preview | `npm run game:social-preview` | production files |
 

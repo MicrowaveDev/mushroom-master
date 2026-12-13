@@ -1,0 +1,23 @@
+{
+  "stage": "E2a",
+  "issue": 11,
+  "base": "cebd2687c5b079bedf47fd6dcc784bddc0e69732",
+  "reviewer": "review_e2a",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "b6c25b8350cca0dfe71c187945a9e1d97fda0d681e6a23266f0a4b321945e993",
+  "verification": "159/159",
+  "initialReview": {"verdict":"CHANGES","manifestSha256":"0990066a82b087cd8fba86ecbedfcf17d9b720daa80e8500a9dc523776e08f7a","findings":"problems.md","recheck":"P1 AC7 and P2 AC2 resolved"},
+  "verdict": "PASS",
+  "scope": "Closed pilot only. Thalla B sheet 3. C AC6 remains FAIL, deferred #12. No physical device or rollout approval.",
+  "criteria": {
+    "AC1": {"status":"PASS","proof":["raw/check.log","raw/dev.log","input verdict.json files"],"finding":"E1 и E2a-dev подтверждены. Исключение ограничено закрытым пилотом и точным SHA листа №3."},
+    "AC2": {"status":"PASS","proof":["docs/home-field-closed-pilot.json","raw/pilot.log","raw/exclusion.log"],"finding":"P2 закрыт. Сверены шесть хешей доказательств и запись исходника. Повторная production-валидация включила Thalla и 12 объектов. Обычная сборка исключает спрайт."},
+    "AC3": {"status":"PASS","proof":["raw/interrupt.json","raw/mobile-back.json","raw/desktop-back.json"],"finding":"Первый ввод снял вступление и начал движение на следующем кадре. Наблюдаемая длительность повторного входа 517 и 533 мс."},
+    "AC4": {"status":"PASS","proof":["raw/mobile.json","raw/desktop.json","raw/regression/thalla/","raw/screenshots/"],"finding":"По 19 кадров позади листвы с разворотом и 8 кадров мигания. Направление, привязка ног и тени согласованы."},
+    "AC5": {"status":"PASS","proof":["raw/motion2.log","raw/regress2.log","raw/screenshots/*-transition.png"],"finding":"Частицы, растения, свет, Journey, переход Arena и повтор после ошибки подтверждены."},
+    "AC6": {"status":"PASS","proof":["raw/app.json","raw/system.json"],"finding":"По 70 кадров для каждого источника reduced motion. Мгновенное перемещение, неподвижный фон и отсутствие вспышки."},
+    "AC7": {"status":"PASS","proof":["raw/motion2.log","raw/regression/playable/","tests/game/home-field-effects.spec.js:174–215"],"finding":"P1 закрыт. Независимая проверка отмены сохранила runComplete. Все три сценария Settings прошли, включая задержанный ответ. Возврат, отсутствие дублей и остановка цикла подтверждены."},
+    "AC8": {"status":"PASS","proof":["raw/unit.log","raw/regress2.log","raw/motion2.log","raw/screenshots/"],"finding":"672 модульных, 35 регрессионных и 8 новых браузерных тестов. Проверены 52 JSON, после них просмотрены 14 свежих PNG обоих размеров."}
+  },
+  "openFindings": []
+}

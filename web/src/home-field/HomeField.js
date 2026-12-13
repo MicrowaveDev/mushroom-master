@@ -9,7 +9,7 @@ export const HomeField = {
   props: ['t', 'state', 'performArena'],
   emits: ['classic', 'picker'],
   data() {
-    return { ready: false, targets: [], drawer: false, modal: '', pending: false, failed: false };
+    return { field: null, ready: false, targets: [], drawer: false, modal: '', pending: false, failed: false };
   },
   computed: {
     arena() { return arenaState(this.state.bootstrap); },
@@ -58,7 +58,11 @@ export const HomeField = {
     },
     async activate(gate) {
       if (this.modal || this.busy) return;
-      if (gate === 'journey') return this.show('homeJourneyUnderConstruction');
+      this.field?.interrupt();
+      if (gate === 'journey') {
+        this.field?.journey();
+        return this.show('homeJourneyUnderConstruction');
+      }
       if (gate !== 'arena') return;
       if (this.arena.locked) return this.show('fieldLimit');
       if (!this.hero) return this.$emit('picker');
@@ -68,7 +72,13 @@ export const HomeField = {
       this.failed = false;
       try {
         const perform = (import.meta.env.MODE === 'home-field-test' && window.fieldMock) || this.performArena;
-        await perform(arenaIntent(this.arena));
+        // The shortcut also works while the scene import is pending.
+        const host = this.$refs.stage;
+        const depart = async () => {
+          if (await this.field?.depart() === false) return false;
+          return this.$refs.stage === host && this.heroId === heroId;
+        };
+        await perform(arenaIntent(this.arena), depart);
       } catch {
         if (this.heroId === heroId) this.failed = true;
       } finally {
@@ -79,7 +89,7 @@ export const HomeField = {
     }
   },
   async mounted() {
-    if (!development) return;
+    if (!development && import.meta.env.MODE !== 'closed-pilot') return;
     this.backButton = window.Telegram?.WebApp?.BackButton;
     this.backButton?.onClick(this.back);
     this.syncBack();
@@ -90,7 +100,7 @@ export const HomeField = {
       if (this.$refs.stage !== host) return;
       // Phaser invokes field-ready with its event emitter as the listener context.
       const vm = this;
-      this.dispose = mountField(host, function ready() {
+      this.field = mountField(host, function ready() {
         this.on('field-entry', vm.entry);
         vm.unsubscribe = () => this.off('field-entry', vm.entry);
         vm.ready = true;
@@ -106,10 +116,10 @@ export const HomeField = {
     this.backButton?.offClick(this.back);
     this.backButton?.hide();
     this.unsubscribe?.();
-    this.dispose?.();
+    this.field?.dispose();
   },
   template: `
-    <section data-testid="home-field" class="stack field-shell">
+    <section data-testid="home-field" class="stack field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
       <div class="field-window" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
         <button type="button" v-for="gate in targets" :key="gate.id" class="field-gate" :data-gate="gate.id"

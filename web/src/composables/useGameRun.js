@@ -145,6 +145,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       state.fusionRevealQueue = viewState.fusionRevealQueue;
       projectRunLoadout(viewState.run);
       attachActiveRunToBootstrap(viewState.run);
+      if (options.beforePrep && await options.beforePrep() === false) return;
       goTo('prep', {}, { skipTransition: !!options.skipTransition });
     } catch (error) {
       if (options.throwOnError) throw error;

@@ -94,18 +94,19 @@ export const HomeScreen = {
     }
   },
   methods: {
-    async performArena(intent) {
+    async performArena(intent, depart) {
       const { hero, run, locked } = arenaState(this.normalizedState.bootstrap);
       if (!this.showFieldOption || this.useClassic || this.state.startingRun || locked ||
           !hero || hero.id !== intent.heroId || run?.id !== intent.run?.id) {
         throw new Error('Arena selection changed');
       }
       if (run && intent.type === 'resume-run') {
+        if (await depart?.() === false) return;
         this.state.gameRun = run;
         return this.resumeFieldRun({ skipTransition: true });
       }
       if (!run && intent.type === 'start-run') {
-        return this.startFieldRun('solo', { skipTransition: true, throwOnError: true });
+        return this.startFieldRun('solo', { skipTransition: true, throwOnError: true, beforePrep: depart });
       }
       throw new Error('Invalid Arena action');
     },

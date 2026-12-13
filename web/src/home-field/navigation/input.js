@@ -3,7 +3,7 @@ const directions = {
   ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1]
 };
 
-export function bindInput(scene, walk) {
+export function bindInput(scene, walk, effects) {
   const canvas = scene.game.canvas;
   const field = canvas.closest('.field-window');
   const events = scene.game.events;
@@ -12,19 +12,13 @@ export function bindInput(scene, walk) {
   const keys = new Set();
   let pointer;
   let lastGate;
-  const ripple = scene.add.circle(0, 0, 1).setDepth(1900).setVisible(false);
   function point(event) {
     return scene.view.fromClient(event, canvas.getBoundingClientRect());
   }
   function aim(event, down) {
     const p = point(event);
     const gate = document.elementFromPoint(event.clientX, event.clientY)?.closest('.field-gate')?.dataset.gate;
-    if (down) {
-      scene.tweens.killTweensOf(ripple);
-      ripple.setPosition(p.x, p.y).setRadius(7 / scene.view.zoom).setStrokeStyle(2 / scene.view.zoom, 0xfff4ba)
-        .setScale(1).setAlpha(1).setVisible(true);
-      scene.tweens.add({ targets: ripple, scale: 2.5, alpha: 0, duration: 200 });
-    }
+    if (down) effects.tap(p);
     if (gate) {
       if (down || gate !== lastGate) events.emit('field-target', { gate, requestId: walk.nextId });
     } else {
@@ -52,6 +46,7 @@ export function bindInput(scene, walk) {
       event.preventDefault();
       if (event.repeat) return;
       pointer = null;
+      effects.interrupt();
       keys.add(event.code);
     } else if (!keys.delete(event.code)) return;
     let x = 0;
