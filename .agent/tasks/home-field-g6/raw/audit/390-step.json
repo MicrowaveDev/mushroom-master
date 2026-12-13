@@ -1,0 +1,19 @@
+{
+  "screenshot": "390-step.png",
+  "description": "step · 1661 ms since prompt observation",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "scrollHeight": 844,
+    "clientHeight": 844,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

@@ -35,8 +35,8 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | G3 | G2 | Floating controls | PASS |
 | G4 | G3 | First movement | PASS |
 | G5 | G4 | Forest and paths | PASS |
-| G6 | G5 | Interaction audit | READY |
-| G7 | G6 | Performance and regression | PENDING |
+| G6 | G5 | Interaction audit | PASS |
+| G7 | G6 | Performance and regression | READY |
 
 Follow [G1–G7 acceptance checks](home-field-playable-plan.md#immersive-home). Each PASS applies to the local scope only.
 
@@ -168,3 +168,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - G3 · PASS · [evidence](../.agent/tasks/home-field-g3/evidence.md) · [independent verdict](../.agent/tasks/home-field-g3/verdict.json). 152 hashes, 673 unit and 62 browser checks. [HUD integration](../.agent/tasks/home-field-g3/handoff.md). Retest language persistence in G6.
 - G4 · PASS · [evidence](../.agent/tasks/home-field-g4/evidence.md) · [independent verdict](../.agent/tasks/home-field-g4/verdict.json). 96 local hashes, 673 unit and 66 browser tests. [First movement](../.agent/tasks/home-field-g4/handoff.md) remembered per player in this browser.
 - G5 · PASS · [evidence](../.agent/tasks/home-field-g5/evidence.md) · [independent verdict](../.agent/tasks/home-field-g5/verdict.json). 119 local hashes, 673 unit and 66 browser tests. [Scene handoff](../.agent/tasks/home-field-g5/handoff.md). Foreground leaves briefly overlap boots on desktop.
+- G6 · PASS · [evidence](../.agent/tasks/home-field-g6/evidence.md) · [independent verdict](../.agent/tasks/home-field-g6/verdict.json). 158 local hashes, 673 unit and 69 browser tests. [Novice study](../.agent/tasks/home-field-g6/novices.md) pending real participants. [G7 handoff](../.agent/tasks/home-field-g6/handoff.md).

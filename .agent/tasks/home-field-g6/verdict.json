@@ -1,0 +1,21 @@
+{
+  "stage": "G6",
+  "issue": 11,
+  "base": "8bc0655a0f1fd9e0acd890c6460e92852b5eab73",
+  "reviewer": "review_g6",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "79c11f62d48b2ce4ab003b3154bb2ee54be651b387c2cace09c4250549f95ccd",
+  "verdict": "PASS",
+  "verification": "Independent read-only review. 158/158 hashes, 750 previous records, 65 JSON/PNG pairs and git diff --check. Evidence relative to this folder.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":"raw/input.log, raw/auth.log, raw/tested.log, check.sh","finding":"База и входные статусы совпали, предыдущие доказательства неизменны, временная копия удалена."},
+    "AC2": {"status":"PASS","evidence":"raw/audit.log, raw/audit/{390,1440}-{idle,step,5s}.png, raw/field.log","finding":"Просмотрел последовательности после JSON. Тап и стрелка перемещают героя, забег не стартует. Заблокированная команда сохраняет подсказку."},
+    "AC3": {"status":"PASS","evidence":"raw/audit.log, raw/audit/{390,1440}-return.png, raw/field.log","finding":"EN сохраняется после обновления, Journey безопасен, один старт solo, возврат с Continue. Продолжение и выход покрыты отдельно."},
+    "AC4": {"status":"PASS","evidence":"raw/audit/{320,480}-balances.png, raw/camera.log, raw/field.log","finding":"Балансы помещаются, фокус и Back, смена отступов, поворот и обе настройки уменьшения движения проверены."},
+    "AC5": {"status":"PASS","evidence":"novices.md, handoff.md","finding":"Протокол 4/5 за пять секунд и контракт G7 пригодны. Пользовательских результатов нет."},
+    "AC6": {"status":"PASS","evidence":"raw/{unit,build,validate,camera,field,audit,sidecars}.log","finding":"По журналам 673 unit и 69 браузерных проверок, сборка и валидация успешны. Повторил проверку хешей и sidecars без записи."}
+  },
+  "blockingFindings": [],
+  "observation": "Для показа подходит raw/audit/390-idle.png. При появлении героя свечение кратко снижает контраст, к этому кадру эффект прошёл.",
+  "scope": "Local G6 only. Physical Telegram, novice study and G7 remain separate."
+}

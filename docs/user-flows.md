@@ -124,6 +124,14 @@ Step 3: Character Select
 ## Flow B: Solo Game Run (Main Loop)
 
 ```
+Playable Home G6 · interaction audit (disposable checkout only)
+  [Req 15-B/J/K] With Thalla selected and no movement history, enter /home?field=1.
+  Observe the RU hint, tap the ring at 390 or use arrows at 1440. No automatic start.
+  Switch to EN in the menu, reload and verify localized controls without a repeated hint.
+  Dismiss Journey, enter Arena, reach prep and go Back to Continue with one solo start.
+  Test: PLAYWRIGHT_SPEC=home-field-audit.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-g6/raw/audit/{390,1440}-{prompt,idle,step,2s,3s,4s,5s,reload,return}.png
+
 Playable Home G5 · forest clearing
   [Req 15-B/H/I/R2] In a disposable checkout, enter authenticated /home?field=1.
   Follow the two worn paths from sunlit grass toward the gates. Rotate and check

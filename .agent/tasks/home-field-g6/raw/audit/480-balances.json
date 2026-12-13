@@ -1,0 +1,19 @@
+{
+  "screenshot": "480-balances.png",
+  "description": "Nine-digit balances after resize",
+  "viewport": {
+    "width": 480,
+    "height": 320
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 480,
+    "clientWidth": 480,
+    "scrollHeight": 320,
+    "clientHeight": 320,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}
