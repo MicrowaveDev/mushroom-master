@@ -657,6 +657,7 @@ const App = {
     }
 
     const acceptChallenge = () => social.acceptChallenge(replay.autoplayReplay);
+    const store = useCustomization(state, auth.refreshWallet, { inlineFeedback: true });
     const fieldActions = {
       describeRun: gs.describeRun,
       replay: {
@@ -674,8 +675,12 @@ const App = {
         tutorial.reset(state.bootstrap?.settings?.tutorial);
       },
       addFriend: social.addFriend,
-      loadBundles: customization.loadWalletBundles,
-      purchase: customization.purchaseWalletCoins
+      loadBundles: store.loadWalletBundles,
+      refreshWallet: auth.refreshWallet,
+      purchase: store.purchaseWalletCoins,
+      buy: store.purchasePortrait,
+      roll: store.rollAssetPack,
+      burn: store.burnAssetPack
     };
 
     return {

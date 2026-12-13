@@ -148,7 +148,7 @@ export const HomeField = !fieldBuild ? null : {
     this.field = null;
   },
   template: `
-    <section :class="{ 'squad-open': drawer === 'squad' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
+    <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
       <div class="field-window" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
         <template v-if="ready && hero && cue && !learned && !busy && !drawer">

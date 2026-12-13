@@ -16,7 +16,11 @@ import { createMushroomGameApiClient } from '../api.js';
  * Mushroom customization: portrait + preset switching.
  * Extracted from main.js to reduce setup() complexity.
  */
-export function useCustomization(state, refreshBootstrap) {
+export function useCustomization(state, refreshBootstrap, { inlineFeedback = false } = {}) {
+  function report(message) {
+    if (!inlineFeedback) state.error = message;
+  }
+
   function mutationKey(prefix) {
     if (globalThis.crypto?.randomUUID) return `${prefix}:${globalThis.crypto.randomUUID()}`;
     return `${prefix}:${Date.now()}:${Math.random().toString(16).slice(2)}`;
@@ -34,14 +38,14 @@ export function useCustomization(state, refreshBootstrap) {
     state.assetRollStatus = viewState.status;
     state.assetRollResult = viewState.result;
     state.assetRollErrorMessage = viewState.errorMessage;
-    if (viewState.globalErrorMessage) state.error = viewState.globalErrorMessage;
+    if (viewState.globalErrorMessage) report(viewState.globalErrorMessage);
   }
 
   function applyWalletBundlesViewState(viewState) {
     state.walletBundlesLoading = viewState.loading;
     state.walletBundles = viewState.bundles;
     state.walletBundlesSurface = viewState.surface;
-    if (viewState.errorMessage) state.error = viewState.errorMessage;
+    if (viewState.errorMessage) report(viewState.errorMessage);
   }
 
   async function switchPortrait({ mushroomId, portraitId }, refreshPortrait) {
@@ -83,8 +87,9 @@ export function useCustomization(state, refreshBootstrap) {
         headers: { 'Idempotency-Key': mutationKey('portrait-purchase') }
       });
       if (result?.purchase) await refreshBootstrap();
+      return Boolean(result?.purchase);
     } catch (error) {
-      state.error = error.message || 'Failed to purchase portrait';
+      report(error.message || 'Failed to purchase portrait');
     }
   }
 
@@ -155,11 +160,17 @@ export function useCustomization(state, refreshBootstrap) {
     provider = 'telegram_stars',
     surface = defaultPaymentSurface()
   } = {}) {
+    const session = state.sessionKey;
+    const attempt = mutationKey('wallet-purchase');
+    state.walletAttempt = attempt;
     try {
+      state.walletUnavailable = false;
+      state.walletCancelled = false;
       state.walletPurchaseStatus = walletPurchaseOpeningViewState().status;
       const result = await gameApi().postRoute('walletPurchaseIntents', {}, { bundleId, provider, surface }, {
-        headers: { 'Idempotency-Key': mutationKey('wallet-purchase') },
+        headers: { 'Idempotency-Key': attempt },
       });
+      if (session !== state.sessionKey || attempt !== state.walletAttempt) return;
       const checkout = result?.checkout || {};
       const telegramInvoice = checkout.invoiceLink && globalThis.Telegram?.WebApp?.openInvoice;
       const webCheckout = checkout.checkoutUrl && typeof window !== 'undefined';
@@ -173,7 +184,18 @@ export function useCustomization(state, refreshBootstrap) {
         return;
       }
       if (nextAction.action === 'telegram_invoice') {
+        let settled = false;
         globalThis.Telegram.WebApp.openInvoice(nextAction.invoiceLink, async (status) => {
+          if (settled || session !== state.sessionKey) return;
+          if (attempt !== state.walletAttempt) {
+            if (status === 'paid') {
+              settled = true;
+              await refreshBootstrap();
+            }
+            return;
+          }
+          settled = status !== 'pending';
+          state.walletCancelled = status === 'cancelled';
           const invoiceStatus = walletPurchaseStatusFromTelegramInvoice(status);
           state.walletPurchaseStatus = invoiceStatus;
           if (invoiceStatus === 'confirmed') {
@@ -186,11 +208,13 @@ export function useCustomization(state, refreshBootstrap) {
         window.open(nextAction.checkoutUrl, '_blank', 'noopener,noreferrer');
         return;
       }
-      state.error = nextAction.errorMessage;
+      state.walletUnavailable = Boolean(checkout.setupRequired);
+      report(nextAction.errorMessage);
     } catch (error) {
+      if (session !== state.sessionKey || attempt !== state.walletAttempt) return;
       const viewState = walletPurchaseErrorViewState(error);
       state.walletPurchaseStatus = viewState.status;
-      state.error = viewState.errorMessage;
+      report(viewState.errorMessage);
     }
   }
 

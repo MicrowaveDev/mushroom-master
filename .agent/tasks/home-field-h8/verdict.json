@@ -1,0 +1,98 @@
+{
+  "stage": "H8",
+  "issue": 11,
+  "base": "a92abc75fc12a147330906721d2328113d94d52f",
+  "coreBase": "4a70f67a475f1eee8da4525d51739ad76a488493",
+  "reviewer": "review_h8",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "dcf80900ec72215185515e9f173547e884a8d7064e68b9d5db75da8495f36eba",
+  "verifiedFiles": 295,
+  "verdict": "PASS",
+  "scope": "Local H8 pilot only",
+  "verification": "Независимый ревьюер проверил базу, повторил proof.py, shasum -a 256 -c и git diff --check. Все 295 файлов совпали. Серверы и провайдеры при ревью не запускал.",
+  "criteria": {
+    "AC1": {
+      "result": "PASS",
+      "evidence": [
+        "raw/before/development-{390,1440}-wallet.png",
+        "raw/pilot/closed-pilot-{390,1440}-wallet.png",
+        "raw/frames/390-ru-skins.png",
+        "raw/frames/1440-en-skins.png"
+      ],
+      "finding": "Порядок HUD, разграничение валют, стекло H3a и непрозрачные портреты H4 соблюдены."
+    },
+    "AC2": {
+      "result": "PASS",
+      "evidence": [
+        "tests/game/home-field-wallet.spec.js:61–143",
+        "raw/frames/{390,1440}-en-confirm.png",
+        "raw/pilot/closed-pilot-375-confirm.png"
+      ],
+      "finding": "Провайдер, количество, цена и подтверждение видимы. Возврат до подтверждения не отправляет POST."
+    },
+    "AC3": {
+      "result": "PASS",
+      "evidence": [
+        "tests/game/home-field-wallet.spec.js:106–175",
+        "raw/frames/web-{1,2}.png",
+        "raw/frames/cancelled.png",
+        "raw/frames/pending.png",
+        "raw/browser.log"
+      ],
+      "finding": "Загрузка, пустой результат, повтор, отсутствие настройки, отказ, отмена и ожидание. Баланс не увеличился."
+    },
+    "AC4": {
+      "result": "PASS",
+      "evidence": [
+        "tests/game/home-field-wallet.spec.js:146–201",
+        "raw/frames/web-3.png",
+        "raw/frames/paid.png",
+        "raw/verified.log",
+        "raw/classic.log"
+      ],
+      "finding": "Двойное нажатие, повторный callback и два webhook с одним charge ID дают одно начисление. Повтор после сбоя чтения и reload возвращают серверный баланс."
+    },
+    "AC5": {
+      "result": "PASS",
+      "evidence": [
+        "tests/game/home-field-wallet.spec.js:204–285",
+        "raw/frames/375-ru-low.png",
+        "raw/frames/packs.png",
+        "raw/frames/rolled.png",
+        "raw/unit.log"
+      ],
+      "finding": "Покупка и экипировка сохраняют героя, прогресс и canvas. При выключенном gacha наборы скрыты. Проверены roll, завершение набора и отмена обмена."
+    },
+    "AC6": {
+      "result": "PASS",
+      "evidence": [
+        "tests/game/home-field-wallet.spec.js:26–103,265–285",
+        "raw/frames/",
+        "raw/pilot/"
+      ],
+      "finding": "RU/EN в трёх размерах, отступы, фокус, touch, Back, Escape, resize, reduced motion и прокрутка. На 375 px стрелка в границах листа."
+    },
+    "AC7": {
+      "result": "PASS",
+      "evidence": [
+        "raw/{build,pilot,modes,unit,verified,browser,classic}.log",
+        "docs/user-flows.md"
+      ],
+      "finding": "Обе сборки, пилот без параметров, Classic и варианты отката. 675 игровых тестов, 9 H8, 21 регрессия поля и 5 Classic."
+    },
+    "AC8": {
+      "result": "PASS",
+      "evidence": [
+        "spec.md",
+        "evidence.md",
+        "evidence.json",
+        "handoff.md",
+        "proof.py",
+        "raw/reviewed.sha256"
+      ],
+      "finding": "Хеши проверены, сверены исторические версии, прочитаны JSON перед PNG. Ядро без изменений."
+    }
+  },
+  "findings": [],
+  "limits": "Первый ECONNRESET в tests/game/http-hardening.test.js:78 задокументирован в problems.md. Полный изолированный повтор прошёл. Физический Telegram, реальные платежи и производственная приёмка вне решения."
+}

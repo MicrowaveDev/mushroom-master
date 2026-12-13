@@ -1,0 +1,286 @@
+import { test, expect } from '@playwright/test';
+import { api, createSession, resetDevDb } from './e2e-helpers.js';
+import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
+
+const wallet = '[data-page=wallet]';
+const bundle = '.home-wallet-bundle';
+const intent = '**/api/wallet/purchase-intents';
+async function setup(page, request, lang = 'en', telegram = false) {
+  page.setDefaultTimeout(8000);
+  await resetDevDb(request);
+  const { sessionKey, player } = await createSession(request, { username: 'grove', lang });
+  await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+  await page.addInitScript(({ sessionKey, lang, telegram }) => {
+    localStorage.setItem('sessionKey', sessionKey);
+    localStorage.setItem('mushroomPreferredLang', lang);
+    window.open = (...args) => { window.checkout = args; };
+    if (telegram) window.Telegram = { WebApp: {
+      BackButton: { onClick(fn) { window.back = fn; }, offClick() {}, show() {}, hide() {} },
+      openInvoice(url, callback) { window.invoice = { url, callback }; }
+    } };
+  }, { sessionKey, lang, telegram });
+  return { get: () => api(request, sessionKey, '/api/bootstrap'), player };
+}
+async function enter(page) {
+  await page.goto('/home?field=1');
+  await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy','false');
+  await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 24px; --tg-safe-area-inset-bottom: 12px; --tg-content-safe-area-inset-left: 4px; --tg-safe-area-inset-right: 4px; }' });
+  await page.getByTestId('field-wallet').click();
+}
+async function shot(page, name) {
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveCount(1);
+  await expect(dialog.locator('header button')).toHaveCount(1);
+  await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  await assertImagesLoaded(page);
+  await assertNoHorizontalOverflow(page);
+  const layout = await dialog.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    const back = el.querySelector("header button").getBoundingClientRect();
+    if (back.right > r.right || back.left < r.left) throw Error("Back clipped");
+    const panel = el.querySelector('.field-panel:not([style*="display: none"])');
+    const blocked = [...el.querySelectorAll('button,a,select')].filter(b => {
+      const q = b.getBoundingClientRect();
+      if (!q.width || q.top < r.top || q.bottom > r.bottom) return false;
+      return q.height < 44 || !b.contains(document.elementFromPoint(q.x+q.width/2,q.y+q.height/2));
+    }).map(b => b.textContent);
+    return { top:r.top, edge:Math.min(innerWidth-r.right,r.left,innerHeight-r.bottom),
+      blocked, excess:panel.scrollWidth-panel.clientWidth, scrollY };
+  });
+  console.log(name,layout);
+  await captureScreenshot(page,'.agent/tasks/home-field-h8/raw/frames',name+'.png',{description:'H8 '+name,fullPage:false});
+  expect(layout.top).toBeGreaterThanOrEqual(34);
+  expect(layout.edge).toBeGreaterThanOrEqual(14);
+  expect(layout.blocked).toEqual([]);
+  expect(layout.excess).toBe(0);
+  expect(layout.scrollY).toBe(0);
+}
+for (const [width,height] of [[390,844],[375,667],[1440,900]]) {
+  test.describe(String(width), () => {
+    test.use({ viewport:{ width,height }, hasTouch:width<720 });
+    for (const lang of ['ru','en']) test('[Req 4-X/Y/Z, 14-F, 15-J] H8 '+lang+' preview and cancel', async ({ page, request }) => {
+      await setup(page,request,lang,true);
+      if (width===375) await page.emulateMedia({ reducedMotion:'reduce' });
+      const writes=[];
+      page.on('request',r=>{ if (r.method()==='POST' && /api\/(assets|wallet)/.test(r.url())) writes.push(r.url()); });
+      await page.route(intent, r=>r.abort());
+      await enter(page);
+      const activate = l=>width<720 ? l.tap() : l.click();
+      const first=page.locator(bundle).first();
+      const save=label=>shot(page,width+'-'+lang+'-'+label);
+      await expect(page.locator(bundle)).toHaveCount(3);
+      await expect(page.locator('.purse-links a')).toHaveCount(2);
+      await expect(page.locator('dialog header button')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.locator('.purse-tabs button').first()).toBeFocused();
+      await save('wallet');
+      await activate(first);
+      await expect(page.getByTestId('wallet-confirm')).toBeInViewport({ratio:1});
+      await save('confirm');
+      await page.keyboard.press('Escape');
+      await expect(first).toBeFocused();
+      await activate(page.getByTestId('wallet-skins'));
+      const skin=page.locator('[data-skin][aria-disabled=false]').first();
+      await expect(skin).toBeVisible();
+      await expect(skin.locator('img')).toHaveCSS('background-color','rgb(250, 244, 223)');
+      await save('skins');
+      await activate(skin);
+      await expect(page.getByTestId('wallet-confirm')).toBeDisabled();
+      await save('low');
+      await page.evaluate(()=>window.back());
+      await expect(skin).toBeFocused();
+      await page.locator('dialog select:visible').selectOption('kirt');
+      if(width===375){
+        await page.setViewportSize({width:667,height:375});
+        await expect(page.locator('dialog header button')).toBeInViewport({ratio:1});
+        await expect(page.locator('dialog')).toHaveCSS('animation-name','none');
+        await page.setViewportSize({width,height});
+      }
+      await page.goBack();
+      await expect(page.getByTestId('field-wallet')).toBeFocused();
+      expect(writes).toEqual([]);
+    });
+  });
+}
+
+test('[Req 4-Z] H8 web retry, unavailable setup, rejection and checkout', async ({page,request})=>{
+  const { get }=await setup(page,request);
+  const before=await get();
+  let release;
+  const hold=new Promise(resolve=>{ release=resolve; });
+  await page.route('**/api/wallet/bundles*',async r=>{
+    await hold;
+    await r.fulfill({json:{success:true,data:[]}});
+  },{times:1});
+  const calls=[];
+  await page.route(intent,async r=>{
+    const body=r.request().postDataJSON();
+    calls.push(body);
+    expect(body.surface).toBe('web');
+    const checkout=body.provider==='btcpay' ? {checkoutUrl:'https://checkout.example/mock'} : {setupRequired:true};
+    if(calls.length===2) return r.fulfill({status:400,json:{success:false,error:'rejected'}});
+    await r.fulfill({json:{success:true,data:{status:'pending',checkout}}});
+  });
+  await enter(page);
+  await expect(page.locator(wallet+' [role=status]').first()).toContainText(/Loading/i);
+  release();
+  await expect(page.locator(wallet)).toContainText('Bundles are unavailable');
+  await shot(page,'empty');
+  await page.locator(wallet+' > button').first().click();
+  for (const [provider,result] of [['nowpayments','method unavailable'],['nowpayments','unsuccessful'],['btcpay','Checkout opened']]){
+    await page.locator('dialog select').selectOption(provider);
+    await page.locator(bundle).first().click();
+    await expect(page.locator('.purse-review')).toContainText('$1.00');
+    await page.getByTestId('wallet-confirm').click();
+    await expect(page.locator('.purse-result')).toContainText(result);
+    await expect(page.locator('.purse-result')).toBeFocused();
+    await shot(page,'web-'+calls.length);
+    await page.goBack();
+    await expect(page.locator(bundle).first()).toBeFocused();
+  }
+  expect(calls.map(c=>c.provider)).toEqual(['nowpayments','nowpayments','btcpay']);
+  expect(await page.evaluate(()=>window.checkout)).toEqual(['https://checkout.example/mock','_blank','noopener,noreferrer']);
+  expect((await get()).wallet.balances).toEqual(before.wallet.balances);
+});
+
+test('[Req 4-Y/Z] H8 Telegram cancelled, pending, duplicate webhook and reload', async ({page,request})=>{
+  const {get}=await setup(page,request,'en',true);
+  const before=(await get()).wallet.balances.soft_coin;
+  const calls=[];
+  let purchase;
+  await page.route(intent,async r=>{
+    const req=r.request();
+    expect(req.postDataJSON()).toMatchObject({provider:'telegram_stars',surface:'telegram_mini_app'});
+    calls.push(req.headers()['idempotency-key']);
+    // Local SQLite intent, no payment credentials. Replace the checkout before it reaches the client.
+    const response=await r.fetch();
+    const json=await response.json();
+    purchase=json.data;
+    purchase.checkout={invoiceLink:'https://example.invalid/mock'};
+    await r.fulfill({response,json});
+  });
+  await enter(page);
+  for (const [status,label] of [['cancelled','Payment cancelled'],['pending','waiting for confirmation']]){
+    await page.locator(bundle).first().click();
+    await page.getByTestId('wallet-confirm').evaluate(b=>{b.click();b.click();});
+    await expect(page.locator('.purse-result')).toContainText('Checkout opened');
+    expect(await page.evaluate(()=>window.invoice.url)).toBe('https://example.invalid/mock');
+    await page.evaluate(s=>window.invoice.callback(s),status);
+    await expect(page.locator('.purse-result')).toContainText(label);
+    expect((await get()).wallet.balances.soft_coin).toBe(before);
+    await shot(page,status);
+    if(status==='cancelled') {
+      await page.keyboard.press('Escape');
+      await expect(page.locator(bundle).first()).toBeFocused();
+    }
+  }
+  expect(calls).toHaveLength(2);
+  expect(new Set(calls).size).toBe(2);
+  for(const key of calls) expect(key).toMatch(/^wallet-purchase:/);
+  for(let n=0;n<2;n++){
+    const res=await request.post('/api/bot/webhook',{data:{update_id:8100+n,message:{
+      message_id:1,date:Math.floor(Date.now()/1000),successful_payment:{
+        currency:purchase.priceCurrency,total_amount:purchase.priceAmount,invoice_payload:purchase.id,
+        telegram_payment_charge_id:'tg-h8-mock'
+      }
+    }}});
+    expect(res.ok()).toBeTruthy();
+  }
+  await page.route('**/api/bootstrap',r=>r.abort(),{times:1});
+  await page.evaluate(async()=>{await window.invoice.callback('paid');await window.invoice.callback('paid');});
+  await expect(page.locator('[data-page=checkout] [role=alert]')).toContainText('Unable to refresh');
+  await page.getByRole('button',{name:'Refresh balance'}).click();
+  const balance=String(before+purchase.walletAmount);
+  await expect(page.locator('.purse-result')).toContainText('Payment confirmed');
+  await expect(page.locator('[data-page=checkout] > p').first()).toContainText(balance);
+  await shot(page,'paid');
+  await page.goBack();
+  await expect(page.getByTestId('wallet-balance')).toHaveText(balance);
+  await page.reload();
+  await expect(page.getByTestId('field-wallet')).toContainText(balance);
+  expect((await get()).wallet.balances.soft_coin).toBe(Number(balance));
+});
+
+test('[Req 4-X/Y, 14-F] H8 direct buy, pack and ownership', async ({page,request})=>{
+  const {player,get}=await setup(page,request);
+  const grant=await request.post('/api/admin/support/actions/wallet-grant',{
+    headers:{authorization:'Bearer e2e-support','x-support-actor-id':'e2e-wallet'},
+    data:{playerId:player.id,amount:5000,reason:'wallet_test',note:'isolated wallet test'}
+  });
+  expect(grant.ok()).toBeTruthy();
+  const before=await get();
+  const [direct,random]=before.progression.thalla.portraits.filter(p=>!p.unlocked && p.purchaseAvailable);
+  await enter(page);
+  const canvas=await page.locator('canvas').elementHandle();
+  await page.getByTestId('wallet-skins').click();
+  await expect(page.locator('.purse-pack')).toHaveCount(0);
+  const card=page.locator('[data-skin="'+direct.id+'"]');
+  await card.click();
+  const confirm=page.getByTestId('wallet-confirm');
+  await expect(confirm).toHaveText('Buy and equip');
+  await shot(page,'purchase');
+  await confirm.click();
+  await expect(page.locator('.purse-result')).toHaveText('Skin purchased and equipped.');
+  await page.keyboard.press('Escape');
+  await expect(card).toBeFocused();
+  await expect(card).toContainText('Equipped');
+  await expect(card).toHaveAttribute('aria-disabled','true');
+  const after=await get();
+  expect(after.progression.thalla.activePortrait).toBe(direct.id);
+  expect(after.progression.thalla.mycelium).toBe(before.progression.thalla.mycelium);
+  expect(after.activeMushroomId).toBe(before.activeMushroomId);
+  expect(after.wallet.balances.soft_coin).toBe(5000-direct.price);
+  expect(await canvas.evaluate(node=>node.isConnected)).toBeTruthy();
+  await shot(page,'equipped');
+
+  let rolls=0;
+  await page.route('**/api/bootstrap',async r=>{
+    const response=await r.fetch();
+    const json=await response.json();
+    const b=json.data;
+    b.assetAcquisition.gachaEnabled=true;
+    Object.assign(b.progression.thalla.portraits.find(p=>p.id===random.id),{
+      rollAvailable:!rolls, purchaseAvailable:false, packId:'sample', owned:!!rolls, unlocked:!!rolls
+    });
+    b.wallet.balances.soft_coin-=rolls*10;
+    const pack={id:'sample',name:'Forest',status:'active',rollPriceAmount:10,items:[
+      {assetId:random.assetId,rarity:'rare',dropWeight:100}
+    ]};
+    b.assetPacks=[pack,{...pack,id:'extra',name:'Extra',duplicatePolicy:{enabled:true},duplicateCopies:5,
+      burn:{rules:[{id:'exchange',sourceRarity:'rare',sourceCount:5,ready:true}]}}];
+    await r.fulfill({response,json});
+  });
+  await page.route('**/api/assets/packs/sample/roll',async r=>{
+    rolls++;
+    expect(r.request().headers()['idempotency-key']).toMatch(/^asset-roll:/);
+    await r.fulfill({json:{success:true,data:{roll:{id:'mock'},rollResult:{assetName:random.name,rarity:'rare'}}}});
+  });
+  await enter(page);
+  await page.getByTestId('wallet-skins').click();
+  const roll=page.locator('[data-pack-id=sample] button');
+  await page.locator(wallet).evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await roll.scrollIntoViewIfNeeded();
+  const scroll=()=>page.locator(wallet).evaluate(el=>el.scrollTop);
+  const y=await scroll();
+  expect(y).toBeGreaterThan(0);
+  await shot(page,'packs');
+  await roll.click();
+  await page.goBack();
+  await expect(roll).toBeFocused();
+  expect(await scroll()).toBe(y);
+  expect(rolls).toBe(0);
+  await roll.click();
+  await expect(page.locator('.purse-review')).toContainText('Spore · 10');
+  await confirm.click();
+  await expect(page.locator('.purse-result')).toContainText(random.name.en);
+  await shot(page,'rolled');
+  await page.goBack();
+  await expect(roll).toHaveCount(0);
+  await expect(page.locator('[data-pack-id=extra] button')).toHaveCount(2);
+  await expect(page.getByTestId('wallet-balance')).toHaveText(String(4990-direct.price));
+  expect(rolls).toBe(1);
+  await page.locator('[data-pack-action=burn]').click();
+  await expect(page.locator('.purse-review')).toContainText('Burn 5');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-pack-action=burn]')).toBeFocused();
+});

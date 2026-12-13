@@ -38,7 +38,7 @@ export const FieldWindow = {
     title() {
       return {
         ...this.entries, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
-        wallet: this.t.fieldWallet, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
+        wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         record: this.t.gameSummaryTitle, playback: this.t.journalReplay, journey: this.journey, limit: this.t.homeArenaDailyLimit
       }[this.pages.at(-1)?.tab || this.top];
     }
@@ -180,6 +180,7 @@ export const FieldWindow = {
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
           :get-artifact="getArtifact"
+          @checkout="(origin, entry) => open('checkout', origin, entry)"
           @skins="(id, origin) => open('skins', origin, id)"
           @back="back" />
         <FieldJournal v-if="page.name === 'profile'" :state="state" :t="t" :get-mushroom="getMushroom"

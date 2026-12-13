@@ -287,6 +287,19 @@ H4 · Squad and skins (#11)
   Test: PLAYWRIGHT_SPEC=home-field-squad.spec.js npm run game:test:e2e
   Captures: .agent/tasks/home-field-h4/raw/frames/ and raw/pilot/390-thalla.png
 
+H8 · Wallet and permanent skins (#11)
+  [Req 4-X/Y/Z, 14-F, 15-J] On the pilot meadow, tap either balance.
+  Mycelium is fighter progress. Spore stays in the profile across runs.
+  The item shop accepts only run coins. Choose a payment method and bundle
+  to review the provider, amount and price. Back cancels before confirmation.
+  Confirm once to request checkout. Pending or cancelled invoices do not
+  grant Spore. Refresh balance reads the server, including after web checkout.
+  Skins previews each fighter without selecting them. Confirm a direct
+  purchase to buy and equip. Equip other owned skins in Squad. Enabled packs
+  show odds and separate confirmations for rolls and duplicate exchanges.
+  Test: PLAYWRIGHT_SPEC=home-field-wallet.spec.js npm run game:test:e2e
+  Captures: .agent/tasks/home-field-h8/raw/frames/ and raw/pilot/
+
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)
   Plan: docs/home-field-ingame-plan.md

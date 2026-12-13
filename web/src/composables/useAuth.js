@@ -227,6 +227,22 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     writeCachedBootstrap(key, bootstrap);
   }
 
+  // Update profile purchases without routing, resetting the run or unmounting the field.
+  let walletRevision = 0;
+  async function refreshWallet() {
+    const key = state.sessionKey;
+    const revision = ++walletRevision;
+    try {
+      const bootstrap = await gameApi().getRoute('bootstrap');
+      if (key !== state.sessionKey || revision !== walletRevision) return;
+      for (const name of ['player', 'wallet', 'progression', 'assetPacks', 'assetAcquisition']) state.bootstrap[name] = bootstrap[name];
+      writeCachedBootstrap(key, bootstrap);
+      state.walletRefreshFailed = false;
+    } catch {
+      if (key === state.sessionKey && revision === walletRevision) state.walletRefreshFailed = true;
+    }
+  }
+
   async function refreshBootstrap() {
     try {
       state.appConfig = await gameApi('').getRoute('appConfig');
@@ -546,7 +562,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   }
 
   return {
-    applyTelegramTheme, refreshBootstrap, refreshPortrait, loadHomeList, applyBootstrapData,
+    applyTelegramTheme, refreshBootstrap, refreshWallet, refreshPortrait, loadHomeList, applyBootstrapData,
     loginViaTelegram, loginViaBrowserCode, loginViaDevSession,
     cancelTelegramCodeLogin,
     persistPreferredLanguage,

@@ -409,7 +409,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   border-radius: 50%;
 }
 /* Light reading surface retains contrast for existing embedded pages. */
-.field-dialog:not(.journal-open, .field-large) .field-panel:not([data-page=menu], [data-page=squad], [data-page=skins], :has(> .grove)) {
+.field-dialog:not(.journal-open, .field-large) .field-panel:not([data-page=menu], [data-page=wallet], [data-page=checkout], [data-page=squad], [data-page=skins], :has(> .grove)) {
   background: #faf4df;
   color: var(--ink);
   margin: 6px;
@@ -883,4 +883,66 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .field-panel .grove :is(button,input,select):focus-visible, .field-panel .grove .setting-toggle:focus-within {
   outline: 3px solid #fff1a6;
   outline-offset: 1px;
+}
+
+/* H8 · permanent profile purchases */
+.field-panel:is([data-page=wallet],[data-page=checkout]) {
+  color: var(--cream);
+  font: bold 15px/1.35 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.field-panel[data-page=wallet] .field-values div {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  column-gap: 8px;
+  text-align: left;
+}
+.purse-review img:not(.forest-portrait), .field-panel .field-values img { width: 40px; height: 40px; grid-row: span 2; }
+.field-panel .purse-note { font-size: 14px; color: var(--mist); }
+.field-panel:is([data-page=wallet],[data-page=checkout]) :is(button:not(.squad-gold),select) {
+  background: var(--pine);
+  color: var(--cream);
+  font: bold 15px/1.2 Arial, sans-serif;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px;
+  min-height: 46px;
+  text-align: center;
+}
+.field-panel[data-page=wallet] label, .purse-links, .purse-review {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.field-panel[data-page=wallet] select { width: 54%; }
+.field-panel .purse-tabs button { flex: 1; }
+.field-panel[data-page=wallet] .purse-tabs button[aria-pressed=true] {
+  color: var(--honey);
+  border-color: var(--edge);
+  background: #336652;
+}
+.purse-bundles, .purse-skins { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+.purse-bundles strong, .purse-review h3 { color: var(--honey); font: bold 24px/1.2 Georgia, serif; margin: 0 0 4px; }
+.purse-bundles strong, .purse-skins strong, .purse-review strong { display: block; }
+.field-panel[data-page=wallet] .purse-skins button { font-size: 13px; }
+.purse-skins img { margin-bottom: 6px; border-radius: 9px; }
+.purse-skins strong, .purse-review strong, .purse-result, .purse-pack strong { color: var(--honey); }
+.purse-skins [aria-disabled=true] strong { color: var(--mist); }
+.purse-result { padding: 8px; border-radius: 10px; }
+.purse-pack { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.purse-links { justify-content: space-evenly; }
+.purse-links a { display: flex; align-items: center; min-height: 46px; color: var(--cream); }
+.purse-review { justify-content: start; padding: 10px; background: var(--pine); border-radius: 16px; }
+.purse-review .forest-portrait { width: 42%; }
+.field-panel:is([data-page=wallet],[data-page=checkout]) :focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+@media (hover:hover) {
+  .field-panel:is([data-page=wallet],[data-page=checkout]) button:not(.squad-gold,[aria-disabled=true]):hover { background: #144c40; }
+}
+.field-panel:is([data-page=wallet],[data-page=checkout]) button:not(.squad-gold,[aria-disabled=true]):active { background: #021f20; }
+@media (max-width: 480px) {
+  .field-dialog:has([data-page=checkout]) > header h2 { font-size: 23px; overflow-wrap: anywhere; min-width: 0; }
+  .field-dialog:has([data-page=checkout]) > header h2::after { display: none; }
 }
