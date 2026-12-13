@@ -1,0 +1,31 @@
+{
+  "stage": "H13-recheck",
+  "issue": 11,
+  "base": "5156b0ccf85b1036bb212ee7d37280fb003a79cb",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "/root/review_recheck",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "2156088cb2ab5a694381f163a76cc69e3e2301219168d075d0e35f35220f7e44",
+  "verifiedFiles": 2757,
+  "closedManifestSha256": "33d0766ddb4b9ab4aa18b9c41b47aacac31ce99495c591736a4db9cbc6a8f3ad",
+  "httpManifestSha256": "4f09c0f3fde08472077311ba31e8eebaa3a028b8dd76873ce08d5d6c42441b38",
+  "verdict": "PASS",
+  "scope": "Только локальный Chromium. Физические Telegram iOS/Android, реальные платежи и внешняя авторизация, пять новичков, решение о лимите, #12 и человеческая приёмка B3 остаются отдельно.",
+  "verification": "Независимое read-only ревью повторило manifest.py, shasum -a 256 -c, inputs.py, proof.py и performance.py, проверило JSON перед PNG, включая движение walk0–5 на обоих профилях. Тяжёлые сборки и браузерные тесты сверены по журналам, хешам и кадрам без повторного запуска ревьюером.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["inputs.py","raw/{host,before,after}.log"],"finding":"18 входных манифестов, включая H13 CHANGES и обе правки PASS."},
+    "AC2": {"status":"PASS","evidence":["raw/{production,validation,build,closed,served,core,unit,all-unit}.log","raw/{build,ordinary}.sha256","pilot.sha256"],"finding":"700 и 695 файлов, 234 пути HTTP. Тесты 532, 678 и 1212."},
+    "AC3": {"status":"PASS","evidence":["raw/final-list.log","raw/final.log","raw/final-check.log","raw/final-{camera,candidate}.log","raw/repeat.log"],"finding":"199 тестов. 197 сразу, один при повторе, один штатно пропущен и пройден отдельно. Opt-in 3/3, отдельная серия без retries 6/6. Замечание QA."},
+    "AC4": {"status":"PASS","evidence":["journey.mjs","raw/journey.log","raw/gallery/{375,390,1440}/{workshop,battle,recap,home,playback,again,returned}.json"],"finding":"Один первый старт, второй по действию. В мастерской нет поля."},
+    "AC5": {"status":"PASS","evidence":["raw/gallery/*/{pick,squad}-*.json","raw/gallery/*/{pick,squad}-*.png","raw/reselect.log"],"finding":"Шесть разных портретов и доступное действие. Координаты стабильны. 15/15 быстрых и задержанных смен без старта."},
+    "AC6": {"status":"PASS","evidence":["raw/glass","raw/gallery","raw/h6-fix","raw/community.log","raw/final","raw/scan.log"],"finding":"P2 — одно окно до и после загрузки. P3 — меню скрывает подсказку, Escape возвращает шаг с доступным закрытием. Проверены кадры 375, 390 и 1440."},
+    "AC7": {"status":"PASS","evidence":["raw/{dev,pilot,h12-fix,sessions,pending-home,transition-current,transition-previous}.log"],"finding":"P1 — проверены 503, отмена, повтор без подмены ключа, холодные ссылки, 401, logout и другая вкладка на обеих выдачах. До bootstrap приватных данных нет. Замечание по переходу после bootstrap."},
+    "AC8": {"status":"PASS","evidence":["performance.py","raw/{paired,desktop,mobile,long-*,disposal-*}.json","raw/screenshots/{desktop,mobile}/walk0–5"],"finding":"Парные замеры G7, движение, 30 секунд, resize, 10 и 50 возвратов, одна сцена, 115/67 текстур, после Classic ноль."},
+    "AC9": {"status":"PASS","evidence":["gallery.html","raw/gallery.log","handoff.md","problems.md","verify-local.mjs"],"finding":"150 пар, раздельные хеши локальных файлов и выдачи HTTP, ограничения и передача устройствам."}
+  },
+  "findings": [
+    {"kind":"product","priority":"medium","blocking":false,"owners":["H2","H12"],"location":"web/src/main.js:225–228,1049, web/src/home-field/eligibility.js:24–30, raw/loading/*-transition.png","reproduce":"Полностью открыть /home с Thalla без активного забега. После успешного bootstrap Classic доступен 47–138 мс, с задержкой friends на 700 мс — 272–301 мс. Есть и на прежнем клиенте. Без ввода стартов нет, по нажатию один разрешённый старт.","expected":"Удерживать статическую загрузку до выбора презентации Home. Обязательное условие до bootstrap выполнено."},
+    {"kind":"product","priority":"low","blocking":false,"owners":["H6","H9"],"location":"raw/h6-fix/375-ru-restored.png","reproduce":"После Escape в меню предмета на 375×667 конец подсказки под фиксированными действиями, доступен прокруткой. Крестик и предмет доступны. Одновременного показа меню с подсказкой нет.","expected":"Автоматически прокручивать восстановленную подсказку в видимую область."},
+    {"kind":"QA","priority":"medium","blocking":false,"owners":["H6"],"location":"tests/game/tutorial-journey.js:70,105, raw/final/test-results/home-field-tutorial-1440-R-7718a-r-the-current-tutorial-step/error-context.md","reproduce":"Второй delayedHome после ready/unready на 1440. За 9 секунд HUD не появился, на снимке загрузка. Повтор и 6/6 отдельных запусков успешны. Причина не установлена.","expected":"При следующем сбое записать длительности bootstrap, списков и появления HUD. Сохранить строгое условие одного диалога."}
+  ]
+}

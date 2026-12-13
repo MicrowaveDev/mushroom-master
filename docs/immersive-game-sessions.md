@@ -26,7 +26,11 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 | H12 | H11 | Entry and first pick | PASS |
 | H12-fix | H13 findings | Preserve valid session through temporary errors | PASS |
 | H6-fix | H12-fix | Prevent overlapping tutorial and interaction panels | PASS |
-| H13 | H12, H12-fix, H6-fix | Integrated QA | READY |
+| H13 | H12, H12-fix, H6-fix | Integrated QA | PASS |
+| H14 | H13 | Library filters and type | READY |
+| H15 | H14 | Recipes | PENDING |
+| H16 | H15 | Friends | PENDING |
+| H17 | H16 | Run recap and four-screen recheck | PENDING |
 
 ## Shared acceptance
 
@@ -61,6 +65,15 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 - H7 verifies the book from existing prep. H9 reruns the same test from the workshop. Collapse, close and Back leave inventory, offers, coins and readiness unchanged with no repeat mutation.
 - H13 checks one live field, zero in workshop or Classic and no accumulation of listeners or textures over ten returns. For shared work follow vendor/backpack-game-core/docs/architecture-routing.md, check core before staging its pointer, then run Mushroom parity.
 
+## Readability follow-up · #11
+
+Run H14–H17 as four sequential local project sessions under the same shared acceptance and review rules. Use the final H13 recheck as the initial baseline. Each independent reviewer inspects the actual before/after captures and interactions, with an explicit check for clipped text inside controls even when the page fits. Preserve forest glass, painted assets, game rules, Classic and production defaults. Restrict typography changes to these pilot views. Compare fresh RU/EN at 348×620, 375×667, 390×844 and desktop, long names, enlarged text, keyboard and touch. Allow internal scrolling and wrapping. Keep all actions reachable with Telegram insets. Record visual and functional evidence, named risks, a hashed manifest, verdict and handoff per stage. Fix review findings and repeat before advancing.
+
+- **H14 · Library.** Reproduce the partially visible 6 in the 375 px character filter. Give localized options enough room while preserving search and categories. Avoid repeating an unambiguous selected category on every row. Preserve detail, back, search value, focus, scroll and mixed results. Establish a scoped, locally served type treatment with licenses. Try Alegreya 700 for headings and Nunito 450–500 for copy, 600–700 for actions. Verify actual Cyrillic and Latin glyphs and avoid global overrides. Check production payload isolation.
+- **H15 · Recipes.** Reuse H14 typography. Make long localized titles and ingredient art legible together. Preserve full names, counts, detail, filters, saved recipes, workshop return and back focus. Test long and missing data, single and multiple lines, search and ingredient actions. Include H14 regression checks.
+- **H16 · Friends.** Separate invitation label and player name. Distinguish own code and friend input with visible accessible labels. Use tabular digits. Prioritize a pending response over adding a friend. Preserve copy, share, accept, decline, validation, tab navigation and the single-dialog tutorial fix. Exercise isolated local fixtures only. No real invitations.
+- **H17 · Run recap.** Prioritize outcome, earned rewards and rank progress. Collapse achievements behind a localized count with correct plural forms. Keep full statistics, rank explanations, earned entries and replay available. No clipped entries under sticky actions. Cover zero, one and many awards, win/loss, long strings, return, retry and reload without duplicate claims. Recheck the four screens together on a fresh closed build and confirm ordinary-build isolation. Hand off the final local gallery to the coordinator.
+
 ## Record
 
 - Plan review · h_review requested four clarifications, incorporated above before H1.
@@ -82,3 +95,4 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 - H13 · BLOCKED · [evidence](../.agent/tasks/home-field-h13/evidence.md) · [independent verdict](../.agent/tasks/home-field-h13/verdict.json). Review CHANGES on 6e1b2e8. Verified 5246 hashes. 190 passed and separate opt-ins 3/3. [Reproduction](../.agent/tasks/home-field-h13/problems.md) for bootstrap recovery, overlapping dialogs and onboarding. Runtime unchanged by QA.
 - H12-fix · PASS · [evidence](../.agent/tasks/home-field-h12-fix/evidence.md) · [independent verdict](../.agent/tasks/home-field-h12-fix/verdict.json). Temporary bootstrap failures retain the session and run URL. Verified both builds, 678 unit checks and 67 browser checks.
 - H6-fix · PASS · [evidence](../.agent/tasks/home-field-h6-fix/evidence.md) · [independent verdict](../.agent/tasks/home-field-h6-fix/verdict.json). Tutorial yields to Friends and item actions, then restores the pending step. Verified both builds, 678 unit checks and 74 browser checks.
+- H13 · PASS · [evidence](../.agent/tasks/home-field-h13-recheck/evidence.md) · [independent verdict](../.agent/tasks/home-field-h13-recheck/verdict.json). Recheck on 5156b0c. All three findings resolved locally, 2757 hashes verified, 150 gallery frames, both builds, 199 E2E including one retry and one separate opt-in. Track Classic flash, short-screen scrolling and the isolated H6 timeout. No expansion beyond closed pilot.

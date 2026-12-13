@@ -1,0 +1,143 @@
+{
+  "stage": "H13-recheck",
+  "issue": 11,
+  "date": "2026-12-13",
+  "revision": "5156b0ccf85b1036bb212ee7d37280fb003a79cb",
+  "core": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "manifest": ".agent/tasks/home-field-h13-recheck/raw/reviewed.sha256",
+  "scope": "Local Chromium, isolated SQLite",
+  "outside": [
+    "physical Telegram",
+    "real payments",
+    "external sign-in",
+    "novice study",
+    "daily cap decision",
+    "publication"
+  ],
+  "sha256": {
+    ".agent/tasks/home-field-h13-recheck/raw/build.sha256": "33d0766ddb4b9ab4aa18b9c41b47aacac31ce99495c591736a4db9cbc6a8f3ad",
+    ".agent/tasks/home-field-h13-recheck/raw/ordinary.sha256": "cad195b3de094b413f17818eecf557365b7cc76127d229f2e6d52817d477a470",
+    ".agent/tasks/home-field-h13-recheck/pilot.sha256": "4f09c0f3fde08472077311ba31e8eebaa3a028b8dd76873ce08d5d6c42441b38",
+    ".agent/tasks/home-field-h13-recheck/raw/final.sha256": "7656a06e04f619ac8e514f1749c51d34e5e15abdce99b5dc573466d1a670c009"
+  },
+  "reproduction": "handoff.md",
+  "problems": "problems.md",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "command": "python3 \".agent/tasks/home-field-h13-recheck/inputs.py\"",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/host.log",
+        ".agent/tasks/home-field-h13-recheck/raw/before.log",
+        ".agent/tasks/home-field-h13-recheck/raw/after.log"
+      ],
+      "summary": "inputs.py сопоставляет 10410 записей из 18 предыдущих манифестов с деревом или точными историческими blob. Среди них 15 PASS G7 и H1–H12 с H3-icons и H3a, H13 CHANGES (5246 строк), H12-fix PASS (99), H6-fix PASS (108). raw/host.log, raw/before.log и raw/after.log. Ревизии заменённых исходников указаны построчно. Для файлов доказательств историческая подстановка запрещена. Ничего не записывалось в прежние каталоги."
+    },
+    "AC2": {
+      "status": "PASS",
+      "command": "bash \".agent/tasks/home-field-h13-recheck/run.sh\" build && bash \".agent/tasks/home-field-h13-recheck/run.sh\" unit",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/production.log",
+        ".agent/tasks/home-field-h13-recheck/raw/validation.log",
+        ".agent/tasks/home-field-h13-recheck/raw/build.log",
+        ".agent/tasks/home-field-h13-recheck/raw/closed.log",
+        ".agent/tasks/home-field-h13-recheck/raw/unit.log",
+        ".agent/tasks/home-field-h13-recheck/raw/all-unit.log",
+        ".agent/tasks/home-field-h13-recheck/raw/core.log",
+        ".agent/tasks/home-field-h13-recheck/raw/served.log",
+        ".agent/tasks/home-field-h13-recheck/raw/ordinary.sha256",
+        ".agent/tasks/home-field-h13-recheck/raw/build.sha256"
+      ],
+      "summary": "run.sh build, run.sh unit и verify-local.mjs, raw/{production,build,closed,validation,core,unit,all-unit,served}.log. В обоих production validator 39 ресурсов, 7 героев и 3 слоя, в закрытом дополнительно допущена Thalla. В обычном артефакте нет mountField или атласа. Проверка 700 файлов закрытой и 695 обычной сборки после испытаний, 234/234 HTTP-файла на отдельном loopback. Границы HTTP и игнорируемые файлы перечислены в handoff. Предупреждения Vite о чанках больше 500 кБ в обеих. В core npm test 532, в Mushroom npm run game:test 678, npm test 1212. В каждом запуске ноль пропусков и ошибок, наборы пересекаются."
+    },
+    "AC3": {
+      "status": "PASS",
+      "command": "bash \".agent/tasks/home-field-h13-recheck/final.sh\" && bash \".agent/tasks/home-field-h13-recheck/optins.sh\" && bash \".agent/tasks/home-field-h13-recheck/repeat.sh\"",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/final-list.log",
+        ".agent/tasks/home-field-h13-recheck/raw/final.log",
+        ".agent/tasks/home-field-h13-recheck/raw/final-check.log",
+        ".agent/tasks/home-field-h13-recheck/raw/final-camera.log",
+        ".agent/tasks/home-field-h13-recheck/raw/final-candidate.log",
+        ".agent/tasks/home-field-h13-recheck/raw/repeat.log",
+        ".agent/tasks/home-field-h13-recheck/raw/scan.log"
+      ],
+      "summary": "final.sh и optins.sh. raw/final-list.log, final.log, final-check.log и optins-input.log. Полный npm run game:test:e2e использует home-field-test с изолированными портами и SQLite. Дистрибутивы без query дополнительно проверены своими сценариями. Камера отдельно 2/2, кандидат с HOME_FIELD_CANDIDATE_PREVIEW=1 отдельно 1/1, raw/final-camera.log, final-candidate.log, grass.log. Поддержка, админка, имитации входов и оплат без реальной публикации, платежей и авторизации у внешнего провайдера.\n\nИтог полного прогона за 15,9 мин — 199 тестов в 35 файлах, 197 успешных с первой попытки, один успешный при повторе (tutorial 1440), один штатный пропуск кандидата и ноль окончательных падений. Пропущенный сценарий пройден отдельно. Хеши 35 файлов совпали до и после полного запуска, в opt-in и копии сборок. Отдельный запуск неизменённого сценария 1440 с --repeat-each=6 --retries=0 завершился 6/6, raw/repeat.log. См. [разбор ожидания](problems.md). raw/scan.log проверяет 622 PNG/JSON в final и 12 в optins. Нет отсутствующих пар, сломанных изображений или горизонтального выхода. 12 отметок английских слов журнала и 12 ненулевых scrollY после действий в backpack-ux, H6-fix, H9, H10, H12. Отдельные промежуточные снимки raw/loading сделаны до загрузки картинок и отмечены отдельно."
+    },
+    "AC4": {
+      "status": "PASS",
+      "command": "bash \".agent/tasks/home-field-h13-recheck/measure.sh\" journey",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/journey.log",
+        ".agent/tasks/home-field-h13-recheck/raw/gallery",
+        ".agent/tasks/home-field-h13-recheck/raw/final.log"
+      ],
+      "summary": "journey.mjs, raw/journey.log, raw/gallery и raw/final.log. Через локальное создание гостя в настоящем closed-pilot без query на всех трёх размерах пройдены вступление, выбор Thalla, один автостарт, обучение, мастерская, книга и Escape. По одному ready за раунд. На арене видны оба бойца, здоровье и реплики. Остановленный бой, свернуть и вернуть результат, следующий раунд, сводка и возврат на Home без активного забега. История, запись, самостоятельный повтор без текущих наград, браузерный Back. Только нажатие на Арену запускает вторую игру. Подтверждение выхода со штрафом, возвращение к сводке и домой. Первый и повторный входы в мастерскую без canvas. Сохранность магазина, инвентаря, фильтров, позиции и счётчиков, ошибки, повторные чтения и HTTP/SSE дополнительно проверены entry, book, workshop, journal, arena, rewards."
+    },
+    "AC5": {
+      "status": "PASS",
+      "command": "bash \".agent/tasks/home-field-h13-recheck/measure.sh\" reselect",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/gallery",
+        ".agent/tasks/home-field-h13-recheck/raw/reselect.log"
+      ],
+      "summary": "В raw/gallery/{375,390,1440}/{pick,squad}-*.json и PNG 36 состояний. Контроль шести различных лиц, соответствия основного портрета, фона, pressed, координат и доступности семи целей. На 375×667 touch RU с сокращением движения, на 390×844 touch RU и 1440×900 EN просмотрены все варианты. Для Lomie видна оговорка Classic. Подтверждение меняет героя без запуска. Возврат к Thalla восстанавливает поле. Дополнительно raw/reselect.log, по три немедленных переключения, одно с паузой 600 мс и одно при задержке friends на 850 мс на каждой ширине. 15/15 зафиксировали ровно два выбора Lomie → Thalla, один готовый canvas и ноль стартов. Ранее замеченный быстрый сбой не повторился."
+    },
+    "AC6": {
+      "status": "PASS",
+      "command": "bash \".agent/tasks/home-field-h13-recheck/fixes.sh\" && bash \".agent/tasks/home-field-h13-recheck/community.sh\" && bash \".agent/tasks/home-field-h13-recheck/glass.sh\"",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/h6-fix",
+        ".agent/tasks/home-field-h13-recheck/raw/h6-fix.log",
+        ".agent/tasks/home-field-h13-recheck/raw/community.log",
+        ".agent/tasks/home-field-h13-recheck/raw/glass.log",
+        ".agent/tasks/home-field-h13-recheck/raw/contrast.log",
+        ".agent/tasks/home-field-h13-recheck/raw/decode.log",
+        ".agent/tasks/home-field-h13-recheck/raw/final.log"
+      ],
+      "summary": "Из того же поля открыты отряд, кошелёк, меню, друзья, рейтинг, уведомления, библиотека, рецепты, настройки, журнал с глубокой навигацией. Возврат к тому же canvas. Journey и Classic дополнительно в dev и probe. raw/glass и contrast.log по H3a, расчётный минимум 4,61 на проверенных цветах. Меню raw/gallery/*/menu.json проверяет восемь PNG, шесть по 44 или 48 px и две по 26 px. H1 используется для компоновки. Клавиатура, фокус, Escape, браузерный и имитированный Telegram Back, RU/EN, insets, повороты, пустые списки и восстановление после ошибок проверены в windows, controls, audit, navigation, community, journal, wallet и book. raw/decode.log и raw/decode подтверждают загрузку восьми картинок меню и трёх изображений выбора облика, неизменность скрытого за окном поля.\n\nP2. В raw/h6-fix.log на 375, 390, 1280 и 1440 при обеих фазах replayPending и задержанном bootstrap с противоположной старой настройкой максимум один диалог с первой доступной кнопки. После принятого вызова и ready/unready соперника в Friends доступно продолжение. После Escape и Back подсказка возвращается. Дополнительная серия прежнего пути в community.sh на 1280×800 дала 6/6 и только field-dialog. Наблюдения собраны в одноразовой копии. Утверждённые тесты не менялись.\n\nP3. В raw/h6-fix/*-selection.png с JSON при открытом меню Споровой Иглы нет видимой подсказки и пересечений с её заголовком и закрытием. Escape возвращает размещение без потери шага, авторазмещение переводит к следующему, пропуск доступен. На 375 возможна вертикальная прокрутка. См. также tests/game/tutorial-journey.js и raw/final/tasks/home-field-h6-fix/."
+    },
+    "AC7": {
+      "status": "PASS",
+      "command": "bash \".agent/tasks/home-field-h13-recheck/measure.sh\" dev pilot sessions pending-home loading",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/h12-fix",
+        ".agent/tasks/home-field-h13-recheck/raw/h12-fix.log",
+        ".agent/tasks/home-field-h13-recheck/raw/dev.log",
+        ".agent/tasks/home-field-h13-recheck/raw/pilot.log",
+        ".agent/tasks/home-field-h13-recheck/raw/sessions.log",
+        ".agent/tasks/home-field-h13-recheck/raw/pending-home.log",
+        ".agent/tasks/home-field-h13-recheck/raw/loading.log",
+        ".agent/tasks/home-field-h13-recheck/raw/transition-previous.log",
+        ".agent/tasks/home-field-h13-recheck/raw/transition-current.log"
+      ],
+      "summary": "raw/dev.log, pilot.log, probe.log, final.log. Прототип после входа /home?field=1, реальная закрытая сборка /home. Обычная с query остаётся Classic. Проверены disabled, forced, пустой выбор, Thalla, неподдерживаемый герой и renderer, отсутствие WebGL, недоступные атлас и куст. При принудительном откате отсутствуют JS сцены и версионированные запросы, статический декор учтён. На входе галереи до авторизации нет Phaser. Для обоих вариантов выбора при удержанном bootstrap нет активного поля, Classic и записи по API, см. pending-home.log.\n\nP1. fixes.sh вызывает сценарий H12-fix на обеих сборках. В raw/h12-fix.log на всех шести сочетаниях сборки и размера пройдены reload, 503 и явный повтор без подстановки ключа. На экране ошибки нет приватной информации. Кнопки доступны при inset и с клавиатуры. Восстановлены тот же URL, ключ, забег, первый раунд, предложение и рюкзак. Одно дополнительное чтение, счётчик стартов остался равным одному. Для сводки успешно повторено чтение после отдельной ошибки. Переход /profile → /run-summary/:id до ответа и сразу после появления шапки открывает ту же запись. Холодные /profile, /run-summary/:id и /run-complete/:id дополнительно в journey.\n\nsessions.mjs отдельно запускает четыре неизменённых теста на каждой выдаче. raw/sessions.log подтверждает 4/4 + 4/4 без retry. Два обрыва и 503 даже с текстом Authentication required не повторяют start. Устаревший кэш не показывает приватные данные до реального 401. Выход с экрана сбоя очищает хранилище и отзывает ключ при доступном API logout. Поздний 401 старой вкладки не очищает ключ нового игрока. При полностью недоступном сервере отзыв на сервере не проверен. После успешного bootstrap до готовности списков на прямом Home кратко доступен Classic. Эффект унаследован, продолжительность и проверка клика приведены в problems.md. Без ввода запусков нет."
+    },
+    "AC8": {
+      "status": "PASS",
+      "command": "python3 \".agent/tasks/home-field-h13-recheck/performance.py\"",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/performance.log",
+        ".agent/tasks/home-field-h13-recheck/raw/paired-loaded.json",
+        ".agent/tasks/home-field-h13-recheck/raw/paired.json",
+        ".agent/tasks/home-field-h13-recheck/raw/desktop.json",
+        ".agent/tasks/home-field-h13-recheck/raw/mobile.json",
+        ".agent/tasks/home-field-h13-recheck/raw/long-mobile.json",
+        ".agent/tasks/home-field-h13-recheck/raw/long-desktop.json",
+        ".agent/tasks/home-field-h13-recheck/raw/screenshots"
+      ],
+      "summary": "raw/{desktop,mobile,long-*,depth-*,disposal-*}.json, raw/performance.log, performance.py. macOS 15.7.7, Apple M3 Max, Chromium 146.0.7680.153 headless. 30 команд за 30 с, отметки WebGL в окнах 30003,9/30002,5 мс. Синтетическая пауза 0 отрисовок, после возвращения 66/67. Ряд walk0–5 и отдельные пересечения depth-* просмотрены после JSON. Короткая серия шла при нагрузке, включая E2E.\n\n|Профиль|G7 cold/warm мс|Новый cold/warm мс|Кадры и FPS|p50/p95/max мс|\n|---|---|---|---|---|\n|1440×900|439 / 245,7|1293,4 / 552|3600, 119,982|8,3 / 9,2 / 16,2|\n|390×844|343,6 / 292,6|481,4 / 327,4|3599, 119,984|8,3 / 9,2 / 18,3|\n\nВ G7 было 120,034/119,968 FPS. Холодное открытие desktop в короткой серии заняло больше секунды. Для сравнения G7 из cbf720c3 пересобран и подтверждён 691/691. В одном браузере, текущий сервер, по восемь пар с чередованием порядка, новый контекст и reload. Под нагрузкой G7 → H13-recheck медианы cold/warm в мс desktop 427,05/318,55 → 421,75/416,75, touch 375,25/323,25 → 403,40/264,15. См. raw/paired-loaded.json.\n\nПосле остановки остальных браузерных запусков raw/paired.json дал медианы G7 → H13-recheck в мс на desktop 300,85/310,70 → 298,05/310,25, на touch 286,55/266,90 → 298,05/213,00. Холодный touch выше на 11,5 мс, тёплый ниже на 53,9 мс. Различия одиночных измерений при нагрузке нельзя переносить на устройства.\n\nВключая проверку кэша, desktop 44/43 запроса, touch 45/45 против 37 в G7. Дополнительный cold desktop classic-BKpq60Hn.png. Один JS поля, основной CSS, 14 уникальных версионированных путей, статический декор 2/4. При 1,8 МБ/с и 180 мс готовность 15,21/15,18 с, при 4,5 МБ/с и 90 мс 6,36/6,52 с. При 350 кБ/с и 300 мс Classic через 11,99/12,25 с от начала, один timeout через 5,02 с после начала запуска поля. Это замер отдельного прогона с отключённым кэшем, не гарантия для мобильной сети.\n\nНа каждом профиле 10 + 50 возвратов в разных контекстах. По 14 уникальных ресурсов без повторного импорта на каждый возврат, после выхода один bootstrap перед ресурсами. Один run id до выхода, один start и abandon на серию. В каждой точке Home один canvas и один обработчик Phaser на тип, один экземпляр на снимках. В десяти отдельных измерениях мастерской и в Classic ноль canvas, экземпляров, привязок и WebGLTexture. Через 3,5 с после выхода игры по-прежнему нет. 20 смен размера сохраняют экземпляр. На возвратах 5–49 стабильны 255 узлов и 144/151 слушатель против G7 387 и 176/183. На поле 115/67 текстур как в G7. Разница heap после GC с 15-го по 45-й возврат +380416/+339044 байта, сходна с ростом кода, массивы и замыкания стабильны. После выхода heap выше исходного. Признаков накопления сцен, слушателей и текстур нет. Байты GPU не измерялись."
+    },
+    "AC9": {
+      "status": "PASS",
+      "command": "node \".agent/tasks/home-field-h13-recheck/gallery-check.mjs\"",
+      "paths": [
+        ".agent/tasks/home-field-h13-recheck/raw/gallery.log",
+        ".agent/tasks/home-field-h13-recheck/raw/gallery",
+        ".agent/tasks/home-field-h13-recheck/raw/check.log",
+        ".agent/tasks/home-field-h13-recheck/raw/served.log"
+      ],
+      "summary": "[Галерея](gallery.html), raw/gallery.log и proof.py. 114 основных пар и 36 пар исправлений. Ссылки на PNG и JSON, восемь разделов и четыре фильтра. В основной серии нет горизонтального выхода, сдвига документа и недогруженных изображений. Совпадения английских active, accepted, abandoned соответствуют английскому тексту, см. web/src/i18n.js и app/shared/run-achievements.json. Сборки, локальная сверка, повтор команд, протокол устройств и границы допуска перечислены в handoff.md. Реальные пользователи, провайдеры и устройства не участвовали."
+    }
+  }
+}
