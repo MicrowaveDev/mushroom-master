@@ -23,9 +23,10 @@ export const FieldWindow = {
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
   emits: ['cover', 'classic', 'rustle'],
   data() {
-    return { illustrations, pages: [], parked: [], returning: false };
+    return { illustrations, pages: [], parked: [], folded: false, returning: false };
   },
   computed: {
+    visible() { return !!this.top && !this.folded; },
     book() { return this.pages.find(p => ['wiki','recipes'].includes(p.name)); },
     panels() { return this.pages.filter(p => !['article','artifact'].includes(p.name)); },
     top() { return this.pages.at(-1)?.name; },
@@ -43,6 +44,11 @@ export const FieldWindow = {
       }[this.pages.at(-1)?.tab || this.top];
     }
   },
+  watch: {
+    // Keep the current step in the tutorial controller, including across
+    // nested pages and a minimized / resumed workshop book.
+    visible(open) { this.actions.setWindowOpen(open); }
+  },
   mounted() {
     this.telegram = window.Telegram?.WebApp?.BackButton;
     this.telegram?.onClick(this.back);
@@ -50,6 +56,7 @@ export const FieldWindow = {
     window.addEventListener('popstate', this.pop, true);
   },
   beforeUnmount() {
+    if (this.visible) this.actions.setWindowOpen(false);
     window.removeEventListener('popstate', this.pop, true);
     this.telegram?.offClick(this.back);
     this.telegram?.hide();

@@ -1007,6 +1007,11 @@ with a stacked layout on mobile. A warm tinted background, accent border and
 left accent stripe distinguish guidance from gameplay panels. It must reserve space instead of overlapping
 shop cards. Dismiss, skip, purchases and placement continue advancing the tutorial.
 
+On the pilot field, opening a window defers the current hint until the last
+page closes. After returning from challenge prep, the hint leaves Continue
+reachable. In the workshop, opening the item menu defers the placement hint.
+Escape restores the same step. Auto-place advances it. See home-field-tutorial.spec.js.
+
 First-run Home guidance asks the player to choose a character and start a battle.
 It appears below the roster panel and its Start Game button and completes on entering preparation. Tutorial steps
 are scoped to their screen: leaving preparation hides its guidance without

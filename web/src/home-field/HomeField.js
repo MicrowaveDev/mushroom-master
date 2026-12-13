@@ -197,6 +197,7 @@ export const HomeField = !fieldBuild ? null : {
         </div>
         <div class="field-play" data-testid="field-play"></div>
         <div class="field-actions">
+          <div data-tutorial-host="home"></div>
           <button class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
             :aria-disabled="arena.locked" aria-labelledby="field-command" aria-describedby="field-daily" @click="activate('arena')">
             <span id="field-command">{{ failed ? t.fieldRetry : action }}</span>

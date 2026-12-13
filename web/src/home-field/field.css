@@ -949,3 +949,19 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   .field-dialog:has([data-page=checkout]) > header h2 { font-size: 23px; overflow-wrap: anywhere; min-width: 0; }
   .field-dialog:has([data-page=checkout]) > header h2::after { display: none; }
 }
+
+/* Keep the restored hint above the Arena action and below the HUD. */
+.field-actions .tutorial-popup--inline .tutorial-popup {
+  background: #faf4df;
+  color: #382819;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 8px;
+  max-height: max(90px, calc(100dvh - var(--ft) - var(--fb) - 200px));
+  animation: none;
+}
+.field-actions .tutorial-popup-title { color: #385c36; font: bold 19px Georgia, serif; }
+.field-actions .tutorial-popup-body { padding-right: 52px; font: 15px/1.25 Arial,sans-serif; }
+.field-actions .tutorial-popup-close { width: 46px; height: 46px; padding: 0; color: #382819; }
+.field-actions .tutorial-popup-skip { color: #385c36; opacity: 1; }

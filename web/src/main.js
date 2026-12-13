@@ -467,6 +467,19 @@ const App = {
     });
     const prepBook = ref(null);
     const useWorkshop = computed(() => state.screen === 'prep' && state.gameRun && presentation(state).immersive);
+    const windowOpen = ref(false);
+    const tutorialStep = computed(() => {
+      // Unmount the popup (including its document Escape listener), not the
+      // tutorial session. Never target a temporary Classic host during bootstrap.
+      if (!state.bootstrapReady || windowOpen.value || arenaLayout.value || useRecap.value) return null;
+      if (useWorkshop.value && (state.fusionRevealQueue?.length || backpackInteraction.state.contextMenuOpen)) return null;
+      const step = tutorial.activeStep;
+      if (useWorkshop.value && step?.id === 'buy_first_item') return { ...step, body: gs.t.value.workshopBuy };
+      if (step?.id === 'home_start' && presentation(state).immersive && state.gameRun?.mode === 'challenge') {
+        return { ...step, title: gs.t.value.modeChallenge, body: gs.t.value.fieldResumeHint };
+      }
+      return step;
+    });
     function requestPrepExit() {
       if (useWorkshop.value && !prepBook.value) return;
       gameRun.requestAbandonRun();
@@ -821,6 +834,7 @@ const App = {
     const acceptChallenge = () => social.acceptChallenge(replay.autoplayReplay);
     const store = useCustomization(state, auth.refreshWallet, { inlineFeedback: true });
     const fieldActions = {
+      setWindowOpen(open) { windowOpen.value = open; },
       describeRun: gs.describeRun,
       replay: {
         buildReplayFighter: gs.buildReplayFighter, loadoutStatsText: gs.loadoutStatsText,
@@ -858,7 +872,7 @@ const App = {
       setShellLocale,
       setShellMenuOpen,
       refreshBootstrap: auth.refreshBootstrap, restoreSession,
-      tutorial,
+      tutorial, tutorialStep,
       loginViaTelegram: auth.loginViaTelegram,
       loginViaBrowserCode: auth.loginViaBrowserCode,
       loginViaDevSession: auth.loginViaDevSession,
@@ -1222,9 +1236,8 @@ const App = {
 
       <template #overlays>
       <tutorial-popup
-        v-if="shellAuthStatus === 'authenticated' && tutorial.activeStep && !arenaLayout && !useRecap && !(useWorkshop && state.fusionRevealQueue?.length)"
-        :step="useWorkshop && tutorial.activeStep.id === 'buy_first_item'
-            ? { ...tutorial.activeStep, body: t.workshopBuy } : tutorial.activeStep"
+        v-if="shellAuthStatus === 'authenticated' && tutorialStep"
+        :step="tutorialStep"
         :reduced-motion="Boolean(state.bootstrap?.settings?.reducedMotion)"
         @dismiss="tutorial.dismissCurrent()"
         @skip="tutorial.skipAll()"

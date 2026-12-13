@@ -1,0 +1,23 @@
+{
+  "stage": "H6-fix",
+  "issue": 11,
+  "base": "b14ddac4088815833a56fefa37f65c5bc2bc3fce",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "/root/review_h6_fix",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "85ed0e72cc9d60d56d91ff4900deb1bdb5a0e6bccd9a270b2300014ab9ee51f8",
+  "verifiedFiles": 108,
+  "verdict": "PASS",
+  "scope": "H13 P2 и P3. Только H6-fix.",
+  "verification": "Независимое ревью без записи. Проверены 108/108 файлов, proof.py и git diff --check. Просмотрены последовательности кадров. Ревьюер не перезапускал сборки и сервер.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["proof.py","raw/before/","raw/before.log"],"finding":"Сверены 5246 хешей H13 и 99 H12-fix. На базе два диалога после возврата на всех размерах. На 1440-en-friends.png видны обе панели, на 390-ru-selection.png меню перекрывает заголовок и закрытие."},
+    "AC2": {"status":"PASS","evidence":["tests/game/tutorial-journey.js","raw/build.log"],"finding":"Дважды задержан живой bootstrap на 450 мс с обратным значением в старом снимке. Кэш удалён до ответа. Проверены приём вызова, SSE ready/unready, один accept, ноль повторных start и сохранение id."},
+    "AC3": {"status":"PASS","evidence":["web/src/main.js:470–482","web/src/home-field/FieldWindow.js:26–58","raw/build/*-{friends,settled,home}"],"finding":"От первого доступного меню до готового canvas пик один диалог, включая 1280×800. Escape и Back восстанавливают home_start. Закрытие и Continue доступны."},
+    "AC4": {"status":"PASS","evidence":["tests/game/tutorial-journey.js","raw/build/*-{placement,selection,restored,placed}"],"finding":"При выборе Иглы подсказка снимается. Escape возвращает непросмотренный place_artifact, авторазмещение открывает automatic_artifacts. Skip сохраняется, Ready доступна."},
+    "AC5": {"status":"PASS","evidence":["raw/before/","raw/build/"],"finding":"Проверены 40 пар JSON/PNG, просмотрены последовательности RU 390×844 и EN 1440×900, дополнительно короткий экран. Горизонтального переполнения нет. На 375×667 нижняя часть подсказки доступна прокруткой."},
+    "AC6": {"status":"PASS","evidence":["check.sh","measure.mjs","raw/{build-ordinary,build-pilot,unit,session,field,classic}.log"],"finding":"Обе сборки, пилот без флага, 678 модульных и 74 браузерных проверки, включая прежние H6/H9. Gameplay и core без изменений."}
+  },
+  "findings": [],
+  "limitations": "Локальный Chromium. Итоговый отступ текста проверен по повторным сборкам и четырём маршрутам пилота. При мгновенном открытии Friends фон может оставаться однотонным до закрытия окна, как и на базе."
+}
