@@ -7,7 +7,7 @@ import {
 export const SettingsScreen = {
   name: 'MushroomSettingsScreen',
   components: { CoreSettingsScreen },
-  props: ['state', 't'],
+  props: ['state', 't', 'saving'],
   emits: ['save-settings'],
   computed: {
     labels() {
@@ -48,7 +48,7 @@ export const SettingsScreen = {
     }
   },
   template: `
-    <core-settings-screen
+    <core-settings-screen :saving="saving"
       :settings="state.bootstrap.settings"
       :locale="state.lang"
       :mobile-actions-mode="state.mobileHomeActionsMode"

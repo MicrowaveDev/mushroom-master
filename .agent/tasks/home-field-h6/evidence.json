@@ -1,0 +1,142 @@
+{
+  "stage": "H6",
+  "issue": 11,
+  "base": "9f0ef3006addddd4d1b20b148752faff44af4854",
+  "coreBase": "d2264399c0ad2964e0dac99b80d7f8cde92ea30c",
+  "revision": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h6/check.sh before",
+        "python3 .agent/tasks/home-field-h6/proof.py"
+      ],
+      "proof": [
+        "raw/input.log",
+        "raw/history.log",
+        "raw/proof.log",
+        "raw/before/development-375-settings.png",
+        "raw/before/development-1440-friends.png"
+      ],
+      "finding": "Проверены исторические Git-версии G7 и H1–H5, включая H3-icons и H3a. До правок снято 12 кадров."
+    },
+    "AC2": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h6/check.sh community"
+      ],
+      "proof": [
+        "raw/verified.log",
+        "raw/frames/390-ru-friends.png",
+        "raw/frames/1440-en-rank.png"
+      ],
+      "finding": "Код и добавление друга через форму, имя, вкладки, своя позиция и рейтинг 1000."
+    },
+    "AC3": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h6/check.sh community",
+        "bash .agent/tasks/home-field-h6/check.sh unit"
+      ],
+      "proof": [
+        "raw/verified.log",
+        "raw/unit.log",
+        "raw/frames/375-sent.png",
+        "raw/frames/390-ru-declined.png",
+        "raw/frames/1440-ru-feed.png",
+        "raw/frames/375-active.png",
+        "raw/frames/390-ru-other.png"
+      ],
+      "finding": "Отправитель видит ожидание без действий получателя. Отказ проверен сервером и перезагрузкой. Во время игры повторный вызов отключён. Лента с наградами и забегом. Отдельно проверены посторонний игрок и истечение срока. Подсказка о выборе Кирта заменяет недоступное продолжение."
+    },
+    "AC4": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h6/check.sh community",
+        "bash .agent/tasks/home-field-h6/check.sh classic"
+      ],
+      "proof": [
+        "raw/verified.log",
+        "raw/classic.log",
+        "raw/frames/390-ru-incoming.png",
+        "raw/frames/1440-en-incoming.png",
+        "raw/frames/1440-en-other.png"
+      ],
+      "finding": "Принятие создаёт один совместный забег, открывает подготовку без canvas. SSE отражает готовность и отмену готовности соперника. Отправитель получает обновление по опросу и продолжает тот же забег. Забег другого бойца и выбранная Тхалла не меняются при открытии обеих вкладок."
+    },
+    "AC5": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h6/check.sh community",
+        "bash .agent/tasks/home-field-h6/check.sh stress"
+      ],
+      "proof": [
+        "raw/verified.log",
+        "raw/stress.log",
+        "raw/stress/long-labels.png",
+        "raw/frames/375-ru-settings.png",
+        "raw/frames/1440-en-settings.png"
+      ],
+      "finding": "Сбой записи, повтор и проверка bootstrap. После reload EN, меньше движения, обучение, 2x и локальная позиция кнопок. Длинная подпись переносится."
+    },
+    "AC6": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h6/check.sh community",
+        "bash .agent/tasks/home-field-h6/check.sh stress",
+        "bash .agent/tasks/home-field-h6/check.sh browser"
+      ],
+      "proof": [
+        "raw/verified.log",
+        "raw/stress.log",
+        "raw/browser.log",
+        "raw/frames/390-retry.png",
+        "raw/stress/ranking-bottom.png",
+        "raw/pilot/closed-pilot-390-notifications.png"
+      ],
+      "finding": "Задержка, обрыв, повтор GET, пустые списки, три пути Back, возврат фокуса, один диалог, пауза, поворот, клавиатурный цикл, прокрутка 21 строки."
+    },
+    "AC7": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h6/check.sh community",
+        "bash .agent/tasks/home-field-h6/check.sh build"
+      ],
+      "proof": [
+        "raw/proof.log",
+        "raw/verified.log",
+        "raw/frames/375-ru-friends.png",
+        "raw/frames/390-en-settings.png",
+        "raw/frames/1280-en-rank.png",
+        "raw/frames/1440-ru-friends.png",
+        "raw/pilot/closed-pilot-1440-settings.png"
+      ],
+      "finding": "Визуальная проверка отдельно от действий. Тёмное лесное стекло, рисованные символы, контрастные подписи и фокус. В 52 кадрах проверены края, попадание в центр, размеры, пересечения и переполнение. JSON проверены до просмотра PNG."
+    },
+    "AC8": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h6/check.sh unit",
+        "bash .agent/tasks/home-field-h6/check.sh build",
+        "bash .agent/tasks/home-field-h6/check.sh browser",
+        "bash .agent/tasks/home-field-h6/check.sh classic",
+        "bash .agent/tasks/home-field-h6/check.sh community",
+        "bash .agent/tasks/home-field-h6/check.sh stress",
+        "cd vendor/backpack-game-core && npm test"
+      ],
+      "proof": [
+        "raw/core.log",
+        "raw/unit.log",
+        "raw/build.log",
+        "raw/pilot.log",
+        "raw/modes.log",
+        "raw/browser.log",
+        "raw/classic.log",
+        "raw/verified.log",
+        "raw/stress.log",
+        "raw/pilot/closed-pilot-390-friends.png"
+      ],
+      "finding": "Ядро 529, Mushroom 675, браузер H6 6, поле 46, Classic 22. Два билда, реальный пилот без параметров, dev и обычный режим, откат, неподдерживаемый герой и прямые маршруты. Стандартный шаблон *.spec.js регистрирует тест автоматически."
+    }
+  }
+}

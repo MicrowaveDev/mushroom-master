@@ -144,12 +144,13 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     state.menuOpen = false;
   }
 
-  function applyBootstrapData(bootstrap) {
+  function applyBootstrapData(bootstrap, cached = false) {
     state.bootstrap = bootstrap;
     const serverLang = normalizeLanguagePreference(state.bootstrap.settings.lang);
     const preferredLang = readPreferredLanguage();
     state.lang = preferredLang || serverLang;
-    if (preferredLang && preferredLang !== serverLang && state.sessionKey) {
+    // A cached locale mismatch must never write stale motion or speed back on reload.
+    if (!cached && preferredLang && preferredLang !== serverLang && state.sessionKey) {
       persistPreferredLanguage(state.sessionKey, preferredLang, state.bootstrap.settings).catch(() => {});
     }
     // bootstrap.loadout / bootstrap.shopState are always null after the
@@ -254,7 +255,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     }
     const cachedBootstrap = readCachedBootstrap(state.sessionKey);
     if (cachedBootstrap) {
-      applyBootstrapData(cachedBootstrap);
+      applyBootstrapData(cachedBootstrap, true);
       state.loading = false;
     }
     const loadingTimer = scheduleLoader();
@@ -538,13 +539,14 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
         tutorial: state.bootstrap.settings.tutorial
       });
       if (refresh) await refreshBootstrap();
+      else clearCachedBootstrap();
     } catch (error) {
       state.error = error.message || 'Could not save settings';
     }
   }
 
   return {
-    applyTelegramTheme, refreshBootstrap, refreshPortrait, loadHomeList,
+    applyTelegramTheme, refreshBootstrap, refreshPortrait, loadHomeList, applyBootstrapData,
     loginViaTelegram, loginViaBrowserCode, loginViaDevSession,
     cancelTelegramCodeLogin,
     persistPreferredLanguage,

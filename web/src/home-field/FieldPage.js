@@ -1,17 +1,15 @@
-import { ActivityFeed, WalletPanel } from '@microwavedev/backpack-game-core/vue/components';
+import { FieldCommunity } from './FieldCommunity.js';
+import { WalletPanel } from '@microwavedev/backpack-game-core/vue/components';
 import { FieldSquad } from './FieldSquad.js';
 import { createMushroomGameApiClient } from '../api.js';
-import { FriendsScreen } from '../pages/FriendsScreen.js';
-import { LeaderboardScreen } from '../pages/LeaderboardScreen.js';
 import { RecipesScreen } from '../pages/RecipesScreen.js';
-import { SettingsScreen } from '../pages/SettingsScreen.js';
 import { WikiScreen } from '../pages/WikiScreen.js';
 import { WikiDetailScreen } from '../pages/WikiDetailScreen.js';
 
 export const FieldPage = {
   name: 'FieldPage',
-  components: { ActivityFeed, WalletPanel, FieldSquad, FriendsScreen, LeaderboardScreen,
-    RecipesScreen, SettingsScreen, WikiScreen, WikiDetailScreen },
+  components: { WalletPanel, FieldSquad, FieldCommunity,
+    RecipesScreen, WikiScreen, WikiDetailScreen },
   props: ['page', 'state', 't', 'actions', 'activityGroups', 'stats', 'spores',
     'resolveWalletSurface', 'getArtifact'],
   emits: ['article', 'artifact', 'back', 'skins'],
@@ -20,7 +18,7 @@ export const FieldPage = {
   },
   computed: {
     list() {
-      return { wiki: 'wikiHome', friends: 'friends', leaderboard: 'leaderboard' }[this.page.name];
+      return { wiki: 'wikiHome' }[this.page.name];
     }
   },
   mounted() {
@@ -69,20 +67,13 @@ export const FieldPage = {
       <WalletPanel :state="state" :t="t" :resolve-wallet-surface="resolveWalletSurface" :retry-label="t.fieldReload"
         @load-wallet-bundles="actions.loadBundles" @purchase-wallet="actions.purchase" />
     </template>
-    <FriendsScreen v-else-if="page.name === 'friends'" :state="state" :t="t"
-      @add-friend="actions.addFriend" @challenge-friend="actions.challengeFriend"
-      @accept-challenge="actions.acceptChallenge" @decline-challenge="actions.declineChallenge" />
-    <template v-else-if="page.name === 'leaderboard'">
-      <LeaderboardScreen v-if="state.leaderboard.length" :state="state" :t="t" />
-      <p v-else>{{ t.fieldNoRanks }}</p>
-    </template>
-    <ActivityFeed v-else-if="page.name === 'notifications'" :activity-groups="activityGroups" :t="t" />
+    <FieldCommunity v-else-if="['friends','leaderboard','notifications','settings'].includes(page.name)"
+      :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups" />
     <WikiScreen v-else-if="page.name === 'wiki'" :state="state" :t="t" @open-wiki="article" />
     <WikiDetailScreen v-else-if="selectedWiki" embedded :state="{ selectedWiki, lang: state.lang }"
       :t="t" @open-wiki="article" />
     <RecipesScreen v-else-if="page.name === 'recipes' || page.name === 'artifact'"
       :open-artifact="artifact" :initial-artifact-id="page.entry" :state="state" :t="t" :get-artifact="getArtifact" />
-    <SettingsScreen v-else-if="page.name === 'settings'" :state="state" :t="t" @save-settings="actions.saveSettings" />
     <p v-if="state.error && page.name !== 'skins'" role="alert">{{ state.error }}</p>
   `
 };

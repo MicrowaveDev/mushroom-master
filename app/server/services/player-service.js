@@ -64,3 +64,29 @@ export const {
   switchPreset,
   updateSettings
 } = playerServicePort;
+
+// Field inbox projection. Never return invitation tokens or an opponent's run data.
+export async function getChallengeInbox(playerId) {
+  const pending = await query(
+    `SELECT c.id, c.invitee_player_id, c.expires_at, p.id AS opponent_id, p.name,
+            EXISTS (SELECT 1 FROM game_run_players WHERE player_id = p.id AND is_active = 1) AS busy
+     FROM friend_challenges c
+     JOIN players p ON p.id = CASE WHEN c.invitee_player_id = $1
+       THEN c.challenger_player_id ELSE c.invitee_player_id END
+     WHERE (c.challenger_player_id = $1 OR c.invitee_player_id = $1)
+       AND c.challenge_type = 'run' AND c.status = 'pending' AND c.expires_at > $2
+     ORDER BY c.created_at DESC`, [playerId, nowIso()]
+  );
+  const active = await query(
+    `SELECT r.id, r.mode FROM game_run_players p JOIN game_runs r ON r.id = p.game_run_id
+     WHERE p.player_id = $1 AND p.is_active = 1`, [playerId]
+  );
+  return {
+    active: active.rows.length > 0,
+    challengeRunId: active.rows.find(row => row.mode === 'challenge')?.id || null,
+    invitations: pending.rows.map(row => ({
+      id: row.id, incoming: row.invitee_player_id === playerId, expiresAt: row.expires_at,
+      opponentId: row.opponent_id, name: row.name, busy: Boolean(row.busy)
+    }))
+  };
+}

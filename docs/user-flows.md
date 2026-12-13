@@ -539,14 +539,22 @@ when the run ended.
 
 ## Flow C: Challenge Mode
 
-Screenshots: `screenshots/challenge/` directory (not yet captured — challenge-run.spec.js tests the flow but screenshots need a passing dual-player run)
+In the closed pilot open Menu → Friends, Leaderboard or Notifications.
+The three tabs share one window. The ranking shows your name and rating
+even outside the top 100. Add a friend by code and send a run challenge.
+Both Friends and Notifications show pending invitations with the sender
+or recipient. Only incoming invitations offer Accept and Decline.
+An active run blocks another challenge. Decline removes the invitation.
+On acceptance the recipient enters prep and the sender can resume the same
+game after the inbox updates. Back returns to the original menu button.
+See home-field-community.spec.js and challenge-run.spec.js.
 
 ```
 Step 1: Send Challenge
   Screen: home → HomeScreen.js
   Action: Click "Challenge" next to a friend
   Expected:
-    - createFriendChallenge() called
+    - POST /api/friends/challenges creates a run invitation
     - [Req 8-F] Challenge created with 1-hour expiry
 
 Step 2: Accept Challenge (other player)
@@ -556,7 +564,7 @@ Step 2: Accept Challenge (other player)
   Action: Click "Accept"
   Expected:
     - [Req 8-A] Shared game run created for both players
-    - Both players navigate to prep screen
+    - The recipient enters prep and the sender resumes from Home
 
 Step 3: Challenge Prep
   Screen: prep → PrepScreen.js
@@ -736,6 +744,12 @@ Step 3: Challenge idle timeout
 ---
 
 ## Flow G: Settings
+
+In the closed pilot Menu → Settings opens above the paused field.
+Language, replay tutorial, reduced motion, battle speed and mobile controls
+remain reachable on the short sheet. Save posts settings without a bootstrap
+refresh. Mobile controls are device-local. A scheduled tutorial waits until prep. Back restores menu focus.
+Reload and reopen Settings to verify the saved values (home-field-community.spec.js).
 
 ```
 Step 1: Open Settings

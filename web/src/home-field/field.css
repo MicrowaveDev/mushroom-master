@@ -436,7 +436,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   border-radius: 50%;
 }
 /* Light reading surface retains contrast for existing embedded pages. */
-.field-dialog:not(.journal-open) .field-panel:not([data-page=menu], [data-page=squad], [data-page=skins]) {
+.field-dialog:not(.journal-open) .field-panel:not([data-page=menu], [data-page=squad], [data-page=skins], :has(> .grove)) {
   background: #faf4df;
   color: var(--ink);
   margin: 6px;
@@ -789,3 +789,125 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .journal-duel .duel-role-summary { display: none; }
 .journal-duel .duel-loadout-name { color: var(--cream); opacity: 1; }
 .journal-duel .fighter-inline-inventory { --artifact-cell-size: clamp(15px,4.5vw,26px); --board-gap: 2px; }
+
+/* Community and preferences share the sheet, with a single scroll owner. */
+.field-shell:has(.grove) :is(.field-hud,.field-gate,.field-ring,.field-hint) { opacity: 0; }
+.grove {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+  font: 15px/1.3 Arial, sans-serif;
+  color: var(--cream);
+}
+.grove :is(.grid.cards,.stack,.panel,.settings-panel) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 8px;
+  margin: 0;
+  width: 100%;
+  color: inherit;
+}
+.grove :is(h3,.grove-invite strong,.grove-player strong) {
+  color: var(--honey);
+  font: bold 19px/1.15 Georgia, serif;
+  margin: 0;
+}
+.grove :is(p, .friends-code-label, .home-activity-item p, .setting-hint) {
+  color: var(--mist);
+  font-size: 14px;
+  opacity: 1;
+}
+.grove :is(button, .setting-select, .friends-add-input) {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--pine);
+  color: var(--cream);
+  padding: 6px 10px;
+  font: bold 15px Arial, sans-serif;
+  min-height: 46px;
+  box-shadow: none;
+  transition: none;
+}
+.grove :is(.friends-code-pill-icon,.friend-roster-entry span,.leaderboard-row strong,.leaderboard-row span:last-child) { color: var(--honey); }
+.grove .friends-code-row { margin: 0; }
+.grove .friends-icon-btn { padding: 0; justify-content: center; }
+.grove .friends-code-pill--copied { border-color: var(--honey); }
+.grove .friends-add-input::placeholder { color: var(--mist); opacity: 1; }
+.grove .friend-roster-entry strong { white-space: normal; text-align: left; }
+.grove .home-friends-empty, .grove .home-activity-item, .grove .home-empty-hint {
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  color: inherit;
+}
+.grove .home-friends-empty > span { display: none; }
+.grove .home-activity-item > div { min-width: 0; }
+.grove .home-activity-dot { background: var(--honey); }
+.grove .grove-tabs, .grove-invite > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+  gap: 5px;
+}
+.grove .grove-tabs button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 0;
+  font-size: clamp(13px,3.45vw,15px);
+}
+.grove-tabs img { width: 40px; height: 40px; object-fit: contain; }
+.grove .grove-tabs [aria-pressed=true], .grove .leaderboard-row[aria-current] {
+  background: #336652;
+  color: var(--honey);
+  border-color: var(--edge);
+}
+.grove-player, .grove .leaderboard-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr) auto;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.grove-player { grid-template-columns: 1fr auto auto; align-items: center; }
+.grove-player b { font: bold 25px DigitsSerif, Georgia, serif; }
+.grove .leaderboard-row[aria-current] { border-radius: 10px; }
+.grove .grove-invite { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.grove .settings-panel { gap: 0; }
+.grove .settings-panel .setting-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  padding: 7px 0;
+  gap: 8px;
+  border-color: var(--line);
+}
+.grove .setting-label { color: var(--cream); line-height: 1.25; }
+.grove .setting-select { appearance: auto; min-width: 86px; width: 100%; }
+.grove .setting-select option { background: var(--pine); }
+.grove .setting-toggle { height: 46px; }
+.grove .setting-toggle-track { background: #58716a; outline: 1px solid var(--mist); }
+.grove .setting-toggle input:checked + .setting-toggle-track { background: var(--honey); }
+.grove .setting-toggle input:checked + .setting-toggle-track span { background: var(--pine); }
+.grove .setting-toggle :is(.setting-toggle-track,.setting-toggle-thumb) { transition: none; }
+.grove .setting-actions { padding-top: 8px; }
+.grove .setting-save { width: 100%; }
+@media (max-width: 480px) {
+  .grove .settings-panel .setting-row:last-of-type { grid-template-columns: minmax(0,1fr); }
+}
+@media (hover: hover) {
+  .grove button:enabled:hover { background: #144c40; color: var(--cream); }
+}
+.grove button:enabled:active { background: #021f20; color: var(--cream); }
+.grove button.primary { background: linear-gradient(#ffe6a0,#ffba53); color: #452710; }
+.grove button:disabled { background: #193d35; color: var(--mist); opacity: .8; cursor: default; }
+.grove .friend-roster-entry:disabled span { color: inherit; }
+.field-panel:has(> .grove) > [role=alert] { color: var(--honey); }
+.field-panel .grove :is(button,input,select):focus-visible, .field-panel .grove .setting-toggle:focus-within {
+  outline: 3px solid #fff1a6;
+  outline-offset: 1px;
+}

@@ -3,9 +3,9 @@ import { LeaderboardScreen as CoreLeaderboardScreen } from '@microwavedev/backpa
 export const LeaderboardScreen = {
   name: 'MushroomLeaderboardScreen',
   components: { CoreLeaderboardScreen },
-  props: ['state', 't'],
+  props: ['state', 't', 'currentPlayerId'],
   template: `
-    <core-leaderboard-screen
+    <core-leaderboard-screen :current-player-id="currentPlayerId"
       :entries="state.leaderboard"
       :title="t.leaderboard"
     />

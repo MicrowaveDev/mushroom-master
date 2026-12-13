@@ -1,0 +1,33 @@
+{
+  "stage": "H6",
+  "issue": 11,
+  "base": "9f0ef3006addddd4d1b20b148752faff44af4854",
+  "coreBase": "d2264399c0ad2964e0dac99b80d7f8cde92ea30c",
+  "reviewer": "review_h6",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "62dc943786a5cb91a80b5370c8c4f5b5ec2ac0ac75b3311176f7e67c4ea97080",
+  "verifiedFiles": 386,
+  "verdict": "PASS",
+  "scope": "Local H6 only",
+  "priorReview": {
+    "verdict": "CHANGES",
+    "manifestSha256": "9a2ce504ab14ee0f87d4e771b403332a3a1b461836faf013f2bff49b473079b3",
+    "verifiedFiles": 381,
+    "failed": ["AC3","AC4"],
+    "passed": ["AC1","AC2","AC5","AC6","AC7","AC8"],
+    "finding": "P2: Resume offered for a challenge owned by another fighter. See problems.md.",
+    "resolution": "Replaced by localized fighter selection hint. Verified unchanged selection and unchanged run."
+  },
+  "independentChecks": ["proof.py", "shasum -a 256 -c raw/reviewed.sha256 from Mushroom with task path", "git diff --check in both repositories", "otherFighter matching and nonmatching heroes RU/EN", "JSON followed by selected PNGs, full runs checked via logs"],
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["proof.py","raw/history.log","raw/before"],"finding":"Исторические хеши и 12 исходных кадров проверены."},
+    "AC2": {"status":"PASS","evidence":["raw/frames/390-ru-friends.png","raw/frames/390-en-rank.png","raw/verified.log"],"finding":"Добавление, вкладки, позиция игрока."},
+    "AC3": {"status":"PASS","evidence":["raw/frames/375-active.png","raw/frames/390-ru-other.png","raw/frames/1440-en-other.png","tests/game/social-wiki-lab.test.js"],"finding":"Отказ, ожидание, истечение, запреты и корректная подсказка для Кирта."},
+    "AC4": {"status":"PASS","evidence":["tests/game/home-field-community.spec.js:176–258","web/src/home-field/FieldCommunity.js:18–24,161–165"],"finding":"Один забег, SSE, продолжение, защита при смене бойца."},
+    "AC5": {"status":"PASS","evidence":["raw/frames/390-en-settings.png","raw/stress/long-labels.png","raw/verified.log"],"finding":"Сохранение, повтор, перезагрузка и длинные подписи."},
+    "AC6": {"status":"PASS","evidence":["raw/stress.log","raw/browser.log","raw/verified.log"],"finding":"Загрузка, отказ сети, фокус, Back, поворот и пауза."},
+    "AC7": {"status":"PASS","evidence":["raw/frames","raw/proof.log","raw/verified.log"],"finding":"52 кадра с проверками геометрии и JSON, выборочная визуальная проверка RU/EN. Читаемое лесное стекло без перекрытий."},
+    "AC8": {"status":"PASS","evidence":["raw/core.log","raw/unit.log","raw/build.log","raw/pilot.log","raw/modes.log","raw/verified.log","raw/browser.log","raw/classic.log"],"finding":"529 + 675 тестов, обе сборки, 6 + 46 + 22 браузерных сценария."}
+  },
+  "openFindings": []
+}

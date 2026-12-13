@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addFriendByCode, acceptFriendChallenge, createRunChallenge, getFriends, getLeaderboard, getPlayerState, saveLocalTestRun } from '../../app/server/services/game-service.js';
+import { getChallengeInbox } from '../../app/server/services/player-service.js';
+import { query } from '../../app/server/db.js';
 import { getWikiEntry, getWikiHome } from '../../app/server/wiki.js';
 import { createPlayer, freshDb, saveSetup } from './helpers.js';
 
-test('friend codes + challenge accept creates a shared game run', async () => {
+test('[Req 8-A, 8-F] friend codes + challenge accept creates a shared game run', async () => {
   // The legacy single-battle "challenge_type=battle" path was deleted
   // 2026-04-13. All friend challenges are now run challenges that produce
   // a shared game_run with both players as participants.
@@ -26,12 +28,27 @@ test('friend codes + challenge accept creates a shared game run', async () => {
   assert.ok(challenge.id);
   assert.equal(challenge.challengeType, 'run');
 
+  const outsider = await createPlayer({ telegramId: 403, username: 'other' });
+  assert.deepEqual((await getChallengeInbox(outsider.player.id)).invitations, []);
+  const incoming = await getChallengeInbox(invitee.player.id);
+  assert.equal(incoming.invitations[0].incoming, true);
+  assert.equal(incoming.invitations[0].busy, false);
+  assert.equal(incoming.invitations[0].opponentId, challenger.player.id);
+  assert.ok(!JSON.stringify(incoming).includes(challenge.challengeToken));
+  assert.equal((await getChallengeInbox(challenger.player.id)).invitations[0].incoming, false);
+  const expired = await createRunChallenge(challenger.player.id, invitee.player.id);
+  await query('UPDATE friend_challenges SET expires_at = $1 WHERE id = $2', [new Date(0).toISOString(), expired.id]);
+  assert.deepEqual(await getChallengeInbox(invitee.player.id), incoming);
+
   const acceptedRun = await acceptFriendChallenge(challenge.id, invitee.player.id);
   assert.equal(acceptedRun.mode, 'challenge');
   assert.equal(acceptedRun.status, 'active');
   assert.ok(acceptedRun.players[challenger.player.id]);
   assert.ok(acceptedRun.players[invitee.player.id]);
 
+  assert.deepEqual(await getChallengeInbox(challenger.player.id), {
+    active: true, challengeRunId: acceptedRun.id, invitations: []
+  });
   const leaderboard = await getLeaderboard();
   // Both players exist on the leaderboard at default rating (1000) since
   // no rounds have been resolved yet.

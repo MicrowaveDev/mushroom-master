@@ -22,6 +22,7 @@ import {
   validateGoogleIdentityRedirectRequest,
   createBrowserSessionRedirectHtml
 } from '@microwavedev/backpack-game-core/server';
+import { getChallengeInbox } from './services/player-service.js';
 import { googleAuthConfig } from './google-auth.js';
 import { runChildProcessSync } from '@microwavedev/backpack-game-core/tooling/runners';
 import {
@@ -1514,6 +1515,10 @@ export async function createApp() {
       res.json({ success: true, data: await getBattle(req.params.id, req.user.id) });
     })
   );
+
+  app.get('/api/friends/challenges', requireAuth, asyncRoute(async (req, res) => {
+    res.json({ success: true, data: await getChallengeInbox(req.user.id) });
+  }));
 
   bindBackpackRouteDescriptors(app, [createSocialRouteGroup({
     handlers: {

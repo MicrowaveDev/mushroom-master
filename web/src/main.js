@@ -1,4 +1,4 @@
-import { presentation } from './home-field/eligibility.js';
+import { fieldMode, presentation } from './home-field/eligibility.js';
 import { createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
 import { createMushroomGameApiClient, parseStartParams } from './api.js';
@@ -502,6 +502,9 @@ const App = {
     });
     async function emitPrepTutorial() {
       if (state.screen === 'home' && state.bootstrap?.player?.id) {
+        // A replay requested from field Settings belongs to the next prep.
+        if (!state.classicHome && state.bootstrap.settings?.tutorial?.replayPending &&
+          fieldMode(state.bootstrap) === 'field') return;
         await tutorial.emit({ type: 'home_ready' });
         return;
       }
@@ -650,14 +653,15 @@ const App = {
       },
       portraitPositionFor: gs.portraitPositionFor,
       switchPortrait: payload => customization.switchPortrait(payload, auth.refreshPortrait),
-      saveCharacter, acceptChallenge, loadHomeList: auth.loadHomeList,
+      saveCharacter, loadHomeList: auth.loadHomeList,
+      syncChallenge: auth.applyBootstrapData,
+      resumeChallenge: () => gameRun.resumeGameRun({ skipTransition: true }),
       saveSettings: async () => {
+        clearTimeout(languageSaveTimer);
         await auth.saveSettings({ refresh: false });
         tutorial.reset(state.bootstrap?.settings?.tutorial);
       },
       addFriend: social.addFriend,
-      challengeFriend: id => social.challengeFriend(id, { stay: true }),
-      declineChallenge: social.declineChallenge,
       loadBundles: customization.loadWalletBundles,
       purchase: customization.purchaseWalletCoins
     };

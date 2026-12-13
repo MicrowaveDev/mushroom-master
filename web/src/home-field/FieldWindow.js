@@ -37,7 +37,7 @@ export const FieldWindow = {
         ...this.entries, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         wallet: this.t.fieldWallet, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         record: this.t.gameSummaryTitle, playback: this.t.journalReplay, journey: this.journey, limit: this.t.homeArenaDailyLimit
-      }[this.top];
+      }[this.pages.at(-1)?.tab || this.top];
     }
   },
   mounted() {
@@ -67,7 +67,7 @@ export const FieldWindow = {
       } catch {
         // Restricted WebViews may reject history writes. Keep local Back usable.
       }
-      this.pages.push({ name, origin, token, entry, pushed });
+      this.pages.push({ name, origin, token, entry, pushed, icons: illustrations });
       this.$nextTick(() => this.$refs.sheet?.focusStart());
     },
     home() {

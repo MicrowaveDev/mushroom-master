@@ -18,7 +18,7 @@ async function copyText(text) {
 export const FriendsScreen = {
   name: 'FriendsScreen',
   components: { CoreFriendsScreen },
-  props: ['state', 't'],
+  props: ['state', 't', 'busy', 'canChallenge', 'inbox'],
   emits: ['add-friend', 'challenge-friend', 'accept-challenge', 'decline-challenge'],
   computed: {
     profile() {
@@ -67,10 +67,10 @@ export const FriendsScreen = {
     }
   },
   template: `
-    <core-friends-screen
+    <core-friends-screen :busy="busy" :can-challenge="canChallenge"
       :profile="profile"
       :friends="friends"
-      :challenge="challenge"
+      :challenge="inbox ? null : challenge"
       :labels="labels"
       :build-invite-link="buildInviteLink"
       :copy-text="copyText"
