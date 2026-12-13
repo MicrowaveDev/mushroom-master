@@ -1,0 +1,139 @@
+{
+  "stage": "F recheck",
+  "issue": 11,
+  "base": "0e88141b815beefce1a7a9a1a5c261d2622f9d57",
+  "reviewer": "review_f_recheck",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "ff535d28675b151fe0308af94aaceef714a819d308f8fd21fe5dafa51b0267c3",
+  "verdict": "BLOCKED",
+  "availableQA": "PASS",
+  "physicalTelegram": "BLOCKED",
+  "release": "HOLD",
+  "verification": "Independent read-only review. 265/265 F recheck, 691/691 closed build, 60/60 A1-fix, 301/301 F, 56/56 E2b, 159/159 E2a. check.py reproduced raw/check.log byte for byte.",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "raw/before",
+        "raw/after",
+        "raw/fix-before",
+        "raw/fix-after",
+        "raw/copy.log",
+        "raw/production.log",
+        "raw/validation.log",
+        "raw/build.log",
+        "raw/closed.log",
+        "raw/unit.log",
+        "raw/list.log",
+        "raw/full.log",
+        "raw/candidate.log",
+        "raw/camera.log",
+        "raw/grass.log"
+      ],
+      "finding": "673 unit passed, 117 passed and 1 skipped of 118 full, opt-in passed separately and camera repeat 2/2. Builds and validations confirmed."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "raw/pilot.log",
+        "raw/full.log",
+        "raw/dev.log",
+        "raw/desktop.json",
+        "raw/mobile.json"
+      ],
+      "finding": "Forced once, zero scene and field requests at rollback. Late import/image, critical and decorative asset failures covered."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "raw/full.log",
+        "raw/screenshots/isolated/full/tasks/home-field-e1/raw",
+        "raw/desktop.json",
+        "raw/mobile.json"
+      ],
+      "finding": "One start and abandonment per series, same resumed ID, Journey zero API, fresh bootstrap, spawn (896,760) and 1/10. Selection, cap, rejection and mocked Back covered."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "raw/camera.log",
+        "raw/full.log",
+        "raw/screenshots/desktop",
+        "raw/screenshots/mobile",
+        "raw/screenshots/isolated/full/tasks/home-field-e2a/raw"
+      ],
+      "finding": "Reviewed sidecars then 40 PNGs including walk0–5 at both sizes, both entrances, sprout, dialog, prep, resume, return and Classic visible. 19 overlapping frames per trace. Both reduced settings. C AC6 deferred #12."
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": [
+        "raw/desktop.json",
+        "raw/long-desktop.json",
+        "raw/probe.log",
+        "raw/long.log",
+        "raw/network.log",
+        "raw/check.log",
+        "raw/screenshots/desktop"
+      ],
+      "finding": "Desktop 511.7 / 237.5 ms, 1800 draws in 30 s, 60.001 FPS, p95 17.5 ms. 10 + 50 returns. WebGL textures 82 to zero."
+    },
+    "AC6": {
+      "status": "PASS",
+      "proof": [
+        "raw/mobile.json",
+        "raw/long-mobile.json",
+        "raw/probe.log",
+        "raw/long.log",
+        "raw/network.log",
+        "raw/check.log",
+        "raw/screenshots/mobile"
+      ],
+      "finding": "Touch emulation 385.4 / 212.2 ms, 1800 draws in 30 s, 60.006 FPS, p95 18.3 ms. 10 + 50 returns. WebGL textures 64 to zero."
+    },
+    "AC7": {
+      "status": "UNKNOWN",
+      "proof": [
+        "raw/devices.log",
+        "problems.md",
+        "device-form.md"
+      ],
+      "finding": "Paired iPhone, CoreDevice 10005. No physical Telegram session or accessible closed device environment."
+    },
+    "AC8": {
+      "status": "UNKNOWN",
+      "proof": [
+        "raw/devices.log",
+        "problems.md",
+        "device-form.md"
+      ],
+      "finding": "Android and adb unavailable. No physical Telegram data."
+    },
+    "AC9": {
+      "status": "PASS",
+      "proof": [
+        "raw/build.sha256",
+        "raw/build-check.log",
+        "raw/full.sha256",
+        "raw/candidate.sha256",
+        "raw/camera.sha256",
+        "raw/network.log",
+        "raw/check.log",
+        "raw/reviewed.sha256",
+        "handoff.md",
+        "check.py",
+        "heap.mjs"
+      ],
+      "finding": "Build, request counts, captures, memory and reproduction reconciled."
+    }
+  },
+  "blockingFindings": [],
+  "resolved": [
+    "web/src/home-field/mountField.js:226–259. Listener bodies matched minified closed JS. One per type active and zero disposed, unrelated handlers and properties preserved. One distinct FieldGame per live heap snapshot, zero disposed including after 3.5 s.",
+    "web/src/main.js:326–330. All 120 returns matched the cold set of 14 paths once each. Both bootstrap GETs before field resources on abandonment."
+  ],
+  "limitations": [
+    "From trips 15 to 45 heap rose 488256 / 449696 bytes, code category increased 446300 / 429336. Object, array and closure shallow sizes unchanged, stable DOM and listener counts. No repeated scene retention observed.",
+    "Synthetic pause 0/33 draws. Severe throttle one timeout 5.013 / 5.012 s after mount. Actual OS suspension, Telegram controls and low-end 30 FPS remain unverified."
+  ],
+  "next": "Complete AC7 and AC8 on authorized private Telegram hardware environment with device-form.md and independent review. No rollout."
+}

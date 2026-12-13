@@ -1,0 +1,116 @@
+{
+  "base": "0e88141b815beefce1a7a9a1a5c261d2622f9d57",
+  "stage": "F recheck",
+  "issue": 11,
+  "revision": "raw/reviewed.sha256",
+  "decision": "BLOCKED",
+  "hardware": "BLOCKED",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "summary": "A1-fix 60, prior F 301, E2b 56 and E2a 159 checked. Both builds, validations and unit 673. Full 117 passed + 1 skipped, opt-in passed separately, camera repeat 2.",
+      "proof": [
+        "raw/before",
+        "raw/after",
+        "raw/fix-before",
+        "raw/fix-after",
+        "raw/copy.log",
+        "raw/production.log",
+        "raw/validation.log",
+        "raw/build.log",
+        "raw/closed.log",
+        "raw/unit.log",
+        "raw/list.log",
+        "raw/full.log",
+        "raw/candidate.log",
+        "raw/camera.log",
+        "raw/grass.log"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "summary": "Eligibility, failure classes, late callbacks, forced fresh rollback with zero field requests, ordinary and development isolation.",
+      "proof": [
+        "raw/pilot.log",
+        "raw/full.log",
+        "raw/dev.log",
+        "raw/desktop.json",
+        "raw/mobile.json"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "summary": "Run safety and returns, both bootstrap calls before one asset set. Rejection, duplicate, cap, collision, Journey, Back mock and selection checks.",
+      "proof": [
+        "raw/full.log",
+        "raw/screenshots/isolated/full/tasks/home-field-e1/raw",
+        "raw/desktop.json",
+        "raw/mobile.json"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "summary": "Both viewports, occlusion sequence, focus, rotation, locale, both reduced motion sources. C AC6 deferred #12.",
+      "proof": [
+        "raw/camera.log",
+        "raw/full.log",
+        "raw/screenshots/desktop",
+        "raw/screenshots/mobile",
+        "raw/screenshots/isolated/full/tasks/home-field-e2a/raw"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "summary": "Desktop 30 s, 10 + 50 trips, one FieldGame on active snapshots, zero on disposal. Pause, Canvas and throttling covered.",
+      "proof": [
+        "raw/desktop.json",
+        "raw/long-desktop.json",
+        "raw/probe.log",
+        "raw/long.log",
+        "raw/network.log",
+        "raw/check.log",
+        "raw/screenshots/desktop"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "summary": "Chromium touch emulation only. 30 s, 10 + 50 trips, same disposal verification and network checks.",
+      "proof": [
+        "raw/mobile.json",
+        "raw/long-mobile.json",
+        "raw/probe.log",
+        "raw/long.log",
+        "raw/network.log",
+        "raw/check.log",
+        "raw/screenshots/mobile"
+      ]
+    },
+    "AC7": {
+      "status": "UNKNOWN",
+      "summary": "Physical iOS Telegram, authorized closed context and instrumentation unavailable.",
+      "proof": [
+        "raw/devices.log"
+      ]
+    },
+    "AC8": {
+      "status": "UNKNOWN",
+      "summary": "No physical Android Telegram or authorized closed device context.",
+      "proof": [
+        "raw/devices.log"
+      ]
+    },
+    "AC9": {
+      "status": "PASS",
+      "summary": "Verified 691 fixed files and exact JS, sheet, network, captures, sidecars, heap and motion traces. Reproduction in handoff.md.",
+      "proof": [
+        "raw/build.sha256",
+        "raw/build-check.log",
+        "raw/full.sha256",
+        "raw/candidate.sha256",
+        "raw/camera.sha256",
+        "raw/network.log",
+        "raw/check.log"
+      ]
+    }
+  }
+}

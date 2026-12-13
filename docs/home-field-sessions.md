@@ -29,7 +29,7 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | E2a | E1, E2a-dev, [closed pilot exception](home-field-closed-pilot.json) | Animated scene | PASS |
 | E2b | E2a | Pilot eligibility and recovery | PASS |
 | A1-fix | F findings at 514b2db | Scene teardown and duplicate loading | PASS |
-| F | E2b, A1-fix | Closed pilot QA decision | READY |
+| F | E2b, A1-fix | Closed pilot QA decision | BLOCKED |
 
 Start from the hub with `npm run task:context -- mushroom-master`. In Mushroom read the linked plan, [game requirements §15](game-requirements.md#15-home-field-hub), [design §11](design-requirements.md#11-home-field-chibi-requirements) and [user flows](user-flows.md) before UI work. Use [script aliases](../app/scripts/README.md). Check prerequisites against the current checkout and evidence, not status alone. Missing or invalidated prerequisites block only dependent work. A changed interface or artifact reopens affected checks and reviews.
 
@@ -153,3 +153,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - E2b · PASS · [evidence](../.agent/tasks/home-field-e2b/evidence.md) · [independent verdict](../.agent/tasks/home-field-e2b/verdict.json). Verified 56 files, 673 unit and 62 focused browser checks, both builds, real pilot with isolated SQLite, forced rollback, late loads and cache refresh. [F handoff](../.agent/tasks/home-field-e2b/handoff.md).
 - F · CHANGES at `514b2db` · [evidence](../.agent/tasks/home-field-f/evidence.md) · [review](../.agent/tasks/home-field-f/verdict.json). Verified 301 hashes. Fix retained Phaser callbacks and investigate repeated loads after abandonment. Repeat F on the corrected build. Physical Telegram checks remain blocked.
 - A1-fix · PASS · [evidence](../.agent/tasks/home-field-a1-fix/evidence.md) · [independent verdict](../.agent/tasks/home-field-a1-fix/verdict.json). Verified 60 hashes, 673 unit and 31 focused Playwright checks. One live game on Home, zero retained after Classic in both profiles. Final return loads 14 paths once. Repeat F with [updated probes](../.agent/tasks/home-field-a1-fix/handoff.md).
+- F recheck · BLOCKED only on physical Telegram AC7 and AC8 · [QA PASS](../.agent/tasks/home-field-f-recheck/evidence.md) · [review](../.agent/tasks/home-field-f-recheck/verdict.json) · [handoff](../.agent/tasks/home-field-f-recheck/handoff.md). Verified 265 hashes and 691 build files on `0e88141`. 673 unit, 117 default browser tests plus the separately enabled candidate test passed. Across 120 returns no retained Phaser games or duplicate resource sets after the fix. Complete the [device form](../.agent/tasks/home-field-f-recheck/device-form.md) for iOS and Android in an authorized closed Telegram environment before sign-off. Keep #11 open.

@@ -85,6 +85,8 @@ Before implementation read [game requirements §15](game-requirements.md#15-home
 
 - 2026-12-13 · E2a passed. The user approved [Thalla B sheet 3](home-field-closed-pilot.json) only for the isolated build via `npm run game:build -- --mode closed-pilot`. This exception to C applies to E2 and F for this hash only. Keep ordinary builds and public rollout disabled for this candidate. See the [handoff](../.agent/tasks/home-field-e2a/handoff.md).
 
+- 2026-12-13 · E2b and A1-fix passed. [F recheck](../.agent/tasks/home-field-f-recheck/evidence.md) passed local QA on `0e88141` including rollback. Hold pilot sign-off until physical Telegram iOS and Android results receive independent review. Keep the daily-limit decision open for general rollout.
+
 ### Open animation backlog
 
 - [#12 · Thalla’s walk](https://github.com/MicrowaveDev/mushroom-master/issues/12) — keep the latest B sheet (attempt 3 on 6825060) for the development meadow. The user deferred the gait defect on 2026-12-13. Check both profiles, rear foot contacts, free-arm counter-swing and lantern clearance on the [motion viewer](../.agent/tasks/home-field-c/stride-6825060/motion.html) at 76, 80 and 92 CSS px. Preserve the two-pixel idle dip. Independent review of the replacement and human approval are still required for production.
