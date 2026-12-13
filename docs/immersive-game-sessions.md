@@ -6,7 +6,7 @@
 
 The player should be able to manage their squad, read a recipe, prepare a backpack and watch a fight without landing on the old website between actions. Short activities open above their source. Preparation and battle own the full viewport. Keep the field, workshop and arena visually related without running multiple games.
 
-Run one **new local Codex project chat per row**, in order. The coordinator sends the exact base, prior handoff and scope, monitors until review, checks the reviewed hashes, commits and pushes the accepted files and updates this ledger. One writer. Return corrections to that owner. Reviewers are read-only subagents. Never merge PRs. Follow the repo core-first rule and public APIs. If shared changes are necessary, review, verify and publish core before Mushroom, then update the hub pointer. Keep forest art, scene policy and product composition local.
+For H1–H17, run one **new local Codex project chat per row**, in order. The coordinator sends the exact base, prior handoff and scope, monitors until review, checks the reviewed hashes, commits and pushes the accepted files and updates this ledger. One writer. Return corrections to that owner. Reviewers are read-only subagents. Never merge PRs. Follow the repo core-first rule and public APIs. If shared changes are necessary, review, verify and publish core before Mushroom, then update the hub pointer. Keep forest art, scene policy and product composition local.
 
 | ID | Needs | Deliverable | Status |
 |---|---|---|---|
@@ -76,7 +76,7 @@ Run H14–H17 as four sequential local project sessions under the same shared ac
 
 ## Next planned work
 
-[H18 · Window frame shop](frame-shop-plan.md) covers profile selection and the default mushroom trim for run results. Planning only.
+[UI and frame sessions](ui-and-frame-sessions.md) defines the next waves, dependencies and handoffs. [H18 · Window frame shop](frame-shop-plan.md) defines the catalogue and ownership rules for track A.
 
 ## Record
 
