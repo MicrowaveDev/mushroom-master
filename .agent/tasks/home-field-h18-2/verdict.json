@@ -1,0 +1,27 @@
+{
+  "stage": "A2 / H18.2",
+  "base": "55e087a6fde7d8ffc5daae695b89683c4d0b1e22",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "dae6d634758bc65d610a47c97de9b60eed49fe5e58ebae90baca09121858cb59",
+  "verifiedFiles": 108,
+  "criteria": {
+    "AC1": "PASS. core/raw/focused.log и verdict-core.json, тест ядра 60–89,207–241. P2 закрыто. Рамки исключены из портретных наборов, шансов, розыгрыша и сжигания.",
+    "AC2": "PASS. Тест ядра 91–105,198–204. Явный default, сохранённый выбор, отказ preview, откат без записи.",
+    "AC3": "PASS. 107–130. Проверяются текущие ID, цена и валюта в операции. Поля клиента игнорируются.",
+    "AC4": "PASS. 132–152. Бесплатное получение и выбор разделены, смена цены и возврат C сохраняют право.",
+    "AC5": "PASS. 154–180. Сверка после потери ответа, повтор, конфликт ключа, откат.",
+    "AC6": "PASS. 182–205. Конкуренция, один выбор, изоляция, неактивные и чужие строки исключены.",
+    "AC7": "PASS. core/raw/test.log и pack.log, verdict-core.json. 539/539, 343 файла пакета, JS и декларации.",
+    "AC8": "PASS. verify.sh и raw/core-check.log. Опубликованы ровно восемь проверенных файлов, 10/10 доказательств ядра.",
+    "AC9": "PASS. window-frame-service.js:7–28,54–87, create-app.js:1443–1497, tests/game/window-frames.test.js:66–110, raw/focused.log. Чтение без изменений активов и кошелька. Только C, A/B preview. Покупки и выдачи игрокам отключены. Проверены 401/403, повтор при отключении и портреты.",
+    "AC10": "PASS. tests/game/window-frames.test.js:112–182, restart.mjs, raw/start.log и resume.log. Тестовый каталог. 409 на устаревшую цену и отсутствие версии. Таймаут и перезапуск, один дебет −6, одна выдача, баланс 10.",
+    "AC11": "PASS. window-frame-service.js:31–76, db.js:128–129,366–380, tests/game/window-frames.test.js:112–212. Общая блокировка, SQLite IMMEDIATE, уникальность выбора, конкуренция, два игрока, отказ и откат. Активный забег и герои не изменились.",
+    "AC12": "PASS. raw/unit.log 682/682, ordinary.log и pilot.log успешны, browser.log 16/16. 35 пар кошелька без битых изображений и переполнения. После JSON просмотрены 390-en-wallet и 1440-ru-wallet, обрезаний и перекрытий нет."
+  },
+  "checks": "Независимо выполнены verify.sh без аргументов и node --check для четырёх файлов Mushroom. Сервер и тесты с записью проверены по материалам.",
+  "issues": [],
+  "limits": "Одиночный 404 из problems.md не повторился, первопричина неизвестна. PostgreSQL, физический Telegram и Meat вне вердикта."
+}

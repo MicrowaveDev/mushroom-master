@@ -22,6 +22,8 @@ import {
   validateGoogleIdentityRedirectRequest,
   createBrowserSessionRedirectHtml
 } from '@microwavedev/backpack-game-core/server';
+import { isWindowFrameId } from '@microwavedev/backpack-game-core/modules/assets';
+import { createProfileFrames } from './services/window-frame-service.js';
 import { getChallengeInbox } from './services/player-service.js';
 import { googleAuthConfig } from './google-auth.js';
 import { runChildProcessSync } from '@microwavedev/backpack-game-core/tooling/runners';
@@ -719,7 +721,31 @@ export function mapErrorToStatus(message) {
   return 500;
 }
 
-export async function createApp() {
+// Frame intents are checked against durable grants inside the wallet lock.
+// The shared response cache is keyed only by player and key, even across routes.
+function assetIdempotency() {
+  const cached = idempotency();
+  return (req, res, next) => isWindowFrameId(req.params.assetId) ? next() : cached(req, res, next);
+}
+
+async function frameResponse(res, work) {
+  try {
+    res.json({ success: true, data: await work() });
+  } catch (error) {
+    if (error.code === 'offer_changed') {
+      return res.status(409).json({ success: false, error: error.code, offer: error.offer });
+    }
+    const statuses = new Map([
+      ['intent_conflict', 409], ['invalid_intent', 400],
+      ['frame_unavailable', 403], ['asset_not_owned', 403]
+    ]);
+    if (!statuses.has(error.code)) throw error;
+    res.status(statuses.get(error.code)).json({ success: false, error: error.code });
+  }
+}
+
+export async function createApp({ testFrameCatalog } = {}) {
+  const profileFrames = createProfileFrames(testFrameCatalog);
   googleAuthConfig(); // Fail startup on an explicitly enabled but invalid Google configuration.
   await getDb();
   ensureDistFreshOrRebuild();
@@ -737,14 +763,14 @@ export async function createApp() {
   app.use(authenticateRequest);
 
   const runMutationGuards = [scopedPlayerRateLimit('run-mutation'), idempotency()];
-  const profileMutationGuards = [scopedPlayerRateLimit('profile-mutation'), idempotency()];
+  const profileMutationGuards = [scopedPlayerRateLimit('profile-mutation'), assetIdempotency()];
   const checkoutCreationGuards = [
     scopedPlayerRateLimit('wallet-purchase-intents', { capacity: 4, refillPerSec: 1 / 30 }),
     idempotency()
   ];
   const assetPurchaseGuards = [
     scopedPlayerRateLimit('asset-purchase', { capacity: 8, refillPerSec: 1 / 20 }),
-    idempotency()
+    assetIdempotency()
   ];
   const assetRollGuards = [
     scopedPlayerRateLimit('asset-pack-roll', { capacity: 6, refillPerSec: 1 / 20 }),
@@ -1414,6 +1440,11 @@ export async function createApp() {
     middleware: gachaAdminMiddleware
   })]);
 
+  app.get('/api/assets/frames', requireAuth, assetCatalogRateLimit, asyncRoute(async (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json({ success: true, data: await profileFrames.getState(req.user.id) });
+  }));
+
   bindBackpackRouteDescriptors(app, [createAssetRouteGroup({
     handlers: {
       catalog: asyncRoute(async (_req, res) => {
@@ -1436,6 +1467,15 @@ export async function createApp() {
         res.json({ success: true, data });
       }),
       purchase: asyncRoute(async (req, res) => {
+        if (isWindowFrameId(req.params.assetId)) {
+          return frameResponse(res, async () => ({
+            purchase: await profileFrames.acquire(req.user.id, req.params.assetId, {
+              idempotencyKey: req.header('idempotency-key'),
+              offerVersion: req.body?.offerVersion
+            }),
+            equip: null
+          }));
+        }
         const purchase = await purchaseAsset(req.user.id, req.params.assetId, {
           idempotencyKey: req.header('idempotency-key') || null
         });
@@ -1443,6 +1483,9 @@ export async function createApp() {
         res.json({ success: true, data: { purchase, equip } });
       }),
       equip: asyncRoute(async (req, res) => {
+        if (isWindowFrameId(req.params.assetId)) {
+          return frameResponse(res, () => profileFrames.equip(req.user.id, req.params.assetId));
+        }
         res.json({ success: true, data: await equipAsset(req.user.id, req.params.assetId) });
       })
     },

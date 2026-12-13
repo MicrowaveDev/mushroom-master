@@ -1,0 +1,29 @@
+{
+  "stage": "A2 / H18.2 CORE",
+  "base": "6d8101a15fdb07c9229cb162f8fef7c663cb3ef7",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "/root/review",
+  "verdict": "PASS",
+  "reviewedFiles": "raw/reviewed-core.sha256",
+  "manifestSha256": "14404759696732067c89349bc26f73cb4c92cd4b751f11c5b3b445cb60691848",
+  "proof": "raw/proof-core.sha256",
+  "proofSha256": "64f29814273bca5bfa74195808540a9da7e941ca8a2e5c9a93c1bae7bee31fc2",
+  "verifiedFiles": 8,
+  "verifiedProofFiles": 10,
+  "previous": {
+    "verdict": "CHANGES",
+    "manifestSha256": "0456332f80d02dd90dcfc5a95783729800395ea896b0a28a1e6bc6bd51eb9a18",
+    "finding": "AC1 P2, неверный набор раскрывал владение рамкой. Исправление подтверждено повтором исходного сценария. См. problems.md."
+  },
+  "criteria": {
+    "AC1": "PASS. tests/window-frames.test.js:60–89,207–241 и независимый повтор P2. Оба источника ошибочного набора скрыты, шансы 404, диагностика сохранена, roll и burn отклонены.",
+    "AC2": "PASS. :91–105,198–204. Default и откат без записи, отказ preview и при отключении.",
+    "AC3": "PASS. :107–130. Версия предложения и защита от подмены полей.",
+    "AC4": "PASS. :132–152. Бесплатное получение, смена цены и возврат к default сохраняют права.",
+    "AC5": "PASS. :154–180. Ключ намерения, потеря ответа, отказ и откат без повторной оплаты.",
+    "AC6": "PASS. :182–205. Конкуренция, разные игроки и один выбор на тестовом адаптере.",
+    "AC7": "PASS. raw/test.log 539/539, raw/pack.log 343 файла с JS и типами. Независимо 35/35 профильных тестов, git diff --check и оба манифеста."
+  },
+  "issues": [],
+  "limits": "Только core. Реальная БД, HTTP, UI и проверка потребителей вне вердикта."
+}

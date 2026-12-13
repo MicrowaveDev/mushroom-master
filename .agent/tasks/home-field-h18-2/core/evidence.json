@@ -1,0 +1,72 @@
+{
+  "scope": "A2 core only, author checks",
+  "base": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "manifestSHA256": "14404759696732067c89349bc26f73cb4c92cd4b751f11c5b3b445cb60691848",
+  "command": "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h18-2/check-core.sh",
+  "checks": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "result": "Точные цели, отклонение подмены ID в плане и наборе, отсутствие записи портрета для рамки, успешное применение портрета с зеркалом. После CHANGES скрыт весь ошибочный набор и шансы, отказ roll/burn сохранён для override и имитации БД (problems.md).",
+      "proof": [
+        "raw/focused.log",
+        "tests/window-frames.test.js"
+      ]
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "result": "Default последним, профиль до и после совпадает. Preview, неизвестная рамка, выключенный каталог и пустой игрок отклонены.",
+      "proof": [
+        "raw/focused.log",
+        "tests/window-frames.test.js"
+      ]
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "result": "Версия предложения на момент транзакции, обновлённый ответ при расхождении, проверка цены и валюты. Подставленные поля проигнорированы.",
+      "proof": [
+        "raw/focused.log",
+        "tests/window-frames.test.js"
+      ]
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "result": "Нулевая цена до получения не даёт права. Выдача отдельно, смена цены, повтор, возврат к default, режим только для владельцев.",
+      "proof": [
+        "raw/focused.log",
+        "tests/window-frames.test.js"
+      ]
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "result": "Недостаток, некорректная квитанция, отказ выдачи и выбора, потеря ответа после фиксации, сверка, повтор и конфликт ключа.",
+      "proof": [
+        "raw/focused.log",
+        "tests/window-frames.test.js"
+      ]
+    },
+    {
+      "id": "AC6",
+      "status": "PASS",
+      "result": "Параллельные обращения через очередь тестового адаптера, два игрока, один дебет, один выбор. Чужая и неактивная запись не дают права. Баланс забега и портрет сохранены.",
+      "proof": [
+        "raw/focused.log",
+        "tests/window-frames.test.js"
+      ]
+    },
+    {
+      "id": "AC7",
+      "status": "PASS",
+      "result": "Публичный импорт modules/assets. npm test 539/539, без пропусков. npm pack --dry-run включает JS и d.ts, 343 файла. git diff --check и SHA-256 8 файлов. Независимое заключение отдельно в verdict-core.json.",
+      "proof": [
+        "raw/test.log",
+        "raw/pack.log",
+        "raw/reviewed-core.sha256"
+      ]
+    }
+  ]
+}

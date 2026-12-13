@@ -1,0 +1,5 @@
+tmp/
+raw/*
+!raw/*.sha256
+core/raw/*
+!core/raw/*.sha256

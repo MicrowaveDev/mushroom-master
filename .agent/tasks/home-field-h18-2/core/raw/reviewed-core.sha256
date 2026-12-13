@@ -1,0 +1,8 @@
+5e5bd750ba91bd06cc63da7c2a58c2c79f2aee0eaba4aa648eff9f2af0ed46b9  src/modules/assets/index.d.ts
+5e5bd750ba91bd06cc63da7c2a58c2c79f2aee0eaba4aa648eff9f2af0ed46b9  src/modules/assets/index.js
+fff0254d8a39b6e36f3bcc4abc5cd0ab3414e5e2d08c17b30ca5b93ce63ebfe8  src/modules/assets/profile-state.d.ts
+3256593a38db82dd51034719ef4b3cc0b7b91b0944e33a5a23189588a58b5d09  src/modules/assets/profile-state.js
+ceff4bb68e37c726c3569ae445b7e94cb0a0fed2df5e264640b56584e767ed89  src/modules/assets/window-frames.d.ts
+cf40668ba2567e725805f4499008ee7b3fe425b8a3a46ded2319421297bf250d  src/modules/assets/window-frames.js
+f65634d80fe8617fdc89139986b8b6c0be268c31e330f1ec86d16dbfbcb9d80c  src/server/ports/mushroom/economy/asset-service.js
+6012792682dd002f774fdf112f172394bca341ad37d70dd044fec9e83f718282  tests/window-frames.test.js

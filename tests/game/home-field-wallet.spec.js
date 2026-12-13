@@ -48,7 +48,7 @@ async function shot(page, name) {
       blocked, excess:panel.scrollWidth-panel.clientWidth, scrollY };
   });
   console.log(name,layout);
-  await captureScreenshot(page,'.agent/tasks/home-field-h8/raw/frames',name+'.png',{description:'H8 '+name,fullPage:false});
+  await captureScreenshot(page,process.env.FIELD_WALLET_OUTPUT || '.agent/tasks/home-field-h8/raw/frames',name+'.png',{description:'H8 '+name,fullPage:false});
   expect(layout.top).toBeGreaterThanOrEqual(34);
   expect(layout.edge).toBeGreaterThanOrEqual(14);
   expect(layout.blocked).toEqual([]);
