@@ -12,8 +12,8 @@ const paths = {
   friends: ['.friends-code-value', 'Друзья', 'Friends'],
   leaderboard: ['.leaderboard-row', 'Рейтинг', 'Leaderboard'],
   notifications: ['.home-activity-feed', 'Уведомления', 'Notifications'],
-  wiki: ['.wiki-entry-card', 'Библиотека', 'Library'],
-  recipes: ['.artifact-catalog-group-board button', 'Рецепты', 'Recipes'],
+  wiki: ['.book-column:visible .book-row', 'Библиотека', 'Library'],
+  recipes: ['.book-column:visible .book-row', 'Рецепты', 'Recipes'],
   settings: ['.setting-save', 'Настройки', 'Settings']
 };
 
@@ -123,11 +123,11 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
           await capture(page, prefix + name, en + ' above the paused field with a saved solo game');
           if (name === 'wiki' || name === 'recipes') {
             await activate(content);
-            await expect(dialog.locator(name === 'wiki' ? '.wiki-detail' : '.artifact-catalog-detail')).toBeVisible();
+            await expect(dialog.locator(name === 'wiki' ? '.wiki-detail' : '.book-paper:visible [data-testid=book-artifact]')).toBeVisible();
             await expect(dialog.locator('.wiki-back-button, .artifact-catalog-detail-close:visible')).toHaveCount(0);
             await capture(page, prefix + name + '-detail', en + ' detail inside the same window');
             if (name === 'recipes') {
-              const ingredient = dialog.locator('.artifact-catalog-recipe-ingredients button').first();
+              const ingredient = dialog.locator('.book-paper:visible [data-testid=book-ingredients] button').first();
               await expect(ingredient).toHaveAccessibleName(/.+/);
               await activate(ingredient);
               await expect(dialog.locator('[data-page=artifact]:visible')).toHaveCount(1);
@@ -200,7 +200,7 @@ test('[Req 15-J/M] retry a failed list, article and wallet without leaving Home'
   await expect(page.locator('.leaderboard-row').first()).toBeVisible();
   await page.goBack();
   await page.getByTestId('field-wiki').click();
-  await page.locator('.wiki-entry-card').first().click();
+  await page.locator('.book-column:visible .book-row').first().click();
   await retry.click();
   await expect(page.locator('.wiki-detail')).toBeVisible();
   for (let i = 0; i < 3; i++) await page.goBack();

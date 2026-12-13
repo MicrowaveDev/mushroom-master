@@ -149,7 +149,7 @@ export const WikiDetailScreen = {
             :key="related.section + ':' + related.slug"
             type="button"
             class="wiki-related-card"
-            @click="$emit('open-wiki', [related.section, related.slug])"
+            @click="$emit('open-wiki', [related.section, related.slug], $event.currentTarget)"
           >
             <img v-if="related.imagePath" :src="related.imagePath" :alt="titleFor(related)" :style="portraitStyleFor(related)" />
             <span>

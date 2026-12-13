@@ -31,6 +31,7 @@ export function mushroomBackpackRows(state, getArtifact) {
 export function useMushroomBackpackInteraction({ state, interactionState, getArtifact,
   effectiveRows, persistRunLoadout, onCommitted, onSell, getSellPrice, onConflict, onPurchase }) {
   return createBackpackInteraction({
+    ignoreEvent: event => !!event.target?.closest?.('[data-book-trigger], .prep-book'),
     state: interactionState,
     getRows: () => mushroomBackpackRows(state, getArtifact),
     getArtifact,

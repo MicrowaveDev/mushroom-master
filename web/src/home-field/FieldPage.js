@@ -1,62 +1,15 @@
 import { FieldCommunity } from './FieldCommunity.js';
 import { WalletPanel } from '@microwavedev/backpack-game-core/vue/components';
 import { FieldSquad } from './FieldSquad.js';
-import { createMushroomGameApiClient } from '../api.js';
-import { RecipesScreen } from '../pages/RecipesScreen.js';
-import { WikiScreen } from '../pages/WikiScreen.js';
-import { WikiDetailScreen } from '../pages/WikiDetailScreen.js';
 
 export const FieldPage = {
   name: 'FieldPage',
-  components: { WalletPanel, FieldSquad, FieldCommunity,
-    RecipesScreen, WikiScreen, WikiDetailScreen },
+  components: { WalletPanel, FieldSquad, FieldCommunity },
   props: ['page', 'state', 't', 'actions', 'activityGroups', 'stats', 'spores',
     'resolveWalletSurface', 'getArtifact'],
-  emits: ['article', 'artifact', 'back', 'skins'],
-  data() {
-    return { loading: false, failed: false, selectedWiki: null };
-  },
-  computed: {
-    list() {
-      return { wiki: 'wikiHome' }[this.page.name];
-    }
-  },
-  mounted() {
-    if (this.page.name === 'article') this.load();
-    else if (this.list) this.failed = !!this.state.homeListErrors?.[this.list];
-  },
-  methods: {
-    async load() {
-      this.loading = true;
-      this.failed = false;
-      try {
-        if (this.page.entry) {
-          const [section, slug] = this.page.entry;
-          this.selectedWiki = await createMushroomGameApiClient(this.state.sessionKey).getRoute('wikiEntry', { section, slug });
-        } else {
-          await this.actions.loadHomeList(this.list);
-          this.failed = this.state.homeListErrors[this.list];
-        }
-      } catch {
-        this.failed = true;
-      } finally {
-        this.loading = false;
-      }
-    },
-    article(entry) {
-      this.$emit('article', entry, document.activeElement);
-    },
-    artifact(id) {
-      if (id !== this.page.entry) this.$emit('artifact', id, document.activeElement);
-    }
-  },
+  emits: ['back', 'skins'],
   template: `
-    <p v-if="loading" role="status">{{ t.loading }}</p>
-    <template v-else-if="failed">
-      <p role="alert">{{ t.fieldLoadFailed }}</p>
-      <button @click="load">{{ t.fieldReload }}</button>
-    </template>
-    <FieldSquad v-else-if="page.name === 'squad' || page.name === 'skins'" :page="page"
+    <FieldSquad v-if="page.name === 'squad' || page.name === 'skins'" :page="page"
       :state="state" :actions="actions" :t="t" @back="$emit('back')"
       @skins="(id, origin) => $emit('skins', id, origin)" />
     <template v-else-if="page.name === 'wallet'">
@@ -69,11 +22,6 @@ export const FieldPage = {
     </template>
     <FieldCommunity v-else-if="['friends','leaderboard','notifications','settings'].includes(page.name)"
       :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups" />
-    <WikiScreen v-else-if="page.name === 'wiki'" :state="state" :t="t" @open-wiki="article" />
-    <WikiDetailScreen v-else-if="selectedWiki" embedded :state="{ selectedWiki, lang: state.lang }"
-      :t="t" @open-wiki="article" />
-    <RecipesScreen v-else-if="page.name === 'recipes' || page.name === 'artifact'"
-      :open-artifact="artifact" :initial-artifact-id="page.entry" :state="state" :t="t" :get-artifact="getArtifact" />
     <p v-if="state.error && page.name !== 'skins'" role="alert">{{ state.error }}</p>
   `
 };

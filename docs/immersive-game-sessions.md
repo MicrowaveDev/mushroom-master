@@ -18,8 +18,8 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 | H4 | H3a | Squad and skins | PASS |
 | H5 | H4 | Journal | PASS |
 | H6 | H5 | Community and preferences | PASS |
-| H7 | H6 | Library and recipes | READY |
-| H8 | H7 | Shop and wallet | PENDING |
+| H7 | H6 | Library and recipes | PASS |
+| H8 | H7 | Shop and wallet | READY |
 | H9 | H8 | Workshop | PENDING |
 | H10 | H9 | Battle and replay | PENDING |
 | H11 | H10 | Rewards and recap | PENDING |
@@ -71,3 +71,4 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 - H4 · PASS · [evidence](../.agent/tasks/home-field-h4/evidence.md) · [independent verdict](../.agent/tasks/home-field-h4/verdict.json). Independent roster critique incorporated. Checked 613 hashes, including 23 opening frames. Final animation covered by H4 and navigation rerun. [Roster contract](../.agent/tasks/home-field-h4/handoff.md).
 - H5 · PASS · [evidence](../.agent/tasks/home-field-h5/evidence.md) · [independent verdict](../.agent/tasks/home-field-h5/verdict.json). Core d226439. 475 hashes, journal 4/4, field 46/46 and Classic 30/30. History uses the last ten bootstrap entries. [Replay contract](../.agent/tasks/home-field-h5/handoff.md).
 - H6 · PASS · [evidence](../.agent/tasks/home-field-h6/evidence.md) · [independent verdict](../.agent/tasks/home-field-h6/verdict.json). Core aab1671. 386 hashes, 529 core, 675 game, 74 browser checks. [Community handoff](../.agent/tasks/home-field-h6/handoff.md).
+- H7 · PASS · [evidence](../.agent/tasks/home-field-h7/evidence.md) · [independent verdict](../.agent/tasks/home-field-h7/verdict.json). Core 4a70f67. 318 hashes, 531 core, 675 game and 56 browser checks. [Repeat in H9](../.agent/tasks/home-field-h7/handoff.md), including disabled ingredient affordance.

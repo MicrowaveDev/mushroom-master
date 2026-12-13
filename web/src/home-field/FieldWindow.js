@@ -1,3 +1,4 @@
+import { FieldBook } from './FieldBook.js';
 import { FieldPage } from './FieldPage.js';
 import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
 import { FieldJournal, JournalDetail } from './FieldJournal.js';
@@ -17,14 +18,16 @@ const illustrations = Object.freeze({
 // Never reconstruct a scene or player data from a browser history entry.
 export const FieldWindow = {
   name: 'FieldWindow',
-  components: { GameDialog, FieldJournal, JournalDetail, FieldPage },
-  props: ['state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats', 'journey',
+  components: { FieldBook, GameDialog, FieldJournal, JournalDetail, FieldPage },
+  props: ['prep', 'state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats', 'journey',
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
   emits: ['cover', 'classic', 'rustle'],
   data() {
     return { illustrations, pages: [], returning: false };
   },
   computed: {
+    book() { return this.pages.find(p => ['wiki','recipes'].includes(p.name)); },
+    panels() { return this.pages.filter(p => !['article','artifact'].includes(p.name)); },
     top() { return this.pages.at(-1)?.name; },
     entries() {
       return {
@@ -52,6 +55,30 @@ export const FieldWindow = {
     this.telegram?.hide();
   },
   methods: {
+    // Minimize the native sheet while retaining its live pages and their scroll.
+    // Remove its history markers until the user reopens it from preparation.
+    collapse() {
+      if (this.returning) return;
+      this.folding = true;
+      this.home();
+    },
+    resume(origin) {
+      if (!this.folded) return this.open('recipes', origin);
+      this.folded = false;
+      this.pages[0].origin = origin;
+      for (const page of this.pages) page.pushed = this.push(page.token);
+      this.$refs.sheet.$el.showModal();
+      this.$refs.sheet.focusStart();
+      this.telegram?.show();
+    },
+    push(token) {
+      try {
+        history.pushState({ ...history.state, meadow: token }, '', this.source);
+        return true;
+      } catch {
+        return false;
+      }
+    },
     open(name, origin = document.activeElement, entry) {
       if (this.returning || (!['article','artifact'].includes(name) && this.pages.some(page => page.name === name))) return;
       if (!this.pages.length) {
@@ -60,15 +87,20 @@ export const FieldWindow = {
         this.telegram?.show();
       }
       const token = performance.timeOrigin + performance.now();
-      let pushed = false;
-      try {
-        history.pushState({ ...history.state, meadow: token }, '', this.source);
-        pushed = true;
-      } catch {
-        // Restricted WebViews may reject history writes. Keep local Back usable.
-      }
+      const pushed = this.push(token);
       this.pages.push({ name, origin, token, entry, pushed, icons: illustrations });
       this.$nextTick(() => this.$refs.sheet?.focusStart());
+    },
+    index(tab, origin) {
+      if (this.returning) return;
+      this.book.tab = tab;
+      const depth = this.panels.length;
+      if (depth === this.pages.length) return;
+      this.pages[depth].origin = origin;
+      const steps = this.pages.slice(depth).filter(p => p.pushed).length;
+      if (!steps) return this.restore(depth);
+      this.returning = true;
+      history.go(-steps);
     },
     home() {
       if (this.returning) return;
@@ -78,20 +110,24 @@ export const FieldWindow = {
       history.go(-depth);
     },
     back() {
-      if (!this.top || this.returning) return;
+      if (this.folded || !this.top || this.returning) return;
       this.returning = true;
       if (history.state?.meadow === this.pages.at(-1).token) history.back();
       else this.restore(this.pages.length - 1);
     },
     pop(event) {
-      if (!this.top || location.href !== this.source) return;
+      if (this.folded || !this.top || location.href !== this.source) return;
       event.stopImmediatePropagation();
       const depth = this.pages.findIndex(page => page.token === event.state?.meadow) + 1;
       this.restore(depth);
     },
     restore(depth) {
       if (depth >= this.pages.length) return;
-      const [{ origin }] = this.pages.splice(depth);
+      const origin = this.pages[depth].origin;
+      this.folded = this.folding && depth === 0;
+      this.folding = false;
+      if (this.folded) this.$refs.sheet.$el.close();
+      else this.pages.splice(depth);
       this.returning = false;
       if (!depth) {
         this.telegram?.hide();
@@ -103,7 +139,7 @@ export const FieldWindow = {
         }
       }
       this.$nextTick(() => {
-        if (origin?.isConnected) origin.focus({ preventScroll: true });
+        if (origin?.getClientRects().length) origin.focus({ preventScroll: true });
         else this.$refs.sheet?.focusStart();
       });
     },
@@ -114,10 +150,10 @@ export const FieldWindow = {
   },
   template: `
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
-      :class="{ 'journal-open': pages.some(p => p.name === 'profile'), 'field-large': ['wiki','article','recipes'].includes(top), 'field-index': top === 'menu' }"
+      :class="{ 'journal-open': pages.some(p => p.name === 'profile'), 'field-large': book, 'prep-book': prep, 'field-index': top === 'menu' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
       <template #close>{{ pages.length > 1 ? '←' : '×' }}</template>
-      <div v-for="page in pages" :key="page.token" v-show="page === pages.at(-1)" class="field-panel" :data-page="page.name">
+      <div v-for="page in panels" :key="page.token" v-show="page === panels.at(-1)" class="field-panel" :data-page="page.name">
         <template v-if="page.name === 'menu'">
           <nav class="field-links" :aria-label="t.fieldMenu">
             <button v-for="(label, name) in entries" :key="name" :data-testid="'field-' + name"
@@ -138,13 +174,14 @@ export const FieldWindow = {
             </button>
           </div>
         </template>
+        <FieldBook v-else-if="page === book" :page="page" :state="state" :actions="actions" :t="t"
+          :details="pages.slice(panels.length)" :prep="prep" @read="open" @index="index" @collapse="collapse" />
         <FieldPage v-else-if="!['profile','record','playback','journey','limit'].includes(page.name)"
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
           :get-artifact="getArtifact"
           @skins="(id, origin) => open('skins', origin, id)"
-          @artifact="(id, origin) => open('artifact', origin, id)"
-          @article="(entry, origin) => open('article', origin, entry)" @back="back" />
+          @back="back" />
         <FieldJournal v-if="page.name === 'profile'" :state="state" :t="t" :get-mushroom="getMushroom"
           :portrait-position="portraitPosition" :describe-run="actions.describeRun" :journey="journey"
           :status="status" :stats="stats" @journey="origin => { $emit('rustle'); open('journey', origin) }"

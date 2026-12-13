@@ -252,6 +252,22 @@ H3 · Field navigation (#11)
   Captures: .agent/tasks/home-field-h3/raw/navigation/{390,1440}-{ru,en}-*.png
   Isolation and pilot checks: .agent/tasks/home-field-h3/handoff.md
 
+H7 · Book (#11)
+  [Req 11-E/F, 15-B/J/K] From the eligible field choose Menu → Library or
+  Recipes. In preparation use the Recipes shortcut. Switch between both
+  indexes, search by title or ingredient and narrow the category. Read on
+  the right on desktop, or turn to a single page on mobile. Open related
+  entries or follow result → ingredient → recipes. Locked sections keep their
+  thresholds. Retry a failed article in place. Back restores the prior
+  selection, search and scroll. A count indicates location in the current
+  run, not a promise of fusion. Components must touch by an edge in the grid.
+  [Req 2-A, 4-A/D] In prep select a stored item, open a recipe, minimize,
+  reopen and return via Escape, header, browser or Telegram Back. Keep the
+  same selection, grid, storage, offers, coins and Ready state without
+  repeating game requests. Direct /wiki and /recipes remain standalone.
+  Test: PLAYWRIGHT_SPEC=home-field-book.spec.js npm run game:test:e2e
+  Captures and H9 rerun: .agent/tasks/home-field-h7/handoff.md
+
 H3a · Woodland glass (#11)
   [Req 15-B/J/M] In a closed pilot open /home with Thalla. The HUD shows a cropped
   portrait, two balances, Menu and the Arena action. Open Menu by touch, then

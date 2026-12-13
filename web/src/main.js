@@ -1,5 +1,6 @@
-import { fieldMode, presentation } from './home-field/eligibility.js';
-import { createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
+import { FieldWindow } from './home-field/FieldWindow.js';
+import { fieldBuild, fieldMode, presentation } from './home-field/eligibility.js';
+import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
 import { createMushroomGameApiClient, parseStartParams } from './api.js';
 import { getRunAchievementsByIds } from '../../app/shared/run-achievements.js';
@@ -71,6 +72,10 @@ const App = {
     PrepScreen,
     ReplayScreen, RunCompleteScreen, RunSummaryScreen, ProfileScreen,
     FriendsScreen, LeaderboardScreen, HistoryScreen, WikiScreen, WikiDetailScreen, RecipesScreen,
+    PrepBook: fieldBuild ? defineAsyncComponent(async () => {
+      await import('./home-field/field.css');
+      return FieldWindow;
+    }) : null,
     FusionAnimationLabScreen, HomeFieldPreviewScreen, SettingsScreen, SupportAdminScreen, TutorialPopup, HomeSocialSidebar
   },
   setup() {
@@ -362,7 +367,14 @@ const App = {
       return mode === 'always' || mode === 'auto';
     }
 
-    function openGameSidebarPanel(panel) {
+    const prepBook = ref(null);
+    const useBook = computed(() => state.screen === 'prep' && state.gameRun && presentation(state).immersive);
+    function openGameSidebarPanel(panel, origin) {
+      if (panel === 'recipes' && useBook.value && prepBook.value) {
+        closeGameSidebarPanel();
+        prepBook.value.resume(origin || document.querySelector('.game-prep-navigation .home-action-btn--recipes'));
+        return;
+      }
       state.gameSidebarPanel = panel;
     }
 
@@ -667,7 +679,7 @@ const App = {
     };
 
     return {
-      fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
+      prepBook, useBook, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
       shellScreenRegistry,
@@ -755,6 +767,7 @@ const App = {
           </button>
         </div>
 
+        <PrepBook v-if="useBook" ref="prepBook" :key="state.gameRun.id" :prep="true" :state="state" :t="t" :actions="fieldActions" />
         <home-social-sidebar
           :open="!!state.gameSidebarPanel"
           :panel="state.gameSidebarPanel"
@@ -774,7 +787,7 @@ const App = {
           @accept-challenge="acceptChallenge"
           @decline-challenge="declineChallenge"
           @set-mobile-action-mode="state.mobileHomeActionsMode = $event"
-          @switch-panel="state.gameSidebarPanel = $event"
+          @switch-panel="openGameSidebarPanel($event)"
         />
 
         <div v-if="state.screen !== 'prep' && gameSidebarMode() === 'menu' && state.menuOpen" class="home-menu-actions game-menu-actions">
@@ -804,7 +817,7 @@ const App = {
           <button class="home-action-btn home-action-btn--friends" :aria-label="t.friends" @click="openGameSidebarPanel('friends')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19c0-2.2-1.8-4-4-4s-4 1.8-4 4m12 0c0-1.6-1-3-2.4-3.6M4 19c0-1.6 1-3 2.4-3.6M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm6-1a2.4 2.4 0 1 0 0-4.8M6 11a2.4 2.4 0 1 1 0-4.8"/></svg>
           </button>
-          <button class="home-action-btn home-action-btn--recipes" :class="{ 'home-action-btn--fusion-candidate': hasFusionCandidates }" :aria-label="t.recipes" @click="openGameSidebarPanel('recipes')">
+          <button class="home-action-btn home-action-btn--recipes" :class="{ 'home-action-btn--fusion-candidate': hasFusionCandidates }" :aria-label="t.recipes" data-testid="prep-book" :data-book-trigger="useBook || null" :disabled="useBook && !prepBook" @click="openGameSidebarPanel('recipes', $event.currentTarget)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg>
           </button>
           <button class="home-action-btn home-action-btn--settings" :aria-label="t.settings" @click="openGameSidebarPanel('settings')">

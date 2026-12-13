@@ -1,5 +1,6 @@
+@import './book.css';
 /* Keep shell chrome and the play rectangle on the same inset contract. */
-.game-application:has(.field-shell) {
+.game-application:has(.field-shell), .prep-book {
   --ft: calc(var(--tg-safe-area-inset-top, var(--app-safe-area-top)) + var(--tg-content-safe-area-inset-top, 0px) + 6px);
   --fb: calc(var(--tg-safe-area-inset-bottom, var(--app-safe-area-bottom)) + var(--tg-content-safe-area-inset-bottom, 0px) + 6px);
   --fl: calc(var(--tg-safe-area-inset-left, var(--app-safe-area-left)) + var(--tg-content-safe-area-inset-left, 0px) + 6px);
@@ -322,36 +323,8 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .field-panel .primary { background: #ffc65c; color: #30200c; }
 .field-panel .home-wallet-links a { display: inline-flex; align-items: center; min-height: 46px; }
 .field-panel .home-wallet-bundle { text-align: left; }
-.field-panel .wiki-category-tabs { flex-wrap: wrap; }
-.field-panel .wiki-entry-card, .field-panel .wiki-related-card { text-align: left; }
-.field-panel .wiki-category-tab.active { background: var(--sage); color: white; }
-.field-panel .artifact-catalog-browser { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
-.field-panel[data-page=artifact] :is(.recipes-cover, .artifact-catalog-grid-panel),
-.field-panel .artifact-catalog-detail-close { display: none; }
-.field-panel .artifact-catalog-detail {
-  position: static;
-  padding: 4px;
-  max-height: none;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-@media (max-width: 720px) {
-  .field-panel .wiki-category-tab { padding-inline: 8px; }
-}
-
-.field-panel .wiki-category-tab.active small { color: inherit; }
-.field-panel .artifact-catalog-group-board button {
-  padding: 0;
-  min-width: 0;
-  min-height: 0;
-  border: none;
-  background: transparent;
-}
-.field-panel .artifact-catalog-recipe-artifact { padding: 0; }
-
 /* Woodland materials stay inside the field, including the top-layer dialog. */
-.field-shell {
+.field-shell, .prep-book {
   --pine: #092e29;
   --cream: #fff6da;
   --honey: #ffdf91;
@@ -436,7 +409,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   border-radius: 50%;
 }
 /* Light reading surface retains contrast for existing embedded pages. */
-.field-dialog:not(.journal-open) .field-panel:not([data-page=menu], [data-page=squad], [data-page=skins], :has(> .grove)) {
+.field-dialog:not(.journal-open, .field-large) .field-panel:not([data-page=menu], [data-page=squad], [data-page=skins], :has(> .grove)) {
   background: #faf4df;
   color: var(--ink);
   margin: 6px;

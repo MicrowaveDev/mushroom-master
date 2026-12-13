@@ -1,0 +1,24 @@
+{
+  "stage": "H7",
+  "issue": 11,
+  "base": "67dd5433ca3bc64f6159af28e7df16364212e314",
+  "coreBase": "aab16716ba460b8f69289c69a2f8d2c77ebd6ad0",
+  "reviewer": "review_h7",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "40ae2d0872b2d94c91517b4a7d7ced6523fa9a17fa2514ede11ec176d8781641",
+  "verifiedFiles": 318,
+  "verdict": "PASS",
+  "scope": "Local H7 only",
+  "verification": "Независимый ревьюер сверил обе базы, повторил proof.py, проверку всех хешей и git diff --check в обоих репозиториях. Серверы и сборки не перезапускал, проверил тесты и хешированные результаты. Физический Telegram вне локальной приёмки.",
+  "criteria": {
+    "AC1": {"result":"PASS","evidence":["proof.py","raw/input.log","raw/before/"],"finding":"G7 и H1–H6 сверены с историческими версиями, девять исходных кадров."},
+    "AC2": {"result":"PASS","evidence":["web/src/home-field/eligibility.js","web/src/main.js","raw/modes.log","raw/classic.log"],"finding":"Closed-pilot без параметров, обычная сборка, Classic, прямые ссылки, принудительный откат, отключённый режим и другой герой."},
+    "AC3": {"result":"PASS","evidence":["web/src/home-field/FieldBook.js","tests/game/home-field-book.spec.js:73,217","raw/frames/375-retry.png","raw/frames/375-long.png"],"finding":"Поиск, фильтрация, пустой результат, сбой списка, ожидание, пустая статья, повтор, закрытые разделы и возврат от Кирта."},
+    "AC4": {"result":"PASS","evidence":["web/src/home-field/FieldBook.js","vendor/backpack-game-core/tests/client-view-model.test.js","raw/frames/375-missing.png","raw/verified.log"],"finding":"Доступны 19 результатов, состав, характеристики, обратные ссылки и различимые источники. Вложенная цепочка проверена на синтетических данных."},
+    "AC5": {"result":"PASS","evidence":["web/src/home-field/FieldWindow.js","raw/browser.log","raw/verified.log"],"finding":"Один GameDialog, пауза, фокус, сохранение фильтров и точной прокрутки, Escape, история и имитация Telegram Back."},
+    "AC6": {"result":"PASS","evidence":["tests/game/home-field-book.spec.js:134","raw/verified.log","handoff.md"],"finding":"RU/EN, выбор предмета, сворачивание, открытие, закрытие и Back. Совпали интерфейс и полный ответ забега, оба счётчика /api/ пусты."},
+    "AC7": {"result":"PASS","evidence":["web/src/home-field/book.css","raw/frames/","raw/pilot/"],"finding":"Сверены JSON перед PNG обоих основных размеров на поляне и подготовке, также 375 px и образец H3a. 27 проверок геометрии без замечаний, четыре размера, Tab, отступы, reduced motion."},
+    "AC8": {"result":"PASS","evidence":["tests/game/playwright.config.js:18","docs/user-flows.md","raw/core.log","raw/unit.log","raw/build.log","raw/pilot.log","raw/verified.log","raw/browser.log","raw/classic.log"],"finding":"531 тест ядра, 675 игровых, 56 браузерных, обе сборки, 139 пар PNG/JSON."}
+  },
+  "optional": [{"priority":"P3","file":"web/src/home-field/book.css:78","frame":"raw/frames/375-missing.png","finding":"При отсутствии mirrorloop_knot отключённая строка «Запись недоступна» сохраняет стрелку. Кнопка корректно отключена. Можно ограничить стрелку селектором :enabled."}]
+}
