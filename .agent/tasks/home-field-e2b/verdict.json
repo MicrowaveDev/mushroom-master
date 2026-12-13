@@ -1,0 +1,23 @@
+{
+  "stage": "E2b",
+  "issue": 11,
+  "base": "421a2225f670b475e394793ba9fa0b201a9283ce",
+  "reviewer": "review_e2b",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "b2db582158f95fe87c78228cc84c60f212540f16f50cfe7f7fb6b569f84f9284",
+  "verification": "56/56",
+  "verdict": "PASS",
+  "scope": "Closed pilot E2b only. C AC6 remains deferred to #12. Full E2E and actual devices remain with F.",
+  "criteria": {
+    "AC1": {"status":"PASS","proof":["check.py","raw/check.log","raw/exclusion.log"],"finding":"Повторная проверка 159 хешей E2a и сборок совпала с отчётом. Точный лист 4a55ad50… только в пилоте. Обычная сборка сохраняет прежний публичный лист 404cb25e…. Оба серверных флага по умолчанию выключены."},
+    "AC2": {"status":"PASS","proof":["web/src/home-field/eligibility.js","pilot.mjs","raw/pilot.log","raw/dev.log"],"finding":"Подтверждены реальная SQLite, матрица допуска и свежий forced bootstrap с нулём запросов поля. Ревьюер дополнительно проверил 48 сочетаний режима, query, флагов, рендерера и выбора в памяти."},
+    "AC3": {"status":"PASS","proof":["web/src/composables/useAuth.js","web/src/pages/HomeScreen.js","tests/game/home-field-recovery.spec.js","raw/recovery.log"],"finding":"Пустой выбор открывает поле с переходом к выбору героя без старта. Смена на Lomie исключает поле, возврат к Thalla восстановлен. Нет устаревшего старта."},
+    "AC4": {"status":"PASS","proof":["web/src/home-field/mountField.js","raw/recovery.log","raw/screenshots/*-classic.*"],"finding":"Проверены schema, отсутствующий и повреждённый atlas, герой, ворота и трава. События однократны. Start и Resume приводят в prep на обоих размерах."},
+    "AC5": {"status":"PASS","proof":["web/src/home-field/HomeField.js","web/src/home-field/mountField.js","raw/recovery.log","raw/regression.log"],"finding":"Canvas работает без WebGL. Недоступность контекста приводит к webgl и классике."},
+    "AC6": {"status":"PASS","proof":["web/src/home-field/HomeField.js","tests/game/home-field-recovery.spec.js","raw/recovery.log"],"finding":"Один дедлайн от mount. Замеры предупреждения 5000,6 и 5001,1 мс с учётом планировщика. Ревьюер повторил позднее разрешение импорта в памяти и получил timeout, classic и ноль вызовов подготовки или монтажа. Тест частичной сцены проверяет остановку цикла и удаление canvas."},
+    "AC7": {"status":"PASS","proof":["web/src/home-field/mountField.js","raw/recovery.log"],"finding":"Независимо проверена дедупликация для трёх объектов leaf_sprout_01. Получено одно событие с верными ID и путём. Playwright подтверждает доступность Journey."},
+    "AC8": {"status":"PASS","proof":["web/home-field-pilot.js","tests/game/home-field-cache.test.js","raw/pilot.log"],"finding":"Повторный тест изменения байта прошёл. Все 14 ресурсов с единым составным v, включая JSON и вложенный PNG."},
+    "AC9": {"status":"PASS","proof":["raw/unit.log","raw/recovery.log","raw/regression.log","raw/list.log","raw/build.log","raw/ordinary.log","raw/validate.log","raw/ordinary-validation.log","raw/screenshots/","isolated.sh","handoff.md"],"finding":"Сверены 673 unit, 19 recovery, 43 regression, обе сборки и валидации. Ревьюер открыл 12 JSON, затем PNG обоих размеров и последовательности движения. Поле и основные действия доступны. Изолированное обнаружение 118 тестов в 20 файлах. git diff --check и bash -n прошли."}
+  },
+  "openFindings": []
+}

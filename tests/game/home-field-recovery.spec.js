@@ -1,0 +1,210 @@
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import { repoRoot } from '../../app/shared/repo-root.js';
+import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
+import { captureScreenshot, assertImagesLoaded } from './screenshot-capture.js';
+
+const shots = path.join(repoRoot, '.agent/tasks/home-field-e2b/raw/screenshots');
+const engine = /\/assets\/mountField-[\w-]+\.js/;
+const sizes = { mobile: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
+const stage = page => page.getByTestId('home-field-stage');
+const ready = page => expect(stage(page)).toHaveAttribute('aria-busy', 'false', { timeout: 6500 });
+
+async function setup(page, request, overrides = {}, hero = 'thalla') {
+  await resetDevDb(request);
+  const user = await createSession(request, {});
+  if (hero) await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: hero });
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    Object.assign(json.data.homeField, { enabled: true }, overrides);
+    await route.fulfill({ response, json });
+  });
+  await page.addInitScript(key => {
+    localStorage.setItem('sessionKey', key);
+    window.logs = [];
+    const warn = console.warn;
+    console.warn = (event, data, ...rest) => {
+      if (String(event).startsWith('home_field_')) window.logs.push([event, data, performance.now()]);
+      warn(event, data, ...rest);
+    };
+    new MutationObserver(() => {
+      if (document.querySelector('[data-testid=home-field-stage]')) window.start ??= performance.now();
+    }).observe(document, { childList: true, subtree: true });
+  }, user.sessionKey);
+  const urls = [];
+  page.on('request', r => urls.push(r.url()));
+  page.on('pageerror', error => console.error('Page error', error.message));
+  return urls;
+}
+
+async function classic(page, reason) {
+  // A cached dashboard may render while bootstrap is still refreshing.
+  if (reason) await page.waitForFunction(() => window.logs.length, null, { timeout: 6800 });
+  else await page.waitForLoadState('networkidle');
+  await expect(page.getByTestId('home-screen')).toBeVisible({ timeout: 6800 });
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await page.getByTestId('home-start-run').click({ trial: true, timeout: 3000 });
+  const logs = await page.evaluate(() => window.logs.map(([event, data, time]) => [event, data, time - (window.start ?? time)]));
+  console.log('classic', logs);
+  expect(logs.map(row => row.slice(0, 2))).toEqual(reason ? [['home_field_fallback', { reason }]] : []);
+  if (reason && reason !== 'forced') expect(logs[0][2]).toBeLessThan(5200);
+  if (reason === 'timeout') expect(logs[0][2]).toBeGreaterThan(4850);
+}
+
+for (const [name, config] of Object.entries({
+  disabled: { enabled: false }, forced: { enabled: false, forceFallback: true }, unsupported: { renderer: 'other' }
+})) {
+  test('[Req 15-L] pre-import ' + name, async ({ page, request }) => {
+    const urls = await setup(page, request, config);
+    await page.goto('/home');
+    await classic(page, name === 'forced' ? 'forced' : null);
+    expect(urls.some(url => engine.test(url))).toBe(false);
+  });
+}
+
+test('[Req 15-A] [Req 15-E] fresh empty roster and picker', async ({ page, request }) => {
+  const urls = await setup(page, request, {}, null);
+  await page.goto('/home');
+  await ready(page);
+  await expect(page.locator('.field-empty')).toBeVisible();
+  await expect(page.getByTestId('gate-arena')).toHaveAccessibleName(await page.getByTestId('field-action').innerText());
+  await page.getByTestId('field-action').click();
+  await expect(page.locator('.home-mushroom-row').first()).toBeFocused();
+  expect(urls.some(url => /game-run\/start|spritesheet/.test(url))).toBe(false);
+});
+
+test('[Req 15-A] [Req 15-K] only approved roster selection can reopen', async ({ page, request }) => {
+  const urls = await setup(page, request);
+  await page.goto('/home');
+  await ready(page);
+  await page.getByTestId('gate-arena').click();
+  await page.getByTestId('home-field-classic').click();
+  const selected = page.locator('.home-mushroom-row--active');
+  const index = await selected.evaluate(el => [...document.querySelectorAll('.home-mushroom-row')].indexOf(el));
+  await page.locator('.home-mushroom-row:not(.home-mushroom-row--active)').first().click();
+  await expect(page.getByTestId('home-field-reopen')).toHaveCount(0);
+  await expect(page.locator('.home-mushroom-row').nth(index)).not.toHaveClass(/row--active/);
+  expect(urls.some(url => url.endsWith('/api/game-run/start'))).toBe(false);
+  urls.length = 0;
+  await page.reload();
+  await classic(page);
+  expect(urls.some(url => engine.test(url))).toBe(false);
+  await page.locator('.home-mushroom-row').nth(index).click();
+  await ready(page);
+  expect(urls.some(url => url.endsWith('/api/game-run/start'))).toBe(false);
+});
+
+for (const [name, failure] of Object.entries({
+  schema: null, import: engine, atlas: /main\.json\?/, malformed: /main\.json\?/,
+  corrupt: /spritesheet\.png\?/, gate: /arena_mushroom_arch\.png\?/, hero: /spritesheet\.png\?/, grass: /grass_base_01\.png\?/, renderer: null
+})) {
+  test('[Req 15-L] recover from ' + name, async ({ page, request }) => {
+    await setup(page, request, name === 'schema' ? { mapVersion: 'invalid' } : {});
+    if (failure) await page.route(failure, route => {
+      if (name === 'malformed') return route.fulfill({ json: {} });
+      if (name === 'corrupt') return route.fulfill({ contentType: 'image/png', body: 'not an image' });
+      return route.abort();
+    });
+    if (name === 'renderer') await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+    await page.goto('/home');
+    await classic(page, name === 'renderer' ? 'webgl' : name === 'schema' ? 'schema' : 'atlas');
+  });
+}
+
+for (const late of ['import', 'image']) {
+  test('[Req 15-L] single startup deadline and late ' + late, async ({ page, request }) => {
+    await setup(page, request);
+    const release = Promise.withResolvers();
+    let pending = false;
+    const pattern = late === 'import' ? engine : /spritesheet\.png\?/;
+    if (late === 'image') await page.route(engine, async route => {
+      await new Promise(resolve => setTimeout(resolve, 1300));
+      await route.continue();
+    });
+    await page.route(pattern, async route => {
+      pending = true;
+      await release.promise;
+      await route.continue();
+    });
+    await page.goto('/home', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => pending).toBe(true);
+    const host = await stage(page).elementHandle();
+    if (late === 'image') expect(await host.evaluate(el => !!el.fieldGame?.loop.running)).toBe(true);
+    await classic(page, 'timeout');
+    const done = page.waitForResponse(pattern, { timeout: 3000 }).catch(() => null);
+    release.resolve();
+    const response = await done;
+    if (late === 'import') {
+      await page.evaluate(async url => {
+        await import(url);
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }, response.url());
+    }
+    await expect.poll(() => host.evaluate(el => !el.querySelector('canvas') && !el.fieldGame?.loop.running)).toBe(true);
+    if (late === 'import') expect(await host.evaluate(el => !!el.fieldGame)).toBe(false);
+    await classic(page, 'timeout');
+  });
+}
+
+test('[Req 15-L] missing decoration once on Canvas', async ({ page, request }) => {
+  await setup(page, request);
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type.includes('webgl') ? null : original.call(this, type, ...args);
+    };
+  });
+  await page.route(/leaf_sprout_01.png\?/, route => route.abort());
+  await page.goto('/home');
+  await ready(page);
+  expect(await stage(page).evaluate(el => el.fieldGame.renderer.type)).toBe(1);
+  await page.getByTestId('gate-journey').press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await page.evaluate(() => window.logs.map(row => row.slice(0, 2)))).toEqual([
+    ['home_field_asset_failed', { assetId: 'leaf_sprout_01', path: '/home-field/props/leaf_sprout_01.png' }]
+  ]);
+});
+
+for (const [size, viewport] of Object.entries(sizes)) {
+  test('[Req 15-B] [Req 15-L] versioned field and working classic ' + size, async ({ page, request }) => {
+    const urls = await setup(page, request);
+    await page.setViewportSize(viewport);
+    await page.goto('/home');
+    await ready(page);
+    const assets = urls.filter(url => url.includes('/home-field/')).map(url => new URL(url));
+    expect(assets).toHaveLength(14);
+    const version = assets[0].searchParams.get('v');
+    expect(version).toMatch(/^[a-f0-9]{8}-[a-f0-9]{16}$/);
+    expect(assets.every(url => url.searchParams.get('v') === version)).toBe(true);
+    console.log(size, assets.map(url => url.pathname + url.search));
+    const boxes = [];
+    for (const id of ['gate-arena', 'gate-journey', 'field-action', 'home-field-classic']) {
+      const node = page.getByTestId(id);
+      await expect(node).toBeInViewport({ ratio: 1 });
+      await node.click({ trial: true });
+      const b = await node.boundingBox();
+      for (const a of boxes) expect(a.x + a.width <= b.x || b.x + b.width <= a.x ||
+        a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
+      boxes.push(b);
+    }
+    await page.keyboard.press('Tab');
+    await assertImagesLoaded(page);
+    await captureScreenshot(page, shots, size + '-field.png', { description: 'Eligible pilot Home' });
+    await page.route(/journey_gate_under_construction.png\?/, route => route.abort());
+    await page.reload();
+    await classic(page, 'atlas');
+    await assertImagesLoaded(page);
+    const start = page.getByTestId('home-start-run');
+    await expect(start).toBeInViewport({ ratio: 1 });
+    await captureScreenshot(page, shots, size + '-classic.png', { description: 'Classic after missing gate' });
+    await start.click();
+    await waitForPrepReady(page);
+    await page.goto('/home');
+    await page.waitForFunction(() => window.logs.some(([event]) => event === 'home_field_fallback'), null, { timeout: 6800 });
+    await expect(page.getByTestId('home-resume-run')).toBeVisible();
+    await page.getByTestId('home-resume-run').click();
+    await waitForPrepReady(page);
+  });
+}

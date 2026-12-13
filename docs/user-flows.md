@@ -182,8 +182,20 @@ Development checkpoint E1 (real runs)
   Test: PLAYWRIGHT_SPEC=home-field-playable.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e1/raw/screenshots/{mobile,desktop}-{clean,walk,resume,return}.png
 
+Closed pilot E2b (authenticated /home, issue #11)
+  Build with npm run game:build -- --mode closed-pilot. Serve tmp/closed-pilot/dist only in isolation.
+  [Req 15-A/E] With HOME_FIELD_ENABLED=true and renderer phaser, Thalla B opens the field.
+  No selection opens a locked Arena with a picker. Other heroes stay on Classic.
+  Switch via Classic to recheck eligibility. The query alone cannot enable the pilot.
+  [Req 15-L] HOME_FIELD_FORCE_FALLBACK=true wins on fresh bootstrap before import.
+  Missing critical art, bad schema, failed renderer or five-second startup timeout
+  restore Classic on /home. A missing prop is skipped. Ordinary builds exclude the playable scene.
+  Test: PLAYWRIGHT_SPEC=home-field-recovery.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-e2b/raw/screenshots/{mobile,desktop}-{field,classic}.png
+  For repeat runs preserving evidence, use .agent/tasks/home-field-e2b/isolated.sh via bash.
+
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
-  Screen: home → HomeScreen.js → HomeFieldCanvasScene.js (Phaser canvas)
+  Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)
   Plan: docs/home-field-ingame-plan.md
   Screenshot: screenshots/run/solo-01-home-hub-mobile.png, screenshots/run/solo-01-home-hub-desktop.png
   Layout preview: /home-field-preview → HomeFieldPreviewScreen.js

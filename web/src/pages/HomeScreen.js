@@ -4,7 +4,8 @@ import { getSeasonProgressSummary } from '../../../app/shared/season-levels.js';
 import { artifactFusionRecipes } from '../../../app/shared/artifact-fusions.js';
 import { buildFriendInviteLink, shareTelegramText } from '../helpers/telegram-links.js';
 import { arenaState } from '../home-field/ui/arena.js';
-import { HomeField, playground } from '../home-field/HomeField.js';
+import { fieldMode, fallback } from '../home-field/eligibility.js';
+import { HomeField } from '../home-field/HomeField.js';
 
 function normalizeProgression(progression = {}) {
   return Object.fromEntries(Object.entries(progression).map(([id, entry]) => [
@@ -21,7 +22,7 @@ function normalizeProgression(progression = {}) {
 
 export const HomeScreen = {
   name: 'HomeScreen',
-  components: { CoreHomeScreen, HomeField },
+  components: HomeField ? { CoreHomeScreen, HomeField } : { CoreHomeScreen },
   props: [
     'startFieldRun', 'resumeFieldRun', 'state', 't', 'activeMushroom', 'builderTotals',
     'renderArtifactFigure', 'getArtifact', 'getMushroom',
@@ -58,10 +59,11 @@ export const HomeScreen = {
     };
   },
   computed: {
-    showFieldOption() {
-      return playground && this.state.sessionKey && this.state.bootstrapReady
-        && this.state.bootstrap?.player?.id && !this.state.bootstrap.homeField?.forceFallback;
+    mode() {
+      return this.state.sessionKey && this.state.bootstrapReady && this.state.bootstrap?.player?.id
+        ? fieldMode(this.state.bootstrap) : 'classic';
     },
+    showFieldOption() { return this.mode === 'field'; },
     normalizedState() {
       const source = this.state;
       const bootstrap = source.bootstrap || {};
@@ -93,6 +95,14 @@ export const HomeScreen = {
       };
     }
   },
+  watch: {
+    mode: {
+      immediate: true,
+      handler(mode) {
+        if (mode === 'forced') fallback('forced');
+      }
+    }
+  },
   methods: {
     async performArena(intent, depart) {
       const { hero, run, locked } = arenaState(this.normalizedState.bootstrap);
@@ -120,7 +130,7 @@ export const HomeScreen = {
     }
   },
   template: `
-    <HomeField v-if="showFieldOption && !useClassic" :t="normalizedText" :state="normalizedState"
+    <HomeField :key="normalizedState.bootstrap.activeCharacterId" v-if="showFieldOption && !useClassic" :t="normalizedText" :state="normalizedState"
       :perform-arena="performArena" @picker="openRoster" @classic="useClassic = true" />
     <button v-if="showFieldOption && useClassic" type="button" class="secondary"
       data-testid="home-field-reopen" @click="useClassic = false">{{ t.homeFieldOpen }}</button>

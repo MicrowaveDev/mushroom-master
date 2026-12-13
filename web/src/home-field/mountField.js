@@ -6,13 +6,13 @@ import { bindInput } from './navigation/input.js';
 import Phaser from 'phaser';
 import map from '../../../app/shared/home-field/home-field-map.json';
 import registry from '../../../app/shared/home-field/home-field-assets.json';
+import { validateAll } from '../../../app/shared/home-field/home-field-validator.js';
 import { fieldCamera } from './camera.js';
 
 // Dev, test and explicitly approved closed build only. Draft gait tracked in #12.
 const draft = 'thalla-draft';
 const rows = { down: 0, up: 1, left: 2, right: 3 };
-const terrain = map.layers.find(layer => layer.id === 'terrain').tiles;
-const objects = map.layers.find(layer => layer.id === 'objects').objects;
+
 const marker = 'mushroom_cap_red_spotted';
 // Trim transparent padding for hit testing. Map gate coordinates are visual
 // centers, distinct from the movement triggers (owned by navigation).
@@ -34,22 +34,64 @@ function light(scene, key, stops) {
   texture.refresh();
 }
 
+export async function prepareField(config, hero, signal) {
+  if (config.mapVersion !== 'home_field_v' + map.version || !config.assetVersion || !validateAll(registry, map).ok) {
+    throw Object.assign(new Error('Invalid field configuration'), { reason: 'schema' });
+  }
+  const terrain = map.layers.find(layer => layer.id === 'terrain').tiles;
+  const objects = map.layers.find(layer => layer.id === 'objects').objects;
+  const critical = new Set([...terrain, ...objects.filter(o => o.hotspotId)].map(item => item.assetId));
+  if (hero !== 'thalla') critical.add(marker);
+  const suffix = '?v=' + encodeURIComponent(config.assetVersion + '-' + (import.meta.env.FIELD_VERSION || 'dev'));
+  let atlas;
+  if (hero === 'thalla' && !import.meta.env.DEV) {
+    const response = await fetch('/home-field/atlases/main.json' + suffix, { signal });
+    if (!response.ok) throw new Error('Missing pilot atlas');
+    const bytes = await response.arrayBuffer();
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    if (Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('') !== import.meta.env.FIELD_ATLAS_HASH) {
+      throw new Error('Unexpected pilot atlas');
+    }
+    atlas = JSON.parse(new TextDecoder().decode(bytes));
+    atlas.textures[0].image += suffix;
+  }
+  return { atlas, suffix, terrain, objects, critical, signal };
+}
+
 class Meadow extends Phaser.Scene {
   preload() {
-    if (this.game.hero() === 'thalla') {
-      if (import.meta.env.DEV) this.load.image(draft, '/src/home-field/dev/thalla-draft.png');
-      else this.load.multiatlas(draft, '/home-field/atlases/main.json', '/home-field/atlases/');
-    }
+    const { atlas, suffix, terrain, objects, critical, signal } = this.game.fieldAssets;
+    if (signal.aborted) return;
     const ids = new Set([...terrain, ...objects].map(item => item.assetId));
     ids.add(marker);
-    for (const asset of registry.assets) {
-      if (ids.has(asset.id) && asset.status === 'approved') {
-        this.load.image(asset.id, asset.publicPath);
-      }
+    const assets = registry.assets.filter(asset => ids.has(asset.id) && asset.status === 'approved');
+    this.load.on('loaderror', file => {
+      if (!signal.aborted && (critical.has(file.key) || !ids.has(file.key))) this.game.failField('atlas');
+    });
+    if (this.game.hero() === 'thalla') {
+      if (import.meta.env.DEV) this.load.image(draft, '/src/home-field/dev/thalla-draft.png');
+      else this.load.multiatlas(draft, atlas, '/home-field/atlases/');
     }
+    for (const asset of assets) this.load.image(asset.id, asset.publicPath + suffix);
   }
 
   create() {
+    const { critical, signal } = this.game.fieldAssets;
+    if (signal.aborted) return;
+    if (this.game.hero() === 'thalla') critical.add(draft);
+    for (const id of critical) {
+      if (!this.textures.exists(id)) return this.game.failField('atlas');
+    }
+    try {
+      this.drawMeadow();
+    } catch {
+      this.game.failField('webgl');
+    }
+  }
+
+  drawMeadow() {
+    const { terrain, objects } = this.game.fieldAssets;
+    const missing = new Set();
     // One world pixel of bleed prevents hairline seams at fractional zoom.
     const cell = map.world.tileSize + 1;
     for (const tile of terrain) {
@@ -65,6 +107,14 @@ class Meadow extends Phaser.Scene {
     const gates = [];
     const sprouts = [];
     for (const obj of objects) {
+      if (!this.textures.exists(obj.assetId)) {
+        if (!missing.has(obj.assetId)) {
+          missing.add(obj.assetId);
+          const asset = registry.assets.find(asset => asset.id === obj.assetId);
+          console.warn('home_field_asset_failed', { assetId: obj.assetId, path: asset.publicPath });
+        }
+        continue;
+      }
       if (!obj.hotspotId) {
         const size = obj.id.startsWith('bush') ? 330 : obj.assetId === marker ? 118 : 184;
         const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, obj.y > 800 ? 0.68 : 0.5)
@@ -83,7 +133,7 @@ class Meadow extends Phaser.Scene {
       gates.push({ sprite, light, labelKey: map.hotspots.find(h => h.id === obj.hotspotId).labelKey });
     }
 
-    this.textures.get(marker).add('player', 0, ...frames.player);
+    if (this.textures.exists(marker)) this.textures.get(marker).add('player', 0, ...frames.player);
     if (import.meta.env.DEV && this.textures.exists(draft)) {
       // Exclude only the eight transparent side columns so the bounds fit at both walk limits.
       const sheet = this.textures.get(draft);
@@ -92,7 +142,7 @@ class Meadow extends Phaser.Scene {
     const { x, y } = map.spawn;
     const halo = this.add.image(x, y - 46, 'gold').setAlpha(0.45).setDepth(y - 2);
     const shadow = this.add.ellipse(x, y, 112, 26, 0x213521, 0.36).setName('shadow').setDepth(y - 1);
-    const player = this.add.image(x, y, marker, 'player').setName('player').setOrigin(0.5, 1).setDepth(y);
+    const player = this.add.image(x, y, ...(this.textures.exists(draft) ? [draft, 0] : [marker, 'player'])).setName('player').setOrigin(0.5, 1).setDepth(y);
     const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(2000);
     const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
     const effects = this.game.effects = meadowEffects(this, player, gates, sprouts);
@@ -170,9 +220,9 @@ class Meadow extends Phaser.Scene {
   }
 }
 
-export function mountField(host, ready, layout, hero) {
-  const game = new Phaser.Game({
-    type: Phaser.AUTO,
+export function mountField(host, ready, layout, hero, assets, fail) {
+  const create = type => new Phaser.Game({
+    type,
     parent: host,
     width: host.clientWidth,
     height: host.clientHeight,
@@ -182,6 +232,15 @@ export function mountField(host, ready, layout, hero) {
     banner: false,
     scene: Meadow
   });
+  let game;
+  try {
+    game = create(Phaser.AUTO);
+  } catch {
+    host.replaceChildren();
+    game = create(Phaser.CANVAS);
+  }
+  game.fieldAssets = assets;
+  game.failField = fail;
   game.hero = hero;
   // Playwright observes the real Phaser loop, including after DOM removal.
   if (import.meta.env.MODE === 'home-field-test') host.fieldGame = game;

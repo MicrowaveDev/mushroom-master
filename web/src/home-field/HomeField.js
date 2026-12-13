@@ -1,10 +1,8 @@
 import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-view-model';
 import { arenaIntent, arenaState } from './ui/arena.js';
+import { fallback, fieldBuild } from './eligibility.js';
 
-const development = import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test';
-export const playground = development && new URLSearchParams(window.location.search).get('field') === '1';
-
-export const HomeField = {
+export const HomeField = !fieldBuild ? null : {
   name: 'HomeField',
   props: ['t', 'state', 'performArena'],
   emits: ['classic', 'picker'],
@@ -89,29 +87,52 @@ export const HomeField = {
     }
   },
   async mounted() {
-    if (!development && import.meta.env.MODE !== 'closed-pilot') return;
+    // Keep the import itself behind a local Vite constant so ordinary builds emit no scene chunk.
+    if (!import.meta.env.DEV && import.meta.env.MODE !== 'home-field-test' && import.meta.env.MODE !== 'closed-pilot') return;
     this.backButton = window.Telegram?.WebApp?.BackButton;
     this.backButton?.onClick(this.back);
     this.syncBack();
     window.addEventListener('keydown', this.keyboard, true);
     const host = this.$refs.stage;
+    const controller = this.controller = new AbortController();
+    const { signal } = controller;
+    const deadline = performance.now() + 5000;
+    const fail = reason => {
+      if (signal.aborted) return;
+      controller.abort();
+      fallback(performance.now() >= deadline ? 'timeout' : reason);
+      this.$emit('classic');
+    };
+    this.timer = setTimeout(() => fail('timeout'), 5000);
+    const expired = () => {
+      if (performance.now() >= deadline) fail('timeout');
+      return signal.aborted;
+    };
+    let reason = 'webgl';
     try {
-      const { mountField } = await import('./mountField.js');
-      if (this.$refs.stage !== host) return;
-      // Phaser invokes field-ready with its event emitter as the listener context.
+      // Phaser itself probes 2D contexts during module evaluation.
+      if (!document.createElement('canvas').getContext('2d')) return fail(reason);
+      reason = 'atlas';
+      const { mountField, prepareField } = await import('./mountField.js');
+      if (expired()) return;
+      const assets = await prepareField(this.state.bootstrap.homeField, this.heroId, signal);
+      if (expired()) return;
+      reason = 'webgl';
       const vm = this;
       this.field = mountField(host, function ready() {
+        if (expired()) return;
+        clearTimeout(vm.timer);
         this.on('field-entry', vm.entry);
         vm.unsubscribe = () => this.off('field-entry', vm.entry);
         vm.ready = true;
-      }, targets => { this.targets = targets; }, () => this.heroId);
+      }, targets => { this.targets = targets; }, () => this.heroId, assets, fail);
     } catch (error) {
-      if (this.$refs.stage !== host) return;
-      console.error('Home Field initialization failed', error);
-      this.$emit('classic');
+      fail(error?.reason || reason);
     }
   },
   beforeUnmount() {
+    this.controller?.abort();
+    clearTimeout(this.timer);
     window.removeEventListener('keydown', this.keyboard, true);
     this.backButton?.offClick(this.back);
     this.backButton?.hide();

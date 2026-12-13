@@ -1,0 +1,83 @@
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
+import { chromium } from '@playwright/test';
+import puppeteer from 'puppeteer';
+import express from 'express';
+import { once } from 'node:events';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { api, createSession } from '../../../tests/game/e2e-helpers.js';
+
+process.env.SQLITE_STORAGE = mkdtempSync(tmpdir() + '/e2b-') + '/pilot.sqlite';
+process.env.DATABASE_URL = '';
+process.env.NODE_ENV = 'development';
+process.env.HOME_FIELD_ENABLED = 'false';
+process.env.HOME_FIELD_FORCE_FALLBACK = 'false';
+process.env.HOME_FIELD_RENDERER = 'phaser';
+const { createApp } = await import('../../../app/server/create-app.js');
+const backend = await createApp();
+const app = express();
+const dist = 'tmp/closed-pilot/dist';
+let ordinary = false;
+app.use((req, res, next) => ordinary ? backend(req, res, next) : next());
+app.use(express.static(dist));
+app.get('/home', (_, res) => res.sendFile('index.html', { root: dist }));
+app.use(backend);
+const server = app.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const baseURL = 'http://127.0.0.1:' + server.address().port;
+const browser = await chromium.launch({ executablePath: puppeteer.executablePath() });
+try {
+  const page = await browser.newPage({ baseURL });
+  page.setDefaultTimeout(9000);
+  const user = await createSession(page.request, {});
+  assert(existsSync(process.env.SQLITE_STORAGE));
+  console.log(process.env.SQLITE_STORAGE);
+  await page.addInitScript(key => localStorage.setItem('sessionKey', key), user.sessionKey);
+  const requests = [], warnings = [];
+  page.on('request', req => { if (/mountField-.*js|\/home-field\//.test(req.url())) requests.push(new URL(req.url()).pathname + new URL(req.url()).search); });
+  page.on('console', async msg => {
+    if (msg.text().startsWith('home_field_')) warnings.push(await msg.args()[1].jsonValue());
+  });
+  async function check(label, field, url = '/home') {
+    requests.length = warnings.length = 0;
+    const bootstrap = page.waitForResponse('**/api/bootstrap');
+    await page.goto(url, { waitUntil: 'networkidle' });
+    const { homeField, activeMushroomId } = (await (await bootstrap).json()).data;
+    assert.equal(homeField.enabled, process.env.HOME_FIELD_ENABLED === 'true');
+    assert.equal(homeField.forceFallback, process.env.HOME_FIELD_FORCE_FALLBACK === 'true');
+    await page.locator(field ? '[data-testid=home-field-stage][aria-busy=false] canvas' : '[data-testid=home-screen]').waitFor();
+    assert.equal(requests.filter(url => url.includes('mountField')).length, Number(field));
+    if (!field) assert.equal(requests.length, 0);
+    assert.deepEqual(warnings, homeField.forceFallback ? [{ reason: 'forced' }] : []);
+    console.log(label, activeMushroomId, homeField, requests, warnings);
+  }
+  process.env.HOME_FIELD_ENABLED = 'true';
+  await check('no selection', true);
+  await page.getByTestId('field-action').click();
+  await page.locator('.home-mushroom-row:focus').waitFor();
+  await api(page.request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+  process.env.HOME_FIELD_ENABLED = 'false';
+  await check('disabled query', false, '/home?field=1');
+  process.env.HOME_FIELD_ENABLED = 'true';
+  await check('approved', true);
+  assert(requests.some(url => url.includes('spritesheet.png?v=')));
+  process.env.HOME_FIELD_FORCE_FALLBACK = 'true';
+  await check('fresh rollback', false, '/home?field=1');
+  await page.getByTestId('home-start-run').click({ trial: true });
+  process.env.HOME_FIELD_FORCE_FALLBACK = 'false';
+  process.env.HOME_FIELD_RENDERER = 'unknown';
+  await check('unsupported', false);
+  process.env.HOME_FIELD_RENDERER = 'phaser';
+  const refreshed = page.waitForResponse('**/api/bootstrap');
+  await page.locator('.home-mushroom-row:not(.home-mushroom-row--active)').first().click();
+  await refreshed;
+  await check('unapproved', false, '/home?field=1');
+  await api(page.request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+  ordinary = true;
+  await check('ordinary build with enabled server and query', false, '/home?field=1');
+  await page.getByTestId('home-start-run').click({ trial: true });
+  console.log('PASS');
+} finally {
+  await browser.close();
+  server.close();
+}

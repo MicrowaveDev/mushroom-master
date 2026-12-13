@@ -1,3 +1,4 @@
+import { fieldMode, playground } from '../home-field/eligibility.js';
 import { createMushroomGameApiClient, parseStartParams } from '../api.js';
 import { projectLoadoutItems } from './loadout-projection.js';
 import { useTelegramWebApp } from './useTelegramWebApp.js';
@@ -288,7 +289,8 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       }
 
       const requestedScreen = urlParams.screen || state.screen;
-      if (!state.bootstrap.activeMushroomId && !AUTHENTICATED_NO_CHARACTER_SCREENS.has(requestedScreen)) {
+      const emptyPilot = requestedScreen === 'home' && !playground && fieldMode(state.bootstrap) === 'field';
+      if (!state.bootstrap.activeMushroomId && !emptyPilot && !AUTHENTICATED_NO_CHARACTER_SCREENS.has(requestedScreen)) {
         navigate('onboarding');
       } else if (urlMissingRequiredRunId) {
         navigate(fallbackScreenAfterBootstrap());

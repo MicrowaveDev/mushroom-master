@@ -27,8 +27,8 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | E1 | B, D | Playable development build | PASS |
 | E2a-dev | E1, user-selected C draft | Thalla on the development meadow | PASS |
 | E2a | E1, E2a-dev, [closed pilot exception](home-field-closed-pilot.json) | Animated scene | PASS |
-| E2b | E2a | Pilot eligibility and recovery | READY |
-| F | E2b | Closed pilot QA decision | PENDING |
+| E2b | E2a | Pilot eligibility and recovery | PASS |
+| F | E2b | Closed pilot QA decision | READY |
 
 Start from the hub with `npm run task:context -- mushroom-master`. In Mushroom read the linked plan, [game requirements §15](game-requirements.md#15-home-field-hub), [design §11](design-requirements.md#11-home-field-chibi-requirements) and [user flows](user-flows.md) before UI work. Use [script aliases](../app/scripts/README.md). Check prerequisites against the current checkout and evidence, not status alone. Missing or invalidated prerequisites block only dependent work. A changed interface or artifact reopens affected checks and reviews.
 
@@ -149,3 +149,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - 2026-12-13 · C · User retained [Thalla B, sheet 3](../.agent/tasks/home-field-c/stride-6825060/motion.html) for now. Verified all 193 hashes. The 2 px idle dip is fixed. [Backlog #12](https://github.com/MicrowaveDev/mushroom-master/issues/12) tracks alternating foot contact, visibility under the lantern, weight transfer, arm swing and repeat review. Only E2a-dev may use this exact draft pending AC6.
 - 2026-12-13 · E2a-dev · PASS · [evidence](../.agent/tasks/home-field-e2a-dev/evidence.md) · [independent review](../.agent/tasks/home-field-e2a-dev/verdict.json). 107 hashes verified. The exact Thalla B draft is available on authenticated development Home with `?field=1`. 672 unit, 30 regression and 5 new browser checks passed. The production build excludes the draft. Gait remains deferred in [#12](https://github.com/MicrowaveDev/mushroom-master/issues/12).
 - E2a · PASS · [evidence](../.agent/tasks/home-field-e2a/evidence.md) · [independent verdict](../.agent/tasks/home-field-e2a/verdict.json). 2026-12-13 · User approved B sheet 3 (4a55ad50…) for the closed pilot only. This exception supersedes the C prerequisite for that build only. C AC6 stays deferred in #12. Verified 159 hashes, 672 unit and 43 browser tests, isolated atlas, both builds and cancellation on navigation.
+- E2b · PASS · [evidence](../.agent/tasks/home-field-e2b/evidence.md) · [independent verdict](../.agent/tasks/home-field-e2b/verdict.json). Verified 56 files, 673 unit and 62 focused browser checks, both builds, real pilot with isolated SQLite, forced rollback, late loads and cache refresh. [F handoff](../.agent/tasks/home-field-e2b/handoff.md).
