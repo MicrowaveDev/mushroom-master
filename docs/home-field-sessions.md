@@ -22,9 +22,10 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | A2 | A1 | Camera and input contract | PASS |
 | B | A2 | Walkable field | PASS |
 | CS | A2, CR | Shared field style and selected references | PASS |
-| C | A2, CS | Thalla candidate evidence | BLOCKED |
+| C | A2, CS | Thalla candidate evidence | DEFERRED AC6 · [#12](https://github.com/MicrowaveDev/mushroom-master/issues/12) |
 | D | A2 | Accessible Home controls | PASS |
 | E1 | B, D | Playable development build | PASS |
+| E2a-dev | E1, user-selected C draft | Thalla on the development meadow | READY |
 | E2a | E1, C and human approval of the exact art | Animated scene | PENDING |
 | E2b | E2a | Pilot eligibility and recovery | PENDING |
 | F | E2b | Closed pilot QA decision | PENDING |
@@ -96,6 +97,12 @@ Before publishing, spawn a separate read-only reviewer for **this session**, inc
 - **Done** — walk from spawn into Arena, start one real solo run, return and resume that same run without creating another. Exercise direct shortcut, rejected request and retry. Resolve or abandon, then verify refreshed bootstrap, balances and spawn. Capture network counts and both viewport journeys. No production exposure.
 - **Review challenge** — switch heroes mid-route and attempt Journey. Neither action may start a stale run. Confirm public preview cannot mutate gameplay.
 
+### E2a-dev — Temporary Thalla on the development meadow
+
+- **Inputs and edits** — user decision on 2026-12-13. For the authenticated development field only, use [sheet 3](../.agent/tasks/home-field-c/stride-6825060/thalla.png) with SHA-256 `4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5`. This exception permits the preview while AC6 remains open. Keep the [independent review](../.agent/tasks/home-field-c/stride-6825060/verdict.json) unchanged. No further generation for this task.
+- **Done** — Thalla shows the chosen lantern sprite, facing, idle and walk at about 80 CSS px, anchored at the feet. Verify on mobile and desktop. Other heroes keep the previous marker. Preserve input, portals, reduced motion, classic Home and production exclusion.
+- **Review challenge** — switch heroes, redirect, stop and resume. Check for stale sprites, incorrect direction, displaced feet or retriggered runs. Evaluate integration separately from [the deferred gait issue](https://github.com/MicrowaveDev/mushroom-master/issues/12). This preview does not unlock production promotion.
+
 ### E2a — Approved art and animation
 
 - **Inputs and edits** — E1, C and explicit human approval tied to exact evidence. Own approved registry, review manifest, public assets, atlas build, scene animations and motion tests.
@@ -139,3 +146,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - CR · PASS · [evidence](../.agent/tasks/home-field-cr/evidence.md) · [independent verdict](../.agent/tasks/home-field-cr/verdict.json). All 23 reviewed hashes match. Build, both CLI checks and 671 tests passed on rerun. Inspect and attach the canonical portrait first. Thalla may use the June 26 sheet second for style and proportions only. The mobile comparisons remain exploratory. The wide robe and hidden legs in the first compact concept obscure the body silhouette. C remains paused before final art selection.
 - CS · PASS · [evidence](../.agent/tasks/home-field-cs/evidence.md) · [independent verdict](../.agent/tasks/home-field-cs/verdict.json). Verified 29 hashes, 672 game tests, 27 focused checks, build and both commands. The user selected B with a handheld lantern. This supersedes CG text-only generation and the CR June reference. Resume C directly from the selected still. Approval of the animated sheet remains separate.
 - 2026-12-13 · C · BLOCKED · [review](../.agent/tasks/home-field-c/verdict.json) · [motion viewer](../.agent/tasks/home-field-c/cs-b/motion.html) · [reproduction](../.agent/tasks/home-field-c/problems.md). Nine grouped attempts using the portrait and selected B. Candidate 5 retained the left-hand lantern and passed all six technical checks. Independent review failed AC6 on both profile walks and right idle. The extra attempts still repeat the leading foot. Keep this candidate out of public assets. Resume with a new grouped sheet proving alternate support, arm counter-swing and idle motion before E2a. Local initial captures remain under raw/screenshots/cs-b-initial.
+- 2026-12-13 · C · User retained [Thalla B, sheet 3](../.agent/tasks/home-field-c/stride-6825060/motion.html) for now. Verified all 193 hashes. The 2 px idle dip is fixed. [Backlog #12](https://github.com/MicrowaveDev/mushroom-master/issues/12) tracks alternating foot contact, visibility under the lantern, weight transfer, arm swing and repeat review. Only E2a-dev may use this exact draft pending AC6.

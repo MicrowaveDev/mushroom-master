@@ -1,0 +1,1 @@
+{"name":"mobile","viewport":{"width":390,"height":844},"pos":{"x":195,"y":339},"id":"sprite","sheet":".agent/tasks/home-field-c/stride-6825060/thalla.png","key":"sequence-80","bottom":62,"visible":56,"shadow":"separate ellipse","sizes":[76,80,92],"sequence":"down up left right, idle 0-1 walk 2-7"}

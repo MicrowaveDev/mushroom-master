@@ -1,0 +1,27 @@
+{
+  "source": ".agent/home-field-workspace/supplied/thalla_stride_6825060_3.png",
+  "sourceHash": "eba4c0550080ff84c7e9c3a03533c139575610bfc6369187a0eeae1622690bd9",
+  "target": ".agent/home-field-workspace/supplied/thalla_stride_6825060_3.ground18.png",
+  "targetHash": "f9fc31ed1ad8c0aeaf5c6de1dff5223f6162cb3428227fcb5b90b5166a0528ee",
+  "palette": [
+    "24130f",
+    "391d12",
+    "502a18",
+    "67381f",
+    "814527",
+    "9c562e",
+    "ba6b39",
+    "d88047",
+    "e79a5b",
+    "f2af70",
+    "9a704e",
+    "c09167",
+    "d8b08b",
+    "ebcdac",
+    "f8e4cc",
+    "fff8e9",
+    "e9a130",
+    "ffda65"
+  ],
+  "method": "Entire atlas area sampling 8x8, remove magenta contamination, nearest warm RGB palette 18 plus chroma. Normalize bottom padding to 2px without altering foreground pixels. No pose edits or redrawing."
+}

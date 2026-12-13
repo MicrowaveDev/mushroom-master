@@ -1,0 +1,2 @@
+Trial 1 ankle coordinates collapsed into repeated static poses and a white halo. Trial 2 silhouette keys yielded movement but left profile 3 moved lantern to the far arm and the front row lifted the same knee. Trial 3 reduces degrees of freedom via small shuffling contact steps seen from a more elevated camera. Track the feet as two parallel lanes at different depths, avoid high kicks. Keep the lantern over the same hip and limit free-hand arc to the belt.
+Sun Dec 13 01:07:55 UTC 2026

@@ -1,0 +1,18 @@
+{
+  "stage":"C","issue":11,"base":"6825060dac3e47fb7af1d8cf5988f54437b57946",
+  "reviewer":"review_stride","verdict":"BLOCKED","candidateVerdict":"needs_regen","humanApproval":false,
+  "candidateSha256":"4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5",
+  "reviewedFiles":"raw/reviewed.sha256","manifestSha256":"f5d3ed0b306563f078f4b0bb405e25a0bffa211fd809b3ab9d4ab50fb4bde3ef",
+  "verification":"193/193. All 180 files of the preliminary visual review unchanged.",
+  "initialReview":"CHANGES. Follow-up trial 6 rejected at raw visual gate.",
+  "matrix":[
+    {"id":"AC1","status":"PASS","evidence":"previous.log, method.md, both references, start3.txt","finding":"Порядок и хеши верны, прежний дефект воспроизводится."},
+    {"id":"AC2","status":"PASS","evidence":"capture1–6.txt, repair.json, журналы очереди","finding":"Оригинал №3 полный, все 32 ячейки заполнены."},
+    {"id":"AC3","status":"PASS","evidence":"checks.log, measure.log, три аудита палитры","finding":"6/6 проверок, общая опора y=61, отдельная тень."},
+    {"id":"AC4","status":"PASS","evidence":"Оригинал №3, ground18, thalla.png, композиции 76/80/92 на обоих экранах","finding":"Лицо, чёлка, плечевые грибы и одежда читаются. Золото глаз менее выражено."},
+    {"id":"AC5","status":"PASS","evidence":"Шесть последовательностей №3","finding":"Фонарь остаётся в левой руке, частично закрывает стопу в левом профиле."},
+    {"id":"AC6","status":"FAIL","evidence":"Профили №3, кадры 2–7, дополнительный оригинал №6","finding":"Противоход руки и перенос веса не подтверждены."},
+    {"id":"AC7","status":"PASS","evidence":"motion.html, loops.log, record.log, queue-verdict.json","finding":"Вердикт относится к 4a55ad50…, accepted false."}
+  ],
+  "blocker":{"priority":"P0","id":"AC6","reproduce":"motion.html → Шаг → 80 px → Пауза → Кадр → 2–7","actual":"Покой исправлен во всех направлениях, снижение ровно 2 px. В правом профиле свободная кисть остаётся позади пояса в кадрах 2–5, стопы почти совпадают в 2/4/7. В №6 лишние руки в обоих профилях, особенно справа в колонке 2.","recovery":"Авторский полный лист с согласованными противоположными контактными позами либо разрешение на отдельную разработку ключевых поз до формирования цельного листа."}
+}

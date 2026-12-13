@@ -1,0 +1,2 @@
+Trial 4 feet stuck as a pair in side drawings with the same forward foot. Trial 5: small two-track steps from #3 but drive free hand with a visible elbow triangle opening and closing, with the lantern slightly higher and away from the legs. Aim for ordinary unexaggerated walk. Compare against #3 (raw right idle in fact dips ~4 source pixels or 1.15 runtime pixels per capture3, not zero).
+Sun Dec 13 01:09:48 UTC 2026

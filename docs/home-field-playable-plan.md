@@ -82,3 +82,7 @@ Before implementation read [game requirements §15](game-requirements.md#15-home
 - 2026-12-12 · Planning only. Production validation passed for the 12 active environment assets. Runtime, performance and final art remain unverified.
 - For each implementation stage append status, files, evidence, decision, unresolved risks and backlog. Revisit [scale](home-field-scale-contract.md) before changing frame dimensions. Defer full roster, skeletal animation experiments and a playable Journey until the first hero passes.
 - 2026-12-12 · Independent review incorporated. Corrected camera assumptions, restricted the pilot to a closed environment, separated E1 from art approval and specified timeout, decoration failure and daily-limit handling. The field versus classic resume discrepancy remains open for product review.
+
+### Open animation backlog
+
+- [#12 · Thalla’s walk](https://github.com/MicrowaveDev/mushroom-master/issues/12) — keep the latest B sheet (attempt 3 on 6825060) for the development meadow. The user deferred the gait defect on 2026-12-13. Check both profiles, rear foot contacts, free-arm counter-swing and lantern clearance on the [motion viewer](../.agent/tasks/home-field-c/stride-6825060/motion.html) at 76, 80 and 92 CSS px. Preserve the two-pixel idle dip. Independent review of the replacement and human approval are still required for production.

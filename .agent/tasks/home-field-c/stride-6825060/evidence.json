@@ -1,0 +1,43 @@
+{
+  "base": "6825060dac3e47fb7af1d8cf5988f54437b57946",
+  "stage": "C",
+  "status": "BLOCKED",
+  "candidateVerdict": "needs_regen",
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "finding": "scope.log, previous.log, reproduce.log, old-2/4/7.png, method.md. All 188 previous hashes remain valid. A2, CS and E1 PASS. B and portrait inspected in order. B still confirmed on both E1 screens before generation. See README.md for reproduction."
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "finding": "queue.txt, start1–6, prompt1–6, capture1–6, repair.json. Blocked tetro 19eb3f1a… historical proxy 8eb95c9f… significant exact 31/20, minor 98, coarse32 significant 57. Fresh 1774×887 original #3 selected after contact screening, no rejected hash. Preflight, archive (zero stale in isolated root), stage and derived proxy passed. No separate proxy generation. Trial 1 static back, 2 swapped hand, 4 same leg, 5 lamp hand drift, 6 extra arms. Prior numbered attempts are distinct."
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "finding": "checks.log, measure.log, verify*.log and audit*.log. 512×256 RGBA, four rows of eight. 32 connected figures with clean margins. Six validation checks and three 18-color audits passed. Shadow drawn separately. Review directory in isolated root contains contact and alpha sheets, provenance and previews."
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "finding": "B-*-sizes, sprite-*-sizes, source #3 and ground18. Charm survives downsampling and palette repair. Both screens preserve the white asymmetric hair, bronze skin, small face, fans and waist. Gold in eyes loses intensity at 76. Silhouette reads at 80, edges coarser at 92."
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "finding": "all six sprite sequences. Left fist holds lamp, right of body facing us, left from rear, near facing left and far facing right. Lamp partly obscures boots in left profile."
+    },
+    {
+      "id": "AC6",
+      "status": "FAIL",
+      "finding": "problems.md. Down 56→54, up 57→55, left 57→55 and right 59→57 in idle with bottom y=61. Walk lacks visible opposing arm and leg contacts. Raw trial 6 after independent review rejected before preflight."
+    },
+    {
+      "id": "AC7",
+      "status": "PASS",
+      "finding": "field.log, preview.log, loops.log, record.log, scope.log. Isolated Thalla registry row in queue-verdict.json, older check flags retained by alias. Read verdict and candidate hash for this run. No public changes, no human approval or promotion."
+    }
+  ]
+}
