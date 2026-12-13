@@ -171,10 +171,10 @@ for (const size of Object.keys(sizes)) {
     await toggle.press('Space');
     await expect(page.locator('#field-stats')).toContainText('Stats');
     await page.locator('#field-stats button').click();
-    const modal = page.locator('[aria-labelledby="field-message"]');
+    const modal = page.locator('dialog:has(#field-message)');
     await expect(modal).toContainText('Journey is under construction');
     await modal.getByRole('button').click({ trial: true });
-    await capture(page, 'journey-' + size, 'Localized Journey dialog above the open drawer.');
+    await capture(page, 'journey-' + size, 'Journey detail inside the statistics window.');
     await page.evaluate(() => window.back());
     await expect(modal).toBeHidden();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -244,7 +244,7 @@ test.describe('floating controls', () => {
     const profile = page.locator('.field-hero');
     const snapshot = () => stage.evaluate(async el => {
       const scene = el.fieldGame.scene.scenes[0];
-      for (let i = 0; i < 4; i++) await new Promise(resolve => scene.events.once('postupdate', resolve));
+      for (let i = 0; i < 4; i++) await new Promise(resolve => requestAnimationFrame(resolve));
       return { ...scene.walk.foot, target: scene.walk.target, next: scene.walk.nextId };
     });
     await expect(page.getByTestId('gate-journey')).toHaveText('Путешествие · Скоро');
@@ -257,7 +257,7 @@ test.describe('floating controls', () => {
     await page.keyboard.down('ArrowRight');
     expect(await snapshot()).toEqual(stopped);
     await page.keyboard.up('ArrowRight');
-    await page.touchscreen.tap(30, 420);
+    await page.touchscreen.tap(30, 200);
     await expect(menu).toBeFocused();
     for (const control of [menu, profile, action]) {
       await control.focus();

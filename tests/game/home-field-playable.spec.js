@@ -142,6 +142,11 @@ test('[Req 15-K] rejected shortcut releases lock and retries once', async ({ pag
 
 test('[Req 15-D] [Req 15-K] switch mid-walk, Journey and public preview stay inert', async ({ page, request }) => {
   const { stage, foot, gate, mutations } = await open(page, request);
+  await stage.evaluate(el => el.fieldGame.events.emit('field-entry', { gate: 'arena', heroId: 'another' }));
+  await page.getByTestId('gate-journey').press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await gate.click();
   await expect.poll(async () => (await foot()).x).toBeGreaterThan(930);
   expect(await stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.target)).toBeTruthy();
@@ -151,12 +156,9 @@ test('[Req 15-D] [Req 15-K] switch mid-walk, Journey and public preview stay ine
   await page.locator('.home-mushroom-row:not(.home-mushroom-row--active)').first().click();
   const { data } = await (await refresh).json();
   expect(data.activeMushroomId).not.toBe('thalla');
-  await page.getByTestId('home-field-reopen').click();
-  await expect(stage).toHaveAttribute('aria-busy', 'false');
-  await expect(page.locator('.field-hero strong')).not.toHaveText('Тхалла');
-  await stage.evaluate(el => el.fieldGame.events.emit('field-entry', { gate: 'arena', heroId: 'thalla' }));
-  await page.getByTestId('gate-journey').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByTestId('home-field-reopen')).toHaveCount(0);
+  await expect(stage).toHaveCount(0);
+  await expect(page.getByTestId('home-screen')).toBeVisible();
   await page.goto('/home-field-preview?field=1');
   await page.getByTestId('home-field-preview-arena').click();
   await expect(stage).toHaveCount(0);

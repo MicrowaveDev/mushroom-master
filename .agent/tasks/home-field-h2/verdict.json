@@ -1,0 +1,56 @@
+{
+  "stage": "H2",
+  "issue": 11,
+  "base": "9978a10eba6edaef7e811fdc1b173282fdff1fe0",
+  "coreBase": "fc619bdb3feb1b1a64fb731f250d3135c2d3e73c",
+  "reviewer": "review_h2",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "f2a6e0d186773f1ac51ee110230071426dfa8a9a8729d15b7e8dee1bd1e09cfe",
+  "verdict": "PASS",
+  "scope": "Локальная приёмка H2. Физический Telegram вне проверки.",
+  "verification": "Проверены обе базы, 124/124 хеша и git diff --check в обоих репозиториях. Повторены проверки без записи. Полные сборки и Playwright оценены по сохранённым результатам.",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": "input.log, check.sh, before/menu-{mobile,desktop}, повтор proof.py с 233 проверками H1 и 213 G7",
+      "finding": "Обе базы совпали, прежний i18n проверен по историческому blob, изоляция APFS и SQLite предусмотрена."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": "eligibility.js, HomeScreen.js, main.js, modes.mjs, modes.log, повтор двух тестов home-field-presentation.test.js",
+      "finding": "Ordinary и dev без запроса остаются в Classic, closed-pilot работает без флага. Проверены принудительный откат, выключение, неподдерживаемый герой, пустая выборка и Classic."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": "FieldWindow.js:87–125, публичные GameDialog и ProfileScreen, windows/*-profile, modes/pilot, home-field-windows.spec.js:186–214",
+      "finding": "Один native dialog, wood, рабочий профиль с реальными данными и пустым прогрессом. Заполненный профиль проверен через контролируемый bootstrap."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": "FieldWindow.js:35–80,92–120, home-field-windows.spec.js:92–111,142–180, windows/*-{stats,journey}",
+      "finding": "Удерживаются вкладка, прокрутка, позиция героя и фокус источника."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": "GameDialog.js:10–40, FieldWindow.js:23–85, windows.log, field.log, повтор game-dialog.test.js",
+      "finding": "Tab и Shift+Tab остаются внутри, Escape, Back браузера и Telegram mock снимают один уровень. Проверены reload и прямой /profile."
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": "mountField.js:283–294,316–325,362–369, navigation/input.js, windows.log, последовательность freeze-1 → freeze-2, field.log",
+      "finding": "За 350 мс поза не меняется. В десяти циклах с попытками разблокировать фон и вызвать портал нет шагов, цели и стартов. Одна сцена и canvas, после закрытия шаги продолжаются. Есть сценарий задержанного импорта."
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": "JSON и PNG обоих размеров для RU/EN, *-small-*, home-field-windows.spec.js:25–53,114–120, proof.py",
+      "finding": "Видны действия и единственная кнопка возврата. Проверены insets, размер кнопок, попадание в них, отсутствие переполнения, resize и reduced motion."
+    },
+    "AC8": {
+      "status": "PASS",
+      "evidence": "core.log, pack.log, unit.log, build.log, pilot.log, windows.log, field.log, docs/user-flows.md, handoff.md",
+      "finding": "Core 522, игра 675, Playwright 4 + 69, dry-run упаковки и обе сборки успешны. Экспорт публичный, правила расширения описаны."
+    }
+  },
+  "requiredChanges": [],
+  "risks": ["Разовый сбой магазина tests/game/round-resolution.test.js:942 описан в problems.md, отдельный и полный повторы прошли.", "Реальный Telegram остаётся вне локальной приёмки."]
+}

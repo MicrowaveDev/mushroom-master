@@ -110,8 +110,8 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     await shot('open-eyes');
     await page.getByTestId('gate-journey').click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await wait(h => h.frames.some(f => Math.abs(f.journey - 612) > 3));
     await page.keyboard.press('Escape');
+    await wait(h => h.frames.some(f => Math.abs(f.journey - 612) > 3));
     await el.evaluate(h => { h.freeze = f => f.pulse > 300; });
     await page.getByTestId('field-action').click();
     await wait(h => h.fieldGame.isPaused);

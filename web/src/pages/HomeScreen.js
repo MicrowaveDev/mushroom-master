@@ -4,7 +4,7 @@ import { getSeasonProgressSummary } from '../../../app/shared/season-levels.js';
 import { artifactFusionRecipes } from '../../../app/shared/artifact-fusions.js';
 import { buildFriendInviteLink, shareTelegramText } from '../helpers/telegram-links.js';
 import { arenaState } from '../home-field/ui/arena.js';
-import { fieldMode, fallback } from '../home-field/eligibility.js';
+import { presentation, fallback } from '../home-field/eligibility.js';
 import { HomeField } from '../home-field/HomeField.js';
 
 function normalizeProgression(progression = {}) {
@@ -39,7 +39,6 @@ export const HomeScreen = {
   ],
   data() {
     return {
-      useClassic: false,
       homeAdapters: {
         getSeasonProgressSummary,
         getRunAchievementsByIds,
@@ -59,11 +58,8 @@ export const HomeScreen = {
     };
   },
   computed: {
-    mode() {
-      return this.state.sessionKey && this.state.bootstrapReady && this.state.bootstrap?.player?.id
-        ? fieldMode(this.state.bootstrap) : 'classic';
-    },
-    showFieldOption() { return this.mode === 'field'; },
+    policy() { return presentation(this.state); },
+    mode() { return this.policy.mode; },
     normalizedState() {
       const source = this.state;
       const bootstrap = source.bootstrap || {};
@@ -106,7 +102,7 @@ export const HomeScreen = {
   methods: {
     async performArena(intent, depart) {
       const { hero, run, locked } = arenaState(this.normalizedState.bootstrap);
-      if (!this.showFieldOption || this.useClassic || this.state.startingRun || locked ||
+      if (!this.policy.immersive || this.state.startingRun || locked ||
           !hero || hero.id !== intent.heroId || run?.id !== intent.run?.id) {
         throw new Error('Arena selection changed');
       }
@@ -121,7 +117,7 @@ export const HomeScreen = {
       throw new Error('Invalid Arena action');
     },
     async openRoster() {
-      this.useClassic = true;
+      this.state.classicHome = true;
       await this.$nextTick();
       document.querySelector('.home-mushroom-row')?.focus();
     },
@@ -130,11 +126,12 @@ export const HomeScreen = {
     }
   },
   template: `
-    <HomeField :key="normalizedState.bootstrap.player?.id + ':' + normalizedState.bootstrap.activeCharacterId" v-if="showFieldOption && !useClassic" :t="normalizedText" :state="normalizedState"
-      :perform-arena="performArena" @picker="openRoster" @classic="useClassic = true" />
-    <button v-if="showFieldOption && useClassic" type="button" class="secondary"
-      data-testid="home-field-reopen" @click="useClassic = false">{{ t.homeFieldOpen }}</button>
-    <CoreHomeScreen v-if="!showFieldOption || useClassic"
+    <HomeField :key="normalizedState.bootstrap.player?.id + ':' + normalizedState.bootstrap.activeCharacterId" v-if="policy.immersive" :t="normalizedText" :state="normalizedState"
+      :get-mushroom="getMushroom" :portrait-position="portraitPosition"
+      :perform-arena="performArena" @picker="openRoster" @classic="state.classicHome = true" />
+    <button v-if="policy.canOpen && state.classicHome" type="button" class="secondary"
+      data-testid="home-field-reopen" @click="state.classicHome = false">{{ t.homeFieldOpen }}</button>
+    <CoreHomeScreen v-if="!policy.immersive"
       :state="normalizedState"
       :t="normalizedText"
       :active-character="activeMushroom"

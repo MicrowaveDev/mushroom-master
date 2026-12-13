@@ -1,0 +1,18 @@
+# H2 · локальная проверка #11
+
+Исходная версия Mushroom 9978a10eba6edaef7e811fdc1b173282fdff1fe0 и core fc619bdb3feb1b1a64fb731f250d3135c2d3e73c. Точная ревизия исходников, тестов и результатов задана в raw/reviewed.sha256 относительно mushroom-master. Для независимой проверки после получения манифеста используются команды из handoff.md. Папка raw локальная, кроме .gitignore и манифеста. verdict.json содержит отдельную оценку.
+
+| Критерий | Проверка автора | Доказательства в raw/ |
+|---|---|---|
+| AC1 | PASS. H1 и G7 прошли проверку перед первой правкой. Базовый controls в клоне, 8 сценариев | input.log, h1.log, g7.log, before.log, before/menu-{mobile,desktop}.{json,png}, proof.log |
+| AC2 | PASS. Без сессии только статические цвета. Сервер включён на проверке трёх вариантов сборки. В dev без запроса и ordinary даже с запросом работает Classic. В closed-pilot сессия на /home проходит до профиля и Classic без флагов. Откат, выключение, герой и пустой выбор проверены отдельно | modes.log, modes/, unit.log (15-A/L), field.log (recovery) |
+| AC3 | PASS. Один GameDialog с адаптером ProfileScreen. Пустой прогресс, имя, рейтинг и журнал из текущего аккаунта. Проверка заполненного профиля с шестью победами на контролируемом ответе bootstrap | windows.log, windows/*-profile.*, modes/pilot.* |
+| AC4 | PASS. После прокрутки на 240 px переключение на Stats и Journey, Back возвращает фокус на Journey. Выбор Stats сохранён, на Progress прежний scrollTop. foot не меняется | windows.log, windows/*-stats.*, windows/*-journey.*, tests/game/home-field-windows.spec.js |
+| AC5 | PASS. Tab и Shift+Tab замыкаются на кнопках, попытка сфокусировать фон заблокирована. Back браузера, Telegram mock, Escape и кнопка возвращают к источнику. После reload остаётся поле, /profile открывает страницу без canvas | windows.log, field.log (controls, audit) |
+| AC6 | PASS. В десяти циклах та же игра, одна сцена, одна канва, нет цели, шагов под окном и стартов. После закрытия счётчик растёт. Открытие при задержанном импорте и выход через Classic. Отказы загрузки и повтор Arena | windows.log, windows/freeze-{1,2}.*, field.log (movement, lifecycle, effects, recovery, playable) |
+| AC7 | PASS. Мобильный лист шириной 362 при insets, компактный десктоп 548, большой 1040. Проверены границы, попадание в кнопки, 46 px, внутренний и общий overflow, resize и reduced motion | windows.log, windows/{mobile,desktop}-{ru,en,small}-{menu,profile}.*, proof.log |
+| AC8 | PASS. Публичный GameDialog, тесты core, упаковка, game:test, game:build, closed-pilot и Playwright. Сценарии регистрируются существующими масками tests/**/*.test.js и *.spec.js | core.log, pack.log, unit.log, build.log, pilot.log, windows.log, field.log, docs/user-flows.md, handoff.md |
+
+Сначала читать JSON рядом с PNG. Кадры до изменения используют фикстуру controls, после изменения используются сессии без прогресса. Значения балансов и уровней между этими наборами сравнивать нельзя. В freeze-1 лист ещё появляется, в freeze-2 он полностью непрозрачен. Положение героя проверяется отдельно от интерфейса. Уменьшение движения отключает вход.
+
+Повтор из mushroom-master через `bash .agent/tasks/home-field-h2/check.sh <вариант>`. Варианты и ограничения описаны в handoff.md. На ревизии до H2 (9978a10) существовали отдельные диалоги и тестовая подстановка маркера для другого героя. Для текущего пилота проверки controls, movement, effects учитывают единое окно и остановку обновлений. Playable и thalla требуют Classic при смене на неподдерживаемого героя даже с dev opt-in. Старая проверка H1 для web/src/i18n.js воспроизведена по исходному blob. Старые каталоги с доказательствами не перезаписаны. Первичные сбои и повторные проверки перечислены в problems.md.

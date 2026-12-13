@@ -11,8 +11,8 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 | ID | Needs | Deliverable | Status |
 |---|---|---|---|
 | H1 | G7 local | Visual directions | PASS |
-| H2 | H1 | Window shell | READY |
-| H3 | H2 | Field navigation | PENDING |
+| H2 | H1 | Window shell | PASS |
+| H3 | H2 | Field navigation | READY |
 | H4 | H3 | Squad and skins | PENDING |
 | H5 | H4 | Journal | PENDING |
 | H6 | H5 | Community and preferences | PENDING |
@@ -59,3 +59,4 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 - Plan review · h_review requested four clarifications, incorporated above before H1.
 - Plan recheck · PASS · h_review verified all four changes.
 - H1 · PASS · [evidence](../.agent/tasks/home-field-h1/evidence.md) · [independent verdict](../.agent/tasks/home-field-h1/verdict.json). Wood selected. 233 hashes, AC1–AC9 including standalone workshop and fight. [Tokens and screen layouts](../.agent/tasks/home-field-h1/handoff.md).
+- H2 · PASS · [evidence](../.agent/tasks/home-field-h2/evidence.md) · [independent verdict](../.agent/tasks/home-field-h2/verdict.json). Core 881407d, 124 hashes, 522 core, 675 game and 73 browser checks. [Window contract](../.agent/tasks/home-field-h2/handoff.md).

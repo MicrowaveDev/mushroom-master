@@ -105,7 +105,8 @@ for (const { id, approach } of map.hotspots) {
         await wait(el => Math.abs(el.trace.frames.at(-1).x - 896) >= 278);
         await page.keyboard.up(side);
         await page.keyboard.down(up);
-        await wait(el => el.trace.frames.at(-1).y <= 540);
+        if (id === 'journey') await wait(el => el.fieldGame.isPaused);
+        else await wait(el => el.trace.frames.at(-1).y <= 540);
         await page.keyboard.up(up);
       } else if (mode === 'hold') {
         const client = await page.context().newCDPSession(page);
@@ -126,11 +127,20 @@ for (const { id, approach } of map.hotspots) {
         }
       }
       await wait(el => !el.trace.frames.at(-1).target && el.trace.events.some(e => e.name === 'field-entry'));
+      if (id === 'journey') {
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.keyboard.press('Escape');
+      }
       await wait(el => el.trace.frames.length > el.trace.events.find(e => e.name === 'field-entry').frame + 30);
       if (frames) await capture(page, stage, size + '-3', 'Marker resting at the Arena approach below the arch.');
       const trace = await save(mode + '-' + id);
       const p = trace.frames.at(-1);
-      expect(Math.hypot(p.x - approach.x, p.y - approach.y)).toBeLessThan(mode === 'keys' ? 35 : 0.01);
+      // Journey cancels its remaining path on first contact with the hotspot.
+      if (id === 'journey') {
+        const { rect } = map.hotspots.find(h => h.id === id);
+        expect(p.x >= rect.x && p.x <= rect.x + rect.w && p.y >= rect.y && p.y <= rect.y + rect.h).toBe(true);
+        expect(p).toEqual(trace.frames[trace.events.find(e => e.name === 'field-entry').frame]);
+      } else expect(Math.hypot(p.x - approach.x, p.y - approach.y)).toBeLessThan(mode === 'keys' ? 35 : 0.01);
       const entries = trace.events.filter(e => e.name === 'field-entry');
       expect(entries).toEqual([expect.objectContaining({ gate: id, heroId: 'thalla', requestId: expect.any(Number) })]);
       if (mode !== 'keys') expect(trace.events.find(e => e.name === 'field-target').requestId).toBe(entries[0].requestId);
@@ -153,6 +163,8 @@ test('[Req 15-H] blocked tap, redirect behind bush, replace Arena with Journey a
   await wait(el => el.trace.frames.at(-1).x > 840);
   await page.getByTestId('gate-journey').tap();
   await wait(el => el.trace.events.some(e => e.gate === 'journey' && e.name === 'field-entry'));
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
   await wait(el => el.trace.frames.length > el.trace.events.at(-1).frame + 45);
   const trace = await save('redirect');
   expect(trace.events.filter(e => e.name === 'field-entry').map(e => e.gate)).toEqual(['journey']);

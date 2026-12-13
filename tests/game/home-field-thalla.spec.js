@@ -104,11 +104,8 @@ test('[Req 15-A] [Req 15-K] switch during Arena walk drops draft and pending act
   const refresh = page.waitForResponse('**/api/bootstrap');
   await page.locator('.home-mushroom-row:not(.home-mushroom-row--active)').first().click();
   expect((await (await refresh).json()).data.activeMushroomId).not.toBe('thalla');
-  await page.getByTestId('home-field-reopen').click();
-  await expect(stage).toHaveAttribute('aria-busy', 'false');
-  expect(await stage.evaluate(el => {
-    const s = el.fieldGame.scene.scenes[0];
-    return [s.children.getByName('player').texture.key, s.textures.exists('thalla-draft'), s.walk.target];
-  })).toEqual(['mushroom_cap_red_spotted', false, null]);
+  await expect(page.getByTestId('home-field-reopen')).toHaveCount(0);
+  await expect(stage).toHaveCount(0);
+  await expect(page.getByTestId('home-screen')).toBeVisible();
   expect(starts).toEqual([]);
 });

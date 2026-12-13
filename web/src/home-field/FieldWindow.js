@@ -1,0 +1,127 @@
+import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
+import { ProfileScreen } from '../pages/ProfileScreen.js';
+
+// Same-document history belongs to this visit to the meadow only.
+// Never reconstruct a scene or player data from a browser history entry.
+export const FieldWindow = {
+  name: 'FieldWindow',
+  components: { GameDialog, ProfileScreen },
+  props: ['state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats', 'journey'],
+  emits: ['cover', 'classic', 'rustle'],
+  data() {
+    return { pages: [], tab: 'progress', returning: false };
+  },
+  computed: {
+    top() { return this.pages.at(-1)?.name; },
+    title() {
+      return {
+        menu: this.t.fieldMenu, profile: this.t.fieldProfile, stats: this.t.homeFieldDrawerStats,
+        journey: this.journey, limit: this.t.homeArenaDailyLimit
+      }[this.top];
+    }
+  },
+  mounted() {
+    this.telegram = window.Telegram?.WebApp?.BackButton;
+    this.telegram?.onClick(this.back);
+    this.telegram?.hide();
+    window.addEventListener('popstate', this.pop, true);
+  },
+  beforeUnmount() {
+    window.removeEventListener('popstate', this.pop, true);
+    this.telegram?.offClick(this.back);
+    this.telegram?.hide();
+  },
+  methods: {
+    open(name, origin = document.activeElement) {
+      if (this.returning || this.pages.some(page => page.name === name)) return;
+      if (!this.pages.length) {
+        this.source = location.href;
+        this.tab = 'progress';
+        this.$emit('cover', name);
+        this.telegram?.show();
+      }
+      const token = performance.timeOrigin + performance.now();
+      try {
+        history.pushState({ ...history.state, meadow: token }, '', this.source);
+      } catch {
+        // Restricted WebViews may reject history writes. Keep local Back usable.
+      }
+      this.pages.push({ name, origin, token });
+      this.$nextTick(() => this.$refs.sheet?.focusStart());
+    },
+    back() {
+      if (!this.top || this.returning) return;
+      this.returning = true;
+      if (history.state?.meadow === this.pages.at(-1).token) history.back();
+      else this.restore(this.pages.length - 1);
+    },
+    pop(event) {
+      if (!this.top || location.href !== this.source) return;
+      event.stopImmediatePropagation();
+      const depth = this.pages.findIndex(page => page.token === event.state?.meadow) + 1;
+      this.restore(depth);
+    },
+    restore(depth) {
+      if (depth >= this.pages.length) return;
+      const [{ origin }] = this.pages.splice(depth);
+      this.returning = false;
+      if (!depth) {
+        this.telegram?.hide();
+        this.$emit('cover', '');
+        if (this.leave) {
+          this.leave = false;
+          this.$emit('classic');
+          return;
+        }
+      }
+      this.$nextTick(() => {
+        if (origin?.isConnected) origin.focus({ preventScroll: true });
+        else this.$refs.sheet?.focusStart();
+      });
+    },
+    classic() {
+      this.leave = true;
+      this.back();
+    }
+  },
+  template: `
+    <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
+      :class="{ 'field-large': top === 'profile', 'field-trim': top === 'menu' || top === 'profile' }"
+      :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
+      <template #close>{{ pages.length > 1 ? '←' : '×' }}</template>
+      <div v-for="page in pages" :key="page.token" v-show="page.name === top" class="field-panel">
+        <template v-if="page.name === 'menu'">
+          <button class="field-progress" data-testid="field-profile" @click="open('profile', $event.currentTarget)">
+            {{ t.fieldProfile }} <span aria-hidden="true">›</span>
+          </button>
+          <div role="group" :aria-label="t.language">
+            <strong>{{ t.language }}</strong>
+            <button v-for="lang in ['ru','en']" :key="lang" :aria-pressed="state.lang === lang"
+              @click="state.lang = lang">{{ lang.toUpperCase() }}</button>
+          </div>
+          <button data-testid="home-field-classic" @click="classic">{{ t.fieldClassic }}</button>
+        </template>
+        <div v-if="page.name === 'profile'" class="field-record">
+          <div role="group" :aria-label="title">
+            <button :aria-pressed="tab === 'progress'" @click="tab = 'progress'">{{ t.profile }}</button>
+            <button :aria-pressed="tab === 'stats'" @click="tab = 'stats'">{{ t.homeFieldDrawerStats }}</button>
+          </div>
+          <div v-show="tab === 'progress'" class="field-scroll" tabindex="0" role="region" :aria-label="t.profile">
+            <ProfileScreen :state="state" :t="t" :get-mushroom="getMushroom" :portrait-position="portraitPosition" />
+          </div>
+        </div>
+        <div v-if="page.name === 'stats' || (page.name === 'profile' && tab === 'stats')" id="field-stats">
+          <strong>{{ t.homeFieldDrawerStats }}</strong>
+          <p>{{ status }}</p>
+          <div class="field-values">
+            <div v-for="key in ['wins','draws','losses']" :key="key">{{ t[key] }} <b>{{ stats[key] || 0 }}</b></div>
+          </div>
+          <button @click="$emit('rustle'); open('journey', $event.currentTarget)">{{ journey }}</button>
+        </div>
+        <p v-if="page.name === 'journey' || page.name === 'limit'" id="field-message">
+          {{ page.name === 'journey' ? t.homeJourneyUnderConstruction : t.fieldLimit }}
+        </p>
+      </div>
+    </GameDialog>
+  `
+};

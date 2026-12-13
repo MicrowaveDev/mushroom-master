@@ -468,6 +468,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     state.loading = false;
     state.showLoading = true;
     state.bootstrapReady = false;
+    state.classicHome = false;
     navigate('auth', {}, { replaceHistory: true });
   }
 

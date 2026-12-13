@@ -1,6 +1,5 @@
 import { clearing } from './clearing.js';
 import { meadowEffects } from './effects.js';
-import './field.css';
 import { radius } from '../../../app/shared/home-field/geometry.js';
 import { createWalk } from './navigation/walk.js';
 import { bindInput } from './navigation/input.js';
@@ -286,7 +285,7 @@ class FieldGame extends Phaser.Game {
       if (hidden) this.effects?.complete();
       // onHidden/onVisible reset loop timing and emit pause/resume. Gate
       // Game.step too, including frames a WebView may deliver while hidden.
-      this.isPaused = hidden;
+      this.isPaused = hidden || !!this.covered;
       this.events.emit(hidden ? events.HIDDEN : events.VISIBLE);
     };
     document.addEventListener('visibilitychange', syncVisibility, options);
@@ -317,6 +316,12 @@ export function mountField(host, ready, layout, hero, assets, fail) {
   const resize = new ResizeObserver(() => {
     if (game.isRunning && host.clientWidth && host.clientHeight) {
       game.scale.resize(host.clientWidth, host.clientHeight);
+      // Resizing clears the backing store. Paint the frozen frame without a step.
+      if (game.covered && !document.hidden) {
+        game.renderer.preRender();
+        game.scene.render(game.renderer);
+        game.renderer.postRender();
+      }
     }
   });
   try {
@@ -354,6 +359,12 @@ export function mountField(host, ready, layout, hero, assets, fail) {
     game.events.off('field-ready', ready);
     game.destroy(true);
   };
-  return { dispose, interrupt: () => game.effects?.interrupt(), journey: () => game.effects?.journey(),
+  function cover(covered) {
+    if (disposed) return;
+    game.covered = covered;
+    if (covered) game.events.emit('field-covered');
+    game.isPaused = covered || document.hidden;
+  }
+  return { dispose, cover, interrupt: () => game.effects?.interrupt(), journey: () => game.effects?.journey(),
     depart: () => disposed ? false : game.effects?.depart() };
 }

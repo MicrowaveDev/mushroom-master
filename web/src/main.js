@@ -1,3 +1,4 @@
+import { presentation } from './home-field/eligibility.js';
 import { createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
 import { createMushroomGameApiClient, parseStartParams } from './api.js';
@@ -96,6 +97,7 @@ const App = {
       loading: true,
       showLoading: !localStorage.getItem('sessionKey'),
       bootstrapReady: false,
+      classicHome: false,
       error: '',
       screen: startParams.screen || 'auth',
       telegramGameContext,
@@ -644,6 +646,7 @@ const App = {
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
       shellScreenRegistry,
+      entryTheme: computed(() => presentation(state).entry),
       shellAuthStatus,
       shellNavigationItems,
       shellLabels,
@@ -701,6 +704,7 @@ const App = {
         <home-field-preview-screen v-if="state.screen === 'home-field-preview'" />
         <auth-screen
           v-else
+          :style="entryTheme ? { '--surface': '#fff2d5', '--ink': '#382819' } : null"
           :state="state" :t="t" :is-local-dev-auth-enabled="isLocalDevAuthEnabled"
           @login-telegram="loginViaTelegram"
           @login-browser="loginViaBrowserCode"

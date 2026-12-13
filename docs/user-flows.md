@@ -190,7 +190,7 @@ Development checkpoint D (same entry, simulated Arena in controls spec)
 Development checkpoint E2a-dev (same authenticated entry as E1)
   [Req 15-A/G/I] Select Thalla. Check the lantern, idle and walk, reverse and stop.
   Either reduced-motion preference freezes the sprite and skips travel animation.
-  Switch via Classic to another hero for the original marker. Draft gait remains open in #12.
+  Since H2, switching to another hero stays in Classic even in the playground. Draft gait remains open in #12.
   Test: PLAYWRIGHT_SPEC=home-field-thalla.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e2a-dev/raw/screenshots/{mobile,desktop}-{idle,walk,reverse,stop}.png
 
@@ -199,7 +199,7 @@ Development checkpoint E2a (same entry, isolated closed-pilot art exception)
   Tap during arrival to cancel it and walk immediately. Reverse behind the foreground sprout,
   face down and wait for a blink. Shadows follow the feet. Either motion preference skips
   the introduction, ambient motion, ripple and transition and snaps to reachable positions.
-  [Req 15-K/L] Journey rustles. Arena brightens on successful entry. Back from prep
+  [Req 15-K/L] Journey rustles after dismissal. Arena brightens on successful entry. Back from prep
   returns to one meadow with a short arrival. Classic stops all effects.
   Test: PLAYWRIGHT_SPEC=home-field-effects.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e2a/raw/screenshots/{mobile,desktop}-*.png
@@ -226,6 +226,22 @@ Closed pilot E2b (authenticated /home, issue #11)
   Test: PLAYWRIGHT_SPEC=home-field-recovery.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e2b/raw/screenshots/{mobile,desktop}-{field,classic}.png
   For repeat runs preserving evidence, use .agent/tasks/home-field-e2b/isolated.sh via bash.
+
+H2 · Field windows (#11)
+  In the closed pilot use /home with the server enabled. In local development opt in at
+  /home?field=1 after sign-in. Ordinary builds always use Classic.
+  [Req 15-B/J/M] Menu → Profile → Progress shows the current player, season and journal
+  from ProfileScreen. On phones the menu sits at the bottom. The larger profile scrolls
+  internally below the header and Progress / Stats controls.
+  Switch to Stats → Journey. Back returns to Stats and restores focus. Switching back
+  to Progress retains its scroll. Back again returns to the menu and then to the field.
+  Browser Back, Telegram Back, Escape, the single header action and backdrop unwind
+  one level each. A reload returns to Home. Direct /profile remains standalone.
+  [Req 15-G/K/L] Cancel pending paths on entry and freeze the field until final dismissal.
+  Classic tears down the scene. Reopen is available only for an eligible roster.
+  Test: PLAYWRIGHT_SPEC=home-field-windows.spec.js npm run game:test:e2e
+  Local captures: .agent/tasks/home-field-h2/raw/windows/
+  Contract and isolated reruns: .agent/tasks/home-field-h2/handoff.md
 
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)
@@ -257,7 +273,7 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - [Req 15-C/G/K] Arena entry and the quick action share one guarded start or resume path.
     - [Req 15-F/M] Journey opens the under-construction dialog from the gate or profile.
     - HUD interaction cancels pending movement. While a panel is open, keyboard and pointer input cannot steer the hero.
-    - Escape or Telegram Back closes the top dialog and restores focus. Tap the backdrop to dismiss.
+    - Escape, browser Back or Telegram Back restores the previous view and focus. Tap the backdrop to dismiss.
     - [Req 15-J] Change language in the menu without replacing the scene or moving the hero.
   Expected:
     - [Req 1-G] Only one active run allowed; Arena CTA toggles between start/resume

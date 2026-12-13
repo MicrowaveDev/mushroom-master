@@ -1,0 +1,67 @@
+{
+  "stage": "H2",
+  "issue": 11,
+  "base": "9978a10eba6edaef7e811fdc1b173282fdff1fe0",
+  "core": "fc619bdb3feb1b1a64fb731f250d3135c2d3e73c",
+  "revision": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "finding": "H1 и G7 прошли проверку перед первой правкой. Базовый controls в клоне, 8 сценариев",
+      "evidence": "input.log, h1.log, g7.log, before.log, before/menu-{mobile,desktop}.{json,png}, proof.log"
+    },
+    "AC2": {
+      "status": "PASS",
+      "finding": "Без сессии только статические цвета. Сервер включён на проверке трёх вариантов сборки. В dev без запроса и ordinary даже с запросом работает Classic. В closed-pilot сессия на /home проходит до профиля и Classic без флагов. Откат, выключение, герой и пустой выбор проверены отдельно",
+      "evidence": "modes.log, modes/, unit.log (15-A/L), field.log (recovery)"
+    },
+    "AC3": {
+      "status": "PASS",
+      "finding": "Один GameDialog с адаптером ProfileScreen. Пустой прогресс, имя, рейтинг и журнал из текущего аккаунта. Проверка заполненного профиля с шестью победами на контролируемом ответе bootstrap",
+      "evidence": "windows.log, windows/*-profile.*, modes/pilot.*"
+    },
+    "AC4": {
+      "status": "PASS",
+      "finding": "После прокрутки на 240 px переключение на Stats и Journey, Back возвращает фокус на Journey. Выбор Stats сохранён, на Progress прежний scrollTop. foot не меняется",
+      "evidence": "windows.log, windows/*-stats.*, windows/*-journey.*, tests/game/home-field-windows.spec.js"
+    },
+    "AC5": {
+      "status": "PASS",
+      "finding": "Tab и Shift+Tab замыкаются на кнопках, попытка сфокусировать фон заблокирована. Back браузера, Telegram mock, Escape и кнопка возвращают к источнику. После reload остаётся поле, /profile открывает страницу без canvas",
+      "evidence": "windows.log, field.log (controls, audit)"
+    },
+    "AC6": {
+      "status": "PASS",
+      "finding": "В десяти циклах та же игра, одна сцена, одна канва, нет цели, шагов под окном и стартов. После закрытия счётчик растёт. Открытие при задержанном импорте и выход через Classic. Отказы загрузки и повтор Arena",
+      "evidence": "windows.log, windows/freeze-{1,2}.*, field.log (movement, lifecycle, effects, recovery, playable)"
+    },
+    "AC7": {
+      "status": "PASS",
+      "finding": "Мобильный лист шириной 362 при insets, компактный десктоп 548, большой 1040. Проверены границы, попадание в кнопки, 46 px, внутренний и общий overflow, resize и reduced motion",
+      "evidence": "windows.log, windows/{mobile,desktop}-{ru,en,small}-{menu,profile}.*, proof.log"
+    },
+    "AC8": {
+      "status": "PASS",
+      "finding": "Публичный GameDialog, тесты core, упаковка, game:test, game:build, closed-pilot и Playwright. Сценарии регистрируются существующими масками tests/**/*.test.js и *.spec.js",
+      "evidence": "core.log, pack.log, unit.log, build.log, pilot.log, windows.log, field.log, docs/user-flows.md, handoff.md"
+    }
+  },
+  "commands": [
+    "bash .agent/tasks/home-field-h2/check.sh before",
+    "bash .agent/tasks/home-field-h2/check.sh core",
+    "bash .agent/tasks/home-field-h2/check.sh build",
+    "bash .agent/tasks/home-field-h2/check.sh unit",
+    "bash .agent/tasks/home-field-h2/check.sh field",
+    "bash .agent/tasks/home-field-h2/check.sh windows",
+    "bash .agent/tasks/home-field-h2/check.sh shop",
+    "python3 .agent/tasks/home-field-h2/proof.py"
+  ],
+  "passed": {
+    "core": 522,
+    "unit": 675,
+    "field": 69,
+    "windows": 4,
+    "before": 8
+  },
+  "risks": "problems.md"
+}

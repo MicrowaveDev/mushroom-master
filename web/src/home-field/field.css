@@ -178,27 +178,89 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 .field-main[aria-disabled=true], .field-main:disabled { background: #ede2c6; }
 .field-dialog {
+  --ink: #382819;
+  --surface: #fff2d5;
+  --sage: #385c36;
+  --border: #caaa7a;
+  --room: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - 8px);
+  --span: calc(100vw - var(--fl) - var(--fr) - 8px);
+  position: fixed;
+  inset: calc(var(--ft) + 4px) calc(var(--fr) + 4px) auto calc(var(--fl) + 4px);
+  height: fit-content;
+  width: min(548px, var(--span));
+  max-width: none;
+  max-height: var(--room);
   margin: auto;
+  bottom: calc(100dvh - var(--room) - var(--ft) - 4px);
   padding: 0;
-  inset: var(--ft) var(--fr) var(--fb) var(--fl);
-  max-height: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb));
-  width: min(330px, 100vw - var(--fl) - var(--fr));
-  overflow: auto;
+  overflow: hidden;
   pointer-events: auto;
+  border: 4px solid #774827;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--surface);
+  text-align: left;
+  box-shadow: 0 10px 32px #101f224d, inset 0 2px #fff9;
 }
-.field-dialog::backdrop { background: #15291485; }
-.field-panel, #field-stats { display: grid; gap: 12px; }
-.field-panel { padding: 18px; }
+.field-dialog[open] { display: flex; flex-direction: column; }
+.field-dialog::backdrop { background: #101f22a3; }
+.field-dialog.field-large { width: min(1040px, var(--span)); }
+.field-dialog > header, .field-panel [role=group] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.field-dialog > header {
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.field-dialog > header h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+  font: bold 30px/1.1 Georgia, serif;
+}
+.field-dialog button {
+  min-height: 46px;
+  min-width: 46px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  font: bold 16px Arial, sans-serif;
+  padding: 6px 14px;
+  background: #fffaed;
+  color: var(--ink);
+}
+.field-dialog > header button { font-size: 26px; padding: 0; border-radius: 50%; }
+.field-panel, #field-stats, .field-record { display: flex; flex-direction: column; gap: 12px; }
+.field-panel { padding: 18px 22px; overflow: auto; overscroll-behavior: contain; }
 .field-panel p { margin: 0; }
 .field-panel .field-values { border: none; box-shadow: none; font-size: 14px; }
 .field-panel b { display: block; }
-.field-panel button {
-  min-height: 44px;
-  min-width: 58px;
-  border-radius: 24px;
-  font-size: 16px;
+.field-panel [role=group] strong { margin-right: auto; }
+.field-panel button[aria-pressed=true] { background: var(--sage); color: #fff; }
+.field-panel .field-progress { background: #ffc65c; color: #30200c; font: bold 19px Georgia, serif; }
+.field-progress span { float: right; }
+.field-record { min-height: 0; }
+.field-record [role=group] button { flex: 1; }
+.field-scroll { overflow: auto; overscroll-behavior: contain; padding: 6px; }
+.field-scroll:focus-visible { outline: 3px solid #237365; outline-offset: -3px; }
+.field-scroll .profile-screen { min-width: 0; overflow-wrap: anywhere; }
+.field-scroll .profile-screen > * { min-width: 0; }
+@media (min-width: 540px) {
+  .field-trim > header { background: url(/ui/mushroom-panel-trim.png) center / 200px auto no-repeat; }
 }
-.field-panel button[aria-pressed=true] { background: #204736; color: #fff3d4; }
+@media (min-width: 1100px) {
+  .field-dialog:not(.field-large) { margin-left: 4vw; }
+}
+@media (max-width: 720px) {
+  .field-dialog, .field-dialog.field-large { width: min(96vw, var(--span)); margin-bottom: 0; }
+  .field-dialog > header, .field-panel { padding: 10px; gap: 8px; }
+  .field-dialog > header h2 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .field-dialog[open] { animation: field-appear 160ms ease-out; }
+}
+@keyframes field-appear { from { transform: translateY(12px); opacity: .6; } }
 @container (max-width: 650px) {
   .field-actions { align-self: center; }
   .field-info { justify-content: space-between; gap: 4px; }
