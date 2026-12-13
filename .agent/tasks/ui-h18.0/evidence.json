@@ -1,0 +1,89 @@
+{
+  "stage": "H18.0",
+  "base": "7e78cc9a0c614119cb195daa85aac42b56897d03",
+  "core": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "revision": "raw/reviewed.sha256",
+  "commands": [
+    "bash .agent/tasks/ui-h18.0/run.sh after",
+    "bash .agent/tasks/ui-h18.0/run.sh browser",
+    "python3 .agent/tasks/ui-h18.0/verify.py"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "docs/woodland-surfaces.md",
+        "web/src/home-field/woodland-surfaces.css"
+      ],
+      "finding": "Contract includes C on the recap rim. Component deferred to A1."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "raw/gallery.html",
+        "raw/before/ru-workshop-348-620-100.png",
+        "raw/after/ru-workshop-348-620-100.png",
+        "raw/after/ru-menu-390-844-100.png",
+        "raw/after/en-arena-1440-900-100.png",
+        "raw/after.log",
+        "tests/game/woodland-surfaces.js",
+        "raw/change/en-arena-348-620-125.png",
+        "raw/after/en-arena-348-620-125.png",
+        "raw/backpack-failure.log",
+        "raw/change/menu-baseline.json"
+      ],
+      "finding": "44 before/after comparisons. Five prices clear the action bar. Opaque portraits and painted icons preserved. Regression reproduced at 74 px. Backpack now fits on one line at 82.59 px. All 14 menu layouts match the combined pre-fix run."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "web/src/home-field/woodland-type.css",
+        "web/src/home-field/field-hud.css",
+        "raw/combined.sha256",
+        "raw/change/pre-fix.sha256",
+        "raw/bundles.sha256",
+        "raw/after.log",
+        "raw/browser.log",
+        "raw/hud-origin.log"
+      ],
+      "finding": "Ordinary, forced fallback, disabled and unsupported hero checks. H14–17 covered by book, community, journal and rewards specs."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "docs/woodland-surfaces.md",
+        "handoff.md"
+      ],
+      "finding": "Single writers and sequential handoffs defined for A, B and C."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "raw/unit-isolated.log",
+        "raw/browser.log",
+        "raw/gallery.html",
+        "raw/after/ru-long.json",
+        "raw/after/en-long.json",
+        "tests/game/home-field-surfaces.spec.js",
+        "tests/game/playwright.config.js",
+        "problems.md"
+      ],
+      "finding": "678 historical isolated unit passes. Telegram and text size simulated. See browser.log for joint E2E. Joint run 41/41 E2E, no retries or skips."
+    }
+  },
+  "scope": "H18.0 plus field-hud.css, coordinator AC2 recheck",
+  "historical": {
+    "base": "7e78cc9",
+    "files": [
+      "raw/before",
+      "raw/before.log",
+      "raw/before-build.log",
+      "raw/unit-isolated.log",
+      "raw/unit-first.log",
+      "raw/browser-first.log",
+      "raw/book-base.log",
+      "raw/book-check.log"
+    ],
+    "note": "Original isolated H18.0. Unit tests 678/678 were not rerun for the CSS and browser assertion change."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "stage": "H18.0",
+  "issue": 11,
+  "base": "7e78cc9a0c614119cb195daa85aac42b56897d03",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "hudReference": "1ec4be576faf77cd831d5a8dbd9f039c2fbac197",
+  "reviewer": "/root/review_joint_h18",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "14b4b8763a985aed0bb7eae3e2cf2cbf4f88c140a0309608924ee9c3aecb6ce4",
+  "verifiedFiles": 226,
+  "verdict": "PASS",
+  "scope": "H18.0 с HUD после CHANGES. Локальный закрытый пилот.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["docs/woodland-surfaces.md","web/src/home-field/woodland-surfaces.css"],"finding":"Контракт полон, C на канте итогов предусмотрена для следующих этапов."},
+    "AC2": {"status":"PASS","evidence":["raw/change","raw/backpack-failure.log","raw/after","tests/game/woodland-surfaces.js:45–74"],"finding":"На EN 348×620 при 125% подтверждены две строки до исправления и одна после. Текст 78,59 px помещается в кнопку шириной 82,59 px. До 8× остаётся 5,41 px. Независимо проверены 70 целей арены, все не меньше 46×46, без пересечений, центр доступен. Просмотрены JSON и PNG меню, мастерской и арены на мобильном и десктопе."},
+    "AC3": {"status":"PASS","evidence":["web/src/home-field/woodland-type.css","web/vite.config.js","raw/after.log","raw/browser.log"],"finding":"Обычный CSS без пилотных переменных. Восемь успешных проверок Classic и откатов. Пройдены профильные регрессии H14–H17."},
+    "AC4": {"status":"PASS","evidence":["docs/woodland-surfaces.md"],"finding":"Владелец и передача общих файлов определены. Планы и core не изменены."},
+    "AC5": {"status":"PASS","evidence":["verify.py","raw/reviewed.sha256","raw/bundles.sha256","raw/browser.log","raw/unit-isolated.log"],"finding":"Проверены 88 пар PNG/JSON и кадр дефекта, 226/226 файлов, 38/38 файлов сборок, git diff --check. В логах 41/41 совместных E2E, 678/678 модульных явно отнесены к изолированной версии."},
+    "integration": {"status":"PASS","evidence":["raw/combined.sha256","raw/hud-origin.log","raw/change/menu-baseline.json"],"finding":"3/3 хеша. HUD совпадает с опубликованным побайтово, подключение отличается только первым импортом H18.0. Все 14 измерений меню совпали."}
+  },
+  "blockers": [],
+  "notes": "Повторно сборки и игровые тесты не запускал. Физический Telegram и полная C2 остаются вне локального PASS. Файлы не менял."
+}

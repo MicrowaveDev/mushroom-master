@@ -1,0 +1,95 @@
+/* Pilot only. Keep embedded books, reward sheets and journal playback on
+   their own type scale. The shared material palette lives in field.css. */
+.prep-screen.workshop, .arena.replay-layout, .field-dialog.field-index {
+  --woodland-heading: 'Woodland Alegreya', Georgia, serif;
+  --woodland-copy: 'Woodland Nunito', Arial, sans-serif;
+  --woodland-title: 1.75rem;
+  --woodland-action: .9375rem;
+  --woodland-target: 46px;
+  --woodland-paper: #faf4df;
+  --woodland-gold: linear-gradient(#ffe6a0, #ffba53);
+  --woodland-ink: #452710;
+}
+
+.workshop .workshop-title h2,
+.arena.replay-layout > div > header h1,
+.field-dialog.field-index > header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--honey);
+  font: 700 var(--woodland-title)/1.15 var(--woodland-heading);
+}
+
+.workshop .prep-topbar :is(.run-round-heading, .run-hud-item),
+.workshop .workshop-actions button,
+.arena.replay-layout > div > header,
+.arena.replay-layout .arena-event,
+.arena .journal-duel > button,
+.arena .journal-duel .replay-speed-btn,
+.field-dialog.field-index .field-panel button {
+  font-family: var(--woodland-copy);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.workshop .workshop-actions button,
+.arena .journal-duel > button,
+.arena .journal-duel .replay-speed-btn,
+.field-dialog.field-index .field-panel button {
+  min-height: var(--woodland-target);
+  font-size: var(--woodland-action);
+  line-height: 1.2;
+}
+.workshop .workshop-actions .prep-ready-btn,
+.arena .journal-duel .replay-speed-btn--active {
+  color: var(--woodland-ink);
+  background: var(--woodland-gold);
+}
+.workshop .workshop-actions .prep-ready-btn {
+  font-size: 1.125rem;
+  min-height: 48px;
+}
+.arena .journal-duel .fighter-portrait { background-color: var(--woodland-paper); }
+.arena .journal-duel .fighter-name {
+  font: 700 1.125rem/1.15 var(--woodland-heading);
+}
+.arena .journal-duel .fighter-hp { font-family: var(--woodland-copy); }
+.field-dialog.field-index::backdrop { background: #051e224d; }
+.field-dialog.field-index .field-links button { justify-content: flex-start; }
+
+@media (max-width: 540px) {
+  .prep-screen.workshop, .arena.replay-layout, .field-dialog.field-index {
+    --woodland-title: 1.5rem;
+    --woodland-action: .875rem;
+  }
+  .workshop .workshop-title h2, .arena.replay-layout > div > header h1 {
+    padding-right: 0;
+    background: none;
+  }
+  .workshop .prep-topbar .run-round-heading { margin-left: 0; }
+  .workshop .workshop-actions .recipe-trigger { flex-wrap: wrap; }
+  .arena .journal-duel > button {
+    padding-inline: 1px;
+    max-width: calc(100% - 76px);
+    overflow-wrap: anywhere;
+  }
+  /* Let the longer label borrow 6px of the 9px panel inset. Keep 4px
+     clear of the centered 144px speed group across the 8px grid gap. */
+  .arena .journal-duel > .arena-bags-toggle {
+    margin-inline-end: -6px;
+    max-width: calc(100% - 66px);
+  }
+}
+
+/* Switch to two columns when the labels grow beyond a third of the sheet. */
+.field-index .field-panel[data-page=menu] { container-type: inline-size; }
+@container (max-width: 18.5rem) {
+  .field-index .field-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) and (max-height: 650px) {
+  /* Reserve the price line above the sticky actions without shrinking cells. */
+  .prep-screen.workshop .workshop-actions,
+  .prep-screen.workshop .prep-workspace { padding-block: 0; }
+  .prep-screen.workshop .prep-loadout-column,
+  .prep-screen.workshop .prep-workspace .artifact-shop { gap: 2px; }
+}
