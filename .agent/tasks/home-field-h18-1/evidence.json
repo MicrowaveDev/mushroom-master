@@ -1,0 +1,13 @@
+{
+  "stage":"A1 / H18.1",
+  "base":"689a7648fd99e28cec7e7ac1dc6c17b8924b1501",
+  "core":"7b832090a98b0f5f401b92b90a02312eef62e869",
+  "revision":"raw/reviewed.sha256",
+  "commands":["env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h18-1/run.sh <stage>","python3 .agent/tasks/home-field-h18-1/verify.py"],
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":["docs/game-requirements.md","docs/user-flows.md","raw/art.log","verify.py"],"finding":"14-I, originals C/A/B match plan and repository."},
+    "AC2":{"status":"PASS","stages":["before","browser"],"evidence":["web/src/home-field/RecapFrame.js","web/src/home-field/RecapFramePreview.js","tests/game/frame-preview.js","tests/game/frame-server.js","raw/reference/ru-390x844.png","raw/after/ru-390x844-cleared-closed-C.png"],"finding":"Local actual recap, no API, fresh C after cancel."},
+    "AC3":{"status":"PASS","stages":["browser"],"evidence":["web/src/home-field/recap-frame.css","tests/game/home-field-frame.spec.js","raw/after/ru-matrix.json","raw/after/en-matrix.json","raw/after/en-1440x900-cleared-closed-C.png","raw/after/ru-348x620-large-plain.png","raw/after/ru-390x844-large-fallback.png"],"finding":"576 layouts plus fallback and retry, local fixtures and simulated Telegram."},
+    "AC4":{"status":"PASS","stages":["before","unit","builds","browser","followup"],"evidence":["raw/unit.log","raw/ordinary.log","raw/pilot.log","raw/isolation.log","raw/browser.log","raw/followup.log","raw/gallery.html","problems.md","handoff.md"],"finding":"679 unit, 23 direct browser passes and one on retry. See evidence.md for repeat and limits."}
+  }
+}

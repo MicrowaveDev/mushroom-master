@@ -1,0 +1,62 @@
+/* Each pair shares the same panel origin. Optical offsets from trim-study,
+   scaled with the artwork below 320px of available panel width. */
+.recap-frame {
+  position: relative;
+  width: min(100%, 590px);
+  margin-inline: auto;
+  container-type: inline-size;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.recap-frame > .recap { margin: 0; min-height: 0; }
+.recap-frame .recap-art { --caps: none; }
+.recap-trim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 2;
+  --unit: min(1px, .31cqw);
+}
+.recap-trim.loaded { visibility: visible; }
+.recap-trim[data-art=A] { --size: 156; --out: 1; --up: 11.5; }
+.recap-trim[data-art=B] { --size: 151; --out: 6; --up: 19; }
+.recap-trim[data-art=C] { --size: 144; --out: 5; --up: 15; filter: brightness(.88); }
+.recap-trim img {
+  position: absolute;
+  width: calc(var(--size) * var(--unit));
+  top: calc(-1 * var(--up) * var(--unit));
+  left: calc(-1 * var(--out) * var(--unit));
+}
+.recap-trim img + img { left: auto; right: calc(-1 * var(--out) * var(--unit)); transform: scaleX(-1); }
+
+/* Only the local fitting room owns the backdrop and control row. */
+.game-application.frame-study:has(.recap)::before {
+  background: #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
+}
+.game-application.frame-study:has(.recap)::after {
+  background: #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
+}
+.recap-fitting {
+  width: min(calc(100% - 12px), 590px);
+  margin: 20px auto 4px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(min(100dvh,var(--tg-viewport-height,100dvh)) - var(--ft) - var(--fb) - 24px);
+  text-align: center;
+}
+.recap-fitting :is(select,[role=status] button), .frame-study > button {
+  flex: none;
+  margin: 6px auto 0;
+  width: min(100%, 360px);
+  min-height: 46px;
+  padding: 4px;
+  color: #fff4d4;
+  background: #103b32;
+  border: 1px solid #dec589;
+  border-radius: 16px;
+  text-align: center;
+  font: 700 1rem/1.25 'Woodland Nunito', sans-serif;
+}
+.frame-study :is(select,button):focus-visible { outline: 3px solid #fff; outline-offset: 1px; }

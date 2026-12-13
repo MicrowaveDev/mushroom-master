@@ -565,6 +565,18 @@ Closed pilot · H11 · Flow B and Flow C
   Historical evidence: .agent/tasks/home-field-h11/raw/pilot/
   closed-pilot-{round,final}-{375,390,1440}-{ru,en}.png and JSON sidecars
 
+Local results frame study (A1, Req 14-I, outside live navigation)
+  Open the results window frame preview. Mushroom Edge is the initial
+  frame. Select Mycelium or Amber Leaves to try it on the same recap.
+  Next result cycles through clear, loss and early exit using examples.
+  Expand and collapse badges or details. An exit without badges shows
+  the empty message. On image failure keep the selected name, indicate
+  fallback to Mushroom Edge or plain trim and allow retry. Close, Escape,
+  browser Back and Telegram Back discard the preview and focus its opener.
+  Reopening starts with C. No run starts or rewards, ownership, balance or
+  profile changes occur. The live Shop and Wallet remain separate until A4.
+  E2E: PLAYWRIGHT_SPEC=home-field-frame.spec.js npm run game:test:e2e
+
 Step 4: Run Complete (run ended, Classic layout)
   Screen: runComplete → RunCompleteScreen.js
   Screenshot: screenshots/run/solo-09-run-complete.png

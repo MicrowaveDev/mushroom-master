@@ -460,6 +460,18 @@ Membership is not stored. It is derived from overlap between item cells and acti
   grant, asset unlock, or other progression effect outside this list must update
   this requirement first.
 
+- **14-I.** Closed-pilot results window frames are profile cosmetics independent
+  of fighter, portrait, earnings and combat. The proposed profile slot is
+  `window_frame/profile/self`. A valid saved choice takes precedence, otherwise
+  use free Mushroom Edge (C, `frame.mushroom_edge`). Mycelium (A, `frame.mycelium`)
+  and Amber Leaves (B, `frame.amber_leaves`) are preview-only pending terms.
+  A1 is a local study with no persistence, entitlement, price or wallet action.
+  Keep both corners on the panel's upper edge in every outcome and disclosure.
+  Preserve the forest, Thalla's own lantern and clear actions below. A failed
+  image falls back to C then an undecorated edge without changing selection.
+  Profile integration and replacement of the temporary Shop preview are later
+  stages of the [frame plan](frame-shop-plan.md).
+
 ## 15. Home Field Hub
 
 The home screen is a walkable in-game field hub (see [`docs/home-field-ingame-plan.md`](home-field-ingame-plan.md) and [`docs/adr/0001-home-field-renderer.md`](adr/0001-home-field-renderer.md)). The hub is gated by the `HOME_FIELD_ENABLED` server flag; when disabled, the legacy dashboard renders instead. Map/asset metadata lives in `app/shared/home-field/`, production art lives under `web/public/home-field/`, and the runtime renderer is Phaser 3.88.x loaded via dynamic import.
