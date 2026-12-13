@@ -30,6 +30,15 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | E2b | E2a | Pilot eligibility and recovery | PASS |
 | A1-fix | F findings at 514b2db | Scene teardown and duplicate loading | PASS |
 | F | E2b, A1-fix | Closed pilot QA decision | BLOCKED |
+| G1 | F recheck local QA | Concept comparison | READY |
+| G2 | G1 | Full viewport and camera | PENDING |
+| G3 | G2 | Floating controls | PENDING |
+| G4 | G3 | First movement | PENDING |
+| G5 | G4 | Forest and paths | PENDING |
+| G6 | G5 | Interaction audit | PENDING |
+| G7 | G6 | Performance and regression | PENDING |
+
+Follow [G1–G7 acceptance checks](home-field-playable-plan.md#immersive-home). Each PASS applies to the local scope only.
 
 Start from the hub with `npm run task:context -- mushroom-master`. In Mushroom read the linked plan, [game requirements §15](game-requirements.md#15-home-field-hub), [design §11](design-requirements.md#11-home-field-chibi-requirements) and [user flows](user-flows.md) before UI work. Use [script aliases](../app/scripts/README.md). Check prerequisites against the current checkout and evidence, not status alone. Missing or invalidated prerequisites block only dependent work. A changed interface or artifact reopens affected checks and reviews.
 
