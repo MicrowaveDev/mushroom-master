@@ -38,7 +38,7 @@ Stage 1 proves identity and mobile readability before full animation polish. It 
 
 Use a grouped-state visual workflow:
 
-Standing authorization covers built-in image_gen for fresh local Home Field candidates without asking again. Before generating any hero, open the canonical game portrait web/public/portraits/<hero>/default.png with view_image. Record its path, SHA-256 and visible identity anchors. Attach that exact portrait via referenced_image_paths (absolute path) for likeness. Stop if unavailable, unreadable or impossible to attach. Never guess or fall back to text alone. Portrait first and mandatory. For Thalla alone, optional second image docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png may guide large compact chibi proportions and drawing style only. Never copy identity, headwear or defects such as detached marks. No other legacy or rejected images. Never use paid APIs, promote automatically or write public files. Human approval remains separate. Thalla uses web/public/portraits/thalla/default.png. Draw Thalla as a simple hand-drawn adult mushroom-elf chibi with bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered. After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen the portrait, verify path, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames.
+Follow docs/home-field-chibi-style-reference.md and style.chibiFit for all six field heroes. Use built-in image_gen locally without asking again. Open both with view_image, log both SHA-256 hashes and attach via referenced_image_paths in order. Game portrait first, then selected B.png with handheld lantern for Thalla or neutral A.png for everyone else. C.png guides expression only. Stop if either input is missing. No paid API or public writes. Thalla uses web/public/portraits/thalla/default.png. Keep Thalla’s bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered and her lantern attached to one hand as in B. After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen both inputs, verify both paths, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames.
 
 Run `npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof` first. Use its SourceGate recovery production attempt when the recorded `localSourceMode.sourcePath` is blocked. Keep the original under `.agent/home-field-workspace/supplied/` and verify its SHA-256 against the saved bytes and exclusions. Pass the same fresh `--source` to preflight, archive and stage in order. Stop on failure. Verify and palette-audit the derived reference proxy and grouped sheet before split, then follow all candidate, evidence, preview, visual and verdict gates. Human approval remains separate.
 
@@ -52,12 +52,7 @@ The sprite-box reference sheet is allowed only as visual guidance. Save it under
 
 The reference sheet should show the same Thalla design in the four facing directions `down`, `up`, `left`, and `right`, with the same proportions, camera angle, palette, and detail budget. It must behave like a compact sprite extraction guide: four tiny source-sprite views inside invisible `96x96` boxes with most of the sheet left as empty `#ff00ff`, not a conventional large character-turnaround sheet. Prefer a compact source canvas around `512x384` or smaller; do not accept a `1536x1024` showcase canvas with enlarged figures just because the empty magenta ratio is high. Each major visible character blob should fit within the verifier's `128x128px` tolerance for the `96x96` source-sprite contract. It may include labels outside the art if useful for human review, but it is not a production raw source, not a runtime spritesheet, and must not be sliced into final frames.
 
-Stage derives a technical proxy from the grouped sheet. The June 26 sheet alone may follow the portrait. Never use legacy art for identity.
-
-- `docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png`: optional second image for proportions and drawing style only.
-- `docs/reference/home-field/chibi-thalla-liked-2026-06-23.png`: excluded from generation.
-- `docs/reference/home-field/chibi-style-agent-log-reference.png`: excluded from generation.
-
+Stage derives a technical proxy from the grouped sheet. Never attach the proxy or historical sheets.
 
 Stage the complete grouped sheet under the following path.
 
@@ -83,13 +78,13 @@ For Stage 1 chibis, generate with a deliberately small sprite palette:
 - use broad flat clusters and one-step shadows/highlights, not painterly gradients, soft blush fields, many cap spots, scattered gold freckles, or separate tones for each facial/robe detail.
 - represent Thalla's authority through the shoulder fans, outfit blocks, posture, and `1-2` flat mycelium/spore marks only; do not spend palette or detail on royal regalia, crown jewels, forehead gems, brooches, chest medallions, pendants, jewelry-like cap crests, gold filigree, scalloped collars, ornamental robe borders, decorative trim clusters, sleeve cuff trim, clasps, collar jewels, or repeated gold badges.
 
-This is not permission to switch to hard pixel art, clean vector/cel icon art, or a generic flat anime turnaround. The desired result is still a hand-drawn 2D field sprite with smooth-enough silhouettes after `--resize`, but its source art must be designed like an indexed small-palette sprite. Do not use "exactly 16 swatches", "hard-edged cel shading", or similar prompt overcorrections if they destroy the warmer BJD-inspired field-sprite charm. If the composed preview looks like it uses a soft illustration palette with more than roughly `20` visible colors, mark it `needs_regen` even when mechanical validators pass.
+This is not permission to switch to hard pixel art, clean vector/cel icon art, or a generic flat anime turnaround. The desired result is still a hand-drawn 2.5D field sprite with smooth-enough silhouettes after `--resize`, but its source art must be designed like an indexed small-palette sprite. Do not use "exactly 16 swatches", "hard-edged cel shading", or similar prompt overcorrections if they destroy the soft childlike expression. If the composed preview looks like it uses a soft illustration palette with more than roughly `20` visible colors, mark it `needs_regen` even when mechanical validators pass.
 
-After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen the portrait, verify path, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames. Reject repairs that flatten the sprite into a hard toy, flat icon or generic mascot even if palette audits pass.
+After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen both inputs, verify both paths, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames. Reject repairs that flatten the sprite into a hard toy, flat icon or generic mascot even if palette audits pass.
 
 Deterministic/mechanical fallback drawings are allowed only as explicitly requested diagnostics. They must not be committed or reported as a fresh imagegen art candidate, even if they pass dimensions, alpha, frame-count, and manifest checks.
 
-Record UTC start before rendering. Use referenced_image_paths with the inspected portrait first. Omit num_last_images_to_include. Save returned PNG bytes to a unique .agent/home-field-workspace/supplied/<run>.png without overwriting, or claim the single identified fresh output with npm run game:home-field:claim-imagegen-output -- --since=<start-iso> --dest=.agent/home-field-workspace/supplied/<run>.png. Verify PNG decoding, dimensions and all 32 cells, compare SHA-256 of original and saved bytes (shasum -a 256), record prompt, time, path and hash. Stop on missing, ambiguous, mismatched or rejected output. A chat render alone is insufficient.
+Record UTC start before rendering. Use referenced_image_paths with both inspected inputs in order. Omit num_last_images_to_include. Save returned PNG bytes to a unique .agent/home-field-workspace/supplied/<run>.png without overwriting, or claim the single identified fresh output with npm run game:home-field:claim-imagegen-output -- --since=<start-iso> --dest=.agent/home-field-workspace/supplied/<run>.png. Verify PNG decoding, dimensions and all 32 cells, compare SHA-256 of original and saved bytes (shasum -a 256), record prompt, time, path and hash. Stop on missing, ambiguous, mismatched or rejected output. A chat render alone is insufficient.
 
 Use the queue verifier on staged outputs before processing.
 
@@ -111,7 +106,7 @@ The minimum accepted Stage 1 producer input is 32 isolated character-only frames
 - `2` idle frames per direction: normal planted pose, then a little `1-3px` bob/squish pose
 - `6` walk-lane frames per direction
 
-The idle loop and walk lane may be simple, but neither may be static. Idle should be a two-frame `normal -> little bob/squish -> normal` loop, with only `1-3px` of vertical motion/compression so it stays readable at `64px`. The validator rejects deep idle squats when frame `1` loses too much visible height, shifts its alpha center too far, or drops the head/body too low. The validator passing is not permission to manufacture the bob after split; if the grouped state sheet lacks the bob, regenerate that grouped sheet. Aim for a simple `4`-pose walk cycle distributed across the `6` walk-lane slots; the extra two slots may be subtle holds, settles, or in-betweens, not six important poses. At least `3` unique walk frames per direction must survive into the composed candidate sheet.
+The idle loop and walk lane may be simple, but neither may be static. Idle should be a two-frame `normal -> little bob/squish -> normal` loop, with only `1-3px` of vertical motion/compression so it stays readable at `64px`. The validator rejects deep idle squats when frame `1` loses too much visible height, shifts its alpha center too far, or drops the head/body too low. The validator passing is not permission to manufacture the bob after split; if the grouped state sheet lacks the bob, regenerate that grouped sheet. Aim for a simple `4`-pose walk cycle distributed across the `6` walk-lane slots; the extra two slots may be subtle holds, settles, or in-betweens, not six important poses. At least `3` unique walk frames per direction must survive into the composed candidate sheet. Keep B’s lantern attached to the same hand throughout. The carrying arm may move less. Verify free-arm counter-swing, alternating leg contacts and weight transfer, stable planted feet without sliding and seamless loops in all four directions. Lantern sway alone never counts as a step.
 
 For retina/source quality, the raw isolated frames may be generated at `128x128` if the run prompt requests it. They must still be simple map sprites and must downscale cleanly to the current `64x64` runtime frames. Larger source pixels are for cleaner alpha and shape control, not for extra detail.
 
@@ -156,11 +151,11 @@ Run `npm run game:home-field:verify-chibi-proof-files -- --frames` after frame g
 
 ## Visual Contract
 
-The chibi must read at `64px` on the green Home Field on mobile and desktop:
+Review 64x64 frames at 80 CSS px visible height on mobile (also 76 and 92) and in the desktop field:
 
-- follow [`docs/home-field-chibi-style-reference.md`](home-field-chibi-style-reference.md) for the target field-sprite proportions: squat body, oversized but not eye-dominated head, warm dark irregular outline, simple costume blocks, planted feet/base over the shared chibi shadow layer, and elevated 2.5D map read;
-- Thalla uses web/public/portraits/thalla/default.png. Draw Thalla as a simple hand-drawn adult mushroom-elf chibi with bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered.
-- simple face planes, compact golden eyes, mitten hands and grounded feet
+- follow [`docs/home-field-chibi-style-reference.md`](home-field-chibi-style-reference.md) for the target field-sprite proportions: slim body with visible waist, readable arms and both legs, head about half the height, warm dark irregular outline, simple costume blocks, planted feet/base over the shared chibi shadow layer, and elevated 2.5D map read;
+- Thalla uses web/public/portraits/thalla/default.png. Keep Thalla’s bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered and her lantern attached to one hand as in B.
+- simple face planes, expressive golden eyes, mitten hands and grounded feet
 - preserve the shoulder mushrooms in every direction
 - visible elf ears whenever ears are visible
 - strong silhouette readable without labels
@@ -174,13 +169,13 @@ The chibi must read at `64px` on the green Home Field on mobile and desktop:
 - no old monk, elderly gnome, beige mascot pawn, faceless mushroom token, skull-mask face, hollow pin-dot eyes, blank mask face, or generic robed elder read; mechanical validators do not approve a source that misses the game portrait
 - limited source palette: `12-18` visible swatches, fewer than `20` total design colors, with shared ramps instead of many near-duplicate highlights and shadows
 - no text, UI, frame borders, floor plane, or baked background
-- keep compact golden eyes visible without glossy highlights, huge white eyes or hollow pin-dots
+- keep expressive golden eyes visible without glossy highlights, huge white eyes or hollow pin-dots
 - no cute-but-generic anime/chibi character sheet; large glossy/white eye shines, missing short white hair, or brooch/medallion/clasp-like chest ornament are `needs_regen` even if the sheet is cute and mechanically clean
 - no realistic doll-photo rendering, glossy plastic toy rendering, fashion-doll proportions, or porcelain figurine material study
 - no dense cap spots, scattered gold freckles, robe filigree, many tear/drop marks, or baked blob/cast shadows; if a detail does not read as one of the few large identity marks at `64px`, remove it
 - no earrings, fashion jewelry, royal regalia, crown jewels, forehead gems, brooches, chest medallions, pendants, jewelry-like cap crests, scalloped collars, ornamental robe borders, decorative trim clusters, sleeve cuff trim, clasps, collar jewels, repeated gold badges, large standalone character-turnaround proportions, soft painterly turnaround figures, quadrant-filling reference art, or over-flat cel/vector/pixel style introduced only to satisfy the palette budget
 
-Follow §11 of `docs/design-requirements.md` for the 64px simplification. Thalla uses web/public/portraits/thalla/default.png. Draw Thalla as a simple hand-drawn adult mushroom-elf chibi with bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered.
+Follow §11 of `docs/design-requirements.md` for the 64px simplification. Thalla uses web/public/portraits/thalla/default.png. Keep Thalla’s bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered and her lantern attached to one hand as in B.
 
 Mechanical checks are necessary but not sufficient. A candidate that passes dimensions, alpha, sheet mapping, or mobile readability still fails if it reads as pixel art, a tiny beige featureless doll, a busy ornate fantasy sprite, a generic elf, a straight portrait sticker, a head cap hiding the white hair, glossy anime-eyed turnaround art, cute generic anime/chibi character-sheet art, quadrant-filling character art, an old mushroom monk, an elderly gnome, a beige mascot pawn, a faceless mushroom token, a tiny uniform mascot/token, a skull-mask face, hollow pin-dot eyes, a blank mask face, or a different renderer from the Home Field reference. Do not upgrade `needs_regen` or failed visual checks to `needs_review` from validator passes, palette audits, or self-authored comparison prose; clear them only after direct portrait visual review.
 
@@ -190,17 +185,17 @@ Stage 1 detail budget:
 - fewer than `20` artist-visible colors across the source sheet; prefer `12-18`
 - one bold head silhouette and one simple outfit silhouette
 - `1-2` large gold mycelium/spore marks total per frame; no scattered small cap freckles or many gold droplets
-- tiny face features only; eyes/mouth must not become portrait focal points, glossy anime eyes, eyelashes, or oversized white-eye stickers
+- simple expressive features; eyes/mouth must not become portrait focal points, glossy anime eyes, eyelashes, or oversized white-eye stickers
 - no jewelry clusters, royal regalia, crown jewels, forehead gems, brooches, chest medallions, pendants, jewelry-like cap crests, scalloped collars, ornamental robe borders, decorative trim clusters, sleeve cuff trim, clasps, collar jewels, repeated gold badges, tiny chains, lace, runic micro-marks or particle halos. Simplify short white hair into broad, visible locks.
-- no tall full-body fashion-pose proportions; keep the sprite squat and grounded
+- no tall full-body fashion-pose proportions; keep the sprite slim and grounded
 
 ## Candidate Workflow
 
-1. Generate only the Stage 1 grouped Thalla state sheet under `.agent/home-field-workspace/raw/thalla_chibi.states.source.png`.
+1. Follow the [concept and motion gates](home-field-chibi-style-reference.md). Use the queue to save a fresh grouped Thalla original under supplied, preflight, archive and stage it. Verify and palette-audit both proxy and sheet before splitting.
 2. Split that sheet into the 32 raw Thalla frame files under `.agent/home-field-workspace/raw/`.
 3. Produce the candidate sheet under `.agent/home-field-workspace/candidates/chibi-active-roster/latest/`.
 4. Validate only `thalla`, including `--check-chibi-animation`.
 5. Build contact/readability/alpha evidence and mobile+desktop Home Field previews using candidate routing.
-6. Update `docs/home-field-asset-review.json` for `thalla` only.
+6. Independently review motion and portrait likeness before recording the verdict. Update `docs/home-field-asset-review.json` for `thalla` only.
 
 The Stage 1 batch may end with `needs_review`, `needs_regen`, or `rejected`. Human approval is required before promotion to app-facing PNGs or expansion to the next roster stage.

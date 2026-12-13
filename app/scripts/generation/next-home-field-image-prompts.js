@@ -306,7 +306,7 @@ function fieldContextBlock(asset, { fieldContext = false } = {}) {
   ].join('\n');
 }
 
-function chibiLocalSourceDetails(asset) {
+function chibiLocalSourceDetails(asset, identity) {
   const localSource = chibiLocalSourceMode();
   const sourceGate = chibiSourceGate();
   const sourceBlocked = chibiSourceGateBlocked();
@@ -336,18 +336,18 @@ function chibiLocalSourceDetails(asset) {
   return [
     ...opening,
     'The grouped state sheet must contain the idle bob and walk poses. Row order must be down, up, left, right. Columns 0-1 are idle frames: col 0 normal planted pose, col 1 little 1-3px bob/squish that loops back to normal while staying upright; do not make a crouch, seated pose, or deep squat. Columns 2-7 are the walk lane: aim for 4 meaningful walk poses distributed across 6 slots, with optional subtle holds/in-betweens rather than six important poses. Every frame must stay character-only with no detached motion/action lines, squiggle marks, speed lines, punctuation-like accents, text marks, or stray specks outside the main sprite body.',
-    "Draw Thalla as a simple hand-drawn adult mushroom-elf chibi with bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered.",
+    identity,
     'Represent authority through shoulder fans, outfit blocks, posture, and 1-2 flat mycelium/spore marks only; do not use royal regalia, crown jewels, forehead gems, brooches, chest medallions, pendants, jewelry-like cap crests, gold filigree, scalloped collars, ornamental robe borders, decorative trim clusters, sleeve cuff trim, clasps, collar jewels, or repeated gold badges.',
     'Use a deliberately limited sprite palette: 12-18 artist-visible colors across the source sheet, fewer than 20 total design colors excluding transparency and #ff00ff chroma-key. Reuse shared hair/outfit/skin/gold ramps; do not introduce many near-duplicate beige, cream, blush, glow, or gold tones. Use softness through shape language rather than extra colors: rounded shoulder fans, rounded cheek planes, gentle tiny mouth, curved mitten hands, warm dark outline, and broad two-tone face/hair/outfit ramps. The palette budget must not become hard flat cel/vector/pixel art, hard toy-like palette repair, or a generic toy/mascot read. Do not overcorrect the palette rule into hard pixel art, clean vector/cel icon art, a cold exactly-16-swatches exercise, or a large anime/fashion turnaround.',
     'Use an elevated top-down 2.5D hub-sprite camera with the top of the head visible and the feet/base planted on the map. Quality bar: the composed chibi must look at least as crisp, contrasted, and finished as approved Home Field props; avoid blurry/downscaled sticker quality; use chunky readable shapes, thicker warm-brown outline, clear face/hair/outfit value separation, and strong tiny silhouette.',
-    "Keep compact golden eyes with minimal/no white sclera. Avoid palette bloat. Do not bake a blob/cast shadow, foot oval, floor contact patch, grass, floor, text, UI, motion/action lines, squiggle marks, speed lines, punctuation-like marks, stray specks, or per-frame ground shadow into the source sheet; the renderer uses a separate shared chibi_shadow layer.",
-    "After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen the portrait, verify path, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Mechanical sheet success, alpha success, mobile readability, and chibi-quality validation do not count as style approval. State whether charm survived palette repair. Reject generic anime, large glossy white eyes or a candidate merely better than older rejected lineages. Do not flip fail visual checks to pass based on mechanical validators. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames.",
+    "Keep expressive golden eyes with minimal/no white sclera. Avoid palette bloat. Do not bake a blob/cast shadow, foot oval, floor contact patch, grass, floor, text, UI, motion/action lines, squiggle marks, speed lines, punctuation-like marks, stray specks, or per-frame ground shadow into the source sheet; the renderer uses a separate shared chibi_shadow layer.",
+    "After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen both inputs, verify both paths, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Mechanical sheet success, alpha success, mobile readability, and chibi-quality validation do not count as style approval. State whether charm survived palette repair. Reject generic anime, large glossy white eyes or a candidate merely better than older rejected lineages. Do not flip fail visual checks to pass based on mechanical validators. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames.",
   ].join(' ');
 }
 
 function promptDetailsForOutput(asset, promptEntry, { chibiCandidate = false } = {}) {
   if (isThallaChibiLocalSourceCandidate(asset, { chibiCandidate })) {
-    return chibiLocalSourceDetails(asset);
+    return chibiLocalSourceDetails(asset, promptEntry.identity);
   }
   return promptEntry.details;
 }
@@ -368,8 +368,8 @@ function promptConstraintsForOutput(asset, promptEntry, { chibiCandidate = false
     'The split output must contain 32 isolated character-only raw frames: 2 idle plus 6 walk-lane frames for each direction, with non-duplicated normal/little-bob idle frames, a 4-pose walk-cycle target across the 6 slots, and at least 3 unique walk frames per direction. Idle frame 1 must be only a little 1-3px bob/squish while staying upright; no crouch, seated pose, or deep squat. The character-only contract also bans detached motion/action lines, squiggle marks, speed lines, punctuation-like accents, text marks, stray specks, or any non-character component outside the main sprite body.',
     'No blurry/downscaled sticker quality, no weak outline, no low-contrast beige-on-beige chibi, no crop-from-reference workflow, no deterministic drawn substitutes reported as fresh art, no baked ground shadow in chibi frames, no human-only mushroom hat, no head cap hiding short white hair, no missing elf ears when ears are shown, no front-facing portrait sticker, no straight-on fashion pose, no full scene, no grass background, no text in final raw frames, no UI, no floor plane, no detached motion/action lines, no squiggle marks, no speed lines, no punctuation-like accents, no stray specks, no high-detail portrait rendering, no large soft illustration palette, no more than roughly 20 visible design colors, no painterly gradients, no airbrushed blush, no many local highlight/shadow tones, no near-duplicate beige/gold micro-tones, no overcorrected flat/vector/cel/pixel style, no charm-destroying quantization, no hard toy-like palette repair, no exactly-16-swatches prompt drift, no large anime/fashion/showcase turnaround proportions, no full-height polished character-design figures, no soft painterly turnaround sheet, no elderly monk, no elderly gnome, no faceless mushroom token, no beige mascot pawn, no skull-mask face, no hollow pin-dot eyes, no blank mask face, no elder robe-doll read, no earrings, no jewelry, no royal regalia, no crown jewels, no forehead gems, no brooches, no chest medallions, no pendants, no jewelry-like cap crests, no gold filigree, no scalloped collars, no ornamental robe borders, no decorative trim clusters, no sleeve cuff trim, no clasps, no collar jewels, no repeated gold badges, no baked foot ovals, no ornate filigree, no scattered cap freckles, no many small gold droplets, no particle halo, no jewelry clusters, no tiny chains, no glossy anime eyes, no eyelashes, no huge white portrait eyes, no eye-dominated face, no pure-black outline, no pure-white highlights, no realistic doll-photo rendering, no glossy plastic toy rendering.',
     sourceBlocked
-      ? 'Must remain simpler than the 2026-06-20 candidate, with a simple adult chibi likeness at mobile scale, compact golden eyes, and remain readable on green field. After sourceGate is cleared, produce with smooth --resize rather than --resize-nearest when source frames are larger than 64x64.'
-      : 'Must remain simpler than the 2026-06-20 candidate, with a simple adult chibi likeness at mobile scale, compact golden eyes, and remain readable on green field. Produce with smooth --resize rather than --resize-nearest when source frames are larger than 64x64.'
+      ? 'Must remain simpler than the 2026-06-20 candidate, with a selected B likeness at mobile scale, expressive golden eyes, and remain readable on green field. After sourceGate is cleared, produce with smooth --resize rather than --resize-nearest when source frames are larger than 64x64.'
+      : 'Must remain simpler than the 2026-06-20 candidate, with a selected B likeness at mobile scale, expressive golden eyes, and remain readable on green field. Produce with smooth --resize rather than --resize-nearest when source frames are larger than 64x64.'
   ].join(' ');
 }
 
@@ -391,6 +391,16 @@ function finalApprovedPathLabel(asset, { chibiCandidate = false } = {}) {
 }
 
 function formatAssetPrompt({ asset, promptEntry, anchor, idx, total, fieldContext = false, objectCandidate = false, chibiCandidate = false, terrainCandidate = false, showFallbacks = false }) {
+  if (asset.type === 'character' && asset.id !== '_placeholder') {
+    if (!promptEntry?.identity || !anchor.style.chibiFit) throw new Error(`Missing identity or style for ${asset.id}`);
+    if (!isThallaChibiLocalSourceCandidate(asset, { chibiCandidate })) {
+      return [
+        `Asset id: ${asset.id}`, 'Planning only. Use the generation queue for active proof work.',
+        ...portraitInstructions(asset.id), promptEntry.subject, promptEntry.details,
+        promptEntry.identity, promptEntry.constraints, styleAnchorBlock(anchor)
+      ].join('\n');
+    }
+  }
   const candidateRoot = chibiCandidate
     ? '.agent/home-field-workspace/candidates/chibi-active-roster/latest'
     : terrainCandidate
@@ -608,7 +618,7 @@ function chibiReferenceTurnaroundPromptBlock(asset, { chibiCandidate = false, sh
     return [
       '## Local-Source Style Review References',
       'Portrait first and mandatory. Never use legacy images as proof sources or regenerate the reference proxy.',
-      "Review target: Draw Thalla as a simple hand-drawn adult mushroom-elf chibi with bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered. For Thalla alone, optional second image docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png may guide large compact chibi proportions and drawing style only. Never copy identity, headwear or defects such as detached marks. No other legacy or rejected images. Require no brooch/medallion/clasp ornament, no cute-but-generic anime/chibi character-sheet style.",
+      'Keep B’s lantern attached. Require no brooch/medallion/clasp ornament, no cute-but-generic anime/chibi character-sheet style.',
       '',
       'On failure stop this attempt, record the failed check and follow queue recovery for any new attempt.'
     ].join('\n');
@@ -818,6 +828,15 @@ function main() {
     return;
   }
   console.log('');
+  const planningOnly = asset => asset.type === 'character' && asset.id !== '_placeholder'
+    && !isThallaChibiLocalSourceCandidate(asset, { chibiCandidate });
+  if (slice.every(planningOnly)) {
+    for (const asset of slice) {
+      console.log(formatAssetPrompt({ asset, promptEntry: promptsDoc.prompts[asset.promptKey], anchor, chibiCandidate }));
+    }
+    return;
+  }
+  if (slice.some(planningOnly)) console.log('Exclude planning-only heroes from all batch actions.');
   console.log('Workflow per asset:');
   const chibiSourceBlocked = chibiCandidate && chibiSourceGateBlocked();
   if (chibiCandidate) {
@@ -833,7 +852,7 @@ function main() {
       console.log('  2. Do not infer .env, do not retry the exhausted reference-staging path, do not use paid API fallback, and do not split, produce a candidate, generate evidence, preview, record a verdict or overwrite app-facing PNGs for the blocked hash.');
     } else {
       console.log(`  0. The generation queue is the workflow authority. This command only renders the queue-selected prompt. Preflight the queue-owned local source with \`${localPreflight}\`; sourcePath ${sourcePath}. Follow only the queue-printed archive/stage commands.`);
-      console.log('  1. Read the prompt block below; follow the portrait and optional second image rules before generating.');
+      console.log('  1. Read the prompt block below; follow the portrait and mandatory second image rules before generating.');
       console.log(`  2. After source preflight passes, run \`${localArchive}\`, then \`${localStage}\`; this stages the supplied 8x4 state sheet and derives the non-production reference proxy. Stop if any source, archive, or staging gate fails.`);
       console.log('  3. Run the reference-proxy verifier/palette audit and state-sheet verifier/palette audit. Then split, verify frames, produce the candidate, verify the candidate, run candidate palette audit, evidence, preview, and record the verdict.');
     }

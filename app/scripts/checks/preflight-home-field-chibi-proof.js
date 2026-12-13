@@ -337,10 +337,10 @@ function main() {
       process.exit(1);
     }
     console.error('Preflight failed. Paid API disabled. Plain OPENAI_API_KEY is intentionally ignored.');
-    console.error('Require a complete 8x4 PNG with square cells of at least 64px. Use built-in image_gen with the inspected game portrait via referenced_image_paths without asking again or provide a fresh authored sheet. Pass --source=<png> with a supplied local proof source PNG path outside docs/reference.');
+    console.error('Require a complete 8x4 PNG with square cells of at least 64px. Use built-in image_gen with both inspected inputs via referenced_image_paths without asking again or provide a fresh authored sheet. Pass --source=<png> with a supplied local proof source PNG path outside docs/reference.');
     console.error('Do not archive stale files before preflight passes. Do not rerun this preflight with only HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1 HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1.');
     console.error('Do not run the built-in output diagnostic or built-in imagegen retry with the retired three-reference method. The queue method gate blocks this unchanged built-in path.');
-    console.error('Checked-in docs/reference style images are style/reference material only. Never use them as proof sources. Only the June 26 sheet may follow the portrait as an optional second image.');
+    console.error('Checked-in docs/reference style images are style/reference material only. Never use them as proof sources. Thalla requires the game portrait first and selected B.png with handheld lantern second.');
     process.exit(1);
   }
 

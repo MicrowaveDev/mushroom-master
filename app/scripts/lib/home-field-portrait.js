@@ -2,22 +2,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readPngHeader, repoRoot } from './bitmap-image-toolkit.js';
 
-export const thallaStyleSheet = 'docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png';
+const concepts = 'docs/reference/home-field/thalla-young-concepts';
+export const thallaConcept = `${concepts}/B.png`;
 
-// File checks establish which bytes the worker must inspect. Visual review stays independent.
-export function portraitInstructions(hero) {
-  const portrait = path.join(repoRoot, 'web/public/portraits', hero, 'default.png');
+export function portraitInputs(hero, root = repoRoot) {
+  const portrait = path.join(root, 'web/public/portraits', hero, 'default.png');
+  const concept = path.join(root, hero === 'thalla' ? thallaConcept : `${concepts}/A.png`);
   if (!fs.existsSync(portrait)) throw new Error(`Missing canonical game portrait: ${portrait}`);
-  const { sha256 } = readPngHeader(portrait);
-  const lines = [
-    `Before generation open with view_image and record path, SHA-256 (${sha256}) and visible identity anchors.`,
-    `Required first input to built-in image_gen: referenced_image_paths = ${JSON.stringify([portrait])}`,
-    'Stop if the portrait cannot be viewed or attached. Never guess or use text alone.'
-  ];
-  const sheet = path.join(repoRoot, thallaStyleSheet);
-  if (hero === 'thalla' && fs.existsSync(sheet)) {
-    lines.push(`Optional ordered referenced_image_paths = ${JSON.stringify([portrait, sheet])}`);
-    lines.push('Use image two only for large compact chibi proportions and drawing style. Never copy identity, headwear or defects.');
+  if (!fs.existsSync(concept)) throw new Error(`Missing required chibi concept: ${concept}`);
+  const referenced_image_paths = [portrait, concept];
+  const sha256 = referenced_image_paths.map(file => readPngHeader(file).sha256);
+  const manifest = fs.readFileSync(path.join(root, concepts, 'SHA256SUMS'), 'utf8');
+  if (!manifest.split('\n').includes(`${sha256[1]}  ${path.basename(concept)}`)) {
+    throw new Error(`Changed chibi concept: ${concept}`);
   }
-  return lines;
+  return { referenced_image_paths, sha256 };
+}
+
+export function portraitInstructions(hero, inputs = portraitInputs(hero)) {
+  return [
+    'Use built-in image_gen for local candidates without asking again. Open both with view_image, record both paths, SHA-256, visible identity anchors and actual attachment evidence. Stop if either cannot be viewed or attached. No paid APIs or public writes.',
+    `Portrait first and mandatory (SHA-256 ${inputs.sha256[0]}), mandatory second image (SHA-256 ${inputs.sha256[1]}).`,
+    `referenced_image_paths = ${JSON.stringify(inputs.referenced_image_paths)}`,
+    hero === 'thalla'
+      ? 'B is selected. Skip three new concepts. A explains neutral proportions and C expression only. Check the selected still on the field before the 8x4 sheet.'
+      : 'Use image two (A) for neutral proportions and drawing style only. Never copy Thalla’s identity, hair, colors, costume or lantern. When unlocked compare three concepts on the field before selection.',
+    'Follow docs/home-field-chibi-style-reference.md. Independent review of stills and motion is required. Obtain human approval of the exact sheet before promotion.'
+  ];
 }

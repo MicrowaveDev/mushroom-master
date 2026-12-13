@@ -4,7 +4,7 @@
  */
 
 import fs from 'node:fs';
-import { portraitInstructions, thallaStyleSheet } from '../lib/home-field-portrait.js';
+import { portraitInputs, portraitInstructions, thallaConcept } from '../lib/home-field-portrait.js';
 import path from 'node:path';
 import { repoRoot } from '../../shared/repo-root.js';
 
@@ -57,7 +57,19 @@ function parseArgs(argv) {
 }
 
 function loadQueue() {
-  return JSON.parse(fs.readFileSync(queuePath, 'utf8'));
+  const queue = JSON.parse(fs.readFileSync(queuePath, 'utf8'));
+  const readShared = name => JSON.parse(fs.readFileSync(path.join(path.dirname(queuePath), name), 'utf8'));
+  const { prompts } = readShared('home-field-prompts.json');
+  const { style } = readShared('home-field-style-anchor.json');
+  for (const item of queue.items) {
+    if (item.assetType !== 'character' || !item.sourceGateRecovery) continue;
+    const recovery = item.sourceGateRecovery;
+    const { identity } = prompts[`character_${item.assetId}_chibi`];
+    if (!identity || !style.chibiFit) throw new Error(`Missing identity or style for ${item.id}`);
+    Object.assign(recovery, portraitInputs(item.assetId));
+    recovery.portraitPrompt = [style.chibiFit, identity, recovery.portraitPrompt].join(' ');
+  }
+  return queue;
 }
 
 function relExists(relPath) {
@@ -216,14 +228,14 @@ function validateSourceGateRecovery(issues, itemId, recovery, queueCommand) {
       }
     }
   }
-  if (!/built-in image_gen.*without asking again.*view_image.*SHA-256.*visible identity anchors.*referenced_image_paths.*Portrait first and mandatory.*optional second image.*paid APIs/.test(recovery.authorization) ||
+  if (!/built-in image_gen.*without asking again.*view_image.*SHA-256.*visible identity anchors.*referenced_image_paths.*Portrait first and mandatory.*mandatory second image.*paid APIs/.test(recovery.authorization) ||
       !/8 columns by 4 rows/.test(recovery.portraitPrompt) ||
       !/supplied\/.*SHA-256/.test(recovery.saveSource)) {
     issues.push(`${itemId}: recovery requires standing portrait-guided authorization and verified local capture`);
   }
   if (recovery.portraitPath !== 'web/public/portraits/thalla/default.png' ||
       !relExists(recovery.portraitPath) ||
-      !/adult.*bronze skin.*short white hair.*golden eyes.*elf ears.*fan mushrooms.*dark waist/.test(recovery.portraitPrompt) ||
+      !/bronze skin.*short white hair.*golden eyes.*elf ears.*fan mushrooms.*dark waist.*lantern/.test(recovery.portraitPrompt) ||
       !/independent reviewer.*SHA-256.*attachment evidence.*mobile likeness/.test(recovery.successCriteria?.join(' '))) {
     issues.push(`${itemId}: missing canonical Thalla portrait, identity anchors or mobile review`);
   }
@@ -378,16 +390,16 @@ function validateQueue(queue) {
       if (/OPENAI_IMAGEGEN_API_KEY|HOME_FIELD_IMAGEGEN_SKILL_UNAVAILABLE|OPENAI_API_KEY|built-in imagegen path|referenceInputs/i.test(agentInstructionText)) {
         issues.push(`${item.id}: supplied local-source agentInstructions must not lead with env/API/built-in/referenceInputs details`);
       }
-      if (!/optional second image.*drawing style only/i.test(agentInstructionText)) {
-        issues.push(`${item.id}: supplied local-source agentInstructions must restrict the optional second image to proportions and drawing style`);
+      if (!/mandatory second image B with handheld lantern/i.test(agentInstructionText)) {
+        issues.push(`${item.id}: supplied local-source agentInstructions must require selected B with handheld lantern`);
       }
       if (!/skips reference imagegen|reference imagegen is skipped/i.test(agentInstructionText)) {
         issues.push(`${item.id}: supplied local-source agentInstructions must say reference imagegen is skipped`);
       }
       if (!Array.isArray(item.styleReferences) || item.styleReferences.length !== 1 ||
-          item.styleReferences[0]?.path !== thallaStyleSheet ||
+          item.styleReferences[0]?.path !== thallaConcept ||
           !item.sourceGateRecovery?.authorization?.includes(item.styleReferences[0].path)) {
-        issues.push(`${item.id}: supplied local-source queue item must allow only the June 26 sheet as optional second image`);
+        issues.push(`${item.id}: supplied local-source queue item must require B as mandatory second image`);
       }
       if (!Array.isArray(item.inactiveMethods) || item.inactiveMethods.length === 0) {
         issues.push(`${item.id}: supplied local-source queue item must keep fallback history in inactiveMethods`);
@@ -455,8 +467,8 @@ function validateQueue(queue) {
         issues.push(`${item.id}: missing style/reference input ${reference.path}`);
       }
       if (!reference.role) issues.push(`${item.id}: style/reference input ${reference.path || '<missing>'} missing role`);
-      if (activeLocalSource && !/Never copy identity, headwear or defects/i.test(reference.usage || '')) {
-        issues.push(`${item.id}: styleReference ${reference.path || '<missing>'} must forbid copying identity, headwear or defects`);
+      if (activeLocalSource && !/Never transfer Thalla/i.test(reference.usage || '')) {
+        issues.push(`${item.id}: styleReference ${reference.path || '<missing>'} must forbid transfer of identity and lantern`);
       }
     }
 
@@ -509,7 +521,7 @@ function printSourceGateRecovery(item) {
   console.log('SourceGate recovery production attempt:');
   console.log(`  mode: ${recovery.mode}`);
   console.log(`  ${recovery.authorization}`);
-  for (const line of portraitInstructions(item.assetId)) console.log(`  ${line}`);
+  for (const line of portraitInstructions(item.assetId, recovery)) console.log(`  ${line}`);
   console.log(`  Fresh portrait-guided prompt: ${recovery.portraitPrompt}`);
   console.log(`  ${recovery.saveSource}`);
   console.log('  For either source, screen blocked and exhausted hashes below first. Stop at each failure. Use the same new path in order:');
@@ -581,7 +593,7 @@ function printLocalSourceMode(item) {
 function printStyleReferences(item) {
   const references = item.styleReferences || item.referenceInputs || [];
   if (references.length === 0) return;
-  console.log(item.styleReferences ? 'Optional second image (Thalla only):' : 'References:');
+  console.log(item.styleReferences ? 'Mandatory second image (Thalla only):' : 'References:');
   for (const reference of references) {
     const usage = reference.usage ? `; ${reference.usage}` : '';
     console.log(`  - ${reference.path} (${reference.role}${usage})`);

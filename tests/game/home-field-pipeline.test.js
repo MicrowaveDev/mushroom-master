@@ -1,5 +1,6 @@
 import test from 'node:test';
-import { portraitInstructions } from '../../app/scripts/lib/home-field-portrait.js';
+import { tmpdir } from 'node:os';
+import { portraitInputs, portraitInstructions } from '../../app/scripts/lib/home-field-portrait.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1616,7 +1617,7 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.match(result.stdout, new RegExp(chibiAttempt3RejectedSourceSha256));
   assert.match(result.stdout, new RegExp(chibiAttempt3RejectedCandidateSha256));
   assert.match(result.stdout, /old mushroom monk|beige mascot pawn/);
-  assert.match(result.stdout, /adult mushroom-elf chibi/);
+  assert.match(result.stdout, /lantern/);
   assert.match(result.stdout, /skull-mask|hollow pin-dot/);
   assert.match(result.stdout, /detached motion\/action lines, squiggle marks, speed lines/);
   assert.match(result.stdout, /cute-but-generic anime|generic anime/);
@@ -1677,7 +1678,7 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.match(result.stdout, /grouped state sheet itself must contain the idle bob and walk poses/);
   assert.match(result.stdout, /do not synthesize motion after split/i);
   assert.match(result.stdout, /Post-split deterministic processing may clean alpha\/chroma fringe, crop, and resize only/);
-  assert.match(result.stdout, /simple hand-drawn/);
+  assert.match(result.stdout, /Soft hand-drawn/);
   assert.match(result.stdout, /bronze skin/);
   assert.match(result.stdout, /golden eyes/);
   assert.match(result.stdout, /old monk|beige mascot pawn|elderly gnome|faceless mushroom token/);
@@ -1688,14 +1689,14 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.doesNotMatch(result.stdout, /queue-owned local source/);
   assert.doesNotMatch(result.stdout, /Skip reference imagegen/);
   assert.doesNotMatch(result.stdout, /derives the reference proxy/);
-  assert.match(result.stdout, /docs\/reference\/home-field\/chibi-thalla-previous-best-2026-06-26-state-sheet\.png/);
+  assert.match(result.stdout, /docs\/reference\/home-field\/thalla-young-concepts\/B\.png/);
   assert.doesNotMatch(result.stdout, /docs\/reference\/home-field\/chibi-thalla-liked-2026-06-23\.png/);
   assert.doesNotMatch(result.stdout, /docs\/reference\/home-field\/chibi-style-agent-log-reference\.png/);
-  assert.match(result.stdout, /optional second image.*drawing style only/);
+  assert.match(result.stdout, /mandatory second image.*SHA-256/);
   assert.match(result.stdout, /never proof sources/);
   assert.match(result.stdout, /Generate a fresh 8x4 sheet with portrait-guided built-in image_gen without asking again/);
   assert.match(result.stdout, /field-sprite leader/);
-  assert.match(result.stdout, /compact golden eyes/);
+  assert.match(result.stdout, /expressive golden eyes/);
   assert.match(result.stdout, /short white hair/);
   assert.match(result.stdout, /no cute-but-generic anime\/chibi character-sheet style/);
   assert.match(result.stdout, /minimal\/no white sclera/);
@@ -1703,8 +1704,8 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.match(result.stdout, /limited sprite palette/i);
   assert.match(result.stdout, /12-18 artist-visible colors/);
   assert.match(result.stdout, /fewer than 20 total design colors/);
-  assert.match(result.stdout, /chibi-thalla-previous-best-2026-06-26-state-sheet/);
-  assert.match(result.stdout, /Never copy identity, headwear or defects/);
+  assert.match(result.stdout, /thalla-young-concepts\/B/);
+  assert.match(result.stdout, /Keep B’s lantern attached/);
   assert.match(result.stdout, /Represent authority through shoulder fans/);
   assert.match(result.stdout, /do not use royal regalia, crown jewels, forehead gems, brooches, chest medallions, pendants/);
   assert.match(result.stdout, /scalloped collar/);
@@ -1746,117 +1747,26 @@ test('[home-field] placeholder chibi prompt stays legacy-only', () => {
   assert.doesNotMatch(placeholder.constraints, /full 32-frame animation is a later optional polish stage/);
 });
 
-test('[home-field] Thalla chibi prompt details persist the local-source default path', () => {
-  const prompts = JSON.parse(fs.readFileSync(homeFieldPromptsPath, 'utf8'));
-  const prompt = prompts.prompts.character_thalla_chibi;
-
-  assert.match(prompt.details, /BLOCKED STAGE 1 LOCAL-SOURCE PROOF/);
-  assert.match(prompt.details, /already failed a hard sourceGate/);
-  assert.match(prompt.details, /generation-queue -- --id=thalla-stage1-chibi-proof/);
-  assert.match(prompt.details, /blocked source path/);
-  assert.match(prompt.details, new RegExp(chibiQueueLocalSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(prompt.details, /Do not preflight, archive, stage, split, produce, validate, evidence, preview, record a verdict, run imagegen, or overwrite app-facing PNGs for this same source hash/);
-  assert.match(prompt.details, /deterministic non-production reference proxy/);
-  assert.match(prompt.details, /skip reference imagegen/);
-  assert.match(prompt.details, /Portrait first and mandatory/);
-  assert.match(prompt.details, /Legacy images are never proof sources/);
-  assert.match(prompt.details, /12-18 artist-visible colors/);
-  assert.match(prompt.details, /fewer than 20 total design colors/);
-  assert.match(prompt.details, /new authored complete 8x4 local source/);
-  assert.match(prompt.details, /SourceGate recovery production attempt/);
-  assert.match(prompt.details, /Exhausted repair sources that must not be reused/);
-  assert.match(prompt.details, new RegExp(chibiExhaustedRepairSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(prompt.details, new RegExp(chibiExhaustedRepairSourceSha256));
-  assert.match(prompt.details, new RegExp(chibiExhaustedRepairCandidateSha256));
-  assert.match(prompt.details, new RegExp(chibiStyleRejectedSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(prompt.details, new RegExp(chibiStyleRejectedSourceSha256));
-  assert.match(prompt.details, new RegExp(chibiStyleRejectedCandidateSha256));
-  assert.match(prompt.details, new RegExp(chibiMaskRejectedSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(prompt.details, new RegExp(chibiMaskRejectedSourceSha256));
-  assert.match(prompt.details, new RegExp(chibiMaskRejectedCandidateSha256));
-  assert.match(prompt.details, new RegExp(chibiMotionMarksRejectedSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(prompt.details, new RegExp(chibiMotionMarksRejectedSourceSha256));
-  assert.match(prompt.details, new RegExp(chibiMotionMarksRejectedCandidateSha256));
-  assert.match(prompt.details, new RegExp(chibiAnimeRejectedSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(prompt.details, new RegExp(chibiAnimeRejectedSourceSha256));
-  assert.match(prompt.details, new RegExp(chibiAnimeRejectedCandidateSha256));
-  assert.match(prompt.details, new RegExp(chibiAttempt3RejectedSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(prompt.details, new RegExp(chibiAttempt3RejectedSourceSha256));
-  assert.match(prompt.details, new RegExp(chibiAttempt3RejectedCandidateSha256));
-  assert.match(prompt.details, /old mushroom monk or beige mascot pawn/);
-  assert.match(prompt.details, /adult mushroom-elf chibi/);
-  assert.match(prompt.details, /76–92 CSS px visible height/);
-  assert.match(prompt.details, /white fan mushrooms/);
-  assert.match(prompt.details, /light outfit with a dark waist/);
-  assert.match(prompt.details, /long pointed elf ears/);
-  assert.match(prompt.details, /softness through shape language/);
-  assert.match(prompt.details, /charm survived palette repair/);
-  assert.match(prompt.details, /matches and losses per anchor/);
-  assert.match(prompt.details, /independent reviewer/);
-  assert.match(prompt.details, /skull-mask\/hollow pin-dot face/);
-  assert.match(prompt.details, /golden eyes/);
-  assert.match(prompt.details, /detached black motion\/squiggle marks/);
-  assert.match(prompt.details, /cute but polished generic anime\/chibi style regression/);
-  assert.match(prompt.details, /bronze skin/);
-  assert.match(prompt.details, /short white hair/);
-  assert.match(prompt.details, /brooch, medallion, clasp/);
-  assert.match(prompt.details, /1774x887 sheet/);
-  assert.match(prompt.details, /only improves over older rejected failures/);
-  assert.match(prompt.details, /tiny uniform mascot\/token read/);
-  assert.match(prompt.details, /upgrade needs_regen to needs_review/);
-  assert.match(prompt.details, /validators, palette\/alpha\/readability passes/);
-  assert.match(prompt.details, /character-only/);
-  assert.match(prompt.details, /no detached motion\/action lines, squiggle marks, speed lines/);
-  assert.match(prompt.details, /missing fresh authored-source capability/);
-  assert.match(prompt.details, /clean blocker is not production-ready output/);
-  assert.match(prompt.size, /one new authored supplied complete 8x4 state sheet, or explicitly repair-approved candidate-repair sheet whose source\/candidate hashes are not listed as exhausted/);
-  assert.match(prompt.constraints, /Stage 1 blocked local-source validation applies only to rejected hashes/);
-  assert.match(prompt.constraints, /exhausted repair sources/);
-  assert.match(prompt.constraints, /sourceGateRecovery\.exhaustedRepairSources/);
-  assert.match(prompt.constraints, new RegExp(chibiStyleRejectedSourceSha256));
-  assert.match(prompt.constraints, new RegExp(chibiStyleRejectedCandidateSha256));
-  assert.match(prompt.constraints, new RegExp(chibiMaskRejectedSourceSha256));
-  assert.match(prompt.constraints, new RegExp(chibiMaskRejectedCandidateSha256));
-  assert.match(prompt.constraints, new RegExp(chibiMotionMarksRejectedSourceSha256));
-  assert.match(prompt.constraints, new RegExp(chibiMotionMarksRejectedCandidateSha256));
-  assert.match(prompt.constraints, new RegExp(chibiAnimeRejectedSourceSha256));
-  assert.match(prompt.constraints, new RegExp(chibiAnimeRejectedCandidateSha256));
-  assert.match(prompt.constraints, new RegExp(chibiAttempt3RejectedSourceSha256));
-  assert.match(prompt.constraints, new RegExp(chibiAttempt3RejectedCandidateSha256));
-  assert.match(prompt.constraints, /No elderly monk/);
-  assert.match(prompt.constraints, /no beige mascot pawn/);
-  assert.match(prompt.constraints, /no skull-mask face/);
-  assert.match(prompt.constraints, /no hollow pin-dot eyes/);
-  assert.match(prompt.constraints, /no detached motion\/action lines/);
-  assert.match(prompt.constraints, /no squiggle marks/);
-  assert.match(prompt.constraints, /no speed lines/);
-  assert.match(prompt.constraints, /no cute-but-generic anime\/chibi character sheet/);
-  assert.match(prompt.constraints, /no polished high-res turnaround normalized down as proof/);
-  assert.match(prompt.constraints, /no large glossy\/white anime eyes/);
-  assert.match(prompt.constraints, /missing short white hair/);
-  assert.match(prompt.constraints, /no brooch\/medallion\/clasp-like chest ornament/);
-  assert.match(prompt.constraints, /no charm-destroying quantization/);
-  assert.match(prompt.constraints, /no relative-improvement-only style approval/);
-  assert.match(prompt.constraints, /no tiny uniform mascot\/token read/);
-  assert.match(prompt.constraints, /no hard toy-like palette repair/);
-  assert.match(prompt.constraints, /simple adult chibi likeness/);
-  assert.match(prompt.constraints, /compact golden eyes/);
-  assert.match(prompt.constraints, /do not stage any of those hashes again through the queue --source command/);
-  assert.match(prompt.constraints, /optional second image/);
-  assert.match(prompt.constraints, /No other legacy or rejected images/);
-  assert.match(prompt.constraints, /Never copy identity, headwear or defects/);
-  assert.doesNotMatch(prompt.details, /HOME_FIELD_CHIBI_LOCAL_IMAGE_INPUTS/);
-  assert.doesNotMatch(prompt.details, /OPENAI_IMAGEGEN_API_KEY/);
-  assert.doesNotMatch(prompt.details, /preflight-chibi-proof -- --env-file=<explicit-env-file>/);
-  assert.doesNotMatch(prompt.details, /queue-backed built-in same-context staging path/);
-  assert.doesNotMatch(prompt.details, /claim-imagegen-output/);
-  assert.doesNotMatch(prompt.details, /attach or same-context stage/);
-  assert.doesNotMatch(prompt.details, /passive view_image reference exposure/);
-  assert.doesNotMatch(prompt.details, /chibi-reference-api-proof/);
-  assert.match(prompt.details, /image_gen.*without asking again.*referenced_image_paths/);
-  assert.doesNotMatch(prompt.constraints, /attached or staged as actual same-context image inputs/);
-  assert.doesNotMatch(prompt.constraints, /passive view_image-only generation/);
+test('[11-C] Thalla identity is shared by both rendered prompts', () => {
+  const { prompts } = JSON.parse(fs.readFileSync(homeFieldPromptsPath, 'utf8'));
+  const { identity } = prompts.character_thalla_chibi;
+  assert.match(identity, /bronze skin.*short white hair.*golden eyes.*long pointed elf ears.*white fan mushrooms.*dark waist.*lantern/);
+  assert.match(identity, /restrained lantern-arm motion.*alternating leg contacts.*no sliding/);
+  const queue = spawnSync(process.execPath, [generationQueueScriptPath, '--json'], { encoding: 'utf8' });
+  assert.equal(queue.status, 0, queue.stderr);
+  const recovery = JSON.parse(queue.stdout).items[0].sourceGateRecovery;
+  const { style } = JSON.parse(fs.readFileSync(path.join(path.dirname(homeFieldPromptsPath), 'home-field-style-anchor.json')));
+  assert.ok(recovery.portraitPrompt.includes(style.chibiFit));
+  assert.ok(recovery.portraitPrompt.includes(identity));
+  assert.deepEqual(recovery.referenced_image_paths, [
+    path.join(repoRoot, 'web/public/portraits/thalla/default.png'),
+    path.join(repoRoot, 'docs/reference/home-field/thalla-young-concepts/B.png')
+  ]);
+  assert.deepEqual(recovery.sha256, recovery.referenced_image_paths.map(file => fileSha256(file)));
+  assert.match(recovery.requiredActions.join(' '), /Skip three new concepts.*A guides neutral proportions, C expression/);
+  assert.match(recovery.successCriteria.join(' '), /alternating steps and no sliding.*manual approval/);
 });
+
 
 test('[home-field] chibi proof launcher carries explicit local-source workflow', () => {
   const prompt = fs.readFileSync(runChibiProofPromptPath, 'utf8');
@@ -1884,7 +1794,7 @@ test('[home-field] chibi proof launcher carries explicit local-source workflow',
   assert.match(prompt, new RegExp(chibiMaskRejectedSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(prompt, new RegExp(chibiMaskRejectedSourceSha256));
   assert.match(prompt, new RegExp(chibiMaskRejectedCandidateSha256));
-  assert.match(prompt, /adult mushroom-elf chibi/);
+  assert.match(prompt, /lantern/);
   assert.match(prompt, /golden eyes/);
   assert.match(prompt, /bronze skin/);
   assert.match(prompt, /white fan mushrooms/);
@@ -1933,7 +1843,7 @@ test('[home-field] chibi proof launcher carries explicit local-source workflow',
   assert.match(prompt, /different supplied local state-sheet PNG must be passed explicitly with `--source` or recorded in the queue source path/);
   assert.doesNotMatch(prompt, /HOME_FIELD_CHIBI_LOCAL_IMAGE_INPUTS/);
   assert.match(prompt, /Do not run reference imagegen for this local-source run/);
-  assert.match(prompt, /optional second image is never a local proof source/);
+  assert.match(prompt, /mandatory second image is never a local proof source/);
   assert.match(prompt, /still run the read-only `npm run game:home-field:next -- --preset=chibi-proof` helper/);
   assert.match(prompt, /thalla-reference-palette-swatch\.png --fail-on-bloat/);
   assert.match(prompt, /thalla-state-sheet-palette-swatch\.png --fail-on-bloat/);
@@ -1957,7 +1867,7 @@ test('[home-field] imagegen requirements keep fallback methods out of default qu
   assert.match(requirements, /sourceGateRecovery\.exhaustedRepairSources/);
   assert.match(requirements, /user rejected for missing the required style read/);
   assert.match(requirements, /old monk, beige mascot pawn, elderly gnome, faceless mushroom token, skull-mask face/);
-  assert.match(requirements, /adult mushroom-elf chibi/);
+  assert.match(requirements, /lantern/);
   assert.match(requirements, /skull-mask face/);
   assert.match(requirements, /hollow pin-dot-eye mask/);
   assert.match(requirements, /golden eyes/);
@@ -1989,7 +1899,7 @@ test('[home-field] imagegen requirements keep fallback methods out of default qu
   assert.match(requirements, /healthy queue behavior and still be an incomplete production attempt/);
   assert.match(requirements, /default `commands\.preflight` and `commands\.archiveStale` entries must be those local `--source` commands/);
   assert.match(requirements, /`referenceInputs` are not active imagegen inputs in supplied local-source mode/);
-  assert.match(requirements, /one optional second image in `styleReferences`/);
+  assert.match(requirements, /one mandatory second image in `styleReferences`/);
   assert.match(requirements, /52px marker sets no display rule.*Keep 64px frames/);
   assert.match(requirements, /Prompt issuance is gated too/);
   assert.match(requirements, /ready supplied source path/);
@@ -2001,22 +1911,51 @@ test('[home-field] imagegen requirements keep fallback methods out of default qu
   assert.match(requirements, /npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof --show-fallbacks/);
 });
 
-test('[11-C] each Home Field hero uses their own inspected game portrait', () => {
+test('[11-C] final prompts bind each hero to the portrait and selected concept', () => {
   const { prompts } = JSON.parse(fs.readFileSync(homeFieldPromptsPath, 'utf8'));
-  assert.throws(() => portraitInstructions('missing-hero'), /Missing canonical game portrait/);
-  for (const [key, entry] of Object.entries(prompts)) {
-    const hero = key.match(/^character_(.+)_chibi$/)?.[1];
-    if (!hero) continue;
-    const portrait = `web/public/portraits/${hero}/default.png`;
-    assert.ok(fs.existsSync(path.join(repoRoot, portrait)), hero);
-    const instructions = portraitInstructions(hero).join('\n');
-    assert.ok(instructions.includes(fileSha256(path.join(repoRoot, portrait))));
-    assert.equal(instructions.includes('Optional ordered'), hero === 'thalla');
-    assert.ok(entry.details.includes(`view_image on ${portrait}`), hero);
-    assert.match(entry.details, /SHA-256.*visible identity anchors.*referenced_image_paths.*Stop if viewing or attachment fails/);
-    assert.match(entry.details, /64px.*independent reviewer.*mobile likeness/);
-    assert.doesNotMatch(JSON.stringify(entry), /text-only|little-girl|no visible hair|cap-as-biology/i);
+  const { style } = JSON.parse(fs.readFileSync(path.join(path.dirname(homeFieldPromptsPath), 'home-field-style-anchor.json')));
+  assert.match(style.chibiFit, /hand-drawn.*2.5D.*childlike.*rounded face.*expressive eyes.*half.*60–65%.*excluding accessories.*visible waist.*arms and both legs.*warm dark outline.*80 CSS px.*76–92.*64x64/);
+  const eyes = { thalla: 'golden', lomie: 'violet-blue', axilin: 'dark brown', kirt: 'violet', morga: 'yellow-green', dalamar: 'yellow-green' };
+  for (const [hero, color] of Object.entries(eyes)) {
+    const entry = prompts[`character_${hero}_chibi`];
+    const args = [nextScriptPath, '--type=character', `--id=${hero}`, '--include-existing', '--ignore-review-gate'];
+    if (hero === 'thalla') args.push('--chibi-candidate');
+    const result = spawnSync(process.execPath, args, { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    const output = result.stdout;
+    assert.ok(output.includes(`Asset id: ${hero}`));
+    const paths = [
+      path.join(repoRoot, 'web/public/portraits', hero, 'default.png'),
+      path.join(repoRoot, 'docs/reference/home-field/thalla-young-concepts', hero === 'thalla' ? 'B.png' : 'A.png')
+    ];
+    assert.deepEqual([...output.matchAll(/referenced_image_paths = (.+)/g)].map(m => JSON.parse(m[1])), [paths]);
+    for (const file of paths) assert.ok(output.includes(fileSha256(file)), file);
+    assert.ok(output.includes(style.chibiFit), hero);
+    assert.ok(output.includes(entry.identity), hero);
+    assert.ok(entry.identity.includes(color + ' eyes'), hero);
+    assert.match(output, /Open both with view_image.*Stop if either/);
+    assert.doesNotMatch(output, /adult|optional second image|previous-best|squat body|tiny body|text-only|no visible hair|cap-as-biology/i);
+    if (hero === 'thalla') assert.match(output, /B is selected.*Skip three new concepts.*A explains neutral proportions.*C expression/);
+    else {
+      assert.match(output, /Never copy Thalla.*lantern.*three concepts/);
+      assert.doesNotMatch(output, /golden eyes|short white hair|personal lantern|thalla_chibi|write the app-facing PNG|thalla-stage1-chibi-proof/);
+    }
   }
+});
+
+test('[11-C] missing portrait or missing or altered second input blocks generation', t => {
+  assert.throws(() => portraitInstructions('missing-hero'), /Missing canonical game portrait/);
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'chibi-inputs-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const portrait = 'web/public/portraits/thalla/default.png';
+  const concepts = 'docs/reference/home-field/thalla-young-concepts';
+  for (const file of [portrait, concepts + '/SHA256SUMS']) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.copyFileSync(path.join(repoRoot, file), path.join(root, file));
+  }
+  assert.throws(() => portraitInputs('thalla', root), /Missing required chibi concept/);
+  fs.copyFileSync(path.join(repoRoot, concepts, 'A.png'), path.join(root, concepts, 'B.png'));
+  assert.throws(() => portraitInputs('thalla', root), /Changed chibi concept/);
 });
 
 test('[home-field] local chibi source queue sourcePath rule is persisted in agent docs', () => {
@@ -2031,10 +1970,10 @@ test('[home-field] local chibi source queue sourcePath rule is persisted in agen
 
   for (const filePath of files) {
     const text = fs.readFileSync(filePath, 'utf8');
-    assert.match(text, /built-in image_gen.*without asking again.*view_image.*SHA-256.*visible identity anchors.*referenced_image_paths.*Portrait first and mandatory.*optional second image/, filePath);
+    assert.match(text, /built-in image_gen.*without asking again.*view_image.*SHA-256.*referenced_image_paths.*portrait first.*B.png.*A.png.*C.png/, filePath);
     assert.match(text, /independent reviewer.*attachment evidence and mobile likeness/, filePath);
-    assert.match(text, /Stop if unavailable, unreadable or impossible to attach/, filePath);
-    assert.doesNotMatch(text, /little-girl|visible hair bangs|no visible hair|cap-as-biology|Omit referenced_image_paths|Never attach styleReferences/i, filePath);
+    assert.match(text, /Stop if either input is missing/, filePath);
+    assert.doesNotMatch(text, /adult mushroom-elf|visible hair bangs|no visible hair|cap-as-biology|Omit referenced_image_paths|Never attach styleReferences/i, filePath);
     assert.match(text, sourcePathRule, filePath);
     assert.match(text, /--source/, filePath);
     assert.doesNotMatch(text, /HOME_FIELD_CHIBI_LOCAL_IMAGE_INPUTS/, filePath);
@@ -2053,7 +1992,7 @@ test('[home-field] repo agent instructions distinguish sourceGate blockers from 
   assert.match(agents, /sourceGateRecovery\.exhaustedRepairSources/);
   assert.match(agents, /user-rejected style sources/);
   assert.match(agents, /old mushroom monk, beige mascot pawn, elderly gnome, faceless mushroom-token, skull-mask, hollow pin-dot-eye, blank-mask, detached motion\/squiggle-mark, cute-but-generic anime, or tiny uniform mascot\/token reads/);
-  assert.match(agents, /adult mushroom-elf chibi/);
+  assert.match(agents, /lantern/);
   assert.match(agents, /golden eyes/);
   assert.match(agents, /large glossy\/white anime eyes/);
   assert.match(agents, /missing short white hair/);
@@ -2198,7 +2137,7 @@ test('[home-field] structured generation queue encodes Thalla chibi gates', () =
   assert.match(item.promptPolicy.action, /Do not issue another production launcher/);
   assert.match(item.promptPolicy.action, /failed the hard palette audit/);
   assert.match(item.promptPolicy.action, /sourcePath/);
-  assert.match(item.sourceGateRecovery.authorization, /built-in image_gen.*without asking again.*view_image.*referenced_image_paths.*Portrait first and mandatory.*optional second image/);
+  assert.match(item.sourceGateRecovery.authorization, /built-in image_gen.*without asking again.*view_image.*referenced_image_paths.*Portrait first and mandatory.*mandatory second image/);
   assert.match(item.sourceGateRecovery.saveSource, /supplied\/.*SHA-256/);
   assert.match(item.promptPolicy.blockedPromptAction, /new authored complete 8x4 local state-sheet PNG/);
   assert.match(item.promptPolicy.blockedPromptAction, /repair method is secondary/);
@@ -2223,13 +2162,11 @@ test('[home-field] structured generation queue encodes Thalla chibi gates', () =
   assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /missing fresh authored-source capability/.test(action)));
   assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /passing palette\/count scripts alone is not production-ready/.test(action)));
   assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /Use `--source=<new-source-png>`/.test(action)));
-  assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /adult mushroom-elf chibi/.test(action)));
+  assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /lantern/.test(action)));
   assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /old monk, beige mascot pawn, elderly gnome, faceless mushroom token, skull-mask face/.test(action)));
-  assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /golden eyes/.test(action)));
+
   assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /skull-mask face, hollow pin-dot eyes, or blank mask/.test(action)));
-  assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /bronze skin/.test(action)));
-  assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /white fan mushrooms/.test(action)));
-  assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /dark waist/.test(action)));
+
   assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /detached motion\/action lines, squiggle marks, speed lines/.test(action)));
   assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /cute-but-generic anime style/.test(action)));
   assert.ok(item.sourceGateRecovery.requiredActions.some((action) => /large glossy\/white anime eyes/.test(action)));
@@ -2300,10 +2237,8 @@ test('[home-field] structured generation queue encodes Thalla chibi gates', () =
   assert.match(attempt3RejectedSource.reason, /visual fail checks must not be flipped to pass/);
   assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /new source path and sha256/.test(criterion)));
   assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /must not match .*exhausted repair source\/candidate hash/.test(criterion)));
-  assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /adult mushroom-elf chibi/.test(criterion)));
-  assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /old monk, beige mascot pawn, elderly gnome, faceless mushroom token, skull-mask face/.test(criterion)));
-  assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /golden eyes/.test(criterion)));
-  assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /skull-mask face/.test(criterion)));
+  assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /lantern/.test(criterion)));
+
   assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /detached motion\/action\/squiggle\/speed-line marks/.test(criterion)));
   assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /character-only/.test(criterion)));
   assert.ok(item.sourceGateRecovery.successCriteria.some((criterion) => /raw imagegen sheet's soft\/charming face/.test(criterion)));
@@ -2346,8 +2281,8 @@ test('[home-field] structured generation queue encodes Thalla chibi gates', () =
   assert.ok(item.agentInstructions.some((instruction) => instruction.includes(chibiAttempt3RejectedSourcePath)));
   assert.ok(item.agentInstructions.some((instruction) => instruction.includes(chibiAttempt3RejectedSourceSha256)));
   assert.ok(item.agentInstructions.some((instruction) => instruction.includes(chibiAttempt3RejectedCandidateSha256)));
-  assert.ok(item.agentInstructions.some((instruction) => /adult mushroom-elf chibi/.test(instruction)));
-  assert.ok(item.agentInstructions.some((instruction) => /golden eyes/.test(instruction)));
+  assert.ok(item.agentInstructions.some((instruction) => /lantern/.test(instruction)));
+
   assert.ok(item.agentInstructions.some((instruction) => /old monk, beige mascot pawn, elderly gnome, faceless mushroom-token/.test(instruction)));
   assert.ok(item.agentInstructions.some((instruction) => /skull-mask face, hollow pin-dot eyes, blank mask face/.test(instruction)));
   assert.ok(item.agentInstructions.some((instruction) => instruction.includes(chibiCharmBaselineSourceSha256)));
@@ -2375,7 +2310,7 @@ test('[home-field] structured generation queue encodes Thalla chibi gates', () =
   assert.ok(item.agentInstructions.some((instruction) => /palette-cleanup or repair method/.test(instruction)));
   assert.ok(item.agentInstructions.some((instruction) => /preserves blocked-source visual defects/.test(instruction)));
   assert.ok(item.agentInstructions.some((instruction) => instruction.includes(chibiQueueLocalSourcePath)));
-  assert.ok(item.agentInstructions.some((instruction) => /optional second image.*drawing style only/.test(instruction)));
+  assert.ok(item.agentInstructions.some((instruction) => /mandatory second image B with handheld lantern/.test(instruction)));
   assert.ok(item.agentInstructions.some((instruction) => /reference imagegen is skipped/.test(instruction)));
   assert.ok(item.agentInstructions.some((instruction) => /No other legacy or rejected images/.test(instruction)));
   assert.ok(item.agentInstructions.some((instruction) => /failed reference proxy hash, failed palette audit counts/.test(instruction)));
@@ -2466,16 +2401,16 @@ test('[home-field] structured generation queue encodes Thalla chibi gates', () =
 
   for (const reference of item.styleReferences) {
     assert.equal(fs.existsSync(path.join(repoRoot, reference.path)), true, reference.path);
-    assert.match(reference.role, /optional second image.*drawing style only/);
-    assert.match(reference.usage, /Never copy identity, headwear or defects/);
+    assert.match(reference.role, /mandatory second image B with handheld lantern/);
+    assert.match(reference.usage, /Never transfer Thalla.*lantern/);
   }
 
-  assert.deepEqual(item.styleReferences.map(({ path }) => path), ['docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png']);
+  assert.deepEqual(item.styleReferences.map(({ path }) => path), ['docs/reference/home-field/thalla-young-concepts/B.png']);
 
 
   assert.equal(item.sourceGateRecovery.portraitPath, 'web/public/portraits/thalla/default.png');
   assert.ok(!('textOnlyPrompt' in item.sourceGateRecovery));
-  assert.doesNotMatch(JSON.stringify(item), /text-only|little-girl|no visible hair|omit referenced_image_paths/i);
+  assert.doesNotMatch(JSON.stringify(item), /text-only|adult mushroom-elf|no visible hair|omit referenced_image_paths/i);
 });
 
 test('[home-field] generation queue printer exposes local-source defaults without fallback dirt', () => {
@@ -2541,7 +2476,7 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.match(result.stdout, new RegExp(`candidate sha256: ${chibiStyleRejectedCandidateSha256}`));
   assert.match(result.stdout, /verdict: needs_regen/);
   assert.match(result.stdout, /old mushroom monk\/mascot pawn/);
-  assert.match(result.stdout, /adult mushroom-elf chibi/);
+  assert.match(result.stdout, /lantern/);
   assert.match(result.stdout, new RegExp(`path: ${chibiMaskRejectedSourcePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   assert.match(result.stdout, new RegExp(`source sha256: ${chibiMaskRejectedSourceSha256}`));
   assert.match(result.stdout, new RegExp(`candidate sha256: ${chibiMaskRejectedCandidateSha256}`));
@@ -2603,13 +2538,14 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.match(result.stdout, /built-in image_gen.*without asking again.*referenced_image_paths/);
   const portrait = path.join(repoRoot, 'web/public/portraits/thalla/default.png');
   assert.ok(result.stdout.includes(fileSha256(portrait)));
-  assert.ok(result.stdout.includes(`referenced_image_paths = ${JSON.stringify([portrait])}`));
-  const sheet = path.join(repoRoot, 'docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png');
-  assert.ok(result.stdout.includes(`Optional ordered referenced_image_paths = ${JSON.stringify([portrait, sheet])}`));
+  assert.equal(result.stdout.includes(`referenced_image_paths = ${JSON.stringify([portrait])}`), false);
+  const sheet = path.join(repoRoot, 'docs/reference/home-field/thalla-young-concepts/B.png');
+  assert.ok(result.stdout.includes(`referenced_image_paths = ${JSON.stringify([portrait, sheet])}`));
+  assert.ok(result.stdout.includes(fileSha256(sheet)));
   assert.match(result.stdout, /76–92 CSS px.*52px marker sets no display rule.*Keep 64px frames/);
   assert.match(result.stdout, /independent reviewer.*attachment evidence and mobile likeness/);
   assert.match(result.stdout, /Fresh portrait-guided prompt: .*512x256.*8 columns by 4 rows/);
-  assert.match(result.stdout, /Use referenced_image_paths with the inspected portrait first.*supplied\/.*SHA-256/);
+  assert.match(result.stdout, /Use referenced_image_paths with both inspected inputs in order.*supplied\/.*SHA-256/);
   assert.doesNotMatch(result.stdout, /--source=\S*thalla_tetro_cleaned|Do not use built-in imagegen/);
   assert.match(result.stdout, /Pass the new complete 8x4 local state-sheet source/);
   assert.match(result.stdout, /new authored complete 8x4 source/);
@@ -2630,7 +2566,7 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.match(result.stdout, /Do not rerun the attempt3 SourceGate recovery source/);
   assert.match(result.stdout, new RegExp(chibiAttempt3RejectedSourceSha256));
   assert.match(result.stdout, new RegExp(chibiAttempt3RejectedCandidateSha256));
-  assert.match(result.stdout, /adult mushroom-elf chibi/);
+  assert.match(result.stdout, /lantern/);
   assert.match(result.stdout, /golden eyes/);
   assert.match(result.stdout, /skull-mask face, hollow pin-dot eyes, blank mask face/);
   assert.match(result.stdout, /detached motion\/action lines, squiggle marks, speed lines/);
@@ -2647,7 +2583,7 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.match(result.stdout, /self-authored needs_review reason/);
   assert.match(result.stdout, /same needs_regen verdict/);
   assert.match(result.stdout, /If a palette-cleanup or repair method is intentionally adopted/);
-  assert.match(result.stdout, /optional second image.*drawing style only/);
+  assert.match(result.stdout, /mandatory second image B with handheld lantern/);
   assert.match(result.stdout, /reference imagegen is skipped/);
   assert.match(result.stdout, /No other legacy or rejected images/);
   assert.doesNotMatch(result.stdout, /Built-in imagegen path \(blocked by method gate\):/);
@@ -2673,7 +2609,7 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.match(result.stdout, /reference proxy sha256: 8eb95c9f5a96439affccd6795bfff846a6128bc631a02ccddeccfe04743a75ec/);
   assert.match(result.stdout, /palette evidence: significant exact 31\/20, minor 98, coarse32 significant 57/);
   assert.match(result.stdout, /action: Do not rerun this exact supplied source hash/);
-  assert.match(result.stdout, /Optional second image \(Thalla only\):/);
+  assert.match(result.stdout, /Mandatory second image \(Thalla only\):/);
   assert.match(result.stdout, /No other legacy or rejected images/);
   assert.match(result.stdout, /Commands after sourceGate is cleared \(do not run for the blocked source hash\):/);
   assert.match(result.stdout, /preflight: npm run game:home-field:preflight-chibi-proof -- --source=/);
@@ -3333,7 +3269,7 @@ test('[home-field] chibi proof preflight honors exhausted queue method gate befo
   assert.match(result.stderr, /Preflight failed/);
   assert.match(result.stderr, /HOME_FIELD_BUILTIN_IMAGEGEN_CAN_SAVE=1/);
   assert.match(result.stderr, /HOME_FIELD_BUILTIN_IMAGEGEN_CAN_USE_REFERENCES=1/);
-  assert.match(result.stderr, /image_gen with the inspected game portrait via referenced_image_paths without asking again/);
+  assert.match(result.stderr, /image_gen with both inspected inputs via referenced_image_paths without asking again/);
   assert.match(result.stderr, /supplied local proof source PNG path outside docs\/reference/);
   assert.doesNotMatch(result.stderr, /run one tiny diagnostic non-candidate image_gen probe/);
   assert.doesNotMatch(result.stderr, /find-imagegen-output -- --since-minutes=5/);
@@ -3737,7 +3673,7 @@ test('[home-field] field-context grass queue asks for larger meadow context and 
   assert.match(result.stdout, /Home Field scale contract/);
   assert.match(result.stdout, /terrain texture must stay quieter than chibis and object-layer props/);
   assert.match(result.stdout, /Scene fit: The composed screen should read like a real in-game hub screenshot/);
-  assert.match(result.stdout, /Chibi fit: Chibi avatars are small, squat, expressive mushroom-elf heroines/);
+  assert.match(result.stdout, /Chibi fit: Soft hand-drawn elevated 2.5D field chibi/);
   assert.match(result.stdout, /--crop-center=0\.34 --seamless-terrain --quiet-terrain=0\.45/);
 });
 

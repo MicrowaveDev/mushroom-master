@@ -11,7 +11,7 @@ Home Field assets must feel like they were authored for the same map, camera, an
 - Initial proof map: `7 x 4` terrain tiles
 - Camera: elevated top-down 2.5D, orthographic-ish game hub view
 - Character runtime frame: `64x64`
-- Chibi readable body target: about `48-64px` tall in mobile review
+- [All six field heroes](home-field-chibi-style-reference.md) follow §11. Soft hand-drawn elevated 2.5D field chibi with childlike features, a youthful rounded face and expressive eyes in the hero’s own portrait color. Head about half the visible height, overall width roughly 60–65% of height excluding accessories (guides only). Slim body, visible waist, readable arms and both legs, planted feet, simple masses and a warm dark outline. Target 80 CSS px visible height on mobile, check 76–92 CSS px with 64x64 frames. The temporary 52px mushroom sets no scale. Preserve age and appearance outside Home Field. Measure from the visible head top to the soles, excluding transparent padding and shadow. Exclude B’s handheld lantern from the width guide.
 
 Every terrain tile, prop, exit, and chibi must use this same camera. Do not mix straight-on portrait, side-view platformer, realistic object render, icon, card art, or full-scene illustration angles into the same batch.
 

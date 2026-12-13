@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: [home-field] chibi proof blocks failed local source before candidate commands
+ok 1 - [home-field] chibi proof blocks failed local source before candidate commands
+  ---
+  duration_ms: 159.059917
+  type: 'test'
+  ...
+# Subtest: [11-C] Thalla identity is shared by both rendered prompts
+ok 2 - [11-C] Thalla identity is shared by both rendered prompts
+  ---
+  duration_ms: 177.52425
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof launcher carries explicit local-source workflow
+ok 3 - [home-field] chibi proof launcher carries explicit local-source workflow
+  ---
+  duration_ms: 1.981291
+  type: 'test'
+  ...
+# Subtest: [11-C] final prompts bind each hero to the portrait and selected concept
+ok 4 - [11-C] final prompts bind each hero to the portrait and selected concept
+  ---
+  duration_ms: 1015.397458
+  type: 'test'
+  ...
+# Subtest: [11-C] missing portrait or missing or altered second input blocks generation
+ok 5 - [11-C] missing portrait or missing or altered second input blocks generation
+  ---
+  duration_ms: 29.163208
+  type: 'test'
+  ...
+# Subtest: [home-field] local chibi source queue sourcePath rule is persisted in agent docs
+ok 6 - [home-field] local chibi source queue sourcePath rule is persisted in agent docs
+  ---
+  duration_ms: 7.687917
+  type: 'test'
+  ...
+# Subtest: [home-field] repo agent instructions distinguish sourceGate blockers from production readiness
+ok 7 - [home-field] repo agent instructions distinguish sourceGate blockers from production readiness
+  ---
+  duration_ms: 3.110334
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof file verifier checks generated PNG paths
+ok 8 - [home-field] chibi proof file verifier checks generated PNG paths
+  ---
+  duration_ms: 120.237458
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof reference verifier accepts compact sprite-box blobs
+ok 9 - [home-field] chibi proof reference verifier accepts compact sprite-box blobs
+  ---
+  duration_ms: 212.557459
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof reference verifier rejects oversized turnaround blobs
+ok 10 - [home-field] chibi proof reference verifier rejects oversized turnaround blobs
+  ---
+  duration_ms: 259.174959
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof helper commands expose documented help
+ok 11 - [home-field] chibi proof helper commands expose documented help
+  ---
+  duration_ms: 1579.664917
+  type: 'test'
+  ...
+# Subtest: [home-field] structured generation queue encodes Thalla chibi gates
+ok 12 - [home-field] structured generation queue encodes Thalla chibi gates
+  ---
+  duration_ms: 6.680542
+  type: 'test'
+  ...
+# Subtest: [home-field] generation queue printer exposes local-source defaults without fallback dirt
+ok 13 - [home-field] generation queue printer exposes local-source defaults without fallback dirt
+  ---
+  duration_ms: 133.904459
+  type: 'test'
+  ...
+# Subtest: [home-field] generation queue printer shows fallback history only on request
+ok 14 - [home-field] generation queue printer shows fallback history only on request
+  ---
+  duration_ms: 117.359
+  type: 'test'
+  ...
+# Subtest: [home-field] package exposes chibi proof helper aliases
+ok 15 - [home-field] package exposes chibi proof helper aliases
+  ---
+  duration_ms: 1.2815
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight honors exhausted queue method gate before built-in retry
+ok 16 - [home-field] chibi proof preflight honors exhausted queue method gate before built-in retry
+  ---
+  duration_ms: 130.73
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight ignores plain OpenAI API key for paid fallback
+ok 17 - [home-field] chibi proof preflight ignores plain OpenAI API key for paid fallback
+  ---
+  duration_ms: 347.523792
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight rejects explicit paid API fallback env file
+ok 18 - [home-field] chibi proof preflight rejects explicit paid API fallback env file
+  ---
+  duration_ms: 231.910333
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight rejects checked-in style references as local source inputs
+ok 19 - [home-field] chibi proof preflight rejects checked-in style references as local source inputs
+  ---
+  duration_ms: 122.552792
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight blocks output probe when queue method gate is exhausted
+ok 20 - [home-field] chibi proof preflight blocks output probe when queue method gate is exhausted
+  ---
+  duration_ms: 119.490708
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight blocks built-in imagegen when method gate is exhausted
+ok 21 - [home-field] chibi proof preflight blocks built-in imagegen when method gate is exhausted
+  ---
+  duration_ms: 119.959417
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight blocks exhausted built-in path even with confirmed disk output and reference inputs
+ok 22 - [home-field] chibi proof preflight blocks exhausted built-in path even with confirmed disk output and reference inputs
+  ---
+  duration_ms: 132.549583
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight rejects incomplete supplied file before archive
+ok 23 - [home-field] chibi proof preflight rejects incomplete supplied file before archive
+  ---
+  duration_ms: 124.121042
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight blocks a source matching queue sourceGate hash
+ok 24 - [home-field] chibi proof preflight blocks a source matching queue sourceGate hash
+  ---
+  duration_ms: 198.621542
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight blocks a source matching exhausted repair hash
+ok 25 - [home-field] chibi proof preflight blocks a source matching exhausted repair hash
+  ---
+  duration_ms: 323.29025
+  type: 'test'
+  ...
+# Subtest: [home-field] chibi proof preflight identifies supplied complete local state sheet
+ok 26 - [home-field] chibi proof preflight identifies supplied complete local state sheet
+  ---
+  duration_ms: 237.695959
+  type: 'test'
+  ...
+# Subtest: [home-field] field-context grass queue asks for larger meadow context and center crop
+ok 27 - [home-field] field-context grass queue asks for larger meadow context and center crop
+  ---
+  duration_ms: 186.671458
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6385.405667

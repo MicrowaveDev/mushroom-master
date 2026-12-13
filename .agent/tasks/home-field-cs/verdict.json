@@ -1,0 +1,63 @@
+{
+  "stage": "CS",
+  "issue": 11,
+  "base": "0f68095d6381a5790eccf1615866d1bec54d2ec0",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "24e9a9372dd3a37d1db734bfadb5c74dd0ceb0f4b3ecda5c786c49746ca8396e",
+  "reviewer": "review_cs",
+  "verdict": "PASS",
+  "humanApproval": false,
+  "verification": "Совпали все 29 файлов. Блокирующих замечаний нет.",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "raw/inputs.sha256",
+        "docs/reference/home-field/thalla-young-concepts/SHA256SUMS",
+        "docs/home-field-chibi-style-reference.md:9–17"
+      ],
+      "finding": "Сверил пять PNG с исходниками побайтно и визуально проверил изображения и портрет. A показывает нейтральную позу, B — выбранный дизайн с фонарём, C — мимику."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "docs/design-requirements.md:130–136",
+        "docs/home-field-scale-contract.md:14",
+        "docs/home-field-chibi-style-reference.md:5–7"
+      ],
+      "finding": "Зафиксированы общий стиль, пропорции без аксессуаров, 80 CSS px с проверкой 76–92, кадр 64×64 и сохранение облика вне поля."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "app/shared/home-field/home-field-style-anchor.json:18",
+        "app/shared/home-field/home-field-prompts.json:243–290",
+        "raw/queue.json",
+        "raw/prompt.txt"
+      ],
+      "finding": "Повторно вызвал оба CLI. Единый style.chibiFit и индивидуальные признаки присутствуют в итоговых промптах всех шести героев."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "app/scripts/lib/home-field-portrait.js:8–34",
+        "docs/home-field-chibi-style-reference.md:19–25",
+        "docs/home-field-chibi-candidate-contract.md:109",
+        "app/scripts/checks/validate-home-field-assets.js:539–604",
+        "app/scripts/workflows/run-home-field-chibi-reference-api-proof.js:228"
+      ],
+      "finding": "Проверил абсолютные пути и оба хеша. Подмена B на A и отсутствие B блокируют запуск. Сравнил SourceGate и исключения с базой. Шаг, опора, отсутствие скольжения и четыре направления обязательны. Ограниченный размах руки с фонарём допустим. Платный API отключён, утверждение листа отдельно."
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": [
+        "raw/game-test.txt",
+        "raw/targeted.txt",
+        "raw/build.txt",
+        "raw/reviewed.sha256"
+      ],
+      "finding": "672/672, 27/27, сборка успешна с предупреждениями Vite. Повторно проверил хеши, git diff --check, CLI и негативные сценарии без записи."
+    }
+  },
+  "handoff": "Для C остаётся проверить различимость фонаря, золотых глаз и плечевых грибов в масштабе поля. Новый цикл из трёх концептов Тхаллы не нужен. Ревью CS не утверждает спрайт-лист и не разрешает продвижение."
+}

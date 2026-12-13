@@ -1,22 +1,28 @@
-# Home Field Chibi Style Reference
+# Home Field Chibi Style Standard
 
-Standing authorization covers built-in image_gen for fresh local Home Field candidates without asking again. Before generating any hero, open the canonical game portrait web/public/portraits/<hero>/default.png with view_image. Record its path, SHA-256 and visible identity anchors. Attach that exact portrait via referenced_image_paths (absolute path) for likeness. Stop if unavailable, unreadable or impossible to attach. Never guess or fall back to text alone. Portrait first and mandatory. For Thalla alone, optional second image docs/reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png may guide large compact chibi proportions and drawing style only. Never copy identity, headwear or defects such as detached marks. No other legacy or rejected images. Never use paid APIs, promote automatically or write public files. Human approval remains separate. Thalla uses web/public/portraits/thalla/default.png. Draw Thalla as a simple hand-drawn adult mushroom-elf chibi with bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered. After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen the portrait, verify path, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames.
+## Field-only contract
 
-## Legacy images
+Thalla, Lomie, Axilin, Kirt, Morga and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected hero’s [identity](../app/shared/home-field/home-field-prompts.json). The current game portrait governs likeness. Apply [§11](design-requirements.md#11-home-field-chibi-requirements) only on the field.
 
-Only the June 26 sheet may follow the mandatory portrait. All others are excluded from generation.
+Soft hand-drawn elevated 2.5D field chibi with childlike features, a youthful rounded face and expressive eyes in the hero’s own portrait color. Head about half the visible height, overall width roughly 60–65% of height excluding accessories (guides only). Slim body, visible waist, readable arms and both legs, planted feet, simple masses and a warm dark outline. Target 80 CSS px visible height on mobile, check 76–92 CSS px with 64x64 frames. The temporary 52px mushroom sets no scale. Preserve age and appearance outside Home Field.
 
-- Game portrait SHA-256 `114acdb63ca5c1c0355bb3d0dec3b4a475f789c37bc8e847a6a2949f0d71ab95` at 781e70e. Inspect the current bytes and record their hash for every run.
-- Optional June 26 sheet SHA-256 `cc42d08ef259b2293747fc53343ad9e391d9cdc644f6e90331b2fa78aa41b127`. Its broad outline and compact body are useful. Ignore the hat, pale face, costume, extra trim and stray motion marks.
+## Selected references
 
-![Excluded agent-log image](reference/home-field/chibi-style-agent-log-reference.png)
+![Three Thalla concepts](reference/home-field/thalla-young-concepts/large.png)
 
-![Excluded earlier Thalla image](reference/home-field/chibi-thalla-liked-2026-06-23.png)
+- [B](reference/home-field/thalla-young-concepts/B.png) is the user's selected Thalla design. Preserve the asymmetric fringe, curious expression and personal handheld lantern. Keep Thalla’s bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered and her lantern attached to one hand as in B.
+- [A](reference/home-field/thalla-young-concepts/A.png) gives the neutral stance and proportions for the other five heroes. Never transfer Thalla’s face, palette, hair, outfit or lantern.
+- [C](reference/home-field/thalla-young-concepts/C.png) illustrates expression and gesture. It is never an extra attachment.
 
-![Previous best Thalla state-sheet direction](reference/home-field/chibi-thalla-previous-best-2026-06-26-state-sheet.png)
+The [80 CSS px comparison](reference/home-field/thalla-young-concepts/comparison.png) is a static mockup. All five files are byte copies from `.agent/home-field-workspace/candidates/thalla-young-concepts/` with [SHA-256 checksums](reference/home-field/thalla-young-concepts/SHA256SUMS). The original source.png (SHA-256 `8abcbcb4891b52defe61aa9837813ce1c1632aab0f3dc28cdc5b6a3b3668d37b`) was split by split.cjs. preview.cjs composed the boards using the E1 mobile field. Keep these references out of proof staging. Prior sheets, including June 26, are historical only. Selection grants no sheet approval.
 
-## Target read
-Use an elevated 2.5D camera, squat silhouette, oversized head, compact facial features, simple shapes, warm dark outline and planted feet. The shoulder fans must remain distinct from the hair at 64px. Preserve likeness through palette repair.
+## Concept and motion gates
+
+1. Run `npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof` first. Follow its recovery for blocked hashes. Use `npm run game:home-field:next -- --preset=chibi-proof` to inspect the prompt. Other heroes stay deferred per their entries. Inspect a future brief with `npm run game:home-field:next -- --type=character --id=lomie --include-existing --ignore-review-gate`, substituting the hero ID.
+2. Built-in image_gen has standing permission for fresh local candidates without asking again. Open both files with view_image before each run. Record both absolute paths, SHA-256 hashes, visible portrait anchors and attachment evidence. Use exactly the printed referenced_image_paths, first web/public/portraits/<hero>/default.png then B for Thalla or A for the others. Stop on missing, changed, unreadable or unattached inputs. No paid API, legacy images, text-only fallback or public writes.
+3. For each newly unlocked hero make three distinct local stills. Compare at 76, 80 and 92 CSS px visible height in the composed mobile field and on desktop. Record face, eye color, silhouette, limbs and costume at normal zoom. An independent reviewer reopens both inputs and checks hashes, attachments and likeness. Record selection before drawing animation. Thalla already has B selected. Skip new concepts and verify B at those sizes, especially skin depth, golden eyes, shoulder separation and lantern.
+4. Follow the [candidate contract](home-field-chibi-candidate-contract.md) and queue gates. Save a fresh 8x4 sheet under supplied. Verify hashes against all exclusions. Use the same --source for preflight, archive and stage. Verify and audit proxy and sheet before split. Produce 32 isolated 64x64 frames, two idle plus six walk per facing, then validate, audit and preview.
+5. Independently compare raw, repaired, final and composed results against both inputs. Watch idle and walk loops at field size in every facing. Keep B’s lantern attached to the same hand throughout. The carrying arm may move less. Verify free-arm counter-swing, alternating leg contacts and weight transfer, stable planted feet without sliding and seamless loops in all four directions. Lantern sway alone never counts as a step. Record matches and losses. Missing evidence blocks review. Drift requires needs_regen. Record the verdict and wait for explicit human approval of the exact sheet before promotion or roster expansion.
 
 ## Palette Research Note
 The current chibi problem is not only scale; it is palette discipline. Small game sprites read best when every color has a job. External sprite-art references point in the same direction:
@@ -30,7 +36,7 @@ For Home Field, the rule is therefore: generate the grouped state sheet as if th
 - keep final frames isolated on transparent backgrounds; no scene crops.
 - do not use a large soft illustration palette. More than roughly `20` visible design colors is a style failure for this chibi surface.
 - do not overcorrect the palette rule into hard pixel art, clean vector/cel icon art, a large standalone anime turnaround sheet, quadrant-filling character art, or a cold "exactly 16 swatches" exercise that loses the warmer hand-drawn field-sprite charm.
-- do not add earrings, jewelry clusters, fashion-doll styling, or baked foot/ground ovals like the stopped 2026-06-28 rerun; those are regressions from the previous better direction.
+- do not add earrings, jewelry clusters, fashion-doll styling, or baked foot/ground ovals like the stopped 2026-06-28 rerun; simplify small ornaments while retaining the lantern.
 - do not add royal regalia, crown jewels, forehead gems, brooches, chest medallions, pendants, jewelry-like cap crests, gold filigree, scalloped collars, ornamental robe borders, decorative trim clusters, sleeve cuff trim, clasps, collar jewels, or repeated gold badges like the later stopped 2026-06-28 reference-gate reruns; those turn the field sprite back into a soft ornate showcase turnaround.
 
 ## Historical rejections (superseded appearance targets, hash exclusions still apply)

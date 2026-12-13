@@ -87,7 +87,7 @@ Do not treat any of these as an approval shortcut. A cleanup tool can make a she
    - glossy anime eyes or eyelashes;
    - jewelry, clasps, medallions, cap crests, repeated gold badges, or robe trim;
    - large character-turnaround proportions instead of tiny source-sprite occupancy;
-   - hard pixel-art / flat vector overcorrection that loses the previous-best compact charm.
+   - hard pixel-art / flat vector overcorrection that loses the selected concept’s expression.
 5. Do not post-split quantize, crush, or repaint a generated state sheet to make it pass style review. Palette remap is allowed as an experiment only until a dedicated helper, evidence format, and visual gate make it safe.
 
 ## Tooling Status And Backlog

@@ -21,7 +21,8 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | A1 | None | Scene lifecycle | PASS |
 | A2 | A1 | Camera and input contract | PASS |
 | B | A2 | Walkable field | PASS |
-| C | A2 | Thalla candidate evidence | PAUSED |
+| CS | A2, CR | Shared field style and selected references | PASS |
+| C | A2, CS | Thalla candidate evidence | READY |
 | D | A2 | Accessible Home controls | PASS |
 | E1 | B, D | Playable development build | PASS |
 | E2a | E1, C and human approval of the exact art | Animated scene | PENDING |
@@ -71,11 +72,17 @@ Before publishing, spawn a separate read-only reviewer for **this session**, inc
 - **Done** — tap, hold, mouse and keyboard reach both gate approaches from spawn without crossing solids. Align both hotspots to visible gates. Debug view shows foot position, trigger and blocker geometry. Collision clears target and updates facing. A new target cancels pending entry. Emit one intent per entry, no server calls. Run `npm run game:home-field:validate -- --production` and save route traces.
 - **Review challenge** — tap behind an obstacle, redirect mid-walk, then remain inside a trigger for multiple frames. Verify zero stale or repeated entries.
 
+### CS — Field chibi style
+
+- **Inputs and edits** — CR portrait rules, the user's [selected B with lantern](reference/home-field/thalla-young-concepts/B.png), the [style standard](home-field-chibi-style-reference.md), role-specific prompts, queue and tests.
+- **Done** — preserve the five reference PNGs with checksums. Both commands use the same style for all six field heroes and require the hero portrait first. Thalla receives B second. The other five receive A for proportions only. C illustrates expression.
+- **Review challenge** — missing or substituted references must fail. Check the actual prompt for each hero and ensure the lantern stays specific to Thalla.
+
 ### C — Thalla proof
 
-- **Inputs and edits** — A2, [candidate contract](home-field-chibi-candidate-contract.md) and positive references. Only queue-designated local workspace files under `.agent/home-field-workspace/`. Start with `npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof` and follow its recovery instructions. No public files or approvals.
+- **Inputs and edits** — A2, CS, [candidate contract](home-field-chibi-candidate-contract.md) and positive references. Only queue-designated local workspace files under `.agent/home-field-workspace/`. Start with `npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof` and follow its recovery instructions. No public files or approvals.
 - **Done** — fresh permitted source, passing mandatory queue checks, 512 × 256 sheet with four directional rows of eight 64px frames, two idle and six walk frames each. Supply source and candidate hashes, alpha and palette reports, contact sheet, composed previews and motion evidence. Verify identity, grounded feet, actual alternating steps and separate shadow. Record the actual queue verdict. A rejected or exhausted source blocks C.
-- **Review challenge** — compare raw, repaired and field-scale art to the liked reference. Reject mechanical passes with weak identity or fake walking. PASS means ready for human review only. If B or any later change alters composition, invalidate C’s affected proof and any human approval. Regenerate combined previews, repeat independent review and obtain renewed human approval of those exact images before E2a.
+- **Review challenge** — compare raw, repaired and field-scale art with the game portrait and selected B. Check the lantern in the same hand throughout, at 76, 80 and 92 CSS px. Reject mechanical passes with weak identity or fake walking. PASS means ready for human review only. If B or any later change alters composition, invalidate C’s affected proof and any human approval. Regenerate combined previews, repeat independent review and obtain renewed human approval of those exact images before E2a.
 
 ### D — Controls and gate adapter
 
@@ -130,3 +137,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - CG · PASS · [generation policy evidence](../.agent/tasks/home-field-cg/evidence.md) · [independent verdict](../.agent/tasks/home-field-cg/verdict.json). All 18 hashes verified, 66 CLI and 670 game tests passed. Built-in generation of new local Home Field candidates has standing authorization. Resume C with the current queue and a fresh text-only sheet. The previous palette rejection and separate human promotion gate still apply.
 - C · PAUSED at f652d9d · [draft handoff](../.agent/tasks/home-field-c/handoff-cg.md). Three local 8×4 sources captured, hashes verified. Stopped before preflight at the user's request for a simpler mobile silhouette. Compare three static designs at actual on-screen size before resuming the sheet. Concept choice does not approve final art. No candidate was promoted.
 - CR · PASS · [evidence](../.agent/tasks/home-field-cr/evidence.md) · [independent verdict](../.agent/tasks/home-field-cr/verdict.json). All 23 reviewed hashes match. Build, both CLI checks and 671 tests passed on rerun. Inspect and attach the canonical portrait first. Thalla may use the June 26 sheet second for style and proportions only. The mobile comparisons remain exploratory. The wide robe and hidden legs in the first compact concept obscure the body silhouette. C remains paused before final art selection.
+- CS · PASS · [evidence](../.agent/tasks/home-field-cs/evidence.md) · [independent verdict](../.agent/tasks/home-field-cs/verdict.json). Verified 29 hashes, 672 game tests, 27 focused checks, build and both commands. The user selected B with a handheld lantern. This supersedes CG text-only generation and the CR June reference. Resume C directly from the selected still. Approval of the animated sheet remains separate.

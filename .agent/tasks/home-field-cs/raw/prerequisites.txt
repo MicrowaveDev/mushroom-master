@@ -1,0 +1,32 @@
+[ '.agent/tasks/home-field-a1/verdict.json', 'PASS' ]
+[ '.agent/tasks/home-field-a2/verdict.json', 'PASS' ]
+[ '.agent/tasks/home-field-b/verdict.json', 'PASS' ]
+[ '.agent/tasks/home-field-c/verdict.json', 'BLOCKED' ]
+[ '.agent/tasks/home-field-cg/verdict.json', 'PASS' ]
+[ '.agent/tasks/home-field-cr/verdict.json', 'PASS' ]
+[ '.agent/tasks/home-field-d/verdict.json', 'PASS' ]
+[ '.agent/tasks/home-field-e1/verdict.json', 'PASS' ]
+e69a8d6087bfc09e8151cacceda37f4ea367916eb9d60b2a550a4914c21c1111  .agent/tasks/home-field-cr/raw/reviewed.sha256
+AGENTS.md: OK
+app/scripts/checks/preflight-home-field-chibi-proof.js: OK
+app/scripts/generation/next-home-field-image-prompts.js: OK
+app/scripts/lib/home-field-portrait.js: OK
+app/scripts/workflows/print-home-field-generation-queue.js: OK
+app/scripts/workflows/run-home-field-chibi-reference-api-proof.js: OK
+app/shared/home-field/README.md: OK
+app/shared/home-field/RUN_CHIBI_PROOF_PROMPT.md: OK
+app/shared/home-field/RUN_MINIMAL_HOME_FIELD_PROMPT.md: OK
+app/shared/home-field/home-field-generation-queue.json: OK
+app/shared/home-field/home-field-prompts.json: OK
+docs/design-requirements.md: OK
+docs/home-field-agent-flow.md: OK
+docs/home-field-chibi-candidate-contract.md: OK
+docs/home-field-chibi-palette-cleanup-research.md: OK
+docs/home-field-chibi-regression-ledger.md: OK
+docs/home-field-chibi-style-reference.md: OK
+docs/home-field-imagegen-requirements.md: OK
+docs/home-field-ingame-plan.md: OK
+docs/home-field-minimal-production-plan.md: OK
+docs/home-field-playable-plan.md: OK
+docs/home-field-scale-contract.md: OK
+tests/game/home-field-pipeline.test.js: OK

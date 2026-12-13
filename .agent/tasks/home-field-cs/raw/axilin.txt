@@ -1,0 +1,44 @@
+
+> telegram-mushroom-archiver@1.0.0 game:home-field:next
+> node app/scripts/generation/next-home-field-image-prompts.js --type=character --id=axilin --include-existing --ignore-review-gate
+
+# Home Field — Next Imagegen Batch
+
+Workspace root: /Users/microwavedev/workspace/microwave-hub/mushroom-master
+Pending assets: 1; emitting: 1
+
+Asset id: axilin
+Planning only. Use the generation queue for active proof work.
+Use built-in image_gen for local candidates without asking again. Open both with view_image, record both paths, SHA-256, visible identity anchors and actual attachment evidence. Stop if either cannot be viewed or attached. No paid APIs or public writes.
+Portrait first and mandatory (SHA-256 bd7dc27a3e22c8215a9158be69bb5a4403760561240a65413471fb050e6d760e), mandatory second image (SHA-256 bf1e98c410111d69563581e9c492882d7a23d17de79269582f76b60dc4b97f8d).
+referenced_image_paths = ["/Users/microwavedev/workspace/microwave-hub/mushroom-master/web/public/portraits/axilin/default.png","/Users/microwavedev/workspace/microwave-hub/mushroom-master/docs/reference/home-field/thalla-young-concepts/A.png"]
+Use image two (A) for neutral proportions and drawing style only. Never copy Thalla’s identity, hair, colors, costume or lantern. When unlocked compare three concepts on the field before selection.
+Follow docs/home-field-chibi-style-reference.md. Independent review of stills and motion is required. Obtain human approval of the exact sheet before promotion.
+transparent-background Home Field chibi spritesheet candidate for Axilin, active-roster mushroom-elf fermentation alchemist
+STAGE 2 DEFERRED CANDIDATE: do not generate Axilin until the Stage 1 Thalla proof passes review. When Stage 2 opens, use the same grouped state-sheet proof contract from docs/home-field-chibi-candidate-contract.md unless a later contract explicitly changes it.
+Orange ponytail, dark brown eyes, mustard hooded cape, worn work belt and green flask.
+Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no cluttered lab props, no tiny unreadable bottles. Must remain readable on green field at mobile scale.
+## Style anchor (apply to every prompt)
+World: Mycelium fungal forest meadow with a cute dark occult storybook mood: cozy, eerie, ritual-woodland, playful danger, organic and bioluminescent. Inspired by modern cute-goth roguelite hub worlds without copying any specific game, character, logo, symbol set, or composition.
+Palette: primary=deep moss green and muted fungal teal grass with chunky readable patches (#315f38, #456f3f, #244b35); accents=warm candle-amber bioluminescence (#d9902f, #f0bc54), muted violet ritual glow (#6e4aa5, #9d73c9), bone parchment neutrals (#e6dcc3), small blood-red/toadstool accents only as rare focal marks (#8f2f2a); shadows=soft warm umber and plum-brown shadows, never pure black (#2b201d, #332536)
+Lighting: Moody dusk with a warm candlelit top-left key and soft violet fill. High readability over realism. Simple graphic light shapes, gentle vignette feeling, no harsh sun, no realistic hard cast shadows.
+Outline: Bold clean storybook outline on props, exits, effects, and chibi: dark plum/umber linework, rounded and slightly irregular, close to black but warmer. Terrain usually has no hard outline; it uses broad flat color fields, soft edge transitions, and a few simple hand-drawn grass strokes.
+Shape language: Cute-goth storybook shapes: chunky silhouettes, squat mushrooms, carved organic arches, rounded-but-sinister curves, simplified graphic clusters, clear negative space, sticker-like readability at small size. Prefer simple iconic shapes over delicate high-detail painting.
+Texture/rendering: Flat-to-soft shaded 2D game art with cut-paper/storybook layering, minimal micro-detail, and visible hand-drawn strokes. Surfaces should feel graphic and intentionally simple, not photoreal, over-rendered, or noisy.
+Terrain reference: For the home field floor, target a simple top-down cartoon forest meadow like a modern cute-goth roguelite hub: broad muted green ground, low-detail moss shadows, a few dark grass strokes, occasional small yellow-green marks, and lots of open readable space. Bushes, flowers, mushrooms, vines, gates, and decorative objects belong on separate transparent object layers, not baked into repeatable terrain tiles.
+Production bar: Production assets must look like hand-authored game art, not script-generated placeholders. Terrain should be simple and quiet, but with tasteful color harmony, organic asymmetry, and no visible seams or wallpaper rhythm. Props carry most of the visual personality through bold silhouettes, transparent alpha, dark storybook outlines, compact blob shadows, and consistent scale against the chibi.
+Scene fit: The composed screen should read like a real in-game hub screenshot: chibi mushroom-elf characters standing on a soft green meadow, with chunky dark-ink foliage and props around them. Grass is the readable stage, not the star. Object-layer bushes, vines, mushrooms, exits, and flowers frame the scene and create charm without making the walkable center noisy.
+Chibi fit: Soft hand-drawn elevated 2.5D field chibi with childlike features, a youthful rounded face and expressive eyes in the hero’s own portrait color. Head about half the visible height, overall width roughly 60–65% of height excluding accessories (guides only). Slim body, visible waist, readable arms and both legs, planted feet, simple masses and a warm dark outline. Target 80 CSS px visible height on mobile, check 76–92 CSS px with 64x64 frames. The temporary 52px mushroom sets no scale. Preserve age and appearance outside Home Field.
+Shadow style: Soft compact blob shadows under ground entities using semi-transparent warm umber/plum. Shadows are graphic and readable, not long or physically realistic.
+Ambient: Sparse drifting spores, candle-amber motes, muted violet ritual glow, tiny fungal runes or abstract marks only when they are not readable text. Tone is cozy, eerie, magical, and playful — cute dark fairytale rather than horror.
+Scale and camera: 2.5D top-down RPG hub camera, slightly elevated and orthographic-ish. Big readable objects, exaggerated proportions, mushrooms taller than the chibi, chibi feet clearly grounded.
+Hard rejections:
+- No medieval stone, no sci-fi, no urban props
+- No bright cartoon colors, no neon, no rainbow palettes
+- No high-contrast pure-black outlines or pure-white highlights
+- No realistic photography or photoreal textures
+- No realistic grass-blade detail, no soft generic fantasy painting, no over-detailed concept-art rendering
+- No visible procedural/math pattern, repeated brush stamp, checkerboard-like distribution, or developer-placeholder geometry in production assets
+- No direct copying of Cult of the Lamb characters, icons, cult symbols, UI, logo shapes, or exact art compositions
+- No text in the images themselves — signposts are art-only; text is rendered at runtime
+- No human-only figures with mushroom hats; chibis are mushroom-elf heroines with visible elf ears when ears are shown
