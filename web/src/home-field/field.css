@@ -412,7 +412,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   border-radius: 50%;
 }
 /* Light reading surface retains contrast for existing embedded pages. */
-.field-dialog:not(.journal-open, .field-large) .field-panel:not([data-page=menu], [data-page=wallet], [data-page=checkout], [data-page=squad], [data-page=skins], :has(> .grove)) {
+.field-dialog:not(.journal-open, .field-large) .field-panel:not([data-page=menu], [data-page=shop], [data-page=wallet], [data-page=checkout], [data-page=squad], [data-page=skins], :has(> .grove)) {
   background: #faf4df;
   color: var(--ink);
   margin: 6px;

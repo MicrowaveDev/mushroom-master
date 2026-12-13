@@ -8,10 +8,11 @@ const folder = path.join(repoRoot, '.agent/tasks/home-field-h3/raw/navigation');
 const paths = {
   squad: ['.squad-face', 'Отряд', 'Squad'],
   wallet: ['.home-wallet-bundle', 'Кошелёк', 'Wallet'],
+  notifications: ['.home-activity-feed', 'Уведомления', 'Notifications'],
   profile: ['.profile-header', 'Журнал', 'Journal'],
   friends: ['.friends-code-value', 'Друзья', 'Friends'],
   leaderboard: ['.leaderboard-row', 'Рейтинг', 'Leaderboard'],
-  notifications: ['.home-activity-feed', 'Уведомления', 'Notifications'],
+  shop: ['.field-frames figure', 'Магазин', 'Shop'],
   wiki: ['.book-column:visible .book-row', 'Библиотека', 'Library'],
   recipes: ['.book-column:visible .book-row', 'Рецепты', 'Recipes'],
   settings: ['.setting-save', 'Настройки', 'Settings']
@@ -101,7 +102,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
         await activate(close);
         await expect(menu).toBeFocused();
         for (const [name, [selector, ru, en]] of Object.entries(paths)) {
-          const nested = !['squad','wallet'].includes(name);
+          const nested = !['squad','wallet','notifications'].includes(name);
           if (nested) await activate(menu);
           const origin = page.getByTestId('field-' + name);
           await expect(origin).toBeInViewport({ ratio: 1 });
@@ -116,6 +117,10 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
               cell.getBoundingClientRect().width / row.getBoundingClientRect().width));
             expect(widths).toHaveLength(2);
             for (const share of widths) expect(share).toBeCloseTo(0.5, 1);
+          }
+          if (name === 'shop') {
+            await expect(dialog.locator('.field-frames img')).toHaveCount(3);
+            await expect(content).toContainText(lang === 'ru' ? 'Грибная кромка' : 'Mushroom Edge');
           }
           if (name === 'friends') await expect(content).toHaveText(player.friendCode);
           if (name === 'notifications') await expect(content).toContainText(/Новых событий|No activity/);
@@ -240,7 +245,7 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
       }
       await assertNoHorizontalOverflow(page);
     }
-    for (const key of [...Object.keys(paths).slice(2), 'RU', 'EN', 'classic', 'close']) {
+    for (const key of [...Object.keys(paths).slice(3), 'RU', 'EN', 'classic', 'close']) {
       await page.keyboard.press('Tab');
       const item = ['RU','EN'].includes(key) ? dialog.getByText(key, { exact: true })
         : key === 'close' ? close : page.getByTestId(key === 'classic' ? 'home-field-classic' : 'field-' + key);

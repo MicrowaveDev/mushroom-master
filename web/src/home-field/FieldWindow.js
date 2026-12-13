@@ -7,6 +7,7 @@ export const illustrations = Object.freeze({
   profile: new URL('./woodland/journal.png', import.meta.url).href,
   friends: new URL('./woodland/friends.png', import.meta.url).href,
   leaderboard: '/season-ranks/gold.png',
+  shop: '/artifacts/starter_bag.png',
   notifications: '/artifacts/opening_bell_spore.png',
   wiki: new URL('./woodland/library.png', import.meta.url).href,
   recipes: '/artifacts/ferment_phial.png',
@@ -33,12 +34,12 @@ export const FieldWindow = {
     entries() {
       return {
         profile: this.t.fieldJournal, friends: this.t.friends, leaderboard: this.t.leaderboard,
-        notifications: this.t.notifications, wiki: this.t.fieldLibrary, recipes: this.t.fieldRecipes
+        shop: this.t.shop, wiki: this.t.fieldLibrary, recipes: this.t.fieldRecipes
       };
     },
     title() {
       return {
-        ...this.entries, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
+        ...this.entries, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         record: this.t.gameSummaryTitle, playback: this.t.journalReplay, journey: this.journey, limit: this.t.homeArenaDailyLimit
       }[this.pages.at(-1)?.tab || this.top];

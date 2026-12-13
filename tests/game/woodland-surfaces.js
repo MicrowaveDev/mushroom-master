@@ -89,7 +89,7 @@ export async function checkSurfaces(page, request, sessionKey, lang, folder, cur
   await expect(close).toBeFocused();
   await capture('menu','.field-index > header h2','.field-index button:visible');
   // Stress the real menu grid without adding test copy to the product.
-  const label = page.getByTestId('field-notifications');
+  const label = page.getByTestId('field-shop');
   await label.evaluate(el => { el.lastChild.textContent = el.textContent.repeat(4); });
   await assertNoHorizontalOverflow(page);
   expect(await label.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);

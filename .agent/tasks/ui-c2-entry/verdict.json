@@ -1,0 +1,18 @@
+{
+  "stage": "UI-C2-entry",
+  "issue": 11,
+  "base": "7012552026d9153cd33ec4bd9d4e97dedca32373",
+  "reviewer": "review_c2hud",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "63bc774898b85583e381c2f214eaf7cea72478a1db2a1b1971415ed11832113d",
+  "verifiedFiles": 186,
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": "PASS · 348-ru-bell.png and read.mjs, direct 46px trigger and focus return",
+    "AC2": "PASS · 348-ru-open.png, 1440-en-shop.png and FieldPage.js, fourth entry and original C/A/B hashes, preview only",
+    "AC3": "PASS · 80 JSON and sampled PNG, right inset 37.16px and 18.03px for stress data at 125%, no wrapping or overlap",
+    "AC4": "PASS · both builds, 678/678 unit and 21/21 browser. Builds, browser and screenshots repeated after final spacing change"
+  },
+  "issues": [],
+  "limits": "Physical Telegram check after C1."
+}

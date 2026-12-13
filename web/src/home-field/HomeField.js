@@ -1,4 +1,4 @@
-import { FieldWindow } from './FieldWindow.js';
+import { FieldWindow, illustrations } from './FieldWindow.js';
 import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-view-model';
 import { arenaIntent, arenaState } from './ui/arena.js';
 import { fallback, fieldBuild } from './eligibility.js';
@@ -6,6 +6,7 @@ import { fallback, fieldBuild } from './eligibility.js';
 export const HomeField = !fieldBuild ? null : {
   name: 'HomeField',
   components: { FieldWindow },
+  notificationIcon: illustrations.notifications,
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
   emits: ['classic', 'picker'],
   data() {
@@ -186,6 +187,11 @@ export const HomeField = !fieldBuild ? null : {
             <span class="field-sr">{{ t.fieldWallet }}</span>
             <div><img src="/achievements/season_silver_thread.png" alt=""><span>{{ t.progressionCurrency }}</span><b>{{ stats.progressionCurrency || 0 }}</b></div>
             <div><img src="/achievements/last_spore.png" alt=""><span>{{ t.profileCurrency }}</span><b>{{ spores }}</b></div>
+          </button>
+          <button ref="notifications" class="field-menu field-bell" data-testid="field-notifications"
+            aria-controls="field-panel" aria-haspopup="dialog" :aria-label="t.notifications"
+            :aria-expanded="drawer === 'notifications'" :disabled="busy" @click="openDrawer('notifications')">
+            <img :src="$options.notificationIcon" alt="" width="32" height="32">
           </button>
           <button ref="menu" class="field-menu" aria-controls="field-panel" data-testid="field-menu" aria-haspopup="dialog"
             :aria-label="t.fieldMenu" :aria-expanded="drawer === 'menu'" :disabled="busy"

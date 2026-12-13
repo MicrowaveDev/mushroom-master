@@ -9,7 +9,7 @@ const inbox = '/api/friends/challenges';
 const tab = (page, key) => page.locator('[data-tab="' + key + '"]');
 
 async function open(page, key) {
-  await page.getByTestId('field-menu').click();
+  if (key !== 'notifications') await page.getByTestId('field-menu').click();
   await page.getByTestId('field-' + key).click();
   await expect(page.locator('dialog > header button')).toBeFocused();
 }
@@ -181,6 +181,8 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
           await expect(page.locator('dialog > header button')).toBeInViewport({ratio:1});
           await page.setViewportSize({width,height});
           await page.keyboard.press('Escape');
+          await expect(page.getByTestId('field-settings')).toBeFocused();
+          await page.keyboard.press('Escape');
           await click(page.getByTestId('field-notifications'));
         }
       }
@@ -257,6 +259,7 @@ test('[Req 1-G, 8-A] another fighter owns the challenge, keep selection and expl
   await page.goBack();
   await page.getByRole('dialog').getByText('EN',{exact:true}).click();
   await page.setViewportSize({width:1440,height:900});
+  await page.keyboard.press('Escape');
   await page.getByTestId('field-notifications').click();
   await expect(page.locator('[data-other-fighter]')).toContainText('Kirt');
   await expect(page.locator('[data-resume]')).toHaveCount(0);
