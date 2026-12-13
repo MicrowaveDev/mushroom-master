@@ -14,6 +14,14 @@ export const FieldCommunity = {
   computed: {
     tab() { return this.page.tab || this.page.name; },
     player() { return this.state.bootstrap.player; },
+    friendLabels() {
+      const code = this.t.fieldOwnCode + ' ' + this.player.friendCode;
+      return {
+        ...this.t,
+        copyFriendCode: code + ' · ' + this.t.copyFriendCode,
+        friendCodeCopied: code + ' · ' + this.t.friendCodeCopied
+      };
+    },
     position() { return this.state.leaderboard.find(row => row.id === this.player.id); },
     otherFighter() {
       const id = this.inbox?.challengeRunId;
@@ -96,7 +104,13 @@ export const FieldCommunity = {
         }
         if (action === 'add') {
           await this.actions.addFriend(value);
-          if (this.state.error) this.state.error = this.t.fieldFriendFailed;
+          if (this.state.error && !this.disposed) {
+            // Keep the correction next to the codes, even above a long roster.
+            this.state.error = '';
+            this.notice = 'fieldFriendFailed';
+            await this.$nextTick();
+            this.$refs.codeError?.scrollIntoView({ block: 'start' });
+          }
         }
         if (action === 'send') await api.postRoute('friendChallenges', {}, { friendPlayerId: value });
         if (action === 'decline') {
@@ -132,7 +146,7 @@ export const FieldCommunity = {
     }
   },
   template: `
-    <section class="grove" :aria-busy="loading || busy" @change="notice = ''">
+    <section class="grove" :class="{ 'woodland-friends': tab === 'friends' }" :aria-busy="loading || busy" @change="notice = ''">
       <template v-if="tab === 'settings'">
         <SettingsScreen :state="state" :t="t" :saving="busy" @save-settings="mutate('save')" />
       </template>
@@ -164,7 +178,8 @@ export const FieldCommunity = {
           </button>
           <p v-else-if="blocked && (inbox.challengeRunId || inbox.invitations.length || (tab === 'friends' && state.friends.length))">{{ blocked }}</p>
           <article class="grove-invite" v-for="item in inbox.invitations" :key="item.id">
-            <strong>{{ item.incoming ? t.pendingChallenge : t.fieldSent }} · {{ item.name }}</strong>
+            <span>{{ item.incoming ? t.pendingChallenge : t.fieldSent }}</span>
+            <strong dir="auto">{{ item.name }}</strong>
             <template v-if="item.incoming">
               <p v-if="item.busy && !blocked">{{ t.fieldBusy }}</p>
               <div>
@@ -174,12 +189,14 @@ export const FieldCommunity = {
             </template>
             <p v-else>{{ t.challengeStatus_pending }}</p>
           </article>
-          <FriendsScreen v-if="tab === 'friends'" inbox :state="state" :t="t" :busy="busy" :can-challenge="canChallenge"
-            @add-friend="mutate('add', $event)" @challenge-friend="mutate('send', $event)" />
+          <p v-if="notice === 'fieldFriendFailed'" ref="codeError" role="alert">{{ t.fieldFriendFailed }}</p>
+          <p v-if="tab === 'friends'" class="grove-own">{{ t.fieldOwnCode }}</p>
+          <FriendsScreen v-if="tab === 'friends'" inbox :state="state" :t="friendLabels" :busy="busy" :can-challenge="canChallenge"
+            @input="notice = ''" @add-friend="mutate('add', $event)" @challenge-friend="mutate('send', $event)" />
           <ActivityFeed v-else-if="activityGroups?.length || !inbox.invitations.length" :activity-groups="activityGroups" :t="t" />
         </template>
       </template>
-      <p v-if="notice" role="status">{{ t[notice] }}</p>
+      <p v-if="notice && notice !== 'fieldFriendFailed'" role="status">{{ t[notice] }}</p>
     </section>
   `
 };

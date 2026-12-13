@@ -77,6 +77,7 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
       const b = await createSession(request,{telegramId:6102,username:'moss',name:'Moss'});
       const call = (who,route,method,data) => api(request,who.sessionKey,route,method,data);
       for (const user of [a,b]) await call(user,'/api/active-character','PUT',{mushroomId:'thalla'});
+      const ownCode = (await call(a,'/api/bootstrap')).player.friendCode;
       const code = (await call(b,'/api/bootstrap')).player.friendCode;
       if (width === 375) await page.emulateMedia({ reducedMotion:'reduce' });
       await login(page,a.sessionKey);
@@ -117,6 +118,15 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         await expect(accept).toBeEnabled();
         await page.keyboard.press('Tab');
         await expect(tab(page,'friends')).toBeFocused();
+        const own = lang === 'ru' ? 'Мой код' : 'My code';
+        const other = lang === 'ru' ? 'Код друга' : 'Friend code';
+        await expect(page.locator('.grove-own')).toHaveText(own);
+        await expect(page.locator('.friends-code-pill')).toHaveAccessibleName(new RegExp(own + ' ' + ownCode));
+        await expect(page.locator('.friends-code-label')).toHaveText(other);
+        await expect(page.locator('.friends-add-input')).toHaveAccessibleName(other);
+        const label = await page.locator('.grove-invite > span').boundingBox();
+        const name = await page.locator('.grove-invite strong').boundingBox();
+        expect(label.y + label.height).toBeLessThanOrEqual(name.y);
         await shot(page,prefix+'friends');
         await click(tab(page,'leaderboard'));
         await expect(page.locator('.leaderboard-row[aria-current]')).toContainText('Cedar');

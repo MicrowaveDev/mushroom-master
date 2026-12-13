@@ -639,9 +639,12 @@ when the run ended.
 
 In the closed pilot open Menu → Friends, Leaderboard or Notifications.
 The three tabs share one window. The ranking shows your name and rating
-even outside the top 100. Add a friend by code and send a run challenge.
+even outside the top 100. In Friends, copy My code or share its invite
+link. Enter a different player's code under Friend code. Invalid entries
+remain editable. Add a friend by code and send a run challenge.
 Both Friends and Notifications show pending invitations with the sender
-or recipient. Only incoming invitations offer Accept and Decline.
+or recipient on a separate line. Only incoming invitations offer Accept
+and Decline. Responding takes visual priority over adding a friend.
 An active run blocks another challenge. Decline removes the invitation.
 On acceptance the recipient enters prep and the sender can resume the same
 game after the inbox updates. Back returns to the original menu button.

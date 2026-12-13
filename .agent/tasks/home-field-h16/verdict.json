@@ -1,0 +1,22 @@
+{
+  "stage":"H16",
+  "issue":11,
+  "base":"dfab09db07e0d5de984acd69052eb870a72ff606",
+  "coreBase":"7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer":"/root/review_h16",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"0998bee71f8950ba9d0aba2a6f842b952662d70aa0363d1caae1bf3909404f9e",
+  "verifiedFiles":393,
+  "verdict":"PASS",
+  "scope":"Локальный H16. Физические WebView, порядок чтения без reading-flow и системная отправка остаются вне локальной проверки.",
+  "verification":"Независимая проверка без записи. Сервер, сборки и браузер ревьюер повторно не запускал.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":["verify.py","raw/before/375-ru-pending.png","raw/before/348-en-stress.png","raw/before/1440-en-pending.png"],"finding":"Входные решения и исходники H15 сверены. На исходных кадрах подтверждены смешение имени и статуса, конкурирующие действия и одинаковые подписи."},
+    "AC2":{"status":"PASS","evidence":["raw/after.log","raw/after/375-ru-pending.png","raw/after/390-ru-pending.png","raw/after/1440-en-pending.png","raw/after/348-ru-stress.png","raw/after/348-en-stress-codes.png"],"finding":"Сопоставлены JSON и реальные PNG до и после обоих языков. На 375 и 348 при 125% «Уведомления» целиком в одной строке. Видны разные подписи, повторной подсказки нет. Проверены равные ширины цифр, переносы имён, приоритет принятия и отсутствие внутренней обрезки контролов. Нижние действия доступны прокруткой."},
+    "AC3":{"status":"PASS","evidence":["read.mjs","raw/after/ru-invalid-mobile.png","raw/after/en-invalid-mobile.png","raw/frames/375-retry.png","raw/frames/375-sent.png","raw/frames/390-ru-declined.png","raw/browser.log"],"finding":"Заглушки получили свой код и ссылку. Ошибочный код сохраняется, единственная подсказка видна и снимается при редактировании. Проверены загрузка, повтор, добавление, отказ, приём, блокировка и синхронизация."},
+    "AC4":{"status":"PASS","evidence":["raw/dev/keyboard.png","raw/frames/375-ru-friends.png","raw/repeat/390-ru-settled.png","raw/repeat/390-ru-home.png","raw/repeat/1440-en-settled.png","raw/repeat.log"],"finding":"Фокус, вкладки, касания, reduced motion, Escape и оба Back проверены. Пик один диалог, обучение восстанавливается, один приём и ноль повторных стартов."},
+    "AC5":{"status":"PASS","evidence":["check.sh","raw/dev.log","raw/build.log","raw/after-pilot.log","raw/after.log","raw/unit.log","raw/browser.log","raw/repeat.log","raw/ordinary.sha256"],"finding":"Обе сборки, закрытый /home без параметров, Classic, прямая ссылка и откаты проверены. 678 unit, 22 E2E сразу, один после повтора, отдельно 4/4. Ядро чисто, изменений мастерской и боя нет."},
+    "AC6":{"status":"PASS","evidence":["spec.md","evidence.md","evidence.json","handoff.md","raw/.gitignore","raw/reviewed.sha256"],"finding":"Без записи повторены verify.py, manifest.py с cmp, shasum -c, git diff --check, bash -n. Проверены 177 JSON."}
+  },
+  "findings":[{"priority":"P3","blocking":false,"location":"tests/game/tutorial-journey.js:70","evidence":["raw/timeout.md","raw/browser.log","raw/repeat.log"],"finding":"На 1440 px при возврате после принятия вызова первое ожидание меню превысило 9 секунд. Ожидается доступное меню с единственным диалогом. Автоповтор и отдельный прогон на четырёх размерах прошли с тем же таймаутом. Причина не установлена."}]
+}

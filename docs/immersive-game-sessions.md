@@ -29,8 +29,8 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 | H13 | H12, H12-fix, H6-fix | Integrated QA | PASS |
 | H14 | H13 | Library filters and type | PASS |
 | H15 | H14 | Recipes | PASS |
-| H16 | H15 | Friends | READY |
-| H17 | H16 | Run recap and four-screen recheck | PENDING |
+| H16 | H15 | Friends | PASS |
+| H17 | H16 | Run recap and four-screen recheck | READY |
 
 ## Shared acceptance
 
@@ -98,3 +98,4 @@ Run H14–H17 as four sequential local project sessions under the same shared ac
 - H13 · PASS · [evidence](../.agent/tasks/home-field-h13-recheck/evidence.md) · [independent verdict](../.agent/tasks/home-field-h13-recheck/verdict.json). Recheck on 5156b0c. All three findings resolved locally, 2757 hashes verified, 150 gallery frames, both builds, 199 E2E including one retry and one separate opt-in. Track Classic flash, short-screen scrolling and the isolated H6 timeout. No expansion beyond closed pilot.
 - H14 · PASS · [evidence](../.agent/tasks/home-field-h14/evidence.md) · [independent verdict](../.agent/tasks/home-field-h14/verdict.json). 261 hashes, both builds, 678 unit and 14 E2E. Local OFL fonts isolated from ordinary builds. Revisit narrow tab icon alignment in H15.
 - H15 · PASS · [evidence](../.agent/tasks/home-field-h15/evidence.md) · [independent verdict](../.agent/tasks/home-field-h15/verdict.json). 457 hashes, both builds, 678 unit and 14 E2E. Larger ingredient targets, full name width and aligned tabs at 125%.
+- H16 · PASS · [evidence](../.agent/tasks/home-field-h16/evidence.md) · [independent verdict](../.agent/tasks/home-field-h16/verdict.json). 393 hashes, 678 unit, both builds, 23 E2E with one retry. Tutorial repeated 4/4. Single-line tabs and separate code labels verified.

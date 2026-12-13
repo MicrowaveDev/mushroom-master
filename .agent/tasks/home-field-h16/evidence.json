@@ -1,0 +1,89 @@
+{
+  "stage": "H16",
+  "issue": 11,
+  "base": "dfab09db07e0d5de984acd69052eb870a72ff606",
+  "revision": "raw/reviewed.sha256",
+  "commands": [
+    "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h16/check.sh before",
+    "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h16/check.sh after",
+    "python3 .agent/tasks/home-field-h16/verify.py",
+    "git diff --check"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "finding": "H13-recheck, H6-fix, H14, H15 and historical source digests verified. Baseline reproduces duplicate code label, proportional digits and competing buttons.",
+      "evidence": [
+        "verify.py",
+        "raw/before.log",
+        "raw/before/375-ru-pending.png",
+        "raw/before/1440-en-pending.png"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "finding": "16 RU/EN measurements with no issues. Checked long names, tab lines, internal clipping, tabular widths, touch targets, resize and insets.",
+      "evidence": [
+        "raw/after.log",
+        "raw/after/348-ru-stress.png",
+        "raw/after/348-en-stress-codes.png",
+        "raw/after/375-ru-pending.png",
+        "raw/after/390-ru-pending.png",
+        "raw/after/1440-en-pending.png"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "finding": "Mock clipboard and share captured the player code. Invalid code retained for correction. Loading, retry, empty state, add, send, decline, accept, disabled states and shared challenge sync passed.",
+      "evidence": [
+        "raw/after.log",
+        "raw/after/ru-invalid-mobile.png",
+        "raw/after/en-invalid.png",
+        "raw/frames/375-retry.png",
+        "raw/frames/375-sent.png",
+        "raw/frames/390-ru-declined.png",
+        "raw/frames/1440-active.png",
+        "raw/browser.log"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "finding": "Keyboard and touch, focus return, Back, Escape, reduced motion, tabs, single tutorial dialog and restoration passed.",
+      "evidence": [
+        "raw/dev.log",
+        "raw/dev/keyboard.png",
+        "raw/browser.log",
+        "raw/tutorial/390-ru-friends.png",
+        "raw/tutorial/1440-en-settled.png",
+        "raw/tutorial/390-ru-home.png"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "finding": "Closed pilot without flags, regular build, Classic, fallback, unsupported hero and direct link. 678 unit, 22 browser tests on first attempt, one tutorial timeout passed on retry. Isolated tutorial rerun 4/4.",
+      "evidence": [
+        "raw/build.log",
+        "raw/after-pilot.log",
+        "raw/after.log",
+        "raw/unit.log",
+        "raw/browser.log",
+        "raw/repeat.log",
+        "raw/timeout.md",
+        "raw/fonts.sha256",
+        "raw/ordinary.sha256",
+        "raw/after.sha256"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "finding": "Owner checks, isolated output, manifest and handoff prepared. See verdict.json for the independent decision.",
+      "evidence": [
+        "check.sh",
+        "manifest.py",
+        "verify.py",
+        "handoff.md",
+        "raw/.gitignore"
+      ]
+    }
+  }
+}
