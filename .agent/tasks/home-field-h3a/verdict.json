@@ -1,0 +1,23 @@
+{
+  "stage": "H3a",
+  "issue": 11,
+  "base": "8df0e9ecccd01bec28c954964b358a6c3b9c331b",
+  "reviewer": "review_h3a",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "previousReview": "raw/review1/verdict.json",
+  "verdict": "PASS",
+  "manifestSha256": "32b757b5cc03c13df42a6c0700550c8bbf4f837fcfe0eb65543428cb14a09b61",
+  "files": 889,
+  "review": "Все 889 хешей совпали. Повторены proof.py, contrast.py, git diff --check, сверены пять PNG с H3-icons. Замечание P2 первого ревью закрыто. Новых блокирующих замечаний нет.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":"proof.py, check.sh, raw/review1","finding":"Проверены исходные вердикты, 518 исторических хешей первой ревизии и изоляция."},
+    "AC2": {"status":"PASS","evidence":"raw/before, raw/design, raw/pilot/{390,1440}-menu.png","finding":"Сохранены варианты на живой сцене и обоснование выбора."},
+    "AC3": {"status":"PASS","evidence":"FieldWindow.js, raw/icons/final.png, raw/modes.log, raw/pilot/*-menu.png","finding":"Пять неизменённых PNG и три игровых арта, 44/48 и 26 px, равноправные пункты."},
+    "AC4": {"status":"PASS","evidence":"field.css:448–458, home-field-navigation.spec.js:113–119, raw/navigation/{390-en,1440-ru}-wallet.png, raw/navigation-repeat/375-ru-wallet.png, raw/windows/*-stats.png, raw/after/390-{portal,fallback}.png","finding":"Два равных столбца в кошельке, три в статистике. Геометрия защищена тестом. Минимальный расчётный контраст проверенных пар 4,61:1."},
+    "AC5": {"status":"PASS","evidence":"raw/browser.log, raw/navigation.log, raw/navigation-repeat, raw/pilot","finding":"RU/EN, размеры, отступы, поворот, доступность целей и прокрутка. Повторная английская деталь рецепта 1440 px сохранена корректно."},
+    "AC6": {"status":"PASS","evidence":"raw/after.log, raw/after/390-keyboard.png, home-field-windows.spec.js","finding":"Фокус клавиатуры, касание без двойного кольца, Escape, обе формы Back, reduced motion и десять циклов."},
+    "AC7": {"status":"PASS","evidence":"raw/modes.log, raw/browser.log, raw/pilot/390-menu.png","finding":"Закрытая сборка без флагов, обычная сборка, Classic, ошибки и повтор, forced, unsupported, сохранение игры. Финальная проверка сборок успешно завершена после исправления запуска."},
+    "AC8": {"status":"PASS","evidence":"raw/unit.log, raw/browser.log, raw/navigation.log, raw/{build,pilot}.log, handoff.md","finding":"675 модульных, 45 браузерных сразу и один после повтора, отдельно 5/5 навигационных без повторов. Обе сборки и контракт H4–H12 подтверждены."}
+  },
+  "limits":"Один таймаут page.screenshot при 6000 мс задокументирован. В отдельном прогоне не воспроизвёлся. Приёмка локальная, физический Telegram и реальные платежи не проверялись."
+}

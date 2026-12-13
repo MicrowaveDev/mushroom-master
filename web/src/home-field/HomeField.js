@@ -171,7 +171,9 @@ export const HomeField = !fieldBuild ? null : {
         <div class="field-info">
           <button ref="squad" data-testid="field-squad" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
             :aria-expanded="drawer === 'squad'" :disabled="busy" @click="openDrawer('squad')">
-            <img v-if="hero?.imagePath" :src="stats.activePortraitUrl || hero.imagePath" alt="">
+            <span v-if="hero?.imagePath" class="field-face">
+              <img :src="stats.activePortraitUrl || hero.imagePath" alt="">
+            </span>
             <span><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
               <small v-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>
               <span class="field-sr">{{ t.fieldSquad }}</span>
@@ -180,12 +182,16 @@ export const HomeField = !fieldBuild ? null : {
           <button ref="wallet" class="field-values" data-testid="field-wallet" aria-controls="field-panel"
             aria-haspopup="dialog" :aria-expanded="drawer === 'wallet'" :disabled="busy" @click="openDrawer('wallet')">
             <span class="field-sr">{{ t.fieldWallet }}</span>
-            <div>{{ t.progressionCurrency }} <b>{{ stats.progressionCurrency || 0 }}</b></div>
-            <div>{{ t.profileCurrency }} <b>{{ spores }}</b></div>
+            <div><img src="/achievements/season_silver_thread.png" alt=""><span>{{ t.progressionCurrency }}</span><b>{{ stats.progressionCurrency || 0 }}</b></div>
+            <div><img src="/achievements/last_spore.png" alt=""><span>{{ t.profileCurrency }}</span><b>{{ spores }}</b></div>
           </button>
           <button ref="menu" class="field-menu" aria-controls="field-panel" data-testid="field-menu" aria-haspopup="dialog"
             :aria-label="t.fieldMenu" :aria-expanded="drawer === 'menu'" :disabled="busy"
-            @click="openDrawer('menu')">≡</button>
+            @click="openDrawer('menu')">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26">
+              <path d="M4 6h18M4 13h18M4 20h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </button>
         </div>
         <div class="field-play" data-testid="field-play"></div>
         <div class="field-actions">

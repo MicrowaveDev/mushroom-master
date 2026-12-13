@@ -107,7 +107,12 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   padding: 5px 10px;
 }
 .field-locked .field-gate--arena { backdrop-filter: grayscale(.9) brightness(.65); }
-.field-locked .field-gate--arena::before { content: '🔒'; }
+.field-locked .field-gate--arena::before {
+  content: '';
+  width: 26px;
+  height: 30px;
+  background: #382f25 url(./woodland/lock.svg) center / 22px no-repeat;
+}
 .field-shell button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }
 .field-shell .field-gate:focus-visible { outline-color: #fff4b6; }
 
@@ -129,11 +134,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 .field-info { justify-content: flex-start; }
 .field-hud button, .field-values, .field-dialog {
-  color: #342712;
-  background: #fff3d4;
-  border: 2px solid #87562b;
   border-radius: 28px;
-  box-shadow: 0 3px #503015b5, inset 0 2px #fff9;
   font: bold 16px Arial, sans-serif;
   text-align: center;
 }
@@ -143,31 +144,20 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   padding: 4px 12px;
 }
 .field-hud .field-hero { padding: 2px 13px 2px 3px; text-align: left; }
-.field-hero img {
-  width: 46px;
-  height: 46px;
-  object-fit: cover;
-  object-position: center 24%;
-  border-radius: 50%;
-  background: #eadbb9;
-}
-.field-hero small { display: block; color: #204736; font-size: 13px; }
 .field-sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .field-hud .field-menu {
   margin-left: auto;
   flex: none;
   width: 54px;
   height: 54px;
-  font-size: 28px;
   padding: 0;
 }
 .field-values div { min-width: 0; overflow-wrap: anywhere; }
-.field-values div + div { border-left: 1px solid #87562b; padding-left: 8px; }
+.field-values div + div { border-left: 1px solid var(--line); padding-left: 8px; }
 .field-actions { align-self: flex-end; width: min(100%, 281px); }
 .field-hud .field-main {
   width: 100%;
   min-height: 56px;
-  background: #ffcd67;
   font: bold 19px "Source Serif 4", Georgia, serif;
 }
 .field-main small {
@@ -176,7 +166,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   font: bold 13px Arial, sans-serif;
   white-space: nowrap;
 }
-.field-main[aria-disabled=true], .field-main:disabled { background: #ede2c6; }
+.field-hud .field-main[aria-disabled=true], .field-hud .field-main:disabled { background: #ede2c6; }
 .field-dialog {
   --ink: #382819;
   --surface: #fff2d5;
@@ -195,15 +185,11 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   padding: 0;
   overflow: hidden;
   pointer-events: auto;
-  border: 4px solid #774827;
   border-radius: 24px;
-  color: var(--ink);
-  background: var(--surface);
   text-align: left;
-  box-shadow: 0 10px 32px #101f224d, inset 0 2px #fff9;
 }
 .field-dialog[open] { display: flex; flex-direction: column; }
-.field-dialog::backdrop { background: #101f22a3; }
+
 .field-dialog.field-large { width: min(1040px, var(--span)); }
 .field-dialog > header, .field-panel [role=group] {
   display: flex;
@@ -217,7 +203,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .field-dialog > header h2 {
   flex: 1;
   margin: 0;
-  color: var(--ink);
   font: bold 30px/1.1 Georgia, serif;
 }
 .field-dialog button {
@@ -230,7 +215,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   background: #fffaed;
   color: var(--ink);
 }
-.field-dialog > header button { font-size: 26px; padding: 0; border-radius: 50%; }
 .field-panel, #field-stats, .field-record { display: flex; flex-direction: column; gap: 12px; }
 .field-panel { padding: 18px 22px; overflow: auto; overscroll-behavior: contain; }
 .field-panel p { margin: 0; }
@@ -238,19 +222,14 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .field-panel b { display: block; }
 .field-panel [role=group] strong { margin-right: auto; }
 .field-panel button[aria-pressed=true] { background: var(--sage); color: #fff; }
-.field-panel .field-progress { background: #ffc65c; color: #30200c; font: bold 19px Georgia, serif; }
-.field-progress span { float: right; }
 .field-record { min-height: 0; }
 .field-record [role=group] button { flex: 1; }
 .field-scroll { overflow: auto; overscroll-behavior: contain; padding: 6px; }
 .field-scroll:focus-visible { outline: 3px solid #237365; outline-offset: -3px; }
 .field-scroll .profile-screen { min-width: 0; overflow-wrap: anywhere; }
 .field-scroll .profile-screen > * { min-width: 0; }
-@media (min-width: 540px) {
-  .field-trim > header { background: url(/ui/mushroom-panel-trim.png) center / 200px auto no-repeat; }
-}
 @media (min-width: 1100px) {
-  .field-dialog:not(.field-large) { margin-left: 4vw; }
+  .field-dialog:not(.field-large, .field-index) { margin-left: 4vw; }
 }
 @media (max-width: 720px) {
   .field-dialog, .field-dialog.field-large { width: min(96vw, var(--span)); margin-bottom: 0; }
@@ -266,8 +245,8 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   .field-info { justify-content: space-between; gap: 4px; }
   .field-hud .field-menu { margin-left: 0; width: 46px; height: 46px; }
   .field-hud .field-hero { padding-right: 8px; font-size: 14px; gap: 4px; }
-  .field-hero img { width: 38px; height: 38px; }
-  .field-hero small { font-size: 11px; }
+
+  .field-hud .field-hero small { font-size: 11px; }
   .field-info .field-values { font-size: 12px; padding: 4px 7px; gap: 5px; }
   .field-values div + div { padding-left: 5px; }
 }
@@ -321,21 +300,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   to { scale: 1; transform-origin: 0 0; }
 }
 
-.field-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.field-links button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-inline: 10px;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.field-links .field-progress { grid-column: 1 / -1; }
-.field-links span { font-size: 22px; color: var(--sage); }
 .field-panel > * { flex-shrink: 0; min-width: 0; }
 .field-panel > .field-record { flex-shrink: 1; }
 .field-panel .panel {
@@ -388,3 +352,194 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   background: transparent;
 }
 .field-panel .artifact-catalog-recipe-artifact { padding: 0; }
+
+/* Woodland materials stay inside the field, including the top-layer dialog. */
+.field-shell {
+  --pine: #092e29;
+  --cream: #fff6da;
+  --honey: #ffdf91;
+  --mist: #c7eed6;
+  --edge: #efce83c9;
+  --line: #f7dc984d;
+  --glass: #082f2af5;
+  --shine: linear-gradient(155deg, #9effca16, transparent 35%, #061f290f 66%, #71c6980e);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .field-shell { --glass: #052c28ce; }
+  .field-dialog { --glass: #00251eb0; backdrop-filter: blur(8px); }
+  .field-info button { backdrop-filter: blur(10px); }
+}
+.field-info button, .field-dialog {
+  border: 1px solid var(--edge);
+  color: var(--cream);
+  background: var(--shine), var(--glass);
+  border-top-color: #fff3bc;
+  box-shadow: inset 0 1px 0 #d8ffdda1, 0 5px 14px #071d224a;
+}
+.field-info button { border-radius: 30px; }
+.field-face {
+  display: block;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  outline: 1px solid var(--honey);
+}
+.field-face img { display: block; width: 100%; transform: scale(3.25); transform-origin: 50% 6%; }
+.field-hero small { display: block; color: var(--mist); font-size: 13px; }
+.field-hero strong { font-family: Georgia, serif; color: var(--honey); }
+.field-info .field-menu { color: var(--honey); }
+.field-menu svg { display: block; margin: auto; }
+.field-info .field-values div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  text-align: left;
+  column-gap: 5px;
+  font-size: 12px;
+  color: var(--mist);
+}
+.field-info .field-values img { width: 30px; height: 30px; grid-row: span 2; object-fit: contain; }
+.field-info b, .field-panel .field-values b {
+  font: bold 18px/1 DigitsSerif, Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--cream);
+}
+.field-hud .field-main {
+  background: linear-gradient(#ffe6a0, #ffba53);
+  color: #452710;
+  border: 2px solid #fff2bd;
+  box-shadow: 0 3px #99521e, 0 6px 16px #112f2466;
+}
+.field-dialog::backdrop { background: #051e222e; }
+.field-dialog > header {
+  flex: none;
+  border-bottom-color: var(--line);
+  color: var(--honey);
+}
+.field-dialog > header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+}
+.field-dialog > header h2::after {
+  content: '';
+  width: 68px;
+  height: 32px;
+  background: url(./woodland/sprig.svg) center / contain no-repeat;
+}
+.field-dialog > header button {
+  background: #001e2155;
+  color: var(--cream);
+  border-color: var(--line);
+  font-size: 26px;
+  padding: 0;
+  border-radius: 50%;
+}
+/* Light reading surface retains contrast for existing embedded pages. */
+.field-panel:not([data-page=menu]) {
+  background: #faf4df;
+  color: var(--ink);
+  margin: 6px;
+  border-radius: 7px 7px 17px 17px;
+}
+.field-panel .field-values {
+  background: var(--pine);
+  color: var(--mist);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  padding: 12px 0;
+}
+.field-panel[data-page=wallet] .field-values {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.field-panel .field-values b { font-size: 28px; margin-bottom: 4px; }
+.field-dialog.field-index { width: min(460px, var(--span)); }
+@media (min-width: 721px) {
+  .field-dialog.field-index { margin: auto min(2vw, max(0px, var(--span) - 460px)) 12px auto; }
+}
+.field-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 6px;
+}
+.field-index .field-panel button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: none;
+  border-radius: 14px;
+  color: var(--cream);
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.field-links button {
+  flex-direction: column;
+  font-size: 16px;
+}
+.field-links img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px #001d20);
+  background: radial-gradient(closest-side, #ffde803b, transparent);
+}
+.field-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.field-tools img { width: 26px; height: 26px; }
+.field-tools [role=group] { gap: 0; border-radius: 16px; background: #00171970; }
+.field-index [role=group] button[aria-pressed=true] {
+  background: #336652;
+  color: var(--honey);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.field-shell :is(.field-info, .field-index, .field-dialog > header) button:focus-visible {
+  outline: 3px solid #fff1a6;
+  outline-offset: -2px;
+}
+.field-shell .field-main:focus-visible { outline-color: var(--pine); outline-offset: -5px; }
+@media (hover: hover) {
+  .field-index .field-panel button:hover, .field-dialog > header button:hover { background-color: #144c40; }
+  .field-info button:hover { border-color: #fff4bc; }
+}
+.field-index .field-panel button:active, .field-dialog > header button:active { background-color: #021f20; }
+@media (max-width: 540px) {
+  .field-links button { font-size: clamp(12px, 3.5vw, 15px); }
+  .field-links img { width: 48px; height: 48px; }
+  .field-index > header { padding-block: 5px; }
+  .field-index .field-panel { padding-block: 6px; }
+  .field-tools { padding-top: 6px; }
+  .field-index .field-tools button { font-size: 13px; }
+  .field-info .field-values img { width: 22px; height: 22px; }
+  .field-info .field-values div { font-size: 11px; column-gap: 2px; }
+  .field-info b { font-size: 16px; }
+}
+@media (max-width: 365px) {
+  .field-index .field-tools > button { flex-direction: column; }
+  .field-info .field-values img { display: none; }
+  .field-info .field-values div { display: block; }
+}
+
+@container (max-width: 650px) {
+  .field-face { width: 39px; height: 39px; }
+}
+
+/* The inactive CTA would peek out under the right edge and tint the glass. */
+.field-shell:has(.field-index[open]) .field-actions { visibility: hidden; }
+@media (max-width: 540px) and (max-height: 720px) {
+  .field-index > header { padding-block: 2px; }
+  .field-index .field-panel { padding-block: 3px; gap: 4px; }
+  .field-index .field-links { row-gap: 3px; }
+  .field-index .field-links button { padding-block: 2px; gap: 2px; }
+  .field-index .field-links img { width: 44px; height: 44px; }
+  .field-index .field-tools { padding-top: 3px; }
+}

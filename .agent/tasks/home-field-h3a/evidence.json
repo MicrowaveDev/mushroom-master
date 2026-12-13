@@ -1,0 +1,114 @@
+{
+  "stage": "H3a",
+  "issue": 11,
+  "base": "8df0e9ecccd01bec28c954964b358a6c3b9c331b",
+  "revision": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "summary": "Проверены H3-icons, H3, H2, H1 и G7 с учётом исторических Git blobs. APFS, отдельная SQLite, без .env и производственных действий.",
+      "evidence": [
+        "raw/input-icons.log",
+        "raw/history-final.log",
+        "check.sh"
+      ],
+      "checks": "python3 .agent/tasks/home-field-h3a/proof.py --inputs"
+    },
+    "AC2": {
+      "status": "PASS",
+      "summary": "На живой поляне кремовый вариант закрывал портал на десктопе и отдавал приоритет журналу. Двухколоночный список сокращал место под иллюстрации. Выбраны три колонки без плиток, компактная нижняя строка и правый нижний угол на широких экранах. Исходный before на 99575eda, design с временным оформлением до H3-icons.",
+      "evidence": [
+        "raw/before/390-menu.png",
+        "raw/before/1440-menu.png",
+        "raw/design/390-menu.png",
+        "raw/design/390-list.png",
+        "raw/design/1440-menu.png",
+        "raw/design/1440-list.png",
+        "raw/design/first.css",
+        "raw/after/390-menu.png",
+        "raw/after/1440-menu.png"
+      ],
+      "checks": "before design after"
+    },
+    "AC3": {
+      "status": "PASS",
+      "summary": "Восемь подписанных кнопок. Пять неизменённых PNG и три игровых иллюстрации. Мягкое стекло, линия света и листья ограничены общей оболочкой. Визуальное исключение из плоского стиля согласовано для отделения управления от движущегося поля. Свет и тень не дублируются на каждой кнопке.",
+      "evidence": [
+        "raw/pilot/390-menu.png",
+        "raw/pilot/375-menu.png",
+        "raw/pilot/1440-menu.png",
+        "raw/icons/final.png",
+        "raw/modes.log",
+        "web/src/home-field/FieldWindow.js"
+      ],
+      "checks": "build + node .agent/tasks/home-field-h3a/icons.mjs"
+    },
+    "AC4": {
+      "status": "PASS",
+      "summary": "Медальон Тхаллы, два равных столбца балансов после замечания AC4, одно действие Арены, светлая область чтения и тёмные метрики. На белом под пиковым бликом минимум 4.61:1 для проверенных пар. Диагностические снимки поверх яркого портала и при удалении правила @supports из CSSOM.",
+      "evidence": [
+        "raw/after/390-portal.png",
+        "raw/after/390-fallback.png",
+        "raw/pilot/390-hud.png",
+        "raw/pilot/1440-hud.png",
+        "raw/navigation/390-en-wallet.png",
+        "raw/navigation/1440-ru-wallet.png",
+        "raw/windows/mobile-ru-stats.png",
+        "raw/windows/desktop-en-stats.png",
+        "raw/pilot/pilot.png",
+        "raw/contrast.log"
+      ],
+      "checks": "after build browser + python3 .agent/tasks/home-field-h3a/contrast.py"
+    },
+    "AC5": {
+      "status": "PASS",
+      "summary": "Проверены границы, центры и отсутствие пересечений, переключение RU/EN, отступы Telegram, короткий экран, поворот, изменение размеров и прокрутка. Размеры иконок в закрытой сборке проверены через DOM.",
+      "evidence": [
+        "raw/navigation/390-en-menu.png",
+        "raw/navigation/1440-ru-menu.png",
+        "raw/navigation/375-ru-menu.png",
+        "raw/browser.log",
+        "raw/modes.log"
+      ],
+      "checks": "browser build"
+    },
+    "AC6": {
+      "status": "PASS",
+      "summary": "Один выход, фокус клавиатуры 3px, контур на touch 0px. Escape, Telegram Back, browser Back, reduced motion и десять циклов. В headless Chromium за 45 интервалов до и после открытия p95 requestAnimationFrame до 9.3 мс, открытие до двух кадров 15.7–16.6 мс. Это локальная выборка, не оценка физического устройства или длительности анимации.",
+      "evidence": [
+        "raw/after/390-keyboard.png",
+        "raw/after/1440-keyboard.png",
+        "raw/after.log",
+        "raw/browser.log",
+        "tests/game/home-field-navigation.spec.js"
+      ],
+      "checks": "after browser"
+    },
+    "AC7": {
+      "status": "PASS",
+      "summary": "Проверены /home без параметров в closed-pilot, Classic в обычной сборке даже при field=1, все пути меню, повтор после ошибки, возврат и сохранение забега. Принудительное отключение и неподдерживаемый герой проверены в e2e. Обычная сборка содержит статические PNG, но не загружает сцену и не показывает полевой интерфейс.",
+      "evidence": [
+        "raw/modes.log",
+        "raw/browser.log",
+        "raw/pilot/390-menu.png",
+        "raw/navigation/390-en-wallet.png",
+        "raw/navigation/1440-en-friends.png"
+      ],
+      "checks": "build browser"
+    },
+    "AC8": {
+      "status": "PASS",
+      "summary": "675 модульных тестов. Из 46 браузерных 45 прошли сразу, один после таймаута page.screenshot в 6000 мс. Повтор пяти тестов навигации отдельно прошёл с первого раза. Обе сборки завершены, предупреждение Vite о крупных чанках сохраняется. Новый тест в существующем *.spec.js, проверка ширины H2 обновлена с 548 до 460 только для меню. Токены и границы для H4–H12 описаны в handoff.md. Независимая оценка хранится отдельно в verdict.json.",
+      "evidence": [
+        "raw/unit.log",
+        "raw/browser.log",
+        "raw/navigation.log",
+        "raw/build.log",
+        "raw/pilot.log",
+        "handoff.md",
+        "docs/user-flows.md"
+      ],
+      "checks": "unit browser navigation build"
+    }
+  }
+}

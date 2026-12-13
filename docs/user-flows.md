@@ -254,6 +254,14 @@ H3 · Field navigation (#11)
   Captures: .agent/tasks/home-field-h3/raw/navigation/{390,1440}-{ru,en}-*.png
   Isolation and pilot checks: .agent/tasks/home-field-h3/handoff.md
 
+H3a · Woodland glass (#11)
+  [Req 15-B/J/M] In a closed pilot open /home with Thalla. The HUD shows a cropped
+  portrait, two balances, Menu and the Arena action. Open Menu by touch, then
+  keyboard. Tab through Journal, Friends, Leaderboard, Notifications, Library,
+  Recipes, Settings, RU, EN, Classic and Close. Escape returns to Menu on the HUD.
+  Test: PLAYWRIGHT_SPEC=home-field-navigation.spec.js npm run game:test:e2e
+  Captures and glass tokens: .agent/tasks/home-field-h3a/handoff.md
+
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)
   Plan: docs/home-field-ingame-plan.md

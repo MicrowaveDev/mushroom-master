@@ -49,7 +49,7 @@ async function shot(page, name) {
   expect(metrics.edges[0]).toBeGreaterThanOrEqual(34);
   expect(Math.min(...metrics.edges.slice(1))).toBeGreaterThanOrEqual(14);
   const width = page.viewportSize().width;
-  expect(metrics.width).toBe(Math.min(width - 28, name.includes('menu') ? 548 : 1040));
+  expect(metrics.width).toBe(Math.min(width - 28, name.includes('menu') ? 460 : 1040));
   await captureScreenshot(page, shots, name + '.png', { description: 'H2 ' + name, fullPage: false });
 }
 

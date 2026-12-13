@@ -2,6 +2,17 @@ import { FieldPage } from './FieldPage.js';
 import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
 import { ProfileScreen } from '../pages/ProfileScreen.js';
 
+const illustrations = Object.freeze({
+  profile: new URL('./woodland/journal.png', import.meta.url).href,
+  friends: new URL('./woodland/friends.png', import.meta.url).href,
+  leaderboard: '/season-ranks/gold.png',
+  notifications: '/artifacts/opening_bell_spore.png',
+  wiki: new URL('./woodland/library.png', import.meta.url).href,
+  recipes: '/artifacts/ferment_phial.png',
+  settings: new URL('./woodland/settings.png', import.meta.url).href,
+  classic: new URL('./woodland/classic.png', import.meta.url).href
+});
+
 // Same-document history belongs to this visit to the meadow only.
 // Never reconstruct a scene or player data from a browser history entry.
 export const FieldWindow = {
@@ -11,20 +22,19 @@ export const FieldWindow = {
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
   emits: ['cover', 'classic', 'rustle'],
   data() {
-    return { pages: [], tab: 'progress', returning: false };
+    return { illustrations, pages: [], tab: 'progress', returning: false };
   },
   computed: {
     top() { return this.pages.at(-1)?.name; },
     entries() {
       return {
         profile: this.t.fieldJournal, friends: this.t.friends, leaderboard: this.t.leaderboard,
-        notifications: this.t.notifications, wiki: this.t.fieldLibrary, recipes: this.t.fieldRecipes,
-        settings: this.t.settings
+        notifications: this.t.notifications, wiki: this.t.fieldLibrary, recipes: this.t.fieldRecipes
       };
     },
     title() {
       return {
-        ...this.entries, menu: this.t.fieldMenu, squad: this.t.fieldSquad,
+        ...this.entries, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad,
         wallet: this.t.fieldWallet, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         journey: this.journey, limit: this.t.homeArenaDailyLimit
       }[this.top];
@@ -96,23 +106,29 @@ export const FieldWindow = {
   },
   template: `
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
-      :class="{ 'field-large': ['profile','wiki','article','squad','recipes'].includes(top), 'field-trim': top === 'menu' || top === 'profile' }"
+      :class="{ 'field-large': ['profile','wiki','article','squad','recipes'].includes(top), 'field-index': top === 'menu' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
       <template #close>{{ pages.length > 1 ? '←' : '×' }}</template>
       <div v-for="page in pages" :key="page.token" v-show="page === pages.at(-1)" class="field-panel" :data-page="page.name">
         <template v-if="page.name === 'menu'">
           <nav class="field-links" :aria-label="t.fieldMenu">
             <button v-for="(label, name) in entries" :key="name" :data-testid="'field-' + name"
-              :class="{ 'field-progress': name === 'profile' }" @click="open(name, $event.currentTarget)">
-              {{ label }} <span aria-hidden="true">›</span>
+              @click="open(name, $event.currentTarget)">
+              <img :src="illustrations[name]" alt="">{{ label }}
             </button>
           </nav>
-          <div role="group" :aria-label="t.language">
-            <strong>{{ t.language }}</strong>
-            <button v-for="lang in ['ru','en']" :key="lang" :aria-pressed="state.lang === lang"
-              @click="state.lang = lang">{{ lang.toUpperCase() }}</button>
+          <div class="field-tools">
+            <button data-testid="field-settings" @click="open('settings', $event.currentTarget)">
+              <img :src="illustrations.settings" alt="">{{ t.settings }}
+            </button>
+            <div role="group" :aria-label="t.language">
+              <button v-for="lang in ['ru','en']" :key="lang" :aria-pressed="state.lang === lang"
+                @click="state.lang = lang">{{ lang.toUpperCase() }}</button>
+            </div>
+            <button data-testid="home-field-classic" @click="classic">
+              <img :src="illustrations.classic" alt="">{{ t.fieldClassic }}
+            </button>
           </div>
-          <button data-testid="home-field-classic" @click="classic">{{ t.fieldClassic }}</button>
         </template>
         <FieldPage v-else-if="!['profile','journey','limit'].includes(page.name)"
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
@@ -133,7 +149,7 @@ export const FieldWindow = {
           <strong>{{ t.homeFieldDrawerStats }}</strong>
           <p>{{ status }}</p>
           <div class="field-values">
-            <div v-for="key in ['wins','draws','losses']" :key="key">{{ t[key] }} <b>{{ stats[key] || 0 }}</b></div>
+            <div v-for="key in ['wins','draws','losses']" :key="key"><b>{{ stats[key] || 0 }}</b>{{ t[key] }}</div>
           </div>
           <button @click="$emit('rustle'); open('journey', $event.currentTarget)">{{ journey }}</button>
         </div>

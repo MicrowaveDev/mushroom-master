@@ -110,6 +110,13 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
           await expect(close).toBeFocused();
           const content = dialog.locator(selector).first();
           await expect(content).toBeVisible();
+          if (name === 'wallet') {
+            const balances = dialog.locator('[data-page=wallet] .field-values');
+            const widths = await balances.evaluate(row => [...row.children].map(cell =>
+              cell.getBoundingClientRect().width / row.getBoundingClientRect().width));
+            expect(widths).toHaveLength(2);
+            for (const share of widths) expect(share).toBeCloseTo(0.5, 1);
+          }
           if (name === 'friends') await expect(content).toHaveText(player.friendCode);
           if (name === 'notifications') await expect(content).toContainText(/Новых событий|No activity/);
           if (name === 'squad') await expect(dialog.locator(selector)).toHaveCount(6);
@@ -199,4 +206,50 @@ test('[Req 15-J/M] retry a failed list, article and wallet without leaving Home'
   for (let i = 0; i < 3; i++) await page.goBack();
   await expect(page.getByTestId('field-menu')).toBeFocused();
   expect(await canvas.evaluate(c => c.isConnected)).toBe(true);
+});
+
+test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({ browser, request, baseURL }) => {
+  await resetDevDb(request);
+  const user = await createSession(request, {});
+  await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+  const page = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' });
+  try {
+    await page.addInitScript(key => localStorage.setItem('sessionKey', key), user.sessionKey);
+    await page.goto('/home?field=1');
+    await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy', 'false');
+    const menu = page.getByTestId('field-menu');
+    await menu.tap();
+    const dialog = page.getByRole('dialog');
+    const close = dialog.locator(':scope > header button');
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS('outline-style', 'none');
+    await expect(dialog).toHaveCSS('animation-name', 'none');
+    await expect(dialog.locator('img')).toHaveCount(8);
+    for (const viewport of [{ width: 375, height: 667 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      const rects = [];
+      for (const control of await dialog.getByRole('button').all()) {
+        await expect(control).toBeInViewport({ ratio: 1 });
+        const rect = await control.boundingBox();
+        expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
+        for (const prev of rects) {
+          expect(prev.x + prev.width <= rect.x || rect.x + rect.width <= prev.x ||
+            prev.y + prev.height <= rect.y || rect.y + rect.height <= prev.y).toBe(true);
+        }
+        rects.push(rect);
+      }
+      await assertNoHorizontalOverflow(page);
+    }
+    for (const key of [...Object.keys(paths).slice(2), 'RU', 'EN', 'classic', 'close']) {
+      await page.keyboard.press('Tab');
+      const item = ['RU','EN'].includes(key) ? dialog.getByText(key, { exact: true })
+        : key === 'close' ? close : page.getByTestId(key === 'classic' ? 'home-field-classic' : 'field-' + key);
+      await expect(item).toBeFocused();
+      await expect(item).toHaveCSS('outline-width', '3px');
+    }
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+  } finally {
+    await page.close();
+  }
 });
