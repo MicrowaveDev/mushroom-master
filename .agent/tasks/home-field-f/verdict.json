@@ -1,0 +1,140 @@
+{
+  "stage": "F",
+  "issue": 11,
+  "base": "514b2db1d03a687d4d8ba2fe4d8324c8385cde92",
+  "reviewer": "review_f",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "240ad9b671a102322668139e6d3f8dc8b00ae173b3186979b4ebb3e96c21d4a4",
+  "verdict": "CHANGES",
+  "availableQA": "PASS",
+  "physicalTelegram": "BLOCKED",
+  "release": "HOLD",
+  "verification": "301/301 F, 691/691 closed build, 56/56 E2b. Independent read-only checks, JSON then PNG for both profiles, walk0–5 sequences and trace reconciliation. Phaser emitter cleanup independently reproduced in memory.",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "raw/inputs",
+        "raw/before",
+        "raw/after",
+        "raw/afterExtras",
+        "raw/production.log",
+        "raw/validation.log",
+        "raw/build.log",
+        "raw/closed.log",
+        "raw/unit.log",
+        "raw/list.log",
+        "raw/full.log",
+        "raw/candidate.log",
+        "raw/camera.log",
+        "raw/grass.log"
+      ],
+      "finding": "673 unit. 117 passed and 1 skipped of 118. Opt-in passed separately, two camera repeats passed. Both validations and builds verified."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "raw/pilot.log",
+        "raw/full.log",
+        "raw/dev.log",
+        "raw/desktop.json",
+        "raw/mobile.json"
+      ],
+      "finding": "Fresh forced bootstrap emits forced once with zero scene or field requests. Failure taxonomy and late callbacks covered."
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "raw/full.log",
+        "raw/screenshots/isolated/full/tasks/home-field-e1/raw",
+        "raw/desktop.json",
+        "raw/mobile.json"
+      ],
+      "finding": "One start, same resume ID, one abandonment, Journey zero calls. Limit 1/10 and spawn (896,760). Rejection, mocked Back and hero change covered."
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "raw/camera.log",
+        "raw/full.log",
+        "raw/screenshots/desktop",
+        "raw/screenshots/mobile",
+        "raw/screenshots/isolated/full/tasks/home-field-e2a/raw"
+      ],
+      "finding": "Both gates, sprout occlusion (19 frames per trace), Journey, prep, resume, return, Classic and Canvas reviewed. Both reduced motion settings verified. C AC6 deferred #12."
+    },
+    "AC5": {
+      "status": "FAIL",
+      "proof": [
+        "raw/desktop.json",
+        "raw/probe.log",
+        "raw/network.log",
+        "raw/screenshots/desktop"
+      ],
+      "finding": "Desktop 579/286.9 ms, 1800 frames at 60.002 FPS, p95 18.4 ms. Heap 10321160 to 12823260 bytes. 12 retained Phaser callbacks."
+    },
+    "AC6": {
+      "status": "FAIL",
+      "proof": [
+        "raw/mobile.json",
+        "raw/probe.log",
+        "raw/network.log",
+        "raw/screenshots/mobile"
+      ],
+      "finding": "Touch emulation 410.8/240.9 ms, 1800 frames at 60.000 FPS, p95 16.8 ms. Heap 10321120 to 12816752 bytes. Same retained callbacks."
+    },
+    "AC7": {
+      "status": "UNKNOWN",
+      "proof": [
+        "raw/devices.log",
+        "device-form.md"
+      ],
+      "finding": "Paired iPhone. CoreDevice 10005, Developer Mode disabled. No physical Telegram test."
+    },
+    "AC8": {
+      "status": "UNKNOWN",
+      "proof": [
+        "raw/devices.log",
+        "device-form.md"
+      ],
+      "finding": "No Android device or adb. No physical Telegram test."
+    },
+    "AC9": {
+      "status": "PASS",
+      "proof": [
+        "raw/build.sha256",
+        "raw/full.sha256",
+        "raw/network.log",
+        "raw/check.log",
+        "raw/screenshots/attempt1",
+        "handoff.md",
+        "recheck.sh",
+        "problems.md",
+        "check.py"
+      ],
+      "finding": "Hashes, requests, traces and captures reconciled. New-SHA instructions present. Rerun pending correction."
+    }
+  },
+  "findings": [
+    {
+      "priority": "P1",
+      "owner": "A1-fix",
+      "location": [
+        "web/src/home-field/mountField.js:224,256–275",
+        "node_modules/phaser/src/core/VisibilityHandler.js:65",
+        "node_modules/phaser/src/core/Game.js:749–778"
+      ],
+      "reproduce": "Start and Back, eight resume and Back, last resume and abandon, Home then Classic without reload. See problems.md.",
+      "actual": "Both profiles 1,2,3,4,5,6,7,8,9,10,12 Phaser visibility callbacks and 12 after Classic without canvas. All 12 function bodies matched closed JS. syncVisibility removed. Heap attribution unknown.",
+      "expected": "One active and zero after disposal. Investigate two bootstraps and 28 field paths at final return. No duplicate start.",
+      "status": "OPEN"
+    },
+    {
+      "priority": "optional",
+      "location": "check.py:44–46",
+      "finding": "Verify listener signature again on a new minified bundle to avoid false PASS at zero matches. Already required by handoff.md."
+    }
+  ],
+  "otherChecks": "Synthetic pause 0 then 33 frames. Severe link yielded one timeout about 5.013 s from mount with Classic accessible on each profile.",
+  "next": "Coordinator handoff to A1-fix. Repeat F with corrected SHA and independent review. Physical device forms outstanding. No rollout."
+}

@@ -1,0 +1,107 @@
+{
+  "base": "514b2db1d03a687d4d8ba2fe4d8324c8385cde92",
+  "stage": "F",
+  "issue": 11,
+  "revision": "raw/reviewed.sha256",
+  "decision": "CHANGES",
+  "hardware": "BLOCKED",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "summary": "E2b 56 stable. Production + closed validations, builds and 673 unit. 118 listed, 117 passed, 1 opt-in excluded then run separately. Two camera repeats.",
+      "proof": [
+        "raw/inputs",
+        "raw/before",
+        "raw/after",
+        "raw/afterExtras",
+        "raw/production.log",
+        "raw/validation.log",
+        "raw/build.log",
+        "raw/closed.log",
+        "raw/unit.log",
+        "raw/list.log",
+        "raw/full.log",
+        "raw/candidate.log",
+        "raw/camera.log",
+        "raw/grass.log"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "summary": "Eligibility and forced fresh rollback, unsupported and ordinary paths, failures, decoration, timeouts and late callbacks.",
+      "proof": [
+        "raw/pilot.log",
+        "raw/full.log",
+        "raw/dev.log",
+        "raw/desktop.json",
+        "raw/mobile.json"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "summary": "Single run per profile, resume, abandon, retry, lock, collision, Back mock, Journey inert.",
+      "proof": [
+        "raw/full.log",
+        "raw/screenshots/isolated/full/tasks/home-field-e1/raw",
+        "raw/desktop.json",
+        "raw/mobile.json"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "summary": "Both sizes, sequence and foreground depth, controls, rotation, locale, two reduced settings. C AC6 deferred.",
+      "proof": [
+        "raw/camera.log",
+        "raw/full.log",
+        "raw/screenshots/desktop",
+        "raw/screenshots/mobile",
+        "raw/screenshots/isolated/full/tasks/home-field-e2a/raw"
+      ]
+    },
+    "AC5": {
+      "status": "FAIL",
+      "summary": "Desktop meets mean frame target but retains 12 Phaser callbacks on disposal.",
+      "proof": [
+        "raw/desktop.json",
+        "raw/probe.log",
+        "raw/network.log",
+        "raw/screenshots/desktop"
+      ]
+    },
+    "AC6": {
+      "status": "FAIL",
+      "summary": "Mobile emulation meets mean frame target but retains 12 Phaser callbacks on disposal.",
+      "proof": [
+        "raw/mobile.json",
+        "raw/probe.log",
+        "raw/network.log",
+        "raw/screenshots/mobile"
+      ]
+    },
+    "AC7": {
+      "status": "UNKNOWN",
+      "summary": "Physical Telegram iOS blocked by unavailable inspection and authorized test context.",
+      "proof": [
+        "raw/devices.log"
+      ]
+    },
+    "AC8": {
+      "status": "UNKNOWN",
+      "summary": "Physical Telegram Android missing.",
+      "proof": [
+        "raw/devices.log"
+      ]
+    },
+    "AC9": {
+      "status": "PASS",
+      "summary": "Exact closed JS, sheet and network reconciliation. Isolated test build separated. Repeat and device instructions in handoff.md and device-form.md.",
+      "proof": [
+        "raw/build.sha256",
+        "raw/full.sha256",
+        "raw/network.log",
+        "raw/check.log",
+        "raw/screenshots/attempt1"
+      ]
+    }
+  }
+}
