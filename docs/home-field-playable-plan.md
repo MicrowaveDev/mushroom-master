@@ -93,6 +93,8 @@ Before implementation read [game requirements §15](game-requirements.md#15-home
 
 ## Immersive Home
 
+Next iteration · [Immersive game screens H1–H13](immersive-game-sessions.md)
+
 2026-12-13 · Starting point [F local QA](../.agent/tasks/home-field-f-recheck/verdict.json) on 0e88141. The scene covers about 40% of each target screen. Make the world the primary interface. Follow [session order and independent review](home-field-sessions.md) for G1 through G7. Each owner passes the reviewed revision, commands, screenshots with sidecars and unresolved issues to the next. Preserve historical evidence in isolated test copies. Use Phaser and Vue with the existing closed pilot exception only. Preserve Classic, run safety, language, reduced motion and fallback. Keep #12 open.
 
 1. **G1 · Concepts.** Build three comparable compositions using the actual art at 390 × 844 and 1440 × 900. Compare minimal, fantasy RPG and cozy forest. Check first action, character and gate readability, contrast, control clearance and production feasibility. Hand off a chosen layout with coordinates and design tokens. Default to cozy forest with minimal controls if checks support it.
