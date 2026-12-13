@@ -1,0 +1,13 @@
+{
+  "base": "085eea86b7cf563ad1bb0e1714325b58c4e3e9f3",
+  "result": "raw/reviewed.sha256",
+  "regenerate": ["env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h14/check.sh before","env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h14/check.sh after"],
+  "criteria": {
+    "AC1": {"status":"PASS","proof":["raw/input.log","raw/before.log","raw/before/375-ru-library.json","raw/before/375-ru-library.png"]},
+    "AC2": {"status":"PASS","proof":["raw/after.log","raw/after/348-ru-large.png","raw/after/375-ru-library.png","raw/after/390-en-library.png","raw/after/1440-ru-article.png","verify.py"]},
+    "AC3": {"status":"PASS","proof":["read.mjs","raw/after/348-en-long.png","raw/after.log","raw/dev/keyboard.png","raw/dev.log","raw/browser.log","raw/frames/375-retry.png","raw/frames/375-long.png"]},
+    "AC4": {"status":"PASS","proof":["raw/fonts.sha256","raw/after.sha256","raw/ordinary.sha256","raw/after.log","check.sh"]},
+    "AC5": {"status":"PASS","unit":678,"e2e":14,"proof":["raw/unit.log","raw/after-pilot.log","raw/build.log","raw/browser.log","raw/after.log"]},
+    "AC6": {"status":"PASS","scope":"Author proof and handoff. Independent review recorded separately in verdict.json.","proof":["manifest.py","verify.py","handoff.md","raw/reviewed.sha256"]}
+  }
+}

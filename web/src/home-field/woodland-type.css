@@ -1,0 +1,78 @@
+/* Fontsource Variable 5.3.1 · SIL OFL 1.1 · see fonts/…-LICENSE.txt */
+@font-face {
+  font-family: 'Woodland Alegreya';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url(./fonts/alegreya-cyrillic-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family: 'Woodland Alegreya';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url(./fonts/alegreya-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Woodland Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url(./fonts/nunito-cyrillic-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family: 'Woodland Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url(./fonts/nunito-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+.woodland-library,
+.field-dialog.field-large:has(.woodland-library) > header {
+  --woodland-heading: 'Woodland Alegreya', Georgia, serif;
+  --woodland-copy: 'Woodland Nunito', Arial, sans-serif;
+}
+.field-dialog.field-large:has(.woodland-library) > header h2,
+.woodland-library .book-cover,
+.woodland-library .book-paper :is(.wiki-detail h2, h3, .wiki-section-index) {
+  font-family: var(--woodland-heading);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.field-panel > .field-book.woodland-library {
+  font: 500 1rem/1.5 var(--woodland-copy);
+}
+.woodland-library .book-paper .wiki-locked-section,
+.woodland-library .book-tools input[type=search] {
+  font: 500 1rem/1.4 var(--woodland-copy);
+}
+.field-dialog .field-book.woodland-library :is(button, select, small) {
+  font: 700 1rem/1.3 var(--woodland-copy);
+  overflow-wrap: anywhere;
+}
+.field-dialog .field-book.woodland-library :is(nav button, small) {
+  font-size: .9375rem;
+}
+.woodland-library .book-tools {
+  flex-direction: column;
+  flex: none;
+}
+.field-book.woodland-library .book-tools > * {
+  flex: auto;
+  width: 100%;
+  padding-inline: 10px;
+}
+.woodland-library .book-row { min-height: 52px; }
+.woodland-library .book-index { overflow: auto; container-type: inline-size; }
+.field-book.woodland-library .book-column { flex: 1 0 178px; }
+.woodland-library .book-list { min-height: 72px; }
+.field-book.woodland-library nav button { flex-wrap: wrap; }
+@container (width < 18.5rem) {
+  .field-book.woodland-library nav button { flex-direction: column; }
+}

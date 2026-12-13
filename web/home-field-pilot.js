@@ -41,6 +41,10 @@ export function pilotAtlas(validate) {
       const emit = (name, source) => this.emitFile({ type: 'asset', fileName: 'home-field/atlases/' + name, source });
       this.emitFile({ type: 'asset', fileName: 'home-field/characters/thalla/spritesheet.png', source: png });
       emit('main.json', atlas);
+      for (const family of ['alegreya', 'nunito']) {
+        const fileName = 'fonts/' + family + '-LICENSE.txt';
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(path.join(repoRoot, 'web/src/home-field', fileName)) });
+      }
     },
     writeBundle({ dir }) {
       if (!validate) return;

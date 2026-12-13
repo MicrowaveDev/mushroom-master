@@ -1,3 +1,4 @@
+import { libraryLayout } from './library-layout.js';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
@@ -83,12 +84,18 @@ for (const lang of ['ru','en']) {
       await expect(page.getByTestId('book-wiki')).toBeFocused();
       await expect(page.getByTestId('book-wiki')).toHaveCSS('outline-width','3px');
       const query = page.getByRole('searchbox'), filter = page.getByRole('combobox');
+      await expect(list(page).locator('.book-row small').first()).toBeVisible();
       await query.fill('zzzzz');
       await expect(list(page).getByRole('status')).toBeVisible();
       await query.fill('thalla');
       await filter.selectOption('characters');
-      for (const [width,height] of widths) {
+      await expect(list(page).locator('.book-row small')).toHaveCount(0);
+      for (const [width,height] of [[348,620], ...widths]) {
         await page.setViewportSize({width,height});
+        await page.evaluate(() => document.fonts.ready);
+        const layout = await page.getByRole('dialog').evaluate(libraryLayout);
+        expect(layout.controls).toHaveLength(6);
+        expect(layout.issues).toEqual([]);
         await shot(page,lang+'-library');
         const thalla = page.getByTestId('book-thalla');
         await thalla.tap();

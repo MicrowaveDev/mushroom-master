@@ -59,7 +59,7 @@ const LibraryIndex = {
           <span :class="entry.slug"><img :src="entry.imagePath" alt=""></span>
         </i>
         <img v-else-if="entry.imagePath" :src="entry.imagePath" alt="">
-        <span><small>{{ categoryName(entry.section) }}</small>{{ title(entry) }}</span>
+        <span><small v-if="activeCategory === 'all'">{{ categoryName(entry.section) }}</small>{{ title(entry) }}</span>
       </button>
       <p v-if="!filteredEntries.length" role="status">{{ t.bookEmpty }}</p>
     </div>
@@ -167,7 +167,7 @@ export const FieldBook = {
     }
   },
   template: `
-    <div class="field-book" :class="{ reading: details.length }">
+    <div class="field-book" :class="{ reading: details.length, 'woodland-library': tab === 'wiki' }">
       <div v-for="detail in details" :key="detail.token" v-show="detail === details.at(-1)"
         class="book-paper" tabindex="0" :data-page="detail.name">
         <Article v-if="detail.name === 'article'" :entry="detail.entry" :state="state" :t="t" @read="read"/>

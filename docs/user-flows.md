@@ -272,7 +272,9 @@ H3 · Field navigation (#11)
 H7 · Book (#11)
   [Req 11-E/F, 15-B/J/K] From the eligible field choose Menu → Library or
   Recipes. In preparation use the Recipes shortcut. Switch between both
-  indexes, search by title or ingredient and narrow the category. Read on
+  indexes, search by title or ingredient and narrow the category. Check the full
+  category name and count at 375 px, including Персонажи · 6. Only All
+  repeats category labels beside each result. Read on
   the right on desktop, or turn to a single page on mobile. Open related
   entries or follow result → ingredient → recipes. Locked sections keep their
   thresholds. Retry a failed article in place. Back restores the prior

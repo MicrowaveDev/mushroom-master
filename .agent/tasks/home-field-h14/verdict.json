@@ -1,0 +1,22 @@
+{
+  "stage":"H14",
+  "issue":11,
+  "base":"085eea86b7cf563ad1bb0e1714325b58c4e3e9f3",
+  "coreBase":"7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer":"/root/review_h14",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"9bab0f7de1b262b8eabec86be1644cad3d8d3ec5094a2a782b4a82b93a8d59f5",
+  "verifiedFiles":261,
+  "verdict":"PASS",
+  "scope":"Локальный H14. Физические WebView и системный раскрытый список iOS/Android остаются вне локального PASS.",
+  "verification":"Независимое ревью без записи. Повторены verify.py, manifest.py с cmp и shasum -a 256 -c. Сборки и браузерные тесты сверены по файлам и прогонам автора.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":["../home-field-h13-recheck/verdict.json","raw/before/375-ru-library.json","raw/before/375-ru-library.png"],"finding":"В кадрах H13-recheck и до исправления видна лишь часть 6 при overflowX false."},
+    "AC2":{"status":"PASS","evidence":["raw/before","raw/after","raw/after.log"],"finding":"Проверены 80 пар по метаданным и замерам. Визуально сопоставлены фильтры до и после в обоих языках на четырёх размерах, длинные строки, 125%, статьи и смешанный список. 375 RU 113 из 279 px, увеличенная подсказка 348 RU 203 из 252 px. Обрезки внутри полей нет."},
+    "AC3":{"status":"PASS","evidence":["read.mjs","dev.mjs","tests/game/home-field-book.spec.js","raw/after.log","raw/dev.log","raw/browser.log","raw/frames/375-retry.png","raw/frames/375-long.png","raw/dev/keyboard.png"],"finding":"Пустая выдача, отказ загрузки, отсутствующая статья и повтор, блокировки, сохранение запроса, выбора, фокуса и прокрутки, Escape, Telegram и browser Back проверены. При reduced motion анимация отключена."},
+    "AC4":{"status":"PASS","evidence":["web/src/home-field/woodland-type.css","web/src/home-field/FieldBook.js","raw/fonts.sha256","raw/ordinary.sha256","raw/after.sha256","raw/after.log"],"finding":"Реальные глифы Alegreya 700 и Nunito 500/700 в RU и EN, четыре локальных WOFF2 и две OFL. В обычной сборке только прежний Source Serif."},
+    "AC5":{"status":"PASS","evidence":["check.sh","raw/build.log","raw/after-pilot.log","raw/unit.log","raw/browser.log","raw/after.log"],"finding":"678 unit и 14 E2E, включая возврат в подготовку. Пилот без query, Classic, /wiki, откат, отключённый пилот и другой герой сохранены. Ядро, мастерская, бой и правила без изменений."},
+    "AC6":{"status":"PASS","evidence":["spec.md","evidence.md","evidence.json","handoff.md","raw/.gitignore","verify.py","manifest.py"],"finding":"Все 261 контрольная сумма совпали, манифест и проверка доказательств воспроизводятся."}
+  },
+  "findings":[{"priority":"P3","blocking":false,"location":"raw/after/348-ru-long.png","reproduce":"При 125% прокрутить Все до конца. Значок Библиотеки над подписью, Рецептов рядом. Обе кнопки полностью читаемы и доступны.","expected":"Для визуальной симметрии можно синхронизировать перенос значков."}]
+}

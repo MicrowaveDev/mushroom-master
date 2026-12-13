@@ -27,8 +27,8 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 | H12-fix | H13 findings | Preserve valid session through temporary errors | PASS |
 | H6-fix | H12-fix | Prevent overlapping tutorial and interaction panels | PASS |
 | H13 | H12, H12-fix, H6-fix | Integrated QA | PASS |
-| H14 | H13 | Library filters and type | READY |
-| H15 | H14 | Recipes | PENDING |
+| H14 | H13 | Library filters and type | PASS |
+| H15 | H14 | Recipes | READY |
 | H16 | H15 | Friends | PENDING |
 | H17 | H16 | Run recap and four-screen recheck | PENDING |
 
@@ -96,3 +96,4 @@ Run H14–H17 as four sequential local project sessions under the same shared ac
 - H12-fix · PASS · [evidence](../.agent/tasks/home-field-h12-fix/evidence.md) · [independent verdict](../.agent/tasks/home-field-h12-fix/verdict.json). Temporary bootstrap failures retain the session and run URL. Verified both builds, 678 unit checks and 67 browser checks.
 - H6-fix · PASS · [evidence](../.agent/tasks/home-field-h6-fix/evidence.md) · [independent verdict](../.agent/tasks/home-field-h6-fix/verdict.json). Tutorial yields to Friends and item actions, then restores the pending step. Verified both builds, 678 unit checks and 74 browser checks.
 - H13 · PASS · [evidence](../.agent/tasks/home-field-h13-recheck/evidence.md) · [independent verdict](../.agent/tasks/home-field-h13-recheck/verdict.json). Recheck on 5156b0c. All three findings resolved locally, 2757 hashes verified, 150 gallery frames, both builds, 199 E2E including one retry and one separate opt-in. Track Classic flash, short-screen scrolling and the isolated H6 timeout. No expansion beyond closed pilot.
+- H14 · PASS · [evidence](../.agent/tasks/home-field-h14/evidence.md) · [independent verdict](../.agent/tasks/home-field-h14/verdict.json). 261 hashes, both builds, 678 unit and 14 E2E. Local OFL fonts isolated from ordinary builds. Revisit narrow tab icon alignment in H15.

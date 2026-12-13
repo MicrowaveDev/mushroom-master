@@ -12,8 +12,19 @@ const proxy = {
   '/gacha-plan': backendOrigin
 };
 
-export default defineConfig(({ mode }) => ({
-  plugins: ['home-field-test', 'closed-pilot'].includes(mode) ? [pilotAtlas(mode === 'closed-pilot')] : [],
+// Keep the font graph out of ordinary builds, including unused dynamic chunks.
+const woodlandType = {
+  name: 'woodland-type',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: () => [{ tag: 'link', attrs: { rel: 'stylesheet', href: '/src/home-field/woodland-type.css' } }]
+  }
+};
+
+export default defineConfig(({ mode, command }) => ({
+  plugins: ['home-field-test', 'closed-pilot'].includes(mode)
+    ? [pilotAtlas(mode === 'closed-pilot'), woodlandType]
+    : command === 'serve' ? [woodlandType] : [],
   root: path.resolve(repoRoot, 'web'),
   server: {
     host: '127.0.0.1',
