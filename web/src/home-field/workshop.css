@@ -1,8 +1,8 @@
 /* Keep document scrolling for the controller's edge drag. Blur only the
    backing plate so fixed menus and drag previews stay in viewport coordinates. */
-html:has(.workshop), body:has(.workshop), #app:has(.workshop) { min-height: 0; }
-html:has(.workshop) { scroll-padding-block: 120px 110px; }
-.game-application:has(.workshop) {
+html:has(.workshop, .arena), body:has(.workshop, .arena), #app:has(.workshop, .arena) { min-height: 0; }
+html:has(.workshop, .arena) { scroll-padding-block: 120px 110px; }
+.game-application:has(.workshop, .arena) {
   max-width: none;
   padding: var(--ft) var(--fr) var(--fb) var(--fl);
   min-height: min(100dvh, var(--tg-viewport-height, 100dvh));
@@ -11,15 +11,15 @@ html:has(.workshop) { scroll-padding-block: 120px 110px; }
   grid-template-columns: minmax(0, 1fr);
   isolation: isolate;
 }
-.game-application:has(.workshop) .app-header { display: none; }
-.game-application:has(.workshop)::before, .game-application:has(.workshop)::after {
+.game-application:has(.workshop, .arena) .app-header { display: none; }
+.game-application:has(.workshop, .arena)::before, .game-application:has(.workshop, .arena)::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -2;
   background: #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
 }
-.game-application:has(.workshop)::after {
+.game-application:has(.workshop, .arena)::after {
   background-image: url(/home-field/terrain/edge_right_forest_01.png);
   background-position: right center;
   mask-image: linear-gradient(to right, transparent 32%, black 68%);
@@ -38,7 +38,7 @@ html:has(.workshop) { scroll-padding-block: 120px 110px; }
   border: 1px solid var(--edge);
   border-top-color: #fff3bc;
 }
-.workshop::before {
+:is(.workshop,.arena)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -48,10 +48,10 @@ html:has(.workshop) { scroll-padding-block: 120px 110px; }
   box-shadow: inset 0 1px #d8ffdda1;
 }
 @supports (backdrop-filter: blur(1px)) {
-  .workshop::before { background: var(--shine), #00251eb0; backdrop-filter: blur(10px); }
+  :is(.workshop,.arena)::before { background: var(--shine), #00251eb0; backdrop-filter: blur(10px); }
 }
 @media (min-width: 1310px) {
-  .workshop::after {
+  :is(.workshop,.arena)::after {
     content: '';
     position: absolute;
     inset: 0 -125px;
@@ -420,11 +420,11 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 
 /* The lantern and mushrooms sit in the exposed forest beyond the glass. */
 @media (max-width: 860px) and (min-height: 768px) {
-  .game-application:has(.workshop)::before {
+  .game-application:has(.workshop, .arena)::before {
     background: url(/home-field/props/mushroom_cluster_small_amber.png) left 12px bottom 0 / 7dvh no-repeat,
       #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
   }
-  .game-application:has(.workshop)::after {
+  .game-application:has(.workshop, .arena)::after {
     background: url(/home-field/props/mycelium_lantern_amber.png) right 18px top 0 / 9dvh no-repeat,
       #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
   }

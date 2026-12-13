@@ -9,13 +9,16 @@ export const ReplayScreen = {
   name: 'ReplayScreen',
   components: { ReplayDetailScreen },
   props: [
-    'layout', 'state', 't', 'formatDelta',
+    'layout', 'round', 'state', 't', 'formatDelta',
     'activeEvent', 'activeSpeech', 'battleStatusText', 'replayFinished',
     'activeReplayState', 'visibleReplayEvents', 'longBattleSpeedBoost',
     'buildReplayFighter', 'getMushroom', 'loadoutStatsText',
     'renderArtifactFigure', 'getArtifact'
   ],
   emits: ['go-results', 'set-speed'],
+  provide() {
+    return { replayView: this };
+  },
   computed: {
     replayDuelComponent() {
       return ReplayDuel;

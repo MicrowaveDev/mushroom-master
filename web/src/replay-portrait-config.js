@@ -61,3 +61,19 @@ export function replayPortraitConfig(mushroomId, portraitId = 'default') {
   if (!characterConfig) return defaultReplayPortraitConfig;
   return characterConfig[portraitId] || characterConfig.default || defaultReplayPortraitConfig;
 }
+
+// The tall arena crop exposes more of the photo above each doll than Classic.
+// Positions are percentages of the 3:4 image, including the head band.
+const arenaPortraits = {
+  'thalla:1': { top: '58%', faceBottom: 47 },
+  'lomie:1': { top: '60%', faceBottom: 50 },
+  'axilin:1': { top: '74%', faceBottom: 65 },
+  'kirt:1': { top: '78%', faceBottom: 70 },
+  'dalamar:1': { top: '3%', tailEdge: 'bottom', faceTop: 27, faceBottom: 79 },
+  'morga:default': { top: '50%', tailEdge: 'top', faceTop: 9, faceBottom: 39, imagePosition: '54% 0%' },
+  'dalamar:default': { imagePosition: '50% 0%' }
+};
+
+export function arenaPortraitConfig(id, variant) {
+  return { ...replayPortraitConfig(id, variant), ...arenaPortraits[id + ':' + variant] };
+}

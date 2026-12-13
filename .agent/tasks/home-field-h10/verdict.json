@@ -1,0 +1,23 @@
+{
+  "stage":"H10",
+  "issue":11,
+  "base":"f0714dd829860b0e4106be8ca8e5c3b04101aebf",
+  "coreBase":"4a70f67a475f1eee8da4525d51739ad76a488493",
+  "reviewer":"review_h10",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"f461988fde1982c626d2f13dd1c51b5c2d4b56821000e0df3f2087a9fd015c17",
+  "verifiedFiles":292,
+  "verdict":"PASS",
+  "scope":"Локальная приёмка H10. Физический Telegram и полная итоговая сводка H11 вне проверки.",
+  "verification":"Независимый ревьюер повторил proof.py, shasum -a 256 -c (292/292), git diff --check. Ядро чистое. Сборки, сервер и браузерные тесты самостоятельно не запускал.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":["raw/modes.log","raw/arena.log","web/src/main.js"],"finding":"Допуск через H2, production, отключение, forced, неподдерживаемый герой и ручной Classic. Нет социальной панели и второго поля."},
+    "AC2":{"status":"PASS","evidence":["raw/before/development-375-ru","raw/pilot/closed-pilot-{375,390,1440}-{ru,en}"],"finding":"На 375 оба лица, HP, раунд, ход, эффекты и скорости видны одновременно. Стекло и непрозрачные карточки согласованы с H3a/H4."},
+    "AC3":{"status":"PASS","evidence":["raw/arena/{cast-review,cast-dalamar-1,cast-kirt-1,skip-right,bags,log}","raw/pilot/motion-0…5"],"finding":"15 вариантов, зеркальные тестовые удары и пропуск, отсутствие источника у старых событий. На последовательности виден переход от удара к пропуску. Дополнительная прокрутка только при раскрытии."},
+    "AC4":{"status":"PASS","evidence":["raw/arena/insets-*","raw/arena.log","tests/game/home-field-arena.spec.js"],"finding":"Проверены отступы, resize, клавиатура, касание, цели ≥46 px, reduced motion, отсутствие пересечений и горизонтального переполнения."},
+    "AC5":{"status":"PASS","evidence":["raw/arena/rewards","raw/arena.log","raw/browser.log","web/src/main.js","web/src/composables/useReplay.js"],"finding":"2×/4×/8×, выбор события, завершение, сворачивание, защита от двойного продолжения, reload и пропущенный challenge. Отдельных команд pause/skip нет."},
+    "AC6":{"status":"PASS","evidence":["raw/arena/retry","raw/arena/standalone-home","raw/journal/375-ru-replay","raw/journal/390-en-finish","tests/game/home-field-journal.spec.js"],"finding":"Негативный случай с пустым ответом показывает Retry и Home. Повтор вне забега без наград. Back восстанавливает выбор, фильтр, фокус и прокрутку."},
+    "AC7":{"status":"PASS","evidence":["raw/unit.log","raw/build.log","raw/pilot.log","raw/arena.log","raw/browser.log","raw/prior.log"],"finding":"Публичные фасады ядра, 675 модульных, 5 новых и 45 смежных браузерных проверок. Обе сборки успешны."}
+  },
+  "findings":[]
+}

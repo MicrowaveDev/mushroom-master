@@ -434,6 +434,20 @@ Step 2: Prep Screen (Round N)
     - signalReady() called → POST /api/game-run/:id/ready
     - Navigate to replay screen (automatic)
 
+H10 · Closed pilot Arena (#11)
+  [Req 12-B, 13-B–G] Ready or a missed challenge opens the full arena.
+  On both phone and desktop the two fighters share a row. Read round and
+  step above them, names and HP below. The speaker names the action.
+  Full event text and available artifact contributions stay in view.
+  Choose 2×, 4× or 8×. Backpack and Battle log disclose one section at a time.
+  Select a past event during playback to continue watching from there.
+  After completion the log is read-only. Collapse the result to inspect it.
+  The last battle of the active run has inline rewards and Continue.
+  Standalone links offer Home. An unavailable entry offers Retry and Home.
+  Field Journal keeps its own viewer and Back stack (Flow E).
+  E2E: home-field-arena.spec.js, home-field-journal.spec.js
+  Captures: .agent/tasks/home-field-h10/raw/{pilot,arena}/
+
 Step 3: Battle Replay (auto-shown after ready)
   Screen: replay → ReplayScreen.js
   Screenshot: screenshots/run/solo-04-round-replay.png

@@ -117,6 +117,10 @@ export function useReplay(state, goTo, getMushroom) {
   async function loadReplay(battleId, options = {}) {
     try {
       const battle = options.battle || await gameApi().getRoute('battle', { battleId });
+      if (options.onUnavailable && (!Array.isArray(battle?.events) || !battle.events.length ||
+        !battle.snapshots?.left || !battle.snapshots?.right)) {
+        return options.onUnavailable();
+      }
       const viewState = replayLoadResultViewState(battle, {
         settings: state.bootstrap?.settings || null
       });
@@ -130,6 +134,7 @@ export function useReplay(state, goTo, getMushroom) {
       goTo('replay', { replay: battleId }, options.routeOptions || {});
       autoplayReplay();
     } catch (error) {
+      if (options.onUnavailable) return options.onUnavailable();
       state.error = error.message || 'Could not load replay';
     }
   }

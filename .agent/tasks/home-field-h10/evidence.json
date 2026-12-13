@@ -1,0 +1,107 @@
+{
+  "stage": "H10",
+  "issue": 11,
+  "base": "f0714dd829860b0e4106be8ca8e5c3b04101aebf",
+  "coreBase": "4a70f67a475f1eee8da4525d51739ad76a488493",
+  "revision": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h10/check.sh build",
+        "bash .agent/tasks/home-field-h10/check.sh arena"
+      ],
+      "evidence": [
+        "raw/modes.log",
+        "raw/arena.log",
+        "raw/pilot/"
+      ],
+      "observation": "Closed-pilot без флага, dev с field=1, production, forced, disabled, unsupported и ручной Classic → возобновить → Готов. Проверено отсутствие поля и социальной панели в арене."
+    },
+    "AC2": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h10/check.sh before",
+        "bash .agent/tasks/home-field-h10/check.sh build"
+      ],
+      "evidence": [
+        "raw/before/",
+        "raw/pilot/"
+      ],
+      "observation": "Сопоставлены RU и EN на 375×667, 390×844 и 1440×900. В базе на телефоне кнопки поверх второго бойца. В пилоте оба бойца в строке на непрозрачном фоне, HP и скорости доступны без прокрутки. Соперники для разных запусков подбираются игрой."
+    },
+    "AC3": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h10/check.sh arena",
+        "bash .agent/tasks/home-field-h10/check.sh build"
+      ],
+      "evidence": [
+        "raw/arena/cast-review.png",
+        "raw/arena/cast-*",
+        "raw/arena/skip-*",
+        "raw/arena/bags.png",
+        "raw/arena/log.png",
+        "raw/pilot/motion-*"
+      ],
+      "observation": "15 вариантов, надписи с обеих сторон, хвосты, HP и удар, блок и оглушение. Стресс-сценарии используют изменённый ответ локальной записи без атрибуции. В обычном пилоте видны источники. Воспроизведение продолжается при выборе события."
+    },
+    "AC4": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h10/check.sh arena"
+      ],
+      "evidence": [
+        "raw/arena.log",
+        "raw/arena/insets-*",
+        "raw/arena/cast-*"
+      ],
+      "observation": "Эмуляция Telegram, 375/390/1280/1440, Tab, Enter, касание, размеры и точки попадания, reduced motion, отсутствие горизонтального переполнения. Прокрутка к открытым рюкзакам и логу ожидаема."
+    },
+    "AC5": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h10/check.sh arena",
+        "bash .agent/tasks/home-field-h10/check.sh browser"
+      ],
+      "evidence": [
+        "raw/arena/rewards.png",
+        "raw/arena.log",
+        "raw/browser.log"
+      ],
+      "observation": "Скорости 2×, 4× и 8×. useReplay не предоставляет команд паузы и пропуска боя. Проверены сворачивание, продолжение двойным нажатием, один Ready и раунд 2, reload, пропущенный бой вызова и переход H9 с объединением."
+    },
+    "AC6": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h10/check.sh arena",
+        "bash .agent/tasks/home-field-h10/check.sh browser"
+      ],
+      "evidence": [
+        "raw/arena/retry.png",
+        "raw/arena/standalone-home.png",
+        "raw/journal/"
+      ],
+      "observation": "Недоступная запись, повторная загрузка, отдельный Home без наград. Журнал H5 проверяет Back с фильтром, фокусом и прокруткой, явный Home, ноль мутаций. Совпадения accepted и Abandoned на английских страницах H5 сверены с текстом достижения и исходом игры."
+    },
+    "AC7": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h10/check.sh unit",
+        "bash .agent/tasks/home-field-h10/check.sh build",
+        "bash .agent/tasks/home-field-h10/check.sh arena",
+        "bash .agent/tasks/home-field-h10/check.sh browser"
+      ],
+      "evidence": [
+        "raw/unit.log",
+        "raw/build.log",
+        "raw/pilot.log",
+        "raw/modes.log",
+        "raw/arena.log",
+        "raw/browser.log",
+        "raw/prior.log"
+      ],
+      "observation": "Публичные ReplayDetailScreen, ReplayScreen и ReplayDuel. Сборки с предупреждениями Vite о размере частей и смешанном импорте. Входные PASS и исторические хеши проверены через python3 .agent/tasks/home-field-h10/proof.py. Независимый вывод в verdict.json."
+    }
+  }
+}

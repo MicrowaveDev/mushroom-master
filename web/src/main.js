@@ -62,6 +62,8 @@ import { FighterCard } from './components/FighterCard.js';
 import { ArtifactStatSummary } from './components/ArtifactStatSummary.js';
 const HomeSocialSidebar = { ...CoreHomeSocialSidebar, components: { ...CoreHomeSocialSidebar.components, ArtifactStatSummary, ArtifactGridBoard } };
 
+const loadArena = fieldBuild ? () => import('./home-field/Arena.js') : null;
+const Arena = loadArena ? defineAsyncComponent(loadArena) : null;
 const ReplayDuel = defineAsyncComponent(() => import('./components/ReplayDuel.js').then(m => m.ReplayDuel));
 const shellScreenRegistry = Object.freeze({});
 
@@ -379,7 +381,7 @@ const App = {
     }
 
     function showGameSocialActions() {
-      return state.screen === 'prep' || state.screen === 'replay';
+      return state.screen === 'prep' || (state.screen === 'replay' && !arenaLayout.value);
     }
 
     function gameSidebarMode() {
@@ -391,6 +393,31 @@ const App = {
       return mode === 'always' || mode === 'auto';
     }
 
+    const failedReplay = ref('');
+    async function openArena(id, routeOptions) {
+      failedReplay.value = '';
+      await loadArena();
+      await replay.loadReplay(id, {
+        routeOptions,
+        onUnavailable() {
+          replay.stopReplay();
+          state.currentBattle = null;
+          failedReplay.value = id;
+          gs.goTo('replay', { replay: id }, routeOptions);
+        }
+      });
+    }
+    const arenaLayout = computed(() => state.screen === 'replay' && presentation(state).immersive ? Arena : null);
+    const arenaRound = computed(() => {
+      const last = state.gameRunResult?.lastRound || state.gameRun?.rounds?.at(-1);
+      return state.gameRun && last?.battleId === state.currentBattle?.id ? last : null;
+    });
+    const arenaFighter = (id, options) => gs.buildReplayFighter(id, { ...options, arena: true });
+    const arenaSpeech = computed(() => {
+      const speech = replay.activeSpeech.value;
+      const action = speech?.parts.find(part => part.kind === 'action');
+      return arenaLayout.value && action ? { ...speech, parts: [action] } : speech;
+    });
     const prepBook = ref(null);
     const useWorkshop = computed(() => state.screen === 'prep' && state.gameRun && presentation(state).immersive);
     function requestPrepExit() {
@@ -498,7 +525,8 @@ const App = {
       } else if (['runComplete', 'runSummary'].includes(startParams.screen) && !startParams.gameRunId) {
         gs.goTo(fallbackScreenForRoute(), {}, routeOptions);
       } else if (startParams.replay && state.sessionKey) {
-        await replay.loadReplay(startParams.replay, options);
+        if (presentation(state).immersive) await openArena(startParams.replay, routeOptions);
+        else await replay.loadReplay(startParams.replay, options);
       } else if (startParams.challenge && state.sessionKey) {
         await social.openChallenge(startParams.challenge, options);
       } else if (startParams.screen === 'game-run' && state.gameRun?.id === startParams.gameRunId) {
@@ -508,8 +536,19 @@ const App = {
       }
     }
 
+    let advancing = false;
     async function onReplayFinish() {
-      if (state.gameRun) {
+      if (advancing) return;
+      advancing = true;
+      try {
+        await finishReplay();
+      } finally {
+        advancing = false;
+      }
+    }
+
+    async function finishReplay() {
+      if (state.gameRun && (!arenaLayout.value || arenaRound.value)) {
         const roundTutorialEvent = createRoundTutorialEvent({
           outcome: state.currentBattle?.outcome || state.gameRunRounds.at(-1)?.outcome || '',
           player: state.gameRun.player || {},
@@ -624,6 +663,7 @@ const App = {
     }, { immediate: true });
     watch(() => state.screen, async (screen, oldScreen) => {
       if (screen !== 'prep') backpackInteraction.cancel();
+      if (oldScreen === 'replay' && screen !== 'replay') replay.stopReplay();
       if (screen !== oldScreen) {
         await nextTick();
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -718,6 +758,7 @@ const App = {
     };
 
     return {
+      failedReplay, openArena, arenaLayout, arenaFighter, arenaSpeech, arenaRound,
       prepBook, useWorkshop, requestPrepExit, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
@@ -999,14 +1040,24 @@ const App = {
 
         <replay-screen v-else-if="state.screen === 'replay' && state.currentBattle"
           :state="state" :t="t" :format-delta="formatDelta"
-          :active-event="activeEvent" :active-speech="activeSpeech" :battle-status-text="battleStatusText"
+          :layout="arenaLayout" :round="arenaRound" :key="state.currentBattle.id"
+          :active-event="activeEvent" :active-speech="arenaSpeech" :battle-status-text="battleStatusText"
           :replay-finished="replayFinished" :active-replay-state="activeReplayState" :visible-replay-events="visibleReplayEvents"
           :long-battle-speed-boost="longBattleSpeedBoost"
-          :build-replay-fighter="buildReplayFighter" :get-mushroom="getMushroom" :loadout-stats-text="loadoutStatsText"
+          :build-replay-fighter="arenaLayout ? arenaFighter : buildReplayFighter" :get-mushroom="getMushroom" :loadout-stats-text="loadoutStatsText"
           :render-artifact-figure="renderArtifactFigure" :get-artifact="getArtifact"
           @go-results="onReplayFinish"
           @set-speed="setReplaySpeed($event)"
         />
+
+        <section v-else-if="arenaLayout" class="arena replay-layout">
+          <template v-if="failedReplay">
+            <p role="alert">{{ t.journalError }}</p>
+            <button @click="openArena(failedReplay, { replaceHistory:true })">{{ t.journalRetry }}</button>
+            <button @click="goTo('home')">{{ t.home }}</button>
+          </template>
+          <p v-else role="status">{{ t.loading }}</p>
+        </section>
 
         <history-screen
           v-else-if="state.screen === 'history'"

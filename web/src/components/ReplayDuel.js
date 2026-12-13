@@ -7,6 +7,7 @@ import { ARTIFACT_ROLE_CLASSES, artifactVisualClassification } from '../../../ap
 
 export const ReplayDuel = {
   components: { CoreReplayDuel, FighterCard, ArtifactGridBoard },
+  inject: { arena: { default: false } },
   props: {
     leftFighter: { type: Object, default: () => ({}) },
     rightFighter: { type: Object, default: () => ({}) },
@@ -143,6 +144,7 @@ export const ReplayDuel = {
       :labels="replayLabels"
       @set-speed="$emit('set-speed', $event)"
     >
+      <template v-if="arena" #speed-icon="{ item }">{{ item.speed }}×</template>
       <template #fighter="{ fighter, side, acting, visualEffects }">
         <fighter-card
           :mushroom="fighter.mushroom"

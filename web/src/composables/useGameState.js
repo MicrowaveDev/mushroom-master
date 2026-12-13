@@ -8,7 +8,7 @@ import { messages } from '../i18n.js';
 import { parseStartParams, setScreenQuery } from '../api.js';
 import { deriveTotals, getArtifactPrice, buildOccupancy, preferredOrientation } from '../artifacts/grid.js';
 import { renderArtifactFigure } from '../artifacts/render.js';
-import { replayPortraitConfig } from '../replay-portrait-config.js';
+import { arenaPortraitConfig, replayPortraitConfig } from '../replay-portrait-config.js';
 import { formatReplayEvent } from '../replay/format.js';
 import { MAX_ARTIFACT_COINS, MAX_ROUNDS_PER_RUN } from '../constants.js';
 import {
@@ -271,8 +271,8 @@ export function useGameState(state, options = {}) {
     });
   }
 
-  function replayBubbleStyle(mushroomId, portraitId = 'default') {
-    const layout = replayPortraitConfig(mushroomId, portraitId);
+  function replayBubbleStyle(mushroomId, portraitId = 'default', arena = false) {
+    const layout = (arena ? arenaPortraitConfig : replayPortraitConfig)(mushroomId, portraitId);
     return {
       '--bubble-top': layout.top,
       '--bubble-underhang': layout.underhang,
@@ -354,7 +354,7 @@ export function useGameState(state, options = {}) {
       speechText: options.speechText || '',
       speechParts: options.speechParts || [],
       loadout: options.loadout || null,
-      bubbleStyle: mushroomId ? replayBubbleStyle(mushroomId, portraitId) : {}
+      bubbleStyle: mushroomId ? replayBubbleStyle(mushroomId, portraitId, options.arena) : {}
     };
   }
 
