@@ -1,0 +1,202 @@
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import { repoRoot } from '../../app/shared/repo-root.js';
+import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
+import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
+
+const folder = path.join(repoRoot, '.agent/tasks/home-field-h3/raw/navigation');
+const paths = {
+  squad: ['.character-card', 'Отряд', 'Squad'],
+  wallet: ['.home-wallet-bundle', 'Кошелёк', 'Wallet'],
+  profile: ['.profile-header', 'Журнал', 'Journal'],
+  friends: ['.friends-code-value', 'Друзья', 'Friends'],
+  leaderboard: ['.leaderboard-row', 'Рейтинг', 'Leaderboard'],
+  notifications: ['.home-activity-feed', 'Уведомления', 'Notifications'],
+  wiki: ['.wiki-entry-card', 'Библиотека', 'Library'],
+  recipes: ['.artifact-catalog-group-board button', 'Рецепты', 'Recipes'],
+  settings: ['.setting-save', 'Настройки', 'Settings']
+};
+
+async function capture(page, name, description) {
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveCount(1);
+  await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  await assertImagesLoaded(page);
+  await assertNoHorizontalOverflow(page);
+  const metrics = await dialog.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const visible = node => node.getClientRects().length;
+    const panel = [...el.querySelectorAll('.field-panel')].find(visible);
+    const controls = [...el.querySelectorAll('button, select, a[href], input:not([type=checkbox])')].filter(visible);
+    const blocked = controls.filter(b => {
+      const r = b.getBoundingClientRect();
+      if (r.bottom > box.bottom || r.top < box.top) return false;
+      return !b.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+    }).map(b => b.className);
+    return { edges: [box.top, innerWidth - box.right, innerHeight - box.bottom, box.left],
+      overflow: panel.scrollWidth - panel.clientWidth, blocked, scrollY };
+  });
+  console.log(name, metrics);
+  await captureScreenshot(page, folder, name + '.png', { description, fullPage: false });
+  expect(metrics.edges[0]).toBeGreaterThanOrEqual(34);
+  expect(Math.min(...metrics.edges.slice(1))).toBeGreaterThanOrEqual(14);
+  expect(metrics.scrollY).toBe(0);
+  expect(metrics.overflow).toBeLessThanOrEqual(1);
+  expect(metrics.blocked).toEqual([]);
+}
+
+for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
+  test.describe(String(width), () => {
+    const touch = width < 720;
+    test.use({ viewport: { width, height }, hasTouch: touch });
+    test('[Req 15-B/J/K/M] H3 all field paths preserve the active game', async ({ page, request }) => {
+      page.setDefaultTimeout(6000);
+      if (width === 375) await page.emulateMedia({ reducedMotion: 'reduce' });
+      const errors = [], writes = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await resetDevDb(request);
+      const { sessionKey } = await createSession(request, { username: 'grove', name: 'Grove' });
+      const get = route => api(request, sessionKey, route);
+      await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+      const run = await api(request, sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
+      const before = await get('/api/game-run/' + run.id);
+      const player = (await get('/api/bootstrap')).player;
+      await page.addInitScript(key => {
+        localStorage.setItem('sessionKey', key);
+        window.Telegram = { WebApp: { BackButton: {
+          onClick(fn) { window.back = fn; }, offClick() { window.back = null; },
+          show() {}, hide() {}
+        } } };
+      }, sessionKey);
+      page.on('request', r => {
+        const route = new URL(r.url()).pathname;
+        if (r.method() !== 'GET' && route.startsWith('/api/') && route !== '/api/settings') writes.push(route);
+      });
+      await page.goto('/home?field=1');
+      const stage = page.getByTestId('home-field-stage');
+      await expect(stage).toHaveAttribute('aria-busy', 'false');
+      await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 24px; --tg-safe-area-inset-bottom: 12px; --tg-content-safe-area-inset-left: 4px; --tg-safe-area-inset-right: 4px; }' });
+      const dialog = page.getByRole('dialog');
+      const close = dialog.locator(':scope > header button');
+      const menu = page.getByTestId('field-menu');
+      const activate = node => touch ? node.tap() : node.click();
+      const read = () => stage.evaluate(el => {
+        const game = el.fieldGame;
+        const scene = game.scene.scenes[0];
+        return { same: game === window.initialGame, paused: game.isPaused, foot: scene.walk.foot,
+          count: game.scene.scenes.length, target: scene.walk.target };
+      });
+      await stage.evaluate(el => { window.initialGame = el.fieldGame; });
+      const initial = await read();
+      expect(initial).toMatchObject({ count: 1, same: true, target: null, paused: false });
+      for (const lang of width === 375 ? ['ru'] : ['ru','en']) {
+        const prefix = width + '-' + lang + '-';
+        await activate(menu);
+        if (lang === 'en') {
+          const saved = page.waitForResponse('**/api/settings');
+          await activate(dialog.getByText('EN', { exact: true }));
+          expect((await saved).ok()).toBe(true);
+        }
+        await capture(page, prefix + 'menu', 'Field menu, seven destinations, languages and Classic');
+        await activate(close);
+        await expect(menu).toBeFocused();
+        for (const [name, [selector, ru, en]] of Object.entries(paths)) {
+          const nested = !['squad','wallet'].includes(name);
+          if (nested) await activate(menu);
+          const origin = page.getByTestId('field-' + name);
+          await expect(origin).toBeInViewport({ ratio: 1 });
+          await activate(origin);
+          await expect(dialog).toHaveAccessibleName(lang === 'ru' ? ru : en);
+          await expect(close).toBeFocused();
+          const content = dialog.locator(selector).first();
+          await expect(content).toBeVisible();
+          if (name === 'friends') await expect(content).toHaveText(player.friendCode);
+          if (name === 'notifications') await expect(content).toContainText(/Новых событий|No activity/);
+          if (name === 'squad') await expect(dialog.locator(selector)).toHaveCount(6);
+          await capture(page, prefix + name, en + ' above the paused field with a saved solo game');
+          if (name === 'wiki' || name === 'recipes') {
+            await activate(content);
+            await expect(dialog.locator(name === 'wiki' ? '.wiki-detail' : '.artifact-catalog-detail')).toBeVisible();
+            await expect(dialog.locator('.wiki-back-button, .artifact-catalog-detail-close:visible')).toHaveCount(0);
+            await capture(page, prefix + name + '-detail', en + ' detail inside the same window');
+            if (name === 'recipes') {
+              const ingredient = dialog.locator('.artifact-catalog-recipe-ingredients button').first();
+              await expect(ingredient).toHaveAccessibleName(/.+/);
+              await activate(ingredient);
+              await expect(dialog.locator('[data-page=artifact]:visible')).toHaveCount(1);
+              await page.goBack();
+              await expect(ingredient).toBeFocused();
+            }
+            await page.goBack();
+            await expect(content).toBeFocused();
+          }
+          if (name === 'settings') {
+            const saved = page.waitForResponse('**/api/settings');
+            await activate(content);
+            expect((await saved).ok()).toBe(true);
+          }
+          if (name === 'wallet' && width === 375) {
+            await page.setViewportSize({ width: 667, height: 375 });
+            await expect(close).toBeInViewport({ ratio: 1 });
+            await page.setViewportSize({ width, height });
+            await expect(dialog).toHaveCSS('animation-name', 'none');
+          }
+          await page.keyboard.press('ArrowRight');
+          expect(await read()).toEqual({ ...initial, paused: true });
+          if (lang === 'en') await page.evaluate(() => window.back());
+          else if (width === 375) await activate(close);
+          else await page.keyboard.press('Escape');
+          await expect(origin).toBeFocused();
+          if (nested) await page.goBack();
+          await expect(nested ? menu : origin).toBeFocused();
+          await expect(dialog).toHaveCount(0);
+          expect(await read()).toEqual(initial);
+          await expect(page.getByTestId('field-action')).toHaveAccessibleName(/Продолжить|Continue/);
+          expect(await get('/api/game-run/' + run.id)).toEqual(before);
+          expect(writes).toEqual([]);
+        }
+      }
+      await activate(menu);
+      await activate(page.getByTestId('home-field-classic'));
+      await expect(stage).toHaveCount(0);
+      await activate(page.getByTestId('home-field-reopen'));
+      await expect(stage).toHaveAttribute('aria-busy', 'false');
+      await activate(page.getByTestId('field-action'));
+      await waitForPrepReady(page);
+      expect(new URL(page.url()).pathname).toBe('/game-run/' + run.id);
+      expect(writes).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+test('[Req 15-J/M] retry a failed list, article and wallet without leaving Home', async ({ page, request }) => {
+  await resetDevDb(request);
+  const { sessionKey } = await createSession(request, {});
+  await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+  await page.addInitScript(key => localStorage.setItem('sessionKey', key), sessionKey);
+  for (const route of ['**/api/leaderboard', '**/api/wiki/characters/*', '**/api/wallet/bundles*']) {
+    await page.route(route, r => r.abort(), { times: 1 });
+  }
+  await page.goto('/home?field=1');
+  const stage = page.getByTestId('home-field-stage');
+  await expect(stage).toHaveAttribute('aria-busy', 'false');
+  const canvas = await stage.locator('canvas').elementHandle();
+  const retry = page.getByRole('button', { name: 'Повторить', exact: true });
+  await page.getByTestId('field-wallet').click();
+  await retry.click();
+  await expect(page.locator('.home-wallet-bundle').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('field-menu').click();
+  await page.getByTestId('field-leaderboard').click();
+  await retry.click();
+  await expect(page.locator('.leaderboard-row').first()).toBeVisible();
+  await page.goBack();
+  await page.getByTestId('field-wiki').click();
+  await page.locator('.wiki-entry-card').first().click();
+  await retry.click();
+  await expect(page.locator('.wiki-detail')).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.goBack();
+  await expect(page.getByTestId('field-menu')).toBeFocused();
+  expect(await canvas.evaluate(c => c.isConnected)).toBe(true);
+});

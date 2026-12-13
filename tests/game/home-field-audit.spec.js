@@ -68,6 +68,8 @@ for (const touch of [true, false]) test.describe(touch ? 'touch' : 'keyboard', (
       for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
       await expect(page.locator('.field-hero')).toBeFocused();
       await page.keyboard.press('Tab');
+      await expect(page.getByTestId('field-wallet')).toBeFocused();
+      await page.keyboard.press('Tab');
       await expect(menu).toBeFocused();
     }
     await activate(menu);

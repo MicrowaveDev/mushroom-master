@@ -1,3 +1,4 @@
+import { FieldPage } from './FieldPage.js';
 import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
 import { ProfileScreen } from '../pages/ProfileScreen.js';
 
@@ -5,17 +6,26 @@ import { ProfileScreen } from '../pages/ProfileScreen.js';
 // Never reconstruct a scene or player data from a browser history entry.
 export const FieldWindow = {
   name: 'FieldWindow',
-  components: { GameDialog, ProfileScreen },
-  props: ['state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats', 'journey'],
+  components: { GameDialog, ProfileScreen, FieldPage },
+  props: ['state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats', 'journey',
+    'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
   emits: ['cover', 'classic', 'rustle'],
   data() {
     return { pages: [], tab: 'progress', returning: false };
   },
   computed: {
     top() { return this.pages.at(-1)?.name; },
+    entries() {
+      return {
+        profile: this.t.fieldJournal, friends: this.t.friends, leaderboard: this.t.leaderboard,
+        notifications: this.t.notifications, wiki: this.t.fieldLibrary, recipes: this.t.fieldRecipes,
+        settings: this.t.settings
+      };
+    },
     title() {
       return {
-        menu: this.t.fieldMenu, profile: this.t.fieldProfile, stats: this.t.homeFieldDrawerStats,
+        ...this.entries, menu: this.t.fieldMenu, squad: this.t.fieldSquad,
+        wallet: this.t.fieldWallet, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         journey: this.journey, limit: this.t.homeArenaDailyLimit
       }[this.top];
     }
@@ -32,8 +42,8 @@ export const FieldWindow = {
     this.telegram?.hide();
   },
   methods: {
-    open(name, origin = document.activeElement) {
-      if (this.returning || this.pages.some(page => page.name === name)) return;
+    open(name, origin = document.activeElement, entry) {
+      if (this.returning || (!['article','artifact'].includes(name) && this.pages.some(page => page.name === name))) return;
       if (!this.pages.length) {
         this.source = location.href;
         this.tab = 'progress';
@@ -46,7 +56,7 @@ export const FieldWindow = {
       } catch {
         // Restricted WebViews may reject history writes. Keep local Back usable.
       }
-      this.pages.push({ name, origin, token });
+      this.pages.push({ name, origin, token, entry });
       this.$nextTick(() => this.$refs.sheet?.focusStart());
     },
     back() {
@@ -86,14 +96,17 @@ export const FieldWindow = {
   },
   template: `
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
-      :class="{ 'field-large': top === 'profile', 'field-trim': top === 'menu' || top === 'profile' }"
+      :class="{ 'field-large': ['profile','wiki','article','squad','recipes'].includes(top), 'field-trim': top === 'menu' || top === 'profile' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
       <template #close>{{ pages.length > 1 ? '←' : '×' }}</template>
-      <div v-for="page in pages" :key="page.token" v-show="page.name === top" class="field-panel">
+      <div v-for="page in pages" :key="page.token" v-show="page === pages.at(-1)" class="field-panel" :data-page="page.name">
         <template v-if="page.name === 'menu'">
-          <button class="field-progress" data-testid="field-profile" @click="open('profile', $event.currentTarget)">
-            {{ t.fieldProfile }} <span aria-hidden="true">›</span>
-          </button>
+          <nav class="field-links" :aria-label="t.fieldMenu">
+            <button v-for="(label, name) in entries" :key="name" :data-testid="'field-' + name"
+              :class="{ 'field-progress': name === 'profile' }" @click="open(name, $event.currentTarget)">
+              {{ label }} <span aria-hidden="true">›</span>
+            </button>
+          </nav>
           <div role="group" :aria-label="t.language">
             <strong>{{ t.language }}</strong>
             <button v-for="lang in ['ru','en']" :key="lang" :aria-pressed="state.lang === lang"
@@ -101,6 +114,12 @@ export const FieldWindow = {
           </div>
           <button data-testid="home-field-classic" @click="classic">{{ t.fieldClassic }}</button>
         </template>
+        <FieldPage v-else-if="!['profile','journey','limit'].includes(page.name)"
+          :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
+          :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
+          :get-artifact="getArtifact" :portrait-position="portraitPosition"
+          @artifact="(id, origin) => open('artifact', origin, id)"
+          @article="(entry, origin) => open('article', origin, entry)" @back="back" />
         <div v-if="page.name === 'profile'" class="field-record">
           <div role="group" :aria-label="title">
             <button :aria-pressed="tab === 'progress'" @click="tab = 'progress'">{{ t.profile }}</button>
@@ -110,7 +129,7 @@ export const FieldWindow = {
             <ProfileScreen :state="state" :t="t" :get-mushroom="getMushroom" :portrait-position="portraitPosition" />
           </div>
         </div>
-        <div v-if="page.name === 'stats' || (page.name === 'profile' && tab === 'stats')" id="field-stats">
+        <div v-if="page.name === 'profile' && tab === 'stats'" id="field-stats">
           <strong>{{ t.homeFieldDrawerStats }}</strong>
           <p>{{ status }}</p>
           <div class="field-values">

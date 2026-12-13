@@ -54,7 +54,7 @@ const WikiBlock = {
 export const WikiDetailScreen = {
   name: 'WikiDetailScreen',
   components: { WikiBlock },
-  props: ['state', 't'],
+  props: { state: Object, t: Object, embedded: Boolean },
   emits: ['go', 'open-wiki'],
   computed: {
     entry() {
@@ -106,7 +106,7 @@ export const WikiDetailScreen = {
   },
   template: `
     <article class="wiki-detail">
-      <button class="ghost wiki-back-button" @click="$emit('go', 'wiki')">{{ t.wiki }}</button>
+      <button v-if="!embedded" class="ghost wiki-back-button" @click="$emit('go', 'wiki')">{{ t.wiki }}</button>
 
       <header class="wiki-detail-cover panel" :class="{ 'has-media': entry.image }">
         <img v-if="entry.image" :src="entry.image" :alt="title" class="wiki-detail-portrait" :style="coverPortraitStyle" />

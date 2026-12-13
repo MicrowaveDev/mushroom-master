@@ -641,8 +641,22 @@ const App = {
       tutorial.reset(state.bootstrap?.settings?.tutorial);
     }
 
+    const acceptChallenge = () => social.acceptChallenge(replay.autoplayReplay);
+    const fieldActions = {
+      saveCharacter, acceptChallenge, loadHomeList: auth.loadHomeList,
+      saveSettings: async () => {
+        await auth.saveSettings({ refresh: false });
+        tutorial.reset(state.bootstrap?.settings?.tutorial);
+      },
+      addFriend: social.addFriend,
+      challengeFriend: id => social.challengeFriend(id, { stay: true }),
+      declineChallenge: social.declineChallenge,
+      loadBundles: customization.loadWalletBundles,
+      purchase: customization.purchaseWalletCoins
+    };
+
     return {
-      state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
+      fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
       shellScreenRegistry,
@@ -670,7 +684,7 @@ const App = {
       ...customization,
       saveSettings,
       ...devTools, handleRunComplete, handleRunRetry, handleRunSummaryClose, onReplayFinish,
-      acceptChallenge: () => social.acceptChallenge(replay.autoplayReplay)
+      acceptChallenge
     };
   },
   template: `
@@ -806,6 +820,7 @@ const App = {
         />
 
         <home-screen v-else-if="state.screen === 'home'"
+          :field-actions="fieldActions" :activity-groups="gameActivityGroups"
           :start-field-run="startNewGameRun" :resume-field-run="resumeGameRun"
           :state="state" :t="t" :active-mushroom="activeMushroom" :builder-totals="builderTotals"
           :render-artifact-figure="renderArtifactFigure" :get-artifact="getArtifact" :get-mushroom="getMushroom"

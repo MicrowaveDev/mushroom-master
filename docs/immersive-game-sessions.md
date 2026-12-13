@@ -12,8 +12,9 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 |---|---|---|---|
 | H1 | G7 local | Visual directions | PASS |
 | H2 | H1 | Window shell | PASS |
-| H3 | H2 | Field navigation | READY |
-| H4 | H3 | Squad and skins | PENDING |
+| H3 | H2 | Field navigation | PASS |
+| H3a | H3 | Forest glass art direction and live menu | READY |
+| H4 | H3a | Squad and skins | PENDING |
 | H5 | H4 | Journal | PENDING |
 | H6 | H5 | Community and preferences | PENDING |
 | H7 | H6 | Library and recipes | PENDING |
@@ -36,6 +37,7 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 1. **H1 · Visual directions.** Create three distinct comparable browser prototypes for squad over the real meadow, workshop and combat, each on mobile and desktop. Use the real UI language and existing portraits, icons and inventory. Compare hierarchy, density, contrast, art, controls and implementation cost. Hand off tokens, geometry, transitions and recommended direction. Default to cozy woodland, parchment, restrained wood trim and one gold action if supported by results.
 2. **H2 · Window shell.** Demonstrate a real menu and profile journey. One accessible Vue surface, small desktop panel or mobile sheet, large content mode, detail stack inside. Preserve origin, selected tab, scroll, field position and focus. Stop field input, pending walk, portal activation and animation while covered. Close once via Back/Escape, handle refresh and cold links without assuming a live field. Check ten open/close cycles, no scene duplication, focus escape or stuck pause.
 3. **H3 · Field navigation.** Portrait → squad, balances → wallet, menu → journal, friends, ranking, notifications, library, recipes, settings and Classic. Use existing functional views until their redesign. No inert placeholders. Check all entries, close/return and language change without walking or resetting the field.
+   - **H3a · Revised visual direction from player feedback.** The opaque cream menu feels unfinished. Compare live menu compositions over the meadow including translucent forest glass. Implement the strongest design for the field controls, menu and shared window frame. Use recognisable illustrated symbols, balanced hierarchy, expressive color and restrained highlights. No arbitrary primary link, no generic button grid or unused header space. Preserve accessibility and navigation, test contrast on bright portals, narrow screens, touch and keyboard focus, fallback without blur, reduced motion and performance. Supply tokens, state examples and live screenshots for H4–H12. This direction supersedes the H1 wood palette, keeping its usable layouts.
 4. **H4 · Squad.** Current selection, hero gallery, stats, owned skins, switch and equip using live state. Preserve first-pick semantics. Explain unsupported heroes before switching. Check reselect, cancel, locked items, hero-specific run and Classic recovery. Never show Thalla for a different hero.
 5. **H5 · Journal.** Overview, season, achievements and history with progressive disclosure. Drill into a run, round and replay. Return to the same selection and scroll. Verify empty and long histories, award states, no duplicate claims. Preserve summary links.
 6. **H6 · Community.** Friends and ranking tabs, player row, pending invitations and notifications, settings including language and motion. Verify isolated challenge accept/decline, disabled states, save/reload and Back. No real invites. Reuse existing panels, retain challenge sync.
@@ -60,3 +62,4 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 - Plan recheck · PASS · h_review verified all four changes.
 - H1 · PASS · [evidence](../.agent/tasks/home-field-h1/evidence.md) · [independent verdict](../.agent/tasks/home-field-h1/verdict.json). Wood selected. 233 hashes, AC1–AC9 including standalone workshop and fight. [Tokens and screen layouts](../.agent/tasks/home-field-h1/handoff.md).
 - H2 · PASS · [evidence](../.agent/tasks/home-field-h2/evidence.md) · [independent verdict](../.agent/tasks/home-field-h2/verdict.json). Core 881407d, 124 hashes, 522 core, 675 game and 73 browser checks. [Window contract](../.agent/tasks/home-field-h2/handoff.md).
+- H3 · PASS · [evidence](../.agent/tasks/home-field-h3/evidence.md) · [independent verdict](../.agent/tasks/home-field-h3/verdict.json). Core 319c45d. 258 hashes, 526 core, 675 game and 83 browser checks. [Navigation handoff](../.agent/tasks/home-field-h3/handoff.md).

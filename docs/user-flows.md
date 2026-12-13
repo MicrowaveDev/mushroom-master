@@ -230,7 +230,7 @@ Closed pilot E2b (authenticated /home, issue #11)
 H2 · Field windows (#11)
   In the closed pilot use /home with the server enabled. In local development opt in at
   /home?field=1 after sign-in. Ordinary builds always use Classic.
-  [Req 15-B/J/M] Menu → Profile → Progress shows the current player, season and journal
+  [Req 15-B/J/M] Menu → Journal → Progress shows the current player, season and journal
   from ProfileScreen. On phones the menu sits at the bottom. The larger profile scrolls
   internally below the header and Progress / Stats controls.
   Switch to Stats → Journey. Back returns to Stats and restores focus. Switching back
@@ -242,6 +242,17 @@ H2 · Field windows (#11)
   Test: PLAYWRIGHT_SPEC=home-field-windows.spec.js npm run game:test:e2e
   Local captures: .agent/tasks/home-field-h2/raw/windows/
   Contract and isolated reruns: .agent/tasks/home-field-h2/handoff.md
+
+H3 · Field navigation (#11)
+  [Req 15-B/J/M] On the eligible field, tap the portrait for Squad or the balances
+  for Wallet. Menu opens Journal (Progress and Stats), Friends, Leaderboard,
+  Notifications, Library, Recipes and Settings. Change RU/EN without leaving Home.
+  Open a library entry or recipe. Back restores its list, then the menu, then
+  the same field. Keep the hero still, return focus and preserve the active game.
+  Classic deliberately leaves the scene. Reopen the field and resume the same run.
+  Test: PLAYWRIGHT_SPEC=home-field-navigation.spec.js npm run game:test:e2e
+  Captures: .agent/tasks/home-field-h3/raw/navigation/{390,1440}-{ru,en}-*.png
+  Isolation and pilot checks: .agent/tasks/home-field-h3/handoff.md
 
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)
@@ -255,7 +266,7 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - [Req 15-B] Walkable green field with selected mushroom chibi at lower-middle spawn
     - [Req 15-B] Arena entrance (top-right of field) with localized signpost text
     - [Req 15-B] Journey entrance (top-left of field) marked as under construction
-    - Floating portrait, name and level open statistics and run status. Both balances sit beside the portrait.
+    - Floating portrait, name and level open Squad. The adjacent balances open Wallet. Journal → Stats shows statistics and run status.
     - Top-right menu opens language and Classic. The site header returns on Classic.
     - Bottom quick action shows daily usage and limit or unlimited status. It moves to bottom right on desktop.
   Sees:

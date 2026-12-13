@@ -4,7 +4,7 @@ import { ArtifactCatalogBrowser } from '../components/ArtifactCatalogBrowser.js'
 export const RecipesScreen = {
   name: 'RecipesScreen',
   components: { ArtifactCatalogBrowser, CoreRecipesScreen },
-  props: ['state', 't', 'getArtifact'],
+  props: ['state', 't', 'getArtifact', 'openArtifact', 'initialArtifactId'],
   computed: {
     labels() {
       return {
@@ -18,6 +18,7 @@ export const RecipesScreen = {
     <core-recipes-screen :labels="labels">
       <template #catalog>
         <artifact-catalog-browser
+          :open-artifact="openArtifact" :initial-artifact-id="initialArtifactId"
           :state="state"
           :t="t"
           :get-artifact="getArtifact"

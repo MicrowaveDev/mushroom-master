@@ -143,12 +143,19 @@ for (const size of Object.keys(sizes)) {
     await expect.poll(async () => (await foot()).x).toBeLessThan(start.x - 12);
     await page.keyboard.up('ArrowLeft');
     const moved = await foot();
-    const toggle = page.locator('.field-hero');
-    await toggle.click();
+    const toggle = page.getByTestId('field-menu');
+    async function openStats() {
+      await toggle.press('Space');
+      await page.getByTestId('field-profile').click();
+      await page.locator('.field-record button[aria-pressed]').last().click();
+    }
+    await openStats();
     await expect(page.locator('#field-stats b')).toHaveText(['6','0','0']);
     await expect(page.locator('#field-stats button')).toBeInViewport({ ratio: 1 });
     await capture(page, 'stats-' + size, 'Expanded statistics drawer above the action buttons.');
     await expect(page.locator('#field-stats')).toContainText('Новый забег');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('field-profile')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(toggle).toBeFocused();
     const menu = page.getByTestId('field-menu');
@@ -168,7 +175,7 @@ for (const size of Object.keys(sizes)) {
     await expect(page.getByTestId('field-action')).toHaveAccessibleName('Enter Arena');
     await expect(page.getByTestId('gate-journey')).toHaveText('Journey · Soon');
     requests.length = 0;
-    await toggle.press('Space');
+    await openStats();
     await expect(page.locator('#field-stats')).toContainText('Stats');
     await page.locator('#field-stats button').click();
     const modal = page.locator('dialog:has(#field-message)');
@@ -179,6 +186,8 @@ for (const size of Object.keys(sizes)) {
     await expect(modal).toBeHidden();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(await page.evaluate(() => window.shown)).toBe(true);
+    await page.evaluate(() => window.back());
+    await expect(page.getByTestId('field-profile')).toBeFocused();
     await page.evaluate(() => window.back());
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(await page.evaluate(() => window.shown)).toBe(false);
@@ -265,7 +274,11 @@ test.describe('floating controls', () => {
       expect(await snapshot()).toEqual(stopped);
       await page.keyboard.up('w');
     }
-    await page.locator('.field-values').first().tap();
+    const wallet = page.getByTestId('field-wallet');
+    await wallet.tap();
+    await expect(wallet).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(wallet).toBeFocused();
     await profile.tap();
     await entry();
     await page.keyboard.press('Escape');

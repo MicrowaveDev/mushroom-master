@@ -15,10 +15,10 @@ export function useSocial(state, goTo) {
     }
   }
 
-  async function challengeFriend(friendPlayerId) {
+  async function challengeFriend(friendPlayerId, { stay = false } = {}) {
     try {
       state.challenge = await gameApi().postRoute('friendChallenges', {}, { friendPlayerId });
-      goTo('friends', { challenge: state.challenge.id });
+      if (!stay) goTo('friends', { challenge: state.challenge.id });
     } catch (error) {
       state.error = error.message || 'Could not send challenge';
     }

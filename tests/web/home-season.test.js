@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { HomeScreen as CoreHomeScreen } from '@microwavedev/backpack-game-core/vue/pages';
+import { WalletPanel } from '@microwavedev/backpack-game-core/vue/components';
 import { HomeScreen as MushroomHomeScreen } from '../../web/src/pages/HomeScreen.js';
 import { messages } from '../../web/src/i18n.js';
 
-function viewModel(state, extra = {}) {
+function viewModel(state, extra = {}, component = CoreHomeScreen) {
   const wrapper = {
     state,
     t: messages[state.lang || 'en']
@@ -18,10 +19,10 @@ function viewModel(state, extra = {}) {
     getNextAchievementHint: homeAdapters.getNextRunAchievementHint,
     ...extra
   };
-  for (const [key, method] of Object.entries(CoreHomeScreen.methods || {})) {
+  for (const [key, method] of Object.entries(component.methods || {})) {
     vm[key] = method.bind(vm);
   }
-  for (const [key, getter] of Object.entries(CoreHomeScreen.computed)) {
+  for (const [key, getter] of Object.entries(component.computed)) {
     Object.defineProperty(vm, key, {
       enumerable: true,
       get: () => getter.call(vm)
@@ -97,8 +98,9 @@ test('home wallet popover exposes payment support links and checkout status', ()
       progression: {},
       season: {}
     }
-  });
+  }, {}, WalletPanel);
 
+  assert.equal(CoreHomeScreen.components.WalletPanel, WalletPanel);
   assert.equal(vm.walletPurchaseStatusText, 'Checkout opened. Wallet updates after confirmation.');
   assert.deepEqual(vm.paymentSupportEntries(), [
     { label: 'Support', url: 'https://support.example/pay' },

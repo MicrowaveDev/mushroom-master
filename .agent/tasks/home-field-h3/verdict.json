@@ -1,0 +1,25 @@
+{
+  "stage":"H3",
+  "issue":11,
+  "base":"d05646558d740979eb8eb7bb16543accd545790e",
+  "coreBase":"881407d696937b592c7bb3941a9a6364e421c76e",
+  "reviewer":"review_h3",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "previousReview":"raw/review1/verdict.json",
+  "verdict": "PASS",
+  "manifestSha256": "31ab99e09042cf6f8c767d84ea0ff91345e4a133e5c8de4911ea4b303e430f0e",
+  "files": 258,
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":"proof.py, check.sh, raw/before.log, raw/history.log","finding":"Повторно сверены H2 124, H1 233 и G7 213 хешей. Изолированный baseline содержит 13 пар снимков и 8 успешных тестов."},
+    "AC2": {"status":"PASS","evidence":"FieldPage.js:65–74, raw/navigation/*-{squad,wallet}.png, raw/windows.log, tests/home-panels.test.js","finding":"Отряд и кошелёк используют публичные компоненты ядра и штатные действия. Открытие сохраняет поле и забег."},
+    "AC3": {"status":"PASS","evidence":"web/src/pages/WikiDetailScreen.js:57,109, tests/game/home-field-navigation.spec.js:119–121, raw/navigation.log, raw/modes.log","finding":"P2 исправлен типизацией embedded как Boolean. Лишней кнопки в статье нет. Самостоятельная Wiki возвращается в каталог во всех трёх режимах. Все входы и повторная загрузка после ошибок проверены."},
+    "AC4": {"status":"PASS","evidence":"tests/game/home-field-navigation.spec.js, raw/navigation.log, raw/windows.log, raw/windows/freeze-{1,2}.png","finding":"Возврат восстанавливает фокус, позицию и прежний забег. Проверены стрелка, Escape, браузер и Telegram Back. На последовательности кадров герой неподвижен. Classic освобождает сцену."},
+    "AC5": {"status":"PASS","evidence":"raw/navigation/{390,1440}-{ru,en}-*.png, raw/navigation.log, raw/field.log","finding":"Смена языка сохраняется, локализует элементы и содержимое без перезапуска поля."},
+    "AC6": {"status":"PASS","evidence":"raw/navigation/{390,1440}-{ru,en}-wiki-detail.{json,png}, raw/navigation.log, raw/windows.log, proof.py","finding":"Свежие JSON и затем PNG статьи проверены на обоих размерах в обеих локалях. Осталась одна стрелка. Пройдены проверки 98 пар снимков, границ, фокуса, прокрутки, insets, resize и reduced motion."},
+    "AC7": {"status":"PASS","evidence":"raw/{core,unit,build,pilot,modes,navigation,windows,field}.log","finding":"Ядро 526, Mushroom 675, Playwright 4+10+69. Обе сборки успешны, обычная сохраняет Classic. Повторно независимо выполнены 4/4 теста home-panels и git diff --check обоих репозиториев."},
+    "AC8": {"status":"PASS","evidence":"docs/user-flows.md, spec.md, evidence.md, evidence.json, problems.md, handoff.md, raw/reviewed.sha256, raw/review1/verdict.json","finding":"Все 258 хешей совпали. Первое замечание и исправление задокументированы, проверена обновлённая ревизия."}
+  },
+  "issues": [],
+  "requiredChanges": [],
+  "scope": "Локальная приёмка H3 в Chromium с эмуляцией Telegram BackButton. Реальные устройства, платежи, исследование новичков и дневной лимит остаются за рамками проверки."
+}

@@ -199,6 +199,24 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     }, BOOTSTRAP_LOADER_DELAY_MS);
   }
 
+  async function loadHomeList(name) {
+    const session = state.sessionKey;
+    const fallback = name === 'wikiHome' ? null : [];
+    const client = gameApi(name === 'wikiHome' ? '' : session);
+    try {
+      const data = await client.getRoute(name);
+      if (session === state.sessionKey) {
+        state[name] = data;
+        (state.homeListErrors ??= {})[name] = false;
+      }
+    } catch {
+      if (session === state.sessionKey) {
+        state[name] = fallback;
+        (state.homeListErrors ??= {})[name] = true;
+      }
+    }
+  }
+
   async function refreshBootstrap() {
     try {
       state.appConfig = await gameApi('').getRoute('appConfig');
@@ -241,9 +259,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       const bootstrap = await gameApi().getRoute('bootstrap');
       applyBootstrapData(bootstrap);
       writeCachedBootstrap(state.sessionKey, bootstrap);
-      try { state.friends = await gameApi().getRoute('friends'); } catch { state.friends = []; }
-      try { state.leaderboard = await gameApi().getRoute('leaderboard'); } catch { state.leaderboard = []; }
-      try { state.wikiHome = await gameApi('').getRoute('wikiHome'); } catch { state.wikiHome = null; }
+      for (const name of ['friends', 'leaderboard', 'wikiHome']) await loadHomeList(name);
       // URL-driven deep link: /game-run/:id loads the active run into prep
       // when the ids match (§2.7 bookmarkable runs).
       const urlParams = parseStartParams();
@@ -502,7 +518,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     }
   }
 
-  async function saveSettings() {
+  async function saveSettings({ refresh = true } = {}) {
     try {
       writePreferredLanguage(state.lang);
       await gameApi().postRoute('settings', {}, {
@@ -512,14 +528,14 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
         replaySpeed: state.bootstrap.settings.replaySpeed,
         tutorial: state.bootstrap.settings.tutorial
       });
-      await refreshBootstrap();
+      if (refresh) await refreshBootstrap();
     } catch (error) {
       state.error = error.message || 'Could not save settings';
     }
   }
 
   return {
-    applyTelegramTheme, refreshBootstrap,
+    applyTelegramTheme, refreshBootstrap, loadHomeList,
     loginViaTelegram, loginViaBrowserCode, loginViaDevSession,
     cancelTelegramCodeLogin,
     persistPreferredLanguage,

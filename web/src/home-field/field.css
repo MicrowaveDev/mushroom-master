@@ -320,3 +320,71 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   from { scale: .9; transform-origin: 0 0; }
   to { scale: 1; transform-origin: 0 0; }
 }
+
+.field-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.field-links button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.field-links .field-progress { grid-column: 1 / -1; }
+.field-links span { font-size: 22px; color: var(--sage); }
+.field-panel > * { flex-shrink: 0; min-width: 0; }
+.field-panel > .field-record { flex-shrink: 1; }
+.field-panel .panel {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+.field-panel :is(.settings-panel, .friends-panel, .stack) > h2 { display: none; }
+.field-panel :is(input, select, a):focus-visible, .field-panel .setting-toggle:focus-within {
+  outline: 3px solid #237365;
+  outline-offset: 2px;
+}
+.field-panel .setting-select, .field-panel .setting-row { min-height: 46px; }
+.field-panel .setting-control { max-width: 100%; }
+.field-panel .setting-select { max-width: 100%; }
+.field-panel .primary { background: #ffc65c; color: #30200c; }
+.field-panel .character-grid { width: min(100%, 726px); margin: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.field-panel .character-card { padding: 0; overflow: hidden; }
+.field-panel .character-card-meta { padding: 8px; }
+.field-panel .character-portrait { width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; }
+.field-panel .home-wallet-links a { display: inline-flex; align-items: center; min-height: 46px; }
+.field-panel .home-wallet-bundle { text-align: left; }
+.field-panel .wiki-category-tabs { flex-wrap: wrap; }
+.field-panel .wiki-entry-card, .field-panel .wiki-related-card { text-align: left; }
+.field-panel .wiki-category-tab.active { background: var(--sage); color: white; }
+.field-panel .artifact-catalog-browser { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+.field-panel[data-page=artifact] :is(.recipes-cover, .artifact-catalog-grid-panel),
+.field-panel .artifact-catalog-detail-close { display: none; }
+.field-panel .artifact-catalog-detail {
+  position: static;
+  padding: 4px;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 720px) {
+  .field-panel .character-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .field-panel .character-card-meta { font-size: 13px; }
+  .field-panel .wiki-category-tab { padding-inline: 8px; }
+}
+
+.field-panel .wiki-category-tab.active small { color: inherit; }
+.field-panel .artifact-catalog-group-board button {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+  background: transparent;
+}
+.field-panel .artifact-catalog-recipe-artifact { padding: 0; }

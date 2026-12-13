@@ -33,13 +33,15 @@ export const ArtifactCatalogBrowser = {
   name: 'ArtifactCatalogBrowser',
   components: { ArtifactGridBoard, ArtifactStatSummary, CoreArtifactCatalogBrowser },
   props: {
+    initialArtifactId: { type: String, default: '' },
+    openArtifact: Function,
     state: { type: Object, required: true },
     t: { type: Object, required: true },
     getArtifact: { type: Function, required: true }
   },
   data() {
     return {
-      selectedArtifactId: '',
+      selectedArtifactId: this.initialArtifactId,
       groupBoardColumns: MIN_GROUP_COLUMNS
     };
   },
@@ -241,6 +243,7 @@ export const ArtifactCatalogBrowser = {
       return [{ artifactId: artifact.id, x: 0, y: 0, width: orientation.width, height: orientation.height }];
     },
     selectArtifact(artifactId) {
+      if (this.openArtifact) return this.openArtifact(artifactId);
       this.selectedArtifactId = artifactId;
     },
     clearSelection() {
@@ -300,7 +303,8 @@ export const ArtifactCatalogBrowser = {
   },
   template: `
     <core-artifact-catalog-browser
-      :groups="artifactGroups"
+      :groups="initialArtifactId ? [] : artifactGroups"
+      :artifact-label="artifactName"
       :count="artifacts.length"
       :selected-item="selectedCatalogItem"
       :selected-recipe="selectedRecipe"

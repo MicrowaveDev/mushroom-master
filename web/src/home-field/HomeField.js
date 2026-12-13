@@ -6,7 +6,7 @@ import { fallback, fieldBuild } from './eligibility.js';
 export const HomeField = !fieldBuild ? null : {
   name: 'HomeField',
   components: { FieldWindow },
-  props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena'],
+  props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
   emits: ['classic', 'picker'],
   data() {
     const player = this.state.bootstrap.player?.id;
@@ -169,18 +169,20 @@ export const HomeField = !fieldBuild ? null : {
       </div>
       <div class="field-hud">
         <div class="field-info">
-          <button ref="stats" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
-            :aria-expanded="drawer === 'stats'" :disabled="busy" @click="openDrawer('stats')">
+          <button ref="squad" data-testid="field-squad" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
+            :aria-expanded="drawer === 'squad'" :disabled="busy" @click="openDrawer('squad')">
             <img v-if="hero?.imagePath" :src="stats.activePortraitUrl || hero.imagePath" alt="">
             <span><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
               <small v-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>
-              <span class="field-sr">{{ t.homeFieldDrawerStats }}</span>
+              <span class="field-sr">{{ t.fieldSquad }}</span>
             </span>
           </button>
-          <div class="field-values">
+          <button ref="wallet" class="field-values" data-testid="field-wallet" aria-controls="field-panel"
+            aria-haspopup="dialog" :aria-expanded="drawer === 'wallet'" :disabled="busy" @click="openDrawer('wallet')">
+            <span class="field-sr">{{ t.fieldWallet }}</span>
             <div>{{ t.progressionCurrency }} <b>{{ stats.progressionCurrency || 0 }}</b></div>
             <div>{{ t.profileCurrency }} <b>{{ spores }}</b></div>
-          </div>
+          </button>
           <button ref="menu" class="field-menu" aria-controls="field-panel" data-testid="field-menu" aria-haspopup="dialog"
             :aria-label="t.fieldMenu" :aria-expanded="drawer === 'menu'" :disabled="busy"
             @click="openDrawer('menu')">≡</button>
@@ -194,7 +196,8 @@ export const HomeField = !fieldBuild ? null : {
           </button>
         </div>
       </div>
-      <FieldWindow ref="windows" :state="state" :t="t" :get-mushroom="getMushroom"
+      <FieldWindow ref="windows" :actions="actions" :activity-groups="activityGroups" :spores="spores"
+        :get-artifact="getArtifact" :resolve-wallet-surface="resolveWalletSurface" :state="state" :t="t" :get-mushroom="getMushroom"
         :portrait-position="portraitPosition" :stats="stats" :journey="journey"
         :status="hero ? (arena.run ? t.fieldActive : t.fieldNew) : t.homeArenaPickMushroom"
         @cover="cover" @rustle="field?.journey()" @classic="$emit('classic')" />

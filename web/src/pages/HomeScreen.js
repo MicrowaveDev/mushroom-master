@@ -24,7 +24,7 @@ export const HomeScreen = {
   name: 'HomeScreen',
   components: HomeField ? { CoreHomeScreen, HomeField } : { CoreHomeScreen },
   props: [
-    'startFieldRun', 'resumeFieldRun', 'state', 't', 'activeMushroom', 'builderTotals',
+    'fieldActions', 'activityGroups', 'startFieldRun', 'resumeFieldRun', 'state', 't', 'activeMushroom', 'builderTotals',
     'renderArtifactFigure', 'getArtifact', 'getMushroom',
     'describeRun', 'formatDelta', 'formatArtifactBonus', 'portraitPosition', 'portraitPositionFor'
   ],
@@ -128,7 +128,8 @@ export const HomeScreen = {
   template: `
     <HomeField :key="normalizedState.bootstrap.player?.id + ':' + normalizedState.bootstrap.activeCharacterId" v-if="policy.immersive" :t="normalizedText" :state="normalizedState"
       :get-mushroom="getMushroom" :portrait-position="portraitPosition"
-      :perform-arena="performArena" @picker="openRoster" @classic="state.classicHome = true" />
+      :activity-groups="activityGroups" :actions="fieldActions" :get-artifact="getArtifact"
+      :resolve-wallet-surface="resolveWalletSurface" :perform-arena="performArena" @picker="openRoster" @classic="state.classicHome = true" />
     <button v-if="policy.canOpen && state.classicHome" type="button" class="secondary"
       data-testid="home-field-reopen" @click="state.classicHome = false">{{ t.homeFieldOpen }}</button>
     <CoreHomeScreen v-if="!policy.immersive"
