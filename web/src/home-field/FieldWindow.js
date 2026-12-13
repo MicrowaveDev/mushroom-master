@@ -190,6 +190,12 @@ export const FieldWindow = {
       <template #close><svg v-if="pages.length > 1" class="field-back" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </svg><span v-else>×</span></template>
+      <Teleport v-if="top === 'shop'" to="#field-panel > header">
+        <span class="catalog-balance" data-testid="catalog-balance">
+          <img src="/achievements/last_spore.png" :alt="t.profileCurrency">
+          {{ spores }}
+        </span>
+      </Teleport>
       <div v-for="page in [...parked.slice(0, 1), ...panels]" :key="page.token" v-show="page === panels.at(-1)" class="field-panel" :data-page="page.name">
         <template v-if="page.name === 'menu'">
           <nav class="field-links" :aria-label="t.fieldMenu">

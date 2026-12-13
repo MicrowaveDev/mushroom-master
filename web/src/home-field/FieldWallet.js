@@ -187,7 +187,7 @@ export const FieldWallet = {
       </p>
     </template>
     <FieldCatalog v-else-if="!walletPage" :state="state" :t="t" :hero="hero" :portraits="portraits"
-      :progress="progress" :spores="spores" :preview="page.entry?.item" @fighter="fighter=$event"
+      :progress="progress" :preview="page.entry?.item" @fighter="fighter=$event"
       @preview="(origin,item) => $emit('preview',origin,{fighter:hero.id,item})" @buy="selectSkin">
       <GachaPackCard v-for="pack in packs" :key="pack.id" :pack="pack" card-class="purse-pack">
         <template #actions="{ actions: choices }">

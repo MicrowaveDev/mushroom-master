@@ -36,5 +36,57 @@
       "../home-field-h9/raw/frames/suggest-placement.png": "d295e27ee4a63b8d7642a3d9a12479f3ff7010c446bd108540196952b140cbc7",
       "../home-field-h10/raw/frames/insets-375.png": "56c54ed572a147a7b28f1150c363457e2049f795a0d9ce606be2f7d2da189343"
     }
+  },
+  "AC6": {
+    "status": "PASS",
+    "check": "Header balance and return",
+    "sha256": {
+      "raw/checkout-ui/348-ru-skins.png": "7df4f7588fc83796aa407dd6d8f921c3848d529784b0aa5ab18f5a27a921a229"
+    }
+  },
+  "AC7": {
+    "status": "PASS",
+    "check": "Price placement",
+    "sha256": {
+      "raw/checkout-ui/348-ru-preview.png": "7844af4566f069ba2fb0893cccd1bbbede83f1096b04e42691aa64f7449c7611"
+    }
+  },
+  "AC8": {
+    "status": "PASS",
+    "check": "Six fighters on two widths and locales",
+    "sha256": {
+      "raw/checkout-ui/1440-en-catalog-axilin.png": "f75ed667a2b50ea1a149a981d3bb08eb6ec23665911e8388aa20f9eea02fdca7",
+      "raw/checkout-ui/1440-en-catalog-dalamar.png": "a7c4ef9b5d50c774bc872d45fc07ed90bfbdd027bc32d0b01414b27d39261b47",
+      "raw/checkout-ui/1440-en-catalog-kirt.png": "d9e875054f077a58402158e03ce092d87326ec3766df611f3b1b701ba4e34ceb",
+      "raw/checkout-ui/1440-en-catalog-lomie.png": "ccff47b2518f27a56e82dd612a548af8281d41c0f9b7d4e5cca2841e7e815e38",
+      "raw/checkout-ui/1440-en-catalog-morga.png": "ee2bb72bb8f8e19adcbd0f293ccc80781e3008670aa4baba4acf9da6b7069378",
+      "raw/checkout-ui/1440-en-catalog-thalla.png": "ed6142ed5e22db6bcc9403cfa2ae657090a5bb7f8c21e4f673aa925ce1f62646",
+      "raw/checkout-ui/1440-ru-catalog-axilin.png": "b0860455e62ebeb5436ea5b7c12e6f80a81628429c7ddeed215dd68b6e25e0e2",
+      "raw/checkout-ui/1440-ru-catalog-dalamar.png": "8fdf2ea26dafc637e01d4a56c64aeea61bf81d9020d8a57cae33174cd96d4ac3",
+      "raw/checkout-ui/1440-ru-catalog-kirt.png": "1d7a041347352fd22b54b6323720fc92728d305fb2d113510aaff834685734ae",
+      "raw/checkout-ui/1440-ru-catalog-lomie.png": "75efffbd8b5c54c8f2a9a55e502347026c226ee37ff7ba71ffaae5a81b8eb67a",
+      "raw/checkout-ui/1440-ru-catalog-morga.png": "ba7b3762484e7a04585f92c24d12e95c361d1afe23229af084ae16d4741287c1",
+      "raw/checkout-ui/1440-ru-catalog-thalla.png": "0a196e25f4894097ce76431c66b5384a3fa0ccee020d8f0117cb85712cbef39b",
+      "raw/checkout-ui/348-en-catalog-axilin-last.png": "68775f141d0926d18feebd12fa9c33a0ad823a91983eb52540838b33dd9bfd0d",
+      "raw/checkout-ui/348-en-catalog-axilin.png": "967b4927a42668f7dc974da96f695d12d4ad31a90507b9c4f0fdc277c084f26b",
+      "raw/checkout-ui/348-en-catalog-dalamar-last.png": "a63920b4277b8b0d52682d0a11123befdee64a4e190dd8d89b33db68a7dd17d4",
+      "raw/checkout-ui/348-en-catalog-dalamar.png": "4aaaa1ed2d3006db5f1bca9d40ef9f861607374df00887d77eec71c94b0ec942",
+      "raw/checkout-ui/348-en-catalog-kirt.png": "befae709a7492e137af04a003ed31d01f105c2f42a997a7eb888d3c43c52357b",
+      "raw/checkout-ui/348-en-catalog-lomie-last.png": "ae2e12b9767293ce4ddc2b0fba7b168262163758814198f3ea534e48bdab1b24",
+      "raw/checkout-ui/348-en-catalog-lomie.png": "bef42f24ec9a236f9fc3e925c3636e2d50e1686937417de6a6f24f487f419313",
+      "raw/checkout-ui/348-en-catalog-morga.png": "a897ed15520656fcbb83e9d9a4d55763c934a5f676bbb13beff666e174eeef32",
+      "raw/checkout-ui/348-en-catalog-thalla-last.png": "f1bcef82a5d63e49a900ffc70d8ba9fa6a6a50b818f9879d86db3bb422db4c0d",
+      "raw/checkout-ui/348-en-catalog-thalla.png": "0c073f2cd3a556d7343fc77b30732b50d20a8ede670f9690afe462be5ddc9e13",
+      "raw/checkout-ui/348-ru-catalog-axilin-last.png": "f2013b9d25b6fa196443f1a7ff9596aa104d3284b747d9ce0c5e4beef0e0b807",
+      "raw/checkout-ui/348-ru-catalog-axilin.png": "9ab1cabe3cea907626ddb5d450bff112ceffa74f73334ebaedcd8b35504f2f68",
+      "raw/checkout-ui/348-ru-catalog-dalamar-last.png": "121f4a2be4f328a49a96f9fd68b2fa0300fa3acf06f2ab2b987bdacdf86931a6",
+      "raw/checkout-ui/348-ru-catalog-dalamar.png": "a50ac3c6d7e988a5de6312a3e71ca35ae9c9a3f95e73abf66e8c502f91c9c3c3",
+      "raw/checkout-ui/348-ru-catalog-kirt.png": "fb96acc4671cb29726677c8ab17a1f50ee08fde435a8d93497248d973a3af2ac",
+      "raw/checkout-ui/348-ru-catalog-lomie-last.png": "7ebf1c7cb1a3873283e6f33ac6a9e0fb1c668feeaa1e3341098af6fc48da10a7",
+      "raw/checkout-ui/348-ru-catalog-lomie.png": "cc3fa378e0234d501895d73afd22b5d95357a34c8072e299b76ad4f02189dd00",
+      "raw/checkout-ui/348-ru-catalog-morga.png": "7c5f8ebf1fcdd82a131ed8dec236fe0f81178ba6729b1e29964fbfcc845a9bc1",
+      "raw/checkout-ui/348-ru-catalog-thalla-last.png": "c9e7a6088299cbd2de665ed40b53acca317a86943ffc02de61ad4c435627d2de",
+      "raw/checkout-ui/348-ru-catalog-thalla.png": "f0aeb85acf15d9026306165d2ffeb09e208031ae7ec3cc466fb549e987560933"
+    }
   }
 }

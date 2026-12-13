@@ -305,6 +305,8 @@ test('[Req 4-X, 14-F] buy from the shop preview and return to the same tile', as
   await page.goto('/home?field=1');
   await page.getByTestId('field-menu').click();
   await page.getByTestId('field-shop').click();
+  const balance=page.getByTestId('catalog-balance');
+  await expect(balance).toHaveText('5000');
   const tiles=page.locator('[data-page=shop] article');
   const first=tiles.first();
   const second=tiles.nth(1);
@@ -319,6 +321,7 @@ test('[Req 4-X, 14-F] buy from the shop preview and return to the same tile', as
   await expect(buy).toContainText(String(item.price));
   const view=first.locator('.catalog-view');
   await view.click();
+  await expect(balance).toHaveCount(0);
   const submit=page.locator('.catalog-preview .squad-gold');
   await submit.click();
   expect((await get()).wallet.balances.soft_coin).toBe(5000);
@@ -329,6 +332,7 @@ test('[Req 4-X, 14-F] buy from the shop preview and return to the same tile', as
   await expect(page.locator('.catalog-preview [data-skin]')).toHaveText('Надет');
   await back.click();
   await expect(view).toBeFocused();
+  await expect(balance).toHaveText(String(5000-item.price));
   await expect(view).toBeInViewport({ratio:1});
   await expect(first.locator('[data-skin]')).toHaveAttribute('data-skin',id);
   await expect(first.locator('[data-skin]')).toHaveText('Надет');
@@ -360,3 +364,49 @@ test('[Req 4-X/Y] low balance opens top-up without a second store or purchase', 
   await expect(buy).toBeFocused();
   expect((await get()).wallet.balances.soft_coin).toBe(before.wallet.balances.soft_coin);
 });
+
+for (const [width,height] of [[348,620],[1440,900]]) {
+  for (const lang of ['ru','en']) test('[Req 14-F] catalog portraits ' + width + ' ' + lang, async ({ page,request }) => {
+    await page.setViewportSize({width,height});
+    const { get } = await setup(page,request,lang);
+    const { progression } = await get();
+    await enter(page);
+    await page.getByTestId('wallet-skins').click();
+    const panel = page.locator('[data-page=shop]');
+    const balance = page.locator('dialog > header .catalog-balance');
+    await expect(balance).toHaveText('0');
+    await expect(balance).toBeInViewport({ratio:1});
+    const title = await page.locator('dialog > header h2').boundingBox();
+    expect((await balance.boundingBox()).x).toBeGreaterThanOrEqual(title.x+title.width-1);
+    const fighters = await panel.locator('select option').evaluateAll(nodes => nodes.map(node => node.value));
+    expect(fighters).toHaveLength(6);
+    for (const id of fighters) {
+      await panel.locator('select').selectOption(id);
+      const images = panel.locator('article .forest-portrait');
+      await expect(images).toHaveCount(progression[id].portraits.length);
+      await panel.evaluate(el => { el.scrollTop = 0; });
+      const name = [width,lang,'catalog',id].join('-');
+      await shot(page,name);
+      for (const buy of await panel.locator('.squad-gold').all()) {
+        const label = await buy.locator('span').first().boundingBox();
+        const price = await buy.locator('.catalog-price').boundingBox();
+        expect(label.x + label.width,name).toBeLessThan(price.x);
+        expect(Math.abs(label.y + label.height/2 - price.y - price.height/2),name).toBeLessThan(1);
+      }
+      const visible = await images.evaluateAll(nodes => nodes.map(img => {
+        const {width,height} = img.getBoundingClientRect();
+        const scale = Math.max(width/img.naturalWidth,height/img.naturalHeight);
+        return { id:img.dataset.portrait, anchor:getComputedStyle(img).objectPosition, fraction:height/(scale*img.naturalHeight) };
+      }));
+      for (const crop of visible) {
+        expect(crop.anchor,name).toBe(crop.id === '1' ? '50% 33%' : '50% 0%');
+        expect(crop.fraction,name).toBeGreaterThanOrEqual(.55);
+      }
+      if (width === 348 && visible.length > 2) {
+        await panel.evaluate(el => { el.scrollTop = el.scrollHeight; });
+        await expect(images.last()).toBeInViewport({ratio:1});
+        await shot(page,name+'-last');
+      }
+    }
+  });
+}

@@ -12,7 +12,6 @@
   flex-wrap: wrap;
 }
 .catalog .catalog-tabs button, .catalog select { flex: 1; min-width: 0; }
-.catalog .catalog-tabs span { padding-inline: 5px; font-variant-numeric: tabular-nums; }
 .catalog span img { width: 20px; height: 20px; }
 .catalog label { color: var(--mist); font-size: .9rem; gap: 12px; }
 .field-panel .catalog :is(select,button) {
@@ -39,14 +38,53 @@
   border: 1px solid #c4b17870;
   background: linear-gradient(155deg,#274b37,#0a2923 65%);
 }
-.catalog article .forest-portrait { width: 100%; height: clamp(112px,22dvh,190px); object-fit: cover; border-radius: 12px; background: #faf4df; }
+.catalog article .forest-portrait {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.1;
+  min-height: clamp(112px,22dvh,190px);
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 12px;
+  background: #faf4df;
+}
+/* The first skin series has extra scenery above the dolls. */
+.catalog:not(.catalog-preview) .forest-portrait[data-portrait="1"] { object-position: center 33%; }
 .catalog h3 { margin: 2px 0; font: 700 1.1rem/1.12 var(--hud-heading); color: var(--cream); overflow-wrap: anywhere; text-align: center; }
 .field-panel .catalog button.catalog-view { color: #d1e7d9; background: #173d33; border: 1px solid #668a79; }
 .catalog article strong, .field-panel .catalog button[aria-disabled=true] {
   background: transparent; color: var(--mist); border: 0; font-size: .875rem; cursor: default;
 }
-.catalog article button.squad-gold { color: #442207; background: linear-gradient(#ffe59b,#ffb342); border: 1px solid #ffd176; }
-.catalog article button.squad-gold span { gap: 2px; }
+.field-panel .catalog article button.squad-gold {
+  padding: 5px;
+  min-height: 46px;
+  gap: clamp(5px, 2vw, 14px);
+  color: #46200b;
+  font: 800 1.125rem/1.1 var(--hud-heading);
+  background: radial-gradient(ellipse at 50% 0%, #fff2ac, transparent 80%), linear-gradient(#ffc457, #f3a030);
+  border: 1px solid #e5a33c;
+  box-shadow: inset 0 2px 1px #fff4b9, inset 0 -3px 3px #b7602059, 0 2px #774214;
+}
+.catalog article .catalog-price {
+  background: #593114;
+  color: #fff0c2;
+  padding: 5px 7px;
+  border-radius: 8px;
+  font: 800 .875rem/1.2 var(--hud-copy);
+  font-variant-numeric: tabular-nums;
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+.catalog article .catalog-price img { width: 17px; height: 17px; }
+.catalog article button.squad-gold:active { transform: translateY(2px); }
+@media (max-width: 410px) {
+  .field-panel .catalog:not(.catalog-preview) article button.squad-gold {
+    font-size: 1rem;
+    gap: 5px;
+    padding-inline: 3px;
+  }
+  .catalog:not(.catalog-preview) article .catalog-price { font-size: .8125rem; padding-inline: 4px; }
+}
 .catalog button:focus-visible { outline: 2px solid #fff1a6; outline-offset: 1px; }
 .catalog-sample { padding: 16px 3px 4px; }
 .catalog-sample .recap-frame {
@@ -59,7 +97,7 @@
   color: var(--honey);
 }
 .catalog-preview .catalog-grid { grid-template-columns: 1fr; }
-.catalog-preview article .forest-portrait { width: auto; max-width: 100%; aspect-ratio: auto; justify-self: center; object-fit: contain; object-position: center!important; height: min(44dvh,420px); }
+.catalog-preview article .forest-portrait { width: auto; max-width: 100%; aspect-ratio: auto; justify-self: center; object-fit: contain; object-position: center; min-height: 0; height: min(44dvh,420px); }
 .catalog-preview .catalog-sample { padding: 28px 7px 4px; }
 .catalog-preview .recap-frame { font-size: 1.6rem; aspect-ratio: 1.5; }
 .catalog-preview small { margin-bottom: 8px; color: var(--mist); }

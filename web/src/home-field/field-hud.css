@@ -273,3 +273,16 @@
   box-shadow: none;
   color: var(--honey);
 }
+
+.field-dialog > header .catalog-balance {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 16px;
+  background: #03211bb3;
+  color: var(--cream);
+  font: 800 1rem/1.2 var(--hud-copy);
+  font-variant-numeric: tabular-nums;
+}
+.catalog-balance img { width: 22px; height: 22px; }

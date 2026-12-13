@@ -30,3 +30,15 @@ FIELD_WALLET_OUTPUT=.agent/tasks/field-catalog/raw/final npx playwright test --c
 | AC3 | home-field-navigation, отсутствие покупки рамки и возврат | ../home-field-h3/raw/navigation/390-ru-frame-preview.png |
 | AC4 | home-field-community, home-field-navigation, home-field-squad | ../home-field-h3/raw/navigation/390-ru-notifications.png, ../home-field-h3/raw/navigation/390-ru-squad.png |
 | AC5 | home-field-workshop B1, home-field-arena, home-field-surfaces | ../home-field-h9/raw/frames/suggest-placement.png, ../home-field-h10/raw/frames/insets-375.png |
+
+## Корректировка витрины на 726cdc8
+
+AC6–AC8. 17 сценариев прошли. Проверены обновление баланса в шапке после покупки, отдельная подложка цены, выравнивание подписи и стоимости, область кадра и доступность нижнего ряда при прокрутке. Вручную сверены лица 6 бойцов в RU и EN. Фотографии первой серии смещены вниз по исходнику на 33% от доступной обрезки. Иллюстрации выровнены по верху. Примерка показывает полный исходник. Сборки Classic и closed-pilot прошли check-build.mjs.
+
+Команда для воспроизведения новых снимков из корня игры
+
+```sh
+FIELD_WALLET_OUTPUT=.agent/tasks/field-catalog/raw/checkout-ui npx playwright test --config=tests/game/playwright.config.js --retries=0 home-field-wallet.spec.js
+```
+
+Снимки AC6 и AC7 — raw/checkout-ui/348-ru-skins.png, raw/checkout-ui/348-ru-preview.png. AC8 — raw/checkout-ui/{348,1440}-{ru,en}-catalog-*.png. Исходная галерея raw/final оставлена для сравнения.

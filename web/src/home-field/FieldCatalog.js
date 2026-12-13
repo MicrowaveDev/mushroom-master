@@ -1,5 +1,4 @@
 import { RecapFrame, recapFrames, defaultFrame } from './RecapFrame.js';
-import { replayPortraitConfig } from '../replay-portrait-config.js';
 import './catalog.css';
 
 const copy = {
@@ -13,7 +12,7 @@ const copy = {
 
 export const FieldCatalog = {
   components: { RecapFrame },
-  props: ['state', 't', 'spores', 'hero', 'portraits', 'progress', 'preview'],
+  props: ['state', 't', 'hero', 'portraits', 'progress', 'preview'],
   emits: ['fighter', 'preview', 'buy'],
   data: () => ({ victory: new URL('./recap/thalla-cleared.png', import.meta.url).href, frames: recapFrames, defaultFrame, category: 'skins', failed: [] }),
   watch: { category() { this.failed = []; } },
@@ -28,7 +27,6 @@ export const FieldCatalog = {
     }
   },
   methods: {
-    replayPortraitConfig,
     name(item) { return item[this.lang] || item.name?.[this.lang] || item.name?.en || item.name; },
     available(item) { return !item.unlocked && item.purchaseAvailable && Number.isFinite(item.price ?? item.cost) && (item.price ?? item.cost) >= 0; },
     status(item) {
@@ -44,7 +42,6 @@ export const FieldCatalog = {
         <div class="catalog-tabs" role="group" :aria-label="t.shop">
           <button v-for="key in ['skins','frames']" :key="key" :data-testid="'catalog-'+key"
             :aria-pressed="category===key" @click="category=key">{{ key==='skins' ? t.fieldSkins : labels.frames }}</button>
-          <span><img src="/achievements/last_spore.png" :alt="t.profileCurrency"> {{ spores }}</span>
         </div>
         <label v-if="category==='skins'">{{ labels.fighter }}
           <select :value="hero.id" @change="$emit('fighter',$event.target.value)">
@@ -61,7 +58,7 @@ export const FieldCatalog = {
               <div class="catalog-win"><b v-if="preview">{{ lang==='ru' ? 'Победа' : 'Victory' }}</b><img :src="victory" alt=""></div>
             </RecapFrame>
           </div>
-          <img v-else class="forest-portrait" :style="{objectPosition: replayPortraitConfig(hero.id,item.id).imagePosition}"
+          <img v-else class="forest-portrait" :data-portrait="item.id"
             :src="item.path" :alt="name(item)">
           <h3>{{ name(item) }}</h3>
           <small v-if="preview">{{ item.art ? labels.only : name(hero) }}</small>
@@ -70,7 +67,10 @@ export const FieldCatalog = {
           <button v-if="!item.art" :class="{ 'squad-gold': available(item) }" :data-skin="item.id"
             :aria-disabled="!available(item)" :aria-label="name(item)+' · '+(available(item) ? labels.buy+' · '+(item.price ?? item.cost)+' '+t.profileCurrency : status(item))"
             @click="available(item) && $emit('buy',$event.currentTarget,item)">
-            <template v-if="available(item)">{{ labels.buy }} <span><img src="/achievements/last_spore.png" alt="">{{ item.price ?? item.cost }}</span></template>
+            <template v-if="available(item)">
+              <span>{{ labels.buy }}</span>
+              <span class="catalog-price"><img src="/achievements/last_spore.png" alt="">{{ item.price ?? item.cost }}</span>
+            </template>
             <template v-else>{{ status(item) }}</template>
           </button>
           <strong v-else>{{ status(item) }}</strong>
