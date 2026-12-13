@@ -31,7 +31,7 @@ async function open(page, request) {
 async function geometry(page) {
   const boxes = [];
   for (const node of [page.getByTestId('gate-arena'), page.getByTestId('gate-journey'),
-    page.locator('.field-hero'), page.locator('.field-info .field-values'), page.getByTestId('field-menu'), ...await page.locator('.field-actions button').all()]) {
+    page.locator('.field-hero'), page.locator('.field-info .field-values'), page.getByTestId('field-notifications'), page.getByTestId('field-menu'), ...await page.locator('.field-actions button').all()]) {
     await expect(node).toBeInViewport({ ratio: 1 });
     await node.click({ trial: true });
     const b = await node.boundingBox();
@@ -78,11 +78,6 @@ for (const [size, viewport] of Object.entries(sizes)) {
       expect(page.url()).toContain(prep);
       const resumed = new URL(page.url()).pathname;
       expect(mutations).toEqual([start]);
-      const assets = [];
-      page.on('request', req => {
-        const path = new URL(req.url()).pathname;
-        if (path.startsWith('/home-field/')) assets.push(path);
-      });
       await page.getByRole('button', { name: /abandon|покинуть/i }).click();
       await page.getByRole('button', { name: /abandon with penalty|покинуть со штрафом/i }).click();
       await expect(page.locator('.run-complete-card')).toBeVisible();
@@ -91,6 +86,13 @@ for (const [size, viewport] of Object.entries(sizes)) {
       const catalog = Promise.withResolvers();
       await page.route('**/api/app-config', route => catalog.resolve(route), { times: 1 });
       const refreshed = page.waitForResponse('**/api/bootstrap');
+      // Measure the return to Home. The recap itself renders a mushroom
+      // from /home-field/props (rewards.css) before the user presses Home.
+      const assets = [];
+      page.on('request', req => {
+        const path = new URL(req.url()).pathname;
+        if (path.startsWith('/home-field/')) assets.push(path);
+      });
       await page.locator('.run-complete-card').getByRole('button', { name: /home|домой/i }).click();
       const route = await catalog.promise;
       await expect(page).toHaveURL(/\/home\?field=1$/);

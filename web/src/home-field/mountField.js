@@ -247,10 +247,10 @@ class Meadow extends Phaser.Scene {
       const room = area.y + area.height - feet.y;
       const side = room < 78 && area.width >= 400;
       this.game.events.emit('field-layout', targets, {
-        x: feet.x + Math.min(115, Math.max(50, view.zoom * 178)),
-        y: feet.y + (side ? 0 : Math.min(32, room - 70)),
+        x: side ? feet.x + 60 : feet.x,
+        y: feet.y + (side ? 0 : Math.min(40, room - 54)),
         labelX: feet.x - (side ? 118 : 0),
-        labelY: feet.y + (side ? -16 : Math.min(90, room - 38)),
+        labelY: feet.y + (side ? -16 : Math.min(58, room - 38)),
         side
       });
     };

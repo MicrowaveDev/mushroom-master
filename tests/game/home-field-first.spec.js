@@ -56,7 +56,8 @@ for (const mobile of [true, false]) test.describe(mobile ? 'touch' : 'mouse', ()
     else await page.mouse.click(x, y);
     await expect(hint).toHaveCount(0);
     await expect(ring).toHaveCount(0);
-    expect((await foot()).x).toBeGreaterThan(start.x);
+    expect(goal.y).toBeGreaterThan(start.y);
+    expect((await foot()).y).toBeGreaterThan(start.y);
     await captureScreenshot(page, shots, size + '-step.png', { description: 'First movement towards the grass clears both cues.' });
     await expect.poll(async () => Math.abs((await foot()).x - goal.x)).toBeLessThan(4);
     await expect.poll(async () => Math.abs((await foot()).y - goal.y)).toBeLessThan(4);
@@ -98,7 +99,11 @@ for (const setting of ['system', 'player']) {
     const b = await ring.boundingBox();
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     await expect(hint).toHaveCount(0);
-    expect((await foot()).x).toBeGreaterThan(896);
+    const target = await stage.evaluate((el, b) => el.fieldGame.scene.scenes[0].view.invert({
+      x: b.x + b.width / 2, y: b.y + b.height / 2
+    }), b);
+    expect(Math.abs((await foot()).x - target.x)).toBeLessThan(4);
+    expect(Math.abs((await foot()).y - target.y)).toBeLessThan(4);
     expect(await page.evaluate(() => window.battles)).toBe(0);
     await visit();
     await expect(hint).toHaveCount(0);

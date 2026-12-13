@@ -3,107 +3,24 @@
   --hud-heading: "Woodland Alegreya", Georgia, serif;
   --hud-copy: "Woodland Nunito", Arial, sans-serif;
 }
-.field-shell .field-info button {
-  border-color: #a4b6889e;
-  box-shadow: 0 2px 5px #12210d44;
-}
-.field-shell .field-info button:hover { border-color: var(--honey); }
-.field-info .field-hero strong { font: 700 1.125rem/1.1 var(--hud-heading); }
-.field-info .field-hero small,
-.field-shell .field-info .field-values div {
-  font: 600 .8125rem/1.2 var(--hud-copy);
-}
-.field-info .field-hero > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.field-shell .field-info .field-values b {
-  font: 700 1rem/1.15 var(--hud-copy);
-  font-variant-numeric: tabular-nums;
-}
 .field-shell .field-gate span {
   border-color: transparent;
-  background: #193d30e8;
+  background: linear-gradient(90deg, transparent, #0d2d25df 12% 88%, transparent);
+  border-radius: 0;
+  box-shadow: none;
   color: #dee5d6;
   font: 600 clamp(.75rem, 1.6cqw, 1.125rem)/1.35 var(--hud-copy);
-  padding: 1px 8px;
+  padding: 2px 14px;
 }
 .field-shell .field-gate--arena span {
-  background: #653619;
+  background: linear-gradient(#714024, #3e2016);
+  border-radius: 4px 4px 10px 10px;
+  box-shadow: 0 2px 3px #26170ea6;
+  font-family: var(--hud-heading);
   border-color: #f8dd9b;
   color: var(--cream);
   font-size: clamp(.8125rem, 1.6cqw, 1.125rem);
   font-weight: 750;
-}
-.field-shell .field-hint {
-  font-family: var(--hud-copy);
-  font-weight: 600;
-  border-color: transparent;
-}
-.field-shell .field-hint:not(.field-hint-side) { padding: 5px 11px; }
-.field-shell .field-hud .field-main { font-family: var(--hud-heading); }
-.field-shell .field-main small { font: 500 .8125rem/1.2 var(--hud-copy); }
-.field-main small b { font-variant-numeric: tabular-nums; }
-
-/* The left pair shares a silhouette but keeps two independent focus targets. */
-.field-info .field-bell + .field-menu { margin-left: 0; }
-.field-bell img { display: block; margin: auto; object-fit: contain; }
-@container (max-width: 650px) {
-  .field-shell .field-info {
-    display: grid;
-    grid-template-columns: minmax(0, max-content) minmax(5.5rem, 1fr) 53px 53px;
-    align-items: stretch;
-    gap: 0;
-  }
-  .field-shell .field-info .field-menu { margin-left: 7px; align-self: center; }
-  .field-shell .field-info button.field-hero {
-    border-radius: 25px 0 0 25px;
-    border-right: 0;
-    padding: 4px 10px 4px 6px;
-    gap: 6px;
-  }
-  .field-shell .field-info .field-face { width: 34px; height: 34px; }
-  .field-shell .field-info .field-hero strong { font-size: 1rem; }
-  .field-shell .field-info .field-hero small { font-size: .75rem; }
-  .field-shell .field-info button.field-values {
-    display: grid;
-    grid-template-columns: minmax(0, max-content);
-    justify-content: center;
-    gap: 0;
-    padding: 4px 17px 4px 7px;
-    border-radius: 0 25px 25px 0;
-    border-left-color: #aac09555;
-  }
-  .field-shell .field-info button.field-values div {
-    display: grid;
-    grid-template-columns: 19px 1fr;
-    gap: 6px;
-    border: 0;
-    padding: 0;
-  }
-  .field-shell .field-info .field-values b {
-    font-size: .9375rem;
-    text-align: right;
-  }
-  .field-shell .field-info .field-values img {
-    display: block;
-    width: 19px;
-    height: 19px;
-    grid-row: auto;
-  }
-  .field-shell .field-info .field-values div span {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-}
-@container (max-width: 20rem) {
-  .field-shell .field-info { grid-template-columns: 1.1fr 1fr 51px 51px; }
-  .field-shell .field-info .field-menu { margin-left: 5px; }
-  .field-shell .field-info .field-face { display: none; }
-  .field-shell .field-info .field-hero strong { font-size: .9rem; }
-  .field-shell .field-info button.field-hero { padding-inline: 6px; }
-  .field-shell .field-info button.field-values { padding-inline: 4px 16px; }
-  .field-shell .field-info .field-values b { font-size: .8125rem; }
 }
 @media (max-height: 500px) {
   .field-shell .field-gate span { font-size: 11px; padding-inline: 3px; }
@@ -177,3 +94,180 @@
   background: linear-gradient(110deg, #365638, #102f28 68%);
 }
 .field-frames img { width: 40%; }
+
+.field-shell .field-hud { bottom: calc(var(--fb) + var(--gap)); }
+.field-utilities {
+  align-self: flex-end;
+  display: flex;
+  gap: 7px;
+}
+.field-utilities button.field-menu, .field-dock {
+  color: var(--honey);
+  background: linear-gradient(155deg, #21473cf7, #102f29f5 60%, #0a231e);
+  border: 1px solid #bbab69;
+  box-shadow: 0 3px #051d17c9, 0 5px 9px #00170d69, inset 0 2px 1px #f8f1b718;
+}
+.field-utilities button.field-menu {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  margin: 0;
+}
+.field-utilities button:focus-visible { outline-color: #fff1a6; outline-offset: -3px; }
+.field-bell img { display: block; margin: auto; object-fit: contain; }
+.field-dock {
+  position: relative;
+  align-self: center;
+  width: min(100%, 392px);
+  padding: 7px 12px 12px;
+  border-radius: 20px;
+  pointer-events: auto;
+}
+.field-dock::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 5px);
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, #fff4b6, #b17a21);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 3px #21392c;
+}
+.field-dock .field-info { justify-content: space-between; gap: 4px; margin-bottom: 6px; }
+.field-dock .field-info button {
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  border: 0;
+  padding: 0;
+  min-height: 46px;
+  border-radius: 12px;
+  gap: 10px;
+}
+.field-dock .field-info button:hover, .field-utilities button:hover { background-color: #ffffff12; }
+.field-dock .field-info .field-hero { padding-inline: 2px; min-width: 0; }
+.field-dock .field-hero > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.field-dock .field-face {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #ffe3a0;
+  outline-color: #755334;
+  box-shadow: 0 2px 6px #00150890;
+}
+.field-dock .field-hero strong { font: 800 1.0625rem/1.1 var(--hud-heading); }
+.field-dock .field-hero small { font: 700 .75rem/1.35 var(--hud-copy); }
+.field-dock .field-info .field-values {
+  position: relative;
+  flex: none;
+  padding-inline: 14px 4px;
+  gap: 14px;
+}
+.field-dock .field-values::before {
+  content: '';
+  position: absolute;
+  inset: 8px auto 8px 0;
+  border-left: 1px solid #b2b58766;
+}
+.field-dock .field-info .field-values div {
+  display: flex;
+  border: none;
+  padding: 0;
+  gap: 4px;
+  align-items: center;
+}
+.field-dock .field-info .field-values img { display: block; width: 24px; height: 24px; }
+.field-dock .field-info .field-values b, .field-dock .field-main small b {
+  font: 800 1rem/1.2 var(--hud-copy);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.field-dock .field-actions { width: 100%; min-width: 0; }
+.field-dock .field-actions .field-main {
+  border: 2px solid #e5a33c;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 0%, #fff2ac, transparent 80%), linear-gradient(#ffc457, #f3a030);
+  box-shadow: inset 0 2px 1px #fff4b9, inset 0 -4px 3px #b7602059, 0 3px #774214;
+  min-height: 54px;
+  padding: 5px 10px;
+  gap: clamp(8px, 4vw, 18px);
+  font: 800 1.25rem/1.1 var(--hud-heading);
+  color: #46200b;
+}
+.field-dock .field-actions .field-main small {
+  border: none;
+  background: #663915;
+  color: #fff0c2;
+  border-radius: 9px;
+  padding: 5px 9px;
+  font: 700 .75rem/1.4 var(--hud-copy);
+}
+.field-dock .field-main small b { font-size: inherit; margin-left: 2px; }
+.field-dock .field-actions .field-main:is([aria-disabled=true],:disabled) {
+  color: #f2f4dd;
+  background: linear-gradient(#557563, #375548);
+  border-color: #799582;
+  box-shadow: 0 3px #0a1c14;
+}
+.field-dock .field-actions .field-main:is([aria-disabled=true],:disabled) small { background: #15382b; }
+.field-dock .field-main:active { transform: translateY(2px); }
+@container (max-width: 23rem) {
+  .field-dock .field-info .field-values { gap: 8px; padding-left: 9px; }
+  .field-dock .field-info .field-values b { font-size: .875rem; }
+  .field-dock .field-info .field-values img { width: 21px; height: 21px; }
+}
+@container (max-width: 20rem) {
+  .field-dock .field-info .field-values { flex-direction: column; align-items: start; gap: 2px; }
+  .field-dock .field-actions .field-main { font-size: 1rem; gap: 7px; padding-inline: 4px; }
+}
+@media (max-height: 500px) and (min-width: 460px) {
+  .field-utilities button.field-menu { min-height: 44px; height: 44px; width: 44px; }
+  .field-dock .field-info button { min-height: 44px; }
+  .field-dock { width: min(100%, 720px); display: flex; align-items: center; gap: 10px; padding: 2px 9px 4px; }
+  .field-dock .field-info { flex: 1; margin: 0; }
+  .field-dock .field-actions { width: 44%; }
+  .field-dock .field-actions .field-main { min-height: 44px; font-size: 16px; gap: 6px; padding: 2px 3px; }
+  .field-dock .field-info .field-values { gap: 5px; padding-left: 6px; }
+  .field-dock .field-info .field-values b { font-size: 13px; }
+  .field-dock .field-info .field-values img { width: 18px; height: 18px; }
+}
+.field-shell .field-hint {
+  font-family: var(--hud-copy);
+  font-weight: 700;
+  border: none;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, #0c2e22ce 14% 86%, transparent);
+  text-shadow: 0 1px 3px #142a16;
+}
+.field-shell .field-hint:not(.field-hint-side) { padding: 5px 25px; }
+.field-shell .field-ring {
+  width: 21px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #fff3bd;
+  box-shadow: 0 0 0 4px #ffeb9c4a, 0 0 12px #ffdd6c, inset 0 0 6px #fff39670;
+}
+.field-ring::before {
+  content: '';
+  position: absolute;
+  bottom: 10px;
+  left: 5px;
+  width: 7px;
+  height: 7px;
+  background: #fff7ce;
+  transform: rotate(45deg);
+  box-shadow: 0 0 7px #ffdf5e;
+}
+@media (max-width: 480px) {
+  .field-dialog:has([data-page=notifications]) > header h2 { min-width: 0; overflow-wrap: anywhere; }
+  .field-dialog:has([data-page=notifications]) > header h2::after { display: none; }
+}
+
+/* Large balances keep their digits together, even in compact landscape. */
+.field-dock .field-info .field-values.field-long-values {
+  flex-direction: column;
+  align-items: start;
+  gap: 1px;
+}
+.field-dock .field-info .field-long-values img { width: 18px; height: 18px; }
+.field-dock .field-info .field-long-values b { font-size: .8125rem; }

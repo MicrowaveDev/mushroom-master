@@ -54,7 +54,8 @@ for (const touch of [true, false]) test.describe(touch ? 'touch' : 'keyboard', (
     await expect(hint).toHaveCount(0);
     await shot('step');
     if (!touch) await page.keyboard.up('ArrowRight');
-    expect((await foot()).x).toBeGreaterThan(origin.x);
+    const axis = touch ? 'y' : 'x';
+    expect((await foot())[axis]).toBeGreaterThan(origin[axis]);
     expect(Date.now() - t0).toBeLessThan(5000);
     for (const second of [2, 3, 4, 5]) {
       await at(second * 1000);
@@ -66,10 +67,16 @@ for (const touch of [true, false]) test.describe(touch ? 'touch' : 'keyboard', (
     if (!touch) {
       // Reach the first HUD control from the stage via native tab order.
       for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+      await expect(id('field-notifications')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(menu).toBeFocused();
+      await page.keyboard.press('Tab');
       await expect(page.locator('.field-hero')).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(page.getByTestId('field-wallet')).toBeFocused();
+      await expect(id('field-wallet')).toBeFocused();
       await page.keyboard.press('Tab');
+      await expect(action).toBeFocused();
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+Tab');
       await expect(menu).toBeFocused();
     }
     await activate(menu);

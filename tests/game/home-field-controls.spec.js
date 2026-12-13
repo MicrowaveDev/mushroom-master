@@ -83,7 +83,7 @@ for (const size of Object.keys(sizes)) {
     await expect(action).toHaveAccessibleName(active ? 'Продолжить' : 'Войти на арену');
     await expect(gate).toHaveAccessibleName(await action.locator('#field-command').innerText());
     const boxes = [];
-    for (const node of [page.getByTestId('gate-arena'), page.getByTestId('gate-journey'), page.locator('.field-hero'), page.locator('.field-info .field-values'), page.getByTestId('field-menu'),
+    for (const node of [page.getByTestId('gate-arena'), page.getByTestId('gate-journey'), page.locator('.field-hero'), page.locator('.field-info .field-values'), page.getByTestId('field-notifications'), page.getByTestId('field-menu'),
       ...await page.locator('.field-actions button').all()]) {
       await expect(node).toBeInViewport({ ratio: 1 });
       await node.click({ trial: true });

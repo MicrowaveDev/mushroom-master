@@ -123,7 +123,7 @@ async function checkLayout(page, stage, height = page.viewportSize().height) {
     expect(caption.x + caption.width).toBeLessThanOrEqual(box.x + box.width);
     boxes.push(caption);
   }
-  for (const node of [...await page.locator('.field-info > *').all(), ...await page.locator('.field-actions button').all()]) {
+  for (const node of [...await page.locator('.field-info > *, .field-utilities > *').all(), ...await page.locator('.field-actions button').all()]) {
     await expect(node).toBeInViewport({ ratio: 1 });
     if (await node.evaluate(el => el.matches('button'))) await node.click({ trial: true });
     boxes.push(await node.boundingBox());

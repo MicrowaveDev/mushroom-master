@@ -1,0 +1,18 @@
+{
+  "stage": "UI-C2-panel",
+  "issue": 11,
+  "base": "689a7648fd99e28cec7e7ac1dc6c17b8924b1501",
+  "reviewer": "review_c2hud",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "14c319d8f3a4a21f8261fc9915e6a4f33c17b2616c80aadc8d00225b64bfe30a",
+  "verifiedFiles": 217,
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": "PASS · 348-ru-closed, large-closed, 1440-en-closed match variant В. 17px balance clearance, targets >=44px.",
+    "AC2": "PASS · 390-prompt, step, 5s, short-insets and 480-balances. Hero reaches marker, prompt clears, landscape single row.",
+    "AC3": "PASS · 348-ru-large-bell, resume, limit, empty and after.log. Close 46/46 in 20 states. Picker, shop and focus return.",
+    "AC4": "PASS · Both builds, 679/679 unit, 32/32 browser, 97 sidecars without broken images or horizontal overflow. Revised tests retain coordinate, focus and load checks."
+  },
+  "issues": [],
+  "limits": "Physical Telegram remains separate."
+}

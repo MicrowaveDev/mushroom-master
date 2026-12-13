@@ -169,25 +169,7 @@ export const HomeField = !fieldBuild ? null : {
         <span v-if="!ready" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
       <div class="field-hud">
-        <div class="field-info">
-          <button ref="squad" data-testid="field-squad" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
-            :aria-expanded="drawer === 'squad'" :disabled="busy" @click="openDrawer('squad')">
-            <span v-if="hero?.imagePath" class="field-face">
-              <img :src="stats.activePortraitUrl || hero.imagePath" alt=""
-                :class="{ 'field-skin': stats.activePortrait && stats.activePortrait !== 'default' }"
-                :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }">
-            </span>
-            <span><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
-              <small v-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>
-              <span class="field-sr">{{ t.fieldSquad }}</span>
-            </span>
-          </button>
-          <button ref="wallet" class="field-values" data-testid="field-wallet" aria-controls="field-panel"
-            aria-haspopup="dialog" :aria-expanded="drawer === 'wallet'" :disabled="busy" @click="openDrawer('wallet')">
-            <span class="field-sr">{{ t.fieldWallet }}</span>
-            <div><img src="/achievements/season_silver_thread.png" alt=""><span>{{ t.progressionCurrency }}</span><b>{{ stats.progressionCurrency || 0 }}</b></div>
-            <div><img src="/achievements/last_spore.png" alt=""><span>{{ t.profileCurrency }}</span><b>{{ spores }}</b></div>
-          </button>
+        <div class="field-utilities">
           <button ref="notifications" class="field-menu field-bell" data-testid="field-notifications"
             aria-controls="field-panel" aria-haspopup="dialog" :aria-label="t.notifications"
             :aria-expanded="drawer === 'notifications'" :disabled="busy" @click="openDrawer('notifications')">
@@ -202,13 +184,36 @@ export const HomeField = !fieldBuild ? null : {
           </button>
         </div>
         <div class="field-play" data-testid="field-play"></div>
-        <div class="field-actions">
-          <div data-tutorial-host="home"></div>
-          <button class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
-            :aria-disabled="arena.locked" aria-labelledby="field-command" aria-describedby="field-daily" @click="activate('arena')">
-            <span id="field-command">{{ failed ? t.fieldRetry : action }}</span>
-            <small id="field-daily">{{ t.fieldBattles }} <b>{{ arena.allowance || t.unlimited }}</b></small>
-          </button>
+        <div class="field-dock">
+          <div class="field-info">
+            <button ref="squad" data-testid="field-squad" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
+              :aria-expanded="drawer === 'squad'" :disabled="busy" @click="openDrawer('squad')">
+              <span v-if="hero?.imagePath" class="field-face">
+                <img :src="stats.activePortraitUrl || hero.imagePath" alt=""
+                  :class="{ 'field-skin': stats.activePortrait && stats.activePortrait !== 'default' }"
+                  :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }">
+              </span>
+              <span><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
+                <small v-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>
+                <span class="field-sr">{{ t.fieldSquad }}</span>
+              </span>
+            </button>
+            <button ref="wallet" class="field-values" data-testid="field-wallet"
+              :class="{ 'field-long-values': stats.progressionCurrency >= 100000 || spores >= 100000 }" aria-controls="field-panel"
+              aria-haspopup="dialog" :aria-expanded="drawer === 'wallet'" :disabled="busy" @click="openDrawer('wallet')">
+              <span class="field-sr">{{ t.fieldWallet }}</span>
+              <div><img src="/achievements/season_silver_thread.png" alt=""><span class="field-sr">{{ t.progressionCurrency }}</span><b>{{ stats.progressionCurrency || 0 }}</b></div>
+              <div><img src="/achievements/last_spore.png" alt=""><span class="field-sr">{{ t.profileCurrency }}</span><b>{{ spores }}</b></div>
+            </button>
+          </div>
+          <div class="field-actions">
+            <div data-tutorial-host="home"></div>
+            <button class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
+              :aria-disabled="arena.locked" aria-labelledby="field-command" aria-describedby="field-daily" @click="activate('arena')">
+              <span id="field-command">{{ failed ? t.fieldRetry : action }}</span>
+              <small id="field-daily">{{ t.fieldBattles }} <b>{{ arena.allowance || t.unlimited }}</b></small>
+            </button>
+          </div>
         </div>
       </div>
       <FieldWindow ref="windows" :actions="actions" :activity-groups="activityGroups" :spores="spores"
