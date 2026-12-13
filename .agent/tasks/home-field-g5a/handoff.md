@@ -1,0 +1,6 @@
+# G5a → G7 · #11
+Use a fresh build including web/src/home-field/clearing.js from raw/product.sha256 on a05649e1a997d50f7e6fa2d38d557e4f16c9cd6d. Supersedes G6 only for the soft lateral canopy. Recompute build digests before QA. Keep the G6 interaction audit as the behavioral baseline. Existing physical Telegram checks, pilot exception and #12 remain separate. No G7 work performed.
+
+From mushroom-master use npm run game:start, authenticate, select Thalla, open /home?field=1. Compare ../home-field-g6/raw/screenshots/{1440,390}.png to raw/screenshots/{1440,390}.png after JSON. Check the silhouettes above the amber and violet mushrooms and beside both sprouts. For motion use raw/audit/{390,1440}-{idle,step,5s}.png. The lateral backdrop uses 24 upright, softly overlapping copies of the existing dark bush. Each leans by at most 0.14 radians. Top and foreground texture positions, light, worn paths and grass retain the same random sequence. Soft offscreen crops are intentional.
+
+Reproduce G5a via bash .agent/tasks/home-field-g5a/check.sh in a disposable checkout containing prior proof. Run node .agent/tasks/home-field-g5a/compare.mjs at the repo root for draw parity against a05649e. Keep older proof paths isolated when reusing specs.

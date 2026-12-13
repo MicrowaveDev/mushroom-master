@@ -49,13 +49,15 @@ export function clearing(scene, map, objects) {
       ctx.translate(foot.x, near ? front.y : rear.y);
       ctx.scale(side, 1);
       for (let i = 0; i < 12; i++) {
-        const size = unit * (300 + random() * 400);
-        const x = i < 6 ? radius * random() : radius + size * (0.18 + random() * 0.32);
-        const offset = i < 6 ? -size * 0.29 - random() * 55 : random() * (front.y - rear.y) * 0.56;
+        // Keep four samples per bush so the rest of the meadow stays fixed.
+        const flank = i >= 6;
+        const size = unit * (flank ? 360 + random() * 340 : 300 + random() * 400);
+        const x = flank ? radius + size * (0.29 + random() * 0.27) : radius * random();
+        const offset = flank ? random() * (front.y - rear.y) * 0.6 : -size * 0.29 - random() * 55;
         ctx.save();
         ctx.translate(x, near ? -offset : offset);
-        ctx.rotate(i < 6 ? (random() - 0.5) * 0.42 : -Math.PI / 2 + random() * 0.6);
-        ctx.globalAlpha = i < 6 ? 0.55 : 0.25;
+        ctx.rotate((random() - 0.5) * (flank ? 0.28 : 0.42));
+        ctx.globalAlpha = flank ? 0.25 : 0.55;
         ctx.drawImage(image, -size / 2, -size / 2, size, size);
         ctx.restore();
       }

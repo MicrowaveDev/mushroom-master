@@ -1,0 +1,59 @@
+{
+  "base": "a05649e1a997d50f7e6fa2d38d557e4f16c9cd6d",
+  "stage": "G5a",
+  "revision": "raw/product.sha256",
+  "commands": [
+    "bash .agent/tasks/home-field-g5a/check.sh",
+    "node .agent/tasks/home-field-g5a/compare.mjs",
+    "npm run game:start",
+    "npm run game:build",
+    "npm run game:test",
+    "PLAYWRIGHT_SPEC=home-field-camera.spec.js npm run game:test:e2e",
+    "PLAYWRIGHT_SPEC='home-field-{audit,first,movement}.spec.js' npm run game:test:e2e",
+    "node .agent/tasks/home-field-g5a/sidecars.mjs",
+    "git diff --check"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "input.log",
+        "g6.log",
+        "auth.log",
+        "tested.log",
+        "../check.sh"
+      ],
+      "finding": "G6 PASS, isolated APFS copy and SQLite. Checked 905 old proof hashes before and after. Removed clones."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "screenshots/{1440,390}.png",
+        "audit/{390,1440}-{idle,step,5s}.png",
+        "sidecars.log"
+      ],
+      "finding": "Compared with ../home-field-g6/raw/screenshots at both sizes. Side bushes previously pointed inward. Now upright, overlapping at staggered heights with light passing through. Ring and paths remain open in motion."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "compare.log",
+        "camera.log",
+        "field.log",
+        "product.sha256"
+      ],
+      "finding": "All 24 lateral draws within 0.14 rad of upright. Command hashes excluding only lateral translation, angle and image draws match base on 390, 1440, 568 with and without the dark bush. No asset, input, map or UI changes. Both reduced motion preferences, collision, redirect and HUD verified."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "build.log",
+        "unit.log",
+        "camera.log",
+        "field.log",
+        "../handoff.md"
+      ],
+      "finding": "Build with existing size/import warnings, 673 unit and 19 Playwright passed. Earlier concurrent preview could not bind port 3321, reran sequentially. Final results staged under final/ before moving to raw/. Independent review in verdict.json."
+    }
+  }
+}

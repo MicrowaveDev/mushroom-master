@@ -1,0 +1,18 @@
+{
+  "stage":"G5a",
+  "issue":11,
+  "base":"a05649e1a997d50f7e6fa2d38d557e4f16c9cd6d",
+  "reviewer":"review_g5a",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"91f9c3fb754c97da753e6c30b19b4813e629d265475036534b81de795467d917",
+  "verdict":"PASS",
+  "verification":"Independent read-only review. 86/86 hashes. Evidence relative to raw/ except repository files.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":"input.log, g6.log, auth.log, tested.log, ../check.sh","finding":"База a05649e, G6 PASS. Повторно сверил 905 прежних хешей. Временных копий G5a не осталось."},
+    "AC2":{"status":"PASS","evidence":"screenshots/{1440,390}.png, audit/{1440,390}-{step,5s}.png, sidecars.log","finding":"Проверил 30 пар JSON/PNG и сравнил кадры с G6 после чтения JSON. Кроны вверх, основания на разных высотах, мягкая глубина краёв сохранена. Герой, кольцо и тропы открыты."},
+    "AC3":{"status":"PASS","evidence":"compare.log, camera.log, field.log, web/src/home-field/clearing.js:51–63","finding":"Повторил compare.mjs на трёх размерах с кустом и без него. У 24 боковых копий наклон до 0,14 рад. Остальные команды совпадают с базой. Проверены обе настройки reduced motion, блокировка, перенаправление и ввод у обоих ворот."},
+    "AC4":{"status":"PASS","evidence":"build.log, unit.log, camera.log, field.log, ../handoff.md","finding":"По журналам сборка, 673/673 unit, 19/19 Playwright. Повторил git diff --check и sidecars.mjs. Для G7 предусмотрена свежая сборка."}
+  },
+  "findings":[],
+  "risks":["Physical Telegram and integrated G7 performance checks excluded."]
+}

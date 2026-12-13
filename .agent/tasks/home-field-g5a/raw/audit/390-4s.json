@@ -1,0 +1,19 @@
+{
+  "screenshot": "390-4s.png",
+  "description": "4s · 4001 ms since prompt observation",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "scrollHeight": 844,
+    "clientHeight": 844,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}
