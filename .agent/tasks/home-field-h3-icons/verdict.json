@@ -1,0 +1,45 @@
+{
+    "stage": "H3-icons",
+    "issue": 11,
+    "base": "99575eda7aef3121a8cd1e830465e500e8a2c920",
+    "reviewedFiles": "raw/reviewed.sha256",
+    "verdict": "PASS",
+    "reviewer": "review_h3_icons",
+    "manifestSha256": "3c725d55e18a043895374ec0675aacbf044c93e5951654cfe71ded7b9e4d5055",
+    "files": 32,
+    "criteria": {
+        "AC1": {
+            "status": "PASS",
+            "evidence": "../home-field-h3/verdict.json, raw/before.sha256",
+            "finding": "Проверены 258 хешей H3, включая 6 файлов на базе 99575eda. Черновик, SVG и артефакты сохранены."
+        },
+        "AC2": {
+            "status": "PASS",
+            "evidence": "prompts.json, .agent/artifact-image-workspace/raw/h3-icons/*.png",
+            "finding": "Во всех пяти запросах приложены четыре образца. Оригиналы побайтно совпадают с выходами встроенного image_gen."
+        },
+        "AC3": {
+            "status": "PASS",
+            "evidence": "web/src/home-field/woodland/*.png, raw/390.png",
+            "finding": "Все пять сюжетов, цвета и силуэты соответствуют заданию. Две книги легко различимы. Объём, блики и контуры согласованы с артефактами. Рамок и надписей нет."
+        },
+        "AC4": {
+            "status": "PASS",
+            "evidence": "check.sh, raw/check.log",
+            "finding": "Независимый повтор подтвердил совпадение пикселей, 150×150 RGBA, заполнение 41,44–56,36%, поля от 9 px. Проверка отвергла непрозрачный угловой пиксель во всех пяти случаях."
+        },
+        "AC5": {
+            "status": "PASS",
+            "evidence": "raw/{375,390,1440}.{json,png}",
+            "finding": "Просмотрены JSON и три листа. На 44 и 48 px нет ореолов и обрезки. Шестерня и дом различимы на 22–26 px. Для деталей окна предпочтительны 26 px."
+        },
+        "AC6": {
+            "status": "PASS",
+            "evidence": "spec.md, evidence.md, evidence.json, handoff.md, raw/reviewed.sha256",
+            "finding": "Сверены 32 из 32 хешей и SHA-256 манифеста. Команды и соответствия для H3a указаны."
+        }
+    },
+    "issues": [],
+    "requiredChanges": [],
+    "scope": "Статическая графика. Интеграция, сборки и проверка в игре остаются H3a."
+}

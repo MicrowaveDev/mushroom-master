@@ -1,0 +1,3 @@
+# H3-icons → H3a
+После сверки из корня Mushroom командой `shasum -a 256 -c .agent/tasks/home-field-h3-icons/raw/reviewed.sha256` передать H3a пять web/src/home-field/woodland/*.png. В FieldWindow соответствия profile → journal, friends → friends, wiki → library, settings → settings, classic → classic. Сохранить gold, opening_bell_spore, ferment_phial. Размеры 44–48 px, для нижней строки предпочтительно 26 px (у двери лучше различимо окно). Родные поля уже включены. Не добавлять в инвентарь.
+Проверено на статическом стекле. Проверить живые фоны, фокус, подписи RU/EN, сборки и поведение в H3a. SVG и подключение остаются у H3a. Не публиковать raw. После возобновления H3a сравнение с исходным деревом raw/before.sha256 относится только к замороженному черновику.

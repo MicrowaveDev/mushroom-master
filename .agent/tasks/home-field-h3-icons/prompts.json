@@ -1,0 +1,62 @@
+[
+  {
+    "name": "journal",
+    "prompt": "Use case: style-transfer. Paint ONE original small fantasy game menu item in the exact art style of the four supplied inventory PNGs. Use them only for brushwork, line weight, color shading and volume. Subject: Closed chunky warm reddish chestnut leather diary, three-quarter view, slightly tilted, thick cream page block visible along bottom and right. A single LARGE curved golden writing feather diagonally across the cover, clearly separated from leather. Match docs/artifact-image-style-prompt.md: chunky compact hand-painted cel shading with broad facets, deep warm brown ink outline around the whole object, saturated luminous midtones, warm cream highlights, rich shadow planes like the bell and flask, minimal detail. Square canvas, centered object fills about 85% in both axes with clear margins. At 44 pixels silhouette comes first. No text, letters, marks, decorative frame, scenery, ground shadow, outside glow, particles, sketch noise, thin strokes or realistic textures. True transparent background.",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "web/public/artifacts/ferment_phial.png",
+      "web/public/artifacts/flash_cap.png",
+      "web/public/artifacts/opening_bell_spore.png",
+      "web/public/artifacts/settling_guard.png"
+    ],
+    "output": "exec-268da174-6591-4bc8-a148-612a7d6a8dfe.png"
+  },
+  {
+    "name": "friends",
+    "prompt": "Use case: style-transfer. Paint ONE original small fantasy game menu item in the exact art style of the four supplied inventory PNGs. Use them only for brushwork, line weight, color shading and volume. Subject: Two friendly plump mushroom companions touching cheek to cheek as one tight cluster. Taller left has a vermilion red cap, shorter right has a bright sky blue cap. Both have a couple big cream spots, warm ivory stems with simple dark dot eyes and little smiles. No limbs. Match docs/artifact-image-style-prompt.md: chunky compact hand-painted cel shading with broad facets, deep warm brown ink outline around the whole object, saturated luminous midtones, warm cream highlights, rich shadow planes like the bell and flask, minimal detail. Square canvas, centered object fills about 85% in both axes with clear margins. At 44 pixels silhouette comes first. No text, letters, marks, decorative frame, scenery, ground shadow, outside glow, particles, sketch noise, thin strokes or realistic textures. True transparent background.",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "web/public/artifacts/ferment_phial.png",
+      "web/public/artifacts/flash_cap.png",
+      "web/public/artifacts/opening_bell_spore.png",
+      "web/public/artifacts/settling_guard.png"
+    ],
+    "output": "exec-a37e55a3-e72f-4f4b-a673-5b1d1bdbc4cf.png"
+  },
+  {
+    "name": "library",
+    "prompt": "Use case: style-transfer. Paint ONE original small fantasy game menu item in the exact art style of the four supplied inventory PNGs. Use them only for brushwork, line weight, color shading and volume. Subject: An OPEN substantial old folio facing us, nearly square compact proportions. Bright blank ivory pages sweeping up like wings along a deep central fold, chunky dark teal binding clearly visible around the edges, one broad red ribbon bookmark hanging from the middle. Match docs/artifact-image-style-prompt.md: chunky compact hand-painted cel shading with broad facets, deep warm brown ink outline around the whole object, saturated luminous midtones, warm cream highlights, rich shadow planes like the bell and flask, minimal detail. Square canvas, centered object fills about 85% in both axes with clear margins. At 44 pixels silhouette comes first. No text, letters, marks, decorative frame, scenery, ground shadow, outside glow, particles, sketch noise, thin strokes or realistic textures. True transparent background.",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "web/public/artifacts/ferment_phial.png",
+      "web/public/artifacts/flash_cap.png",
+      "web/public/artifacts/opening_bell_spore.png",
+      "web/public/artifacts/settling_guard.png"
+    ],
+    "output": "exec-bed35e23-7bcd-4b6b-8d0d-dbd038bc47fb.png"
+  },
+  {
+    "name": "settings",
+    "prompt": "Use case: style-transfer. Paint ONE original small fantasy game menu item in the exact art style of the four supplied inventory PNGs. Use them only for brushwork, line weight, color shading and volume. Subject: Perfectly front-facing chunky brass cogwheel with EIGHT very distinct thick square teeth and deep gaps in its silhouette, one bold circular emerald green center cabochon. Absolutely plain. Instantly legible as settings at 22px. Match docs/artifact-image-style-prompt.md: chunky compact hand-painted cel shading with broad facets, deep warm brown ink outline around the whole object, saturated luminous midtones, warm cream highlights, rich shadow planes like the bell and flask, minimal detail. Square canvas, centered object fills about 85% in both axes with clear margins. At 44 pixels silhouette comes first. No text, letters, marks, decorative frame, scenery, ground shadow, outside glow, particles, sketch noise, thin strokes or realistic textures. True transparent background.",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "web/public/artifacts/ferment_phial.png",
+      "web/public/artifacts/flash_cap.png",
+      "web/public/artifacts/opening_bell_spore.png",
+      "web/public/artifacts/settling_guard.png"
+    ],
+    "output": "exec-b5c48ab6-d598-4689-9b93-149602913b3f.png"
+  },
+  {
+    "name": "classic",
+    "prompt": "Use case: style-transfer. Paint ONE original small fantasy game menu item in the exact art style of the four supplied inventory PNGs. Use them only for brushwork, line weight, color shading and volume. Subject: A single cozy woodland mushroom cottage, front view, big russet orange mushroom cap roof with three large cream spots over a squat ivory stalk house with a LARGE arched dark wooden doorway and one warm yellow round window. Very simple silhouette legible at 22px. No ground. Match docs/artifact-image-style-prompt.md: chunky compact hand-painted cel shading with broad facets, deep warm brown ink outline around the whole object, saturated luminous midtones, warm cream highlights, rich shadow planes like the bell and flask, minimal detail. Square canvas, centered object fills about 85% in both axes with clear margins. At 44 pixels silhouette comes first. No text, letters, marks, decorative frame, scenery, ground shadow, outside glow, particles, sketch noise, thin strokes or realistic textures. True transparent background.",
+    "transparent_background": true,
+    "referenced_image_paths": [
+      "web/public/artifacts/ferment_phial.png",
+      "web/public/artifacts/flash_cap.png",
+      "web/public/artifacts/opening_bell_spore.png",
+      "web/public/artifacts/settling_guard.png"
+    ],
+    "output": "exec-f1fda6ba-fc89-4979-9d4c-eced53eede13.png"
+  }
+]
