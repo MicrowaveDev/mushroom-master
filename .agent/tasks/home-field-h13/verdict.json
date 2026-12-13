@@ -1,0 +1,30 @@
+{
+  "stage": "H13",
+  "issue": 11,
+  "base": "6e1b2e862bd6dc585f6a3035c4442d18a3b945e1",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "/root/review",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "e3114af69a3ea4e1a4b02f694cb92207f6982aecf590a1f4d092f1ecc192e91f",
+  "verifiedFiles": 5246,
+  "verdict": "CHANGES",
+  "scope": "Локальный Chromium, текущий closed-pilot и ordinary. Изменения продукта и ядра отсутствуют. Телефоны, реальные платежи, внешняя авторизация, исследование игроков и решение о лимите остаются отдельными проверками.",
+  "verification": "Независимый ревьюер повторил inputs.py, proof.py, performance.py и проверку SHA-256, сверил diff и базы. Просмотрел JSON перед PNG, в том числе walk0–5 на обоих размерах. Сборки и E2E проверил по результатам без повторного запуска.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["inputs.py","raw/before.log","raw/after.log"],"finding":"15 PASS, 4957 строк с учётом исторических blob."},
+    "AC2": {"status":"PASS","evidence":["raw/final-{production,validation,core,unit,all-unit}.log","raw/{build,ordinary}.sha256","raw/served.log","pilot.sha256"],"finding":"700 и 695 файлов сборок, 234 пути HTTP, 532, 675 и 1209 успешных проверок."},
+    "AC3": {"status":"PASS","evidence":["raw/{full,repeat,final,final-list,final-camera,final-candidate}.log","tests/game/home-field-audit.spec.js","tests/game/home-field-recovery.spec.js"],"finding":"190 PASS, 1 штатный skip, отдельно 2+1 PASS. Обе поправки обоснованы. Проверены перевод, скрытие и фокус, точный перечень декора и 14 уникальных версионированных путей. Четыре исходных сбоя не требуют правки продукта."},
+    "AC4": {"status":"PASS","evidence":["journey.mjs","raw/gallery/{375,390,1440}/{recap,home,playback,again,returned}.json"],"finding":"Один автостарт, второй явный, мастерская без поля. Отдельное визуальное замечание H9."},
+    "AC5": {"status":"PASS","evidence":["raw/gallery/*/{pick,squad}-*.json","raw/gallery/*/{pick,squad}-*.png","raw/reselect.log"],"finding":"36 состояний, шесть портретов и действие. Единичный ранний сбой требует наблюдения."},
+    "AC6": {"status":"FAIL","evidence":["raw/repeat.log:549–594","raw/repeat/test-results/home-field-community-1280-*/error-context.md:33,60"],"finding":"При активном вызове в двух попытках две доступные роли dialog. Успешные повторы не исключают конфликт."},
+    "AC7": {"status":"FAIL","evidence":["raw/{pilot,dev,probe,reconnect,interrupt,interrupt-https,interrupt-g7}.log","raw/reconnect/*-{restoredNetwork,restoreTestKey}.{json,png}"],"finding":"Политики доступа и штатные ссылки проверены. Клиент теряет сессию после временной ошибки."},
+    "AC8": {"status":"PASS","evidence":["performance.py","raw/paired*.json","raw/disposal-*.json","raw/screenshots/{desktop,mobile}/walk*.json"],"finding":"Около 60 FPS за 30 с, один экземпляр на Home, ноль в мастерской и Classic. Текстуры 115 и 67, после освобождения ноль. Рост heap и сетевые задержки раскрыты."},
+    "AC9": {"status":"PASS","evidence":["gallery.html","raw/gallery.log","handoff.md","problems.md","verify-local.mjs"],"finding":"114 пар, хеши, отдельные риски и передача устройствам."}
+  },
+  "findings": [
+    {"priority":"P1","owners":["H12","H5","H9"],"location":"web/src/composables/useAuth.js:351–363","reproduce":"Вернуть 503 один раз на GET /api/bootstrap при reload мастерской, восстановить сеть и снова открыть /game-run/:id. На 390 и 1440 остаётся вход при валидном ключе. Быстрый переход /profile → /run-summary/:id также может оборвать bootstrap. Видно и на G7.","expected":"Сохранить действующий ключ и повторить загрузку того же забега без второго старта. Отдельно обрабатывать 401."},
+    {"priority":"P2","owners":["H6","H9"],"location":"tests/game/home-field-community.spec.js:35,194","reproduce":"1280×800, повтор обучения и EN, принять вызов, дождаться ready и unready соперника, открыть Home и Friends. В двух попытках пять секунд доступны два диалога. Причина и визуальное наложение не установлены.","expected":"Один диалог. Отложить подсказку до закрытия окна. Проверить порядок replayPending и home_ready при задержанном bootstrap."},
+    {"priority":"P3","owners":["H9"],"location":"raw/final/tasks/home-field-h9/raw/frames/selection.png","reproduce":"390×844, выбрать купленную Споровую Иглу в Хранилище. Меню перекрывает часть заголовка и кнопки закрытия подсказки. Обязательное действие доступно.","expected":"Развести поверхности или свернуть подсказку на время действия."}
+  ],
+  "next": "Координатор передаёт дефекты владельцам. После исправлений повторить H13 и независимое ревью на точных новых байтах."
+}

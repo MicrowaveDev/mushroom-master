@@ -1,0 +1,83 @@
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
+import { chromium } from '@playwright/test';
+import puppeteer from 'puppeteer';
+import express from 'express';
+import { once } from 'node:events';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { api, createSession } from '../../../tests/game/e2e-helpers.js';
+
+process.env.SQLITE_STORAGE = mkdtempSync(process.cwd() + '/tmp/field-f-') + '/pilot.sqlite';
+process.env.DATABASE_URL = '';
+process.env.NODE_ENV = 'development';
+process.env.HOME_FIELD_ENABLED = "true";
+process.env.HOME_FIELD_FORCE_FALLBACK = 'false';
+process.env.HOME_FIELD_RENDERER = 'phaser';
+const { createApp } = await import('../../../app/server/create-app.js');
+const backend = await createApp();
+const app = express();
+const dist = 'tmp/closed-pilot/dist';
+let ordinary = false;
+app.use((req, res, next) => ordinary ? backend(req, res, next) : next());
+app.use(express.static(dist));
+app.get(/^\/(?!api\/)[^.]*$/, (_, res) => res.sendFile('index.html', { root: dist }));
+app.use(backend);
+const server = app.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const baseURL = 'http://127.0.0.1:' + server.address().port;
+const browser = await chromium.launch({ executablePath: puppeteer.executablePath() });
+import fs from 'node:fs';
+import { waitForPrepReady } from '../../../tests/game/e2e-helpers.js';
+import {captureScreenshot,assertImagesLoaded,assertNoHorizontalOverflow} from '../../../tests/game/screenshot-capture.js';
+import {resetDevDb} from '../../../tests/game/e2e-helpers.js';
+const out='.agent/tasks/home-field-h13/raw/reconnect';
+try {
+ for(const [width,height] of [[390,844],[1440,900]]){
+  const page=await browser.newPage({baseURL,viewport:{width,height},hasTouch:width<720});
+  page.setDefaultTimeout(10000);
+  await resetDevDb(page.request);
+  await page.route('https://**',route=>route.abort());
+  let starts=0;
+  page.on('request',r=>{if(r.url().endsWith('/api/game-run/start'))starts++});
+  await page.goto('/');
+  await page.locator('.auth-actions .secondary').click();
+  await page.locator('.onboarding-card button').click();
+  await page.getByTestId('squad-thalla').click();
+  await page.getByTestId('squad-confirm').click();
+  await page.locator('.tutorial-popup-skip').click();
+  await waitForPrepReady(page);
+  await page.waitForLoadState('networkidle');
+  const key=await page.evaluate(()=>localStorage.getItem('sessionKey'));
+  const get=()=>api(page.request,key,'/api/bootstrap');
+  const initial=(await get()).activeGameRun;
+  const href=page.url();
+  assert.equal(new URL(href).pathname,'/game-run/'+initial.id);
+  const check=async label=>{
+   await page.waitForLoadState('networkidle');
+   const run=(await get()).activeGameRun;
+   const client=await page.evaluate(()=>Boolean(localStorage.getItem('sessionKey')));
+   const auth=await page.locator('.auth-actions').isVisible();
+   const workshop=await page.locator('.workshop').isVisible();
+   await assertImagesLoaded(page);
+   await assertNoHorizontalOverflow(page);
+   await captureScreenshot(page,out,width+'-'+label+'.png',{description:label+' · '+(auth?'Login displayed despite a valid server session':'Original workshop'),fullPage:false});
+   console.log('RESULT',JSON.stringify({width,label,client,auth,workshop,sameRun:initial.id===run.id,round:run.currentRound,starts}));
+   assert.equal(initial.id,run.id);
+   assert.equal(starts,1);
+  };
+  await page.reload({waitUntil:'networkidle'});
+  await waitForPrepReady(page);
+  await check('normal');
+  await page.route('**/api/bootstrap',r=>r.fulfill({status:503,json:{success:false,error:'Unavailable'}}),{times:1});
+  await page.reload({waitUntil:'networkidle'});
+  await check('bootstrap503');
+  await page.goto(href,{waitUntil:'networkidle'});
+  await check('restoredNetwork');
+  // In-memory key retained by the isolated test client only.
+  await page.evaluate(k=>localStorage.setItem('sessionKey',k),key);
+  await page.goto(href,{waitUntil:'networkidle'});
+  await waitForPrepReady(page);
+  await check('restoreTestKey');
+  await page.context().close();
+ }
+}finally{await browser.close();server.close()}

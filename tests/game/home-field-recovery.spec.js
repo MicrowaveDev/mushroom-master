@@ -174,7 +174,12 @@ for (const [size, viewport] of Object.entries(sizes)) {
     await page.setViewportSize(viewport);
     await page.goto('/home');
     await ready(page);
-    const assets = urls.filter(url => url.includes('/home-field/')).map(url => new URL(url));
+    const resources = urls.filter(url => url.includes('/home-field/')).map(url => new URL(url));
+    const decor = ['/home-field/terrain/edge_left_forest_01.png', '/home-field/terrain/edge_right_forest_01.png'];
+    if (size === 'mobile') decor.push('/home-field/props/mycelium_lantern_amber.png', '/home-field/props/mushroom_cluster_small_amber.png');
+    expect(resources.filter(url => !url.search).map(url => url.pathname).sort()).toEqual(decor.sort());
+    const assets = resources.filter(url => url.search);
+    expect(new Set(assets.map(url => url.pathname)).size).toBe(14);
     expect(assets).toHaveLength(14);
     const version = assets[0].searchParams.get('v');
     expect(version).toMatch(/^[a-f0-9]{8}-[a-f0-9]{16}$/);

@@ -76,6 +76,9 @@ for (const touch of [true, false]) test.describe(touch ? 'touch' : 'keyboard', (
     const en = page.getByRole('button', { name: 'EN', exact: true });
     await activate(en);
     await expect(en).toHaveAttribute('aria-pressed', 'true');
+    await expect(action).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
     await expect(action).toHaveAccessibleName('Enter Arena');
     expect(await foot()).toEqual(moved);
     await page.reload();

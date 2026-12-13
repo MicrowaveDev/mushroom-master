@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Арена грибов · Закрытый пилот</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#041d1b;color:#fff6da;font:16px/1.4 system-ui}
+header,main{margin:auto;max-width:1600px;padding:18px}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#082f2af5;border-bottom:1px solid #efce83c9}
+h1,h2{font:700 25px/30px Georgia;color:#ffdf91;margin:0}
+h1{flex:auto}
+h2{margin:24px 0 12px}
+select,button,a{background:#144c40;color:inherit;border:1px solid #efce83c9;border-radius:16px;padding:10px;min-height:46px;font:inherit}
+a{display:inline-block;text-decoration:none}
+button[aria-pressed=true]{background:#336652;color:#ffdf91}
+:focus-visible{outline:3px solid #fff1a6}
+section{display:grid;grid-template-columns:1fr 1fr 2.35fr;gap:16px;align-items:start}
+figure{margin:0;min-width:0}
+figure a:first-child{display:block;background:none;border:none;padding:0}
+img{display:block;width:100%;border-radius:10px}
+figcaption{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#c7eed6;margin-top:8px}
+@media(max-width:850px){section{grid-template-columns:1fr 1fr}figure:last-child{grid-column:1/-1}}
+@media(max-width:520px){section{display:block}figure{margin-bottom:12px}}
+</style>
+<header><h1>Арена грибов · H13</h1>
+<select aria-label="Раздел"><option>Первый забег</option><option>Поляна и журнал</option><option>Первый выбор</option><option>Отряд</option><option>Возврат</option></select>
+<button data-width="0">Все</button><button data-width="375">375</button><button data-width="390">390</button><button data-width="1440">1440</button></header>
+<main></main>
+<script>
+const heroes={thalla:'Тхалла',lomie:'Ломиэ',axilin:'Аксилин',kirt:'Кирт',morga:'Морга',dalamar:'Даламар'};
+const previews=stage=>Object.fromEntries(Object.entries(heroes).map(([id,name])=>[stage+'-'+id,name]));
+const chapters=[
+ {auth:'Вход',intro:'Обучение','pick-thalla':'Первый выбор',tutorial:'Подсказка',workshop:'Мастерская',book:'Книга',battle:'Арена',action:'Ход боя',rewards:'Итог раунда',next:'Следующий раунд',recap:'Итог забега',home:'Домой'},
+ {home:'Поляна',menu:'Меню','squad-thalla':'Отряд',wallet:'Кошелёк',profile:'Журнал',history:'История',record:'Раунды',playback:'Повтор',friends:'Друзья',leaderboard:'Рейтинг',notifications:'Уведомления',settings:'Настройки',wiki:'Библиотека',recipes:'Рецепты'},
+ previews('pick'),previews('squad'),{again:'Повторный вход на Арену',returned:'Домой после выхода со штрафом',classic:'Классика'}
+];
+const select=document.querySelector('select'),main=document.querySelector('main');
+let width=0;
+function show(){
+ for(const button of document.querySelectorAll('button'))button.setAttribute('aria-pressed',+button.dataset.width===width);
+ main.replaceChildren();
+ for(const [key,label] of Object.entries(chapters[select.selectedIndex])){
+  const title=document.createElement('h2'),row=document.createElement('section');
+  title.textContent=label;
+  main.append(title,row);
+  if(width)row.style.gridTemplateColumns='min(100%,'+width+'px)';
+  for(const w of width?[width]:[375,390,1440]){
+   const path='raw/gallery/'+w+'/'+key;
+   const fig=document.createElement('figure');
+   fig.innerHTML='<a href="'+path+'.png"><img loading="lazy" src="'+path+'.png" alt="'+label+' · '+w+'"></a><figcaption>'+w+' × '+({375:667,390:844,1440:900})[w]+'<a href="'+path+'.json">JSON</a></figcaption>';
+   row.append(fig);
+  }
+ }
+}
+select.onchange=show;
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{width=+button.dataset.width;show()};
+show();
+</script>
+</html>
