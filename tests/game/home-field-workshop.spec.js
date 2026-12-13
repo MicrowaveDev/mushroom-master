@@ -52,17 +52,18 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
   const {open, current} = await setup(page,request,['mycelium_vine','trefoil_sack','birchbark_hook','root_shell','burning_cap']);
   await open();
   await page.addStyleTag({content:':root { --tg-content-safe-area-inset-top:24px; --tg-safe-area-inset-bottom:12px; --tg-content-safe-area-inset-left:4px; --tg-safe-area-inset-right:4px; }'});
-  for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
+  for (const [width,height] of [[348,620],[375,667],[390,844],[1440,900],[1280,800]]) {
     await page.setViewportSize({width,height});
     await expect(page.locator('.app-header:visible,canvas')).toHaveCount(0);
     await expect(page.locator('.artifact-inventory-grid .cell')).toHaveCount(36);
+    await expect(page.locator('.shop-item-price')).toHaveCount(5);
     const nav = await page.locator('.game-prep-navigation').boundingBox();
     const board = await page.getByTestId('unified-grid').boundingBox();
     expect(nav.y).toBeGreaterThanOrEqual(30);
     expect(nav.y+nav.height).toBeLessThan(board.y);
     const ready = await page.locator('.prep-ready-btn').boundingBox();
     expect(ready.y + ready.height).toBeLessThanOrEqual(height-18);
-    for (const s of ['.prep-ready-btn','.recipe-trigger','.prep-actions .ghost','.offer-toggle','.artifact-shop-header button']) await reachable(page,s);
+    for (const s of ['.prep-ready-btn','.recipe-trigger','.workshop-menu-trigger','.offer-toggle','.artifact-shop-header button']) await reachable(page,s);
     expect(await page.locator('.workshop').evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0);
     for (const price of await page.locator('.shop-item-price').all()) {
       expect(await price.evaluate(el=>{
@@ -73,23 +74,32 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
     await shot(page,'insets-'+width);
   }
   await page.setViewportSize({width:390,height:844});
-  const icons = page.locator('.game-prep-navigation button');
+  const menu = page.getByTestId('workshop-menu');
+  await menu.press('Enter');
+  const icons = page.locator('.workshop-menu > button');
   await icons.first().focus();
   await page.keyboard.press('Tab');
   await expect(icons.nth(1)).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(icons.nth(2)).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(icons.last()).toBeFocused();
   await shot(page,'focus');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
   await page.getByTestId('prep-book').tap();
   await page.getByTestId('book-portal_cut_sickle').tap();
   await page.getByTestId('book-collapse').tap();
   await expect(page.getByTestId('prep-book')).toBeFocused();
-  for (const button of [icons.last(),icons.first(),icons.nth(1),page.locator('.prep-actions .ghost')]) {
-    await button.click();
+  for (const name of ['settings','notifications','friends','abandon']) {
+    await menu.click();
+    await page.getByTestId('workshop-'+name).click();
+    await expect(page.locator('.workshop-menu')).toHaveCount(0);
+    await expect(page.locator('[data-page='+name+']:visible')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(1);
     if (await page.locator('.confirm-penalty').isVisible()) await shot(page,'penalty');
     await page.keyboard.press('Escape');
-    await expect(button).toBeFocused();
+    await expect(menu).toBeFocused();
   }
   await page.getByTestId('prep-book').tap();
   await expect(page.locator('[data-testid=book-ingredients]:visible')).toBeVisible();
@@ -174,6 +184,20 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   const popup = page.getByTestId('tutorial-popup');
   await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
   await expect(popup).toContainText(/под рюкзаком|below the Backpack/i);
+  const menu = page.getByTestId('workshop-menu');
+  const writes = [];
+  const record = req => {
+    if (req.method() !== 'GET' && req.url().includes('/api/')) writes.push(req.method()+' '+new URL(req.url()).pathname);
+  };
+  page.on('request',record);
+  await menu.tap();
+  await expect(page.locator('.workshop-menu header button')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
+  await shot(page,'tutorial-return');
+  page.off('request',record);
+  expect(writes).toEqual([]);
   await page.getByTestId('prep-book').tap();
   await expect(page.locator('dialog[open]')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -183,6 +207,8 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(popup).toContainText(/размести предмет|place your item/i);
   await expect(page.locator('.tutorial-popup-skip')).toHaveCSS('color','rgb(56, 92, 54)');
   await shot(page,'tutorial');
+  await expect(page.locator('.container-item')).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByTestId('workshop-auto')).toBeVisible();
   await page.locator('.container-item').tap();
   await shot(page,'selection');
   await page.getByTestId('backpack-auto-place').tap();
@@ -271,4 +297,62 @@ test('[Req 8-A/D, 12-A] H9 isolated challenge reload and opponent ready', async 
   await expect(page.locator('.workshop .prep-opponent-ready')).toBeVisible();
   await reachable(page,'.prep-ready-btn');
   await shot(page,'challenge');
+});
+
+test('[Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-place and sell', async ({page,request})=>{
+  await page.setViewportSize({width:348,height:620});
+  const {force,current,call,route} = await setup(page,request,['spore_needle']);
+  // Leave an older copy in Storage to catch selection by catalog id.
+  const old = await call(route+'/buy','POST',{artifactId:'spore_needle'});
+  await force(['spore_needle','trefoil_sack','birchbark_hook','root_shell','burning_cap']);
+  await page.route('**/api/bootstrap',async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    json.data.homeField.enabled=true;
+    await route.fulfill({response,json});
+  });
+  await page.goto('/prep');
+  await waitForPrepReady(page);
+  expect(new URL(page.url()).search).toBe('');
+  const initial=(await current()).player.coins;
+  const offer=page.locator('[data-backpack-shop-id=spore_needle]');
+  await page.route('**/buy',r=>r.abort(),{times:1});
+  await offer.press('Enter');
+  await expect(page.getByTestId('error-notification')).toBeVisible();
+  await expect(page.locator('.container-item')).toHaveCount(1);
+  expect((await current()).player.coins).toBe(initial);
+  await offer.press('Enter');
+  const auto=page.getByTestId('workshop-auto');
+  await expect(auto).toBeFocused();
+  await expect(page.locator('.artifact-shop')).toHaveCount(0);
+  const selected=page.locator('.container-item[aria-pressed=true]');
+  await expect(selected).toHaveCount(1);
+  const id=await selected.getAttribute('data-backpack-row-id');
+  expect(id).not.toBe(String(old.id));
+  const paid=(await current()).player.coins;
+  expect(paid).toBe(initial-1);
+  await page.getByTestId('workshop-return').tap();
+  await expect(page.locator('.artifact-shop')).toBeVisible();
+  await expect(selected).toHaveCount(0);
+  expect((await current()).player.coins).toBe(paid);
+  const item=page.locator('.container-item[data-backpack-row-id="'+id+'"]');
+  await item.press('Enter');
+  await page.getByTestId('backpack-move').press('Enter');
+  await page.locator('.artifact-inventory-grid [data-cell-x="2"][data-cell-y="0"]').press('Enter');
+  const placed=page.locator('.artifact-inventory-grid [data-backpack-row-id="'+id+'"]').first();
+  await expect(placed).toBeVisible();
+  await placed.tap();
+  await page.getByTestId('backpack-sell').tap();
+  await expect.poll(async ()=>(await current()).player.coins).toBe(initial);
+  await expect(placed).toHaveCount(0);
+  await force(['spore_needle']);
+  await page.reload();
+  await waitForPrepReady(page);
+  await offer.tap();
+  await expect(auto).toBeVisible();
+  const fresh=await selected.getAttribute('data-backpack-row-id');
+  await auto.tap();
+  await expect(page.locator('.artifact-inventory-grid [data-backpack-row-id="'+fresh+'"]').first()).toBeVisible();
+  await expect(page.locator('.artifact-shop')).toBeVisible();
+  await expect(page.locator('.container-item')).toHaveAttribute('data-backpack-row-id',String(old.id));
 });

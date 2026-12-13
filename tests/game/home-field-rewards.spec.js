@@ -126,7 +126,8 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
       await expect(page.getByRole('dialog')).toHaveCount(1);
       await page.keyboard.press('Escape');
       await expect(page.getByTestId('prep-book')).toBeFocused();
-      await page.locator('.prep-actions .ghost').tap();
+      await page.getByTestId('workshop-menu').tap();
+      await page.getByTestId('workshop-abandon').tap();
       await expect(page.getByRole('dialog')).toHaveCount(1);
       await page.goBack();
       await expect(page.locator('dialog')).toHaveCount(0);
@@ -188,7 +189,8 @@ test('[Req 1-F, 9-E/G] abandon, empty collection, rejected retry and explicit si
   await call('/api/game-run/start','POST',{mode:'solo'});
   await page.goto('/prep?field=1');
   await waitForPrepReady(page);
-  await page.locator('.prep-actions .ghost').tap();
+  await page.getByTestId('workshop-menu').tap();
+  await page.getByTestId('workshop-abandon').tap();
   await page.locator('.confirm-danger').tap();
   await expect(page.locator('.recap')).toBeVisible();
   await expect(page.locator('.run-complete-screen--ended')).toBeVisible();

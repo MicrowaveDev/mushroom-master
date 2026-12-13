@@ -17,10 +17,14 @@ export async function checkSurfaces(page, request, sessionKey, lang, folder, cur
     for (const [width,height,scale] of [[348,620],[375,667],[390,844],[1280,800],[1280,900],[1440,900],[348,620,125]]) {
       await page.setViewportSize({ width, height });
       if (scale) await page.addStyleTag({content:'html { font-size:125% !important }'});
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      });
+      await page.evaluate(async () => { await document.fonts.ready; });
+      if (surface === 'arena') {
+        // Two layout frames per resize, independent of screenshot latency.
+        await page.clock.runFor(34);
+        await expect(page.getByTestId('replay-rewards')).toHaveCount(0);
+      } else {
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      }
       await assertImagesLoaded(page);
       if (current) await assertNoHorizontalOverflow(page);
       const name = [lang,surface,width,height,scale||100].join('-');
@@ -109,10 +113,19 @@ export async function checkSurfaces(page, request, sessionKey, lang, folder, cur
   });
   await page.goto('/prep');
   await waitForPrepReady(page);
-  await capture('workshop','.workshop-title h2','.prep-ready-btn,.recipe-trigger,.prep-actions .ghost');
+  await capture('workshop','.workshop-title h2','.prep-ready-btn,.recipe-trigger,.workshop-menu-trigger');
   await page.setViewportSize({width:390,height:844});
   await page.addStyleTag({content:'html { font-size:100% !important }'});
+  // Freeze before Ready schedules replay autoplay. Otherwise a fast battle
+  // can end under the seven captures and the result sheet covers the controls.
+  const start = Date.now();
+  await page.clock.install({ time: new Date(start - 60000) });
+  await page.clock.pauseAt(new Date(start));
   await page.locator('.prep-ready-btn').tap();
   await expect(page.locator('.arena .fighter-hp')).toHaveCount(2);
-  await capture('arena','.arena h1','.arena-log-toggle,.arena-bags-toggle,.arena .replay-speed-btn');
+  try {
+    await capture('arena','.arena h1','.arena-log-toggle,.arena-bags-toggle,.arena .replay-speed-btn');
+  } finally {
+    await page.clock.resume();
+  }
 }

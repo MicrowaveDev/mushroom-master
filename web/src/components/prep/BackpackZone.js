@@ -6,7 +6,7 @@ export const BackpackZone = {
   name: 'BackpackZone',
   components: { ArtifactGridBoard, ArtifactStatSummary, CoreBackpackZone },
   props: [
-    'state', 't', 'interaction', 'builderTotals', 'totalRows', 'bagRows', 'getArtifact',
+    'state', 't', 'placementHint', 'interaction', 'builderTotals', 'totalRows', 'bagRows', 'getArtifact',
     'placementPreviewAt', 'fusionIngredientRowIds', 'fusionCandidateRowIds'
   ],
   emits: [
@@ -33,7 +33,7 @@ export const BackpackZone = {
     },
     labels() {
       return {
-        title: this.t?.backpack,
+        title: this.placementHint || this.t?.backpack,
         rotateAction: '\u21BB',
         removeAction: '\u2715',
         statSummaryAriaLabel: 'Artifact stat summary'

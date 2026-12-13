@@ -1,0 +1,46 @@
+{
+  "base": "55e087a6fde7d8ffc5daae695b89683c4d0b1e22",
+  "before": "5cd65af",
+  "core": "7b83209",
+  "scope": "B1 closed pilot only",
+  "commands": "handoff.md",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": "bash .agent/tasks/ui-b1/run.sh after, matrix.mjs, raw/after.log. Сравнить raw/before/ru-shop-348-620-100.png с raw/after/ru-shop-348-620-100.png и raw/after/ru-shop-348-620-125.png. На 125% нижняя грань всех пяти цен 543,375, верх Готов 545,375. Контроль прямоугольников, центров, высоты и порядка цен относительно рисунков."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": "after, raw/after/ru-panel-348-620-100.png, raw/after/ru-menu-348-620-125.png, raw/after/en-menu-1440-900-125.png, raw/after/ru-empty-348-620-125.png. browser, raw/e2e/focus.png и raw/e2e/penalty.png. Проверены четыре назначения, одно окно, возврат через Escape, history и Telegram, начальный фокус и цикл Tab. На raw/e2e/tutorial-return.png после Escape сохранился шаг покупки, без записи в API."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": "after, raw/before/ru-place-348-620-100.png, raw/after/ru-place-348-620-100.png, raw/after/en-place-1440-900-125.png, raw/after/ru-manual-390-844-100.png и raw/after/ru-details-348-620-125.png. Реальное локальное сохранение сумки в (3,0). browser, raw/browser.log, raw/e2e/selection.png и raw/e2e/touch-valid.png. Проверены отмена и отсутствие возврата монет при отмене, ручной выбор, авто, продажа, ошибка buy, повтор, drag и расход на обновление."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": "unit, raw/unit.log 679/679. after, raw/ordinary.log, raw/after-build.log и raw/after.log. Classic на обычной сборке и при отключении, откате, неподдерживаемом герое. На /game-run/:id после отката снова виден прежний выход. browser, raw/e2e/tutorial.png, raw/e2e/mask.png, raw/browser.log 21/21 с первой попытки. Сбой EN книги на предыдущей базе описан в problems.md."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": "before, after, python3 .agent/tasks/ui-b1/verify.py --gallery. 40 до, 64 после, отдельно 21 E2E. Две локали, пять размеров, два масштаба, touch, keyboard, resize, reduced motion, Telegram, long, loading, error, empty. Примеры raw/after/en-long-348-620-125.png, raw/after/ru-loading-348-620-125.png, raw/after/ru-error-348-620-125.png. В raw/after.log реальный переход /home → /game-run/:id без параметров через панель UI-C2-panel, задержка GET и отказ имитированы."
+    }
+  },
+  "extendedE2E": {
+    "passed": 21,
+    "total": 21,
+    "retries": 0,
+    "excluded": "two challenge scenarios",
+    "previous": "H7 English meadow library on 689a764. See problems.md and raw/book-base.log."
+  },
+  "regression": {
+    "red": "raw/escape-red.log",
+    "green": "raw/escape-arena.log",
+    "passed": 3,
+    "total": 3
+  },
+  "matrix": {
+    "before": 40,
+    "after": 64
+  }
+}

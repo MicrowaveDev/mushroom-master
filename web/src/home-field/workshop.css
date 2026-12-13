@@ -279,17 +279,17 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
   position: sticky;
   bottom: var(--fb);
   z-index: 69;
-  grid-template-columns: 1fr 1fr 1.3fr;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   border-top: 1px solid var(--line);
   padding: 7px 0;
   gap: 4px;
 }
 .workshop-actions .prep-actions { display: contents; }
-.workshop-actions .recipe-trigger { grid-area: 2 / 2; gap: 4px; }
-.workshop-actions .ghost { grid-area: 2 / 1; justify-self: start; text-decoration: underline; }
+.workshop-actions .recipe-trigger { grid-area: 2 / 1; gap: 4px; }
+.workshop-actions .ghost { display: none; }
 .workshop-actions .prep-ready-btn {
-  grid-area: 2 / 3;
+  grid-area: 2 / 2;
   background: linear-gradient(#ffe6a0,#ffba53);
   color: #452710;
   font-size: 20px;
@@ -451,4 +451,165 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   .workshop #tutorial-title-buy_first_item { margin: 0 0 3px; font-size: 17px; }
   .workshop #tutorial-body-buy_first_item { font: 14px/1.2 Arial, sans-serif; padding-right: 52px; }
   .workshop #tutorial-body-buy_first_item + .tutorial-popup-actions { margin-top: 4px; }
+}
+
+/* Workshop header. The wallet stays above the board even during a sale. */
+.workshop .prep-topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 0 4px;
+  padding: 0 0 4px;
+}
+.workshop .workshop-title, .workshop .run-hud-wrap, .workshop .run-hud { display: contents; }
+.workshop .workshop-title h2 { grid-area: 1 / 1 / 2 / 3; background: none; padding: 0; justify-self: start; }
+.workshop .game-prep-navigation { grid-area: 1 / 3; justify-self: end; }
+.workshop .prep-topbar .run-hud-item, .workshop .prep-topbar .run-round-heading {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  line-height: 1.35;
+  font-size: var(--woodland-action);
+  border: none;
+  color: var(--mist);
+}
+.workshop .prep-topbar .run-hud-coins {
+  grid-area: 1 / 2 / 2 / 4;
+  margin-right: 52px;
+  justify-self: end;
+  color: var(--honey);
+}
+.workshop .run-round-heading { grid-area: 2 / 1; justify-self: start; }
+.workshop .run-hud-progress { grid-area: 2 / 2; }
+.workshop [data-tutorial-anchor=run-lives] { grid-area: 2 / 3; justify-self: end; }
+.workshop .prep-topbar:has(.backpack-sale-action) .workshop-title { display: none; }
+.workshop .prep-topbar:has(.backpack-sale-action) .run-round-heading { display: block; }
+.workshop .backpack-sale-slot { grid-area: 1 / 1 / 2 / 3; justify-self: start; }
+.workshop .prep-topbar:has(.backpack-sale-action) .run-hud-coins { margin-right: 0; }
+.workshop .workshop-menu-trigger { display: grid; place-items: center; color: var(--honey); }
+.workshop .workshop-menu {
+  width: min(360px, 100vw - var(--fl) - var(--fr) - 8px);
+  max-height: calc(100dvh - var(--ft) - var(--fb) - 8px);
+  background: var(--pine);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  color: var(--cream);
+  padding: 12px;
+}
+.workshop .workshop-menu::backdrop { background: #051e2277; }
+.workshop .workshop-menu header { display: flex; align-items: center; justify-content: space-between; }
+.workshop .workshop-menu header button { font-size: 26px; }
+.workshop .workshop-menu > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  font: 800 1rem/1.35 var(--woodland-copy);
+  overflow-wrap: anywhere;
+}
+.workshop .workshop-menu > button:last-child {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: #ffcebc;
+}
+.workshop .artifact-grid-cell:is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled):not(.artifact-grid-cell--preview) {
+  background: #092e291f;
+  border: 1px dashed #c7eed62b;
+}
+.workshop .artifact-container-empty { display: none; }
+.workshop .artifact-container-zone:has(.artifact-container-empty) {
+  border: 0;
+  justify-content: center;
+}
+.workshop .artifact-container-zone:has(.artifact-container-empty) .artifact-container-header {
+  font: 800 var(--woodland-action)/1.3 var(--woodland-copy);
+  color: var(--mist);
+  min-height: 20px;
+}
+.workshop .prep-workspace .shop-item-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 800 1rem/1.2 var(--woodland-copy);
+}
+.workshop .shop-item-price::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #fff1ad;
+  box-shadow: inset 0 0 0 2px #c78226;
+  background: var(--woodland-gold);
+}
+.workshop .workshop-placement {
+  display: grid;
+  align-self: start;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 6px;
+  padding-block: 4px;
+}
+.workshop .workshop-placement button {
+  background: #144c40;
+  border: 1px solid var(--line);
+  color: var(--cream);
+  border-radius: 14px;
+  padding: 4px;
+  min-height: 46px;
+  overflow-wrap: anywhere;
+  font: 800 var(--woodland-action)/1.2 var(--woodland-copy);
+}
+.workshop.placing .container-item[aria-pressed=true] { outline: 3px solid var(--honey); }
+.workshop.placing:not(.placing-bag) .artifact-grid-cell--base-inv:not(.artifact-grid-cell--occupied,.artifact-grid-cell--preview) {
+  background: #ffe6a0;
+  box-shadow: inset 0 0 0 2px #c78226;
+}
+@media (max-width: 860px) {
+  .workshop .prep-workspace .artifact-inventory-header { min-height: 22px; }
+  .workshop .artifact-container-zone:has(.artifact-container-items) .artifact-container-header { min-height: 22px; }
+  .workshop .storage-scroll + .artifact-container-zone:has(.artifact-container-items) .artifact-container-header { min-height: 46px; }
+  .workshop .prep-workspace .artifact-shop-header, .workshop .artifact-inventory-header {
+    font: 700 1.125rem/1.2 var(--woodland-heading);
+  }
+  .workshop .prep-workspace .artifact-shop-header .link,
+  .workshop .prep-shop-column .offer-toggle { font: 800 var(--woodland-action)/1.2 var(--woodland-copy); }
+  .workshop .prep-workspace .artifact-container-zone { gap: 2px; }
+  .workshop .artifact-container-items { padding-bottom: 4px; }
+}
+
+.workshop.placing .artifact-inventory-header { font: 800 var(--woodland-action)/1.25 var(--woodland-copy); }
+.workshop.placing-bag .artifact-grid-cell--bag-empty:not(.artifact-grid-cell--preview) { border-color: var(--honey); }
+@media (max-width: 860px) {
+  .workshop .prep-workspace .artifact-shop-header .link,
+  .workshop .prep-shop-column .offer-toggle { padding-inline: 1px; }
+  .workshop .prep-shop-column .offer-toggle { margin-right: 2em; }
+  .workshop .artifact-shop-header strong { font-size: 1rem; }
+  .workshop.placing .artifact-container-items .container-item { padding-block: 3px; min-height: 60px; }
+}
+/* Keep the selected instance next to its controls on wide screens. */
+@media (min-width: 861px) {
+  .workshop.placing .prep-workspace {
+    position: relative;
+    grid-template-rows: auto 1fr;
+    row-gap: 8px;
+  }
+  .workshop.placing .prep-loadout-column { display: contents; }
+  .workshop.placing .artifact-inventory-section { grid-area: 1 / 1 / 3 / 2; }
+  .workshop.placing .prep-loadout-column .artifact-container-zone {
+    grid-area: 1 / 2;
+    border: none;
+    padding-left: 20px;
+  }
+  .workshop.placing .prep-loadout-column .storage-scroll { grid-area: 1 / 2; }
+  .workshop.placing .prep-shop-column { grid-area: 2 / 2; border: none; }
+  .workshop.placing .container-item { flex-basis: 100%; }
+  .workshop.placing .container-item-visual { --artifact-cell-size: calc(80px / var(--span, 1)); }
+  .workshop.placing .container-item-copy { font: 800 1.125rem/1.4 var(--woodland-copy); }
+}
+
+@media (max-width: 860px) {
+  .workshop.placing .tutorial-popup { padding-block: 6px; }
+  .workshop.placing .tutorial-popup-actions { margin-top: 4px; }
+  .workshop.placing .tutorial-popup-body { line-height: 1.25; }
 }

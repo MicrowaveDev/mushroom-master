@@ -2,6 +2,7 @@ import { illustrations } from '../home-field/FieldWindow.js';
 import { BAG_COLUMNS, BAG_ROWS } from '../constants.js';
 import { shapePrepScreenViewState } from '@microwavedev/backpack-game-core/client-view-model';
 import { BackpackInteractionControls, PrepScreen as CorePrepScreen } from '@microwavedev/backpack-game-core/vue/components';
+import { WorkshopMenu } from '../components/prep/WorkshopMenu.js';
 import { RunHud } from '../components/prep/RunHud.js';
 import { StorageZone } from '../components/prep/StorageZone.js';
 import { BackpackZone } from '../components/prep/BackpackZone.js';
@@ -29,6 +30,7 @@ export const PrepScreen = {
   components: {
     CorePrepScreen,
     BackpackInteractionControls,
+    WorkshopMenu,
     RunHud,
     StorageZone,
     BackpackZone,
@@ -36,14 +38,52 @@ export const PrepScreen = {
     PrepActions,
     FusionReveal
   },
-  data: () => ({ illustrations, expanded: false }),
+  data: () => ({ illustrations, expanded: false, purchase: null, placingId: null }),
+  watch: {
+    'state.actionInFlight'(busy) {
+      if (busy || !this.purchase) return;
+      const { artifactId, previous } = this.purchase;
+      this.purchase = null;
+      const item = this.storageItems.find(row => row.id === artifactId && !previous.has(row.rowId));
+      if (!this.workshop || !item || !this.interaction.select(item.rowId)) return;
+      // Same selection as Move in the shared controller. No second transaction.
+      this.interaction.state.contextMenuOpen = false;
+      this.placingId = String(item.rowId);
+      this.expanded = false;
+      this.$nextTick(() => {
+        this.$refs.storage?.$el.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+        this.$refs.auto?.focus();
+      });
+    },
+    'interaction.state.selectedId'(id) {
+      if (!this.placingId || id === this.placingId) return;
+      this.placingId = null;
+      this.$nextTick(() => {
+        if (document.activeElement === document.body) this.$refs.details?.focus();
+      });
+    }
+  },
   methods: {
+    buy(artifactId) {
+      if (this.workshop && !this.state.actionInFlight) {
+        this.purchase = { artifactId, previous: new Set(this.storageItems.map(row => row.rowId)) };
+      }
+      this.$emit('buy-run-item', artifactId);
+    },
     scrollStorage(direction) {
       const list = this.$refs.storage.$el.querySelector('.artifact-container-items');
       list?.scrollBy({ left: direction * list.clientWidth });
     }
   },
   computed: {
+    placingBag() {
+      return this.placingId && this.storageItems.some(row => String(row.rowId) === this.placingId && row.family === 'bag');
+    },
+    placementHint() {
+      if (!this.placingId) return '';
+      if (this.state.lang === 'ru') return this.placingBag ? 'Выберите место вне рюкзака' : 'Выберите свободную клетку';
+      return this.placingBag ? 'Choose a space outside the bag' : 'Choose a free cell';
+    },
     prepViewState() {
       return shapePrepScreenViewState({
         state: this.state,
@@ -68,7 +108,7 @@ export const PrepScreen = {
   },
   template: `
     <core-prep-screen
-      :root-class="['prep-screen', 'mushroom-prep-screen', { workshop, 'show-offers': expanded }]"
+      :root-class="['prep-screen', 'mushroom-prep-screen', { workshop, 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
       :ready="!!state.bootstrapReady"
       :round-label="t.round"
       :round-number="state.gameRun.currentRound"
@@ -78,12 +118,8 @@ export const PrepScreen = {
       <template v-if="workshop" #heading>
         <div class="workshop-title">
           <h2>{{ t.workshop }}</h2>
-          <nav class="game-prep-navigation" :aria-label="t.fieldMenu">
-            <button v-for="name in ['notifications','friends','settings']" :aria-label="t[name]"
-              :disabled="!windowReady" @click="$emit('panel', name, $event.currentTarget)">
-              <img :src="illustrations[name]" alt="">
-            </button>
-          </nav>
+          <workshop-menu :t="t" :window-ready="windowReady" :busy="state.actionInFlight"
+            @panel="(name, origin) => $emit('panel', name, origin)" @abandon="$emit('abandon')" />
         </div>
         <strong class="run-round-heading">{{ t.round }} {{ state.gameRun.currentRound }}</strong>
       </template>
@@ -92,7 +128,7 @@ export const PrepScreen = {
       </template>
 
       <template #loadout>
-        <div v-if="workshop && storageItems.length > 1" class="storage-scroll">
+        <div v-if="workshop && storageItems.length > 1" class="storage-scroll" data-backpack-context-action>
           <button data-testid="storage-prev" :aria-label="t.storagePrev" @click="scrollStorage(-1)">‹</button>
           <button data-testid="storage-next" :aria-label="t.storageNext" @click="scrollStorage(1)">›</button>
         </div>
@@ -113,7 +149,7 @@ export const PrepScreen = {
 
         <backpack-interaction-controls :interaction="interaction" :labels="t.backpackInteraction" :name-for-item="(item) => getArtifact(item.artifactId)?.name?.[state.lang] || getArtifact(item.artifactId)?.name?.en || item.artifactId" />
 
-        <backpack-zone
+        <backpack-zone :placement-hint="placementHint"
           :interaction="interaction"
           :state="state"
           :t="t"
@@ -136,10 +172,16 @@ export const PrepScreen = {
       </template>
 
       <template #shop>
-        <button v-if="workshop" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
+        <div v-if="placingId" class="workshop-placement" data-backpack-context-action>
+          <button ref="auto" data-testid="workshop-auto" :disabled="interaction.isBusy()"
+            @click="interaction.autoPlace()">{{ state.lang === 'ru' ? 'Авторазмещение' : t.backpackInteraction.autoPlace }}</button>
+          <button data-testid="workshop-return" :disabled="interaction.isBusy()"
+            @click="interaction.cancel()">{{ state.lang === 'ru' ? 'В магазин' : 'Back to shop' }}</button>
+        </div>
+        <button v-if="workshop && !placingId" ref="details" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
           {{ expanded ? t.hideOffers : t.showOffers }}
         </button>
-        <shop-zone :workshop="workshop"
+        <shop-zone v-if="!placingId" :workshop="workshop"
           :state="state"
           :t="t"
           :run-refresh-cost="runRefreshCost"
@@ -149,7 +191,7 @@ export const PrepScreen = {
           :preferred-orientation="preferredOrientation"
           :format-artifact-bonus="formatArtifactBonus"
           :fusion-candidate-shop-artifact-ids="fusionCandidateShopArtifactIds"
-          @buy-run-item="$emit('buy-run-item', $event)"
+          @buy-run-item="buy"
           @refresh-shop="$emit('refresh-shop')"
           @sell-dragover="$emit('sell-dragover', $event)"
           @sell-dragleave="$emit('sell-dragleave')"

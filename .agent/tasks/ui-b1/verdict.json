@@ -1,0 +1,21 @@
+{
+  "session": "B1",
+  "verdict": "PASS",
+  "reviewer": "/root/b1review",
+  "method": "Independent read-only review of the request, diff, source, tests, JSON, sampled PNGs and SHA-256. No servers launched by reviewer.",
+  "base": "55e087a6fde7d8ffc5daae695b89683c4d0b1e22",
+  "core": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "manifest": "raw/reviewed.sha256",
+  "manifestSha256": "814f497fb30a082297c37d8a1c3f9926736e980ab4c1be7b9ee8407c924f15b8",
+  "verified": 1241,
+  "previous": "raw/round1/verdict.json",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["raw/after/*-shop-*.rect.json","raw/after/ru-shop-348-620-125.png","raw/after/ru-shop-1440-900-100.png"],"finding":"Пять цен под иконками, баланс, семь свободных клеток и нижние действия доступны."},
+    "AC2": {"status":"PASS","evidence":["web/src/components/prep/WorkshopMenu.js:68","tests/game/home-field-workshop.spec.js:187-200","raw/escape-red.log","raw/escape-check/home-field-h9/tutorial-return.png","raw/after.log"],"finding":"P1 устранён. Escape закрывает только меню, сохраняет «Купи первый предмет», возвращает фокус без записи API. Доступны четыре назначения. Панель C2 продолжает тот же забег в обеих локалях без нового старта."},
+    "AC3": {"status":"PASS","evidence":["raw/after/ru-place-348-620-125.png","raw/after/en-place-1440-900-125.png","raw/e2e","tests/game/home-field-workshop.spec.js:302"],"finding":"Выбран новый экземпляр, доступны ручное размещение, авто, возврат, продажа, раскрытие, обновление, рецепты и готовность. Проверены отказ покупки и дубликат."},
+    "AC4": {"status":"PASS","evidence":["raw/unit.log","raw/ordinary.log","raw/after-build.log","raw/after.log","raw/browser.log","raw/escape-arena.log","tests/game/woodland-surfaces.js"],"finding":"679/679, обе сборки, Classic и откат, 21/21 E2E и 3/3 дополнительных. В каждом прогоне арены подтверждены 70/70 попаданий по пяти целям на 14 кадрах. Остановлен только тестовый таймер."},
+    "AC5": {"status":"PASS","evidence":["raw/gallery.html","raw/before","raw/after","raw/e2e","raw/arena-check","raw/escape-check","evidence.md","evidence.json","problems.md","handoff.md","docs/user-flows.md"],"finding":"40 пар до, 64 после, отдельно 21 кадр мастерской E2E. Проверены JSON и выборка PNG, в том числе 348, 390, 1280 и 1440."}
+  },
+  "blockingFindings": [],
+  "limitations": ["Физический Telegram, приглашения и полный H24 вне заключения.", "B4 — уточнить подсказку о повторном выборе уже выбранного предмета."]
+}

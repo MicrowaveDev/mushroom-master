@@ -13,7 +13,7 @@ export const StorageZone = {
   computed: {
     labels() {
       return {
-        title: this.t?.storage,
+        title: this.workshop && !this.storageItems.length ? this.t.storage + ' · 0' : this.t?.storage,
         bagSlots: this.t?.bagSlots,
         empty: this.t?.storageHint,
         pendingTitle: this.t?.fusionPendingHint || 'Will fuse after this round',

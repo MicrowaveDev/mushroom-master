@@ -8,6 +8,12 @@ export const RunHud = {
     player() {
       return this.state.gameRun?.player || {};
     },
+    balance() {
+      const n = this.runCurrency.amount;
+      if (this.state.lang === 'en') return n + (n === 1 ? ' coin' : ' coins');
+      const form = new Intl.PluralRules('ru').select(n);
+      return n + ' ' + ({ one: 'монета', few: 'монеты' }[form] || 'монет');
+    },
     labels() {
       return {
         wins: this.t?.wins,
@@ -22,7 +28,15 @@ export const RunHud = {
     }
   },
   template: `
-    <CoreRunHud
+    <div v-if="workshop" class="run-hud-wrap" data-tutorial-anchor="run-progress">
+      <BackpackSaleAction v-if="interaction" :interaction="interaction" :labels="t.backpackInteraction" />
+      <div class="run-hud">
+        <span class="run-hud-item run-hud-coins" data-tutorial-anchor="run-coins">{{ balance }}</span>
+        <span class="run-hud-item run-hud-progress">{{ state.lang === 'ru' ? 'Побед' : t.wins }} {{ player.wins ?? 0 }}</span>
+        <span class="run-hud-item" data-tutorial-anchor="run-lives">{{ state.lang === 'ru' ? 'Жизней' : t.lives }} {{ player.livesRemaining ?? player.lives ?? 0 }}</span>
+      </div>
+    </div>
+    <CoreRunHud v-else
       :player="player"
       :labels="labels"
       :run-currency="runCurrency"

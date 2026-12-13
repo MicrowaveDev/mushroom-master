@@ -409,16 +409,19 @@ Step 2: Prep Screen (Round N)
     - From the meadow, enter Arena or resume the same run. The full-screen
       Workshop replaces the field, site header and navigation. No Phaser canvas
       remains. Classic, unsupported heroes and rollback retain the regular prep.
-    - Round, run coins, wins and lives stay above the Backpack. Storage sits
-      below it. Use the arrows to reach later purchases. Shop is on the right
-      on desktop. On phones five prices fit in a row. Details expands names,
-      item effects and stats. Tap to buy into Storage or drag onto the grid.
-    - Ready stays visible. Recipes separates it from Abandon, which shows
-      the penalty before confirmation. Minimize the book to keep the selected
-      recipe while editing. Notifications, Friends and Settings use the same
-      sheet. Back returns to the triggering control.
-    - Tutorial purchases are identified by instance, even for a second copy
-      of a starter item. Select the purchase and use Move or Auto-place.
+    - The first row shows Workshop, run coins and Menu. Round, wins and lives
+      occupy the second row. The menu opens Notifications, Friends, Settings
+      and Abandon. Abandon shows the penalty before confirmation. Back returns
+      focus to Menu. Recipes and Ready stay at the bottom. Minimize the book
+      to keep the selected recipe while editing.
+    - Empty Storage shows a zero count. Use the arrows for later items.
+      Shop sits on the right on desktop. On phones five prices fit below
+      their icons. Details expands names, effects and stats. Refresh shows
+      the current price. Drag directly to the grid or tap to buy.
+    - A tap purchase selects the new instance in Storage, even for a second
+      copy of a starter item. Choose a cell or Auto place. Back to shop
+      cancels placement and keeps the purchase. Select the item for the
+      usual Move, Rotate, Auto place and Sell actions.
   Above the fold (Classic mobile):
     - Round HUD: "Раунд N" / "Round N"
     - Stats HUD: Coins C, Wins W, Lives L
@@ -436,9 +439,9 @@ Step 2: Prep Screen (Round N)
     - Container zone (purchased but unplaced items)
     - [Req 4-D] Shop with 5 items + prices
     - [Req 4-G] Refresh button with cost label (1 or 2 coins)
-    - During item drag, a priced sale target appears immediately left of the compact right-aligned run HUD (coins, wins, lives).
+    - During item drag, a priced sale target replaces the Workshop title. In Classic it appears to the left of the run HUD.
     - "Готов" / "Ready" button
-    - "Покинуть" / "Abandon" button
+    - "Покинуть" / "Abandon" in Menu (direct button in Classic)
   Action: Buy items from shop (click to Storage, or drag directly to Backpack), arrange on grid, click "Ready"
   Expected:
     - [Req 4-AA] A shop drag shows art under the grabbed point and a coin debit label below the target cell right corner. A valid drop buys and places in one operation; rejected/canceled drops spend nothing. Holding the finger near a viewport edge scrolls the page during drag; release stops scrolling. Reload preserves the purchased placement.
