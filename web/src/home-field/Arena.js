@@ -14,6 +14,12 @@ export default {
   computed: {
     t() { return this.replayView.t; },
     round() { return this.replayView.round?.roundNumber || this.replayView.state.currentBattle.roundResult?.roundNumber; },
+    eventText() {
+      const row = this.logRows[0];
+      if (this.panel === 'log') return row?.text;
+      const last = this.logRows.find(event => !['battle_start', 'step_start'].includes(event.type));
+      return last?.text || (this.replayView.state.lang === 'ru' ? 'Начало боя' : 'Battle begins');
+    },
     step() { return this.logRows.find(row => row.step)?.step; },
     result() { return this.finished && this.replayView.round; }
   },
@@ -38,7 +44,7 @@ export default {
         </header>
         <div class="journal-duel" :class="{ 'show-bags': panel === 'bags' }">
           <slot name="battle-stage" />
-          <p class="arena-event">{{ logRows[0]?.text }}</p>
+          <p class="arena-event">{{ eventText }}</p>
           <button class="arena-log-toggle" :aria-expanded="panel === 'log'" @click="toggle('log')">{{ t.journalLog }}</button>
           <button class="arena-bags-toggle" :aria-expanded="panel === 'bags'" @click="toggle('bags')">{{ t.backpack }}</button>
           <section v-if="panel === 'log'" class="arena-log" :aria-label="t.journalLog" data-testid="battle-log">

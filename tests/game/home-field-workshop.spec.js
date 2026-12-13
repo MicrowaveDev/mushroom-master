@@ -324,6 +324,8 @@ test('[Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-p
   await offer.press('Enter');
   const auto=page.getByTestId('workshop-auto');
   await expect(auto).toBeFocused();
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-cell--preview-valid').first()).toBeVisible();
+  await shot(page,'suggest-placement');
   await expect(page.locator('.artifact-shop')).toHaveCount(0);
   const selected=page.locator('.container-item[aria-pressed=true]');
   await expect(selected).toHaveCount(1);

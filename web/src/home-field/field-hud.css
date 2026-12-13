@@ -26,9 +26,9 @@
   .field-shell .field-gate span { font-size: 11px; padding-inline: 3px; }
 }
 
-/* Only hide the background controls while the menu itself is on top. */
-.field-shell:has(.field-index[open]) .field-hud { opacity: 0; }
-.field-shell .field-dialog.field-index::backdrop {
+/* Keep the meadow quiet throughout the window stack. */
+.field-shell:has(.field-dialog[open]) :is(.field-hud,.field-gate,.field-hint,.field-ring) { opacity: 0; }
+.field-shell .field-dialog::backdrop {
   background: linear-gradient(#0719147d, #05191285 28%, #051912f2 50%);
   backdrop-filter: blur(3px);
 }
@@ -78,22 +78,6 @@
 @container (max-width: 18.5rem) {
   .field-dialog.field-index .field-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-.field-panel .field-frames { color: var(--cream); text-align: center; font: 600 1rem/1.3 var(--hud-copy); }
-.field-frames h3 { margin: 0; font: 700 1.35rem/1.15 var(--hud-heading); color: var(--honey); }
-.field-panel .field-frames p { margin: 6px auto 14px; color: var(--mist); font-size: .875rem; }
-.field-frames figure {
-  margin: 8px 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px;
-  text-align: left;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: linear-gradient(110deg, #365638, #102f28 68%);
-}
-.field-frames img { width: 40%; }
 
 .field-shell .field-hud { bottom: calc(var(--fb) + var(--gap)); }
 .field-utilities {
@@ -271,3 +255,21 @@
 }
 .field-dock .field-info .field-long-values img { width: 18px; height: 18px; }
 .field-dock .field-info .field-long-values b { font-size: .8125rem; }
+
+.field-dialog > header:has(.field-back) {
+  justify-content: flex-start;
+  gap: 4px;
+  padding-inline-start: 6px;
+}
+.field-dialog > header:has(.field-back) h2 { min-width: 0; overflow-wrap: anywhere; }
+.field-dialog > header:has(.field-back) h2::after { display: none; }
+.field-dialog > header button:has(.field-back) {
+  order: -1;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--honey);
+}

@@ -39,7 +39,10 @@ export const FieldSquad = {
     selected() { return this.skins.find(p => p.id === (this.skin ?? this.equipped)); },
     note() {
       if (this.firstPick) return this.warning ? this.t.entryClassic : this.t.entryHint;
-      return this.warning ? this.labels.warning : this.labels.hint;
+      if (this.current) return this.labels.hint;
+      const active = this.roster.find(h => h.id === this.state.bootstrap.activeCharacterId);
+      const who = active ? this.labels.active + ' · ' + active.name[this.state.lang] : '';
+      return [who, this.warning && this.labels.warning].filter(Boolean).join('. ');
     },
     warning() {
       return !this.current && fieldMode({ ...this.state.bootstrap, activeCharacterId: this.hero.id }) !== 'field';

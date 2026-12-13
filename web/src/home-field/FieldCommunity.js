@@ -151,7 +151,7 @@ export const FieldCommunity = {
         <SettingsScreen :state="state" :t="t" :saving="busy" @save-settings="mutate('save')" />
       </template>
       <template v-else>
-        <div class="grove-tabs" role="group" :aria-label="t.fieldCommunity">
+        <div v-if="page.name !== 'notifications'" class="grove-tabs" role="group" :aria-label="t.fieldCommunity">
           <button v-for="name in ['friends','leaderboard','notifications']" :key="name"
             :data-tab="name" :aria-pressed="tab === name" :disabled="busy" @click="select(name)">
             <img :src="page.icons[name]" alt="">{{ t[name] }}
@@ -163,10 +163,9 @@ export const FieldCommunity = {
           <button @click="load(true)">{{ t.fieldReload }}</button>
         </template>
         <template v-else-if="tab === 'leaderboard'">
-          <div class="grove-player">
+          <div v-if="!position" class="grove-player">
             <strong>{{ t.fieldYou }} · {{ player.name }}</strong>
-            <span v-if="position">#{{ position.rank }}</span>
-            <b>{{ position?.rating ?? player.rating }}</b>
+            <b>{{ player.rating }}</b>
           </div>
           <LeaderboardScreen v-if="state.leaderboard.length" :state="state" :t="t" :current-player-id="player.id" />
           <p v-else>{{ t.fieldNoRanks }}</p>

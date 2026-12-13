@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "closed pilot store and targeted UI checks",
+  "unit": 77,
+  "playwrightRuns": [
+    47,
+    2,
+    18,
+    14
+  ],
+  "excluded": [
+    "live payments",
+    "frame sales",
+    "future item catalog"
+  ]
+}

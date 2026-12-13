@@ -3,47 +3,53 @@ import {
   formatWalletBundlePrice, summarizeWalletPurchaseSurface, summarizeAssetRollPacks,
   shapeAssetPackCardRows, summarizeAssetRollFeedback
 } from '@microwavedev/backpack-game-core/client-view-model';
-import { replayPortraitConfig } from '../replay-portrait-config.js';
+import { defineAsyncComponent } from 'vue/dist/vue.esm-bundler.js';
+
+// Fold the import at build time so Classic never emits the pilot artwork.
+const FieldCatalog = import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot'
+  ? defineAsyncComponent(() => import('./FieldCatalog.js').then(module => module.FieldCatalog))
+  : null;
 
 const copy = {
   ru: {
+    cost: 'Цена', funds: 'Баланс', missing: 'Не хватает',
     paymentFailed: 'Не удалось провести платёж.',
     packDetails: 'Облики · {count} · осталось {left} · Споры · {price}',
     duplicateDetails: 'Облики · {count} · возможны повторы · Споры · {price}',
     complete: 'Все облики получены.',
     note: 'Споры остаются в профиле. Монеты забега тратятся только в лавке предметов.',
-    unavailable: 'Этот способ оплаты недоступен.', provider: 'Способ оплаты', fighter: 'Боец', owned: 'В наличии', equipped: 'Надет', locked: 'Закрыт',
-    random: 'Из набора', buy: 'Купить и надеть', pay: 'Перейти к оплате', cancel: 'Оплата отменена.',
+    unavailable: 'Этот способ оплаты недоступен.', provider: 'Способ оплаты',
+    buy: 'Купить и надеть', pay: 'Перейти к оплате', cancel: 'Оплата отменена.',
     balance: 'Обновить баланс', low: 'Недостаточно спор', failed: 'Покупка не удалась.',
-    stale: 'Не удалось обновить профиль.', done: 'Облик куплен и надет.', confirm: 'Подтвердить',
-    hint: 'Доступные облики можно надеть в отряде.', empty: 'Нет доступных обликов'
+    stale: 'Не удалось обновить профиль.', done: 'Облик куплен и надет.', confirm: 'Подтвердить'
   },
   en: {
+    cost: 'Price', funds: 'Balance', missing: 'Short by',
     paymentFailed: 'Payment unsuccessful.',
     packDetails: 'Skins · {count} · {left} left · {price} Spore',
     duplicateDetails: 'Skins · {count} · duplicates possible · {price} Spore',
     complete: 'All skins owned.',
     note: 'Spore stays in your profile. Run coins are only for the item shop.',
-    unavailable: 'Payment method unavailable.', provider: 'Payment method', fighter: 'Fighter', owned: 'Owned', equipped: 'Equipped', locked: 'Locked',
-    random: 'From a pack', buy: 'Buy and equip', pay: 'Continue to checkout', cancel: 'Payment cancelled.',
+    unavailable: 'Payment method unavailable.', provider: 'Payment method',
+    buy: 'Buy and equip', pay: 'Continue to checkout', cancel: 'Payment cancelled.',
     balance: 'Refresh balance', low: 'Not enough Spore', failed: 'Purchase failed.',
-    stale: 'Unable to refresh profile.', done: 'Skin purchased and equipped.', confirm: 'Confirm',
-    hint: 'Equip owned skins in Squad.', empty: 'No skins available'
+    stale: 'Unable to refresh profile.', done: 'Skin purchased and equipped.', confirm: 'Confirm'
   }
 };
 
 export const FieldWallet = {
   name: 'FieldWallet',
-  components: { GachaPackCard },
+  components: { GachaPackCard, FieldCatalog },
   props: ['page', 'state', 't', 'actions', 'stats', 'spores', 'surface'],
-  emits: ['checkout'],
+  emits: ['checkout','preview','shop','topup'],
   data() {
-    return { skins: false, fighter: this.state.bootstrap.activeCharacterId, provider: '',
+    return { fighter: this.page.entry?.fighter || this.state.bootstrap.activeCharacterId, provider: '',
       submitted: false, bought: false, refreshing: false };
   },
   computed: {
     labels() { return copy[this.state.lang]; },
-    order() { return this.page.entry; },
+    order() { return this.page.name === 'checkout' && this.page.entry; },
+    walletPage() { return this.page.name === 'wallet'; },
     wallet() {
       const { state: s, surface, t } = this;
       const status = s.walletPurchaseStatus;
@@ -105,11 +111,10 @@ export const FieldWallet = {
     busy() { return this.state.fieldPurchaseBusy || this.refreshing; }
   },
   mounted() {
-    if (!this.order && !this.providers.length) this.load();
+    if (this.walletPage && !this.providers.length) this.load();
   },
   methods: {
     price: formatWalletBundlePrice,
-    replayPortraitConfig,
     local(value) { return typeof value === 'string' ? value : value?.[this.state.lang] || value?.en; },
     rarity(id) { return this.t['rarity_' + id] || id; },
     load() { if (!this.state.walletBundlesLoading) this.actions.loadBundles({ surface: this.surface }); },
@@ -117,12 +122,6 @@ export const FieldWallet = {
       this.refreshing = true;
       await this.actions.refreshWallet();
       this.refreshing = false;
-    },
-    skinLabel(p) {
-      if (p.id === (this.progress.activePortrait || 'default')) return this.labels.equipped;
-      if (p.unlocked) return this.labels.owned;
-      if (p.purchaseAvailable) return (p.price ?? p.cost) + ' · ' + this.t.profileCurrency;
-      return p.rollAvailable ? this.labels.random : this.labels.locked;
     },
     selectSkin(origin, p) {
       this.$emit('checkout', origin, { kind: 'buy', payload: { assetId: p.assetId }, portrait: p,
@@ -150,14 +149,13 @@ export const FieldWallet = {
     }
   },
   template: `
-    <div v-if="!order" class="field-values">
+    <div v-if="walletPage" class="field-values">
       <div><img src="/achievements/season_silver_thread.png" alt="">{{ t.progressionCurrency }}<b>{{ stats.progressionCurrency || 0 }}</b></div>
       <div><img src="/achievements/last_spore.png" alt="">{{ t.profileCurrency }}<b data-testid="wallet-balance">{{ spores }}</b></div>
     </div>
-    <p v-if="!order" class="purse-note">{{ labels.note }}</p>
-    <div v-if="!order" role="group" :aria-label="t.fieldWallet" class="purse-tabs">
-      <button :aria-pressed="!skins" @click="skins = false">{{ t.walletShopTitle }}</button>
-      <button data-testid="wallet-skins" :aria-pressed="skins" @click="skins = true">{{ t.fieldSkins }}</button>
+    <p v-if="walletPage" class="purse-note">{{ labels.note }}</p>
+    <div v-if="walletPage && !page.entry?.topup" role="group" :aria-label="t.fieldWallet" class="purse-tabs">
+      <button data-testid="wallet-skins" @click="$emit('shop',$event.currentTarget)">{{ t.shop }} · {{ t.fieldSkins }}</button>
     </div>
     <template v-if="order">
       <div class="purse-review">
@@ -169,15 +167,17 @@ export const FieldWallet = {
         </div>
         <div v-else>
           <h3>{{ order.title }}</h3>{{ order.detail }}
-          <strong v-if="order.cost != null">{{ t.profileCurrency }} · {{ order.cost }}</strong>
+          <strong v-if="order.cost != null">{{ labels.cost }} · {{ t.profileCurrency }} · {{ order.cost }}</strong>
         </div>
       </div>
-      <p>{{ t.profileCurrency }} · {{ spores }}</p>
+      <p>{{ labels.funds }} · {{ t.profileCurrency }} · {{ spores }}</p>
       <p v-if="order.bundle" class="purse-note">{{ t.walletPaymentNote }}</p>
-      <p v-if="!submitted && order.cost > spores" role="status">{{ labels.low }}</p>
+      <p v-if="!submitted && order.cost > spores" role="status">{{ labels.missing }} · {{ order.cost - spores }}</p>
+      <button v-if="!submitted && order.cost > spores" class="squad-gold" data-testid="wallet-topup"
+        @click="$emit('topup')">{{ t.walletShopTitle }}</button>
       <button v-if="!submitted" class="squad-gold" data-testid="wallet-confirm"
         :disabled="busy || order.cost > spores || state.walletRefreshFailed" @click="submit">
-        {{ order.bundle ? labels.pay : order.portrait ? labels.buy : labels.confirm }}
+        {{ order.bundle ? labels.pay + ' · ' + price(order.bundle) : order.portrait ? labels.buy : labels.confirm }}
       </button>
       <p v-else ref="result" tabindex="-1" role="status" class="purse-result">
         <template v-if="busy">{{ t.loading }}</template>
@@ -186,25 +186,16 @@ export const FieldWallet = {
         <template v-else>{{ feedback?.title }} · {{ feedback?.text }}</template>
       </p>
     </template>
-    <template v-else-if="skins">
-      <label v-if="hero">{{ labels.fighter }}
-        <select v-model="fighter"><option v-for="h in state.bootstrap.characters" :value="h.id" :key="h.id">{{ local(h.name) }}</option></select>
-      </label>
-      <div v-if="portraits.length" class="purse-skins">
-        <button v-for="p in portraits" :key="hero.id + p.id" :data-skin="p.id"
-          :aria-disabled="p.unlocked || !p.purchaseAvailable" @click="!p.unlocked && p.purchaseAvailable && selectSkin($event.currentTarget, p)">
-          <img class="forest-portrait" :style="{ objectPosition: replayPortraitConfig(hero.id, p.id).imagePosition }" :src="p.path" alt="">
-          {{ local(p.name) }}<strong>{{ skinLabel(p) }}</strong>
-        </button>
-      </div>
-      <p class="purse-note">{{ portraits.length ? labels.hint : labels.empty }}</p>
+    <FieldCatalog v-else-if="!walletPage" :state="state" :t="t" :hero="hero" :portraits="portraits"
+      :progress="progress" :spores="spores" :preview="page.entry?.item" @fighter="fighter=$event"
+      @preview="(origin,item) => $emit('preview',origin,{fighter:hero.id,item})" @buy="selectSkin">
       <GachaPackCard v-for="pack in packs" :key="pack.id" :pack="pack" card-class="purse-pack">
         <template #actions="{ actions: choices }">
           <button v-for="choice in choices" :key="choice.kind" :data-pack-action="choice.kind"
             @click="selectPack($event.currentTarget, pack, choice)">{{ choice.label }}</button>
         </template>
       </GachaPackCard>
-    </template>
+    </FieldCatalog>
     <template v-else>
       <p v-if="state.walletBundlesLoading" role="status">{{ t.loading }}</p>
       <template v-else-if="bundles.length">
@@ -230,7 +221,7 @@ export const FieldWallet = {
       </div>
     </template>
     <p v-if="state.walletRefreshFailed" role="alert">{{ labels.stale }}</p>
-    <button v-if="state.walletRefreshFailed || ((!order && !skins || submitted && order.bundle) && ['pending','opened','confirmed'].includes(state.walletPurchaseStatus))"
+    <button v-if="state.walletRefreshFailed || ((walletPage || submitted && order.bundle) && ['pending','opened','confirmed'].includes(state.walletPurchaseStatus))"
       :disabled="busy" @click="refresh">{{ labels.balance }}</button>
   `
 };

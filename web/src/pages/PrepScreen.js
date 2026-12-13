@@ -38,7 +38,7 @@ export const PrepScreen = {
     PrepActions,
     FusionReveal
   },
-  data: () => ({ illustrations, expanded: false, purchase: null, placingId: null }),
+  data: () => ({ illustrations, expanded: false, purchase: null, placingId: null, noRoom: false }),
   watch: {
     'state.actionInFlight'(busy) {
       if (busy || !this.purchase) return;
@@ -49,6 +49,7 @@ export const PrepScreen = {
       // Same selection as Move in the shared controller. No second transaction.
       this.interaction.state.contextMenuOpen = false;
       this.placingId = String(item.rowId);
+      this.suggestPlacement();
       this.expanded = false;
       this.$nextTick(() => {
         this.$refs.storage?.$el.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -64,6 +65,17 @@ export const PrepScreen = {
     }
   },
   methods: {
+    suggestPlacement() {
+      this.noRoom = false;
+      // Follow autoPlace's row-major order without committing the move.
+      for (let y = 0; y < this.totalRows; y++) {
+        for (let x = 0; x < BAG_COLUMNS; x++) {
+          if (this.interaction.previewAt({ x, y })?.valid) return;
+        }
+      }
+      this.noRoom = true;
+      this.interaction.state.preview = null;
+    },
     buy(artifactId) {
       if (this.workshop && !this.state.actionInFlight) {
         this.purchase = { artifactId, previous: new Set(this.storageItems.map(row => row.rowId)) };
@@ -81,6 +93,7 @@ export const PrepScreen = {
     },
     placementHint() {
       if (!this.placingId) return '';
+      if (!this.interaction.state.preview && this.noRoom) return this.state.lang === 'ru' ? 'Нет места. Освободите клетки' : 'No space. Free some cells';
       if (this.state.lang === 'ru') return this.placingBag ? 'Выберите место вне рюкзака' : 'Выберите свободную клетку';
       return this.placingBag ? 'Choose a space outside the bag' : 'Choose a free cell';
     },

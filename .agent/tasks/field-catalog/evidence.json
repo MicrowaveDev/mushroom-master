@@ -1,0 +1,40 @@
+{
+  "AC1": {
+    "status": "PASS",
+    "check": "home-field-wallet, список и фильтр",
+    "sha256": {
+      "raw/final/348-ru-skins.png": "415ae20f89e502e2d952d09872091f0019d6d6a30ebdd5de18175289669a0fd4"
+    }
+  },
+  "AC2": {
+    "status": "PASS",
+    "check": "home-field-wallet, buy from preview, top-up, balance, packs",
+    "sha256": {
+      "raw/final/348-ru-preview.png": "a87123ba5d12beb30f7e7a7bca90bbc2aba1124865cf58b4fed8c5bf6580b066",
+      "raw/final/348-ru-low.png": "59e104162a4f78dae78bdde82df9766ed14340611301de2d90d0c2dbda2d9cf9"
+    }
+  },
+  "AC3": {
+    "status": "PASS",
+    "check": "home-field-navigation, отсутствие покупки рамки и возврат",
+    "sha256": {
+      "../home-field-h3/raw/navigation/390-ru-frame-preview.png": "759c74d77761ea526d20d436e99162cd19fce02c05de6089ddc869ed50505a17"
+    }
+  },
+  "AC4": {
+    "status": "PASS",
+    "check": "home-field-community, home-field-navigation, home-field-squad",
+    "sha256": {
+      "../home-field-h3/raw/navigation/390-ru-notifications.png": "778715582f4777b3910d0e53045fb3ab061dc8a8964bf6007bc9aed41f45b7e9",
+      "../home-field-h3/raw/navigation/390-ru-squad.png": "ae290465c46954fc274b55abaaed34b7fbb657a4f9fcdcd6a927294d4bb6aad3"
+    }
+  },
+  "AC5": {
+    "status": "PASS",
+    "check": "home-field-workshop B1, home-field-arena, home-field-surfaces",
+    "sha256": {
+      "../home-field-h9/raw/frames/suggest-placement.png": "d295e27ee4a63b8d7642a3d9a12479f3ff7010c446bd108540196952b140cbc7",
+      "../home-field-h10/raw/frames/insets-375.png": "56c54ed572a147a7b28f1150c363457e2049f795a0d9ce606be2f7d2da189343"
+    }
+  }
+}

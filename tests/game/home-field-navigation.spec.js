@@ -12,7 +12,7 @@ const paths = {
   profile: ['.profile-header', 'Журнал', 'Journal'],
   friends: ['.friends-code-value', 'Друзья', 'Friends'],
   leaderboard: ['.leaderboard-row', 'Рейтинг', 'Leaderboard'],
-  shop: ['.field-frames figure', 'Магазин', 'Shop'],
+  shop: ['.catalog article', 'Магазин', 'Shop'],
   wiki: ['.book-column:visible .book-row', 'Библиотека', 'Library'],
   recipes: ['.book-column:visible .book-row', 'Рецепты', 'Recipes'],
   settings: ['.setting-save', 'Настройки', 'Settings']
@@ -119,7 +119,15 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
             for (const share of widths) expect(share).toBeCloseTo(0.5, 1);
           }
           if (name === 'shop') {
-            await expect(dialog.locator('.field-frames img')).toHaveCount(3);
+            await expect(content.locator('.squad-gold')).toContainText(lang === 'ru' ? 'Купить' : 'Buy');
+            await activate(page.getByTestId('catalog-frames'));
+            await expect(dialog.locator('.catalog .recap-frame')).toHaveCount(3);
+            await expect(dialog.locator('.catalog .squad-gold')).toHaveCount(0);
+            await activate(content.locator('.catalog-view'));
+            await expect(dialog.locator('.catalog-preview .recap-trim.loaded')).toBeVisible();
+            await capture(page, prefix + 'frame-preview', 'Frame preview');
+            await close.click();
+            await expect(content.locator('.catalog-view')).toBeFocused();
             await expect(content).toContainText(lang === 'ru' ? 'Грибная кромка' : 'Mushroom Edge');
           }
           if (name === 'friends') await expect(content).toHaveText(player.friendCode);

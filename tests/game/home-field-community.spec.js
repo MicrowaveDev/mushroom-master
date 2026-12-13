@@ -130,7 +130,8 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         await shot(page,prefix+'friends');
         await click(tab(page,'leaderboard'));
         await expect(page.locator('.leaderboard-row[aria-current]')).toContainText('Cedar');
-        await expect(page.locator('.grove-player')).toContainText('1000');
+        await expect(page.locator('.leaderboard-row[aria-current]')).toContainText('1000');
+        await expect(page.locator('.grove-player')).toHaveCount(0);
         await shot(page,prefix+'rank');
         await click(tab(page,'notifications'));
         await expect(accept).toBeEnabled();

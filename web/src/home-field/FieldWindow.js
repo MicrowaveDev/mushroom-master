@@ -40,7 +40,7 @@ export const FieldWindow = {
     title() {
       return {
         ...this.entries, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
-        wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
+        preview: this.state.lang === 'ru' ? 'Примерка' : 'Preview', wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         record: this.t.gameSummaryTitle, playback: this.t.journalReplay, journey: this.journey, limit: this.t.homeArenaDailyLimit
       }[this.pages.at(-1)?.tab || this.top];
     }
@@ -105,6 +105,20 @@ export const FieldWindow = {
       const pushed = this.push(token);
       this.pages.push({ name, origin, token, entry, pushed, icons: illustrations });
       this.$nextTick(() => this.$refs.sheet?.focusStart());
+    },
+    topup() {
+      if (this.returning || this.top !== 'checkout') return;
+      const wallet = this.pages.findIndex(p => p.name === 'wallet');
+      if (wallet < 0) {
+        // Replace the unaffordable order. Back still leads to the selected item.
+        Object.assign(this.pages.at(-1), { name: 'wallet', entry: { topup: true } });
+        this.$nextTick(() => this.$refs.sheet?.focusStart());
+        return;
+      }
+      const steps = this.pages.slice(wallet + 1).filter(p => p.pushed).length;
+      if (!steps) return this.restore(wallet + 1);
+      this.returning = true;
+      history.go(-steps);
     },
     index(tab, origin) {
       if (this.returning) return;
@@ -173,7 +187,9 @@ export const FieldWindow = {
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
       :class="{ 'journal-open': pages.some(p => p.name === 'profile'), 'field-large': book, 'prep-book': prep, 'field-index': top === 'menu' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
-      <template #close>{{ pages.length > 1 ? '←' : '×' }}</template>
+      <template #close><svg v-if="pages.length > 1" class="field-back" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span v-else>×</span></template>
       <div v-for="page in [...parked.slice(0, 1), ...panels]" :key="page.token" v-show="page === panels.at(-1)" class="field-panel" :data-page="page.name">
         <template v-if="page.name === 'menu'">
           <nav class="field-links" :aria-label="t.fieldMenu">
@@ -202,6 +218,7 @@ export const FieldWindow = {
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
           :get-artifact="getArtifact"
+          @topup="topup" @shop="origin => open('shop', origin)" @preview="(origin, entry) => open('preview',origin,entry)"
           @checkout="(origin, entry) => open('checkout', origin, entry)"
           @skins="(id, origin) => open('skins', origin, id)"
           @back="back" />
