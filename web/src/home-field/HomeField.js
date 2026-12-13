@@ -137,7 +137,11 @@ export const HomeField = !fieldBuild ? null : {
     this.backButton?.offClick(this.back);
     this.backButton?.hide();
     this.unsubscribe?.();
+    this.unsubscribe = null;
     this.field?.dispose();
+    // A detached Vue subtree can outlive the screen. Release the closures
+    // that capture the renderer as soon as it has been disposed.
+    this.field = null;
   },
   template: `
     <section data-testid="home-field" class="stack field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">

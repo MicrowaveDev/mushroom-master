@@ -1,0 +1,22 @@
+{
+  "stage":"A1-fix",
+  "issue":11,
+  "base":"c36b3df50258bc31bfc79737731ad1020adb2945",
+  "reviewer":"review_a1_fix",
+  "verdict":"PASS",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"4902c4ecedb39f9b0941e41b000875e72e510823fbdde6550df30a633735d516",
+  "verification":"Independent read-only review. 60/60 reviewed files, 691/691 closed build, 5/5 changed files in build copy. Reran inputs.py, check.py and git diff --check.",
+  "criteria":{
+    "AC1":{"status":"PASS","proof":["inputs.py","raw/copy-check.log","Git diff"],"finding":"Scope respected. E2a 159, E2b 56, F 301."},
+    "AC2":{"status":"PASS","proof":["web/src/home-field/mountField.js:226-259","web/src/home-field/HomeField.js:139-145","tests/game/home-field-lifecycle.spec.js:146-196","raw/e2e.log"],"finding":"Synchronous removal, pendingDestroy guard, three WebGL and Canvas cycles, late import and image, zero stale events."},
+    "AC3":{"status":"PASS","proof":["raw/dev.log","raw/desktop.json","raw/mobile.json","tests/game/home-field-lifecycle.spec.js"],"finding":"Blur and focus update hasFocus. Prior and replacement window properties and unrelated listener preserved. Hidden/resumed 0/21 dev and 0/33 both pilot profiles."},
+    "AC4":{"status":"PASS","proof":["web/src/main.js:326-330","tests/game/home-field-playable.spec.js:81-116","raw/screenshots/mobile-return.json","raw/screenshots/mobile-return.png","raw/screenshots/desktop-return.json","raw/screenshots/desktop-return.png","trip10 in raw/desktop.json and raw/mobile.json"],"finding":"No early mount under delayed catalog. Two synchronizations, 14 unique paths, one start and abandon. Inspected JSON then PNG for both sizes. Thalla, 1/10 and start control visible."},
+    "AC5":{"status":"PASS","proof":["raw/desktop.json","heap.mjs","raw/build.sha256"],"finding":"1440x900 ten returns with one handler per type and one canvas, zero in Classic. FieldGame counts 1/1/1/0."},
+    "AC6":{"status":"PASS","proof":["raw/mobile.json","probe.mjs","heap.mjs"],"finding":"390x844 touch ten returns, same binding, canvas and game counts."},
+    "AC7":{"status":"PASS","proof":["raw/unit.log","raw/e2e.log","raw/build.log","raw/closed.log","raw/dev.log","handoff.md"],"finding":"Logs confirm 673/673 and 31/31, both builds and dev. Repeat F instructions present."}
+  },
+  "blockingFindings":[],
+  "risks":["Overall JS heap higher at return ten without accumulating FieldGame instances. Check longer sessions and physical Telegram WebViews in F.","Two intermittent backend tests passed on complete rerun.","Compare protected Game.start on Phaser upgrades."],
+  "next":"Coordinator verifies and commits. Repeat F separately. No full e2e, release or publication in A1-fix."
+}

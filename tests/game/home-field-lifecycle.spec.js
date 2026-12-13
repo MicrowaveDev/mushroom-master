@@ -73,6 +73,10 @@ for (const [name, viewport] of Object.entries(sizes)) {
           return type.includes('webgl') ? null : original.call(this, type, ...rest);
         };
       });
+      await page.addInitScript(() => {
+        window.originalFocus = window.onfocus = () => {};
+        window.originalBlur = window.onblur = () => {};
+      });
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       const stage = page.getByTestId('home-field-stage');
@@ -144,9 +148,28 @@ for (const [name, viewport] of Object.entries(sizes)) {
         if (i) await page.getByTestId('home-field-reopen').click();
         await expect(stage).toHaveAttribute('aria-busy', 'false');
         await expect(canvas).toHaveCount(1);
-        const probe = await stage.evaluateHandle(el => {
+        const probe = await stage.evaluateHandle((el, cycle) => {
           const game = el.fieldGame;
           const scene = game.scene.scenes[0];
+          const emit = game.events.emit.bind(game.events);
+          const signals = [];
+          game.events.emit = (event, ...args) => {
+            if (['hidden', 'visible', 'focus', 'blur'].includes(event)) signals.push(event);
+            return emit(event, ...args);
+          };
+          const dispatch = () => {
+            window.dispatchEvent(new Event('blur'));
+            const blurred = !game.hasFocus;
+            window.dispatchEvent(new Event('focus'));
+            document.dispatchEvent(new Event('visibilitychange'));
+            return blurred && game.hasFocus;
+          };
+          const focused = dispatch();
+          const live = signals.splice(0);
+          if (cycle === 2) {
+            window.originalBlur = window.onblur = () => {};
+            window.originalFocus = window.onfocus = () => {};
+          }
           let ticks = 0;
           scene.events.on('update', () => ticks++);
           const destroyed = new Promise(resolve => game.events.once('destroy', () => resolve(performance.now())));
@@ -154,15 +177,21 @@ for (const [name, viewport] of Object.entries(sizes)) {
             const end = await destroyed;
             const final = ticks;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-            return { end, stopped: final === ticks && !game.loop.running && game.events.listenerCount('step') === 0 };
+            signals.length = 0;
+            dispatch();
+            return { end, focused, live, stale: signals,
+              preserved: window.onfocus === window.originalFocus && window.onblur === window.originalBlur,
+              stopped: final === ticks && !game.loop.running && game.events.listenerCount('step') === 0 };
           };
-        });
+        }, i);
         const start = await page.evaluate(() => performance.now());
         await exit.click();
         await expect(page.getByTestId('home-screen')).toBeVisible();
         await expect(page.locator('canvas')).toHaveCount(0);
         const result = await probe.evaluate(read => read());
-        expect(result.stopped).toBe(true);
+        expect(result).toMatchObject({
+          stopped: true, focused: true, live: ['blur', 'focus', 'visible'], stale: [], preserved: true
+        });
         teardownMs.push(result.end - start);
         await probe.dispose();
       }

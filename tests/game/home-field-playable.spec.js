@@ -78,14 +78,30 @@ for (const [size, viewport] of Object.entries(sizes)) {
       expect(page.url()).toContain(prep);
       const resumed = new URL(page.url()).pathname;
       expect(mutations).toEqual([start]);
+      const assets = [];
+      page.on('request', req => {
+        const path = new URL(req.url()).pathname;
+        if (path.startsWith('/home-field/')) assets.push(path);
+      });
       await page.getByRole('button', { name: /abandon|покинуть/i }).click();
       await page.getByRole('button', { name: /abandon with penalty|покинуть со штрафом/i }).click();
       await expect(page.locator('.run-complete-card')).toBeVisible();
+      // Hold the first public request so the previous bootstrap cannot
+      // silently mount the field while Home is waiting for fresh data.
+      const catalog = Promise.withResolvers();
+      await page.route('**/api/app-config', route => catalog.resolve(route), { times: 1 });
       const refreshed = page.waitForResponse('**/api/bootstrap');
       await page.locator('.run-complete-card').getByRole('button', { name: /home|домой/i }).click();
+      const route = await catalog.promise;
+      await expect(page).toHaveURL(/\/home\?field=1$/);
+      await expect(stage).toHaveCount(0);
+      expect(assets).toEqual([]);
+      await route.continue();
       const { data: b } = await (await refreshed).json();
       await expect(page).toHaveURL(/\/home\?field=1$/);
       await expect(stage).toHaveAttribute('aria-busy', 'false');
+      expect(assets).toHaveLength(14);
+      expect(new Set(assets).size).toBe(14);
       expect(b.activeGameRuns).toEqual([]);
       expect(b.activeMushroomId).toBe('thalla');
       const stats = b.progression.thalla;

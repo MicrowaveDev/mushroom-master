@@ -323,6 +323,9 @@ const App = {
       state.gameRun = null;
       state.gameRunResult = null;
       state.gameRunRounds = [];
+      // Invalidate before navigation. refreshBootstrap awaits the public
+      // catalogs before it can apply the cached and then fresh player state.
+      state.bootstrapReady = false;
       auth.refreshBootstrap();
       gs.goTo('home');
     }

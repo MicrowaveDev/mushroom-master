@@ -1,0 +1,13 @@
+{
+  "stage":"A1-fix","issue":11,"base":"c36b3df50258bc31bfc79737731ad1020adb2945","revision":"raw/source.sha256",
+  "instructions":"handoff.md",
+  "criteria":{
+    "AC1":{"status":"PASS","command":"python3 .agent/tasks/home-field-a1-fix/inputs.py","proof":["raw/history.log","raw/inputs","raw/copy-check.log"]},
+    "AC2":{"status":"PASS","command":"bash .agent/tasks/home-field-a1-fix/e2e.sh","proof":["raw/e2e.log","raw/desktop.json","raw/mobile.json","heap.mjs"]},
+    "AC3":{"status":"PASS","command":"node .agent/tasks/home-field-a1-fix/dev.mjs","proof":["raw/dev.log","raw/probe.log","raw/e2e.log"]},
+    "AC4":{"status":"PASS","command":"bash .agent/tasks/home-field-a1-fix/e2e.sh","proof":["raw/e2e.log","raw/screenshots/mobile-return.json","raw/screenshots/mobile-return.png","raw/screenshots/desktop-return.json","raw/screenshots/desktop-return.png","raw/check.log"]},
+    "AC5":{"status":"PASS","command":"node .agent/tasks/home-field-a1-fix/probe.mjs","proof":["raw/desktop.json","raw/build.sha256","raw/check.log"]},
+    "AC6":{"status":"PASS","command":"node .agent/tasks/home-field-a1-fix/probe.mjs","proof":["raw/mobile.json","raw/build.sha256","raw/check.log"]},
+    "AC7":{"status":"PASS","command":"bash .agent/tasks/home-field-a1-fix/run.sh and e2e.sh, node dev.mjs per handoff.md","proof":["raw/build.log","raw/closed.log","raw/build-check.log","raw/unit.log","raw/e2e.log","raw/dev.log","handoff.md"]}
+  }
+}

@@ -220,8 +220,47 @@ class Meadow extends Phaser.Scene {
   }
 }
 
+// Mirror the protected Phaser 3.88 Game.start sequence for a rendered game.
+// Its private VisibilityHandler retains the emitter and overwrites window.onblur
+// and window.onfocus. Recheck this hook when updating Phaser.
+class FieldGame extends Phaser.Game {
+  start() {
+    this.isRunning = true;
+    this.config.postBoot(this);
+    this.loop.start(this.step.bind(this));
+    // Textures can finish booting after Vue has already requested destruction.
+    if (this.pendingDestroy) return;
+
+    const events = Phaser.Core.Events;
+    this.events.on(events.HIDDEN, this.onHidden, this);
+    this.events.on(events.VISIBLE, this.onVisible, this);
+    this.events.on(events.BLUR, this.onBlur, this);
+    this.events.on(events.FOCUS, this.onFocus, this);
+    const controller = new AbortController();
+    this.visibility = controller;
+    const options = { signal: controller.signal };
+    const syncVisibility = () => {
+      const hidden = document.hidden;
+      if (hidden) this.effects?.complete();
+      // onHidden/onVisible reset loop timing and emit pause/resume. Gate
+      // Game.step too, including frames a WebView may deliver while hidden.
+      this.isPaused = hidden;
+      this.events.emit(hidden ? events.HIDDEN : events.VISIBLE);
+    };
+    document.addEventListener('visibilitychange', syncVisibility, options);
+    window.addEventListener('blur', () => this.events.emit(events.BLUR), options);
+    window.addEventListener('focus', () => this.events.emit(events.FOCUS), options);
+    if (document.hidden) syncVisibility();
+  }
+
+  destroy(...args) {
+    this.visibility?.abort();
+    super.destroy(...args);
+  }
+}
+
 export function mountField(host, ready, layout, hero, assets, fail) {
-  const create = type => new Phaser.Game({
+  const create = type => new FieldGame({
     type,
     parent: host,
     width: host.clientWidth,
@@ -233,6 +272,11 @@ export function mountField(host, ready, layout, hero, assets, fail) {
     scene: Meadow
   });
   let game;
+  const resize = new ResizeObserver(() => {
+    if (game.isRunning && host.clientWidth && host.clientHeight) {
+      game.scale.resize(host.clientWidth, host.clientHeight);
+    }
+  });
   try {
     game = create(Phaser.AUTO);
   } catch {
@@ -247,20 +291,12 @@ export function mountField(host, ready, layout, hero, assets, fail) {
   game.events.on('field-layout', layout);
   game.events.once('field-ready', ready);
 
-  const resize = new ResizeObserver(() => {
-    if (game.isRunning && host.clientWidth && host.clientHeight) {
-      game.scale.resize(host.clientWidth, host.clientHeight);
-    }
-  });
-  resize.observe(host);
-  const syncVisibility = () => {
-    if (document.hidden) {
-      game.effects?.complete();
-      game.pause();
-    } else game.resume();
-  };
-  document.addEventListener('visibilitychange', syncVisibility);
-  syncVisibility();
+  try {
+    resize.observe(host);
+  } catch (error) {
+    game.destroy(true);
+    throw error;
+  }
 
   let disposed = false;
   const dispose = () => {
@@ -269,7 +305,6 @@ export function mountField(host, ready, layout, hero, assets, fail) {
     game.effects = null;
     game.unbindInput?.();
     resize.disconnect();
-    document.removeEventListener('visibilitychange', syncVisibility);
     game.events.off('field-layout', layout);
     game.events.off('field-ready', ready);
     game.destroy(true);
