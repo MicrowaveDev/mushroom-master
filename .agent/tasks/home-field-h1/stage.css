@@ -1,0 +1,148 @@
+@font-face{font-family:DigitsSerif;src:url(../../../web/public/fonts/source-serif-4.woff2);unicode-range:U+0030-0039}
+*{box-sizing:border-box}
+body{
+ --paper:#fff2d5;--ink:#382819;--accent:#385c36;--cta:#ffc65c;--text:#30200c;--line:#caaa7a;--cell:#eed9a7;
+ --top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+ --bottom:var(--tg-safe-area-inset-bottom,0px);
+ background:url(../../../web/public/home-field/terrain/edge_left_forest_01.png) left top / auto 100% no-repeat,
+ url(../../../web/public/home-field/terrain/edge_right_forest_01.png) right top / auto 100% no-repeat,#32451c;
+ margin:0;color:var(--ink);font:18px DigitsSerif,Georgia,serif;
+ padding:var(--top) 0 var(--bottom);height:100dvh;display:grid;place-items:center
+}
+main{
+ display:grid;gap:20px;background:var(--paper);width:min(96vw,1060px);
+ padding:22px 34px;border-radius:26px;outline:5px solid #774827;
+ grid-template-columns:1fr 1.1fr;grid-template-areas:"head head" "bag shop" "foot foot"
+}
+header,footer,.bar,.store,.event,.speed,.duel{display:flex;align-items:center;justify-content:space-between}
+header{grid-area:head;border-bottom:1px solid var(--line);padding-bottom:14px;gap:24px}
+h1,h2,figure{margin:0}
+h1{font-size:32px;margin-right:auto}
+.wood h1{padding-right:180px;background:url(../../../web/public/ui/mushroom-panel-trim.png) right center / 160px auto no-repeat}
+h2{font-size:22px;line-height:46px}
+footer{grid-area:foot;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+button{color:var(--accent);font:inherit;font-weight:bold;border:none;background:none;cursor:pointer;min-width:46px;min-height:46px;padding:0 12px;border-radius:14px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.primary,.speed [aria-pressed=true]{color:var(--text);background:var(--cta)}
+.primary{width:34%;font-size:22px}
+#exit{font-weight:400;color:inherit;text-decoration:underline}
+.pack{grid-area:bag}
+.market{grid-area:shop}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,40dvh);gap:4px;margin:auto}
+i{aspect-ratio:1;border-radius:16%;background:var(--ink);opacity:.065}
+i.open{background:var(--cell);opacity:1}
+i img,.offers img,.event img{display:block;width:100%;height:100%;object-fit:contain}
+i{position:relative}
+i img{position:absolute}
+.stats{text-align:center;margin:12px auto;color:var(--accent);font-weight:bold}
+.store{border-top:1px solid var(--line);padding-top:10px}
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.offers button{display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:4px;height:20dvh;padding:6px;font-size:16px;color:inherit}
+.offers button[aria-pressed=true]{background:var(--cell)}
+.offers img{height:10dvh}
+output{display:block;text-align:center;margin-top:10px;color:var(--accent)}
+.fight main{grid-template-areas:"head" "duel" "event" "foot";grid-template-columns:1fr;max-width:950px}
+.duel{grid-area:duel;gap:24px;justify-content:center}
+.duel section{width:min(48%,45dvh)}
+figure{position:relative;overflow:hidden;border-radius:18px;height:48dvh}
+figure img{width:100%;height:100%;object-fit:cover}
+figcaption{position:absolute;inset:auto 0 0;padding:50px 16px 14px;background:linear-gradient(transparent,#150e09ef);color:white;font-size:28px;font-weight:bold}
+.hp{margin-top:8px;text-align:center}
+meter{display:block;width:100%;height:18px}
+meter::-webkit-meter-bar{background:var(--cell);border:none}
+meter::-webkit-meter-optimum-value{background:var(--accent)}
+.event{grid-area:event;gap:20px;justify-content:center;line-height:1.45}
+.event img{width:56px;height:56px}
+.event strong{font-size:24px;background:#f6c5ac;color:#742d21;padding:6px 12px;border-radius:12px}
+.speed{gap:8px}
+.night{--paper:#202338;--ink:#fcf3e4;--accent:#9af2d3;--cta:#a6efda;--line:#59617d;--cell:#434e69;background:#111428}
+.night main{border-radius:0;outline:none}
+.night .offers{grid-template-columns:1fr}
+.night .offers button{flex-direction:row;justify-content:space-between;height:8dvh;text-align:left}
+.night .offers img{width:54px;height:7dvh}
+.night .offers span{flex:1}
+.night button,.night i{border-radius:4px}
+.night figure{border-radius:210px 210px 10px 10px}
+.night.fight main{grid-template-areas:"head" "event" "duel" "foot"}
+.night .duel section{width:min(45%,38dvh)}
+.mint{--paper:#edf5e2;--accent:#285946;--cta:#285946;--text:white;--line:#9cb295;--cell:#cadaaf;background:#a4bea0}
+.mint main{outline:none;border-radius:8px}
+.mint .offers{grid-template-columns:1fr 1fr}
+.mint .offers button{display:grid;grid-template-columns:35% 1fr;height:13dvh;text-align:left}
+.mint .offers img{grid-row:span 2}
+.mint .offers b{grid-column:2}
+.mint.fight main{grid-template-areas:"head head" "duel event" "foot foot";grid-template-columns:3fr 1fr;max-width:1100px}
+.mint .event{flex-direction:column;text-align:center}
+.mint figure{border-radius:0}
+@media(max-width:760px){
+ body{font-size:15px}
+ main,.fight main,.mint.fight main{padding:14px 12px;gap:12px;grid-template-columns:1fr;grid-template-areas:"head" "bag" "shop" "foot";width:96vw}
+ .fight main,.mint.fight main{grid-template-areas:"head" "duel" "event" "foot";gap:22px}
+ header{flex-wrap:wrap;gap:8px 12px;padding-bottom:10px}
+ h1{font-size:24px}
+ .wood h1{padding-right:102px;background-size:96px auto}
+ .prep header span:first-of-type{margin-left:0}
+ .prep header b{margin-right:20%}
+ .prep header span:last-child{margin-left:auto}
+ .prep header span:nth-last-child(2){margin-left:auto}
+ h2{font-size:18px;line-height:34px}
+ button{font-size:15px;padding:0 5px}
+ .grid{width:min(36dvh,294px);gap:3px}
+ .stats{font-size:14px;margin:6px auto}
+ .store{padding-top:6px}
+ .offers,.night .offers,.mint .offers{grid-template-columns:repeat(5,1fr);gap:6px}
+ .offers button,.night .offers button,.mint .offers button{display:flex;flex-direction:column;height:88px;padding:4px 0;gap:0;font-size:14px}
+ .offers img,.night .offers img,.mint .offers img{width:100%;height:54px}
+ .offers span{display:none}
+ output{font-size:14px;min-height:20px}
+ footer{padding-top:10px;gap:4px}
+ .primary{font-size:19px}
+ .night.prep main{grid-template-areas:"head" "shop" "bag" "foot"}
+ .mint .pack{display:grid;grid-template-columns:1fr 96px;align-items:center;gap:6px}
+ .mint .grid{grid-column:1;grid-row:2;width:100%}
+ .mint .store{flex-direction:column;gap:8px;grid-column:2;grid-row:2;border:none}
+ .mint .stats{grid-column:span 2}
+ .duel{gap:8px}
+ .duel section,.night .duel section{width:48%}
+ figure{height:min(32dvh,61vw)}
+ figcaption{font-size:21px;padding:32px 8px 10px}
+ .event,.mint .event{flex-direction:row;font-size:15px;gap:10px}
+ .event img{width:40px;height:40px}
+ .event strong{font-size:18px;padding:6px}
+ .speed{gap:2px}
+ .fight header{gap:6px}
+ .fight.wood h1{padding-right:80px;background-size:74px auto}
+ .mint .duel{flex-direction:column;gap:12px}
+ .mint .duel section{width:100%;display:flex;align-items:center;gap:12px}
+ .mint figure{height:min(22dvh,182px);width:52%}
+ .mint .hp{flex:1}
+}
+@media(max-width:760px) and (max-height:740px){
+ main,.fight main,.mint.fight main{gap:5px;padding:8px 10px}
+ header,footer{padding:3px 0}
+ .grid{width:208px}
+ .offers button,.night .offers button,.mint .offers button{height:68px}
+ .offers img,.night .offers img,.mint .offers img{height:42px}
+ .stats,output{margin:3px auto}
+ h2{line-height:26px}
+ .mint .grid{max-width:208px}
+}
+@media(max-width:760px){
+ .prep header{display:grid;grid-template-columns:repeat(3,1fr)}
+ .prep header h1{grid-column:span 2;width:max-content}
+ .prep header b{margin:0;text-align:right}
+ .prep header span:nth-last-child(2){margin:auto}
+}
+/* The starter mask stays legible independently of the item art. */
+.grid i.open{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.grid i:not(.open){background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 7px)}
+.wood{background:#20301b;isolation:isolate}
+.wood::before,.wood::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+.wood::before{background:url(../../../web/public/home-field/terrain/edge_left_forest_01.png) left center / cover}
+.wood::after{background:url(../../../web/public/home-field/terrain/edge_right_forest_01.png) right center / cover;mask-image:linear-gradient(to right,transparent 38%,black 62%)}
+@media(min-width:1370px){
+ .wood main{position:relative}
+ .wood main::before,.wood main::after{content:"";position:absolute;pointer-events:none;width:150px;height:170px}
+ .wood main::before{left:-144px;bottom:-50px;background:url(../../../web/public/home-field/props/mushroom_cluster_small_amber.png) center / contain no-repeat}
+ .wood main::after{right:-146px;top:-35px;background:url(../../../web/public/home-field/props/mycelium_lantern_amber.png) center / contain no-repeat}
+}

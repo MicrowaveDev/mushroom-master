@@ -1,0 +1,25 @@
+{
+  "stage":"H1",
+  "issue":11,
+  "base":"29a00339d92924698fe0107586c6a7c815d24b79",
+  "reviewer":"review_h1",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"bf984f67843ed1175d582cce73ae8cf924c535a3ae653b65debfd1e609551228",
+  "verdict":"PASS",
+  "scope":"Local browser visual studies only. AC1–9 after standalone addendum.",
+  "priorReview":{"verdict":"PASS","scope":"AC1–6 only","manifestSha256":"399b003c0f09d19826eb6ef5d638657f28c766b767140b5252ccd9177f435c2e"},
+  "verification":"Проверка выполнялась без записи и запуска сервера. Повторно проверены хеши, синтаксис, метрики, каталог и изображения. Браузерные взаимодействия проверены по коду и сохранённым результатам. Статические кнопки и демонстрационная сетка соответствуют границам H1.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":"G7 verdict.json, raw/input.log, start.sh, scenes.mjs","finding":"G7 PASS, 213/213 хешей, отдельная копия APFS, SQLite и порты 4174/3397."},
+    "AC2":{"status":"PASS","evidence":"raw/scenes/, scenes.mjs","finding":"Все 12 исходных кадров сохранены. Проверены обе локали, размеры и три реальные сцены."},
+    "AC3":{"status":"PASS","evidence":"index.html, study.css, raw/catalog.js, raw/frames/","finding":"36 основных кадров отряда, по 18 сочетаний в каждой локали. Три различимые композиции на одинаковых фонах."},
+    "AC4":{"status":"PASS","evidence":"check.mjs, raw/frames/checks.json, *-short","finding":"36 записей геометрии и фокуса, 18 коротких проверок, шесть дополнительных кадров. Минимум 46 px. Негативный сценарий проверяет сохранение подписи и восстановление после недоступности главного портрета."},
+    "AC5":{"status":"PASS","evidence":"handoff.md","finding":"Сравнение и выбор wood обоснованы. Заданы токены, геометрия, движение и границы H2–H12."},
+    "AC6":{"status":"PASS","evidence":"evidence.md, evidence.json, manifest.sh, raw/{initial,reviewed}.sha256, Git","finding":"233/233 хешей. С первой версией совпадают 143/148 файлов, различаются только спецификация, два отчёта, контракт и скрипт манифеста. Область изменений ограничена H1."},
+    "AC7":{"status":"PASS","evidence":"stage.html, stage.css, stage.mjs, raw/market.js, raw/standalone/*-prep-*","finding":"Просмотрены 18 самостоятельных мастерских. Сетка 6×6, открытые 3×3, два предмета, хранилище, HUD, пять цен, отдельные выход и готовность на первом экране. Названия, цены и размеры пяти предложений независимо сверены с каталогом."},
+    "AC8":{"status":"PASS","evidence":"stage.html, raw/standalone/*-fight-*","finding":"Просмотрены 18 самостоятельных арен. Два портрета и HP, событие, источник, скорость, кнопки журнала и рюкзаков видны без социальных перекрытий. Условный урон явно обозначен в контракте."},
+    "AC9":{"status":"PASS","evidence":"raw/standalone/checks.json, JSON и PNG, stage.mjs, handoff.md","finding":"Проверены все 36 самостоятельных кадров после JSON, обе локали, 390×844, 1440×900 и 375×667. Панели внутри границ, включая отступы 56/24, минимальная сторона кнопок 46 px. Контракт H9/H10 отражает результаты."}
+  },
+  "blockingFindings":[],
+  "releaseApproved":false
+}

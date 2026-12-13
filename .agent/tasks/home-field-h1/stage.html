@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H1</title>
+<link rel="stylesheet" href="stage.css">
+<script src="raw/catalog.js"></script>
+<script src="raw/market.js"></script>
+<body>
+<main></main>
+<script>
+const q=new URLSearchParams(location.search)
+const lang=q.get('lang')||'ru', ru=lang==='ru', t=words[lang]
+const scene=q.get('scene')||'prep', prep=scene==='prep'
+document.documentElement.lang=lang
+document.body.className=(q.get('style')||'wood')+' '+scene
+const root='../../../web/public'
+const icon=(id,alt='')=>'<img alt="'+alt+'" src="'+root+'/artifacts/'+id+'.png">'
+const hero=heroes[0], rival=heroes.find(m=>m.id==='morga')
+const bag=Array.from({length:36},(_,i)=>'<i class="'+(i%6<3&&i<18?'open':'')+'">'+(hero.kit[i]?icon(hero.kit[i].id,hero.kit[i].name[lang]):'')+'</i>').join('')
+const offer=a=>'<button data-item="'+a.id+'" aria-label="'+a.name[lang]+' · '+t.coins+' '+a.price+'">'+icon(a.id)+'<span>'+a.name[lang]+'</span><b>🪙 '+a.price+'</b></button>'
+const fighter=(m,hp)=>`<section><figure><img style="object-position:${m.position}" src="${root+m.imagePath}" alt=""><figcaption>${m.name[lang]}</figcaption></figure>
+ <div class="hp"><b>${hp} / ${m.baseStats.health} HP</b><meter min="0" max="${m.baseStats.health}" value="${hp}" aria-label="${m.name[lang]}"></meter></div></section>`
+const title=prep?(ru?'Мастерская':'Workshop'):(ru?'Арена':'Arena')
+document.title=title
+document.querySelector('main').innerHTML=`<header><h1>${title}</h1><b>${t.round} 1</b>
+ ${prep?`<span>🪙 5</span><span>${t.wins} 0</span><span>${t.lives} 5</span>`:`<span>${ru?'Ход':'Step'} 1</span>`}</header>`+
+(prep?`
+ <section class="pack">
+   <h2>${t.backpack}</h2>
+   <div class="grid">${bag}</div>
+   <div class="stats">${ru?'Урон +3 · Оглушение +4%':'Damage +3 · Stun +4%'}</div>
+   <div class="store"><b>${t.storage}</b><span>${ru?'Пусто':'Empty'}</span></div>
+ </section>
+ <section class="market">
+   <div class="bar"><h2>${t.shop}</h2><button id="refresh">${t.refreshShop} 🪙 1</button></div>
+   <div class="offers">${offers.map(offer).join('')}</div>
+   <output>${offers[0].name[lang]} · ${offers[0].width}×${offers[0].height}</output>
+ </section>
+ <footer><button id="exit">${t.abandonRun}</button><button id="book">${ru?'Рецепты':'Recipes'}</button><button class="primary" id="ready">${t.ready}</button></footer>`
+:`<div class="duel">${fighter(hero,100)}${fighter(rival,72)}</div>
+ <div class="event">${icon('spore_lash',hero.kit[0].name[lang])}<div><b>${ru?'Тхалла атакует':'Thalla attacks'}</b><br>${hero.kit[0].name[lang]}</div><strong>−13 HP</strong></div>
+ <footer><button id="log">${ru?'Журнал':'Log'}</button>
+ <div class="speed" role="group" aria-label="${t.battleSpeed}">${[2,4,8].map(n=>'<button aria-pressed="'+(n===2)+'">'+n+'×</button>').join('')}</div>
+ <button id="bags">${ru?'Рюкзаки':'Bags'}</button></footer>`)
+const output=document.querySelector('output')
+for(const b of document.querySelectorAll('[data-item]')){
+ const show=()=>{
+   const a=offers.find(a=>a.id===b.dataset.item)
+   output.textContent=a.name[lang]+' · '+a.width+'×'+a.height
+   for(const other of document.querySelectorAll('[data-item]'))other.setAttribute('aria-pressed',String(b===other))
+ }
+ b.onclick=show
+ b.onfocus=show
+}
+document.querySelector('[data-item]')?.click()
+for(const b of document.querySelectorAll('.speed button'))b.onclick=()=>{
+ for(const other of b.parentElement.children)other.setAttribute('aria-pressed',String(b===other))
+}
+</script>

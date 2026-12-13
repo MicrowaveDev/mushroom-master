@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H1 · Roster</title>
+<link rel="stylesheet" href="study.css">
+<script src="raw/catalog.js"></script>
+<img id="scene" alt="" inert>
+<dialog aria-labelledby="heading">
+  <header><h1 id="heading" tabindex="-1" autofocus></h1><button id="closeStudy">×</button></header>
+  <main>
+    <section aria-live="polite">
+      <figure><img id="portrait" alt=""><figcaption></figcaption></figure>
+      <article>
+        <strong id="current"></strong>
+        <dl></dl>
+        <h2></h2>
+        <div id="kit"></div>
+      </article>
+    </section>
+    <nav></nav>
+    <aside hidden></aside>
+  </main>
+  <button id="details" aria-expanded="false"></button>
+</dialog>
+<script>
+const params=new URLSearchParams(location.search)
+const lang=params.get('lang')||'ru', t=labels[lang], ru=lang==='ru'
+const style=params.get('style')||'wood'
+const root='../../../web/public'
+const panel=document.querySelector('dialog'), nav=document.querySelector('nav')
+const aside=document.querySelector('aside'), main=document.querySelector('main')
+document.documentElement.lang=lang
+panel.className=style
+scene.src='raw/scenes/'+lang+'-'+(innerWidth>720?'desktop':'mobile')+'-'+(params.get('scene')||'field')+'.png'
+heading.textContent=t.roster
+closeStudy.setAttribute('aria-label',t.close)
+closeStudy.onclick=()=>panel.close()
+nav.setAttribute('aria-label',t.characters)
+document.querySelector('h2').textContent=t.starterPreset
+function expand(open){
+  aside.hidden=!open
+  details.setAttribute('aria-expanded',String(open))
+  details.textContent=open?(ru?'К составу':'Back to roster'):(ru?'Способности':'Abilities')
+  nav.hidden=open
+  main.scrollTop=open?main.scrollHeight:0
+}
+details.onclick=()=>expand(aside.hidden)
+function preview(m){
+  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.value===m.id))
+  portrait.hidden=false
+  portrait.onerror=()=>portrait.hidden=true
+  portrait.src=root+m.imagePath
+  portrait.style.objectPosition=m.position
+  document.querySelector('figcaption').textContent=m.name[lang]
+  current.textContent=m.id==='thalla'?(ru?'✓ Ваш боец':'✓ Your fighter'):(ru?'Просмотр':'Preview')
+  const names=ru?['Здоровье','Атака','Скорость','Защита']:['Health','Attack','Speed','Defense']
+  document.querySelector('dl').innerHTML=['health','attack','speed','defense'].map((key,i)=>
+    '<div><dt>'+names[i]+'</dt><dd>'+m.baseStats[key]+'</dd></div>').join('')
+  kit.innerHTML=m.kit.map(a=>'<div><img alt="" src="'+root+'/artifacts/'+a.id+'.png">'+a.name[lang]+'</div>').join('')
+  aside.innerHTML=[m.passive,m.active].map(a=>'<p><b>'+a.name[lang]+'</b> · '+a.description[lang]+'</p>').join('')
+  expand(false)
+}
+for(const m of heroes){
+  const b=document.createElement('button')
+  b.value=m.id
+  b.setAttribute('aria-label',m.name[lang])
+  b.innerHTML='<img alt="" style="object-position:'+m.position+'" src="'+root+m.imagePath+'"><span>'+m.name[lang]+'</span>'
+  b.onclick=()=>preview(m)
+  nav.append(b)
+}
+preview(heroes[0])
+panel.showModal()
+</script>
