@@ -147,7 +147,7 @@ for (const size of Object.keys(sizes)) {
     async function openStats() {
       await toggle.press('Space');
       await page.getByTestId('field-profile').click();
-      await page.locator('.field-record button[aria-pressed]').last().click();
+      await expect(page.getByTestId('journal-Overview')).toHaveAttribute('aria-pressed', 'true');
     }
     await openStats();
     await expect(page.locator('#field-stats b')).toHaveText(['6','0','0']);

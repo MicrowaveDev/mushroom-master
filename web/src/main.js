@@ -643,6 +643,11 @@ const App = {
 
     const acceptChallenge = () => social.acceptChallenge(replay.autoplayReplay);
     const fieldActions = {
+      describeRun: gs.describeRun,
+      replay: {
+        buildReplayFighter: gs.buildReplayFighter, loadoutStatsText: gs.loadoutStatsText,
+        renderArtifactFigure: gs.renderArtifactFigure, formatDelta: gs.formatDelta
+      },
       portraitPositionFor: gs.portraitPositionFor,
       switchPortrait: payload => customization.switchPortrait(payload, auth.refreshPortrait),
       saveCharacter, acceptChallenge, loadHomeList: auth.loadHomeList,

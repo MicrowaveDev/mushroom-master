@@ -57,7 +57,8 @@ export const RunSummaryScreen = {
     }
   },
   template: `
-    <core-run-summary-screen
+    <slot v-if="$slots.content" name="content" :summary="summary" />
+    <core-run-summary-screen v-else
       :summary="summary"
       @home="$emit('go-home')"
       @open-round="$emit('load-replay', $event)"

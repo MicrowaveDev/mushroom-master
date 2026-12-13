@@ -9,7 +9,7 @@ export const ReplayScreen = {
   name: 'ReplayScreen',
   components: { ReplayDetailScreen },
   props: [
-    'state', 't', 'formatDelta',
+    'layout', 'state', 't', 'formatDelta',
     'activeEvent', 'activeSpeech', 'battleStatusText', 'replayFinished',
     'activeReplayState', 'visibleReplayEvents', 'longBattleSpeedBoost',
     'buildReplayFighter', 'getMushroom', 'loadoutStatsText',
@@ -35,7 +35,7 @@ export const ReplayScreen = {
   },
   template: `
     <ReplayDetailScreen
-      :state="state"
+      :state="state" :replay-layout-component="layout"
       :t="normalizedText"
       :format-delta="formatDelta"
       :active-event="activeEvent"

@@ -1,0 +1,248 @@
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import { repoRoot } from '../../app/shared/repo-root.js';
+import { api, createSession, resetDevDb } from './e2e-helpers.js';
+import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
+
+const shots = path.join(repoRoot, '.agent/tasks/home-field-h5/raw/frames');
+
+async function capture(page, name) {
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toHaveCount(1);
+  await assertImagesLoaded(page);
+  await assertNoHorizontalOverflow(page);
+  await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  const metrics = await dialog.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const panel = el.querySelector('.field-panel:not([style*="display: none"])');
+    const controls = [...el.querySelectorAll('button,select,summary')].filter(node => node.getClientRects().length);
+    const blocked = controls.filter(node => {
+      const r = node.getBoundingClientRect();
+      const scroll = node.closest('.field-scroll,.field-panel,dialog').getBoundingClientRect();
+      if (r.top < scroll.top - 1 || r.bottom > scroll.bottom + 1) return false;
+      return r.height < 45 || r.width < 45 || !node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    return { blocked: blocked.map(n => n.className), overflow: [panel,...panel.querySelectorAll('.field-scroll')]
+      .some(n => n.scrollWidth > n.clientWidth+1), top: box.top, bottom: innerHeight-box.bottom,
+      side: Math.min(box.left,innerWidth-box.right), scrollY,
+      glass: getComputedStyle(el).backgroundColor, opacity: getComputedStyle(el).opacity,
+      portraits: [...panel.querySelectorAll('.forest-portrait,.fighter-portrait')].map(n => getComputedStyle(n).backgroundColor) };
+  });
+  console.log(name, metrics);
+  await captureScreenshot(page, shots, name+'.png', { fullPage:false, description:'Field journal '+name });
+  expect(metrics).toMatchObject({ blocked:[], overflow:false, scrollY:0, opacity:'1' });
+  expect(metrics.top).toBeGreaterThanOrEqual(34);
+  expect(metrics.bottom).toBeGreaterThanOrEqual(22);
+  expect(metrics.side).toBeGreaterThanOrEqual(14);
+  for (const fill of metrics.portraits) expect(fill).toBe('rgb(250, 244, 223)');
+}
+
+for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
+  test.describe(String(width), () => {
+    const touch = width < 720;
+    test.use({ hasTouch:touch, viewport:{ width,height }, reducedMotion:width === 375 ? 'reduce' : 'no-preference' });
+    test('[Req 9-G, 13-B–G, 15-M] journal → run → round, Back restores the filtered list and Home exits', async ({ page, request }) => {
+      page.setDefaultTimeout(7000);
+      const errors = [], writes = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await resetDevDb(request);
+      const user = await createSession(request, { username:'grove', name:'Grove' });
+      const call = (url, method, data) => api(request,user.sessionKey,url,method,data);
+      await call('/api/active-character','PUT',{ mushroomId:'thalla' });
+      await page.addInitScript(key => {
+        if (location.protocol === 'about:') return;
+        localStorage.setItem('sessionKey',key);
+        window.Telegram = { WebApp:{ BackButton:{
+          onClick(fn) { window.back = fn; }, offClick() {}, show() {}, hide() {}
+        } } };
+      },user.sessionKey);
+      const visit = async () => {
+        await page.goto('/home?field=1');
+        await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy','false');
+        await page.addStyleTag({content:':root { --tg-content-safe-area-inset-top:24px; --tg-safe-area-inset-bottom:12px; --tg-content-safe-area-inset-left:4px; --tg-safe-area-inset-right:4px }'});
+      };
+      const id = name => page.getByTestId(name);
+      const menu = id('field-menu'), journal = id('field-profile'), list = id('journal-list');
+      const press = node => touch ? node.tap() : node.press('Enter');
+      const tab = key => press(id('journal-'+key));
+      const close = page.locator('dialog > header button');
+      await visit();
+      await press(menu);
+      await press(journal);
+      await tab('History');
+      await expect(list.locator('p')).toHaveText(/.+/);
+      await capture(page,width+'-empty');
+      await page.goto('about:blank');
+      const run = await call('/api/game-run/start','POST',{ mode:'solo' });
+      const route = '/api/game-run/'+run.id;
+      for (let i=0; i<3; i++) await call(route+'/ready','POST',{});
+      await call(route+'/abandon','POST',{});
+      for (let i=0; i<9; i++) {
+        const next = await call('/api/game-run/start','POST',{ mode:'solo' });
+        await call('/api/game-run/'+next.id+'/abandon','POST',{});
+      }
+      const before = await call('/api/bootstrap');
+      expect(before.gameRunHistory).toHaveLength(10);
+      expect(before.season.achievements.length).toBeGreaterThan(0);
+      page.on('request', req => {
+        const url = new URL(req.url()).pathname;
+        if (url.startsWith('/api/') && req.method() !== 'GET' && url !== '/api/settings') writes.push(url);
+      });
+      await visit();
+      const stage = id('home-field-stage');
+      await stage.evaluate(n => { window.initial = n.fieldGame; });
+      for (const lang of ['ru','en']) {
+        const shot = key => capture(page,width+'-'+lang+'-'+key);
+        await press(menu);
+        if (lang === 'en') {
+          const saved = page.waitForResponse('**/api/settings');
+          await press(page.getByRole('dialog').getByText('EN',{exact:true}));
+          await saved;
+        }
+        await press(journal);
+        await expect(close).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(id('journal-Overview')).toBeFocused();
+        await expect(page.locator('#field-stats b')).toHaveCount(3);
+        await expect(page.locator('.profile-character-name')).toContainText(lang === 'ru' ? 'Тхалла' : 'Thalla');
+        await shot('overview');
+        await tab('Season');
+        await expect(page.locator('dialog progress')).toBeVisible();
+        await shot('season');
+        await tab('Awards');
+        await expect(page.locator('[data-earned=true]').first()).toBeVisible();
+        await expect(page.locator('[data-earned=false]').first()).toBeVisible();
+        await shot('awards');
+        await tab('History');
+        await expect(list.locator('button')).toHaveCount(10);
+        const filter = page.locator('dialog select');
+        await filter.selectOption('challenge');
+        await expect(list.locator('button')).toHaveCount(0);
+        await filter.selectOption('solo');
+        const record = list.locator('[data-run="'+run.id+'"]');
+        await record.scrollIntoViewIfNeeded();
+        await record.focus();
+        const scroll = () => list.evaluate(el => el.scrollTop);
+        const y = await scroll();
+        expect(y).toBeGreaterThan(0);
+        await shot('history');
+        if (lang === 'ru') {
+          const release = Promise.withResolvers();
+          await page.route('**'+route,async r => { await release.promise; await r.fulfill({status:503,body:'{}'}); },{times:1});
+          await press(record);
+          try { await expect(page.locator('dialog [role=status]')).toBeVisible(); }
+          finally { release.resolve(); }
+          await expect(page.locator('dialog [role=alert]')).toBeVisible();
+          await shot('retry');
+          await press(page.locator('[data-page=record] button'));
+        } else await press(record);
+        const round = page.locator('[data-round]').last();
+        await expect(page.locator('[data-round]')).toHaveCount(3);
+        await expect(close).toBeFocused();
+        await shot('record');
+        if (lang === 'en') {
+          await page.setViewportSize({width:390,height:740});
+          await expect(close).toBeFocused();
+          await expect(round).toBeInViewport({ratio:1});
+          await page.setViewportSize({width,height});
+        }
+        if (lang === 'en') {
+          await page.route('**/api/battles/*',r => r.fulfill({json:{success:true,data:null}}),{times:1});
+          await press(round);
+          await expect(page.locator('dialog [role=alert]')).toBeVisible();
+          await shot('unavailable');
+          await press(page.locator('[data-page=playback] button'));
+        } else await press(round);
+        await expect(close).toBeFocused();
+        await expect(page.locator('.fighter-hp')).toHaveText([/\d+ \/ \d+/,/\d+ \/ \d+/]);
+        await expect(page.locator('.fighter-speech-bubble').first()).toBeVisible();
+        const geometry = await page.locator('.journal-duel').evaluate(el => {
+          const bubble = el.querySelector('.fighter-speech-bubble');
+          const fighter = bubble.closest('.fighter');
+          const image = fighter.querySelector('img').getBoundingClientRect();
+          const rect = bubble.getBoundingClientRect();
+          const css = getComputedStyle(fighter);
+          const face = edge => image.top + image.height * Number(css.getPropertyValue('--portrait-face-'+edge))/100;
+          const name = fighter.querySelector('.fighter-name-overlay').getBoundingClientRect();
+          const tail = getComputedStyle(bubble,'::after');
+          const edge = css.getPropertyValue('--bubble-tail-edge').trim();
+          const matrix = new DOMMatrix(tail.transform);
+          const size = parseFloat(tail.height);
+          const radius = (Math.abs(matrix.b)*parseFloat(tail.width) + Math.abs(matrix.d)*size)/2;
+          // Measure the outer tip conservatively from the bubble border.
+          const extension = radius - size/2 - parseFloat(tail[edge]) -
+            parseFloat(edge === 'top' ? tail.marginTop : tail.marginBottom);
+          const top = rect.top - (edge === 'top' ? extension : 0);
+          const bottom = rect.bottom + (edge === 'bottom' ? extension : 0);
+          const bars = [...el.querySelectorAll('.fighter-hp')].map(n => n.getBoundingClientRect().y);
+          return { inside: rect.left>=image.left && rect.right<=image.right && rect.bottom<=image.bottom && rect.top>=image.top,
+            faceClear: top >= face('bottom')+4 || bottom <= face('top')-4,
+            tailInside: extension > 0 && top >= image.top && bottom <= image.bottom,
+            aboveName: bottom < name.top,
+            aligned: Math.abs(bars[0]-bars[1])<10 };
+        });
+        expect(geometry).toEqual({ inside:true,faceClear:true,tailInside:true,aboveName:true,aligned:true });
+        console.log(width, lang, geometry);
+        await expect(page.locator('.journal-event')).toBeInViewport({ratio:1});
+        await shot('replay');
+        await press(page.locator('.replay-speed-btn').last());
+        await press(page.locator('.journal-tools button').last());
+        await expect(id('battle-log')).toBeVisible();
+        await expect(id('journal-home')).toBeVisible({timeout:15000});
+        await expect(id('journal-home')).toHaveText(lang === 'ru' ? 'Домой' : 'Home');
+        await expect(id('replay-rewards')).toHaveCount(0);
+        await expect(id('journal-home')).toBeInViewport({ratio:1});
+        await shot('finish');
+        await press(page.locator('.journal-tools button').first());
+        await expect(page.locator('.duel-loadout-side').first()).toBeVisible();
+        await expect(page.locator('.journal-tools button').first()).toBeInViewport({ratio:1});
+        await shot('bags');
+        await page.goBack();
+        await expect(round).toBeFocused();
+        await page.evaluate(() => window.back());
+        await expect(record).toBeFocused();
+        await expect(filter).toHaveValue('solo');
+        expect(await scroll()).toBe(y);
+        await expect(id('journal-History')).toHaveAttribute('aria-pressed','true');
+        expect(await stage.evaluate(n => n.fieldGame === window.initial && n.fieldGame.isPaused)).toBe(true);
+        await press(record);
+        await press(round);
+        await expect(page.locator('.fighter-hp')).toHaveCount(2);
+        await page.keyboard.press('Escape');
+        await expect(round).toBeFocused();
+        // Only the last viewing uses an extended fixture. The first playback
+        // and both Back paths above exercise the original server response.
+        if (lang === 'ru') await page.route('**/api/battles/*',async r => {
+          const response = await r.fetch();
+          const json = await response.json();
+          const events = json.data.events;
+          while (events.length < 50) events.splice(-1,0,events[1]);
+          await r.fulfill({response,json});
+        },{times:1});
+        await press(round);
+        await press(page.locator('.replay-speed-btn').last());
+        if (lang === 'ru') {
+          await expect(id('journal-home')).toBeVisible({timeout:15000});
+          const boost = page.locator('.replay-speed-boost');
+          await expect(boost).toHaveText(/[234]x/);
+          await expect(boost).toHaveCSS('color','rgb(255, 223, 145)');
+          await expect(boost).toHaveCSS('opacity','1');
+          await expect(boost).toBeInViewport({ratio:1});
+          await shot('boost');
+        }
+        await press(id('journal-home'));
+        await expect(menu).toBeFocused();
+        await expect(page.locator('dialog')).toHaveCount(0);
+        expect(await stage.evaluate(n => n.fieldGame === window.initial && !n.fieldGame.isPaused)).toBe(true);
+      }
+      expect(writes).toEqual([]);
+      expect((await call('/api/bootstrap')).season.achievements).toEqual(before.season.achievements);
+      await page.goto('/run-summary/'+run.id);
+      await expect(id('run-summary')).toBeVisible();
+      await expect(page.locator('.run-summary-round-item')).toHaveCount(3);
+      await page.locator('.run-summary-round-item').first().click();
+      await expect(page.locator('.replay-layout')).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  });
+}

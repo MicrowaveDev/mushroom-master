@@ -238,7 +238,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduced-motion) .field-dialog[open] { animation: field-appear 160ms ease-out; }
-  html:not(.reduced-motion) .squad-open .field-dialog[open] { animation-name: squad-appear; }
+  html:not(.reduced-motion) :is(.squad-open .field-dialog, .journal-open)[open] { animation-name: squad-appear; }
 }
 /* Never fade the opaque portrait along with its glass shell. */
 @keyframes squad-appear { from { transform: translateY(12px); } }
@@ -436,7 +436,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   border-radius: 50%;
 }
 /* Light reading surface retains contrast for existing embedded pages. */
-.field-panel:not([data-page=menu], [data-page=squad], [data-page=skins]) {
+.field-dialog:not(.journal-open) .field-panel:not([data-page=menu], [data-page=squad], [data-page=skins]) {
   background: #faf4df;
   color: var(--ink);
   margin: 6px;
@@ -653,3 +653,139 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   .field-panel .squad-row[role=group] { grid-template-columns: repeat(3, 1fr); justify-items: center; }
   .field-panel button.squad-face { width: 46px; }
 }
+
+/* Journal keeps one glass surface while the stack changes depth. */
+.field-shell:has(.journal-open) :is(.field-hud,.field-gate,.field-ring,.field-hint) { opacity: 0; }
+.journal-open .field-panel {
+  font: 600 15px/1.35 Arial, sans-serif;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+.journal-open .field-record [role=group] { gap: 2px; }
+.journal-open .field-record [role=group] button { font-size: clamp(13px,3.6vw,16px); padding-inline: 0; }
+.journal-open .field-panel :is(button,select) {
+  background: var(--pine);
+  color: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-height: 46px;
+  padding: 6px 10px;
+  font: bold 14px Arial, sans-serif;
+}
+.journal-open .field-panel :is([aria-pressed=true],.replay-speed-btn--active) {
+  background: #336652;
+  color: var(--honey);
+  border-color: var(--honey);
+}
+.journal-open .field-scroll { flex-shrink: 1; padding: 0; }
+.journal-open .field-scroll > p, .journal-open details p { color: var(--mist); margin-block: 8px; }
+.journal-open .field-panel :is(h3,h4,.profile-character-name) {
+  margin: 0;
+  color: var(--honey);
+  font: bold 23px/1.15 DigitsSerif, Georgia, serif;
+}
+.journal-open .field-panel .field-scroll h4 { margin-block: 16px 6px; font-size: 18px; }
+.journal-open .profile-header { flex-wrap: nowrap; justify-content: flex-start; margin: 0 0 12px; padding: 0; }
+.journal-open .profile-header button { max-width: 38%; }
+.journal-open .field-panel .journal-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  text-align: left;
+  padding: 8px 2px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.journal-open .journal-row > :last-child:not(:only-child) { margin-left: auto; }
+.journal-open .journal-row > span:last-child { text-align: right; color: var(--honey); }
+.journal-open .journal-row :is(img,.achievement-badge) { flex: none; width: 46px; height: 46px; object-fit: contain; }
+.journal-open .journal-row .forest-portrait { height: auto; border-radius: 9px; object-fit: cover; }
+.journal-open .journal-row .season-rank-emblem img { width: 76px; height: 76px; }
+.journal-open [data-testid=run-summary] img.forest-portrait { width: 76px; }
+.journal-open .journal-row > div:last-child { flex: 1; }
+.journal-open small { color: var(--mist); font-size: 13px; }
+.journal-open progress { width: 100%; accent-color: var(--honey); }
+.journal-open details > summary { cursor: pointer; min-height: 46px; padding-block: 12px; }
+.journal-open :is(summary,button).journal-row::after { content: '›'; flex: 0 0 24px; text-align: center; line-height: 24px; font-size: 24px; color: var(--mist); }
+.journal-open details[open] > summary.journal-row::after { transform: rotate(90deg); }
+.journal-open [data-earned=false] { color: var(--mist); }
+.journal-open [data-earned=false] img { filter: grayscale(1); }
+.journal-open .field-panel :focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+@media (hover:hover) {
+  .journal-open .field-panel :is(button,summary):hover { background-color: #144c40; }
+}
+.journal-open .field-panel :is(button,summary):active { background-color: #021f20; }
+
+.journal-duel .duel-fighters { gap: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.journal-duel .fighter-portrait { aspect-ratio: 3/4; background: #faf4df; }
+.journal-duel .fighter-name-overlay {
+  position: absolute;
+  top: 100%;
+  bottom: auto;
+  background: var(--pine);
+  color: var(--cream);
+  padding: 6px;
+  align-items: center;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.journal-open .journal-duel h3.fighter-name { font-size: 16px; }
+.journal-duel .fighter-speech-bubble {
+  /* Leave room for the fighter's horizontal lunge. */
+  left: 10px;
+  right: 10px;
+  padding: 5px;
+  font-size: 12px;
+  line-height: 1.18;
+  color: var(--ink);
+  background: #faf4df;
+}
+.journal-duel :is(.duel-loadout-side,.duel-loadout-icon,.duel-loadout-status) { display: none; }
+/* A turn marker must not move the portraits or speed controls when
+   attribution disappears. Allow two attribution lines and three event lines. */
+.journal-duel .duel-loadout-center { min-height: 96px; gap: 6px; justify-content: end; }
+.journal-duel:not(:has(.squad-gold)) .journal-event {
+  min-height: calc(3lh + 16px);
+  display: grid;
+  align-content: center;
+}
+.journal-duel:has(.squad-gold) .duel-loadout-center { min-height: 54px; }
+.journal-duel .replay-speed-controls { position: static; }
+.journal-duel .replay-speed-boost { color: var(--honey); opacity: 1; font-size: 14px; }
+/* Keep feedback below even the lowest face band, including its upward motion. */
+.journal-duel .fighter-effect-stack { top: auto; bottom: 10%; transform: none; gap: 2px; }
+.journal-duel .fighter-effect-pop { min-height: 18px; padding-block: 2px; font-size: 12px; }
+.journal-duel .fighter-inline-inventory .artifact-piece-wrap { animation: none; }
+.journal-duel .fighter-inline-inventory :is(.artifact-piece-wrap,.artifact-piece) { pointer-events: none; }
+.journal-duel .replay-speed-btn { opacity: 1; justify-content: center; }
+.journal-duel .duel-attribution-chip { background: #faf4df; color: var(--ink); }
+.journal-duel .journal-event { padding: 8px; text-align: center; color: var(--mist); }
+.journal-duel ol { list-style: none; margin: 0; padding: 0; }
+.journal-duel li { padding: 8px 0; border-top: 1px solid var(--line); }
+.journal-open .journal-duel button.squad-gold { width: 100%; background: linear-gradient(#ffe6a0,#ffba53); color: #452710; }
+.journal-duel .fighter { padding-bottom: 72px; }
+.journal-duel .fighter-hp-wrap { text-align: center; }
+.journal-duel .fighter-speech-bubble { top: var(--bubble-top); text-align: center; }
+.journal-duel .fighter-speech-bubble::after { width: 11px; height: 11px; margin-block: 4px; }
+.journal-duel .duel-attribution { width: 100%; }
+.journal-duel .duel-attribution-label { display: inline; }
+.journal-duel .duel-attribution-chip b { color: var(--ink); }
+.journal-duel .journal-tools { display: flex; gap: 10px; margin-top: 6px; }
+.journal-duel .journal-tools button { flex: 1; }
+/* Disclose both bags below their trigger, keeping the hit and controls in place. */
+.journal-duel {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  column-gap: 8px;
+}
+.journal-duel :is(.duel,.duel-loadouts) { display: contents; }
+.journal-duel :is(.duel-fighters,.duel-loadout-center,.journal-event,.journal-tools,section,.squad-gold) { grid-column: span 2; }
+.journal-duel.show-bags .duel-loadout-side { display: grid; order: 1; color: var(--cream); margin-top: 8px; }
+.journal-duel section { order: 2; max-height: 26dvh; overflow: auto; overscroll-behavior: contain; }
+.journal-duel .duel-role-summary { display: none; }
+.journal-duel .duel-loadout-name { color: var(--cream); opacity: 1; }
+.journal-duel .fighter-inline-inventory { --artifact-cell-size: clamp(15px,4.5vw,26px); --board-gap: 2px; }

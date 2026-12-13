@@ -43,6 +43,8 @@ export const ProfileScreen = {
       :season-summary="seasonSummary"
       :achievement-catalog="achievementCatalog"
       :normalize-progression-entry="normalizeProgressionEntry"
-    />
+    >
+      <template v-if="$slots.content" #content="model"><slot name="content" v-bind="model" /></template>
+    </CoreProfileScreen>
   `
 };

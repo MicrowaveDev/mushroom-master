@@ -1,6 +1,6 @@
 import { FieldPage } from './FieldPage.js';
 import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
-import { ProfileScreen } from '../pages/ProfileScreen.js';
+import { FieldJournal, JournalDetail } from './FieldJournal.js';
 
 const illustrations = Object.freeze({
   profile: new URL('./woodland/journal.png', import.meta.url).href,
@@ -17,12 +17,12 @@ const illustrations = Object.freeze({
 // Never reconstruct a scene or player data from a browser history entry.
 export const FieldWindow = {
   name: 'FieldWindow',
-  components: { GameDialog, ProfileScreen, FieldPage },
+  components: { GameDialog, FieldJournal, JournalDetail, FieldPage },
   props: ['state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats', 'journey',
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
   emits: ['cover', 'classic', 'rustle'],
   data() {
-    return { illustrations, pages: [], tab: 'progress', returning: false };
+    return { illustrations, pages: [], returning: false };
   },
   computed: {
     top() { return this.pages.at(-1)?.name; },
@@ -36,7 +36,7 @@ export const FieldWindow = {
       return {
         ...this.entries, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         wallet: this.t.fieldWallet, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
-        journey: this.journey, limit: this.t.homeArenaDailyLimit
+        record: this.t.gameSummaryTitle, playback: this.t.journalReplay, journey: this.journey, limit: this.t.homeArenaDailyLimit
       }[this.top];
     }
   },
@@ -56,18 +56,26 @@ export const FieldWindow = {
       if (this.returning || (!['article','artifact'].includes(name) && this.pages.some(page => page.name === name))) return;
       if (!this.pages.length) {
         this.source = location.href;
-        this.tab = 'progress';
         this.$emit('cover', name);
         this.telegram?.show();
       }
       const token = performance.timeOrigin + performance.now();
+      let pushed = false;
       try {
         history.pushState({ ...history.state, meadow: token }, '', this.source);
+        pushed = true;
       } catch {
         // Restricted WebViews may reject history writes. Keep local Back usable.
       }
-      this.pages.push({ name, origin, token, entry });
+      this.pages.push({ name, origin, token, entry, pushed });
       this.$nextTick(() => this.$refs.sheet?.focusStart());
+    },
+    home() {
+      if (this.returning) return;
+      const depth = this.pages.filter(page => page.pushed).length;
+      if (!depth) return this.restore(0);
+      this.returning = true;
+      history.go(-depth);
     },
     back() {
       if (!this.top || this.returning) return;
@@ -106,7 +114,7 @@ export const FieldWindow = {
   },
   template: `
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
-      :class="{ 'field-large': ['profile','wiki','article','recipes'].includes(top), 'field-index': top === 'menu' }"
+      :class="{ 'journal-open': pages.some(p => p.name === 'profile'), 'field-large': ['wiki','article','recipes'].includes(top), 'field-index': top === 'menu' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
       <template #close>{{ pages.length > 1 ? '←' : '×' }}</template>
       <div v-for="page in pages" :key="page.token" v-show="page === pages.at(-1)" class="field-panel" :data-page="page.name">
@@ -130,30 +138,21 @@ export const FieldWindow = {
             </button>
           </div>
         </template>
-        <FieldPage v-else-if="!['profile','journey','limit'].includes(page.name)"
+        <FieldPage v-else-if="!['profile','record','playback','journey','limit'].includes(page.name)"
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
           :get-artifact="getArtifact"
           @skins="(id, origin) => open('skins', origin, id)"
           @artifact="(id, origin) => open('artifact', origin, id)"
           @article="(entry, origin) => open('article', origin, entry)" @back="back" />
-        <div v-if="page.name === 'profile'" class="field-record">
-          <div role="group" :aria-label="title">
-            <button :aria-pressed="tab === 'progress'" @click="tab = 'progress'">{{ t.profile }}</button>
-            <button :aria-pressed="tab === 'stats'" @click="tab = 'stats'">{{ t.homeFieldDrawerStats }}</button>
-          </div>
-          <div v-show="tab === 'progress'" class="field-scroll" tabindex="0" role="region" :aria-label="t.profile">
-            <ProfileScreen :state="state" :t="t" :get-mushroom="getMushroom" :portrait-position="portraitPosition" />
-          </div>
-        </div>
-        <div v-if="page.name === 'profile' && tab === 'stats'" id="field-stats">
-          <strong>{{ t.homeFieldDrawerStats }}</strong>
-          <p>{{ status }}</p>
-          <div class="field-values">
-            <div v-for="key in ['wins','draws','losses']" :key="key"><b>{{ stats[key] || 0 }}</b>{{ t[key] }}</div>
-          </div>
-          <button @click="$emit('rustle'); open('journey', $event.currentTarget)">{{ journey }}</button>
-        </div>
+        <FieldJournal v-if="page.name === 'profile'" :state="state" :t="t" :get-mushroom="getMushroom"
+          :portrait-position="portraitPosition" :describe-run="actions.describeRun" :journey="journey"
+          :status="status" :stats="stats" @journey="origin => { $emit('rustle'); open('journey', origin) }"
+          @record="(id, origin) => open('record', origin, id)" />
+        <JournalDetail v-if="['record','playback'].includes(page.name)" :page="page" :state="state" :t="t"
+          :get-mushroom="getMushroom" :portrait-position="portraitPosition" :get-artifact="getArtifact"
+          :actions="actions" @play="(id, origin) => open('playback', origin, id)" @home="home"
+          @focus-start="$refs.sheet?.focusStart()" />
         <p v-if="page.name === 'journey' || page.name === 'limit'" id="field-message">
           {{ page.name === 'journey' ? t.homeJourneyUnderConstruction : t.fieldLimit }}
         </p>

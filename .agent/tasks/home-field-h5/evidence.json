@@ -1,0 +1,16 @@
+{
+  "stage":"H5", "issue":11,
+  "base":"349e3d9c931d7bd9ee5540a613321bf7104dbde5",
+  "coreBase":"319c45dd27691bd3c63f2f59a63850b5c6e36ba1",
+  "revision":"raw/reviewed.sha256",
+  "runner":"bash .agent/tasks/home-field-h5/check.sh",
+  "criteria":{
+    "AC1":{"status":"PASS","checks":["before","python3 .agent/tasks/home-field-h5/proof.py"],"proof":["raw/input.log","raw/proof.log","raw/before/390-profile.png","raw/before/1440-profile.png"]},
+    "AC2":{"status":"PASS","checks":["journal","browser"],"proof":["raw/verified.log","raw/frames/390-ru-overview.png","raw/frames/1440-en-season.png","raw/frames/390-ru-awards.png","raw/frames/1440-en-awards.png"]},
+    "AC3":{"status":"PASS","checks":["journal","classic"],"proof":["raw/verified.log","raw/frames/375-empty.png","raw/frames/390-ru-history.png","raw/frames/1440-en-record.png","raw/frames/390-ru-retry.png","raw/frames/390-en-unavailable.png","raw/classic.log"]},
+    "AC4":{"status":"PASS","checks":["journal","browser","after","build"],"proof":["raw/verified.log","raw/browser.log","raw/modes.log","raw/after/390-returned.png","raw/after/1440-returned.png"]},
+    "AC5":{"status":"PASS","checks":["journal","classic","after"],"proof":["raw/verified.log","raw/classic.log","raw/after.log","raw/after/390-play-1.png","raw/after/390-play-2.png","raw/after/1440-play-1.png","raw/frames/375-ru-finish.png","raw/frames/1440-en-bags.png","tests/game/home-field-journal.spec.js","problems.md"]},
+    "AC6":{"status":"PASS","checks":["journal","build","after"],"proof":["raw/verified.log","raw/modes.log","raw/pilot/closed-pilot-375-Overview.png","raw/pilot/closed-pilot-390-Overview.png","raw/pilot/closed-pilot-1440-Overview.png","raw/frames/1280-en-replay.png","raw/frames/375-ru-boost.png","raw/frames/1440-ru-boost.png","problems.md","raw/proof.log"]},
+    "AC7":{"status":"PASS","checks":["npm test in vendor/backpack-game-core","unit","build","journal","browser","classic"],"proof":["raw/core.log","raw/unit.log","raw/build.log","raw/pilot.log","raw/modes.log","raw/verified.log","raw/browser.log","raw/classic.log","docs/user-flows.md","tests/game/playwright.config.js"]}
+  }
+}

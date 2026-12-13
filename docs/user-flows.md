@@ -230,11 +230,9 @@ Closed pilot E2b (authenticated /home, issue #11)
 H2 · Field windows (#11)
   In the closed pilot use /home with the server enabled. In local development opt in at
   /home?field=1 after sign-in. Ordinary builds always use Classic.
-  [Req 15-B/J/M] Menu → Journal → Progress shows the current player, season and journal
-  from ProfileScreen. On phones the menu sits at the bottom. The larger profile scrolls
-  internally below the header and Progress / Stats controls.
-  Switch to Stats → Journey. Back returns to Stats and restores focus. Switching back
-  to Progress retains its scroll. Back again returns to the menu and then to the field.
+  [Req 15-B/J/M] Menu → Journal → Overview shows the current player and statistics.
+  Open Journey. Back restores focus to Journey. Switch to Awards, expand a group
+  and scroll. Switch to Overview and back to Awards. Preserve the scroll position.
   Browser Back, Telegram Back, Escape, the single header action and backdrop unwind
   one level each. A reload returns to Home. Direct /profile remains standalone.
   [Req 15-G/K/L] Cancel pending paths on entry and freeze the field until final dismissal.
@@ -245,7 +243,7 @@ H2 · Field windows (#11)
 
 H3 · Field navigation (#11)
   [Req 15-B/J/M] On the eligible field, tap the portrait for Squad or the balances
-  for Wallet. Menu opens Journal (Progress and Stats), Friends, Leaderboard,
+  for Wallet. Menu opens Journal (see Flow E), Friends, Leaderboard,
   Notifications, Library, Recipes and Settings. Change RU/EN without leaving Home.
   Open a library entry or recipe. Back restores its list, then the menu, then
   the same field. Keep the hero still, return focus and preserve the active game.
@@ -285,7 +283,7 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - [Req 15-B] Walkable green field with selected mushroom chibi at lower-middle spawn
     - [Req 15-B] Arena entrance (top-right of field) with localized signpost text
     - [Req 15-B] Journey entrance (top-left of field) marked as under construction
-    - Floating portrait, name and level open Squad. The adjacent balances open Wallet. Journal → Stats shows statistics and run status.
+    - Floating portrait, name and level open Squad. The adjacent balances open Wallet. Journal → Overview shows statistics and run status.
     - Top-right menu opens language and Classic. The site header returns on Classic.
     - Bottom quick action shows daily usage and limit or unlimited status. It moves to bottom right on desktop.
   Sees:
@@ -297,7 +295,7 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
       - [Req 15-D] daily limit reached → desaturated arch + lock icon + "Daily limit reached"
       - [Req 15-E] no active mushroom → desaturated + "?" + "Choose a mushroom"
     - Journey entrance marked “Путешествие · Скоро” / “Journey · Soon”
-    - History, friends and leaderboard via Classic
+    - History via Journal, friends and leaderboard via Menu
   Actions and outcomes:
     - Tap a gate to walk there, or activate its focused button with Enter or Space.
     - [Req 15-C/G/K] Arena entry and the quick action share one guarded start or resume path.
@@ -674,8 +672,24 @@ Step 5: Legacy Results
 Step 1: Home or History Screen
   Screen: home or history
   Screenshot: screenshots/08-history.png
-  Sees: Battle history list (cards with outcome, opponent, date)
-  Action: Click a battle card
+  [Req 13-B] One entry per game run. Open its summary, then choose a round.
+  Direct /run-summary/:gameRunId keeps its standalone list of replay links.
+
+H5 · Field Journal (#11)
+  [Req 9-G, 13-B–G, 15-M] Menu → Journal. The four controls stay above the
+  scrolling list. Overview shows player, current fighter stats and run status.
+  Expand a played character for progress. Season shows current and peak ranks,
+  points and next rank. Awards groups earned and locked badges by season,
+  general milestones and character. Reading awards grants nothing.
+  History shows the bootstrap list (up to ten games). Filter by Solo or Challenge.
+  An empty list has a message. Select a run, see the record and select a round
+  to watch its replay. Failed requests can be retried or dismissed.
+  The same window shows two fighters, HP, speech, current event and speed.
+  Expand bags or the combat log on demand. Back restores the selected round,
+  then the filtered list, scroll and focused run. Home at the end dismisses
+  the entire stack to the same field. No round rewards or Continue here.
+  E2E: home-field-journal.spec.js
+  Captures: .agent/tasks/home-field-h5/raw/frames/
 
 Step 2: Standalone Replay
   Screen: replay → ReplayScreen.js

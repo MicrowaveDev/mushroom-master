@@ -49,7 +49,7 @@ async function shot(page, name) {
   expect(metrics.edges[0]).toBeGreaterThanOrEqual(34);
   expect(Math.min(...metrics.edges.slice(1))).toBeGreaterThanOrEqual(14);
   const width = page.viewportSize().width;
-  expect(metrics.width).toBe(Math.min(width - 28, name.includes('menu') ? 460 : 1040));
+  expect(metrics.width).toBe(Math.min(width - 28, name.includes('menu') ? 460 : 548));
   await captureScreenshot(page, shots, name + '.png', { description: 'H2 ' + name, fullPage: false });
 }
 
@@ -87,13 +87,17 @@ for (const touch of [true, false]) {
         await expect(close).toBeFocused();
         await expect(dialog.locator('.profile-header')).toContainText(/meadow/i);
         await expect(dialog.locator('.profile-characters--empty')).toBeVisible();
-        await expect(dialog.locator('.journal-group').first()).toBeAttached();
+        await expect(dialog.locator('.field-record button[aria-pressed]')).toHaveCount(4);
         await shot(page, prefix + '-' + lang + '-profile');
-        const scroll = dialog.locator('.field-scroll');
+        const awards = page.getByTestId('journal-Awards');
+        await activate(awards);
+        const scroll = dialog.locator('.field-scroll:visible');
+        await expect(scroll.locator('details').first()).toBeVisible();
+        await scroll.locator('details summary').nth(1).click();
         const y = await scroll.evaluate(el => (el.scrollTop = 240, el.scrollTop));
         expect(y).toBeGreaterThan(100);
         const tabs = dialog.locator('.field-record button[aria-pressed]');
-        await activate(tabs.last());
+        await activate(tabs.first());
         const journey = dialog.locator('#field-stats button');
         await captureScreenshot(page, shots, prefix + '-' + lang + '-stats.png', { fullPage: false, description: 'Profile Stats tab' });
         await activate(journey);
@@ -102,8 +106,8 @@ for (const touch of [true, false]) {
         await captureScreenshot(page, shots, prefix + '-' + lang + '-journey.png', { fullPage: false, description: 'Journey inside the same dialog' });
         await page.goBack();
         await expect(journey).toBeFocused();
-        await expect(tabs.last()).toHaveAttribute('aria-pressed', 'true');
-        await activate(tabs.first());
+        await expect(tabs.first()).toHaveAttribute('aria-pressed', 'true');
+        await activate(awards);
         await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBe(y);
         await page.evaluate(() => window.back());
         await expect(profile).toBeFocused();
@@ -200,7 +204,7 @@ test('[Req 15-L] profile during lazy loading pauses the new scene until dismissa
     await page.getByTestId('field-menu').click({ timeout: 4500 });
     await page.getByTestId('field-profile').click();
     await expect(page.locator('dialog .profile-character-name')).toHaveText('Тхалла');
-    await expect(page.locator('.profile-character-stat dd').first()).toHaveText('6');
+    await expect(page.locator('#field-stats b').first()).toHaveText('6');
   } finally {
     release.resolve();
   }

@@ -16,8 +16,8 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 | H3-icons | H3, H3a layout draft | Painted menu bitmaps | PASS |
 | H3a | H3-icons | Forest glass art direction and live menu | PASS |
 | H4 | H3a | Squad and skins | PASS |
-| H5 | H4 | Journal | READY |
-| H6 | H5 | Community and preferences | PENDING |
+| H5 | H4 | Journal | PASS |
+| H6 | H5 | Community and preferences | READY |
 | H7 | H6 | Library and recipes | PENDING |
 | H8 | H7 | Shop and wallet | PENDING |
 | H9 | H8 | Workshop | PENDING |
@@ -69,3 +69,4 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 - H3-icons · PASS · [evidence](../.agent/tasks/home-field-h3-icons/evidence.md) · [independent verdict](../.agent/tasks/home-field-h3-icons/verdict.json). Five original painted menu icons reviewed against four artifact references at actual sizes. 32 local hashes. [Art handoff](../.agent/tasks/home-field-h3-icons/handoff.md).
 - H3a · PASS · [evidence](../.agent/tasks/home-field-h3a/evidence.md) · [independent verdict](../.agent/tasks/home-field-h3a/verdict.json). Forest glass supersedes wood for presentation. 889 hashes, 675 unit and 46 browser scenarios, navigation separately 5/5. [Tokens and implementation](../.agent/tasks/home-field-h3a/handoff.md).
 - H4 · PASS · [evidence](../.agent/tasks/home-field-h4/evidence.md) · [independent verdict](../.agent/tasks/home-field-h4/verdict.json). Independent roster critique incorporated. Checked 613 hashes, including 23 opening frames. Final animation covered by H4 and navigation rerun. [Roster contract](../.agent/tasks/home-field-h4/handoff.md).
+- H5 · PASS · [evidence](../.agent/tasks/home-field-h5/evidence.md) · [independent verdict](../.agent/tasks/home-field-h5/verdict.json). Core d226439. 475 hashes, journal 4/4, field 46/46 and Classic 30/30. History uses the last ten bootstrap entries. [Replay contract](../.agent/tasks/home-field-h5/handoff.md).
