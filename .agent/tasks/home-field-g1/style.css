@@ -1,0 +1,93 @@
+@font-face{font-family:Story;src:url(../../../web/public/fonts/source-serif-4.woff2)}
+*{box-sizing:border-box}
+body{margin:0;font: bold 15px Arial}
+main{
+ --paper:#fff3d4;--ink:#342712;--leaf:#204736;--sun:#ffcd67;--trim:#87562b;
+ --radius:24px;--spread:24vw;--size:46vw;--pad:14px;--frame:2px solid var(--trim);
+ --shade:0 3px 0 #382511,0 6px 10px #10221055;
+ position:relative;height:100dvh;overflow:hidden;color:var(--ink);
+ background:radial-gradient(ellipse at 50% 47%,#cfcb6d99 0%,#83944577 35%,#152d2099 80%),url(../../../web/public/home-field/terrain/grass_base_01.png);
+}
+main>*{position:absolute}
+.edge,.grove{inset:0 auto 0 0;width:50%;pointer-events:none}
+.edge{background:url(../../../web/public/home-field/terrain/edge_left_forest_01.png) left center/auto 50%;
+ mask-image:linear-gradient(to right,black,transparent)}
+.right{left:auto;right:0;scale:-1 1}
+.grove{background:
+ url(../../../web/public/home-field/props/mushroom_cluster_small_amber.png) 2% 86%/35% auto,
+ url(../../../web/public/home-field/props/mushroom_cluster_small_violet.png) 22% 46%/25% auto,
+ url(../../../web/public/home-field/props/bush_cluster_light_01.png) -70% 95%/76% auto,
+ url(../../../web/public/home-field/props/bush_cluster_dark_01.png) 0 105%/88% auto,
+ url(../../../web/public/home-field/props/mushroom_cap_red_spotted.png) 26% 14%/34% auto,
+ url(../../../web/public/home-field/props/bush_cluster_dark_01.png) -40% 7%/78% auto;
+ background-repeat:no-repeat}
+.grove.right{transform:translateY(3%);filter:hue-rotate(20deg)}
+.trail{top:37%;width:var(--spread);height:22%;left:calc(50% - var(--spread));
+ background:radial-gradient(ellipse,#c5ac60ad,transparent 70%);transform:skewX(25deg)}
+.trail.right{left:50%}
+button,aside,.wallet,.gate span{background:var(--paper);color:var(--ink);border:var(--frame);
+ font:inherit;box-shadow:var(--shade);border-radius:var(--radius);white-space:nowrap}
+.gate{top:31%;translate:-50% -50%;width:var(--size);height:var(--size);padding:0;background:none;border:none;box-shadow:none}
+.gate img{width:100%;display:block}
+.gate span{position:absolute;top:2%;left:50%;translate:-50%;padding:6px 14px}
+.arena{left:calc(50% + var(--spread));filter:drop-shadow(0 0 16px #ffcf6266)}
+.arena span,.battle{background:var(--sun)}
+.journey{left:calc(50% - var(--spread))}
+.hero{width:96px;height:96px;top:55%;left:50%;translate:-50% -50%;
+ background:url(../../../web/src/home-field/dev/thalla-draft.png) 0 0/800% 400%;image-rendering:pixelated;
+ filter:drop-shadow(0 4px 2px #18351988)}
+.marker{width:46px;height:46px;left:65%;top:64%;translate:-50% -50%;border:3px solid #ffefab;
+ border-radius:50%;box-shadow:0 0 0 2px #413616,0 0 18px #ffdf67,inset 0 0 12px #ffdf67}
+aside{left:50%;top:71%;translate:-50%;padding:10px 16px;background:var(--leaf);color:var(--paper);border-color:var(--paper)}
+.keys{display:none}
+header{inset:var(--pad) var(--pad) auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.profile,.wallet,.battle{display:flex;align-items:center;gap:6px}
+.profile{padding:2px 11px 2px 2px;font-size:14px}
+.profile img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 25%}
+.wallet{font-size:12px;padding:9px 10px}
+.wallet b{font-size:14px}
+i{height:16px;border-left:1px solid currentColor}
+.menu{width:46px;height:46px;font-size:21px}
+.battle{bottom:32px;left:50%;translate:-50%;padding:13px 20px;gap:16px;font: bold 19px Story}
+small{font: bold 13px Arial;border-left:1px solid currentColor;padding-left:14px}
+#minimal:target~main{--paper:#fffef1;--sun:#fffef1;--ink:#183728;--radius:12px;--frame:0;--shade:0 2px 5px #12281c66}
+#minimal:target~main :is(.grove,.trail){display:none}
+#minimal:target~main .battle{font:bold 17px Arial;background:var(--leaf);color:var(--paper)}
+#minimal:target~main .profile{min-height:44px}
+#fantasy:target~main{--paper:#402333;--ink:#fff1c3;--leaf:#402333;--sun:#7f3222;--trim:#ffcf76;
+ --frame:4px double var(--trim);--radius:5px;font:bold 15px Story}
+#fantasy:target~main header{background:#301829ba;inset:0 0 auto;padding:var(--pad);border-bottom:3px double var(--trim);gap:6px}
+#fantasy:target~main .wallet{font-family:Arial}
+#fantasy:target~main .gate span{top:0}
+#fantasy:target~main .battle{width:min(90%,430px);justify-content:center}
+@media(min-width:900px){
+ main{--pad:32px;--spread:20vw;--size:290px;font-size:18px}
+ .grove{width:29%}
+ .edge{width:38%;background-size:auto 100%}
+ .marker{left:58%}
+ .touch{display:none}.keys{display:inline}
+ header{justify-content:flex-start;gap:16px}
+ .menu{margin-left:auto;width:54px;height:54px}
+ .profile img{width:48px;height:48px}
+ .profile,.wallet,.wallet b{font-size:16px}
+ .wallet{padding:12px 18px;gap:10px}
+ .battle{left:auto;right:32px;translate:0}
+ #fantasy:target~main .battle{left:50%;right:auto;translate:-50%}
+ #minimal:target~main .wallet{margin-left:auto}
+ #minimal:target~main .menu{margin-left:0}
+}
+#fantasy:target~main aside{color:var(--ink);border-color:var(--trim)}
+/* Soft light inside the original baked portal mattes. */
+.gate::after{content:"";position:absolute;inset:0;pointer-events:none}
+.arena::after{background:radial-gradient(ellipse 15% 24% at 50% 59%,#fffada 38%,#ffde88ed 62%,transparent)}
+.journey::after{background:radial-gradient(ellipse 6% 9% at 50% 54%,#cad3bf 48%,#a6bcaad9 72%,transparent)}
+.grove.right{background-image:
+ url(../../../web/public/home-field/props/mushroom_cluster_tall_green.png),
+ url(../../../web/public/home-field/props/leaf_sprout_01.png),
+ url(../../../web/public/home-field/props/bush_cluster_light_01.png),
+ url(../../../web/public/home-field/props/bush_cluster_dark_01.png),
+ url(../../../web/public/home-field/props/mycelium_lantern_amber.png),
+ url(../../../web/public/home-field/props/bush_cluster_dark_01.png);
+ background-position:15% 91%, 23% 52%, -50% 97%, 5% 104%, 10% 13%, -45% 5%;
+ transform:none;filter:none}
+.grove:not(.right){background-position:8% 89%, 22% 46%, -70% 95%, 0 105%, 15% 16%, -40% 7%}

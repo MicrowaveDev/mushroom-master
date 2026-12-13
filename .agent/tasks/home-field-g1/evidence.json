@@ -1,0 +1,133 @@
+{
+  "stage": "G1",
+  "base": "0d247a09443b2dea8a754389f8f262c258c481b9",
+  "revision": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "finding": "Prior F local PASS, isolated Home and 2 camera tests passed",
+      "command": "bash .agent/tasks/home-field-g1/test.sh",
+      "proof": [
+        "raw/input.log",
+        "raw/before.log",
+        "raw/auth.log",
+        "raw/camera.log"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "finding": "Six Chromium screenshots with hashed project sprites",
+      "command": "node .agent/tasks/home-field-g1/capture.mjs",
+      "proof": [
+        "raw/cozy-1440.json",
+        "raw/cozy-1440.png",
+        "raw/cozy-390.json",
+        "raw/cozy-390.png",
+        "raw/fantasy-1440.json",
+        "raw/fantasy-1440.png",
+        "raw/fantasy-390.json",
+        "raw/fantasy-390.png",
+        "raw/minimal-1440.json",
+        "raw/minimal-1440.png",
+        "raw/minimal-390.json",
+        "raw/minimal-390.png",
+        "raw/capture.log",
+        "handoff.md",
+        "style.css"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "finding": "Hero, movement cue and both gate states visible",
+      "command": "node .agent/tasks/home-field-g1/capture.mjs",
+      "proof": [
+        "raw/cozy-1440.json",
+        "raw/cozy-1440.png",
+        "raw/cozy-390.json",
+        "raw/cozy-390.png",
+        "raw/fantasy-1440.json",
+        "raw/fantasy-1440.png",
+        "raw/fantasy-390.json",
+        "raw/fantasy-390.png",
+        "raw/minimal-1440.json",
+        "raw/minimal-1440.png",
+        "raw/minimal-390.json",
+        "raw/minimal-390.png",
+        "raw/capture.log",
+        "handoff.md",
+        "style.css"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "finding": "Minimum text contrast 7.81:1 or better",
+      "command": "node .agent/tasks/home-field-g1/capture.mjs",
+      "proof": [
+        "raw/cozy-1440.json",
+        "raw/cozy-1440.png",
+        "raw/cozy-390.json",
+        "raw/cozy-390.png",
+        "raw/fantasy-1440.json",
+        "raw/fantasy-1440.png",
+        "raw/fantasy-390.json",
+        "raw/fantasy-390.png",
+        "raw/minimal-1440.json",
+        "raw/minimal-1440.png",
+        "raw/minimal-390.json",
+        "raw/minimal-390.png",
+        "raw/capture.log",
+        "handoff.md",
+        "style.css"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "finding": "Targets reachable and separated, forced collision detected",
+      "command": "node .agent/tasks/home-field-g1/capture.mjs",
+      "proof": [
+        "raw/cozy-1440.json",
+        "raw/cozy-1440.png",
+        "raw/cozy-390.json",
+        "raw/cozy-390.png",
+        "raw/fantasy-1440.json",
+        "raw/fantasy-1440.png",
+        "raw/fantasy-390.json",
+        "raw/fantasy-390.png",
+        "raw/minimal-1440.json",
+        "raw/minimal-1440.png",
+        "raw/minimal-390.json",
+        "raw/minimal-390.png",
+        "raw/capture.log",
+        "handoff.md",
+        "style.css"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "finding": "Cozy recommended with coordinates and tokens",
+      "command": "node .agent/tasks/home-field-g1/capture.mjs",
+      "proof": [
+        "raw/cozy-1440.json",
+        "raw/cozy-1440.png",
+        "raw/cozy-390.json",
+        "raw/cozy-390.png",
+        "raw/fantasy-1440.json",
+        "raw/fantasy-1440.png",
+        "raw/fantasy-390.json",
+        "raw/fantasy-390.png",
+        "raw/minimal-1440.json",
+        "raw/minimal-1440.png",
+        "raw/minimal-390.json",
+        "raw/minimal-390.png",
+        "raw/capture.log",
+        "handoff.md",
+        "style.css"
+      ]
+    }
+  },
+  "skipped": [
+    "unit",
+    "build",
+    "physical Telegram"
+  ]
+}

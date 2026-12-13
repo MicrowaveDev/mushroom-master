@@ -1,0 +1,162 @@
+{
+  "name": "minimal-1440",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "assets": {
+    "web/public/home-field/exits/arena_mushroom_arch.png": "9c82bf51cb70182b2ce74e344318b9890c6216b743b9ff014b8ad086e0bee25d",
+    "web/public/home-field/exits/journey_gate_under_construction.png": "a6e9906d7747eb394aaf129a2e98236db377ab1304457805ca3271e863d61e40",
+    "web/public/portraits/thalla/default.png": "114acdb63ca5c1c0355bb3d0dec3b4a475f789c37bc8e847a6a2949f0d71ab95",
+    "web/public/home-field/terrain/grass_base_01.png": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+    "web/public/home-field/terrain/edge_left_forest_01.png": "fb525950a95af7b8324447317fa8b0e0cf23f2a2fe640bff1d159ad7bb005ea4",
+    "web/src/home-field/dev/thalla-draft.png": "4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5"
+  },
+  "errors": [],
+  "boxes": {
+    "gate arena": {
+      "x": 863,
+      "y": 134,
+      "width": 290,
+      "height": 290,
+      "top": 134,
+      "right": 1153,
+      "bottom": 424,
+      "left": 863
+    },
+    "gate journey": {
+      "x": 287,
+      "y": 134,
+      "width": 290,
+      "height": 290,
+      "top": 134,
+      "right": 577,
+      "bottom": 424,
+      "left": 287
+    },
+    "hero": {
+      "x": 672,
+      "y": 447,
+      "width": 96,
+      "height": 96,
+      "top": 447,
+      "right": 768,
+      "bottom": 543,
+      "left": 672
+    },
+    "marker": {
+      "x": 812.1875,
+      "y": 553,
+      "width": 46,
+      "height": 46,
+      "top": 553,
+      "right": 858.1875,
+      "bottom": 599,
+      "left": 812.1875
+    },
+    "ASIDE": {
+      "x": 570.09375,
+      "y": 639,
+      "width": 299.8125,
+      "height": 41,
+      "top": 639,
+      "right": 869.90625,
+      "bottom": 680,
+      "left": 570.09375
+    },
+    "profile": {
+      "x": 32,
+      "y": 33,
+      "width": 103.90625,
+      "height": 52,
+      "top": 33,
+      "right": 135.90625,
+      "bottom": 85,
+      "left": 32
+    },
+    "wallet": {
+      "x": 1090.328125,
+      "y": 38,
+      "width": 247.671875,
+      "height": 42,
+      "top": 38,
+      "right": 1338,
+      "bottom": 80,
+      "left": 1090.328125
+    },
+    "menu": {
+      "x": 1354,
+      "y": 32,
+      "width": 54,
+      "height": 54,
+      "top": 32,
+      "right": 1408,
+      "bottom": 86,
+      "left": 1354
+    },
+    "battle": {
+      "x": 1152.734375,
+      "y": 822,
+      "width": 255.265625,
+      "height": 46,
+      "top": 822,
+      "right": 1408,
+      "bottom": 868,
+      "left": 1152.734375
+    }
+  },
+  "contrast": [
+    {
+      "text": "Арена",
+      "fg": "rgb(24, 55, 40)",
+      "bg": "rgb(255, 254, 241)",
+      "ratio": 12.809092500985214
+    },
+    {
+      "text": "Поход · скоро",
+      "fg": "rgb(24, 55, 40)",
+      "bg": "rgb(255, 254, 241)",
+      "ratio": 12.809092500985214
+    },
+    {
+      "text": "Нажми на поляну, чтобы идти",
+      "fg": "rgb(255, 254, 241)",
+      "bg": "rgb(32, 71, 54)",
+      "ratio": 10.267418634424297
+    },
+    {
+      "text": "Ур. 8",
+      "fg": "rgb(24, 55, 40)",
+      "bg": "rgb(255, 254, 241)",
+      "ratio": 12.809092500985214
+    },
+    {
+      "text": "Мицелий\n245\nСпоры\n38",
+      "fg": "rgb(24, 55, 40)",
+      "bg": "rgb(255, 254, 241)",
+      "ratio": 12.809092500985214
+    },
+    {
+      "text": "☰",
+      "fg": "rgb(24, 55, 40)",
+      "bg": "rgb(255, 254, 241)",
+      "ratio": 12.809092500985214
+    },
+    {
+      "text": "Войти на арену\nБои 2 / 5",
+      "fg": "rgb(255, 254, 241)",
+      "bg": "rgb(32, 71, 54)",
+      "ratio": 10.267418634424297
+    }
+  ],
+  "violations": [],
+  "brokenImages": [],
+  "overflowX": false,
+  "document": {
+    "scrollY": 0,
+    "scrollHeight": 900
+  },
+  "negative": [
+    "overlap hero battle"
+  ]
+}

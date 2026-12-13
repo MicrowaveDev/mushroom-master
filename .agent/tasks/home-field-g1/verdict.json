@@ -1,0 +1,20 @@
+{
+  "stage":"G1",
+  "issue":11,
+  "base":"0d247a09443b2dea8a754389f8f262c258c481b9",
+  "reviewer":"review_g1",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"42a94182b45f030a265ea408b9535a8e12bd7a68b495c6f2a0b5e2556ac61825",
+  "verdict":"PASS",
+  "scope":"Local static concepts only. 26/26 reviewed hashes matched.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":"test.sh, raw/{before,input,auth,camera}.log, F recheck verdict","finding":"Rechecked 265 prior hashes. Logs confirm isolated auth and two camera tests."},
+    "AC2":{"status":"PASS","evidence":"raw/{minimal,fantasy,cozy}-{390,1440}.{json,png}","finding":"Verified resource hashes including Thalla. All six screenshots reproduced byte for byte in memory."},
+    "AC3":{"status":"PASS","evidence":"raw/{minimal,fantasy,cozy}-{390,1440}.{json,png}","finding":"Reviewed JSON before PNG. Hero, ring, both gates and Journey status visible. Cozy distinguishes Arena from movement best."},
+    "AC4":{"status":"PASS","evidence":"capture.mjs, sidecar contrast","finding":"Minimum rounded ratios 10.27 minimal, 7.82 fantasy, 9.44 cozy."},
+    "AC5":{"status":"PASS","evidence":"capture.mjs, sidecar boxes and negative","finding":"Targets at least 44px with center hits, no scrolling or overlap. Moving battle onto hero reproduced overlap hero battle in all six cases."},
+    "AC6":{"status":"PASS","evidence":"handoff.md, style.css, raw/cozy-*.json","finding":"Coordinates, tokens, constraints and recommendation usable by G2/G3."}
+  },
+  "blockingFindings":[],
+  "optional":["P3 capture.mjs:14–23. Chromium sometimes preloads hidden props and font on #minimal reload. The assets request list can vary with identical screenshots and measurements. Use computed styles if a visible-only inventory is needed."]
+}

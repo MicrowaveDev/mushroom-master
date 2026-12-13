@@ -1,0 +1,171 @@
+{
+  "name": "fantasy-1440",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "assets": {
+    "web/public/home-field/exits/arena_mushroom_arch.png": "9c82bf51cb70182b2ce74e344318b9890c6216b743b9ff014b8ad086e0bee25d",
+    "web/public/home-field/exits/journey_gate_under_construction.png": "a6e9906d7747eb394aaf129a2e98236db377ab1304457805ca3271e863d61e40",
+    "web/public/portraits/thalla/default.png": "114acdb63ca5c1c0355bb3d0dec3b4a475f789c37bc8e847a6a2949f0d71ab95",
+    "web/public/home-field/terrain/grass_base_01.png": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+    "web/public/home-field/terrain/edge_left_forest_01.png": "fb525950a95af7b8324447317fa8b0e0cf23f2a2fe640bff1d159ad7bb005ea4",
+    "web/public/home-field/props/mushroom_cluster_small_amber.png": "527fec4d1e16dbca2eccaaf3428c469675cc27e6fa2e78bccf06a459c8b74951",
+    "web/public/home-field/props/mushroom_cluster_small_violet.png": "84ae3e1db5b3e398fbc8c7e931f0554d7fa49955e03d63e05e7573a0fe19a295",
+    "web/public/home-field/props/bush_cluster_light_01.png": "bdcf61530e624cb9df0fb4c01b72e8613e82059402123789f553d226e0cc0aa7",
+    "web/public/home-field/props/bush_cluster_dark_01.png": "a09d337ac88516db720b6fadefc903b4f7a4998994d6e4d20f06b7907781e07d",
+    "web/public/home-field/props/mushroom_cap_red_spotted.png": "fe21018ce6b4a51e9892c3b765e25e0ca8a6adf4ed3c6f8aaf9be76b0303609c",
+    "web/public/home-field/props/mushroom_cluster_tall_green.png": "b02cef326ee13e55641d90f4ee39efc42cc3c4fe43886693ee7dbbe9cb419b4d",
+    "web/public/home-field/props/leaf_sprout_01.png": "42130ae3ab9e4e36cfde60dc2f80946c80291a77ac5d26ae4f0781b09800a68e",
+    "web/public/home-field/props/mycelium_lantern_amber.png": "3c3a56d0f3ffda385859c204ea46d4da23d07afb44d73d4ba186d9df6aaf4596",
+    "web/src/home-field/dev/thalla-draft.png": "4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5",
+    "web/public/fonts/source-serif-4.woff2": "199f1a5616f45286368720dc267ba354aa76fb822051a1c5c65fcebbb861e5d4"
+  },
+  "errors": [],
+  "boxes": {
+    "gate arena": {
+      "x": 863,
+      "y": 134,
+      "width": 290,
+      "height": 290,
+      "top": 134,
+      "right": 1153,
+      "bottom": 424,
+      "left": 863
+    },
+    "gate journey": {
+      "x": 287,
+      "y": 134,
+      "width": 290,
+      "height": 290,
+      "top": 134,
+      "right": 577,
+      "bottom": 424,
+      "left": 287
+    },
+    "hero": {
+      "x": 672,
+      "y": 447,
+      "width": 96,
+      "height": 96,
+      "top": 447,
+      "right": 768,
+      "bottom": 543,
+      "left": 672
+    },
+    "marker": {
+      "x": 812.1875,
+      "y": 553,
+      "width": 46,
+      "height": 46,
+      "top": 553,
+      "right": 858.1875,
+      "bottom": 599,
+      "left": 812.1875
+    },
+    "ASIDE": {
+      "x": 581.140625,
+      "y": 639,
+      "width": 277.71875,
+      "height": 49,
+      "top": 639,
+      "right": 858.859375,
+      "bottom": 688,
+      "left": 581.140625
+    },
+    "profile": {
+      "x": 32,
+      "y": 32,
+      "width": 112.609375,
+      "height": 60,
+      "top": 32,
+      "right": 144.609375,
+      "bottom": 92,
+      "left": 32
+    },
+    "wallet": {
+      "x": 150.609375,
+      "y": 37,
+      "width": 255.671875,
+      "height": 50,
+      "top": 37,
+      "right": 406.28125,
+      "bottom": 87,
+      "left": 150.609375
+    },
+    "menu": {
+      "x": 1354,
+      "y": 35,
+      "width": 54,
+      "height": 54,
+      "top": 35,
+      "right": 1408,
+      "bottom": 89,
+      "left": 1354
+    },
+    "battle": {
+      "x": 505,
+      "y": 808,
+      "width": 430,
+      "height": 60,
+      "top": 808,
+      "right": 935,
+      "bottom": 868,
+      "left": 505
+    }
+  },
+  "contrast": [
+    {
+      "text": "Арена",
+      "fg": "rgb(255, 241, 195)",
+      "bg": "rgb(127, 50, 34)",
+      "ratio": 7.818699041445068
+    },
+    {
+      "text": "Поход · скоро",
+      "fg": "rgb(255, 241, 195)",
+      "bg": "rgb(64, 35, 51)",
+      "ratio": 12.363547487716374
+    },
+    {
+      "text": "Нажми на поляну, чтобы идти",
+      "fg": "rgb(255, 241, 195)",
+      "bg": "rgb(64, 35, 51)",
+      "ratio": 12.363547487716374
+    },
+    {
+      "text": "Ур. 8",
+      "fg": "rgb(255, 241, 195)",
+      "bg": "rgb(64, 35, 51)",
+      "ratio": 12.363547487716374
+    },
+    {
+      "text": "Мицелий\n245\nСпоры\n38",
+      "fg": "rgb(255, 241, 195)",
+      "bg": "rgb(64, 35, 51)",
+      "ratio": 12.363547487716374
+    },
+    {
+      "text": "☰",
+      "fg": "rgb(255, 241, 195)",
+      "bg": "rgb(64, 35, 51)",
+      "ratio": 12.363547487716374
+    },
+    {
+      "text": "Войти на арену\nБои 2 / 5",
+      "fg": "rgb(255, 241, 195)",
+      "bg": "rgb(127, 50, 34)",
+      "ratio": 7.818699041445068
+    }
+  ],
+  "violations": [],
+  "brokenImages": [],
+  "overflowX": false,
+  "document": {
+    "scrollY": 0,
+    "scrollHeight": 900
+  },
+  "negative": [
+    "overlap hero battle"
+  ]
+}
