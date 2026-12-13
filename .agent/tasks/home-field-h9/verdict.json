@@ -1,0 +1,105 @@
+{
+  "stage": "H9",
+  "issue": 11,
+  "base": "f1938d6a74b44d445dced0fa7ee8b663165c4841",
+  "coreBase": "4a70f67a475f1eee8da4525d51739ad76a488493",
+  "reviewer": "review_h9",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "5117c6ab17664be24f850254512500360836c1466f09a1e292648f4f9f3b9a52",
+  "verifiedFiles": 332,
+  "verdict": "PASS",
+  "scope": "Local H9 pilot only",
+  "verification": "Независимый ревьюер повторил proof.py и сверил 332 из 332 файлов. Сервер, сборки и e2e самостоятельно не запускал.",
+  "previousReview": "CHANGES, AC3 P2 исправлено, см. problems.md",
+  "criteria": {
+    "AC1": {
+      "criterion": "Границы пилота",
+      "evidence": [
+        "raw/modes.log",
+        "modes.mjs"
+      ],
+      "finding": "Closed-pilot без флагов, dev, Classic, принудительный откат, отключение, неподдерживаемый герой. Нет шапки и canvas.",
+      "result": "PASS"
+    },
+    "AC2": {
+      "criterion": "Композиция и «Готов»",
+      "evidence": [
+        "raw/pilot/closed-pilot-*.png",
+        "raw/workshop/penalty.png"
+      ],
+      "finding": "Композиция H1, материалы H3a, RU/EN, 375, 390, 1440. Выход со штрафом отделён.",
+      "result": "PASS"
+    },
+    "AC3": {
+      "criterion": "Доступность и переполнение",
+      "evidence": [
+        "web/src/components/prep/ShopZone.js:99–114",
+        "tests/game/home-field-workshop.spec.js:99–105",
+        "raw/workshop.log",
+        "raw/workshop/focus.png",
+        "raw/workshop/insets-*.png",
+        "raw/workshop/storage-end.png"
+      ],
+      "finding": "Замечание P2 закрыто. offerLabel теперь включает характеристики, вместимость сумки и метку предмета героя. Проверки доступных имён панциря и сумки проходят до и после раскрытия подробностей.",
+      "result": "PASS"
+    },
+    "AC4": {
+      "criterion": "Перенос и покупки",
+      "evidence": [
+        "raw/workshop/touch-*.png",
+        "raw/workshop/pointer-*.png",
+        "raw/workshop/mask.png",
+        "raw/workshop.log"
+      ],
+      "finding": "Неверный перенос без списания, покупка, поворот, перезагрузка и повтор refresh.",
+      "result": "PASS"
+    },
+    "AC5": {
+      "criterion": "Обучение и слияние",
+      "evidence": [
+        "raw/workshop/tutorial.png",
+        "raw/workshop/selection.png",
+        "raw/workshop/fusion-pending.png",
+        "raw/workshop/fusion.png",
+        "raw/workshop.log"
+      ],
+      "finding": "Дубль стартового предмета, размещение, пропуск и результат слияния.",
+      "result": "PASS"
+    },
+    "AC6": {
+      "criterion": "Повтор H7",
+      "evidence": [
+        "raw/book.log",
+        "raw/book/375-missing.png",
+        "raw/book/*-prep.png"
+      ],
+      "finding": "Обе локали, ноль запросов, выбор и забег сохранены, стрелка убрана.",
+      "result": "PASS"
+    },
+    "AC7": {
+      "criterion": "Вызов и продолжение",
+      "evidence": [
+        "raw/workshop/challenge.png",
+        "raw/workshop/penalty.png",
+        "raw/workshop.log",
+        "raw/browser.log",
+        "raw/classic.log"
+      ],
+      "finding": "Обрыв SSE, reload, готовность соперника, продолжение и выход.",
+      "result": "PASS"
+    },
+    "AC8": {
+      "criterion": "Ядро и верификация",
+      "evidence": [
+        "raw/unit.log",
+        "raw/build.log",
+        "raw/pilot.log",
+        "raw/checks.log"
+      ],
+      "finding": "Публичные компоненты, ядро без изменений. По журналам 675 unit, 2 сборки, 7 + 5 + 25 + 39 браузерных проверок.",
+      "result": "PASS"
+    }
+  },
+  "openFindings": [],
+  "limitations": "Физический Telegram и реальный скринридер не проверялись."
+}

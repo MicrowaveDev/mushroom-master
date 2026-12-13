@@ -1,3 +1,4 @@
+import { illustrations } from '../home-field/FieldWindow.js';
 import { BAG_COLUMNS, BAG_ROWS } from '../constants.js';
 import { shapePrepScreenViewState } from '@microwavedev/backpack-game-core/client-view-model';
 import { BackpackInteractionControls, PrepScreen as CorePrepScreen } from '@microwavedev/backpack-game-core/vue/components';
@@ -11,13 +12,13 @@ import { FusionReveal } from '../components/prep/FusionReveal.js';
 export const PrepScreen = {
   name: 'PrepScreen',
   props: [
-    'state', 't', 'interaction', 'storageItems', 'builderTotals',
+    'workshop', 'windowReady', 'hasFusionCandidates', 'state', 't', 'interaction', 'storageItems', 'builderTotals',
     'renderArtifactFigure', 'getArtifact', 'formatArtifactBonus',
     'preferredOrientation', 'getArtifactPrice', 'effectiveRows', 'placementPreviewAt',
     'fusionIngredientRowIds', 'fusionCandidateRowIds', 'fusionCandidateShopArtifactIds'
   ],
   emits: [
-    'auto-place', 'container-drag-start', 'drag-end',
+    'panel', 'auto-place', 'container-drag-start', 'drag-end',
     'container-dragover', 'container-drop',
     'unplace', 'rotate', 'cell-drop', 'inventory-drag-start',
     'buy-run-item', 'refresh-shop',
@@ -34,6 +35,13 @@ export const PrepScreen = {
     ShopZone,
     PrepActions,
     FusionReveal
+  },
+  data: () => ({ illustrations, expanded: false }),
+  methods: {
+    scrollStorage(direction) {
+      const list = this.$refs.storage.$el.querySelector('.artifact-container-items');
+      list?.scrollBy({ left: direction * list.clientWidth });
+    }
   },
   computed: {
     prepViewState() {
@@ -60,19 +68,35 @@ export const PrepScreen = {
   },
   template: `
     <core-prep-screen
-      :root-class="['prep-screen', 'mushroom-prep-screen']"
+      :root-class="['prep-screen', 'mushroom-prep-screen', { workshop, 'show-offers': expanded }]"
       :ready="!!state.bootstrapReady"
       :round-label="t.round"
       :round-number="state.gameRun.currentRound"
       :show-reconnecting="state.gameRun.mode === 'challenge' && state.sseConnected === false"
       :reconnecting-text="t.reconnecting"
     >
+      <template v-if="workshop" #heading>
+        <div class="workshop-title">
+          <h2>{{ t.workshop }}</h2>
+          <nav class="game-prep-navigation" :aria-label="t.fieldMenu">
+            <button v-for="name in ['notifications','friends','settings']" :aria-label="t[name]"
+              :disabled="!windowReady" @click="$emit('panel', name, $event.currentTarget)">
+              <img :src="illustrations[name]" alt="">
+            </button>
+          </nav>
+        </div>
+        <strong class="run-round-heading">{{ t.round }} {{ state.gameRun.currentRound }}</strong>
+      </template>
       <template #hud>
-        <run-hud :state="state" :t="t" :interaction="interaction" />
+        <run-hud :workshop="workshop" :state="state" :t="t" :interaction="interaction" />
       </template>
 
       <template #loadout>
-        <storage-zone
+        <div v-if="workshop && storageItems.length > 1" class="storage-scroll">
+          <button data-testid="storage-prev" :aria-label="t.storagePrev" @click="scrollStorage(-1)">‹</button>
+          <button data-testid="storage-next" :aria-label="t.storageNext" @click="scrollStorage(1)">›</button>
+        </div>
+        <storage-zone ref="storage" :workshop="workshop"
           :interaction="interaction"
           :state="state"
           :t="t"
@@ -112,7 +136,10 @@ export const PrepScreen = {
       </template>
 
       <template #shop>
-        <shop-zone
+        <button v-if="workshop" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
+          {{ expanded ? t.hideOffers : t.showOffers }}
+        </button>
+        <shop-zone :workshop="workshop"
           :state="state"
           :t="t"
           :run-refresh-cost="runRefreshCost"
@@ -131,12 +158,21 @@ export const PrepScreen = {
       </template>
 
       <template #actions>
-        <prep-actions
-          :state="state"
-          :t="t"
-          @signal-ready="$emit('signal-ready')"
-          @abandon="$emit('abandon')"
-        />
+        <prep-actions v-if="!workshop" :state="state" :t="t"
+          @signal-ready="$emit('signal-ready')" @abandon="$emit('abandon')" />
+        <div v-else class="workshop-actions">
+          <button data-testid="prep-book" data-book-trigger class="recipe-trigger"
+            :class="{ 'fusion-available': hasFusionCandidates }" :disabled="!windowReady"
+            @click="$emit('panel', 'recipes', $event.currentTarget)">
+            <img :src="illustrations.recipes" alt="">{{ t.fieldRecipes }}
+          </button>
+          <prep-actions
+            :state="state"
+            :t="t"
+            @signal-ready="$emit('signal-ready')"
+            @abandon="$emit('abandon')"
+          />
+        </div>
       </template>
 
       <template #overlay>

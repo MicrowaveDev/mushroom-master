@@ -75,7 +75,7 @@
 .book-cover img { width: 160px; }
 .book-paper small, .book-paper h4, .book-paper .eyebrow { color: var(--sage); }
 .book-paper button:hover { background: #385c3614; }
-.book-paper button.book-row::after { content: '›'; color: var(--sage); font-size: 26px; }
+.book-paper button.book-row:enabled::after { content: '›'; color: var(--sage); font-size: 26px; }
 .book-paper .book-hero { display: flex; align-items: center; gap: 12px; }
 .book-hero img { width: 35%; height: 156px; object-fit: contain; }
 .book-hero h3, .book-paper .wiki-detail h2 { font: bold clamp(22px,2vw,30px)/1.12 Georgia,serif; margin: 5px 0; color: var(--ink); }

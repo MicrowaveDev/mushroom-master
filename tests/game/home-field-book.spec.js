@@ -149,6 +149,7 @@ for (const lang of ['ru','en']) {
         const url = new URL(r.url());
         if (url.pathname.startsWith('/api/')) requests.push(r.method()+' '+url.pathname);
       });
+      await expect(page.locator('.workshop')).toBeVisible();
       const source = page.getByTestId('prep-book');
       const selected = page.getByTestId('backpack-context-menu');
       await page.locator('.container-item[data-artifact-id=amber_fang]').tap();
@@ -265,5 +266,6 @@ test('[Req 11-F, 15-J] H7 missing ingredient, retry, locked and long related pag
   await page.getByTestId('book-recipes').click();
   await page.getByTestId('book-portal_cut_sickle').click();
   await expect(paper(page).getByTestId('book-ingredients').getByRole('button').last()).toBeDisabled();
+  expect(await paper(page).locator('button:disabled').last().evaluate(el => getComputedStyle(el, '::after').content)).toBe('none');
   await shot(page,'missing');
 });

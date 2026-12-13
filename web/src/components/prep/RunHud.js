@@ -3,7 +3,7 @@ import { RunHud as CoreRunHud, BackpackSaleAction } from '@microwavedev/backpack
 export const RunHud = {
   name: 'RunHud',
   components: { CoreRunHud, BackpackSaleAction },
-  props: ['state', 't', 'interaction'],
+  props: ['workshop', 'state', 't', 'interaction'],
   computed: {
     player() {
       return this.state.gameRun?.player || {};
@@ -17,7 +17,7 @@ export const RunHud = {
     runCurrency() {
       return {
         amount: this.player.coins || 0,
-        icon: '\uD83E\uDE99'
+        icon: this.workshop ? this.t.coins : '\uD83E\uDE99'
       };
     }
   },

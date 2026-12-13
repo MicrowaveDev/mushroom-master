@@ -69,6 +69,30 @@ const App = {
   components: {
     ArtifactGridBoard, FighterCard, ReplayDuel, GameShell,
     AuthScreen, OnboardingScreen, HomeScreen, CharactersScreen,
+    AbandonDetails: {
+      props: ['state', 't', 'formatDelta'],
+      emits: ['cancel', 'confirm'],
+      template: `
+          <p>{{ t.abandonConfirmBody }}</p>
+          <p class="confirm-penalty">
+            {{ t.abandonConfirmPenalty.replace('{points}', state.pendingAbandonPenalty) }}
+          </p>
+          <div class="confirm-rank-impact" aria-live="polite">
+            <span>
+              <span>{{ t.rankNoPenalty }}</span>
+              <strong>{{ formatDelta(state.pendingAbandonCurrentPoints) }}</strong>
+            </span>
+            <span>
+              <span>{{ t.rankExitNow }}</span>
+              <strong>{{ formatDelta(state.pendingAbandonNetPoints) }}</strong>
+            </span>
+          </div>
+          <div class="confirm-actions">
+            <button class="ghost" :disabled="state.actionInFlight" @click="$emit('cancel')">{{ t.cancel }}</button>
+            <button class="primary confirm-danger" :disabled="state.actionInFlight" @click="$emit('confirm')">{{ state.actionInFlight ? t.abandonConfirming : t.abandonConfirmAction }}</button>
+          </div>
+      `
+    },
     PrepScreen,
     ReplayScreen, RunCompleteScreen, RunSummaryScreen, ProfileScreen,
     FriendsScreen, LeaderboardScreen, HistoryScreen, WikiScreen, WikiDetailScreen, RecipesScreen,
@@ -368,11 +392,18 @@ const App = {
     }
 
     const prepBook = ref(null);
-    const useBook = computed(() => state.screen === 'prep' && state.gameRun && presentation(state).immersive);
+    const useWorkshop = computed(() => state.screen === 'prep' && state.gameRun && presentation(state).immersive);
+    function requestPrepExit() {
+      if (useWorkshop.value && !prepBook.value) return;
+      gameRun.requestAbandonRun();
+      if (useWorkshop.value && state.abandonConfirmOpen) prepBook.value.open('abandon');
+    }
+
     function openGameSidebarPanel(panel, origin) {
-      if (panel === 'recipes' && useBook.value && prepBook.value) {
+      if (useWorkshop.value && prepBook.value) {
         closeGameSidebarPanel();
-        prepBook.value.resume(origin || document.querySelector('.game-prep-navigation .home-action-btn--recipes'));
+        if (panel === 'recipes') prepBook.value.resume(origin);
+        else prepBook.value.open(panel, origin);
         return;
       }
       state.gameSidebarPanel = panel;
@@ -529,7 +560,10 @@ const App = {
         shopItems: state.gameRunShopOffer,
         inventoryItems: state.containerItems,
         placedItems: state.builderItems.filter((entry) => (
-          state.freshPurchases.includes(entry.artifactId)
+          // A starter item may share its catalog id with the purchase still in Storage.
+          useWorkshop.value
+            ? state.gameRun.loadoutItems?.some(row => row.id === entry.id && row.freshPurchase)
+            : state.freshPurchases.includes(entry.artifactId)
         )),
         currentRound: state.gameRun.currentRound || 1,
         coinsRemaining: state.gameRun.player?.coins || 0,
@@ -684,7 +718,7 @@ const App = {
     };
 
     return {
-      prepBook, useBook, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
+      prepBook, useWorkshop, requestPrepExit, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
       shellScreenRegistry,
@@ -772,8 +806,16 @@ const App = {
           </button>
         </div>
 
-        <PrepBook v-if="useBook" ref="prepBook" :key="state.gameRun.id" :prep="true" :state="state" :t="t" :actions="fieldActions" />
-        <home-social-sidebar
+        <PrepBook v-if="useWorkshop" ref="prepBook" :key="state.gameRun.id" :prep="true" :state="state" :t="t" :actions="fieldActions"
+          @keydown.esc.stop :activity-groups="gameActivityGroups"
+          @cover="!$event && cancelAbandonRun()" @vue:before-unmount="cancelAbandonRun">
+          <template #abandon>
+            <AbandonDetails :state="state" :t="t" :format-delta="formatDelta"
+              @cancel="prepBook.back()" @confirm="confirmAbandonRun" />
+            <p v-if="state.error" role="alert">{{ state.error }}</p>
+          </template>
+        </PrepBook>
+        <home-social-sidebar v-if="!useWorkshop"
           :open="!!state.gameSidebarPanel"
           :panel="state.gameSidebarPanel"
           :state="state"
@@ -811,7 +853,7 @@ const App = {
         </div>
 
         <nav
-          v-if="state.screen === 'prep' || gameSidebarMode() !== 'menu'"
+          v-if="!useWorkshop && (state.screen === 'prep' || gameSidebarMode() !== 'menu')"
           class="home-bottom-actions game-bottom-actions"
           :class="{ 'home-bottom-actions--visible': showGameBottomActions(), 'game-prep-navigation': state.screen === 'prep' }"
           :aria-hidden="state.screen !== 'prep' && !showGameBottomActions()"
@@ -822,7 +864,7 @@ const App = {
           <button class="home-action-btn home-action-btn--friends" :aria-label="t.friends" @click="openGameSidebarPanel('friends')">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19c0-2.2-1.8-4-4-4s-4 1.8-4 4m12 0c0-1.6-1-3-2.4-3.6M4 19c0-1.6 1-3 2.4-3.6M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm6-1a2.4 2.4 0 1 0 0-4.8M6 11a2.4 2.4 0 1 1 0-4.8"/></svg>
           </button>
-          <button class="home-action-btn home-action-btn--recipes" :class="{ 'home-action-btn--fusion-candidate': hasFusionCandidates }" :aria-label="t.recipes" data-testid="prep-book" :data-book-trigger="useBook || null" :disabled="useBook && !prepBook" @click="openGameSidebarPanel('recipes', $event.currentTarget)">
+          <button class="home-action-btn home-action-btn--recipes" :class="{ 'home-action-btn--fusion-candidate': hasFusionCandidates }" :aria-label="t.recipes" data-testid="prep-book" @click="openGameSidebarPanel('recipes', $event.currentTarget)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg>
           </button>
           <button class="home-action-btn home-action-btn--settings" :aria-label="t.settings" @click="openGameSidebarPanel('settings')">
@@ -923,7 +965,9 @@ const App = {
           @buy-run-item="buyRunShopItem($event)" @refresh-shop="refreshRunShop"
           @sell-dragover="onSellZoneDragOver($event)" @sell-dragleave="onSellZoneDragLeave"
           @sell-drop="onSellZoneDrop($event)"
-          @signal-ready="signalReady" @abandon="requestAbandonRun"
+          @signal-ready="signalReady" @abandon="requestPrepExit"
+          :workshop="useWorkshop" :window-ready="!!prepBook" :has-fusion-candidates="hasFusionCandidates"
+          @panel="openGameSidebarPanel"
           @deactivate-bag="deactivateBag($event)"
           @rotate-bag="rotateBag($event)"
           @bag-chip-drag-start="onBagChipDragStart($event.bagId, $event.event)"
@@ -1016,7 +1060,8 @@ const App = {
       <template #overlays>
       <tutorial-popup
         v-if="tutorial.activeStep"
-        :step="tutorial.activeStep"
+        :step="useWorkshop && tutorial.activeStep.id === 'buy_first_item'
+            ? { ...tutorial.activeStep, body: t.workshopBuy } : tutorial.activeStep"
         :reduced-motion="Boolean(state.bootstrap?.settings?.reducedMotion)"
         @dismiss="tutorial.dismissCurrent()"
         @skip="tutorial.skipAll()"
@@ -1031,31 +1076,15 @@ const App = {
         {{ state.error }}
       </div>
       <div
-        v-if="state.abandonConfirmOpen"
+        v-if="state.abandonConfirmOpen && !useWorkshop"
         class="confirm-backdrop"
         role="presentation"
         @click.self="cancelAbandonRun"
       >
         <section class="confirm-dialog panel" role="dialog" aria-modal="true" :aria-label="t.abandonConfirmTitle">
           <h2>{{ t.abandonConfirmTitle }}</h2>
-          <p>{{ t.abandonConfirmBody }}</p>
-          <p class="confirm-penalty">
-            {{ t.abandonConfirmPenalty.replace('{points}', state.pendingAbandonPenalty) }}
-          </p>
-          <div class="confirm-rank-impact" aria-live="polite">
-            <span>
-              <span>{{ t.rankNoPenalty }}</span>
-              <strong>{{ formatDelta(state.pendingAbandonCurrentPoints) }}</strong>
-            </span>
-            <span>
-              <span>{{ t.rankExitNow }}</span>
-              <strong>{{ formatDelta(state.pendingAbandonNetPoints) }}</strong>
-            </span>
-          </div>
-          <div class="confirm-actions">
-            <button class="ghost" :disabled="state.actionInFlight" @click="cancelAbandonRun">{{ t.cancel }}</button>
-            <button class="primary confirm-danger" :disabled="state.actionInFlight" @click="confirmAbandonRun">{{ state.actionInFlight ? t.abandonConfirming : t.abandonConfirmAction }}</button>
-          </div>
+          <AbandonDetails :state="state" :t="t" :format-delta="formatDelta"
+            @cancel="cancelAbandonRun" @confirm="confirmAbandonRun" />
         </section>
       </div>
       </template>

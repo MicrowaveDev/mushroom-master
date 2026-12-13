@@ -6,7 +6,7 @@ export const StorageZone = {
   name: 'StorageZone',
   components: { ArtifactGridBoard, CoreStorageZone },
   props: [
-    'state', 't', 'interaction', 'storageItems', 'getArtifact', 'formatArtifactBonus',
+    'workshop', 'state', 't', 'interaction', 'storageItems', 'getArtifact', 'formatArtifactBonus',
     'preferredOrientation', 'fusionIngredientRowIds', 'fusionCandidateRowIds'
   ],
   emits: ['auto-place', 'container-dragover', 'container-drop'],
@@ -50,6 +50,7 @@ export const StorageZone = {
       <template #visual="{ item, orientation, previewItem }">
         <artifact-grid-board
           class="container-item-visual"
+          :style="workshop ? { '--span': Math.max(orientation.width, orientation.height) } : null"
           variant="catalog"
           :columns="orientation.width"
           :rows="orientation.height"

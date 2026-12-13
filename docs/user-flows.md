@@ -383,12 +383,26 @@ Step 2: Prep Screen (Round N)
   Screen: prep → PrepScreen.js
   Screenshot: screenshots/run/solo-02-prep-round1.png and screenshots/run/solo-02-prep-round1-desktop.png (round 1), screenshots/run/solo-05-prep-round2.png (round 2)
   Condition: state.gameRun exists
-  Above the fold (mobile):
+  Closed pilot [Req 2-A/F/H, 4-D/E/F/G/AA, 11-E/F, 15-K]:
+    - From the meadow, enter Arena or resume the same run. The full-screen
+      Workshop replaces the field, site header and navigation. No Phaser canvas
+      remains. Classic, unsupported heroes and rollback retain the regular prep.
+    - Round, run coins, wins and lives stay above the Backpack. Storage sits
+      below it. Use the arrows to reach later purchases. Shop is on the right
+      on desktop. On phones five prices fit in a row. Details expands names,
+      item effects and stats. Tap to buy into Storage or drag onto the grid.
+    - Ready stays visible. Recipes separates it from Abandon, which shows
+      the penalty before confirmation. Minimize the book to keep the selected
+      recipe while editing. Notifications, Friends and Settings use the same
+      sheet. Back returns to the triggering control.
+    - Tutorial purchases are identified by instance, even for a second copy
+      of a starter item. Select the purchase and use Move or Auto-place.
+  Above the fold (Classic mobile):
     - Round HUD: "Раунд N" / "Round N"
     - Stats HUD: Coins C, Wins W, Lives L
     - Container zone header
     - Top portion of inventory grid (first 1-2 rows)
-  Below fold on mobile (scroll required):
+  Below fold on Classic mobile (scroll required):
     - Full inventory grid, shop items, Ready/Abandon buttons
   Desktop note: HUD above a cohesive two-column workspace; backpack + inventory on the left and shop on the right with aligned column top edges (tutorial guidance reserves space above the shop); Ready button visible without scroll
   Sees:

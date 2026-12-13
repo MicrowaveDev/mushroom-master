@@ -3,7 +3,7 @@ import { FieldPage } from './FieldPage.js';
 import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
 import { FieldJournal, JournalDetail } from './FieldJournal.js';
 
-const illustrations = Object.freeze({
+export const illustrations = Object.freeze({
   profile: new URL('./woodland/journal.png', import.meta.url).href,
   friends: new URL('./woodland/friends.png', import.meta.url).href,
   leaderboard: '/season-ranks/gold.png',
@@ -23,7 +23,7 @@ export const FieldWindow = {
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
   emits: ['cover', 'classic', 'rustle'],
   data() {
-    return { illustrations, pages: [], returning: false };
+    return { illustrations, pages: [], parked: [], returning: false };
   },
   computed: {
     book() { return this.pages.find(p => ['wiki','recipes'].includes(p.name)); },
@@ -37,7 +37,7 @@ export const FieldWindow = {
     },
     title() {
       return {
-        ...this.entries, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
+        ...this.entries, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         record: this.t.gameSummaryTitle, playback: this.t.journalReplay, journey: this.journey, limit: this.t.homeArenaDailyLimit
       }[this.pages.at(-1)?.tab || this.top];
@@ -81,6 +81,13 @@ export const FieldWindow = {
     },
     open(name, origin = document.activeElement, entry) {
       if (this.returning || (!['article','artifact'].includes(name) && this.pages.some(page => page.name === name))) return;
+      // A minimized recipe stays mounted while another workshop tool uses the sheet.
+      if (this.folded) {
+        this.parked = this.pages;
+        this.pages = [];
+        this.folded = false;
+        this.$refs.sheet.$el.showModal();
+      }
       if (!this.pages.length) {
         this.source = location.href;
         this.$emit('cover', name);
@@ -128,6 +135,12 @@ export const FieldWindow = {
       this.folding = false;
       if (this.folded) this.$refs.sheet.$el.close();
       else this.pages.splice(depth);
+      if (!depth && this.parked.length) {
+        this.pages = this.parked;
+        this.parked = [];
+        this.folded = true;
+        this.$refs.sheet.$el.close();
+      }
       this.returning = false;
       if (!depth) {
         this.telegram?.hide();
@@ -153,7 +166,7 @@ export const FieldWindow = {
       :class="{ 'journal-open': pages.some(p => p.name === 'profile'), 'field-large': book, 'prep-book': prep, 'field-index': top === 'menu' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
       <template #close>{{ pages.length > 1 ? '←' : '×' }}</template>
-      <div v-for="page in panels" :key="page.token" v-show="page === panels.at(-1)" class="field-panel" :data-page="page.name">
+      <div v-for="page in [...parked.slice(0, 1), ...panels]" :key="page.token" v-show="page === panels.at(-1)" class="field-panel" :data-page="page.name">
         <template v-if="page.name === 'menu'">
           <nav class="field-links" :aria-label="t.fieldMenu">
             <button v-for="(label, name) in entries" :key="name" :data-testid="'field-' + name"
@@ -174,8 +187,9 @@ export const FieldWindow = {
             </button>
           </div>
         </template>
-        <FieldBook v-else-if="page === book" :page="page" :state="state" :actions="actions" :t="t"
-          :details="pages.slice(panels.length)" :prep="prep" @read="open" @index="index" @collapse="collapse" />
+        <slot v-else-if="page.name === 'abandon'" name="abandon" />
+        <FieldBook v-else-if="page === book || page === parked[0]" :page="page" :state="state" :actions="actions" :t="t"
+          :details="page === parked[0] ? parked.slice(1) : pages.slice(panels.length)" :prep="prep" @read="open" @index="index" @collapse="collapse" />
         <FieldPage v-else-if="!['profile','record','playback','journey','limit'].includes(page.name)"
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"

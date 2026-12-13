@@ -10,7 +10,7 @@ export const ShopZone = {
   name: 'ShopZone',
   components: { ArtifactGridBoard, CoreShopZone },
   props: [
-    'state', 't', 'runRefreshCost', 'runSellPriceLabel', 'getArtifact',
+    'workshop', 'state', 't', 'runRefreshCost', 'runSellPriceLabel', 'getArtifact',
     'getArtifactPrice', 'preferredOrientation', 'formatArtifactBonus',
     'fusionCandidateShopArtifactIds'
   ],
@@ -34,8 +34,8 @@ export const ShopZone = {
       return {
         title: this.t?.shop,
         refresh: this.t?.refreshShop,
-        refreshPricePrefix: '\uD83E\uDE99',
-        pricePrefix: '\uD83E\uDE99 ',
+        refreshPricePrefix: this.workshop ? '' : '\uD83E\uDE99',
+        pricePrefix: this.workshop ? '' : '\uD83E\uDE99 ',
         characterItem: this.t?.characterItem,
         bagSlots: this.t?.bagSlots
       };
@@ -96,10 +96,21 @@ export const ShopZone = {
       if (!description) return '';
       return description[this.state.lang] || description.en || description.ru || '';
     },
+    offerLabel(row) {
+      return [
+        row.name,
+        this.t.coins + ' ' + row.price,
+        row.characterItem && this.t.characterItem,
+        row.isBag && row.slotCount + ' ' + this.t.bagSlots,
+        ...row.statRows.map(stat => stat.label + ' ' + (stat.text ?? stat.value)),
+        row.description
+      ].filter(Boolean).join(' · ');
+    },
     itemDataset(row) {
       const artifactId = row?.artifactId || row;
       const orientation = this.previewOrientation(row);
       return {
+        ...(this.workshop && { 'aria-label': this.offerLabel(row) }),
         'data-artifact-id': artifactId,
         'data-fusion-candidate': this.isFusionCandidate(artifactId) ? 'true' : null,
         'data-artifact-width': orientation.width,
@@ -127,6 +138,7 @@ export const ShopZone = {
       <template #visual="{ row }">
         <artifact-grid-board
           class="shop-item-visual"
+          :style="workshop ? { '--span': Math.max(row.previewOrientation.width, row.previewOrientation.height) } : null"
           variant="catalog"
           :columns="row.previewOrientation.width"
           :rows="row.previewOrientation.height"

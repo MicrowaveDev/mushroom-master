@@ -1,0 +1,439 @@
+/* Keep document scrolling for the controller's edge drag. Blur only the
+   backing plate so fixed menus and drag previews stay in viewport coordinates. */
+html:has(.workshop), body:has(.workshop), #app:has(.workshop) { min-height: 0; }
+html:has(.workshop) { scroll-padding-block: 120px 110px; }
+.game-application:has(.workshop) {
+  max-width: none;
+  padding: var(--ft) var(--fr) var(--fb) var(--fl);
+  min-height: min(100dvh, var(--tg-viewport-height, 100dvh));
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+.game-application:has(.workshop) .app-header { display: none; }
+.game-application:has(.workshop)::before, .game-application:has(.workshop)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
+}
+.game-application:has(.workshop)::after {
+  background-image: url(/home-field/terrain/edge_right_forest_01.png);
+  background-position: right center;
+  mask-image: linear-gradient(to right, transparent 32%, black 68%);
+}
+.prep-screen.workshop {
+  margin: auto;
+  position: relative;
+  max-width: 1040px;
+  min-height: 0;
+  padding: 0 clamp(9px, 2vw, 24px);
+  grid-template-columns: minmax(0,1fr);
+  gap: 0;
+  color: var(--cream);
+  font-variant-numeric: lining-nums tabular-nums;
+  border-radius: 24px;
+  border: 1px solid var(--edge);
+  border-top-color: #fff3bc;
+}
+.workshop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--shine), var(--glass);
+  box-shadow: inset 0 1px #d8ffdda1;
+}
+@supports (backdrop-filter: blur(1px)) {
+  .workshop::before { background: var(--shine), #00251eb0; backdrop-filter: blur(10px); }
+}
+@media (min-width: 1310px) {
+  .workshop::after {
+    content: '';
+    position: absolute;
+    inset: 0 -125px;
+    background: url(/home-field/props/mycelium_lantern_amber.png) top right / 120px no-repeat,
+      url(/home-field/props/mushroom_cluster_small_amber.png) bottom left / 114px no-repeat;
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+.workshop .prep-topbar {
+  top: var(--ft);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  padding-block: 5px;
+}
+.workshop .prep-topbar::before, .workshop-actions::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 16px;
+  background: var(--pine);
+}
+.workshop-title, .workshop-title nav, .workshop-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.workshop-title { flex: 1; justify-content: space-between; }
+.workshop-title h2 {
+  margin: 0;
+  color: var(--honey);
+  font: bold 28px Georgia, serif;
+  padding-right: 66px;
+  background: url(./woodland/sprig.svg) right center / 60px no-repeat;
+}
+.workshop .run-round-heading { font-size: 18px; margin-left: 8px; }
+.workshop .run-hud-wrap { margin: 0 8px 0 auto; }
+.workshop .run-hud, .workshop .run-hud-item { border: none; background: none; padding: 0; gap: 0; font-size: 16px; }
+.workshop .run-hud-item + .run-hud-item { border-left: 1px solid var(--line); padding-left: 10px; margin-left: 10px; }
+.workshop .run-hud-coins { color: var(--honey); }
+.workshop button:is(.link,.offer-toggle,.recipe-trigger,.prep-actions .ghost), .workshop-title button {
+  min-height: 46px;
+  min-width: 46px;
+  color: var(--cream);
+  background: transparent;
+  border: none;
+  border-radius: 14px;
+  padding: 4px;
+  font: bold 15px Arial, sans-serif;
+}
+.workshop-title img, .recipe-trigger img { width: 34px; height: 34px; object-fit: contain; }
+.workshop .prep-workspace { gap: 22px; padding: 10px 0; }
+.workshop .prep-loadout-column { position: relative; gap: 6px; }
+.workshop .prep-workspace :is(.artifact-container-zone,.artifact-shop,.artifact-inventory-section) {
+  background: none;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  gap: 6px;
+  align-content: start;
+  overflow: visible;
+}
+.workshop .artifact-inventory-section::before, .workshop .shop-item::before { display: none; }
+.workshop .artifact-inventory-header, .workshop .artifact-shop-header, .workshop .artifact-container-header {
+  color: var(--honey);
+  font-size: 21px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+.workshop .artifact-inventory-grid {
+  --board-gap: 5px;
+  --artifact-cell-size: clamp(40px, 6dvh, 59px);
+}
+.workshop .artifact-grid-cell--base-inv { background: #faf4df; border-color: #efce83; }
+.workshop :is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled) { border-color: #c7eed650; }
+.workshop .artifact-inventory-footer, .workshop .artifact-inventory-stats { margin: 0; padding: 0; }
+.workshop .artifact-inventory-stat-chip { color: var(--mist); background: transparent; font-size: 14px; }
+.workshop .artifact-inventory-stat-chip--zero { display: none; }
+.workshop .prep-workspace .artifact-container-zone {
+  order: 2;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  flex-flow: row wrap;
+  justify-content: space-between;
+}
+.workshop .artifact-container-header { min-height: 34px; gap: 8px; font-size: 18px; }
+.workshop .artifact-container-empty { font: 14px Arial, sans-serif; margin: 0; padding: 0; color: var(--mist); }
+.workshop .artifact-container-items {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  scroll-snap-type: x mandatory;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 3px 3px 8px;
+}
+.workshop .container-item {
+  display: flex;
+  align-items: center;
+  flex: 0 0 min(182px, 100%);
+  scroll-snap-align: start;
+  color: #382819;
+  background: #faf4df;
+  min-height: 60px;
+}
+.workshop .container-item-visual { --artifact-cell-size: calc(40px / var(--span, 1)); --board-gap: 2px; flex: none; }
+.workshop .container-item-copy { min-width: 0; overflow-wrap: anywhere; }
+.workshop .prep-shop-column { border-left: 1px solid var(--line); padding-left: 20px; }
+.workshop .prep-workspace .artifact-shop-items {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: start;
+  gap: 8px;
+  overflow: visible;
+  padding: 0;
+}
+.workshop .prep-workspace .shop-item {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto;
+  justify-items: center;
+  text-align: center;
+  min-height: 0;
+  gap: 5px;
+  padding: 6px 2px;
+  border: none;
+  background: transparent;
+  color: var(--cream);
+  border-radius: 14px;
+}
+.workshop .prep-workspace .shop-item-visual {
+  grid-area: 1 / 1;
+  justify-self: center;
+  --board-gap: 2px;
+  --artifact-cell-size: calc((min(84px, 90cqi) + 2px) / var(--span) - 2px);
+}
+.workshop .shop-item-visual .artifact-figure-cell { background: transparent; box-shadow: none; border: 0; }
+.workshop .shop-item-header { grid-area: 2 / 1; flex-direction: column; align-items: center; }
+.workshop .prep-workspace .shop-item-name { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.workshop .shop-item-price { color: var(--honey); font-size: 19px; }
+.workshop .shop-item-tags { grid-area: 3 / 1; justify-content: center; }
+.workshop .shop-item-description { display: none; }
+
+.workshop.show-offers .prep-workspace .artifact-shop-items { grid-template-columns: minmax(0,1fr); }
+.workshop.show-offers .prep-workspace .shop-item {
+  grid-template-columns: 86px minmax(0,1fr);
+  text-align: left;
+  justify-items: start;
+  border-top: 1px solid var(--line);
+}
+.workshop.show-offers .shop-item-visual { grid-area: 1 / 1 / 4; }
+.workshop.show-offers .shop-item-header { grid-area: 1 / 2; flex-direction: row; width: 100%; }
+.workshop.show-offers .prep-workspace .shop-item-description {
+  display: block;
+  grid-area: 2 / 2;
+  color: var(--mist);
+  font: 14px/1.3 Arial,sans-serif;
+  margin: 0;
+}
+.workshop.show-offers .shop-item-tags { grid-area: 3 / 2; justify-content: start; }
+/* Place the disclosure on the shop heading row, after any inline tutorial. */
+.workshop .prep-shop-column { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; }
+.workshop .prep-shop-column .artifact-shop { grid-area: 2 / 1; }
+.workshop .prep-shop-column .offer-toggle {
+  grid-area: 2 / 1;
+  z-index: 1;
+  align-self: start;
+  justify-self: center;
+  color: var(--mist);
+  text-decoration: underline;
+  font-size: 14px;
+}
+.workshop .shop-item { box-shadow: none; }
+.workshop:not(.show-offers) .shop-item { grid-template-rows: 84px auto auto; }
+.workshop .artifact-inventory-stat-chip b { color: var(--cream); }
+.workshop .artifact-inventory-stat-chip--negative b { color: #ffbfa9; }
+.workshop .shop-item-tags .artifact-stat-chip {
+  background: transparent;
+  color: var(--mist);
+  padding: 0 3px;
+  font: bold 13px Arial,sans-serif;
+}
+.workshop .shop-item-tags .artifact-stat-chip--neg { color: #ffbfa9; }
+.workshop .artifact-inventory-grid .inventory { margin-bottom: 3px; }
+.workshop .run-hud-item { border-radius: 0; }
+.workshop .prep-ready-btn { font-weight: bold; }
+.workshop .prep-topbar:has(.backpack-sale-action) { min-height: 60px; }
+@media (max-width: 860px) {
+  .workshop .prep-topbar:has(.backpack-sale-action) { min-height: 76px; }
+  .workshop .prep-topbar:has(.backpack-sale-action) .workshop-title { display: none; }
+}
+.workshop .prep-topbar:has(.backpack-sale-action) .run-round-heading { display: none; }
+.workshop .prep-topbar:has(.backpack-sale-action) .run-hud-wrap { flex: 1; justify-content: space-between; }
+.workshop :is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled) { background: repeating-linear-gradient(135deg,#092e2999 0 5px,#c7eed621 5px 7px); }
+@media (max-width: 860px) {
+  .workshop:not(.show-offers) .shop-item { grid-template-rows: min(54px, 7dvh) auto; }
+  .workshop .artifact-shop-header .link { font-size: 13px; }
+  .workshop .prep-shop-column .offer-toggle { font-size: 13px; margin-right: 18px; }
+
+}
+@media (max-width: 360px) {
+  .workshop-title h2 { background: none; padding: 0; }
+  .workshop .prep-shop-column .offer-toggle { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workshop .fusion-reveal-ingredient { visibility: hidden; }
+  .workshop .fusion-reveal-result { opacity: 1; transform: none; }
+  .workshop *, .workshop *::after { animation: none !important; transition: none !important; }
+}
+html.reduced-motion .workshop .fusion-reveal-ingredient { visibility: hidden; }
+html.reduced-motion .workshop .fusion-reveal-result { opacity: 1; transform: none; }
+html.reduced-motion .workshop * { animation: none !important; transition: none !important; }
+.workshop-actions {
+  display: grid;
+  position: sticky;
+  bottom: var(--fb);
+  z-index: 69;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 7px 0;
+  gap: 4px;
+}
+.workshop-actions .prep-actions { display: contents; }
+.workshop-actions .recipe-trigger { grid-area: 2 / 2; gap: 4px; }
+.workshop-actions .ghost { grid-area: 2 / 1; justify-self: start; text-decoration: underline; }
+.workshop-actions .prep-ready-btn {
+  grid-area: 2 / 3;
+  background: linear-gradient(#ffe6a0,#ffba53);
+  color: #452710;
+  font-size: 20px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 18px;
+  border: 0;
+}
+.workshop .prep-opponent-status { grid-column: 1 / -1; color: var(--mist); }
+.workshop .prep-opponent-waiting, .workshop .prep-opponent-ready { color: inherit; }
+.workshop .prep-workspace .shop-item--fusion-candidate, .workshop-actions button.fusion-available { outline: 2px solid var(--honey); outline-offset: -2px; }
+.workshop :is(.shop-item:not(.shop-item--expensive),.game-prep-navigation button,.recipe-trigger,.link,.prep-actions .ghost,.offer-toggle):hover { background: #144c40; }
+.workshop :is(button,[tabindex]):focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.workshop :is(.container-item,.backpack-interaction-action,.artifact-piece,.prep-ready-btn):focus-visible { outline-color: #237365; }
+.workshop :is(.tutorial-popup--inline .tutorial-popup,.backpack-interaction-menu) {
+  background: #faf4df;
+  color: #382819;
+  border: 1px solid var(--edge);
+}
+.prep-book [data-page=abandon] { padding: 16px; background: #faf4df; color: #382819; }
+@media (max-width: 860px) {
+  .prep-screen.workshop { max-width: 548px; }
+  .workshop .prep-workspace { grid-template-columns: minmax(0,1fr); gap: 0; padding: 4px 0; }
+  .workshop-title { flex-basis: 100%; }
+  .workshop-title h2 { font-size: 23px; padding-right: 46px; background-size: 42px; }
+  .workshop .run-round-heading, .workshop .run-hud-item { font-size: 14px; }
+  .workshop .run-hud-item + .run-hud-item { margin-left: 6px; padding-left: 6px; }
+  .workshop .prep-topbar { gap: 0 4px; }
+  .workshop .run-hud-wrap { margin-right: 4px; }
+  .workshop .artifact-inventory-grid {
+    --artifact-cell-size: min(12vw, max(40px,5.6dvh), 54px);
+    --board-gap: 4px;
+  }
+  .workshop .artifact-inventory-header, .workshop .artifact-shop-header, .workshop .artifact-container-header { min-height: 26px; font-size: 17px; }
+  .workshop .artifact-container-empty { font-size: 13px; flex: 1; text-align: right; }
+  .workshop .prep-shop-column { border: none; padding: 0; }
+  .workshop:not(.show-offers) .prep-workspace .artifact-shop-items { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 2px; }
+  .workshop:not(.show-offers) .shop-item-visual { --artifact-cell-size: calc((min(54px, 7dvh, 88cqi) + 2px) / var(--span) - 2px); }
+  .workshop:not(.show-offers) :is(.shop-item-name,.shop-item-tags) { display: none; }
+  .workshop .prep-workspace .shop-item { padding: 1px; gap: 2px; }
+
+  .workshop button.recipe-trigger { font-size: 13px; }
+  .recipe-trigger img { width: 23px; height: 23px; }
+}
+/* Keep the recipe trigger reachable with an item selected, also after resize. */
+.workshop .backpack-interaction-menu {
+  top: calc((100dvh + var(--ft) - var(--fb)) / 2) !important;
+  transform: translateY(-50%);
+  max-height: calc(100dvh - var(--ft) - var(--fb) - 184px) !important;
+}
+.workshop .backpack-interaction-action { min-height: 46px; }
+.workshop .shop-item--expensive { opacity: .8; }
+.workshop .shop-item--expensive .shop-item-price { color: #ffbfa9; }
+
+.workshop .artifact-container-zone { position: relative; }
+.workshop .storage-scroll {
+  display: flex;
+  gap: 4px;
+  z-index: 1;
+}
+.workshop .prep-loadout-column:has(.storage-scroll) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+}
+.workshop .prep-loadout-column .storage-scroll {
+  position: relative;
+  grid-area: 2 / 1;
+  align-self: start;
+  justify-self: end;
+}
+.workshop .storage-scroll button {
+  background: #144c40;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  width: 46px;
+  height: 46px;
+  font: bold 26px Georgia,serif;
+  padding: 0;
+  color: var(--cream);
+}
+.workshop .storage-scroll + .artifact-container-zone { grid-area: 2 / 1; }
+.workshop .storage-scroll + .artifact-container-zone .artifact-container-header { min-height: 46px; }
+/* Reserve the inventory title line for feedback without shifting the drop target. */
+.workshop .backpack-interaction-reason {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: none;
+  max-width: 100%;
+  padding: 3px 8px;
+  color: #382819;
+  background: #faf4df;
+}
+.workshop .prep-loadout-column:has(.backpack-interaction-reason) .artifact-inventory-header { visibility: hidden; }
+/* The core keeps the last rejection live briefly, even during a new valid preview. */
+body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .workshop .backpack-interaction-reason { display: none; }
+body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .workshop .artifact-inventory-header { visibility: visible; }
+.workshop .backpack-bag-context-label { color: var(--cream); }
+@media (max-width: 860px) and (max-height: 710px) {
+  .workshop .artifact-inventory-grid { --board-gap: 3px; --artifact-cell-size: min(12vw, 38px); }
+  .workshop .prep-topbar { padding: 0; }
+  .workshop .prep-workspace .artifact-inventory-section { gap: 2px; }
+  .workshop .workshop-actions { padding: 4px 0; gap: 0 4px; }
+}
+
+.workshop .tutorial-popup button { min-height: 46px; }
+.workshop .tutorial-popup .tutorial-popup-close { width: 46px; height: 46px; color: #382819; }
+.workshop .tutorial-popup .tutorial-popup-skip { color: #385c36; opacity: 1; font: bold 14px Arial,sans-serif; }
+.workshop .tutorial-popup .tutorial-popup-primary { background: #385c36; color: white; }
+.workshop .tutorial-popup button:focus-visible { outline-color: #237365; }
+.workshop .tutorial-popup .tutorial-popup-title { padding-right: 46px; color: #385c36; }
+.workshop .tutorial-popup .tutorial-popup-body { padding-right: 38px; }
+.workshop .prep-topbar .backpack-sale-action { color: #ffd0bd; min-height: 46px; }
+.workshop .fusion-reveal { background: #052c28ce; }
+.workshop .artifact-grid-cell--bag:not(.artifact-grid-cell--preview) {
+  background: #faf4dfcc !important;
+  border-color: var(--mist) !important;
+}
+.workshop .artifact-grid-bag-watermark { opacity: .45; }
+.workshop .container-item-visual .artifact-figure-role-glyph { display: none; }
+.workshop button:active:not(:disabled,.primary,.backpack-interaction-action,.cell) { background: #021f20; color: var(--cream); }
+.workshop .prep-reconnecting { background: #faf4df; color: #382819; }
+.prep-book [data-page=abandon] .confirm-danger { background: #8b3022; color: white; }
+.prep-book [data-page=abandon] .confirm-actions button { min-height: 46px; }
+.prep-book [data-page=abandon] .confirm-actions .ghost { color: #382819; }
+.prep-book [data-page=abandon] .confirm-actions button:focus-visible { outline: 3px solid #237365; }
+
+/* The lantern and mushrooms sit in the exposed forest beyond the glass. */
+@media (max-width: 860px) and (min-height: 768px) {
+  .game-application:has(.workshop)::before {
+    background: url(/home-field/props/mushroom_cluster_small_amber.png) left 12px bottom 0 / 7dvh no-repeat,
+      #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
+  }
+  .game-application:has(.workshop)::after {
+    background: url(/home-field/props/mycelium_lantern_amber.png) right 18px top 0 / 9dvh no-repeat,
+      #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
+  }
+}
+@media (max-width: 860px) {
+  .workshop .prep-topbar:has(.backpack-sale-action) .run-hud-item { font-size: 12px; }
+  .workshop .prep-topbar .backpack-sale-action { font-size: 13px; }
+}
+@media (max-height: 450px) {
+  .workshop .prep-topbar { position: static; }
+  .workshop .backpack-interaction-menu { max-height: calc(100dvh - var(--ft) - var(--fb) - 100px) !important; }
+}

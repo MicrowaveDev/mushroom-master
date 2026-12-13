@@ -1,0 +1,274 @@
+import path from 'node:path';
+import { test, expect } from '@playwright/test';
+import { repoRoot } from '../../app/shared/repo-root.js';
+import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
+import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
+
+const frames = path.join(repoRoot, '.agent/tasks/home-field-h9/raw/frames');
+const shot = async (page, name) => {
+  await page.waitForTimeout(240);
+  await assertImagesLoaded(page);
+  await assertNoHorizontalOverflow(page);
+  await captureScreenshot(page, frames, name + '.png', { fullPage:false, preserveScroll:true, description:'H9 ' + name });
+};
+
+test.use({ hasTouch:true, viewport:{ width:390, height:844 } });
+test.beforeEach(async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+});
+
+async function setup(page, request, offers, tutorialEnabled = false) {
+  await resetDevDb(request);
+  page.setDefaultTimeout(6500);
+  const user = await createSession(request, { telegramId: 9101, username:'smith', tutorialEnabled });
+  const call = (url, method, data) => api(request, user.sessionKey, url, method, data);
+  await call('/api/active-character','PUT',{ mushroomId:'thalla' });
+  await page.addInitScript(key => localStorage.setItem('sessionKey',key),user.sessionKey);
+  const run = await call('/api/game-run/start','POST',{mode:'solo'});
+  const force = artifactIds => call('/api/dev/game-run/'+run.id+'/force-shop','POST',{artifactIds});
+  await force(offers);
+  const open = async () => {
+    await page.goto('/prep?field=1',{waitUntil:'networkidle'});
+    await waitForPrepReady(page);
+    await expect(page.locator('.recipe-trigger')).toBeEnabled();
+  };
+  const current = async () => (await call('/api/bootstrap')).activeGameRun;
+  return {call, force, open, current, route:'/api/game-run/'+run.id};
+}
+
+async function reachable(page, selector) {
+  const r = await page.locator(selector).evaluate(el => {
+    const {x,y,width,height} = el.getBoundingClientRect();
+    return {x,y,width,height,hit:el.contains(document.elementFromPoint(x+width/2,y+height/2))};
+  });
+  expect(r.hit, selector + JSON.stringify(r)).toBe(true);
+  expect(r.y).toBeGreaterThanOrEqual(0);
+  expect(r.y+r.height).toBeLessThanOrEqual(page.viewportSize().height);
+  expect(Math.min(r.height,r.width)).toBeGreaterThanOrEqual(44);
+}
+
+test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offer details', async ({page,request}) => {
+  const {open, current} = await setup(page,request,['mycelium_vine','trefoil_sack','birchbark_hook','root_shell','burning_cap']);
+  await open();
+  await page.addStyleTag({content:':root { --tg-content-safe-area-inset-top:24px; --tg-safe-area-inset-bottom:12px; --tg-content-safe-area-inset-left:4px; --tg-safe-area-inset-right:4px; }'});
+  for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
+    await page.setViewportSize({width,height});
+    await expect(page.locator('.app-header:visible,canvas')).toHaveCount(0);
+    await expect(page.locator('.artifact-inventory-grid .cell')).toHaveCount(36);
+    const nav = await page.locator('.game-prep-navigation').boundingBox();
+    const board = await page.getByTestId('unified-grid').boundingBox();
+    expect(nav.y).toBeGreaterThanOrEqual(30);
+    expect(nav.y+nav.height).toBeLessThan(board.y);
+    const ready = await page.locator('.prep-ready-btn').boundingBox();
+    expect(ready.y + ready.height).toBeLessThanOrEqual(height-18);
+    for (const s of ['.prep-ready-btn','.recipe-trigger','.prep-actions .ghost','.offer-toggle','.artifact-shop-header button']) await reachable(page,s);
+    expect(await page.locator('.workshop').evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0);
+    for (const price of await page.locator('.shop-item-price').all()) {
+      expect(await price.evaluate(el=>{
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      })).toBe(true);
+    }
+    await shot(page,'insets-'+width);
+  }
+  await page.setViewportSize({width:390,height:844});
+  const icons = page.locator('.game-prep-navigation button');
+  await icons.first().focus();
+  await page.keyboard.press('Tab');
+  await expect(icons.nth(1)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(icons.last()).toBeFocused();
+  await shot(page,'focus');
+  await page.getByTestId('prep-book').tap();
+  await page.getByTestId('book-portal_cut_sickle').tap();
+  await page.getByTestId('book-collapse').tap();
+  await expect(page.getByTestId('prep-book')).toBeFocused();
+  for (const button of [icons.last(),icons.first(),icons.nth(1),page.locator('.prep-actions .ghost')]) {
+    await button.click();
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    if (await page.locator('.confirm-penalty').isVisible()) await shot(page,'penalty');
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  }
+  await page.getByTestId('prep-book').tap();
+  await expect(page.locator('[data-testid=book-ingredients]:visible')).toBeVisible();
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByTestId('prep-book')).toBeFocused();
+  const checkOfferNames = async () => {
+    await expect(page.locator('[data-backpack-shop-id=root_shell]')).toHaveAccessibleName(/Корневой Панцирь.*\+5.*-1/);
+    await expect(page.locator('[data-backpack-shop-id=trefoil_sack]')).toHaveAccessibleName(/Трилистник.*4 ячеек/);
+  };
+  await checkOfferNames();
+  await page.locator('.offer-toggle').click();
+  await checkOfferNames();
+  await expect(page.locator('.shop-item-name:visible')).toHaveCount(5);
+  await page.locator('.shop-item').first().scrollIntoViewIfNeeded();
+  await shot(page,'offers');
+  const coins = (await current()).player.coins;
+  const refresh = page.locator('.artifact-shop-header button');
+  await page.route('**/refresh-shop',route=>route.abort(),{times:1});
+  await refresh.click();
+  await expect(page.getByTestId('error-notification')).toBeVisible();
+  expect((await current()).player.coins).toBe(coins);
+  await refresh.click();
+  await expect.poll(async ()=>(await current()).player.coins).toBe(coins-1);
+  await expect(page.locator('.shop-item')).toHaveCount(5);
+});
+
+for (const touch of [false,true]) {
+  test('[Req 2-H, 4-AA] H9 rejected and accepted shop drag, rotation, reload '+(touch?'touch':'pointer'), async ({page,request})=>{
+    if (!touch) await page.setViewportSize({width:1440,height:900});
+    const {open,current} = await setup(page,request,['moss_pouch','root_shell']);
+    await open();
+    const initial = await current();
+    const cdp = touch && await page.context().newCDPSession(page);
+    const drag = async (x,y,valid) => {
+      const start = await page.locator('[data-backpack-shop-id=moss_pouch] .shop-item-visual').boundingBox();
+      const target = await page.locator('[data-cell-x="'+x+'"][data-cell-y="'+y+'"]').first().boundingBox();
+      const from = {x:start.x+5,y:start.y+5}, to = {x:target.x+target.width/2,y:target.y+target.height/2};
+      const send = (type,point) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
+      if(touch) {
+        await send('touchStart',from);
+        await send('touchMove',to);
+      } else {
+        await page.mouse.move(from.x,from.y);
+        await page.mouse.down();
+        await page.mouse.move(to.x,to.y,{steps:8});
+      }
+      await expect(page.getByTestId('backpack-drag-visual')).toBeVisible();
+      await expect(page.getByTestId('backpack-purchase-cost')).toBeVisible();
+      const feedback = page.locator('.workshop .backpack-interaction-reason');
+      if (valid) await expect(feedback).toBeHidden();
+      else {
+        await expect(feedback).toBeVisible();
+        const box = await feedback.boundingBox();
+        expect(box.y + box.height).toBeLessThanOrEqual(target.y);
+      }
+      await shot(page,(touch?'touch':'pointer')+'-'+(valid?'valid':'invalid'));
+      if(touch) await send('touchEnd');
+      else await page.mouse.up();
+      await expect(page.getByTestId('backpack-drag-visual')).toHaveCount(0);
+    };
+    await drag(1,1,false);
+    expect((await current()).player.coins).toBe(initial.player.coins);
+    await drag(3,3,true);
+    const bag = async ()=>(await current()).loadoutItems.find(i=>i.artifactId==='moss_pouch');
+    await expect.poll(bag).toMatchObject({active:true,x:3,y:3});
+    expect((await current()).player.coins).toBeLessThan(initial.player.coins);
+    await page.getByTestId('backpack-bag-context').click();
+    await page.getByTestId('backpack-rotate').click();
+    await expect.poll(bag).toMatchObject({rotated:1});
+    await page.reload({waitUntil:'networkidle'});
+    await waitForPrepReady(page);
+    await expect(page.locator('.workshop .artifact-grid-cell--bag')).toHaveCount(2);
+    expect(await bag()).toMatchObject({rotated:1});
+    await shot(page,(touch?'touch':'pointer')+'-rotated');
+  });
+}
+
+test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({page,request})=>{
+  const {open} = await setup(page,request,['spore_needle','trefoil_sack'],true);
+  await open();
+  const popup = page.getByTestId('tutorial-popup');
+  await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
+  await expect(popup).toContainText(/под рюкзаком|below the Backpack/i);
+  await page.getByTestId('prep-book').tap();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('prep-book')).toBeFocused();
+  await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
+  await page.locator('[data-tutorial-anchor=shop-affordable-artifact]').tap();
+  await expect(popup).toContainText(/размести предмет|place your item/i);
+  await expect(page.locator('.tutorial-popup-skip')).toHaveCSS('color','rgb(56, 92, 54)');
+  await shot(page,'tutorial');
+  await page.locator('.container-item').tap();
+  await shot(page,'selection');
+  await page.getByTestId('backpack-auto-place').tap();
+  await expect(popup).toContainText(/предметы сражаются сами|items fight automatically/i);
+  await page.locator('.tutorial-popup-skip').tap();
+  await expect(popup).toBeHidden();
+  await page.locator('.shop-item[data-artifact-id=trefoil_sack]').tap();
+  await page.locator('.container-item').tap();
+  await page.getByTestId('backpack-auto-place').tap();
+  await expect(page.locator('.artifact-grid-cell--bag-disabled:visible')).toHaveCount(2);
+  await expect(page.locator('.prep-ready-btn')).toBeEnabled();
+  await shot(page,'mask');
+});
+
+test('[Req 4-E/F] H9 overflow in Storage preserves every instance and Ready', async ({page,request})=>{
+  await page.setViewportSize({width:375,height:667});
+  const {open,force,call,route} = await setup(page,request,['spore_needle']);
+  for(let i=0;i<5;i++) {
+    await force(['spore_needle']);
+    await call(route+'/buy','POST',{artifactId:'spore_needle'});
+  }
+  await open();
+  const cards = page.locator('.container-item');
+  await expect(cards).toHaveCount(5);
+  await reachable(page,'.prep-ready-btn');
+  await page.getByTestId('storage-next').tap();
+  await page.getByTestId('storage-next').tap();
+  await expect(cards.last()).toBeInViewport({ratio:1});
+  await shot(page,'storage-end');
+  const id = await cards.last().getAttribute('data-backpack-row-id');
+  await cards.last().tap();
+  await expect(page.getByTestId('backpack-auto-place')).toBeVisible();
+  await page.getByTestId('backpack-auto-place').tap();
+  await expect(page.locator('.artifact-inventory-grid [data-backpack-row-id="'+id+'"]').first()).toBeVisible();
+  await page.getByTestId('storage-prev').tap();
+  await page.getByTestId('storage-prev').tap();
+  await expect(cards.first()).toBeInViewport({ratio:1});
+  await reachable(page,'.prep-ready-btn');
+});
+
+test('[Req 11-E] H9 adjacent ingredients fuse before the next workshop', async ({page,request})=>{
+  const {open,call,route} = await setup(page,request,['sporeblade','mirrorloop_knot']);
+  const items = [];
+  for (const artifactId of ['sporeblade','mirrorloop_knot']) {
+    const {id} = await call(route+'/buy','POST',{artifactId});
+    items.push({id,artifactId,x:2,y:items.length,width:1,height:1});
+  }
+  await call('/api/artifact-loadout','PUT',{items});
+  await open();
+  await expect(page.locator('.artifact-piece-wrap--fusion-pending')).toHaveCount(2);
+  await expect(page.locator('.recipe-trigger.fusion-available')).toBeVisible();
+  await shot(page,'fusion-pending');
+  await page.locator('.prep-ready-btn').tap();
+  await page.locator('.replay-result-button-full').click({timeout:30000});
+  await waitForPrepReady(page);
+  await expect(page.locator('.workshop .fusion-reveal')).toBeVisible();
+  await expect(page.locator('.fusion-reveal-result')).toHaveCSS('opacity','1');
+  await shot(page,'fusion');
+  await expect(page.locator('.fusion-reveal')).toBeHidden();
+  await expect(page.locator('.container-item[data-artifact-id=portal_cut_sickle]')).toBeVisible();
+});
+
+test('[Req 8-A/D, 12-A] H9 isolated challenge reload and opponent ready', async ({page,request})=>{
+  await resetDevDb(request);
+  const a = await createSession(request,{telegramId:911,username:'challenger'});
+  const b = await createSession(request,{telegramId:912,username:'invitee'});
+  for(const [self,other,mushroomId] of [[a,b,'thalla'],[b,a,'kirt']]) {
+    await api(request,self.sessionKey,'/api/active-character','PUT',{mushroomId});
+    const {player} = await api(request,other.sessionKey,'/api/bootstrap');
+    await api(request,self.sessionKey,'/api/friends/add-by-code','POST',{friendCode:player.friendCode});
+  }
+  const invite = await api(request,a.sessionKey,'/api/game-run/challenge','POST',{friendPlayerId:b.player.id});
+  const run = await api(request,b.sessionKey,'/api/friends/challenges/'+invite.id+'/accept','POST',{});
+  await page.addInitScript(key=>localStorage.setItem('sessionKey',key),a.sessionKey);
+  const events = '**/api/game-run/*/events*';
+  await page.route(events,r=>r.abort());
+  await page.goto('/prep?field=1',{waitUntil:'load'});
+  await expect(page.locator('.workshop .prep-opponent-waiting')).toBeVisible();
+  await expect(page.getByTestId('sse-reconnecting')).toBeVisible();
+  await page.unroute(events);
+  const connected = page.waitForResponse(r=>r.url().includes('/events?') && r.ok(), {timeout:10000});
+  await page.reload({waitUntil:'load'});
+  await connected;
+  await waitForPrepReady(page);
+  await api(request,b.sessionKey,'/api/game-run/'+run.id+'/ready','POST',{});
+  await expect(page.locator('.workshop .prep-opponent-ready')).toBeVisible();
+  await reachable(page,'.prep-ready-btn');
+  await shot(page,'challenge');
+});
