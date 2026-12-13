@@ -5,7 +5,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const screenshots = path.join(repoRoot, '.agent/tasks/home-field-a2/raw/screenshots');
+const screenshots = path.join(repoRoot, '.agent/tasks/home-field-g2/raw/screenshots');
 const { initialTarget, mobileSafeFrame: safe } = map.camera;
 const gates = map.layers.find(layer => layer.id === 'objects').objects.filter(o => o.hotspotId);
 const points = [...gates, { ...map.spawn, id: 'player' }];
@@ -17,7 +17,7 @@ test('[Req 15-B] historical cover zoom loses both entrances in portrait', () => 
   console.log('cover', { zoom, centers });
 });
 
-async function checkLayout(page, stage) {
+async function checkLayout(page, stage, height = page.viewportSize().height) {
   const canvas = stage.locator('canvas');
   await expect.poll(() => stage.evaluate(el => {
     const c = el.querySelector('canvas');
@@ -28,7 +28,27 @@ async function checkLayout(page, stage) {
   await expect(exit).toBeInViewport({ ratio: 1 });
   await exit.click({ trial: true });
   const box = await canvas.boundingBox();
-  expect(box.y + box.height).toBeLessThanOrEqual((await exit.boundingBox()).y);
+  expect(box).toEqual({ x: 0, y: 0, ...page.viewportSize(), height });
+  const play = await page.getByTestId('field-play').boundingBox();
+  const coverage = await stage.evaluate(el => {
+    const scene = el.fieldGame.scene.scenes[0];
+    const { view } = scene;
+    const tiles = scene.children.list.filter(c => c.texture?.key.startsWith('grass_'))
+      .map(c => view.bounds(c.getBounds()));
+    const bounds = scene.walk.foot;
+    const top = view.project({ x: bounds.x, y: 310 });
+    const bottom = view.project({ x: bounds.x, y: 884 });
+    return { tiles, depth: bottom.y - top.y, area: view.area };
+  });
+  expect(coverage.area).toEqual(play);
+  expect(coverage.depth).toBeGreaterThan(play.height * 0.58);
+  for (const tile of coverage.tiles) expect(tile.width).toBeCloseTo(tile.height);
+  for (const x of [0, box.width - 1]) {
+    for (const y of [0, box.height - 1]) {
+      expect(coverage.tiles.some(t => t.x <= x + 0.01 && t.y <= y + 0.01 &&
+        t.x + t.width >= x && t.y + t.height >= y)).toBe(true);
+    }
+  }
   const measured = await stage.evaluate(async (el, points) => {
     const scene = el.fieldGame.scene.scenes[0];
     await new Promise(resolve => scene.events.once('postupdate', resolve));
@@ -44,9 +64,9 @@ async function checkLayout(page, stage) {
       const native = camera.getWorldPoint(screen.x, screen.y);
       const error = p => Math.hypot(p.x - point.x, p.y - point.y);
       return {
-        id: point.id, frame: scene.view.bounds(bounds), worldBounds: { ...bounds },
+        id: point.id, frame: scene.view.bounds(bounds), worldBounds: { ...bounds, y: bounds.y + point.y - sprite.y },
         visible: sprite.visible && sprite.texture.key !== '__MISSING',
-        error: Math.max(error(world), error(native), error(scene.view.invert(screen)))
+        error: Math.max(error(world), Math.hypot(native.x - sprite.x, native.y - sprite.y), error(scene.view.invert(screen)))
       };
     });
   }, points);
@@ -55,14 +75,17 @@ async function checkLayout(page, stage) {
   for (const { id, frame, worldBounds, error, visible } of measured) {
     expect(visible).toBe(true);
     expect(error).toBeLessThanOrEqual(1);
-    for (const [rect, area] of [[worldBounds, safe], [frame, { x: 0, y: 0, w: box.width, h: box.height }]]) {
+    for (const [rect, area] of [[worldBounds, safe], [frame, { x: play.x, y: play.y, w: play.width, h: play.height }]]) {
       expect(rect.x).toBeGreaterThanOrEqual(area.x);
       expect(rect.y).toBeGreaterThanOrEqual(area.y);
       expect(rect.x + rect.width).toBeLessThanOrEqual(area.x + area.w);
       expect(rect.y + rect.height).toBeLessThanOrEqual(area.y + area.h);
     }
     boxes.push({ ...frame, x: box.x + frame.x, y: box.y + frame.y });
-    if (id === 'player') continue;
+    if (id === 'player') {
+      expect(frame.height * 56 / 64).toBeGreaterThanOrEqual(32);
+      continue;
+    }
     const target = page.getByTestId('gate-' + id);
     const label = target.locator('span');
     for (const node of [target, label]) {
@@ -76,18 +99,23 @@ async function checkLayout(page, stage) {
       expect(Math.abs(hit[key] - boxes.at(-1)[key])).toBeLessThan(0.1);
     }
     expect(Math.abs(caption.x + caption.width / 2 - hit.x - hit.width / 2)).toBeLessThan(1);
-    expect(Math.abs(caption.y - hit.y - hit.height)).toBeLessThan(1);
+    expect(Math.min(Math.abs(caption.y - hit.y - hit.height), Math.abs(caption.y + caption.height - hit.y))).toBeLessThan(1);
     expect(caption.x).toBeGreaterThanOrEqual(box.x);
     expect(caption.x + caption.width).toBeLessThanOrEqual(box.x + box.width);
     boxes.push(caption);
   }
+  for (const node of [page.locator('.app-header'), page.locator('.field-info'), ...await page.locator('.field-actions button').all()]) {
+    await expect(node).toBeInViewport({ ratio: 1 });
+    if (await node.evaluate(el => el.matches('button'))) await node.click({ trial: true });
+    boxes.push(await node.boundingBox());
+  }
   for (const [i, a] of boxes.entries()) {
     for (const b of boxes.slice(i + 1)) {
       expect(a.x + a.width <= b.x || b.x + b.width <= a.x ||
-        a.y + a.height <= b.y + 0.1 || b.y + b.height <= a.y + 0.1).toBe(true);
+        a.y + a.height <= b.y + 0.1 || b.y + b.height <= a.y + 0.1, JSON.stringify({a,b})).toBe(true);
     }
   }
-  expect(await page.evaluate(() => [scrollX, scrollY, document.documentElement.scrollWidth > innerWidth]))
+  expect(await page.evaluate(() => [scrollX, scrollY, document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight]))
     .toEqual([0, 0, false]);
 }
 
@@ -97,24 +125,42 @@ test('[Req 15-B] [Req 15-J] gates, labels and pointer alignment survive rotation
   await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
   await page.addInitScript(key => localStorage.setItem('sessionKey', key), user.sessionKey);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/home?field=1&fieldDebug=1');
+  await page.goto('/home?field=1');
   const stage = page.getByTestId('home-field-stage');
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   const first = await stage.locator('canvas').elementHandle();
-  for (const [width, height] of [[1280, 800], [390, 844], [844, 390], [390, 844], [1440, 900], [900, 1440]]) {
+  for (const [width, height] of [[1280, 800], [390, 844], [320, 480], [480, 320], [320, 568], [568, 320], [844, 390], [390, 844], [1440, 900], [900, 1440]]) {
     await page.setViewportSize({ width, height });
     await checkLayout(page, stage);
-    if (width === 1280) {
-      await captureScreenshot(page, screenshots, 'debug-laptop.png', {
-        description: 'Camera debug outlines at 1280 × 800 with both projected labels and the development marker.'
+    if (width === 568) {
+      const insets = await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 54px; --tg-safe-area-inset-bottom: 20px; }' });
+      await checkLayout(page, stage);
+      await captureScreenshot(page, screenshots, 'short-insets.png', { description: 'Landscape with 54px and 20px Telegram insets.' });
+      await insets.evaluate(node => node.remove());
+      await checkLayout(page, stage);
+    }
+    if (width !== 1280) {
+      await captureScreenshot(page, screenshots, (height === 480 ? '320-short' : width) + '.png', {
+        description: 'Full viewport, gates, Thalla and temporary controls.'
       });
     }
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-left: 12px; --tg-content-safe-area-inset-right: 12px; --tg-content-safe-area-inset-top: 20px; }' });
+  await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-left: 12px; --tg-content-safe-area-inset-right: 22px; --tg-safe-area-inset-bottom: 19px; --tg-content-safe-area-inset-top: 20px; }' });
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(page.getByTestId('gate-arena')).toHaveText('Mushroom Battles');
   await expect(page.getByTestId('gate-journey')).toHaveText('Journey');
   await checkLayout(page, stage);
+  const exit = await page.getByTestId('home-field-classic').boundingBox();
+  expect(exit.y + exit.height).toBeLessThanOrEqual(844 - 19);
+  expect((await page.locator('.app-header').boundingBox()).y).toBeGreaterThanOrEqual(20);
+  const play = await page.getByTestId('field-play').boundingBox();
+  expect(play.x).toBeGreaterThanOrEqual(12);
+  expect(play.x + play.width).toBeLessThanOrEqual(390 - 22);
+  await captureScreenshot(page, screenshots, 'insets.png', { description: 'English and asymmetric insets' });
+  await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-left: 22px; --tg-content-safe-area-inset-right: 12px; }' });
+  await checkLayout(page, stage);
+  await page.addStyleTag({ content: ':root { --tg-viewport-height: 710px; }' });
+  await checkLayout(page, stage, 710);
   expect(await first.evaluate(node => node.isConnected)).toBe(true);
 });

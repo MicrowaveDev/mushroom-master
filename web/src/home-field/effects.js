@@ -8,10 +8,10 @@ export function meadowEffects(scene, player, gates, sprouts) {
   const arena = gates.find(g => g.sprite.name === 'arena').light;
   const journey = gates.find(g => g.sprite.name === 'journey').light;
   const journeyX = journey.x;
-  const veil = scene.add.rectangle(896, 512, 4096, 4096, 0xffedbc).setDepth(1800).setName('veil');
-  const ring = scene.add.circle(0, 0, 1).setDepth(1900).setName('ripple');
+  const veil = scene.add.rectangle(0, 0, 1, 1, 0xffedbc).setOrigin(0).setDepth(18000).setName('veil');
+  const ring = scene.add.circle(0, 0, 1).setDepth(19000).setName('ripple');
   const spores = Array.from({ length: 18 }, (_, i) =>
-    scene.add.image(0, 0, 'gold').setDepth(1200).setName('spore-' + i));
+    scene.add.image(0, 0, 'gold').setDepth(12000).setName('spore-' + i));
   // Sheet 3 front idle, coordinates relative to the foot at (32,62).
   const lids = scene.add.graphics().setName('blink').setVisible(false);
   for (const [x, y] of [[-6, -36], [5, -38]]) {
@@ -84,11 +84,16 @@ export function meadowEffects(scene, player, gates, sprouts) {
   }
   return {
     update, reduced, interrupt, depart, complete,
+    layout({ origin, zoom }) {
+      ripple = Infinity;
+      veil.setPosition(-origin.x / zoom, -origin.y / zoom)
+        .setDisplaySize(scene.scale.width / zoom, scene.scale.height / zoom);
+    },
     journey() { interrupt(); rustle = 0; },
     tap(p) {
       interrupt();
       ripple = 0;
-      ring.setPosition(p.x, p.y).setRadius(7 / scene.view.zoom).setStrokeStyle(2 / scene.view.zoom, 0xfff4ba);
+      ring.setPosition(p.x, scene.view.worldY(p.y)).setRadius(7 / scene.view.zoom).setStrokeStyle(2 / scene.view.zoom, 0xfff4ba);
     }
   };
 }

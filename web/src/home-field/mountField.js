@@ -92,11 +92,23 @@ class Meadow extends Phaser.Scene {
   drawMeadow() {
     const { terrain, objects } = this.game.fieldAssets;
     const missing = new Set();
-    // One world pixel of bleed prevents hairline seams at fractional zoom.
-    const cell = map.world.tileSize + 1;
-    for (const tile of terrain) {
-      this.add.image(tile.x, tile.y, tile.assetId).setOrigin(0).setDisplaySize(cell, cell);
-    }
+    // Repeat the existing tile pattern beyond the proof map. Pool only
+    // visible cells, with one CSS pixel of bleed at fractional camera zoom.
+    const cells = [];
+    const ground = (width, height, { origin, zoom }) => {
+      const size = Math.max(148, map.world.tileSize * zoom);
+      const columns = Math.ceil(width / size);
+      const rows = Math.ceil(height / size);
+      for (let i = 0; i < rows * columns; i++) {
+        const tile = terrain[i % terrain.length];
+        const cell = cells[i] ??= this.add.image(0, 0, tile.assetId).setOrigin(0).setDepth(-1);
+        cell.setPosition(((i % columns) * size - origin.x) / zoom,
+          (Math.floor(i / columns) * size - origin.y) / zoom)
+          .setDisplaySize((size + 1) / zoom, (size + 1) / zoom);
+      }
+      while (cells.length > rows * columns) cells.pop().destroy();
+    };
+    const props = [];
     light(this, 'sun', [[0, '#cedb65a8'], [1, '#c3d66000']]);
     light(this, 'gold', [[0, '#ffffdc'], [0.54, '#fff5ad'], [0.74, '#ffbb4ca0'], [1, '#ffae2800']]);
     light(this, 'mist', [[0, '#bfced5'], [0.6, '#8093af'], [1, '#8694c000']]);
@@ -119,6 +131,7 @@ class Meadow extends Phaser.Scene {
         const size = obj.id.startsWith('bush') ? 330 : obj.assetId === marker ? 118 : 184;
         const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, obj.y > 800 ? 0.68 : 0.5)
           .setDisplaySize(size, size).setDepth(obj.y).setName(obj.id);
+        props.push({ prop, y: obj.y });
         if (obj.id.startsWith('sprout')) sprouts.push(prop);
         continue;
       }
@@ -143,17 +156,19 @@ class Meadow extends Phaser.Scene {
     const halo = this.add.image(x, y - 46, 'gold').setAlpha(0.45).setDepth(y - 2);
     const shadow = this.add.ellipse(x, y, 112, 26, 0x213521, 0.36).setName('shadow').setDepth(y - 1);
     const player = this.add.image(x, y, ...(this.textures.exists(draft) ? [draft, 0] : [marker, 'player'])).setName('player').setOrigin(0.5, 1).setDepth(y);
-    const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(2000);
+    const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(20000);
     const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
     const effects = this.game.effects = meadowEffects(this, player, gates, sprouts);
     this.game.unbindInput = bindInput(this, walk, effects);
     const field = this.game.canvas.closest('.field-window');
-    const clearance = y - Math.max(...gates.map(({ sprite }) => sprite.getBounds().bottom));
+    const play = field.parentElement.querySelector('.field-play');
+    let compact;
     let draftScale;
     let pose;
     let elapsed = 0;
     const paint = (delta = 0, moving = false, reduced = false) => {
-      const { x, y } = walk.foot;
+      const { x, y: logicalY } = walk.foot;
+      const y = this.view.worldY(logicalY);
       const thalla = this.game.hero() === 'thalla' && this.textures.exists(draft);
       const row = rows[walk.foot.facing];
       const next = thalla ? row * 8 + (moving ? 2 : 0) : null;
@@ -163,7 +178,7 @@ class Meadow extends Phaser.Scene {
       if (delta && player.frame.name === frame && x === player.x && y === player.y) return;
       const zoom = this.view.zoom;
       field.classList.toggle('field-thalla', thalla);
-      const scale = Phaser.Math.Clamp(52 / (150 * zoom), 0.62, 1.28);
+      const scale = Math.min(52 / 150 / zoom, draftScale * 0.45);
       if (thalla) {
         // Sheet 3 has 56 visible pixels and two transparent rows below the feet.
         if (player.texture.key !== draft || player.frame.name !== frame) player.setTexture(draft, frame);
@@ -175,37 +190,53 @@ class Meadow extends Phaser.Scene {
       player.setPosition(x, y).setDepth(y);
       halo.setVisible(!thalla).setPosition(x, y - 50 * scale).setScale(scale).setDepth(y - 2);
       shadow.setPosition(x, thalla ? y : y - 7 * scale).setScale(thalla ? 0.21 * draftScale : scale).setDepth(y - 1);
-      field.classList.toggle('field-near', y < (thalla ? map.spawn.y : 750) || Boolean(debug && (x !== map.spawn.x || y !== map.spawn.y)));
+      // Above the gate bases the central lane passes between both signs.
+      field.classList.toggle('field-near', logicalY > this.view.base && (compact || logicalY < map.spawn.y || Boolean(debug)));
       if (!debug) return;
       const line = 1.5 / this.view.zoom;
       debug.clear().lineStyle(line, 0xffffff);
       for (const sprite of [player, ...gates.map(g => g.sprite)]) debug.strokeRectShape(sprite.getBounds());
-      const box = ({ x, y, w, h }) => debug.strokeRect(x, y, w, h);
+      const box = ({ x, y, w, h }) => debug.strokeRect(x, this.view.worldY(y), w, this.view.worldY(y + h) - this.view.worldY(y));
       box(map.walkBounds);
       debug.lineStyle(line, 0xff5349);
       map.collision.forEach(box);
       debug.lineStyle(line, 0x50ffff);
       for (const { rect, approach } of map.hotspots) {
         box(rect);
-        debug.strokeCircle(approach.x, approach.y, 10);
+        debug.strokeCircle(approach.x, this.view.worldY(approach.y), 10);
       }
-      debug.lineStyle(line, 0xffff00).strokeCircle(x, y, radius).fillStyle(0xffff00).fillCircle(x, y, 5);
+      debug.lineStyle(line, 0xffff00);
+      box({ x: x - radius, y: logicalY - radius, w: 2 * radius, h: 2 * radius });
+      debug.fillStyle(0xffff00).fillCircle(x, y, 5);
     };
     this.events.on('update', (_, delta) => {
       const reduced = effects.reduced();
       // Consume the finite path in one update, retaining collision and gate sweeps.
       walk.update(reduced ? Infinity : delta);
-      const moved = walk.foot.x !== player.x || walk.foot.y !== player.y;
+      const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
       paint(delta, !reduced && moved && !!walk.target, reduced);
       effects.update(delta, reduced, elapsed);
     });
     const layout = ({ width, height }) => {
-      const center = map.camera.initialTarget;
-      const view = this.view = fieldCamera(width, height, center);
-      this.cameras.main.setZoom(view.zoom).centerOn(center.x, center.y);
-      // Match the compact caption line box plus borders, padding and rounding.
-      const caption = 1.1 * Phaser.Math.Clamp(width * 0.034, 12, 19) + 5;
-      draftScale = Math.max(0.5, Math.min(4, 80 / (56 * view.zoom), (clearance - caption / view.zoom) / 62));
+      const rect = play.getBoundingClientRect();
+      const host = field.getBoundingClientRect();
+      const area = { x: rect.x - host.x, y: rect.y - host.y, width: rect.width, height: rect.height };
+      if (!area.width || !area.height) {
+        if (!this.view) throw new Error('No room for field');
+        return;
+      }
+      const view = this.view = fieldCamera(width, height, area, map);
+      this.cameras.main.setZoom(view.zoom).centerOn(view.focus.x, view.focus.y);
+      ground(width, height, view);
+      effects.layout(view);
+      for (const { prop, y } of props) prop.setY(view.worldY(y)).setDepth(view.worldY(y));
+      const gap = view.project(map.spawn).y - Math.max(...gates.map(g => view.bounds(g.sprite.getBounds()))
+        .map(b => b.y + b.height));
+      compact = gap < 120;
+      const sideRoom = area.width - map.walkBounds.w * view.zoom;
+      const headRoom = view.project(map.walkBounds).y - area.y;
+      draftScale = Math.min(80 / 56, sideRoom / 48, headRoom / 62,
+        (gap - (compact ? 4 : 26)) / 62) / view.zoom;
       paint();
       effects.update(0, effects.reduced(), elapsed);
       const targets = gates.map(({ sprite, labelKey }) => ({
@@ -293,6 +324,9 @@ export function mountField(host, ready, layout, hero, assets, fail) {
 
   try {
     resize.observe(host);
+    const shell = host.closest('.field-shell');
+    resize.observe(shell);
+    resize.observe(shell.querySelector('.field-play'));
   } catch (error) {
     game.destroy(true);
     throw error;

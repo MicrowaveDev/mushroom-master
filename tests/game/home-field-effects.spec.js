@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
+import map from '../../app/shared/home-field/home-field-map.json' with { type: 'json' };
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
@@ -39,12 +40,13 @@ async function observe(page) {
     host.frames = [];
     scene.events.on('postupdate', (time, delta) => {
       const { x, y, facing } = scene.walk.foot;
+      const rendered = scene.view.worldY(y);
       const frame = hero.frame.name;
       host.frames.push({
         time, delta, x, y, facing, frame, walking: !!scene.walk.target,
-        grounded: hero.x === x && hero.y === y && hero.depth === y && hero.displayOriginY === 62 &&
-          shadow.visible && shadow.x === x && shadow.y === y && shadow.depth < y,
-        behind: hero.depth < sprout.depth && Math.abs(x - sprout.x) < 40 && Math.abs(y - sprout.y) < 50,
+        grounded: hero.x === x && hero.y === rendered && hero.depth === rendered && hero.displayOriginY === 62 &&
+          shadow.visible && shadow.x === x && shadow.y === rendered && shadow.depth < rendered,
+        behind: hero.depth < sprout.depth && Math.abs(x - sprout.x) < 32 && Math.abs(rendered - sprout.y) < 50,
         blink: get('blink').visible, opacity: hero.alpha, stretch: hero.scaleY / hero.scaleX,
         veil: get('veil').alpha, pulse: get('arena-light').displayWidth, journey: get('journey-light').x,
         gather: get('spore-0').alpha, mote: get('spore-10').y, sway: sprout.rotation,
@@ -87,12 +89,15 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     expect(arrival.some(f => f.opacity < 1)).toBe(true);
     expect(new Set(arrival.map(f => f.mote)).size).toBeGreaterThan(10);
     expect(new Set(arrival.map(f => f.sway)).size).toBeGreaterThan(10);
-    await el.evaluate(h => { h.freeze = f => f.behind && f.x <= 744 && f.facing === 'left'; });
-    await click(650, 810);
+    // Aim just behind the foreground leaf. The old long diagonal to (650,810)
+    // passes above it when the portrait camera expands the lower lane.
+    const leaf = map.layers.find(l => l.id === 'objects').objects.find(o => o.id === 'sprout_spawn');
+    await el.evaluate((h, x) => { h.freeze = f => f.behind && f.x <= x && f.facing === 'left'; }, leaf.x);
+    await click(leaf.x - 10, leaf.y - 4);
     await wait(h => h.fieldGame.isPaused);
     await shot('behind-left');
     await el.evaluate(h => { h.freeze = f => f.behind && f.facing === 'right'; });
-    await click(900, 810);
+    await click(900, leaf.y - 4);
     await el.evaluate(h => h.fieldGame.resume());
     await wait(h => h.fieldGame.isPaused);
     await shot('behind-right');

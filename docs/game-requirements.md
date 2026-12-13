@@ -466,7 +466,7 @@ The home screen is a walkable in-game field hub (see [`docs/home-field-ingame-pl
 
 - **15-A.** Home renders the **selected mushroom's chibi sprite** at the configured spawn point declared in `home-field-map.json`. If the player has no active mushroom (`player_active_character.mushroom_id` null), the hub still renders but Arena shows the `noActiveMushroom` locked state and routes to the character picker.
 
-- **15-B.** On initial render at the mobile viewport (`390 × 844`), the **Arena entrance, Journey entrance, and selected chibi are all visible inside the declared `camera.mobileSafeFrame` without scrolling**. The same composition holds on desktop (`1440 × 900`).
+- **15-B.** On initial render at the mobile viewport (`390 × 844`), the **Arena entrance, Journey entrance, and selected chibi are all visible inside the declared `camera.mobileSafeFrame` without scrolling**. The same visibility holds on desktop (`1440 × 900`). On playable Field Home only, the canvas fills the available viewport. Fit gates, captions, spawn and walking limits between safe controls in portrait and landscape. Keep art proportional and extend terrain to every edge. Resize, rotation and Telegram inset changes must preserve logical position and align pointer projection, blockers and gate targets without scrolling.
 
 - **15-C.** Tapping/clicking the Arena entrance (either the DOM hotspot button or walking the chibi into the Arena hotspot AABB) **starts a new run** when no active run exists for the selected mushroom (emit `start-run`, `'solo'`) and **resumes an active run** when one exists (`state.gameRun = activeRun; emit('resume-run')`). The CTA copy reflects the state.
 

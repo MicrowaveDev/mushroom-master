@@ -1,0 +1,20 @@
+{
+  "stage":"G2",
+  "issue":11,
+  "base":"012467115efc8e35662e7b855c7cff19bb9375d1",
+  "reviewer":"review_g2",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"9745c300dcdb410efed63a54c4fc521c4f0f88cf4d625fefb7943a05159d5884",
+  "verdict":"PASS",
+  "scope":"Local G2 only. No release authorization. Full E2E, physical Telegram and #12 remain separate.",
+  "priorReview":{"manifestSha256":"fac9ad8df86afb1f8e3da21b91ed1b493b0a48532d1ccf911bafdf2477b159e1","verdict":"CHANGES","criteria":{"AC1":"PASS","AC2":"PASS","AC3":"FAIL","AC4":"PASS","AC5":"PASS","AC6":"PASS"},"finding":"P1 short landscape hero and gate size, caption overlap. See problems.md."},
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":"input.log, auth.log, G1 and F recheck manifests","finding":"База совпала. Повторно сверены 26 хешей G1 и 265 F recheck."},
+    "AC2":{"status":"PASS","evidence":"screenshots/390, 1440, camera.log, 47 JSON","finding":"Поле до краёв, видны оба входа и герой."},
+    "AC3":{"status":"PASS","evidence":"screenshots/320-short, 480, short-insets, camera.log","finding":"P1 устранён. Высота Journey и героя на 480×320 составляет 69,67 и 48,82 px, на 568×320 с отступами 54/20 составляет 45,45 и 33,05 px. Подписи разделены."},
+    "AC4":{"status":"PASS","evidence":"geometry.mjs, geometry.log, motion/screenshots/mobile-1…3, bounds, redirect, tap-arena, mouse-journey","finding":"Повторный запуск совпал с логом побайтно. При перенаправлении сработал только Journey."},
+    "AC5":{"status":"PASS","evidence":"field.log","finding":"Проверены управление, входы, возврат, смена героя, reduced motion, Classic и fallback."},
+    "AC6":{"status":"PASS","evidence":"reviewed.sha256, git diff --check, build.log, unit.log, camera.log, field.log, docs, handoff.md","finding":"134/134 хеша совпали, diff чистый. По свежим логам сборка, 673 unit и 2+59 Playwright прошли. Требования, flows и handoff согласованы."}
+  },
+  "openFindings":[]
+}

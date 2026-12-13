@@ -92,7 +92,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
       await expect(exit).toBeInViewport({ ratio: 1 });
       await exit.click({ trial: true });
       const bounds = await canvas.boundingBox();
-      expect(bounds.y + bounds.height).toBeLessThanOrEqual((await exit.boundingBox()).y);
+      expect(bounds).toEqual({ x: 0, y: 0, ...viewport });
       if (!fallback) {
         await assertImagesLoaded(page);
         await assertNoHorizontalOverflow(page);

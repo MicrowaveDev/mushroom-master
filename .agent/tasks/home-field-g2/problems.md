@@ -1,0 +1,4 @@
+# G2 review 1 · CHANGES
+AC3 P1. Rotate 320×480 to 480×320, or use 568×320 with top 54 and bottom 20 Telegram insets. The 530px header breakpoint and 500px action grid left too little play height, shrinking the hero and gate hit areas and risking overlapping signs. Expected separate signs, ≥44px hit dimensions and a readable character. Use a shared row for header/info and a single action row from 440px on short screens (field.css), reserve compact caption height and place feet lower (camera.js). Recheck these sizes, gate dimensions and ≥32px hero in home-field-camera.spec.js.
+
+Recheck on revised files. The first compact attempt still showed 29.34px at 568×320 with insets. Lowered the short-screen spawn and tightened caption padding. Final camera.log reports Journey 69.67px and visible sprite 48.82px at 480×320, Journey 45.45px and sprite 33.05px with insets at 568×320. See screenshots/480.png and short-insets.png. Both camera tests passed.

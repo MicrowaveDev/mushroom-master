@@ -1,0 +1,47 @@
+{
+  "stage": "G2",
+  "base": "012467115efc8e35662e7b855c7cff19bb9375d1",
+  "revision": "raw/reviewed.sha256",
+  "commands": [
+    "PLAYWRIGHT_TEST_BACKEND_PORT=3347 PLAYWRIGHT_TEST_FRONTEND_PORT=4399 bash .agent/tasks/home-field-g2/check.sh",
+    "node .agent/tasks/home-field-g2/geometry.mjs"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "paths": "input.log, g1.log, f-recheck.log, auth.log",
+      "finding": "G1 PASS, F availableQA PASS, 26 + 265 checksums unchanged. Authenticated dev entry, Journey, Escape, Classic and teardown passed."
+    },
+    "AC2": {
+      "status": "PASS",
+      "paths": "camera.log, screenshots/{390,1440}.{json,png}, sidecars.log",
+      "finding": "Canvas equals viewport. Square terrain at all four corners. Walk span above 58% of play height. No page overflow."
+    },
+    "AC3": {
+      "status": "PASS",
+      "paths": "camera.log, screenshots/{320,320-short,480,568,short-insets,844,900,insets}.{json,png}",
+      "finding": "Rotation, safe controls, labels, RU to EN, same-total inset swap and 710px Telegram viewport. Same canvas."
+    },
+    "AC4": {
+      "status": "PASS",
+      "paths": "geometry.log, motion/{redirect,bounds,tap-arena,mouse-arena}.json, motion/screenshots, e2a/*behind*, field.log",
+      "finding": "Both gates via touch, drag, mouse and keys. Sweep, redirect, dwell and edge rotation passed. Sprite, shadow and sprout share projected depth."
+    },
+    "AC5": {
+      "status": "PASS",
+      "paths": "field.log, d/, e1/, e2a/, ../handoff.md",
+      "finding": "Controls, stats, locale, Telegram Back mock, locks, deduplication, actual solo, resume, return, switch, both reduced preferences and recovery passed."
+    },
+    "AC6": {
+      "status": "PASS",
+      "paths": "unit.log, build.log, field.log, camera.log, ../handoff.md, reviewed.sha256",
+      "finding": "673 unit, 2 camera and 59 targeted Playwright checks passed. Public build passed with chunk size and ArtifactGridBoard import warnings. Requirements 15-B and user flows updated."
+    }
+  },
+  "excluded": [
+    "full E2E until G7",
+    "physical Telegram",
+    "release",
+    "gait #12"
+  ]
+}

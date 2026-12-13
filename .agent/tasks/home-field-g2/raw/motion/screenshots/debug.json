@@ -1,0 +1,19 @@
+{
+  "screenshot": "debug.png",
+  "description": "Yellow foot collider stopped above the bottom bush. Red solids, cyan triggers and white movement limits.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "scrollHeight": 844,
+    "clientHeight": 844,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

@@ -72,7 +72,7 @@ async function capture(page, stage, name, description) {
   await expect(exit).toBeInViewport({ ratio: 1 });
   await exit.click({ trial: true });
   const box = await canvas.boundingBox();
-  expect(box.y + box.height).toBeLessThanOrEqual((await exit.boundingBox()).y);
+  expect(box).toEqual({ x: 0, y: 0, ...page.viewportSize() });
   const player = await stage.evaluate(el => {
     const scene = el.fieldGame.scene.scenes[0];
     return scene.view.bounds(scene.children.getByName('player').getBounds());

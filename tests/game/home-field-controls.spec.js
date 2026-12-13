@@ -83,7 +83,7 @@ for (const size of Object.keys(sizes)) {
     await expect(action).toHaveText(active ? 'Продолжить' : 'Войти на арену');
     await expect(gate).toHaveAccessibleName(await action.innerText());
     const boxes = [];
-    for (const node of [stage, page.locator('.field-hero'), page.locator('.field-info .field-values'),
+    for (const node of [page.getByTestId('gate-arena'), page.getByTestId('gate-journey'), page.locator('.field-hero'), page.locator('.field-info .field-values'),
       ...await page.locator('.field-actions button').all()]) {
       await expect(node).toBeInViewport({ ratio: 1 });
       await node.click({ trial: true });
@@ -130,7 +130,7 @@ for (const size of Object.keys(sizes)) {
     await toggle.click();
     await expect(page.locator('#field-stats b')).toHaveText(['6','0','0']);
     await expect(page.locator('#field-stats button')).toBeInViewport({ ratio: 1 });
-    await capture(page, 'stats-' + size, 'Expanded statistics drawer below the walking area.');
+    await capture(page, 'stats-' + size, 'Expanded statistics drawer above the action buttons.');
     const saved = page.waitForResponse('**/api/settings');
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await saved;

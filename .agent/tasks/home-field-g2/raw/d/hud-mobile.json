@@ -1,0 +1,19 @@
+{
+  "screenshot": "hud-mobile.png",
+  "description": "Selected Thalla, level and balances with Telegram insets and the direct Arena action.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "scrollHeight": 844,
+    "clientHeight": 844,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

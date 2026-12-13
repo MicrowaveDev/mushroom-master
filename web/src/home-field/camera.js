@@ -1,22 +1,42 @@
-// Coordinates in the stage are CSS pixels. The host excludes the header,
-// safe insets and classic switch. Leave decorative margins outside the fit.
-export function fieldCamera(width, height, center) {
-  const zoom = Math.min(width / 1024, height / 840);
-  // Phaser Camera.preRender rounds the matrix origin, even with roundPixels off.
-  const cx = Math.round(width / 2);
-  const cy = Math.round(height / 2);
-  const project = ({ x, y }) => ({
-    x: cx + (x - center.x) * zoom,
-    y: cy + (y - center.y) * zoom
+// Navigation stays in map coordinates across rotation. Only open grass between
+// the arch bases, spawn and foreground is expanded. Sprites stay isotropic.
+export function fieldCamera(width, height, area, map) {
+  const { x, y, width: w, height: h } = area;
+  const center = map.camera.initialTarget.x;
+  const gate = map.layers.find(l => l.id === 'objects').objects.find(o => o.hotspotId).y;
+  const base = Math.max(...map.collision.filter(c => map.hotspots.some(g => g.id === c.id)).map(c => c.y + c.h));
+  const spawn = map.spawn.y;
+  const front = map.collision.find(c => c.id === 'fallen_branch').y;
+  const portrait = h > w;
+  const zoom = Math.min(w / 1040, h / 814, portrait ? 0.85 : 1);
+  const left = x + w / 2;
+  const short = height <= 500 && width >= 440 && h < 280;
+  const arch = y + Math.max((short ? 20 : 26) + 142 * zoom, h * (portrait ? 0.23 : 0.24));
+  const ground = arch + (base - gate) * zoom;
+  const feet = y + h * (short ? 0.79 : portrait ? 0.64 : 0.68);
+  const edge = y + h - (short ? 6 : 12) - (map.walkBounds.y + map.walkBounds.h - front) * zoom;
+  const slope = (feet - ground) / (spawn - base);
+  const lower = (edge - feet) / (front - spawn);
+  const screenY = v => v <= base ? arch + (v - gate) * zoom
+    : v <= spawn ? ground + (v - base) * slope
+    : v <= front ? feet + (v - spawn) * lower : edge + (v - front) * zoom;
+  const invert = p => ({
+    x: center + (p.x - left) / zoom,
+    y: p.y <= ground ? base + (p.y - ground) / zoom
+      : p.y <= feet ? spawn + (p.y - feet) / slope
+      : p.y <= edge ? front + (p.y - edge) / lower : front + (p.y - edge) / zoom
   });
-  const invert = ({ x, y }) => ({
-    x: center.x + (x - cx) / zoom,
-    y: center.y + (y - cy) / zoom
-  });
+  // Phaser rounds the camera matrix origin even with roundPixels off.
+  const origin = { x: left - center * zoom, y: arch - gate * zoom };
   return {
-    zoom, project, invert,
-    bounds: ({ x, y, width, height }) => ({
-      ...project({ x, y }), width: width * zoom, height: height * zoom
+    zoom, area, origin, base,
+    focus: { x: (Math.round(width / 2) - origin.x) / zoom, y: (Math.round(height / 2) - origin.y) / zoom },
+    worldY: v => (screenY(v) - origin.y) / zoom,
+    project: p => ({ x: origin.x + p.x * zoom, y: screenY(p.y) }),
+    invert,
+    bounds: b => ({
+      x: origin.x + b.x * zoom, y: origin.y + b.y * zoom,
+      width: b.width * zoom, height: b.height * zoom
     }),
     fromClient({ clientX, clientY }, rect) {
       return invert({

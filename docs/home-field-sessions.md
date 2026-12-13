@@ -31,8 +31,8 @@ Send the prompt below with the stage ID, base SHA, prerequisite verdicts, entry 
 | A1-fix | F findings at 514b2db | Scene teardown and duplicate loading | PASS |
 | F | E2b, A1-fix | Closed pilot QA decision | BLOCKED |
 | G1 | F recheck local QA | Concept comparison | PASS |
-| G2 | G1 | Full viewport and camera | READY |
-| G3 | G2 | Floating controls | PENDING |
+| G2 | G1 | Full viewport and camera | PASS |
+| G3 | G2 | Floating controls | READY |
 | G4 | G3 | First movement | PENDING |
 | G5 | G4 | Forest and paths | PENDING |
 | G6 | G5 | Interaction audit | PENDING |
@@ -164,3 +164,4 @@ Remaining risks / blocked reason and recovery / next eligible IDs
 - A1-fix · PASS · [evidence](../.agent/tasks/home-field-a1-fix/evidence.md) · [independent verdict](../.agent/tasks/home-field-a1-fix/verdict.json). Verified 60 hashes, 673 unit and 31 focused Playwright checks. One live game on Home, zero retained after Classic in both profiles. Final return loads 14 paths once. Repeat F with [updated probes](../.agent/tasks/home-field-a1-fix/handoff.md).
 - F recheck · BLOCKED only on physical Telegram AC7 and AC8 · [QA PASS](../.agent/tasks/home-field-f-recheck/evidence.md) · [review](../.agent/tasks/home-field-f-recheck/verdict.json) · [handoff](../.agent/tasks/home-field-f-recheck/handoff.md). Verified 265 hashes and 691 build files on `0e88141`. 673 unit, 117 default browser tests plus the separately enabled candidate test passed. Across 120 returns no retained Phaser games or duplicate resource sets after the fix. Complete the [device form](../.agent/tasks/home-field-f-recheck/device-form.md) for iOS and Android in an authorized closed Telegram environment before sign-off. Keep #11 open.
 - G1 · PASS · [evidence](../.agent/tasks/home-field-g1/evidence.md) · [independent verdict](../.agent/tasks/home-field-g1/verdict.json). Six comparable screens reviewed, 26 local hashes. Use [Cozy forest](../.agent/tasks/home-field-g1/handoff.md) with restrained quick action. Ignored logs remain local.
+- G2 · PASS · [evidence](../.agent/tasks/home-field-g2/evidence.md) · [independent verdict](../.agent/tasks/home-field-g2/verdict.json). 134 hashes, 673 unit and 61 browser tests. [Projection and overlay handoff](../.agent/tasks/home-field-g2/handoff.md).

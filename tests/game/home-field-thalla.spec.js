@@ -29,12 +29,13 @@ async function open(page, request, preference) {
     el.frames = [];
     scene.events.on('postupdate', () => {
       const { x, y, facing } = scene.walk.foot;
+      const rendered = scene.view.worldY(y);
       const b = scene.view.bounds(player.getBounds());
       el.frames.push({
         x, y, facing, frame: player.frame.name, key: player.texture.key,
         target: !!scene.walk.target, height: b.height * 56 / 64,
-        anchored: player.visible && player.x === x && player.y === y && player.depth === y &&
-          player.displayOriginY === 62 && shadow.visible && shadow.x === x && shadow.y === y && shadow.depth < y
+        anchored: player.visible && player.x === x && player.y === rendered && player.depth === rendered &&
+          player.displayOriginY === 62 && shadow.visible && shadow.x === x && shadow.y === rendered && shadow.depth < rendered
       });
     });
   });

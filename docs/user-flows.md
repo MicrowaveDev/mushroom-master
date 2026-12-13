@@ -124,6 +124,16 @@ Step 3: Character Select
 ## Flow B: Solo Game Run (Main Loop)
 
 ```
+Playable Home G2 (supersedes the earlier card layout)
+  Entry: authenticated /home?field=1 on Vite dev or isolated Playwright.
+  [Req 15-B/J] Canvas edge to edge. Safe menu, RU/EN, profile and balances above,
+  both labeled gates and hero in the meadow, Stats, Arena and Classic below as overlays.
+  Resize, rotate, change insets and locale. Keep the canvas and position, check no scroll,
+  ground coverage, walk depth, sprite bounds, gate hit areas and projected clicks.
+  Test: PLAYWRIGHT_SPEC=home-field-camera.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-g2/raw/screenshots/{390,1440,insets}.png
+  Run prior checkpoint specs in a disposable copy to preserve the original proofs.
+
 Development checkpoint A2 (separate from the pilot below)
   Entry: authenticated /home?field=1 on Vite dev or the isolated Playwright test build.
   [Req 15-B] One resizing Phaser canvas, both localized gates and a red mushroom development marker.
@@ -144,11 +154,11 @@ Development checkpoint B (same authenticated development entry)
 
 Development checkpoint D (same entry, simulated Arena in controls spec)
   [Req 15-C/G/K] Walk to a gate or focus it and press Enter/Space. The direct Arena
-  button below the field uses the same selected-hero decision. The controls spec
+  button over the lower edge uses the same selected-hero decision. The controls spec
   in Playwright injects deferred start/resume mocks and tests retry.
   [Req 15-D/E] At limit both field actions explain the lock. Classic retains resume.
   Missing selection opens the classic roster. Initial onboarding is unchanged.
-  [Req 15-F/J/M] Stats expands under the HUD. Journey opens a localized dialog.
+  [Req 15-F/J/M] Stats expands above the action buttons. Journey opens a localized dialog.
   Escape or Telegram Back closes the dialog first, then Stats. RU/EN preserves position.
   Test: PLAYWRIGHT_SPEC=home-field-controls.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-d/raw/screenshots/{hud,stats,journey}-{mobile,desktop}.png

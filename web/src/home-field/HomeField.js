@@ -144,7 +144,7 @@ export const HomeField = !fieldBuild ? null : {
     this.field = null;
   },
   template: `
-    <section data-testid="home-field" class="stack field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
+    <section data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
       <div class="field-window" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
         <button type="button" v-for="gate in targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
@@ -171,6 +171,7 @@ export const HomeField = !fieldBuild ? null : {
             <div>{{ t.battleLimit }}<b>{{ arena.allowance || t.unlimited }}</b></div>
           </div>
         </div>
+        <div class="field-play" data-testid="field-play"></div>
         <div class="field-actions">
           <button ref="toggle" class="secondary" :aria-expanded="drawer" aria-controls="field-stats"
             @click="drawer = !drawer">{{ t.homeFieldDrawerStats }}</button>

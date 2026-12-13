@@ -1,21 +1,35 @@
-.field-shell {
-  min-width: 0;
-  width: min(100%, 108dvh, 1080px);
-  width: round(down, min(100%, 108dvh, 1080px), 1px);
-  margin-inline: auto;
-  container-type: inline-size;
-  padding: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top)) + var(--tg-content-safe-area-inset-top, 0px))
-    calc(var(--tg-safe-area-inset-right, env(safe-area-inset-right)) + var(--tg-content-safe-area-inset-right, 0px))
-    calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom)) + var(--tg-content-safe-area-inset-bottom, 0px))
-    calc(var(--tg-safe-area-inset-left, env(safe-area-inset-left)) + var(--tg-content-safe-area-inset-left, 0px));
+/* Keep shell chrome and the play rectangle on the same inset contract. */
+.game-application:has(.field-shell) {
+  --ft: calc(var(--tg-safe-area-inset-top, var(--app-safe-area-top)) + var(--tg-content-safe-area-inset-top, 0px) + 6px);
+  --fb: calc(var(--tg-safe-area-inset-bottom, var(--app-safe-area-bottom)) + var(--tg-content-safe-area-inset-bottom, 0px) + 6px);
+  --fl: calc(var(--tg-safe-area-inset-left, var(--app-safe-area-left)) + var(--tg-content-safe-area-inset-left, 0px) + 6px);
+  --fr: calc(var(--tg-safe-area-inset-right, var(--app-safe-area-right)) + var(--tg-content-safe-area-inset-right, 0px) + 6px);
 }
-
+html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:has(.field-shell) {
+  min-height: 0;
+  height: min(100dvh, var(--tg-viewport-height, 100dvh));
+  overflow: clip;
+}
+.game-application:has(.field-shell) .app-header {
+  position: fixed;
+  inset: var(--ft) var(--fr) auto var(--fl);
+  margin: 0 auto;
+  max-width: 620px;
+  height: 46px;
+  padding: 2px 6px;
+}
+.field-shell {
+  position: fixed;
+  inset: 0;
+  height: min(100dvh, var(--tg-viewport-height, 100dvh));
+  /* Observe inset origin changes even if opposite sides swap equally. */
+  padding: var(--ft) 0 0 var(--fl);
+  container-type: inline-size;
+}
 .field-window {
-  position: relative;
-  height: min(98cqw, 63dvh, 640px);
-  height: round(down, min(98cqw, 63dvh, 640px), 1px);
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border-radius: 20px;
   background: #455f43;
   isolation: isolate;
   touch-action: none;
@@ -44,7 +58,7 @@
   position: absolute;
   top: 100%;
   white-space: nowrap;
-  font: bold clamp(12px, 3.4cqw, 19px) Georgia, serif;
+  font: bold clamp(12px, min(3.4cqw, 3.6dvh), 19px) Georgia, serif;
   color: #fff2cd;
   padding: 0.32em 0.8em;
   border-radius: 1em;
@@ -104,7 +118,7 @@
 .field-shell button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }
 .field-shell .field-gate:focus-visible { outline-color: #fff4b6; }
 
-.field-hud, .field-dialog {
+.field-dialog {
   background: #fffaf0;
   border: 1px solid #d9c6a6;
   border-radius: 20px;
@@ -119,29 +133,29 @@
 }
 .field-info { justify-content: space-between; }
 .field-hero img {
-  width: 50px;
-  height: 50px;
+  width: 40px;
+  height: 40px;
   object-fit: cover;
   object-position: center 24%;
   border: 2px solid #bd9456;
   border-radius: 50%;
   background: #eadbb9;
 }
-.field-hero strong { font-size: 19px; }
-.field-hero small { display: block; color: #67523e; margin-top: 3px; }
+.field-hero strong { font-size: 15px; }
+.field-hero small { display: block; font-size: 12px; color: #67523e; margin-top: 3px; }
 .field-values {
   background: #eef0dc;
   border-radius: 13px;
-  padding: 8px 0;
+  min-height: 44px;
+  padding: 3px 0;
   color: #425432;
   font-size: 13px;
   text-align: center;
   gap: 0;
 }
-.field-values div { flex: 1; padding-inline: 12px; white-space: nowrap; }
+.field-values div { flex: 1; padding-inline: 6px; }
 .field-values div + div { border-left: 1px solid #cbd1b6; }
 .field-values b { display: block; margin-top: 3px; font-size: 16px; }
-.field-actions { margin-top: 12px; }
 .field-hud button, .field-dialog button {
   min-height: 44px;
   padding: 8px 14px;
@@ -162,18 +176,60 @@
 }
 .field-dialog { width: min(340px, 85vw); text-align: center; margin: auto; }
 .field-dialog::backdrop { background: #25302480; }
-#field-stats { display: grid; gap: 10px; margin-top: 10px; }
-@container (min-width: 641px) {
-  #field-stats { grid-template-columns: 1fr auto; align-items: center; }
+
+.field-hud {
+  position: absolute;
+  inset: calc(var(--ft) + 50px) var(--fr) var(--fb) var(--fl);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  color: #422f20;
 }
-@container (max-width: 640px) {
-  .field-info { align-items: stretch; flex-direction: column; }
-  .field-values div { padding-inline: 3px; white-space: normal; }
+.field-play { flex: 1; }
+.field-info, .field-actions, #field-stats {
+  pointer-events: auto;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  background: #fff3d4f5;
+  border-radius: 16px;
+  padding: 5px;
+  gap: 4px;
+}
+.field-hero { min-height: 44px; gap: 4px; }
+.field-actions button { padding: 4px 8px; }
+#field-stats {
+  display: grid;
+  position: absolute;
+  bottom: 60px;
+  inset-inline: 0;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+@container (max-width: 500px) {
   .field-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .field-actions .field-main { grid-column: 1 / -1; grid-row: 1; }
+  #field-stats { bottom: 107px; grid-template-columns: 1fr; }
+  .field-values { font-size: 11px; }
+  .field-values b { font-size: 13px; }
+  .field-values div { padding-inline: 2px; }
+  .field-hero { max-width: 44%; }
+  .field-hero small { font-size: 10px; }
+  .field-hud button { font-size: 14px; }
 }
-@media (max-height: 700px) and (orientation: landscape) {
-  .field-hud { padding: 0; border: none; background: none; display: flex; flex-direction: column; gap: 10px; }
-  .field-actions { order: -1; margin: 0; display: flex; gap: 4px; }
-  .field-actions button { padding: 4px 6px; font-size: 13px; }
+@media (max-height: 500px) and (min-width: 440px) {
+  .game-application:has(.field-shell) .app-header { right: auto; width: 166px; }
+  .game-application:has(.field-shell) .app-header-title { display: none; }
+  .field-hud { top: var(--ft); }
+  .field-info { margin-left: 172px; width: min(560px, 100% - 172px); }
+  .field-actions { display: flex; }
+  .field-actions .field-main { font-size: 14px; }
+  #field-stats { bottom: 60px; grid-template-columns: 1fr auto; }
+  .field-info, .field-actions { padding: 2px; }
+  .field-values { font-size: 10px; }
+  .field-values b { font-size: 12px; margin-top: 1px; }
+  .field-hero img { width: 32px; height: 32px; }
+  .field-values div { padding-inline: 3px; }
+  .field-hero small { font-size: 10px; }
+  .field-actions button { font-size: 13px; padding-inline: 4px; }
+  .field-gate span { font-size: 11px; padding-inline: 3px; }
 }
