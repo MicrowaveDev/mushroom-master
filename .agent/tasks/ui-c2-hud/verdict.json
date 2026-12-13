@@ -1,0 +1,19 @@
+{
+  "stage": "UI-C2-HUD",
+  "issue": 11,
+  "base": "7e78cc9a0c614119cb195daa85aac42b56897d03",
+  "reviewer": "review_c2hud",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "b892fc5b10bba914d40b2089363a77b0dadcee9d2197883dbbbc246a3f05b1b5",
+  "verifiedFiles": 267,
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": "PASS · 348/390/1440 closed vs calm, equal phone gaps",
+    "AC2": "PASS · open vs menu-soft, navigation 225–251, 46px close and keyboard focus",
+    "AC3": "PASS · browser.log, navigation 86–158, controls 141–210, read.mjs 96–112, pause and return",
+    "AC4": "PASS · 120 sidecars, 348 large, two columns, long values without overflow",
+    "AC5": "PASS · both builds, isolation, 678/678 on rerun and 27/27 browser"
+  },
+  "issues": [],
+  "limits": "See handoff.md for initial shop test failures. Device check and bell relocation separate."
+}

@@ -1,0 +1,132 @@
+/* Closed pilot only. Keep the play rectangle and native dialog focus handling. */
+.field-shell {
+  --hud-heading: "Woodland Alegreya", Georgia, serif;
+  --hud-copy: "Woodland Nunito", Arial, sans-serif;
+}
+.field-shell .field-info button {
+  border-color: #a4b6889e;
+  box-shadow: 0 2px 5px #12210d44;
+}
+.field-shell .field-info button:hover { border-color: var(--honey); }
+.field-info .field-hero strong { font: 700 1.125rem/1.1 var(--hud-heading); }
+.field-info .field-hero small,
+.field-shell .field-info .field-values div {
+  font: 600 .8125rem/1.2 var(--hud-copy);
+}
+.field-info .field-hero > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.field-shell .field-info .field-values b {
+  font: 700 1rem/1.15 var(--hud-copy);
+  font-variant-numeric: tabular-nums;
+}
+.field-shell .field-gate span {
+  border-color: transparent;
+  background: #193d30e8;
+  color: #dee5d6;
+  font: 600 clamp(.75rem, 1.6cqw, 1.125rem)/1.35 var(--hud-copy);
+  padding: 1px 8px;
+}
+.field-shell .field-gate--arena span {
+  background: #653619;
+  border-color: #f8dd9b;
+  color: var(--cream);
+  font-size: clamp(.8125rem, 1.6cqw, 1.125rem);
+  font-weight: 750;
+}
+.field-shell .field-hint {
+  font-family: var(--hud-copy);
+  font-weight: 600;
+  border-color: transparent;
+}
+.field-shell .field-hint:not(.field-hint-side) { padding: 5px 11px; }
+.field-shell .field-hud .field-main { font-family: var(--hud-heading); }
+.field-shell .field-main small { font: 500 .8125rem/1.2 var(--hud-copy); }
+.field-main small b { font-variant-numeric: tabular-nums; }
+
+@container (max-width: 650px) {
+  .field-shell .field-info {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(8rem, 1fr) 46px;
+    gap: 8px;
+  }
+  .field-shell .field-info .field-hero strong { font-size: 1rem; }
+  .field-shell .field-info .field-hero small,
+  .field-shell .field-info .field-values div { font-size: .75rem; }
+  .field-shell .field-info .field-values b { font-size: .9375rem; }
+  .field-shell .field-info button.field-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding: 0 2px;
+  }
+  .field-shell .field-info button.field-values div {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 0;
+  }
+  .field-shell .field-info .field-values img { display: none; }
+}
+@container (max-width: 20rem) {
+  /* At large text sizes leave the name intact before spending space on the portrait. */
+  .field-shell .field-info { grid-template-columns: 1fr 1.28fr 46px; gap: 5px; }
+  .field-shell .field-info .field-face { display: none; }
+  .field-shell .field-info .field-hero strong { font-size: .9rem; }
+  .field-shell .field-info button.field-hero { padding-inline: 6px; }
+  .field-shell .field-info button.field-values { padding-inline: 0; }
+}
+@media (max-height: 500px) {
+  .field-shell .field-gate span { font-size: 11px; padding-inline: 3px; }
+}
+
+/* Only hide the background controls while the menu itself is on top. */
+.field-shell:has(.field-index[open]) .field-hud { opacity: 0; }
+.field-shell .field-dialog.field-index::backdrop {
+  background: linear-gradient(#0719147d, #05191285 28%, #051912f2 50%);
+  backdrop-filter: blur(3px);
+}
+.field-shell .field-dialog.field-index {
+  background: linear-gradient(145deg, #163e32fa, #082721fa);
+  border-color: #afad74;
+}
+.field-shell .field-dialog.field-index > header { padding: 5px 7px 5px 16px; }
+.field-shell .field-index > header h2 { font: 700 1.5625rem/1.15 var(--hud-heading); }
+.field-shell .field-index > header h2::after { content: none; }
+.field-shell .field-index > header button {
+  color: #c2dac9;
+  background: transparent;
+  border: none;
+}
+.field-dialog.field-index .field-panel[data-page=menu] {
+  container-type: inline-size;
+  padding: 9px 6px 8px;
+  gap: 12px;
+}
+.field-dialog.field-index .field-panel .field-links { row-gap: 10px; }
+.field-dialog.field-index .field-panel .field-links button {
+  font: 600 clamp(.84375rem, 3.5cqi, 1rem)/1.35 var(--hud-copy);
+  justify-content: flex-start;
+  padding: 4px 0;
+  gap: 5px;
+  text-align: center;
+}
+.field-dialog.field-index .field-links img {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 2px 2px #061c1680);
+}
+.field-dialog.field-index .field-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-top: 9px;
+  gap: 0;
+}
+.field-dialog.field-index .field-tools > button img { display: none; }
+.field-dialog.field-index .field-tools [role=group] { justify-self: center; }
+.field-dialog.field-index .field-panel .field-tools button {
+  font: 600 .8125rem/1.25 var(--hud-copy);
+  color: #c0d7c9;
+}
+.field-dialog.field-index .field-panel .field-tools [aria-pressed=true] { color: var(--honey); }
+@container (max-width: 18.5rem) {
+  .field-dialog.field-index .field-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
