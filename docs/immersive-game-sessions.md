@@ -74,6 +74,10 @@ Run H14–H17 as four sequential local project sessions under the same shared ac
 - **H16 · Friends.** Separate invitation label and player name. Distinguish own code and friend input with visible accessible labels. Use tabular digits. Prioritize a pending response over adding a friend. Preserve copy, share, accept, decline, validation, tab navigation and the single-dialog tutorial fix. Exercise isolated local fixtures only. No real invitations.
 - **H17 · Run recap.** Recompose the screen around a [paired outcome illustration](run-recap-chibi.md). Distinguish red defeat with replay and retry from gold victory with earned rewards. Keep neutral outcomes and hero-specific fallbacks. Prioritize outcome, earned rewards and rank progress. Collapse achievements behind a localized count with correct plural forms. Keep full statistics, rank explanations, earned entries and replay available. No clipped entries under sticky actions. Cover zero, one and many awards, win/loss, long strings, return, retry and reload without duplicate claims. Recheck the four screens together on a fresh closed build and confirm ordinary-build isolation. Hand off the final local gallery to the coordinator.
 
+## Next planned work
+
+[H18 · Window frame shop](frame-shop-plan.md) covers profile selection and the default mushroom trim for run results. Planning only.
+
 ## Record
 
 - Plan review · h_review requested four clarifications, incorporated above before H1.
