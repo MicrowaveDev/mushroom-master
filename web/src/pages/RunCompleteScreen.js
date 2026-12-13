@@ -1,13 +1,53 @@
 import { getEarnedRunAchievements, getRunAchievementsByIds } from '../../../app/shared/run-achievements.js';
 import { getRunSeasonSummary, getSeasonProgressSummary, getSeasonPointsBreakdown } from '../../../app/shared/season-levels.js';
-import { RunCompleteScreen as CoreRunCompleteScreen } from '@microwavedev/backpack-game-core/vue/components';
+import { AchievementBadge, RunCompleteScreen as CoreRunCompleteScreen } from '@microwavedev/backpack-game-core/vue/components';
+
+// Assets are resolved locally. A partial pair must never change just one outcome.
+const illustrations = {
+  thalla: import.meta.env?.DEV ? {
+    eliminated: '/src/home-field/recap/thalla-eliminated.png',
+    cleared: '/src/home-field/recap/thalla-cleared.png'
+  } : import.meta.env?.RECAP_THALLA
+};
+
+async function loadPair(id) {
+  const pair = illustrations[id];
+  if (!pair?.eliminated || !pair.cleared) return null;
+  await Promise.all([pair.eliminated, pair.cleared].map(src => {
+    const image = new Image();
+    image.src = src;
+    return image.decode();
+  }));
+  return { id, ...pair };
+}
 
 export const RunCompleteScreen = {
   name: 'RunCompleteScreen',
-  components: { CoreRunCompleteScreen },
+  components: { AchievementBadge, CoreRunCompleteScreen },
   props: ['state', 't', 'immersive'],
   emits: ['go-home', 'play-again'],
+  data: () => ({ reading: null, portraitFailed: false, pair: undefined }),
   computed: {
+    runHero() {
+      const roster = this.state.bootstrap?.characters || this.state.bootstrap?.mushrooms;
+      return roster?.find(hero => hero.id === this.player.mushroomId);
+    },
+    illustration() {
+      return this.pair && this.pair.id === this.runHero?.id && this.pair[this.outcomeTone];
+    },
+    replayPath() {
+      return this.lastRound?.battleId ? '/replay/' + encodeURIComponent(this.lastRound.battleId) : '';
+    },
+    atFloor() {
+      return this.seasonSummary.points === 0 && this.seasonSummary.runPoints < 0;
+    },
+    awardsLabel() {
+      const total = this.earnedAchievements.length;
+      const fresh = this.earnedAchievements.filter(item => item.isNew).length;
+      const forms = fresh === total ? this.t.recapNewAwards : this.t.recapAwards;
+      const plural = new Intl.PluralRules(this.state.lang || 'en').select(total);
+      return total + ' ' + forms[plural];
+    },
     player() {
       const playerId = this.state.bootstrap?.player?.id;
       return this.state.gameRunResult?.player
@@ -224,7 +264,7 @@ export const RunCompleteScreen = {
           label: this.t.earnedThisRun,
           value: this.runEarnedText
         } : null,
-        primaryLabel: this.t.playAgain,
+        primaryLabel: this.immersive && this.outcomeTone === 'eliminated' ? this.t.recapRetry : this.t.playAgain,
         secondaryLabel: this.t.home,
         season: {
           id: this.seasonSummary.id,
@@ -232,9 +272,11 @@ export const RunCompleteScreen = {
           name: this.seasonSummary.name,
           lore: this.seasonSummary.lore,
           points: this.seasonSummary.points,
-          pointsLabel: this.t.seasonPoints,
-          runPointsText: this.seasonSummary.runPoints
-            ? `${this.formattedRunPoints} ${this.t.thisRun}`
+          pointsLabel: this.immersive
+            ? this.t.recapPoints[new Intl.PluralRules(this.state.lang || 'en').select(this.seasonSummary.points)]
+            : this.t.seasonPoints,
+          runPointsText: this.seasonSummary.runPoints && !(this.immersive && this.atFloor)
+            ? (this.immersive ? this.formattedRunPoints : `${this.formattedRunPoints} ${this.t.thisRun}`)
             : '',
           runPointsTone: this.runPointsTone,
           progress: this.seasonSummary.progress,
@@ -246,7 +288,7 @@ export const RunCompleteScreen = {
           leveledDown: this.seasonSummary.leveledDown,
           imageBasePath: '/season-ranks'
         },
-        achievements: {
+        achievements: this.immersive && this.reading !== 'awards' ? null : {
           title: this.t.achievementsEarned,
           items: this.earnedAchievements,
           newLabel: this.t.newAchievement,
@@ -260,6 +302,11 @@ export const RunCompleteScreen = {
   },
   mounted() {
     if (this.immersive) {
+      if (this.runHero && this.outcomeTone !== 'ended') {
+        loadPair(this.runHero.id).then(pair => { this.pair = pair; }).catch(() => { this.pair = null; });
+      } else {
+        this.pair = null;
+      }
       this.telegram = window.Telegram?.WebApp?.BackButton;
       this.telegram?.onClick(this.home);
       this.telegram?.show();
@@ -280,6 +327,12 @@ export const RunCompleteScreen = {
     window.removeEventListener('keydown', this.escape);
   },
   methods: {
+    signedScore(value) {
+      return String(value || 0).replace('-', '−');
+    },
+    toggleReading(panel) {
+      this.reading = this.reading === panel ? null : panel;
+    },
     home() { if (!this.state.startingRun) this.$emit('go-home'); },
     escape(event) { if (event.key === 'Escape' && !event.repeat) this.home(); },
     telegramScoreValue() {
@@ -385,31 +438,87 @@ export const RunCompleteScreen = {
   },
   template: `
     <CoreRunCompleteScreen
-      :summary="summary" :class="{ recap: immersive }" :aria-busy="state.startingRun"
+      :summary="summary" :class="{ recap: immersive, 'recap-reading': immersive && reading }" :aria-busy="state.startingRun"
       :inert="immersive && state.startingRun"
       @primary="$emit('play-again')"
       @secondary="home"
     >
       <template v-if="immersive" #record>
-        <div class="recap-record">
-          <span v-for="(value, label) in { [t.wins]:wins, [t.losses]:losses, [t.roundsCompleted]:roundsCompleted, [t.runWinRate]:winRate+'%' }" :key="label">
-            <b>{{ value }}</b>{{ label }}
-          </span>
+        <div class="recap-art" aria-hidden="true">
+          <img v-if="illustration" class="recap-chibi" :src="illustration" alt="" @error="pair = null">
+          <img v-else-if="pair !== undefined && runHero?.imagePath && !portraitFailed" :src="runHero.imagePath" alt=""
+            class="recap-portrait" @error="portraitFailed = true">
         </div>
         <div class="reward-values" data-testid="run-earnings" role="group" :aria-label="t.earnedThisRun">
-          <div><img src="/achievements/season_silver_thread.png" alt=""><b>{{ runTotals.mycelium }}</b><small>{{ t.mycelium }}</small></div>
-          <div><img src="/achievements/last_spore.png" alt=""><b>{{ runTotals.spore }}</b><small>{{ t.spore }}</small></div>
+          <div><img src="/achievements/season_silver_thread.png" alt=""><b>{{ runTotals.mycelium > 0 ? '+' : '' }}{{ runTotals.mycelium }}</b><small>{{ t.mycelium }}</small></div>
+          <div><img src="/achievements/last_spore.png" alt=""><b>{{ runTotals.spore > 0 ? '+' : '' }}{{ runTotals.spore }}</b><small>{{ t.spore }}</small></div>
         </div>
       </template>
       <template v-if="immersive" #breakdown>
-        <details>
-          <summary>{{ t.recapDetails }}</summary>
-          <p>{{ seasonBreakdownText }}</p>
-          <p>{{ t.seasonRulesHint }}</p>
-          <p v-if="lastRound">{{ t.lastBattle }} · {{ lastRoundOutcomeLabel }} · {{ lastRoundRewardText }}</p>
-          <p v-if="hasBonus">{{ t.completionBonus }} · {{ bonus.mycelium }} {{ t.mycelium }} · {{ bonus.spore }} {{ t.spore }}</p>
-          <p v-if="state.gameRunResult.challengeWinnerBonus">{{ t.challengeSection }} · {{ state.gameRunResult.challengeWinnerBonus.mycelium }} {{ t.mycelium }} · {{ state.gameRunResult.challengeWinnerBonus.spore }} {{ t.spore }}</p>
-        </details>
+        <a v-if="!reading && replayPath" :href="replayPath" class="recap-replay">{{ t.recapReplay }}</a>
+        <button v-if="reading !== 'stats' && earnedAchievements.length" class="recap-awards"
+          :aria-expanded="reading === 'awards'" @click="toggleReading('awards')">
+          <span class="recap-count">
+            {{ awardsLabel }}
+            <span v-if="outcomeTone === 'cleared' && !reading" class="recap-medals">
+              <AchievementBadge v-for="award in earnedAchievements.slice(0,3)" :key="award.id" :achievement="award" />
+            </span>
+          </span>
+        </button>
+        <p v-else-if="!reading" class="run-achievements-empty-title">{{ t.recapEmpty }}</p>
+        <button v-if="reading !== 'awards'" class="recap-stats" :aria-expanded="reading === 'stats'"
+          @click="toggleReading('stats')">{{ t.recapDetails }}</button>
+        <div v-if="reading === 'stats'" class="recap-breakdown" role="region" :aria-label="t.recapDetails" tabindex="0"
+          @scroll="$event.target.classList.toggle('is-scrolled', $event.target.scrollTop > 0)">
+          <dl class="recap-record">
+            <dt>{{ t.recapRounds }}</dt><dd>{{ roundsCompleted }}</dd>
+            <dt>{{ t.wins }}</dt><dd>{{ wins }}</dd>
+            <dt>{{ t.losses }}</dt><dd>{{ losses }}</dd>
+            <dt>{{ t.recapRate }}</dt><dd>{{ winRate }}%</dd>
+          </dl>
+          <h3>{{ t.recapRank }}</h3>
+          <dl>
+            <dt>{{ t.recapForWins }}</dt><dd>+{{ seasonBreakdown.winsPoints }}</dd>
+            <dt>{{ t.recapForLosses }}</dt><dd>{{ signedScore(seasonBreakdown.lossesPenalty) }}</dd>
+            <template v-if="seasonBreakdown.clearBonus">
+              <dt>{{ t.clearBonus }}</dt><dd>+{{ seasonBreakdown.clearBonus }}</dd>
+            </template>
+            <template v-if="seasonBreakdown.abandonPenalty">
+              <dt>{{ t.abandonPenalty }}</dt><dd>{{ signedScore(seasonBreakdown.abandonPenalty) }}</dd>
+            </template>
+            <dt>{{ t.recapScore }}</dt><dd class="recap-calculated">{{ signedScore(formattedRunPoints) }}</dd>
+            <dt>{{ t.recapBalance }}</dt><dd>{{ seasonSummary.points }}</dd>
+          </dl>
+          <p v-if="atFloor">{{ t.recapFloorHint }}</p>
+          <dl>
+            <dt>{{ t.seasonPeakRank }}</dt><dd>{{ seasonSummary.peakName }} · {{ seasonSummary.peakPoints }}</dd>
+          </dl>
+          <template v-if="lastRound">
+            <h3>{{ t.lastBattle }}</h3>
+            <dl>
+              <dt>{{ t.recapResult }}</dt><dd>{{ lastRoundOutcomeLabel }}</dd>
+              <template v-for="key in ['mycelium','spore']" :key="key">
+                <template v-if="lastRound.rewards?.[key]">
+                  <dt>{{ t[key] }}</dt><dd>+{{ lastRound.rewards[key] }}</dd>
+                </template>
+              </template>
+            </dl>
+          </template>
+          <template v-for="entry in [{ title:t.completionBonus, amount:hasBonus && bonus }, { title:t.challengeSection, amount:state.gameRunResult.challengeWinnerBonus }]" :key="entry.title">
+            <template v-if="entry.amount">
+              <h3>{{ entry.title }}</h3>
+              <dl>
+                <dt>{{ t.mycelium }}</dt><dd>+{{ entry.amount.mycelium || 0 }}</dd>
+                <dt>{{ t.spore }}</dt><dd>+{{ entry.amount.spore || 0 }}</dd>
+              </dl>
+            </template>
+          </template>
+          <details>
+            <summary>{{ t.recapRules }}</summary>
+            <p>{{ summary.season.lore }}</p>
+            <ul><li>{{ t.recapRuleWins }}</li><li>{{ t.recapRulePeak }}</li></ul>
+          </details>
+        </div>
       </template>
     </CoreRunCompleteScreen>
   `

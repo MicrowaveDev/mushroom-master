@@ -1,4 +1,4 @@
-:is(.round-sheet,.recap) .reward-values, .recap-record {
+:is(.round-sheet,.recap) .reward-values {
   display: flex;
   align-items: center;
   justify-content: space-evenly;
@@ -15,7 +15,7 @@
 }
 .reward-values img { width: clamp(28px,8vw,44px); grid-row: span 2; }
 .reward-values small { grid-row: 2; font-size: 13px; grid-column: -2; }
-.reward-values b, .recap-record b, .recap .run-season-points-value {
+.reward-values b, .recap .run-season-points-value {
   display: block;
   color: var(--cream);
   font: bold 26px/1.1 DigitsSerif, Georgia, serif;
@@ -24,27 +24,151 @@
 .recap.run-complete-screen {
   position: relative;
   margin: auto;
-  width: min(100%, 740px);
+  width: min(100%, 590px);
   max-height: calc(min(100dvh,var(--tg-viewport-height,100dvh)) - var(--ft) - var(--fb));
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: 12px clamp(10px,2vw,22px);
+  --coin: clamp(36px, 9vw, 48px);
+  --gutter: clamp(12px, 3vw, 24px);
+  --scene: clamp(150px, 42vw, 220px);
+  padding: 0 var(--gutter) 12px;
   color: var(--cream);
   --ink: var(--cream);
   border-radius: 24px;
   border: 1px solid var(--edge);
   border-top-color: #fff3bc;
-  font: 15px/1.25 Arial,sans-serif;
+  font: 500 1rem/1.35 var(--woodland-copy);
+  overflow-wrap: anywhere;
 }
 .recap .run-complete-card { display: contents; }
-.recap .run-complete-hero { text-align: center; }
-.recap :is(.run-complete-hero,.recap-record,.reward-values) { flex: none; }
-.recap .run-complete-card h2 { color: var(--honey); font: bold clamp(26px,4vw,36px)/1 Georgia,serif; }
-.recap .run-end-reason { color: var(--cream); font-size: 15px; margin: 5px auto; }
-.recap-record { border-bottom: 1px solid var(--line); }
-.recap-record span { flex: 1; }
+.recap.run-complete-screen::after { content: none; }
+.recap .run-complete-hero {
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  text-align: left;
+  width: 56%;
+  min-height: var(--scene);
+  padding: 8px 2px 12px;
+  flex: none;
+}
+.recap .run-complete-card h2 {
+  color: var(--verdict, var(--cream));
+  font: 700 min(8.1vw,2.9rem)/1.4 var(--woodland-heading);
+  text-shadow: 0 2px 4px #100e10;
+}
+/* Reserve the same two lines for the reason on either outcome. */
+.recap .run-end-reason { min-height: 2lh; color: var(--cream); font-size: 1rem; margin: 0; text-wrap: balance; }
+.recap.run-complete-screen--eliminated {
+  --verdict: #ff8987;
+  --glow: #81203b;
+  --caps: url(/home-field/props/mushroom_cluster_small_violet.png);
+  border-top-color: #e49c96;
+}
+.recap.run-complete-screen--cleared {
+  --verdict: var(--honey);
+  --glow: #996115;
+  --caps: url(/home-field/props/mushroom_cluster_small_amber.png);
+}
+.recap .recap-art {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--scene) + 26px);
+  border-radius: 23px 23px 0 0;
+  overflow: clip;
+  pointer-events: none;
+  isolation: isolate;
+  background:
+    linear-gradient(90deg, #10131644, #10131699 37%, transparent 66%),
+    radial-gradient(ellipse 28% 66% at 76% 44%, #ffe5a980 14%, transparent 90%),
+    linear-gradient(155deg, var(--glow, #244e49), transparent 57%),
+    url(/home-field/terrain/edge_left_forest_01.png) left 30% / 100% auto;
+  mask-image: linear-gradient(black 89%, transparent);
+}
+.recap .recap-chibi {
+  position: absolute;
+  width: 48%;
+  height: 85%;
+  right: 0;
+  top: 5%;
+  z-index: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px #1c121ab3);
+}
+.recap .recap-art:has(.recap-portrait)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 27% 72% at 76% 39%, #fff3d4, transparent);
+}
+.recap .recap-portrait {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 51%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 6%;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse 50% 65% at 50% 44%, black 50%, transparent 100%);
+}
+.recap-art:has(.recap-chibi) { --caps: none; }
+.recap-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    var(--caps, url(/home-field/props/mushroom_cluster_tall_green.png)) right -5px bottom 20% / 15% auto no-repeat,
+    radial-gradient(circle at 56% 35%, #ffffcc, transparent 2px),
+    radial-gradient(circle at 50% 68%, #ffcc62, transparent 3px),
+    radial-gradient(circle at 93% 18%, #ffe7a2, transparent 2px);
+}
+.recap .reward-values {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  position: relative;
+  flex: none;
+  padding: 10px 2px 12px;
+  font: 700 .9375rem/1.3 var(--woodland-copy);
+  border-bottom: 1px solid var(--line);
+}
+.recap .reward-values img { width: var(--coin); }
+.recap .reward-values b { font-size: 1.625rem; }
+.recap.run-complete-screen--cleared .reward-values b { color: var(--honey); }
+.recap .reward-values > div { grid-template-columns: var(--coin) 1fr; column-gap: 8px; text-align: left; }
+.recap .reward-values small { font-size: inherit; }
+.recap .recap-breakdown {
+  border-top: 1px solid var(--line);
+  padding: 8px 2px 4px 0;
+  font: 500 1rem/1.4 var(--woodland-copy);
+  text-align: left;
+  color: var(--mist);
+}
+.recap .recap-breakdown.is-scrolled { mask-image: linear-gradient(transparent,black 15px); }
+.recap .recap-breakdown dl {
+  display: grid;
+  grid-template-columns: 1fr minmax(0,max-content);
+  gap: 4px 12px;
+  margin: 0;
+}
+.recap .recap-breakdown dd {
+  margin: 0;
+  text-align: right;
+  color: var(--cream);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.recap .recap-breakdown :is(h3,summary) {
+  margin: 12px 0 4px;
+  color: var(--honey);
+  font: 700 1rem/1.4 var(--woodland-copy);
+}
+.recap .recap-breakdown summary { min-height: 46px; align-content: center; cursor: pointer; }
+.recap .recap-breakdown :is(p,ul) { margin: 4px 0 8px; font: 450 .9375rem/1.4 var(--woodland-copy); color: var(--mist); }
+.recap .recap-breakdown ul { padding-left: 1.2em; list-style: disc; }
+.recap .recap-breakdown li::marker { color: var(--honey); }
 .recap .run-complete-details {
   flex: 0 1 auto;
   min-height: 0;
@@ -52,54 +176,121 @@
   overscroll-behavior: contain;
   gap: 0;
   max-width: none;
-  border-block: 1px solid var(--line);
+  padding-inline: 2px;
 }
 .recap :is(.run-season-card,.run-achievements,.run-achievement) {
   background: none;
   border: none;
   box-shadow: none;
   padding: 8px 0;
-  gap: 6px;
+  gap: 3px;
 }
-.recap .run-season-header { grid-template-columns: auto 1fr auto; gap: 10px; }
+.recap .run-season-header { grid-template-columns: auto minmax(0,1fr) minmax(0, max-content); gap: 8px; }
 .recap .run-season-header .run-season-emblem, .recap .run-season-emblem img {
-  width: clamp(52px,12vw,80px) !important;
+  width: var(--coin) !important;
   height: auto !important;
 }
 .recap .run-season-header .run-season-points-block {
   grid-area: auto;
-  flex-direction: column;
-  align-items: end;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: baseline;
   white-space: normal;
-  gap: 2px;
+  gap: 2px 5px;
   padding: 0;
+  border: 0;
   background: none;
 }
 .recap .run-season-header .run-season-copy { grid-area: auto; }
-.recap :is(.run-complete-kicker,.run-season-points-label,.run-season-copy p:last-child,.run-season-peak,.run-season-next,.run-achievement p,.run-achievements-empty-copy,.run-achievement-earned) {
+.recap .run-season-copy p, .recap .run-season-peak { display: none; }
+.recap .run-season-points-block .run-season-points-value { font-size: 1.15rem; }
+.recap .run-season-points-block .run-season-run-points { margin-left: 4px; font: 700 .9375rem/1.3 var(--woodland-copy); }
+.recap :is(.run-complete-kicker,.run-season-points-label,.run-season-next,.run-achievement p,.run-achievements-empty-copy,.run-achievement-earned) {
   margin: 0;
   color: var(--mist);
-  font: 14px/1.25 Arial,sans-serif;
+  font: 500 .9375rem/1.3 var(--woodland-copy);
   text-transform: none;
   letter-spacing: normal;
 }
-.recap .run-season-copy h3 { color: var(--honey); font: bold 24px/1.2 Georgia,serif; }
-.recap .run-season-run-points { color: var(--honey); }
+.recap .run-season-copy h3 { color: var(--cream); font: 700 1.3rem/1.4 var(--woodland-heading); }
+.recap .run-season-run-points { color: var(--mist); }
 .recap .run-season-run-points--negative { color: #ffcab4; }
 .recap .run-season-progress { background: #021f20; height: 7px; }
 .recap .run-season-progress span { background: var(--honey); }
 .recap .run-season-meter-footer { gap: 4px; }
-.recap details { font-size: 14px; }
-.recap summary { cursor: pointer; min-height: 46px; align-content: center; font-weight: bold; }
-.recap .run-achievements { border-top: 1px solid var(--line); border-radius: 0; }
-.recap .run-achievements .run-complete-kicker { color: var(--honey); font: bold 19px Georgia,serif; }
-.recap .run-achievements-empty-title { color: var(--cream); margin: 4px 0; }
-.recap .run-achievements-empty-copy:empty { display: none; }
-.recap .run-achievements-count { color: var(--cream); background: none; }
+@media (max-height: 500px) {
+  .recap.run-complete-screen { --scene: 100px; }
+  .recap .run-complete-hero { padding-block: 0; }
+  .recap .reward-values { padding: 0; }
+  .recap .run-complete-card h2 { font-size: 1.4rem; }
+}
+.recap .run-season-card button, .recap a {
+  cursor: pointer;
+  min-height: 46px;
+  align-content: center;
+  text-align: left;
+  font: 700 1rem/1.3 var(--woodland-copy);
+}
+.recap .recap-count { display: flex; align-items: center; gap: 8px; }
+.recap .recap-medals { display: inline-flex; }
+.recap .recap-medals .achievement-badge { width: 28px; height: 28px; }
+.recap.run-complete-screen--cleared .recap-awards { color: var(--honey); }
+.recap .run-season-card button,
+.recap .run-season-card a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+  margin: 0;
+  padding: 5px 0;
+  background: none;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  color: var(--cream);
+  text-decoration: none;
+}
+.recap .run-season-card :is(button,a)::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin: 0 6px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+}
+.recap .run-season-card a::after { transform: rotate(-45deg); }
+.recap .run-season-card [aria-expanded=true]::after { transform: rotate(225deg); }
+.recap .recap-awards { container-type: inline-size; }
+@container (max-width: 18em) {
+  .recap .recap-medals { display: none; }
+}
+
+/* Keep the disclosure control outside the scrolling region. */
+.recap.recap-reading { --scene: clamp(88px, 18vh, 130px); }
+.recap-reading .run-complete-hero { width: 67%; }
+.recap-reading .recap-art { height: var(--scene); }
+.recap.recap-reading :is(.run-end-reason,.reward-values,.run-season-header,.run-season-meter) { display: none; }
+.recap-reading .run-complete-details { display: flex; flex-direction: column; overflow: hidden; }
+.recap-reading .run-season-card { display: contents; }
+.recap-reading .run-season-card button { flex: none; }
+.recap-reading :is(.run-achievements,.recap-breakdown) {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.recap .run-achievements { animation: none; }
+.recap .run-achievements-heading-row { display: none; }
+.recap .run-achievements-empty-title { color: var(--mist); margin: 4px 0; }
+.recap .run-achievement h3 { font: 700 1.125rem/1.25 var(--woodland-copy); }
 .recap .run-achievement-list { grid-template-columns: repeat(auto-fit,minmax(min(280px,100%),1fr)); gap: 4px 12px; }
-.recap .run-achievement { grid-template-columns: 54px 1fr; min-height: 0; max-width: 335px; opacity: 1; transform: none; }
+.recap .run-achievement { grid-template-columns: 54px 1fr; min-height: 0; max-width: 335px; animation-delay: 0s; opacity: 1; transform: none; }
+.recap .run-achievement:nth-child(2) { animation-delay: .12s; }
+.recap .run-achievement:nth-child(n+3) { animation-delay: .24s; }
 .recap .run-achievement .achievement-badge { width: 54px; height: 54px; }
-.recap .run-achievement-new { color: var(--honey); font-size: 12px; background: none; }
+.recap .run-achievement-new { color: var(--honey); font-size: .8125rem; background: none; }
 .recap .run-complete-actions { order: 5; flex-shrink: 0; padding-top: 10px; flex-wrap: nowrap; }
 .recap .run-complete-action {
   min-height: 48px;
@@ -108,24 +299,31 @@
   border-radius: 16px;
   margin: 0;
   padding: 6px;
-  background: linear-gradient(#ffe6a0,#ffba53);
-  color: #452710;
-  font: bold 17px Arial,sans-serif;
+  background: var(--pine);
+  color: var(--cream);
+  border: 1px solid var(--edge);
+  font: 700 1.0625rem/1.3 var(--woodland-copy);
   animation: none;
 }
-.recap .run-complete-action--secondary { background: var(--pine); color: var(--cream); border: 1px solid var(--edge); }
-.recap .secondary:hover { background: #144c40; }
-.recap .secondary:active { background: #021f20; }
-.recap :focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
-.recap .primary:focus-visible { outline-color: #237365; }
-@media (max-height: 480px) {
-  .recap.run-complete-screen { display: block; overflow: auto; }
-  .recap .run-complete-actions { position: sticky; bottom: 0; background: var(--pine); }
+.recap :focus-visible { outline: 3px solid var(--mist); outline-offset: -3px; }
+.recap:not(.run-complete-screen--cleared) .primary,
+.recap.run-complete-screen--cleared .secondary {
+  background: linear-gradient(#ffe6a0,#ffba53);
+  color: #452710;
+  outline-color: #237365;
 }
 @media (prefers-reduced-motion: reduce) {
-  .recap *, .recap *::after { animation: none !important; transition: none !important; }
+  .recap, .recap *, .recap::before, .recap::after, .recap *::before, .recap *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
-html.reduced-motion .recap *, html.reduced-motion .recap *::after { animation: none !important; transition: none !important; }
+html.reduced-motion :is(.recap,.recap *),
+html.reduced-motion :is(.recap,.recap *)::before,
+html.reduced-motion :is(.recap,.recap *)::after {
+  animation: none !important;
+  transition: none !important;
+}
 .recap-loading {
   position: relative;
   margin: auto;

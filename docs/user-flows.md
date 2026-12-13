@@ -540,17 +540,32 @@ Closed pilot · H11 · Flow B and Flow C
   /run-complete/:gameRunId screen after the final round. Reload in the same
   tab can recover that final replay before Continue. Standalone history has
   no continuation or awards. Journal Back keeps its record and scroll.
-  The recap keeps Play again and Home visible while the season details and
-  achievements scroll. Expand the points row for the breakdown, season rules,
-  last battle and applicable bonuses. Home refreshes the meadow balances.
-  Only an explicit Play again starts a solo run. An unavailable recap can be
+  The pilot recap leads with outcome, mycelium, spores and rank progress.
+  After defeat, a red heading, Watch last battle (if available) and Try
+  again lead back into play. A clear or challenge win highlights earnings,
+  badge previews and Home in gold. Early exit stays neutral. Play again
+  and Home retain their positions while the middle scrolls. Expand Run
+  details for wins, losses, rounds, win rate, lore, peak rank, scoring,
+  season rules, last battle and bonuses. A negative score at zero includes
+  a floor explanation. Season rules expands the rank lore and scoring
+  rules. When a replay exists, Watch last battle precedes the achievement
+  count for either outcome.
+  The achievement count precedes Run details. During reading the header
+  shrinks and the same disclosure button stays above the scrolling content.
+  Expand the localized achievement count for all badges and their New or
+  Already earned markers. An empty run shows a quiet message instead.
+  Home refreshes the meadow balances.
+  The paired Thalla illustration follows the viewer's settled fighter.
+  Missing art falls back to that fighter's portrait or the forest.
+  Only Play again or Try again starts a new solo run. An unavailable recap can be
   retried without starting or settling a run.
   E2E: home-field-rewards.spec.js, home-field-arena.spec.js,
   home-field-workshop.spec.js, home-field-journal.spec.js
-  Local evidence: .agent/tasks/home-field-h11/raw/pilot/
+  H17 recap: .agent/tasks/home-field-h17/raw/gallery.html
+  Historical evidence: .agent/tasks/home-field-h11/raw/pilot/
   closed-pilot-{round,final}-{375,390,1440}-{ru,en}.png and JSON sidecars
 
-Step 4: Run Complete (run ended)
+Step 4: Run Complete (run ended, Classic layout)
   Screen: runComplete → RunCompleteScreen.js
   Screenshot: screenshots/run/solo-09-run-complete.png
   Condition: run status = 'completed' or 'abandoned'

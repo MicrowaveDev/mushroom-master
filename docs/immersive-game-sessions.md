@@ -30,7 +30,7 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 | H14 | H13 | Library filters and type | PASS |
 | H15 | H14 | Recipes | PASS |
 | H16 | H15 | Friends | PASS |
-| H17 | H16 | Run recap and four-screen recheck | READY |
+| H17 | H16 | Run recap and four-screen recheck | PASS |
 
 ## Shared acceptance
 
@@ -72,7 +72,7 @@ Run H14–H17 as four sequential local project sessions under the same shared ac
 - **H14 · Library.** Reproduce the partially visible 6 in the 375 px character filter. Give localized options enough room while preserving search and categories. Avoid repeating an unambiguous selected category on every row. Preserve detail, back, search value, focus, scroll and mixed results. Establish a scoped, locally served type treatment with licenses. Try Alegreya 700 for headings and Nunito 450–500 for copy, 600–700 for actions. Verify actual Cyrillic and Latin glyphs and avoid global overrides. Check production payload isolation.
 - **H15 · Recipes.** Reuse H14 typography. Make long localized titles and ingredient art legible together. Preserve full names, counts, detail, filters, saved recipes, workshop return and back focus. Test long and missing data, single and multiple lines, search and ingredient actions. Include H14 regression checks.
 - **H16 · Friends.** Separate invitation label and player name. Distinguish own code and friend input with visible accessible labels. Use tabular digits. Prioritize a pending response over adding a friend. Preserve copy, share, accept, decline, validation, tab navigation and the single-dialog tutorial fix. Exercise isolated local fixtures only. No real invitations.
-- **H17 · Run recap.** Prioritize outcome, earned rewards and rank progress. Collapse achievements behind a localized count with correct plural forms. Keep full statistics, rank explanations, earned entries and replay available. No clipped entries under sticky actions. Cover zero, one and many awards, win/loss, long strings, return, retry and reload without duplicate claims. Recheck the four screens together on a fresh closed build and confirm ordinary-build isolation. Hand off the final local gallery to the coordinator.
+- **H17 · Run recap.** Recompose the screen around a [paired outcome illustration](run-recap-chibi.md). Distinguish red defeat with replay and retry from gold victory with earned rewards. Keep neutral outcomes and hero-specific fallbacks. Prioritize outcome, earned rewards and rank progress. Collapse achievements behind a localized count with correct plural forms. Keep full statistics, rank explanations, earned entries and replay available. No clipped entries under sticky actions. Cover zero, one and many awards, win/loss, long strings, return, retry and reload without duplicate claims. Recheck the four screens together on a fresh closed build and confirm ordinary-build isolation. Hand off the final local gallery to the coordinator.
 
 ## Record
 
@@ -99,3 +99,4 @@ Run H14–H17 as four sequential local project sessions under the same shared ac
 - H14 · PASS · [evidence](../.agent/tasks/home-field-h14/evidence.md) · [independent verdict](../.agent/tasks/home-field-h14/verdict.json). 261 hashes, both builds, 678 unit and 14 E2E. Local OFL fonts isolated from ordinary builds. Revisit narrow tab icon alignment in H15.
 - H15 · PASS · [evidence](../.agent/tasks/home-field-h15/evidence.md) · [independent verdict](../.agent/tasks/home-field-h15/verdict.json). 457 hashes, both builds, 678 unit and 14 E2E. Larger ingredient targets, full name width and aligned tabs at 125%.
 - H16 · PASS · [evidence](../.agent/tasks/home-field-h16/evidence.md) · [independent verdict](../.agent/tasks/home-field-h16/verdict.json). 393 hashes, 678 unit, both builds, 23 E2E with one retry. Tutorial repeated 4/4. Single-line tabs and separate code labels verified.
+- H17 · PASS · [evidence](../.agent/tasks/home-field-h17/evidence.md) · [independent verdict](../.agent/tasks/home-field-h17/verdict.json). All 12 criteria passed locally. 3909 hashes, 708 pilot files, 678 unit and 23 browser scenarios with one retry. Tutorial and final recap each repeated 4/4. Track occasional screenshot and H6 timeouts and inherited Russian rank pluralization. Thalla has paired art, remaining heroes retain their own portraits. Physical WebViews and broader rollout remain outside local sign-off.

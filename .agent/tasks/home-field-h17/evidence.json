@@ -1,0 +1,175 @@
+{
+  "stage": "H17",
+  "issue": 11,
+  "base": "c66540e8b164ec1e06a1e00274cf97364d6ff352",
+  "revision": "raw/reviewed.sha256",
+  "commands": [
+    "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h17/check.sh before",
+    "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h17/check.sh after",
+    "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h17/check.sh tutorial",
+    "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h17/check.sh refine",
+    "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h17/check.sh gallery",
+    "python3 .agent/tasks/home-field-h17/gallery.py",
+    "python3 .agent/tasks/home-field-h17/verify.py",
+    "git diff --check"
+  ],
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "finding": "Итог, две валюты и ранг видны до раскрытия. Внутри доступны полная статистика и условия. Повтор открывается отдельно.",
+      "evidence": [
+        "raw/after/375-ru-recap.png",
+        "raw/after/375-ru-stats.png",
+        "raw/after/1440-en-win100.png",
+        "raw/frames/breakdown.png",
+        "raw/after.log"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "finding": "Счётчик учитывает новые и ранее полученные достижения. Для пустого результата показано сообщение.",
+      "evidence": [
+        "raw/after/ru-zero.png",
+        "raw/after/en-one.png",
+        "raw/after/ru-many.png",
+        "raw/after/en-mixed.png",
+        "raw/after/ru-owned.png",
+        "raw/after/375-ru-expanded.png",
+        "raw/after.log"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "finding": "Сверены четыре размера RU/EN, увеличение текста, жесты, клавиатура и отсутствие анимаций при reduced motion. Длинный текст и последняя строка доступны прокруткой.",
+      "evidence": [
+        "raw/before/375-ru-recap.png",
+        "raw/before/1440-en-recap.png",
+        "raw/after/348-ru-large.png",
+        "raw/after/390-en-long.png",
+        "raw/after/1440-en-win125.png",
+        "raw/frames/earned.png",
+        "raw/before.log",
+        "raw/after.log",
+        "raw/browser.log"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "finding": "Playwright сверил баланс, статистику, однократное начисление и запуск, возврат после повтора, Escape и Telegram Back, состояние загрузки и повторы после ошибки.",
+      "evidence": [
+        "raw/rewards.log",
+        "raw/after.log",
+        "raw/frames/home.png",
+        "raw/frames/again.png",
+        "raw/frames/retry.png",
+        "raw/frames/challenge.png"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "finding": "Все четыре экрана проверены на одном закрытом dist без query. В обычном пакете отсутствуют оба PNG и новые шрифты. Проверены Classic и откат.",
+      "evidence": [
+        "raw/gallery.html",
+        "raw/closed.sha256",
+        "raw/dist-check.log",
+        "raw/ordinary.sha256",
+        "raw/h15.log",
+        "raw/h16.log",
+        "raw/after.log",
+        "raw/h15/375-ru-library.png",
+        "raw/h15/375-ru-recipes.png",
+        "raw/h16/375-ru-pending.png",
+        "raw/after/375-ru-recap.png"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "finding": "Последовательные game:start, обе сборки, 678 unit, Playwright и повтор обучения. Изолированные временные копии удалены.",
+      "evidence": [
+        "raw/dev.log",
+        "raw/dev/keyboard.png",
+        "raw/build.log",
+        "raw/after-pilot.log",
+        "raw/unit.log",
+        "raw/browser.log",
+        "raw/repeat.log",
+        "raw/rewards.log"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "finding": "У поражения красный заголовок, открытый повтор и выделенная новая попытка. При победе золотой титул, медали, суммы и акцент на Домой.",
+      "evidence": [
+        "raw/after/375-ru-recap.png",
+        "raw/after/375-ru-win100.png",
+        "raw/after/390-en-recap.png",
+        "raw/after/1440-en-win100.png"
+      ]
+    },
+    "AC8": {
+      "status": "PASS",
+      "finding": "Проверены зрители одного вызова и нейтральный выход. Порог в нуле поясняется рядом с расчётом, без заявления о списании.",
+      "evidence": [
+        "raw/after/ru-opponent.png",
+        "raw/after/375-ru-win100.png",
+        "raw/frames/abandoned.png",
+        "raw/frames/winner.png",
+        "raw/browser.log"
+      ]
+    },
+    "AC9": {
+      "status": "PASS",
+      "finding": "Повторное независимое UX-ревью пройдено. Силуэт и фонарь не перекрыты, при 125% заголовок остаётся целым.",
+      "evidence": [
+        "raw/after/348-ru-large.png",
+        "raw/after/348-ru-win125.png",
+        "raw/after/375-ru-recap.png",
+        "raw/after/375-ru-win100.png",
+        "raw/after/390-ru-recap.png"
+      ]
+    },
+    "AC10": {
+      "status": "PASS",
+      "finding": "Пара Тхаллы подключается только для героя забега. Отдельная проверка отсутствия ресурса, пяти других портретов, неизвестного героя, несовпадения результата раунда и забега.",
+      "evidence": [
+        "raw/art.sha256",
+        "raw/after.log",
+        "raw/after/hero-kirt.png",
+        "raw/after/hero-lomie.png",
+        "raw/after/hero-dalamar.png",
+        "raw/after/hero-axilin.png",
+        "raw/after/hero-morga.png",
+        "raw/after/hero-unknown.png",
+        "raw/after/hero-partial.png",
+        "raw/after/hero-different-round.png"
+      ]
+    },
+    "AC11": {
+      "status": "PASS",
+      "finding": "Управление сворачиванием доступно при чтении и в конце прокрутки. Обновлены иерархия ранга, выравнивание валют и клавиатурная последовательность.",
+      "evidence": [
+        "raw/after/375-ru-recap.png",
+        "raw/after/375-ru-win100.png",
+        "raw/after/348-ru-expanded.png",
+        "raw/after/348-ru-long.png",
+        "raw/after/348-ru-stats-end.png",
+        "raw/after/348-ru-win125.png",
+        "raw/after.log",
+        "raw/browser.log"
+      ]
+    },
+    "AC12": {
+      "status": "PASS",
+      "finding": "Общая сетка для поражения и победы, доступ к повтору с обоих исходов. Локализованный список параметров, расчёт и итог, отдельные правила с двумя пунктами. Проверено клавиатурой при 125%.",
+      "evidence": [
+        "raw/after/375-ru-recap.png",
+        "raw/after/375-ru-win100.png",
+        "raw/after/348-ru-stats-end.png",
+        "raw/after/375-en-stats.png",
+        "raw/after/375-en-stats-end.png",
+        "raw/after.log",
+        "raw/rewards.log"
+      ]
+    }
+  }
+}

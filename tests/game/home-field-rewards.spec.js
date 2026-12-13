@@ -42,7 +42,7 @@ async function geometry(page,selector) {
   for(const [width,height] of [[1440,900],[390,844],[375,667]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-    const boxes=await page.locator(selector+' button').evaluateAll(els=>els.map(el=>{
+    const boxes=await page.locator(selector+' button:not(.recap-awards,.recap-stats)').evaluateAll(els=>els.map(el=>{
       const {left,top,right,bottom,width,height}=el.getBoundingClientRect();
       return {left,top,right,bottom,width,height,hit:el.contains(document.elementFromPoint(left+width/2,top+height/2))};
     }));
@@ -75,9 +75,9 @@ async function balance(call) {
 async function credited(page,call,initial) {
   const after=await balance(call);
   console.log('persisted',initial,after);
-  await expect(page.getByTestId('run-earnings').locator('b')).toHaveText([
-    String(after.mycelium-initial.mycelium),String(after.spore-initial.spore)
-  ]);
+  await expect(page.getByTestId('run-earnings').locator('b')).toHaveText(
+    [after.mycelium-initial.mycelium,after.spore-initial.spore].map(v=>v>0?'+'+v:String(v))
+  );
   await expect(page.locator('.run-season-points-value')).toHaveText(String(after.points));
   await expect(page.locator('.run-season-peak')).toContainText(String(after.peak));
   await expect(page.locator('.run-season-card')).toHaveClass(new RegExp('run-season-card--'+after.rank));
@@ -134,11 +134,42 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
     }
   }
   await expect(page.locator('.recap .secondary')).toBeFocused();
-  await expect(page.locator('.run-achievement-new').nth(1)).toBeVisible();
+  const toggle=page.locator('.recap-awards');
+  const data=await call(route);
+  if(data.endReason==='max_losses')await expect(page.locator('.recap a')).toHaveAttribute('href','/replay/'+data.lastRound.battleId);
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('.run-achievement')).toHaveCount(0);
   await geometry(page,'.recap');
+  await page.keyboard.press('Tab');
+  if(await page.locator('.recap-replay').count()){
+    await expect(page.locator('.recap-replay')).toBeFocused();
+    await page.keyboard.press('Tab');
+  }
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(toggle).toHaveAttribute('aria-expanded','true');
+  await expect(page.locator('.run-achievement-new').nth(1)).toBeVisible();
+  const last=page.locator('.run-achievement').last();
+  await last.evaluate(el=>el.scrollIntoView({block:'end'}));
+  await expect(last).toBeInViewport({ratio:0.99});
+  await expect(toggle).toBeInViewport({ratio:1});
+  await shot(page,'earned','Expanded list ends above actions');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.recap-stats')).toBeFocused();
   const after=await credited(page,call,initial);
-  await page.locator('.recap summary').tap();
-  await page.locator('.recap details p').last().evaluate(el=>el.scrollIntoView({block:'nearest'}));
+  await page.keyboard.press('Enter');
+  const {wins,losses,completedRounds}=data.player;
+  await expect(page.locator('.recap-record dd')).toHaveText([String(completedRounds),String(wins),
+    String(losses),Math.round(wins/completedRounds*100)+'%']);
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.recap-breakdown summary')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.recap-breakdown details[open] li')).toHaveCount(2);
+  await page.locator('.recap-breakdown li').last().evaluate(el=>el.scrollIntoView({block:'nearest'}));
+  await expect(page.locator('.recap-stats')).toBeInViewport({ratio:1});
   await shot(page,'breakdown','Run point breakdown, last fight, fixed actions');
   await page.reload();
   expect(await credited(page,call,initial)).toEqual(after);
@@ -160,7 +191,12 @@ test('[Req 1-F, 9-E/G] abandon, empty collection, rejected retry and explicit si
   await page.locator('.prep-actions .ghost').tap();
   await page.locator('.confirm-danger').tap();
   await expect(page.locator('.recap')).toBeVisible();
-  await expect(page.locator('.run-season-run-points')).toContainText('-2');
+  await expect(page.locator('.run-complete-screen--ended')).toBeVisible();
+  await expect(page.locator('.run-season-run-points')).toHaveCount(0);
+  await expect(page.locator('.recap a')).toHaveCount(0);
+  await page.locator('.recap-stats').tap();
+  await expect(page.locator('.recap-calculated')).toHaveText('−2');
+  await expect(page.locator('.recap-breakdown')).toContainText('Очки ранга не опускаются ниже нуля.');
   await shot(page,'abandoned','Abandonment penalty, zero currencies and actions');
   await page.route('**/api/game-run/*',async r=>{
     const response=await r.fetch();
@@ -241,8 +277,9 @@ test('[Req 8-D, 9-A/B, 12-B] challenge HTTP and SSE share one replay and one fin
     await page.goto('/run-complete/'+run.id+'?field=1');
   }
   await expect(winner.locator('.run-complete-hero h2')).toHaveText('Победа');
-  await winner.locator('.recap summary').click();
-  await winner.locator('.recap details p').last().evaluate(el=>el.scrollIntoView({block:'nearest'}));
+  await expect(winner.locator('.recap-replay')).toBeVisible();
+  await winner.locator('.recap-stats').click();
+  await winner.locator('.recap-breakdown summary').last().evaluate(el=>el.scrollIntoView({block:'nearest'}));
   await shot(winner,'winner','Challenge winner, completion and additional winner bonus');
   await second.close();
 });

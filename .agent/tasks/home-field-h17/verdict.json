@@ -1,0 +1,193 @@
+{
+  "stage": "H17",
+  "issue": 11,
+  "base": "c66540e8b164ec1e06a1e00274cf97364d6ff352",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "/root/review_h17",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "eb33440c11fd1f4a998f669e76312554ceae28c8ebcb0c9c3485f8e10862838b",
+  "verifiedFiles": 3909,
+  "verdict": "PASS",
+  "scope": "Локальный H17. Физический Telegram и одобрение B3 вне проверки.",
+  "verification": "Ревьюер независимо выполнил verify.py (308 пар PNG/JSON), manifest.py | cmp, shasum -a 256 -c (3909/3909), git diff --check. Игровые запуски не повторял.",
+  "closedManifestSha256": "ee19cf5b238b6b0b884720f19aba304ea7a026accc3285825b2f4df950ade098",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "raw/after/375-ru-recap.png",
+        "raw/after/375-ru-stats.png",
+        "raw/frames/winner.png",
+        "raw/after.log"
+      ],
+      "finding": "Обе валюты, ранг и прогресс видимы, статистика, бонусы и повтор доступны."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "raw/after/ru-zero.png",
+        "raw/after/ru-one.png",
+        "raw/after/ru-many.png",
+        "raw/after/ru-mixed.png",
+        "raw/after/ru-owned.png",
+        "raw/after/en-zero.png",
+        "raw/after/en-one.png",
+        "raw/after/en-many.png",
+        "raw/after/en-mixed.png",
+        "raw/after/en-owned.png"
+      ],
+      "finding": "Счётчики достижений согласованы, различены новые и полученные, пустой список без фиктивной кнопки."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "raw/before/",
+        "raw/after/",
+        "raw/after.log",
+        "raw/after/ru-motion-0.png",
+        "raw/after/ru-motion-1.png",
+        "raw/after/ru-motion-2.png",
+        "raw/after/ru-motion-3.png",
+        "raw/after/ru-motion-4.png"
+      ],
+      "finding": "Проверены JSON и кадры RU/EN 348, 375, 390, 1440, увеличение 125%, длинный текст, внутренние размеры, отступы, hit test и reduced motion. Последние записи доступны."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "raw/rewards.log",
+        "raw/frames/earned.png",
+        "raw/frames/abandoned.png",
+        "raw/frames/retry.png",
+        "raw/frames/again.png",
+        "raw/frames/home.png",
+        "raw/frames/returned.png",
+        "raw/after.log"
+      ],
+      "finding": "Сверены балансы и повторная загрузка, отказ и повтор чтения, возврат, Escape и Back. Двойных начислений и автоматического старта нет."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "raw/gallery.html",
+        "raw/closed.sha256",
+        "raw/dist-check.log",
+        "raw/ordinary.sha256",
+        "raw/h15/",
+        "raw/h16/",
+        "raw/after/"
+      ],
+      "finding": "64 кадра четырёх экранов, 708 файлов dist, обе позы только в пилоте. Проверены откат, обычная сборка и неподдерживаемый герой."
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": [
+        "raw/dev.log",
+        "raw/unit.log",
+        "raw/build.log",
+        "raw/after-pilot.log",
+        "raw/browser.log",
+        "raw/repeat.log",
+        "raw/rewards.log"
+      ],
+      "finding": "678 тестов, общий E2E 22 сразу и один после повтора, отдельно 4/4 обучения и 4/4 итогов. Ядро, мастерская и бой не изменены.",
+      "repoFiles": [
+        "docs/user-flows.md"
+      ]
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": [
+        "raw/after/375-ru-recap.png",
+        "raw/after/375-ru-win100.png",
+        "raw/after/348-en-large.png",
+        "raw/after/348-en-win125.png"
+      ],
+      "finding": "Различаются поза, освещение, заголовок, награды и основное действие. Позиции кнопок сохранены."
+    },
+    "AC8": {
+      "status": "PASS",
+      "evidence": [
+        "raw/after/ru-opponent.png",
+        "raw/after/en-opponent.png",
+        "raw/frames/empty.png",
+        "raw/frames/abandoned.png",
+        "raw/frames/winner.png",
+        "raw/frames/breakdown.png"
+      ],
+      "finding": "Отражён исход для участника, нейтральный выход без позы, расчёт отделён от баланса при нуле."
+    },
+    "AC9": {
+      "status": "PASS",
+      "evidence": [
+        "raw/after/348-ru-large.png",
+        "raw/after/348-ru-win125.png",
+        "raw/after/375-ru-recap.png",
+        "raw/after/375-ru-win100.png",
+        "problems.md"
+      ],
+      "finding": "Полноширинная шапка, целый силуэт, фонарь отделён, оба состояния читаемы. UX-критика задокументирована."
+    },
+    "AC10": {
+      "status": "PASS",
+      "evidence": [
+        "raw/art.sha256",
+        "raw/after/hero-axilin.png",
+        "raw/after/hero-dalamar.png",
+        "raw/after/hero-different-round.png",
+        "raw/after/hero-kirt.png",
+        "raw/after/hero-lomie.png",
+        "raw/after/hero-morga.png",
+        "raw/after/hero-partial.png",
+        "raw/after/hero-unknown.png"
+      ],
+      "finding": "Открыты B, портрет, оба исходника и обе поставляемые версии. Черты, позы, звёздочки и фонарь сохранены. Проверены 404 второй позы, чужой и неизвестный герой, несовпадение последнего раунда и итога.",
+      "repoFiles": [
+        "docs/design-requirements.md",
+        "docs/home-field-chibi-style-reference.md",
+        "docs/run-recap-chibi.md"
+      ]
+    },
+    "AC11": {
+      "status": "PASS",
+      "evidence": [
+        "raw/after/348-ru-expanded.png",
+        "raw/after/348-ru-long.png",
+        "raw/after/348-ru-stats.png",
+        "raw/after/348-ru-stats-end.png",
+        "raw/after/348-ru-win125.png",
+        "raw/frames/earned.png",
+        "raw/after.log"
+      ],
+      "finding": "Сворачивание остаётся над списком, при 125% область чтения 319 px, кнопка 46 px. Проверены клавиатурный порядок и стрелки."
+    },
+    "AC12": {
+      "status": "PASS",
+      "evidence": [
+        "raw/after.log",
+        "raw/after/375-ru-stats.png",
+        "raw/after/375-en-stats.png",
+        "raw/after/348-ru-stats-end.png",
+        "raw/frames/breakdown.png"
+      ],
+      "finding": "На 375 оси 26/70/194 px совпадают в обоих исходах и языках. Семантические пары, начертания, два пункта правил, фокус и затемнение при прокрутке проверены.",
+      "repoFiles": [
+        "web/src/home-field/rewards.css"
+      ],
+      "reference": "/Users/microwavedev/.codex/visualizations/2026/12/12/01a26c32-71d2-7131-878a-b7d7ac684aed/aligned.png"
+    }
+  },
+  "findings": [
+    {
+      "priority": "P3",
+      "blocking": false,
+      "file": "web/src/pages/RunCompleteScreen.js:286",
+      "frame": "raw/after/ru-opponent.png",
+      "finding": "При 3 очках из 25 отображается «22 очков до ранга Серебро». Ожидается «22 очка». Строка унаследована от базы, к счётчику достижений AC2 не относится."
+    }
+  ],
+  "risks": [
+    "Повторявшееся ожидание меню H6 в tests/game/tutorial-journey.js:70",
+    "Разовое ожидание шрифтов при снимке ошибки. Повторные сценарии прошли."
+  ]
+}

@@ -27,10 +27,17 @@ export function pilotAtlas(validate) {
   }));
   const atlas = JSON.stringify({ textures: [{ image, frames }] });
   const version = contentVersion(atlas, png);
+  // Recap art is not an atlas texture. Emit only the reviewed stills, without a startup preload.
+  const recap = ['eliminated', 'cleared'].map(tone => {
+    const source = readFileSync(path.join(repoRoot, 'web/src/home-field/recap', `thalla-${tone}.png`));
+    const hash = createHash('sha256').update(source).digest('hex').slice(0, 16);
+    return { tone, fileName: `assets/thalla-${tone}-${hash}.png`, source };
+  });
   const atlasHash = createHash('sha256').update(atlas).digest('hex');
   return {
     config() {
       return { define: {
+        'import.meta.env.RECAP_THALLA': JSON.stringify(Object.fromEntries(recap.map(a => [a.tone, '/' + a.fileName]))),
         'import.meta.env.FIELD_VERSION': JSON.stringify(version),
         'import.meta.env.FIELD_ATLAS_HASH': JSON.stringify(atlasHash)
       } };
@@ -38,6 +45,7 @@ export function pilotAtlas(validate) {
     name: 'home-field-pilot',
     apply: 'build',
     buildStart() {
+      for (const { fileName, source } of recap) this.emitFile({ type: 'asset', fileName, source });
       const emit = (name, source) => this.emitFile({ type: 'asset', fileName: 'home-field/atlases/' + name, source });
       this.emitFile({ type: 'asset', fileName: 'home-field/characters/thalla/spritesheet.png', source: png });
       emit('main.json', atlas);

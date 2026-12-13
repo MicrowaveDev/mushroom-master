@@ -1,5 +1,7 @@
 # Home Field Chibi Style Standard
 
+For victory and defeat stills, use the [run recap illustration workflow](run-recap-chibi.md) and [design §12](design-requirements.md#12-run-recap-chibi-illustrations). The field sprite rules below remain in effect for walking and idle animations.
+
 ## Field-only contract
 
 Thalla, Lomie, Axilin, Kirt, Morga and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected hero’s [identity](../app/shared/home-field/home-field-prompts.json). The current game portrait governs likeness. Apply [§11](design-requirements.md#11-home-field-chibi-requirements) only on the field.
