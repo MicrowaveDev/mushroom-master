@@ -124,6 +124,14 @@ Step 3: Character Select
 ## Flow B: Solo Game Run (Main Loop)
 
 ```
+Playable Home G5 · forest clearing
+  [Req 15-B/H/I/R2] In a disposable checkout, enter authenticated /home?field=1.
+  Follow the two worn paths from sunlit grass toward the gates. Rotate and check
+  the paths stay under the approaches. Walk across the clearing with touch or mouse.
+  Test: PLAYWRIGHT_SPEC=home-field-camera.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-g5/raw/screenshots/{390,1440}.png
+  Movement: .agent/tasks/home-field-g5/raw/first/{mobile,desktop}-{en,step,end}.png
+
 Playable Home G4 · first movement
   [Req 15-B/I/J] On /home?field=1 with a selected hero and no local movement history,
   tap the grass or click it or use arrow keys. The ring is static under reduced motion.

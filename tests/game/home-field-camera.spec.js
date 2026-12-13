@@ -7,7 +7,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const screenshots = path.join(repoRoot, '.agent/tasks/home-field-g3/raw/screenshots');
+const screenshots = path.join(repoRoot, '.agent/tasks/home-field-g5/raw/screenshots');
 const { initialTarget, mobileSafeFrame: safe } = map.camera;
 const gates = map.layers.find(layer => layer.id === 'objects').objects.filter(o => o.hotspotId);
 const points = [...gates, { ...map.spawn, id: 'player' }];
@@ -32,7 +32,7 @@ async function checkLayout(page, stage, height = page.viewportSize().height) {
   const box = await canvas.boundingBox();
   expect(box).toEqual({ x: 0, y: 0, ...page.viewportSize(), height });
   const play = await page.getByTestId('field-play').boundingBox();
-  const coverage = await stage.evaluate(el => {
+  const coverage = await stage.evaluate((el, approaches) => {
     const scene = el.fieldGame.scene.scenes[0];
     const { view } = scene;
     const tiles = scene.children.list.filter(c => c.texture?.key.startsWith('grass_'))
@@ -40,8 +40,25 @@ async function checkLayout(page, stage, height = page.viewportSize().height) {
     const bounds = scene.walk.foot;
     const top = view.project({ x: bounds.x, y: 310 });
     const bottom = view.project({ x: bounds.x, y: 884 });
-    return { tiles, depth: bottom.y - top.y, area: view.area };
-  });
+    const shade = scene.children.getByName('clearing');
+    const { texture } = shade;
+    const tracks = approaches.map(({ approach }) => {
+      const p = view.project(approach);
+      const { width, height } = scene.scale;
+      const [red, green] = texture.getContext().getImageData(
+        Math.floor(p.x * texture.width / width), Math.floor(p.y * texture.height / height), 1, 1
+      ).data;
+      return red - green;
+    });
+    return { tracks, shade: view.bounds(shade.getBounds()), passive: !shade.input &&
+      shade.depth < scene.children.getByName('player').depth && texture.width * texture.height <= 896 ** 2,
+      tiles, depth: bottom.y - top.y, area: view.area };
+  }, map.hotspots);
+  expect(coverage.passive).toBe(true);
+  for (const key of ['x', 'y', 'width', 'height']) expect(coverage.shade[key]).toBeCloseTo(box[key]);
+  expect(coverage.tracks).toHaveLength(2);
+  // Sand at both approaches stays warmer than green shade after projection.
+  for (const warmth of coverage.tracks) expect(warmth).toBeGreaterThan(0);
   expect(coverage.area).toEqual(play);
   expect(coverage.depth).toBeGreaterThan(play.height * 0.58);
   for (const tile of coverage.tiles) expect(tile.width).toBeCloseTo(tile.height);
@@ -113,7 +130,8 @@ async function checkLayout(page, stage, height = page.viewportSize().height) {
   }
   for (const id of ['field-hint', 'field-ring']) {
     const cue = page.getByTestId(id);
-    await expect(cue).toBeInViewport({ ratio: 1 });
+    // Chromium can report 0.99999928 for a fully visible fractional ring.
+    await expect(cue).toBeInViewport({ ratio: 0.99999 });
     await expect(cue).toHaveCSS('pointer-events', 'none');
     const bounds = await cue.boundingBox();
     if (id === 'field-ring') {
@@ -139,7 +157,7 @@ async function checkLayout(page, stage, height = page.viewportSize().height) {
     .toEqual([0, 0, false]);
 }
 
-test('[Req 15-B] [Req 15-J] gates, labels and pointer alignment survive rotation and locale', async ({ page, request }) => {
+test('[Req 15-B] [Req 15-J] [Req 15-R2] gates, labels and pointer alignment survive rotation and locale', async ({ page, request }) => {
   await resetDevDb(request);
   const user = await createSession(request, { telegramId: 6402, username: 'camera', name: 'Camera' });
   await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });

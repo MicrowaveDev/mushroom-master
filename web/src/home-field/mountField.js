@@ -1,3 +1,4 @@
+import { clearing } from './clearing.js';
 import { meadowEffects } from './effects.js';
 import './field.css';
 import { radius } from '../../../app/shared/home-field/geometry.js';
@@ -109,13 +110,9 @@ class Meadow extends Phaser.Scene {
       while (cells.length > rows * columns) cells.pop().destroy();
     };
     const props = [];
-    light(this, 'sun', [[0, '#cedb65a8'], [1, '#c3d66000']]);
+    const shade = clearing(this, map, objects);
     light(this, 'gold', [[0, '#ffffdc'], [0.54, '#fff5ad'], [0.74, '#ffbb4ca0'], [1, '#ffae2800']]);
     light(this, 'mist', [[0, '#bfced5'], [0.6, '#8093af'], [1, '#8694c000']]);
-    this.add.image(900, 510, 'sun').setDisplaySize(1560, 1100);
-    this.add.image(735, 675, 'sun').setDisplaySize(690, 445).setAlpha(0.56);
-    this.add.image(1200, 485, 'gold').setDisplaySize(540, 235).setAlpha(0.28);
-
     const gates = [];
     const sprouts = [];
     for (const obj of objects) {
@@ -128,7 +125,7 @@ class Meadow extends Phaser.Scene {
         continue;
       }
       if (!obj.hotspotId) {
-        const size = obj.id.startsWith('bush') ? 330 : obj.assetId === marker ? 118 : 184;
+        const size = obj.id.startsWith('bush') ? 330 : obj.id.startsWith('sprout') ? 110 : obj.assetId === marker ? 118 : 184;
         const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, obj.y > 800 ? 0.68 : 0.5)
           .setDisplaySize(size, size).setDepth(obj.y).setName(obj.id);
         props.push({ prop, y: obj.y });
@@ -230,6 +227,7 @@ class Meadow extends Phaser.Scene {
       const view = this.view = fieldCamera(width, height, area, map);
       this.cameras.main.setZoom(view.zoom).centerOn(view.focus.x, view.focus.y);
       ground(width, height, view);
+      shade(width, height, view);
       effects.layout(view);
       for (const { prop, y } of props) prop.setY(view.worldY(y)).setDepth(view.worldY(y));
       const gap = view.project(map.spawn).y - Math.max(...gates.map(g => view.bounds(g.sprite.getBounds()))

@@ -1,0 +1,20 @@
+{
+  "stage":"G5",
+  "issue":11,
+  "base":"6e0adbc2ffe2404346c202ae188d57e03950eb1e",
+  "reviewer":"review_g5",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"75b53c080dec06ddccc85359f18f337090b1cec14dc143cf31b00f56eaa67f6e",
+  "verdict":"PASS",
+  "verification":"Independent read-only review. 119/119 hashes. Evidence relative to raw/ except repository files.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":"input.log, auth.log, ../check.sh, g1.log–g4.log, f-recheck.log","finding":"База и входные статусы подтверждены. Повторно сверил 636 прежних хешей. Временная копия G5 удалена."},
+    "AC2":{"status":"PASS","evidence":"screenshots/{390,1440}.png, first/{mobile,desktop}-{step,end}.png, motion/desktop-behind-left.png, sidecars.log","finding":"Проверил 45 пар JSON/PNG и просмотрел ключевые кадры после JSON. В сравнении с G4 появились глубина, мягкий свет и читаемая развилка. Герой виден в движении."},
+    "AC3":{"status":"PASS","evidence":"paths.log, validate.log, field.log, web/src/home-field/clearing.js","finding":"Повторил paths.mjs, подтвердил 12 разрешённых источников. Независимая имитация отсутствия bush_cluster_dark_01 прошла в обеих ориентациях. Нет новых загрузок или таймеров."},
+    "AC4":{"status":"PASS","evidence":"camera.log, paths.log, field.log, screenshots/short-insets.png","finding":"Оба подхода свободны, за ними есть коллизия. Проверены поворот, видимость и ввод, заблокированное нажатие, перенаправление и удержание."},
+    "AC5":{"status":"PASS","evidence":"field.log, auth.log","finding":"Оба режима reduced motion, смена языка, старт, возврат, Classic и восстановление прошли. Короткая выборка WebGL и Canvas около 16,7 мс на кадр."},
+    "AC6":{"status":"PASS","evidence":"tested.log, unit.log, build.log, camera.log, field.log, docs/game-requirements.md, docs/user-flows.md","finding":"Сборка, 673/673 unit и 66/66 Playwright по журналам. Повторил git diff --check, sidecars.mjs, paths.mjs и сверку хешей."}
+  },
+  "findings":[],
+  "risks":["При проходе за нижним ростком на десктопе частично скрыта обувь, силуэт и направление движения читаются.","Физический Telegram и долговременная оценка производительности остаются вне локального G5."]
+}
