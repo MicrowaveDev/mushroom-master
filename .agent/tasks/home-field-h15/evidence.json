@@ -1,0 +1,15 @@
+{
+  "stage":"H15",
+  "issue":11,
+  "base":"147f1295c6d71c37601e13787118fe4c65cb9f05",
+  "revision":"raw/reviewed.sha256",
+  "commands":["env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h15/check.sh before","env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/home-field-h15/check.sh after","python3 .agent/tasks/home-field-h15/verify.py"],
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":["../home-field-h13-recheck/verdict.json","../home-field-h14/verdict.json","raw/before.log","raw/before/348-ru-zoom.png","raw/before/348-ru-long.png"]},
+    "AC2":{"status":"PASS","evidence":["raw/after.log","raw/after/348-ru-zoom.png","raw/after/348-ru-stress.png","raw/after/348-ru-long.png","raw/after/375-ru-recipes.png","raw/after/390-en-recipes.png","raw/after/1440-en-recipes.png","raw/frames/348-ru-recipes-large.png"]},
+    "AC3":{"status":"PASS","evidence":["raw/fonts.sha256","raw/ordinary.sha256","raw/after.sha256","raw/after.log","raw/ordinary-fonts.log","read.mjs"]},
+    "AC4":{"status":"PASS","evidence":["raw/browser.log","raw/dev/keyboard.png","raw/frames/375-missing.png","raw/after/390-ru-ingredient.png","raw/after/375-ru-library.png","raw/frames/375-retry.png"]},
+    "AC5":{"status":"PASS","evidence":["raw/frames/390-ru-prep.png","raw/frames/1440-en-prep.png","raw/browser.log","raw/unit.log","raw/build.log","raw/after-pilot.log","raw/dev.log"]},
+    "AC6":{"status":"PASS","evidence":["spec.md","check.sh","raw/.gitignore","verify.py","manifest.py","handoff.md"]}
+  }
+}

@@ -110,6 +110,33 @@ for (const lang of ['ru','en']) {
       await filter.selectOption('fusion');
       await expect(list(page).getByRole('button')).toHaveCount(artifactFusionRecipes.length);
       for (const recipe of artifactFusionRecipes) await expect(page.getByTestId('book-'+recipe.resultArtifactId)).toBeEnabled();
+      await page.setViewportSize({width:348,height:620});
+      const zoom = await page.addStyleTag({content:'html {font-size:125% !important}'});
+      for (const tab of ['wiki','recipes']) {
+        await page.getByTestId('book-'+tab).tap();
+        await page.evaluate(() => document.fonts.ready);
+        const icons = await page.locator('.book-index nav img').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
+        expect(icons).toHaveLength(2);
+        expect(icons[0]).toBe(icons[1]);
+        expect((await page.getByRole('dialog').evaluate(libraryLayout)).issues).toEqual([]);
+      }
+      const rows = list(page).getByRole('button');
+      for (const recipe of artifactFusionRecipes) {
+        const row = page.getByTestId('book-'+recipe.resultArtifactId);
+        await expect(row.locator('.book-mini')).toHaveCount(recipe.ingredientArtifactIds.length);
+      }
+      expect(await rows.evaluateAll(nodes => nodes.every(node => {
+        const result = node.querySelector('img').getBoundingClientRect();
+        const title = document.createRange();
+        title.selectNodeContents(node.querySelector('span').firstChild);
+        const text = title.getBoundingClientRect();
+        return result.right < text.left && [...node.querySelectorAll('.book-mini')].every(image => {
+          const art = image.getBoundingClientRect();
+          return image.alt && art.width >= 44 && art.height >= 44 && art.top >= text.bottom;
+        });
+      }))).toBe(true);
+      await shot(page,lang+'-recipes-large');
+      await zoom.evaluate(el => el.remove());
       const last = list(page).getByRole('button').last();
       await last.scrollIntoViewIfNeeded();
       const scroll = await list(page).evaluate(el=>el.scrollTop);
@@ -271,6 +298,7 @@ test('[Req 11-F, 15-J] H7 missing ingredient, retry, locked and long related pag
   expect(await paper(page).evaluate(el=>el.scrollTop)).toBe(scroll);
   await page.goBack();
   await page.getByTestId('book-recipes').click();
+  await expect(page.getByTestId('book-portal_cut_sickle').getByRole('img').last()).toHaveText('?');
   await page.getByTestId('book-portal_cut_sickle').click();
   await expect(paper(page).getByTestId('book-ingredients').getByRole('button').last()).toBeDisabled();
   expect(await paper(page).locator('button:disabled').last().evaluate(el => getComputedStyle(el, '::after').content)).toBe('none');

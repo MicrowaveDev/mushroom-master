@@ -167,7 +167,7 @@ export const FieldBook = {
     }
   },
   template: `
-    <div class="field-book" :class="{ reading: details.length, 'woodland-library': tab === 'wiki' }">
+    <div class="field-book woodland-library" :class="{ reading: details.length }">
       <div v-for="detail in details" :key="detail.token" v-show="detail === details.at(-1)"
         class="book-paper" tabindex="0" :data-page="detail.name">
         <Article v-if="detail.name === 'article'" :entry="detail.entry" :state="state" :t="t" @read="read"/>
@@ -203,11 +203,17 @@ export const FieldBook = {
                 :aria-current="details.at(-1)?.entry === item.id" :disabled="!item.artifact"
                 @click="read('artifact', $event.currentTarget, item.id)">
                 <img v-if="item.artifact" :src="image(item.artifact)" alt="">
-                <span>{{ item.artifact ? name(item.artifact) : t.bookMissing }}</span>
-                <template v-for="id in item.ingredients">
-                  <img class="book-mini" v-if="catalog.get(id)?.artifact" :src="image(catalog.get(id).artifact)"
-                    :alt="name(catalog.get(id).artifact)">
-                </template>
+                <span>
+                  {{ item.artifact ? name(item.artifact) : t.bookMissing }}
+                  <span v-if="item.ingredients.length" class="book-formula">
+                    <template v-for="(id, index) in item.ingredients">
+                      <b v-if="index" aria-hidden="true">+</b>
+                      <img v-if="catalog.get(id)?.artifact" class="book-mini" :src="image(catalog.get(id).artifact)"
+                        :alt="name(catalog.get(id).artifact)">
+                      <b v-else role="img" :aria-label="t.bookMissing">?</b>
+                    </template>
+                  </span>
+                </span>
               </button>
               <p v-if="!matches.length" role="status">{{ t.bookEmpty }}</p>
             </div>

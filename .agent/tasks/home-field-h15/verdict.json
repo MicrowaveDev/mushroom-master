@@ -1,0 +1,22 @@
+{
+  "stage":"H15",
+  "issue":11,
+  "base":"147f1295c6d71c37601e13787118fe4c65cb9f05",
+  "coreBase":"7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer":"/root/review_h15",
+  "reviewedFiles":"raw/reviewed.sha256",
+  "manifestSha256":"c284d955d64e0d4d3452214e976dabf67312a97e18dd4d538b88a406375e095e",
+  "verifiedFiles":457,
+  "verdict":"PASS",
+  "scope":"Локальный H15. На коротком экране видно меньше строк, доступна внутренняя прокрутка. Физические Telegram WebView и системная клавиатура остаются вне локальной проверки.",
+  "verification":"Независимое ревью без записи. Сборки и браузерные прогоны сверены по коду и доказательствам, повторно не запускались.",
+  "criteria":{
+    "AC1":{"status":"PASS","evidence":["verify.py","raw/before","../home-field-h13-recheck/verdict.json","../home-field-h14/verdict.json"],"finding":"Сверены входы и исторические исходники, 88 пар кадров по JSON и метрикам. Подтверждены обрезка подсказки и асимметрия вкладок на исходных кадрах."},
+    "AC2":{"status":"PASS","evidence":["raw/after/348-ru-long.png","raw/after/348-ru-zoom.png","raw/after/348-ru-stress.png","raw/after/348-en-stressDetail.png","raw/after/375-ru-recipes.png","raw/after/390-ru-recipes.png","raw/after/1440-en-recipes.png","raw/after.log"],"finding":"Визуально проверены до и после RU/EN на всех четырёх размерах. При 348 px и 125% значки обеих вкладок на 118 px. Подсказке нужно 197 из 252 px. Внутренней обрезки контролов, перекрытия текста и ингредиентов нет. Длинная строка переносится."},
+    "AC3":{"status":"PASS","evidence":["raw/after.log","raw/fonts.sha256","raw/ordinary.sha256","raw/after.sha256","read.mjs"],"finding":"Реальные глифы Alegreya 700 и Nunito 500/700, локальные шрифты и лицензии. Обычная сборка без новых шрифтов. Проверены прямые ссылки и возврат в Classic при отключении, откате и неподдерживаемом герое."},
+    "AC4":{"status":"PASS","evidence":["tests/game/home-field-book.spec.js","read.mjs","raw/dev.log","raw/browser.log","raw/frames/375-missing.png","raw/after/375-ru-library.png"],"finding":"Поиск, фильтры, пустая выдача, цепочка, возврат фокуса и прокрутки, клавиатура, touch, reduced motion, Back и Escape. Отсутствующий компонент недоступен без стрелки перехода. Сохранены «Персонажи · 6» и повтор загрузки."},
+    "AC5":{"status":"PASS","evidence":["raw/frames/390-ru-prep.png","raw/unit.log","raw/browser.log","raw/build.log","raw/after-pilot.log","raw/dev.log"],"finding":"Счётчики ×1 видны, после повторного открытия сохранены выбор и состояние игры, запросов мутации нет. Оба билда, 678 unit и 14 E2E прошли по журналам. Изменений ядра, мастерской и боя нет."},
+    "AC6":{"status":"PASS","evidence":["check.sh","spec.md","evidence.md","evidence.json","handoff.md","raw/.gitignore","raw/reviewed.sha256"],"finding":"Повторены без записи verify.py, manifest.py с cmp, shasum -a 256 -c, git diff --check. Все 210 JSON прошли проверку. Совпали 457 из 457 хешей."}
+  },
+  "findings":[]
+}

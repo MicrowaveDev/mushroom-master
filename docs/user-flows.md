@@ -274,7 +274,10 @@ H7 · Book (#11)
   Recipes. In preparation use the Recipes shortcut. Switch between both
   indexes, search by title or ingredient and narrow the category. Check the full
   category name and count at 375 px, including Персонажи · 6. Only All
-  repeats category labels beside each result. Read on
+  repeats category labels beside each result. At 348 px and 125% check
+  both tab icons align. Recipes show the full result name above the
+  ingredients. A question mark represents a missing component. Its detail
+  action is disabled. Read on
   the right on desktop, or turn to a single page on mobile. Open related
   entries or follow result → ingredient → recipes. Locked sections keep their
   thresholds. Retry a failed article in place. Back restores the prior

@@ -39,7 +39,7 @@
 }
 .field-dialog.field-large:has(.woodland-library) > header h2,
 .woodland-library .book-cover,
-.woodland-library .book-paper :is(.wiki-detail h2, h3, .wiki-section-index) {
+.woodland-library .book-paper :is(.wiki-detail h2, h3, h4, .wiki-section-index) {
   font-family: var(--woodland-heading);
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -72,7 +72,8 @@
 .woodland-library .book-index { overflow: auto; container-type: inline-size; }
 .field-book.woodland-library .book-column { flex: 1 0 178px; }
 .woodland-library .book-list { min-height: 72px; }
-.field-book.woodland-library nav button { flex-wrap: wrap; }
-@container (width < 18.5rem) {
+
+/* Switch both tabs together before the longer label runs out of room. */
+@container (max-width: 20rem) {
   .field-book.woodland-library nav button { flex-direction: column; }
 }
