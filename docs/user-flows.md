@@ -808,7 +808,8 @@ Step 2: Standalone Replay
 ## Flow F: Reconnection
 
 E2E: coverage-gaps.spec.js tests Req 12-D (state survives page refresh).
-Screenshots: (not yet captured for reconnection-specific UI)
+Recovery tests use session-recovery.spec.js and .agent/tasks/home-field-h12-fix/measure.mjs.
+Screenshots are in .agent/tasks/home-field-h12-fix/raw/build/.
 
 ```
 Step 1: Player disconnects mid-run
@@ -818,6 +819,10 @@ Step 1: Player disconnects mid-run
 
 Step 2: Player reopens app
   Expected:
+    - A bootstrap outage or interrupted request preserves the session and URL.
+      Retry reads the current route once without starting another run. Log out
+      explicitly ends the session. A 401 clears access and returns to sign-in.
+      No private cached screen is shown before session verification.
     - refreshBootstrap detects activeGameRun
     - [Req 12-B] If combat completed while away (challenge mode), the
       missed battleId is loaded and the player lands on the replay

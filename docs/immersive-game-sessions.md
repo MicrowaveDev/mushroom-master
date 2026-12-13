@@ -24,8 +24,8 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 | H10 | H9 | Battle and replay | PASS |
 | H11 | H10 | Rewards and recap | PASS |
 | H12 | H11 | Entry and first pick | PASS |
-| H12-fix | H13 findings | Preserve valid session through temporary errors | READY |
-| H6-fix | H12-fix | Prevent overlapping tutorial and interaction panels | PENDING |
+| H12-fix | H13 findings | Preserve valid session through temporary errors | PASS |
+| H6-fix | H12-fix | Prevent overlapping tutorial and interaction panels | READY |
 | H13 | H12, H12-fix, H6-fix | Integrated QA | BLOCKED |
 
 ## Shared acceptance
@@ -80,3 +80,4 @@ Run one **new local Codex project chat per row**, in order. The coordinator send
 - H11 · PASS · [evidence](../.agent/tasks/home-field-h11/evidence.md) · [independent verdict](../.agent/tasks/home-field-h11/verdict.json). Core 7b83209. 327 hashes, 532 core, 675 game and 58 browser checks. Historical challenge bonus uses current configuration. [Handoff](../.agent/tasks/home-field-h11/handoff.md).
 - H12 · PASS · [evidence](../.agent/tasks/home-field-h12/evidence.md) · [independent verdict](../.agent/tasks/home-field-h12/verdict.json). 170 hashes, 675 unit and 62 browser checks. Browser login and first pick passed. External auth simulated. [Entry handoff](../.agent/tasks/home-field-h12/handoff.md).
 - H13 · BLOCKED · [evidence](../.agent/tasks/home-field-h13/evidence.md) · [independent verdict](../.agent/tasks/home-field-h13/verdict.json). Review CHANGES on 6e1b2e8. Verified 5246 hashes. 190 passed and separate opt-ins 3/3. [Reproduction](../.agent/tasks/home-field-h13/problems.md) for bootstrap recovery, overlapping dialogs and onboarding. Runtime unchanged by QA.
+- H12-fix · PASS · [evidence](../.agent/tasks/home-field-h12-fix/evidence.md) · [independent verdict](../.agent/tasks/home-field-h12-fix/verdict.json). Temporary bootstrap failures retain the session and run URL. Verified both builds, 678 unit checks and 67 browser checks.

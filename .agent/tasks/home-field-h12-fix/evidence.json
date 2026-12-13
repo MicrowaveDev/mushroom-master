@@ -1,0 +1,76 @@
+{
+  "stage": "H12-fix",
+  "issue": 11,
+  "base": "7dc2da3025a557d92f4f30879dfbcae44f1af7f4",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "revision": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "result": "390 RU и 1440 EN. В старом пилоте 503 удаляет ключ. Возврат сети и исходная ссылка оставляют вход, несмотря на действующий серверный забег.",
+      "paths": "raw/before.log, raw/before/*-restoredNetwork.json и PNG, proof.py",
+      "commands": [
+        "bash .agent/tasks/home-field-h12-fix/check.sh before"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "result": "После reset, abort и 503 нет самоповтора. Нажатие делает одно новое чтение. Все шесть маршрутов восстанавливают тот же id и раунд. Совпадают серверные массивы loadoutItems и shopOffer, в браузере совпадают предметы с координатами и предложения. Один старт от выбора и до конца проверки.",
+      "paths": "raw/session.log, raw/build.log RESULT, measure.mjs, raw/build/*-retry.*",
+      "commands": [
+        "bash .agent/tasks/home-field-h12-fix/check.sh session",
+        "bash .agent/tasks/home-field-h12-fix/check.sh build"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "result": "Для этого же id завершён один раунд и выполнен abandon. Итог открывается после 503, прерывания загрузки профиля и быстрой полной навигации сразу после шапки. Три успешных чтения записи на каждый маршрут, без записи ключа тестом.",
+      "paths": "raw/build.log SUMMARY PASS, raw/build/*-summary.*, measure.mjs",
+      "commands": [
+        "bash .agent/tasks/home-field-h12-fix/check.sh build"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "result": "Старый снимок удалён до ответа. Отзыв сервером даёт реальный 401. Выход с экрана сбоя также даёт 401 при контрольном запросе. Другая вкладка меняет игрока. Отложенные 200, 401 и 503 от старой попытки с тем же ключом игнорируются.",
+      "paths": "raw/session.log, raw/unit.log, tests/game/session-recovery.{spec,test}.js",
+      "commands": [
+        "bash .agent/tasks/home-field-h12-fix/check.sh unit",
+        "bash .agent/tasks/home-field-h12-fix/check.sh session"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "result": "Оба варианта 390×844 и 375×667 RU, 1440×900 EN. Reduced motion и имитация отступов. Фокус, Tab, Shift+Tab, Enter, tap, две цели от 46 px без перекрытия, нет canvas и приватных панелей при ошибке. В английских итогах детектор отмечает локализованное Abandoned из runOutcomeAbandoned.",
+      "paths": "raw/build/*503.json и PNG, measure.mjs, proof.py",
+      "commands": [
+        "bash .agent/tasks/home-field-h12-fix/check.sh build"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "result": "Обычная и closed-pilot собраны. Предупреждения Vite о размере чанков и смешанных импортах. Регрессии входа, повторного выбора, журнала, мастерской, наград, резервного режима, challenge и SSE. В первом прогоне два разных игрока challenge писали в один localStorage при каждом открытии. Для второго игрока выделен отдельный профиль браузера, все исходные утверждения сохранены.",
+      "paths": "raw/build-{ordinary,pilot}.log, raw/{unit,session,classic,field}.log, raw/initial/classic.log, docs/user-flows.md Flow F",
+      "commands": [
+        "bash .agent/tasks/home-field-h12-fix/check.sh unit",
+        "bash .agent/tasks/home-field-h12-fix/check.sh session",
+        "bash .agent/tasks/home-field-h12-fix/check.sh classic",
+        "bash .agent/tasks/home-field-h12-fix/check.sh field",
+        "bash .agent/tasks/home-field-h12-fix/check.sh build"
+      ]
+    }
+  },
+  "counts": {
+    "unit": 678,
+    "session": 4,
+    "classic": 25,
+    "field": 38,
+    "beforePairs": 6,
+    "afterPairs": 30
+  },
+  "checks": [
+    "git diff --check",
+    "python3 .agent/tasks/home-field-h12-fix/proof.py"
+  ],
+  "limits": "Local Chromium and SQLite. No external login, real device, deployment or H13 re-acceptance."
+}

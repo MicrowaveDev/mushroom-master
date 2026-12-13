@@ -1,0 +1,23 @@
+{
+  "stage": "H12-fix",
+  "issue": 11,
+  "base": "7dc2da3025a557d92f4f30879dfbcae44f1af7f4",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "/root/review_h12_fix",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "28345a4f0fa9ede891059f93b720275e6cc7ab3d7900157b413e7b171d2f85fd",
+  "verifiedFiles": 99,
+  "verdict": "PASS",
+  "scope": "H13 AC7 P1. Local Chromium and recorded test logs. Other H13 findings and integrated re-acceptance excluded.",
+  "verification": "Independent read-only review repeated proof.py, shasum -a 256 -c and git diff --check. Reviewed code and JSON before PNG. No build or server rerun by reviewer.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["../home-field-h13/verdict.json","proof.py","raw/before.log","raw/before/"],"finding":"Сверены 5246 исторических хешей и 6 пар кадров. Воспроизведена потеря ключа при действующем серверном забеге на 390 и 1440."},
+    "AC2": {"status":"PASS","evidence":["web/src/composables/useAuth.js:250–362","tests/game/session-recovery.spec.js","measure.mjs","raw/build.log"],"finding":"Обрыв, отмена и 503 требуют явного повтора. Один запрос на нажатие, тот же URL, забег, раунд, рюкзак и магазин. Один старт."},
+    "AC3": {"status":"PASS","evidence":["web/src/main.js:753–770","measure.mjs","raw/build.log"],"finding":"Шесть SUMMARY PASS. Исходный итог после повтора, отменённого /profile и перехода сразу после шапки. Ключ тестом не восстанавливается."},
+    "AC4": {"status":"PASS","evidence":["web/src/composables/useAuth.js:90–126,250–362,491–515","web/src/main.js:744–751","tests/game/session-recovery.{spec,test}.js","raw/{session,unit}.log"],"finding":"Проверены реальный 401, отзыв ключа при выходе, отсутствие приватного снимка до проверки, смена игрока и запоздалые 200/401/503."},
+    "AC5": {"status":"PASS","evidence":["measure.mjs","raw/build/"],"finding":"30 пар JSON/PNG. В обеих сборках доступны обе кнопки, виден фокус, нет перекрытия, горизонтального переполнения и преждевременного поля. RU 390/375 и EN 1440."},
+    "AC6": {"status":"PASS","evidence":["raw/build-{ordinary,pilot}.log","raw/{unit,session,classic,field}.log","docs/user-flows.md"],"finding":"Обе сборки, 678 модульных и 67 браузерных проверок. Изоляция второго игрока challenge сохраняет исходные утверждения."}
+  },
+  "findings": [],
+  "limitations": "В полном офлайне выход очищает локальный ключ, серверный отзыв зависит от связи."
+}

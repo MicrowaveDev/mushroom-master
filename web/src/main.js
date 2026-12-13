@@ -129,6 +129,7 @@ const App = {
       loading: true,
       showLoading: !localStorage.getItem('sessionKey'),
       bootstrapReady: false,
+      bootstrapFailed: false,
       classicHome: false,
       error: '',
       screen: startParams.screen || 'auth',
@@ -221,7 +222,7 @@ const App = {
       if (state.screen === 'home-field-preview') {
         return state.sessionKey && state.bootstrap ? 'authenticated' : 'unauthenticated';
       }
-      if (state.loading && state.showLoading) return 'loading';
+      if (state.bootstrapFailed || (state.loading && state.showLoading)) return 'loading';
       // Bootstrap projects the player before it finishes resolving the destination.
       if (state.sessionKey && !state.bootstrapReady && ['auth', 'onboarding', 'characters'].includes(state.screen)) return 'loading';
       if (state.sessionKey && state.bootstrap) return 'authenticated';
@@ -383,7 +384,7 @@ const App = {
       state.gameRunResult = null;
       state.gameRunRounds = [];
       // Invalidate before navigation. refreshBootstrap awaits the public
-      // catalogs before it can apply the cached and then fresh player state.
+      // catalogs before it can apply fresh player state.
       state.bootstrapReady = false;
       auth.refreshBootstrap();
       gs.goTo('home', {}, { skipTransition:pilot, replaceHistory:pilot });
@@ -399,7 +400,7 @@ const App = {
       state.gameRun = null;
       state.gameRunResult = null;
       state.gameRunRounds = [];
-      await auth.refreshBootstrap();
+      if (!await auth.refreshBootstrap()) return;
       await gameRun.startNewGameRun('solo');
     }
 
@@ -740,13 +741,17 @@ const App = {
     let appRootEl = null;
     let cleanupTelegram = () => {};
     let cleanupPopstate = () => {};
-    onMounted(async () => {
-      cleanupTelegram = telegram.init();
-      auth.applyTelegramTheme();
-      // Attach touch handlers to the app root element
-      appRootEl = document.getElementById('app');
-      backpackInteraction.attach(appRootEl);
-      await auth.refreshBootstrap();
+    function onSessionChange(event) {
+      if (event.key !== null && event.key !== 'sessionKey') return;
+      if ((localStorage.getItem('sessionKey') || '') === state.sessionKey) return;
+      // A different account must not inherit a private deep link or live scene.
+      state.bootstrapReady = false;
+      state.loading = state.showLoading = true;
+      window.location.replace('/');
+    }
+
+    async function restoreSession() {
+      if (!await auth.refreshBootstrap()) return;
       if (state.gameRun) gameRun.loadRunShopOffer();
       // [Req 12-B] If bootstrap detected a missed round result (combat
       // completed while disconnected), load the replay now that all
@@ -756,7 +761,31 @@ const App = {
         state.pendingReconnectBattleId = null;
       }
       await openRoute(parseStartParams(), { replaceHistory: true });
+      if (state.screen === 'inventory-review' && gs.isLocalDevAuthEnabled.value && state.sessionKey) {
+        await devTools.loadInventoryReview();
+      }
+      // Connect SSE if resuming a challenge run
+      if (state.screen === 'prep' && state.gameRun?.mode === 'challenge') {
+        sse.connect();
+      }
+    }
+
+    watch(() => state.bootstrapFailed, async failed => {
+      if (!failed) return;
+      sse.disconnect();
+      await nextTick();
+      document.querySelector('[data-testid="bootstrap-retry"]')?.focus();
+    });
+
+    onMounted(async () => {
+      cleanupTelegram = telegram.init();
+      auth.applyTelegramTheme();
+      // Attach touch handlers to the app root element
+      appRootEl = document.getElementById('app');
+      backpackInteraction.attach(appRootEl);
+      window.addEventListener('storage', onSessionChange);
       const onPopstate = () => {
+        if (state.bootstrapFailed || (state.sessionKey && !state.bootstrap)) return;
         const target = parseStartParams();
         if (state.sessionKey && target.screen === 'auth') {
           gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true });
@@ -773,18 +802,13 @@ const App = {
       };
       window.addEventListener('popstate', onPopstate);
       cleanupPopstate = () => window.removeEventListener('popstate', onPopstate);
-      if (state.screen === 'inventory-review' && gs.isLocalDevAuthEnabled.value && state.sessionKey) {
-        await devTools.loadInventoryReview();
-      }
-      // Connect SSE if resuming a challenge run
-      if (state.screen === 'prep' && state.gameRun?.mode === 'challenge') {
-        sse.connect();
-      }
+      await restoreSession();
     });
     onUnmounted(() => {
       sse.disconnect();
       cleanupTelegram();
       cleanupPopstate();
+      window.removeEventListener('storage', onSessionChange);
       backpackInteraction.detach();
       motionTracker.destroy();
     });
@@ -833,7 +857,7 @@ const App = {
       shellLabels,
       setShellLocale,
       setShellMenuOpen,
-      refreshBootstrap: auth.refreshBootstrap,
+      refreshBootstrap: auth.refreshBootstrap, restoreSession,
       tutorial,
       loginViaTelegram: auth.loginViaTelegram,
       loginViaBrowserCode: auth.loginViaBrowserCode,
@@ -872,7 +896,14 @@ const App = {
       @menu-change="setShellMenuOpen"
     >
       <template #loading>
-        <section v-if="state.loading && state.showLoading" :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="app-loading">
+        <section v-if="state.bootstrapFailed" :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="bootstrap-failure">
+          <div class="route-loading-card panel">
+            <h2 role="alert">{{ t.connectionLost }}</h2>
+            <button class="primary" data-testid="bootstrap-retry" @click="restoreSession">{{ t.entryRetry }}</button>
+            <button class="secondary" data-testid="bootstrap-logout" @click="handleLogout">{{ t.logout }}</button>
+          </div>
+        </section>
+        <section v-else-if="state.loading && state.showLoading" :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="app-loading">
           <div class="route-loading-card panel">
             <span class="route-loading-spinner" aria-hidden="true"></span>
             <h2>{{ t.title }}</h2>
@@ -1191,7 +1222,7 @@ const App = {
 
       <template #overlays>
       <tutorial-popup
-        v-if="tutorial.activeStep && !arenaLayout && !useRecap && !(useWorkshop && state.fusionRevealQueue?.length)"
+        v-if="shellAuthStatus === 'authenticated' && tutorial.activeStep && !arenaLayout && !useRecap && !(useWorkshop && state.fusionRevealQueue?.length)"
         :step="useWorkshop && tutorial.activeStep.id === 'buy_first_item'
             ? { ...tutorial.activeStep, body: t.workshopBuy } : tutorial.activeStep"
         :reduced-motion="Boolean(state.bootstrap?.settings?.reducedMotion)"
@@ -1208,7 +1239,7 @@ const App = {
         {{ state.error }}
       </div>
       <div
-        v-if="state.abandonConfirmOpen && !useWorkshop"
+        v-if="state.abandonConfirmOpen && !useWorkshop && !state.bootstrapFailed"
         class="confirm-backdrop"
         role="presentation"
         @click.self="cancelAbandonRun"

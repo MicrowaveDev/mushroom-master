@@ -37,7 +37,7 @@ async function setupChallengePlayers(request) {
   return { playerA, playerB };
 }
 
-test('[Req 8-A, 8-B, 8-C, 8-D] challenge mode: invite → accept → readies → round resolves → UI screenshots', async ({ page, request, baseURL }) => {
+test('[Req 8-A, 8-B, 8-C, 8-D] challenge mode: invite → accept → readies → round resolves → UI screenshots', async ({ browser, page, request, baseURL }) => {
   await resetDevDb(request);
   const { playerA, playerB } = await setupChallengePlayers(request);
 
@@ -103,8 +103,9 @@ test('[Req 8-A, 8-B, 8-C, 8-D] challenge mode: invite → accept → readies →
   expect(pA.wins).not.toBe(pB.wins);
 
   // --- Player B views their prep screen for round 2 ---
-  const pageB = await page.context().newPage();
-  await pageB.setViewportSize(MOBILE_VIEWPORT);
+  // Separate players need independent session storage. Two tabs of one
+  // browser profile share localStorage and synchronize account changes.
+  const pageB = await browser.newPage({ viewport: MOBILE_VIEWPORT });
   await pageB.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), playerB.sessionKey);
   await pageB.goto(`${baseURL}/prep`, { waitUntil: 'load' });
   await expect(pageB.locator('.prep-screen')).toBeVisible();

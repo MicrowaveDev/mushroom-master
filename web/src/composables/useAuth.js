@@ -87,40 +87,22 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     telegram.syncViewportVars();
   }
 
-  function readCachedBootstrap(sessionKey) {
-    if (typeof sessionStorage === 'undefined' || !sessionKey) return null;
-    try {
-      const cached = JSON.parse(sessionStorage.getItem(BOOTSTRAP_CACHE_KEY) || 'null');
-      if (cached?.sessionKey !== sessionKey || !cached.bootstrap) return null;
-      return cached.bootstrap;
-    } catch {
-      return null;
-    }
-  }
+  // Never project a private snapshot before the server accepts the session.
+  // Discard snapshots left by previous clients, including their embedded key.
+  try { sessionStorage.removeItem(BOOTSTRAP_CACHE_KEY); } catch {}
 
-  function writeCachedBootstrap(sessionKey, bootstrap) {
-    if (typeof sessionStorage === 'undefined' || !sessionKey || !bootstrap) return;
-    try {
-      sessionStorage.setItem(BOOTSTRAP_CACHE_KEY, JSON.stringify({
-        sessionKey,
-        bootstrap,
-        cachedAt: Date.now()
-      }));
-    } catch {
-      // Best-effort cache. Storage quota/private mode should not affect play.
-    }
-  }
-
-  function clearCachedBootstrap() {
-    if (typeof sessionStorage === 'undefined') return;
-    try {
-      sessionStorage.removeItem(BOOTSTRAP_CACHE_KEY);
-    } catch {}
+  let bootstrapRevision = 0;
+  function ownsSession(key) {
+    return state.sessionKey === key && (localStorage.getItem('sessionKey') || '') === key;
   }
 
   function clearSessionState() {
-    clearCachedBootstrap();
-    localStorage.removeItem('sessionKey');
+    bootstrapRevision++;
+    if (ownsSession(state.sessionKey)) localStorage.removeItem('sessionKey');
+    state.bootstrapFailed = false;
+    state.bootstrapReady = false;
+    state.classicHome = false;
+    state.abandonConfirmOpen = false;
     state.sessionKey = '';
     state.bootstrap = null;
     state.authCode = null;
@@ -144,13 +126,12 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     state.menuOpen = false;
   }
 
-  function applyBootstrapData(bootstrap, cached = false) {
+  function applyBootstrapData(bootstrap) {
     state.bootstrap = bootstrap;
     const serverLang = normalizeLanguagePreference(state.bootstrap.settings.lang);
     const preferredLang = readPreferredLanguage();
     state.lang = preferredLang || serverLang;
-    // A cached locale mismatch must never write stale motion or speed back on reload.
-    if (!cached && preferredLang && preferredLang !== serverLang && state.sessionKey) {
+    if (preferredLang && preferredLang !== serverLang && state.sessionKey) {
       persistPreferredLanguage(state.sessionKey, preferredLang, state.bootstrap.settings).catch(() => {});
     }
     // bootstrap.loadout / bootstrap.shopState are always null after the
@@ -191,27 +172,28 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     return state.gameRun ? 'prep' : 'home';
   }
 
-  function scheduleLoader() {
+  function scheduleLoader(current) {
     if (state.bootstrap) return null;
     state.showLoading = false;
     return globalThis.setTimeout(() => {
+      if (!current()) return;
       state.showLoading = true;
       state.loading = true;
     }, BOOTSTRAP_LOADER_DELAY_MS);
   }
 
-  async function loadHomeList(name) {
+  async function loadHomeList(name, revision = bootstrapRevision) {
     const session = state.sessionKey;
     const fallback = name === 'wikiHome' ? null : [];
     const client = gameApi(name === 'wikiHome' ? '' : session);
     try {
       const data = await client.getRoute(name);
-      if (session === state.sessionKey) {
+      if (revision === bootstrapRevision && ownsSession(session)) {
         state[name] = data;
         (state.homeListErrors ??= {})[name] = false;
       }
     } catch {
-      if (session === state.sessionKey) {
+      if (revision === bootstrapRevision && ownsSession(session)) {
         state[name] = fallback;
         (state.homeListErrors ??= {})[name] = true;
       }
@@ -221,10 +203,10 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   // Keep the paused meadow mounted while refreshing its portrait and cached ownership.
   async function refreshPortrait(mushroomId) {
     const key = state.sessionKey;
+    const revision = bootstrapRevision;
     const bootstrap = await gameApi().getRoute('bootstrap');
-    if (key !== state.sessionKey) return;
+    if (revision !== bootstrapRevision || !ownsSession(key) || !state.bootstrap) return;
     state.bootstrap.progression[mushroomId] = bootstrap.progression[mushroomId];
-    writeCachedBootstrap(key, bootstrap);
   }
 
   // Update profile purchases without routing, resetting the run or unmounting the field.
@@ -234,58 +216,66 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     const revision = ++walletRevision;
     try {
       const bootstrap = await gameApi().getRoute('bootstrap');
-      if (key !== state.sessionKey || revision !== walletRevision) return;
+      if (!ownsSession(key) || !state.bootstrap || revision !== walletRevision) return;
       for (const name of ['player', 'wallet', 'progression', 'assetPacks', 'assetAcquisition']) state.bootstrap[name] = bootstrap[name];
-      writeCachedBootstrap(key, bootstrap);
       state.walletRefreshFailed = false;
     } catch {
       if (key === state.sessionKey && revision === walletRevision) state.walletRefreshFailed = true;
     }
   }
 
-  async function refreshBootstrap() {
+  async function refreshCatalog(current) {
+    let appConfig;
     try {
-      state.appConfig = await gameApi('').getRoute('appConfig');
+      appConfig = await gameApi('').getRoute('appConfig');
     } catch (_error) {
-      state.appConfig = { localAiLabEnabled: false, localDevAuthEnabled: false, paymentSupport: {} };
+      appConfig = { localAiLabEnabled: false, localDevAuthEnabled: false, paymentSupport: {} };
     }
+    if (!current()) return;
+    state.appConfig = appConfig;
     try {
       const [characters, artifacts] = await Promise.all([
         gameApi('').getRoute('characters'),
         gameApi('').getRoute('artifacts')
       ]);
+      if (!current()) return;
       state.catalogCounts = {
         mushrooms: characters.mushrooms?.length || 0,
         artifacts: artifacts.artifacts?.length || 0
       };
     } catch (_error) {
+      if (!current()) return;
       state.catalogCounts = { mushrooms: 0, artifacts: 0 };
     }
-    if (!state.sessionKey) {
-      if (!PUBLIC_NO_AUTH_SCREENS.has(state.screen)) {
-        navigate('auth');
-      }
+  }
+
+  async function refreshBootstrap() {
+    const key = state.sessionKey;
+    const revision = ++bootstrapRevision;
+    walletRevision++;
+    const current = () => revision === bootstrapRevision && ownsSession(key);
+    if (state.bootstrapFailed) {
+      state.loading = state.showLoading = true;
+      state.bootstrapFailed = false;
+    }
+    await refreshCatalog(current);
+    if (!current()) return false;
+    if (!key) {
+      if (!PUBLIC_NO_AUTH_SCREENS.has(state.screen)) navigate('auth');
       state.loading = false;
       state.showLoading = true;
-      return;
+      return false;
     }
-    const cachedBootstrap = readCachedBootstrap(state.sessionKey);
-    if (cachedBootstrap) {
-      applyBootstrapData(cachedBootstrap, true);
-      state.loading = false;
-    }
-    const loadingTimer = scheduleLoader();
-    // bootstrapReady is a deterministic "prep screen has finished projecting
-    // server state into UI buckets" signal. Tests wait on
-    // `[data-testid="prep-ready"]` (set in PrepScreen) which mirrors this
-    // flag — replaces polling against `.prep-screen` visibility which can
-    // race the loadoutItems → containerItems projection during cold Vite.
+    const loadingTimer = scheduleLoader(current);
     state.bootstrapReady = false;
     try {
-      const bootstrap = await gameApi().getRoute('bootstrap');
+      const bootstrap = await gameApi(key).getRoute('bootstrap');
+      if (!current()) return false;
       applyBootstrapData(bootstrap);
-      writeCachedBootstrap(state.sessionKey, bootstrap);
-      for (const name of ['friends', 'leaderboard', 'wikiHome']) await loadHomeList(name);
+      for (const name of ['friends', 'leaderboard', 'wikiHome']) {
+        await loadHomeList(name, revision);
+        if (!current()) return false;
+      }
       // URL-driven deep link: /game-run/:id loads the active run into prep
       // when the ids match (§2.7 bookmarkable runs).
       const urlParams = parseStartParams();
@@ -348,24 +338,27 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       } else if (isReconnecting) {
         navigate(state.gameRun ? 'prep' : 'home');
       }
+      state.bootstrapReady = true;
+      return true;
     } catch (error) {
-      // 401 "Authentication required" is an expected state (expired/invalid
-      // session) — silently redirect to auth instead of flashing an error.
-      if (!/authentication required/i.test(error.message)) {
-        state.error = error.message;
+      if (!current()) return false;
+      if (error.status === 401) {
+        clearSessionState();
+        state.loading = false;
+        state.showLoading = true;
+        navigate('auth', {}, { replaceHistory: true, skipTransition: true });
+      } else {
+        // Transport errors (including navigation aborts) say nothing about
+        // the validity of the key. Keep the URL and wait for an explicit retry.
+        state.bootstrapFailed = true;
       }
-      state.bootstrap = null;
-      state.friends = [];
-      state.leaderboard = [];
-      state.wikiHome = null;
-      state.builderItems = [];
-      clearSessionState();
-      navigate('auth');
+      return false;
     } finally {
       if (loadingTimer) clearTimeout(loadingTimer);
-      state.loading = false;
-      state.showLoading = false;
-      state.bootstrapReady = Boolean(state.sessionKey);
+      if (current()) {
+        state.loading = false;
+        state.showLoading = false;
+      }
     }
   }
 
@@ -498,6 +491,9 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   async function logout() {
     clearAuthPoll();
     const sessionKey = state.sessionKey;
+    bootstrapRevision++;
+    state.bootstrapFailed = false;
+    state.loading = state.showLoading = true;
     state.error = '';
     if (sessionKey) {
       try {
@@ -508,6 +504,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
         // already expired or the network request fails.
       }
     }
+    if (!ownsSession(sessionKey)) return;
     clearSessionState();
     state.loading = false;
     state.showLoading = true;
@@ -538,7 +535,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       // here briefly re-renders the character list between the click and the
       // round-1 prep redirect, which reads as a route flicker.
       if (wasFirstPick) return { wasFirstPick };
-      await refreshBootstrap();
+      if (!await refreshBootstrap()) return { wasFirstPick, failed: true };
       return { wasFirstPick };
     } catch (error) {
       state.error = error.message || 'Could not save character';
@@ -557,7 +554,6 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
         tutorial: state.bootstrap.settings.tutorial
       });
       if (refresh) await refreshBootstrap();
-      else clearCachedBootstrap();
     } catch (error) {
       state.error = error.message || 'Could not save settings';
     }
