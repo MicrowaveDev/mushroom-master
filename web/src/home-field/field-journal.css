@@ -1,0 +1,90 @@
+/* Keep the standalone playback window outside the reading layout. */
+.field-dialog.journal-open:not(:has([data-page=playback])) {
+  width: min(548px, var(--span));
+}
+.journal-open .field-panel:is([data-page=profile],[data-page=record]) {
+  font: 500 1rem/1.4 'Woodland Nunito', Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  --reading-action: 800 .9375rem/1.2 'Woodland Nunito', Arial, sans-serif;
+}
+.journal-open .field-panel:is([data-page=profile],[data-page=record]) :is(button,select,summary) {
+  font: var(--reading-action);
+  overflow-wrap: anywhere;
+}
+.journal-open .field-record { container-type: inline-size; gap: 8px; }
+.journal-open .field-panel .field-record [role=group] {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  align-items: stretch;
+  gap: 4px;
+}
+.journal-open .field-panel .field-record [role=group] button { min-width: 0; font: var(--reading-action); }
+.journal-open .field-record [role=group] button[aria-pressed=true] {
+  background: linear-gradient(#ffe6a0,#ffba53);
+  color: #452710;
+}
+.journal-open .field-panel .journal-row :is(h3,.profile-character-name),
+.journal-open .field-record .field-scroll h4 {
+  font: 700 1.25rem/1.15 'Woodland Alegreya', Georgia, serif;
+}
+.journal-open .field-panel .journal-row > * { min-width: 0; }
+.journal-open .field-record small { font: 500 .875rem/1.3 'Woodland Nunito', Arial, sans-serif; }
+.journal-open .field-record .profile-header { margin: 4px 0 8px; }
+.journal-open .field-record .profile-header button { max-width: 42%; flex: none; }
+.journal-open #field-stats { gap: 4px; }
+.journal-open #field-stats button { background: transparent; border-color: transparent; color: var(--mist); }
+.journal-open .field-panel .field-values {
+  background: none;
+  gap: 0;
+  padding: 6px 0;
+  font-size: .875rem;
+  text-align: center;
+}
+.journal-open .field-panel .field-values div { padding: 0; }
+.journal-open .field-panel .field-values b,
+.journal-open .field-record .journal-score b {
+  font: 800 1.5rem/1.15 'Woodland Nunito', Arial, sans-serif;
+  color: var(--honey);
+  margin: 0;
+}
+.journal-open .field-panel .journal-row.journal-rank .season-rank-emblem img { width: 56px; height: 56px; }
+.journal-open .field-record progress {
+  display: block;
+  appearance: none;
+  border: none;
+  background: #001e1b;
+  border-radius: 5px;
+  height: 10px;
+  margin: 4px 0 10px;
+  overflow: hidden;
+}
+.journal-open progress::-webkit-progress-bar { background: #001e1b; }
+.journal-open progress::-webkit-progress-value { background: var(--honey); }
+.journal-open progress::-moz-progress-bar { background: var(--honey); }
+.journal-open .field-record [data-run] { gap: 6px; }
+.journal-open .field-record [data-run] small { display: block; margin-top: 4px; }
+.journal-open .field-record [data-run] .journal-score { flex: 0 0 6em; font-size: .875rem; }
+.journal-open .field-record :is(summary,button).journal-row::after { flex-basis: 20px; line-height: 20px; }
+@media (max-width: 540px) {
+  .journal-open .field-panel:is([data-page=profile],[data-page=record]) {
+    --reading-action: 800 .875rem/1.2 'Woodland Nunito', Arial, sans-serif;
+  }
+}
+@container (max-width: 18rem) {
+  .journal-open .field-panel .field-record [role=group] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .journal-open .field-panel .field-record .profile-header { display: grid; grid-template-columns: 46px minmax(0,1fr); }
+  .journal-open .field-panel .field-record .profile-header button { grid-column: 2; justify-self: start; max-width: 100%; margin: 0; }
+}
+.journal-open .field-panel .journal-row.journal-rank { border: 0; }
+.journal-open .field-panel .field-values div + div { padding-left: 0; }
+.journal-open .field-panel .journal-row.journal-rank h3 { font-size: 1.75rem; }
+.journal-open:not(:has([data-page=playback])) > header h2 {
+  font: 700 1.75rem/1.15 'Woodland Alegreya', Georgia, serif;
+}
+@media (max-width: 540px) {
+  .journal-open:not(:has([data-page=playback])) > header h2 { font-size: 1.5rem; }
+}
+
+.journal-open .field-record summary > strong + span { flex: none; white-space: nowrap; }
+.journal-open .field-record summary > strong { flex: 1; }
+.journal-open .field-panel summary.journal-row { padding-right: 10px; }

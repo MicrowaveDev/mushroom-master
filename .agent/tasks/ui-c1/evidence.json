@@ -1,0 +1,89 @@
+{
+  "stage": "C1",
+  "issue": 11,
+  "base": "fc4838e74dbf3055a372c818a21ec593c05d7158",
+  "before": "7012552026d9153cd33ec4bd9d4e97dedca32373",
+  "core": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "revision": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "commands": [
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh before",
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh after"
+      ],
+      "proof": [
+        "raw/before.log",
+        "raw/after.log",
+        "raw/before/ru-348-620-100-Overview.png",
+        "raw/after/ru-348-620-100-Overview.png",
+        "raw/after/ru-390-844-100-Season.png",
+        "raw/after/en-1440-900-125-History.png"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "commands": [
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh after",
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh unit"
+      ],
+      "proof": [
+        "raw/unit.log",
+        "raw/after.log",
+        "tests/game/journal-copy.test.js",
+        "raw/after/ru-348-620-125-Overview.png",
+        "raw/after/ru-348-620-125-Season.png",
+        "raw/after/en-375-667-125-Season.png"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "commands": [
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh browser"
+      ],
+      "proof": [
+        "tests/game/home-field-journal.spec.js",
+        "raw/browser.log",
+        "raw/flow/390-ru-history.png",
+        "raw/flow/390-ru-record.png",
+        "raw/flow/1440-en-awards.png",
+        "raw/flow/1440-en-replay.png",
+        "raw/menu/390-ru-menu.png"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "commands": [
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh before",
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh after",
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh unit",
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh browser"
+      ],
+      "proof": [
+        "raw/browser.log",
+        "raw/after.log",
+        "raw/ordinary.log",
+        "raw/after-build.log",
+        "raw/unit.log",
+        "raw/bundles.sha256",
+        "raw/flow/375-empty.png",
+        "raw/flow/390-ru-loading.png",
+        "raw/flow/390-ru-retry.png",
+        "raw/flow/1440-en-unavailable.png"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "commands": [
+        "env -i PATH=\"$PATH\" HOME=\"$HOME\" bash .agent/tasks/ui-c1/run.sh browser"
+      ],
+      "proof": [
+        "handoff.md",
+        "raw/browser.log",
+        "web/src/home-field/FieldJournal.js",
+        "raw/flow/390-ru-finish.png",
+        "raw/flow/1440-en-bags.png"
+      ]
+    }
+  }
+}

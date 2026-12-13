@@ -6,6 +6,10 @@ import { RunSummaryScreen } from '../pages/RunSummaryScreen.js';
 import { ReplayScreen } from '../pages/ReplayScreen.js';
 import { useReplay } from '../composables/useReplay.js';
 import { createMushroomGameApiClient } from '../api.js';
+import { journalCopy } from './journal-copy.js';
+if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
+  import('./field-journal.css');
+}
 
 export const FieldJournal = {
   components: { ProfileScreen, AchievementBadge, SeasonRankEmblem },
@@ -15,6 +19,7 @@ export const FieldJournal = {
     return { icon: new URL('./woodland/journal.png', import.meta.url).href, tab: 'Overview', mode: '', opened: { Overview: true } };
   },
   computed: {
+    copy() { return journalCopy(this.state.lang); },
     runs() {
       return (this.state.bootstrap.gameRunHistory || [])
         .filter(run => !this.mode || run.mode === this.mode)
@@ -31,11 +36,6 @@ export const FieldJournal = {
       <ProfileScreen :state="state" :t="t" :get-mushroom="getMushroom" :portrait-position="portraitPosition">
         <template #content="model">
           <section v-show="tab === 'Overview'" class="field-scroll" :aria-label="t.journalOverview">
-            <div class="journal-row profile-header">
-              <img :src="icon" alt="">
-              <div><h3>{{ model.playerName }}</h3><small v-if="model.playerHandle">#{{ model.playerHandle }}</small></div>
-              <button @click="model.shareProfile">{{ model.shareState ? t.shareProfileCopied : t.shareProfile }}</button>
-            </div>
             <div id="field-stats">
               <p>{{ t.homeFieldDrawerStats }} · {{ status }}</p>
               <div class="field-values">
@@ -43,13 +43,18 @@ export const FieldJournal = {
               </div>
               <button @click="$emit('journey', $event.currentTarget)">{{ journey }}</button>
             </div>
+            <div class="journal-row profile-header">
+              <img :src="icon" alt="">
+              <div><h3>{{ model.playerName }}</h3><small v-if="model.playerHandle">#{{ model.playerHandle }}</small></div>
+              <button :aria-label="model.shareState ? t.shareProfileCopied : t.shareProfile" @click="model.shareProfile">{{ model.shareState ? t.shareProfileCopied : copy.share }}</button>
+            </div>
             <h4>{{ t.profileCharacters }}</h4>
             <p v-if="!model.playedCharacters.length" class="profile-characters--empty">{{ t.profileCharactersEmpty }}</p>
             <details v-for="hero in model.playedCharacters" :key="hero.id">
               <summary tabindex="0" class="journal-row">
                 <img class="forest-portrait" :src="hero.portraitUrl" alt="">
                 <div><strong class="profile-character-name">{{ hero.name }}</strong><br>{{ t.level }} {{ hero.level }}</div>
-                <span>{{ hero.winRate }}% · {{ t.runWinRate }}</span>
+                <span>{{ hero.winRate }}%<br><small>{{ t.runWinRate }}</small></span>
               </summary>
               <p>{{ t.wins }} {{ hero.wins }} · {{ t.losses }} {{ hero.losses }} · {{ t.draws }} {{ hero.draws }}</p>
               <p>{{ hero.levelCurrent }} / {{ hero.isMaxLevel ? 'MAX' : hero.levelNext }} · {{ hero.passiveName }}</p>
@@ -57,16 +62,18 @@ export const FieldJournal = {
             </details>
           </section>
           <section v-if="opened.Season" v-show="tab === 'Season'" class="field-scroll" tabindex="0" :aria-label="t.journalSeason">
-            <div class="journal-row">
-              <SeasonRankEmblem :rank-id="model.season.id" :size="76" />
-              <div><small>{{ model.season.seasonName }}</small><h3>{{ model.season.name }}</h3></div>
+            <div class="journal-row journal-rank">
+              <SeasonRankEmblem :rank-id="model.season.id" :size="56" />
+              <div><h3>{{ model.season.name }}</h3><strong>{{ copy.points(model.season.totalPoints) }}</strong></div>
             </div>
-            <strong>{{ model.season.totalPoints }} {{ t.seasonPoints }}</strong>
             <progress max="100" :value="model.season.progress" :aria-label="t.seasonLevel"></progress>
-            <p>{{ model.season.isMax ? t.seasonMaxLevel : model.season.pointsToNext + ' ' + t.seasonPointsToNext + ' ' + model.season.nextName }}</p>
-            <h4>{{ t.seasonPeakRank }} · {{ model.season.peakName }} ({{ model.season.peakPoints }})</h4>
-            <p>{{ model.season.seasonTheme }}</p>
+            <strong>{{ model.season.isMax ? t.seasonMaxLevel : copy.next(model.season.pointsToNext, model.season.nextName) }}</strong>
+            <p>{{ t.seasonPeakRank }} · {{ model.season.peakName }} · {{ copy.points(model.season.peakPoints) }}</p>
             <p>{{ t.seasonRulesHint }}</p>
+            <details>
+              <summary class="journal-row"><strong>{{ copy.theme }} · {{ model.season.seasonName }}</strong></summary>
+              <p>{{ model.season.seasonTheme }}</p>
+            </details>
           </section>
           <section v-if="opened.Awards" v-show="tab === 'Awards'" class="field-scroll" tabindex="0" :aria-label="t.achievementJournal">
             <p v-if="!state.bootstrap.season?.achievements?.length">{{ t.achievementEmpty }}</p>
@@ -98,8 +105,8 @@ export const FieldJournal = {
           <button v-for="run in runs" :key="run.id" class="journal-row" :data-run="run.id"
             @click="$emit('record', run.id, $event.currentTarget)">
             <img v-if="run.ourImage" class="forest-portrait" :src="run.ourImage" alt="">
-            <span>{{ run.ourName }} · {{ run.modeLabel }}<br><small>{{ run.dateLabel }}</small></span>
-            <span>{{ run.outcomeLabel }}<br>{{ run.wins }} : {{ run.losses }}</span>
+            <span>{{ run.ourName }}<small>{{ run.modeLabel }} · {{ run.dateLabel }}</small></span>
+            <span class="journal-score"><b>{{ run.wins }} : {{ run.losses }}</b>{{ run.outcomeLabel }}</span>
           </button>
         </section>
       </template>
@@ -198,7 +205,7 @@ export const JournalDetail = {
       <template #content="{ summary }">
         <div class="journal-row" data-testid="run-summary">
           <img v-if="summary.character" :src="summary.character.imageSrc" class="forest-portrait" alt="">
-          <div><h3>{{ summary.character?.name }}</h3>{{ summary.outcome.label }}</div>
+          <div><h3>{{ summary.outcome.label }}</h3>{{ summary.character?.name }}</div>
         </div>
         <div class="field-values">
           <div v-for="item in summary.stats" :key="item.key"><b>{{ item.value }}</b>{{ item.key === 'losses' ? t.losses : item.label }}</div>

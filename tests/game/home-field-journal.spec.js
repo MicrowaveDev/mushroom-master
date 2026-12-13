@@ -4,7 +4,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const shots = path.join(repoRoot, '.agent/tasks/home-field-h5/raw/frames');
+const shots = path.join(repoRoot, process.env.JOURNAL_SHOTS || 'tmp/journal-frames');
 
 async function capture(page, name) {
   const dialog = page.getByRole('dialog');
@@ -56,8 +56,16 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
           onClick(fn) { window.back = fn; }, offClick() {}, show() {}, hide() {}
         } } };
       },user.sessionKey);
+      // Only enable the local test server gate. Exercise the normal pilot URL.
+      await page.route('**/api/bootstrap', async route => {
+        const response = await route.fetch();
+        const json = await response.json();
+        json.data.homeField.enabled = true;
+        await route.fulfill({ response, json });
+      });
       const visit = async () => {
-        await page.goto('/home?field=1');
+        await page.goto('/home');
+        expect(new URL(page.url()).search).toBe('');
         await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy','false');
         await page.addStyleTag({content:':root { --tg-content-safe-area-inset-top:24px; --tg-safe-area-inset-bottom:12px; --tg-content-safe-area-inset-left:4px; --tg-safe-area-inset-right:4px }'});
       };
@@ -108,6 +116,10 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         await shot('overview');
         await tab('Season');
         await expect(page.locator('dialog progress')).toBeVisible();
+        await expect(page.locator('.journal-rank')).toContainText(lang === 'ru' ? /\d+ очк/ : /\d+ point/);
+        const theme = page.locator('dialog summary:visible');
+        await press(theme);
+        await expect(theme.locator('..').locator('p')).toBeVisible();
         await shot('season');
         await tab('Awards');
         await expect(page.locator('[data-earned=true]').first()).toBeVisible();
@@ -125,12 +137,16 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         const scroll = () => list.evaluate(el => el.scrollTop);
         const y = await scroll();
         expect(y).toBeGreaterThan(0);
+        await expect(record.locator('.journal-score b')).toHaveText(/\d+ : \d+/);
         await shot('history');
         if (lang === 'ru') {
           const release = Promise.withResolvers();
           await page.route('**'+route,async r => { await release.promise; await r.fulfill({status:503,body:'{}'}); },{times:1});
           await press(record);
-          try { await expect(page.locator('dialog [role=status]')).toBeVisible(); }
+          try {
+            await expect(page.locator('dialog [role=status]')).toBeVisible();
+            await shot('loading');
+          }
           finally { release.resolve(); }
           await expect(page.locator('dialog [role=alert]')).toBeVisible();
           await shot('retry');

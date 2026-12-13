@@ -1,0 +1,41 @@
+{
+  "stage": "C1",
+  "issue": 11,
+  "base": "fc4838e74dbf3055a372c818a21ec593c05d7158",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "/root/review_c1",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "33e10d60094d3e16cbd2056fbe76cb889a834d3a68f34fb8c21805b720150211",
+  "verifiedFiles": 603,
+  "verdict": "PASS",
+  "scope": "Локальный C1. Независимо проверены 603 хеша, 39 файлов сборок и 289 пар PNG/JSON. verify.py, git diff --check и тест склонений прошли. Блокирующих замечаний нет.",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": ["raw/before/ru-348-620-125-Overview.png","raw/after/ru-348-620-125-Overview.png","raw/after/ru-390-844-100-Season.png","raw/after/en-1440-900-125-History.png"],
+      "finding": "Статистика над профилем, ранг и шкала над пояснениями, счёт выделен и выровнен."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": ["raw/after/ru-348-620-125-Overview.png","raw/after/ru-348-620-125-Season.png","matrix.mjs","tests/game/journal-copy.test.js"],
+      "finding": "Длинные имя и идентификатор читаемы, кнопка под ними. Формы «24 очка», «1 очко», «41 очко» корректны."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": ["raw/flow/375-ru-awards.png","raw/flow/390-en-record.png","raw/flow/390-ru-replay.png","tests/game/home-field-journal.spec.js:129–255"],
+      "finding": "Доступны награды, запись и повтор. Проверки восстанавливают фокус, фильтр и точный scrollTop после Back, чтение не начисляет награды."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": ["raw/browser.log","raw/unit.log","raw/after.log","raw/flow/390-ru-retry.png","raw/menu/390-ru-menu.png","read.mjs"],
+      "finding": "679/679 модульных и 15/15 итоговых E2E по логам, обе сборки, 8 проверок Classic, пилот без query. Проверены 503 с повтором, пустая история и недоступный бой, обе локали и все размеры."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": ["handoff.md","web/src/home-field/FieldJournal.js:206–209"],
+      "finding": "В JournalDetail изменена только иерархия исхода и имени в записи. Воспроизведение и управление оставлены B2."
+    }
+  },
+  "optional": ["P3 для координатора. В docs/user-flows.md:816 сохранён исторический каталог H5. Запуск home-field-journal.spec.js без JOURNAL_SHOTS теперь пишет в tmp/journal-frames. При обновлении справки стоит различить исторические кадры и текущий путь."],
+  "limits": "Полный E2E и физический Telegram за рамками этой приёмки."
+}
