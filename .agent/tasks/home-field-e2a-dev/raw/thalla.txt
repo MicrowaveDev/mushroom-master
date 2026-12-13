@@ -1,0 +1,46 @@
+
+> telegram-mushroom-archiver@1.0.0 game:test:e2e
+> node app/scripts/runners/run-game-playwright.js --suite=e2e
+
+[game:test:e2e] backend port 3321
+[game:test:e2e] frontend port 4374
+[1A[2K[2m[WebServer] [22m(node:6309) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:6357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:6404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m[33m[INEFFECTIVE_DYNAMIC_IMPORT] Warning:[0m vendor/backpack-game-core/src/vue/components/ArtifactGridBoard.js is dynamically imported by vendor/backpack-game-core/src/vue/pages/HomeScreen.js but also statically imported by vendor/backpack-game-core/src/vue/components.js, vendor/backpack-game-core/src/vue/components/HomeSocialSidebar.js, dynamic import will not move module into another chunk.
+[2m[WebServer] [22m
+[2m[WebServer] [22m[plugin builtin:vite-reporter] [33m[1m
+[2m[WebServer] [22m(!) Some chunks are larger than 500 kB after minification. Consider:
+[2m[WebServer] [22m- Using dynamic import() to code-split the application
+[2m[WebServer] [22m- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[2m[WebServer] [22m- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[0m[39m
+
+[1A[2K[2m[WebServer] [22m(node:6598) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:6952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 5 tests using 1 worker
+
+[1A[2K(node:7263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:7263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/5] tests/game/home-field-thalla.spec.js:45:3 › [Req 15-A] [Req 15-G] lantern idle, redirect, stop and resume mobile
+[1A[2K[2/5] tests/game/home-field-thalla.spec.js:45:3 › [Req 15-A] [Req 15-G] lantern idle, redirect, stop and resume desktop
+[1A[2K[3/5] tests/game/home-field-thalla.spec.js:85:3 › [Req 15-I] still pose and one-step travel · system
+[1A[2K[4/5] tests/game/home-field-thalla.spec.js:85:3 › [Req 15-I] still pose and one-step travel · app
+[1A[2K[5/5] tests/game/home-field-thalla.spec.js:95:1 › [Req 15-A] [Req 15-K] switch during Arena walk drops draft and pending action
+[1A[2K  5 passed (16.9s)

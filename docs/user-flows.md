@@ -154,7 +154,14 @@ Development checkpoint D (same entry, simulated Arena in controls spec)
   Screenshots: .agent/tasks/home-field-d/raw/screenshots/{hud,stats,journey}-{mobile,desktop}.png
   E1 interface: .agent/tasks/home-field-d/handoff.md
 
-Development checkpoint E1 (real runs, development marker)
+Development checkpoint E2a-dev (same authenticated entry as E1)
+  [Req 15-A/G/I] Select Thalla. Check the lantern, idle and walk, reverse and stop.
+  Either reduced-motion preference freezes the sprite and skips travel animation.
+  Switch via Classic to another hero for the original marker. Draft gait remains open in #12.
+  Test: PLAYWRIGHT_SPEC=home-field-thalla.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/home-field-e2a-dev/raw/screenshots/{mobile,desktop}-{idle,walk,reverse,stop}.png
+
+Development checkpoint E1 (real runs)
   Start with npm run game:start and open /home?field=1 after login and character selection.
   [Req 15-K] Walk into Arena or use the shortcut to start solo. Wait for prep.
   Back returns to the meadow. Reload and use Continue to reopen the same run.

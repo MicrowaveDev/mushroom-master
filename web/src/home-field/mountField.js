@@ -1,4 +1,5 @@
 import './field.css';
+import draftUrl from './dev/thalla-draft.png';
 import { radius } from '../../../app/shared/home-field/geometry.js';
 import { createWalk } from './navigation/walk.js';
 import { bindInput } from './navigation/input.js';
@@ -7,6 +8,9 @@ import map from '../../../app/shared/home-field/home-field-map.json';
 import registry from '../../../app/shared/home-field/home-field-assets.json';
 import { fieldCamera } from './camera.js';
 
+// Only loaded by the development/test playground. Draft gait tracked in #12.
+const draft = 'thalla-draft';
+const rows = { down: 0, up: 1, left: 2, right: 3 };
 const terrain = map.layers.find(layer => layer.id === 'terrain').tiles;
 const objects = map.layers.find(layer => layer.id === 'objects').objects;
 const marker = 'mushroom_cap_red_spotted';
@@ -32,6 +36,9 @@ function light(scene, key, stops) {
 
 class Meadow extends Phaser.Scene {
   preload() {
+    if (this.game.hero() === 'thalla') {
+      this.load.image(draft, draftUrl);
+    }
     const ids = new Set([...terrain, ...objects].map(item => item.assetId));
     ids.add(marker);
     for (const asset of registry.assets) {
@@ -75,21 +82,48 @@ class Meadow extends Phaser.Scene {
     }
 
     this.textures.get(marker).add('player', 0, ...frames.player);
+    if (this.textures.exists(draft)) {
+      // Exclude only the eight transparent side columns so the bounds fit at both walk limits.
+      const sheet = this.textures.get(draft);
+      for (let i = 0; i < 32; i++) sheet.add(i, 0, (i % 8) * 64 + 8, Math.floor(i / 8) * 64, 48, 64);
+    }
     const { x, y } = map.spawn;
     const halo = this.add.image(x, y - 46, 'gold').setAlpha(0.45).setDepth(y - 2);
-    const shadow = this.add.ellipse(x, y, 112, 26, 0x213521, 0.36).setDepth(y - 1);
+    const shadow = this.add.ellipse(x, y, 112, 26, 0x213521, 0.36).setName('shadow').setDepth(y - 1);
     const player = this.add.image(x, y, marker, 'player').setName('player').setOrigin(0.5, 1).setDepth(y);
     const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(2000);
     const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
     this.game.unbindInput = bindInput(this, walk);
     const field = this.game.canvas.closest('.field-window');
-    const paint = () => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const clearance = y - Math.max(...gates.map(({ sprite }) => sprite.getBounds().bottom));
+    let draftScale;
+    let pose;
+    let elapsed = 0;
+    const paint = (delta = 0, moving = false, reduced = false) => {
       const { x, y } = walk.foot;
-      const scale = player.scale;
+      const thalla = this.game.hero() === 'thalla' && this.textures.exists(draft);
+      const row = rows[walk.foot.facing];
+      const next = thalla ? row * 8 + (moving ? 2 : 0) : null;
+      elapsed = reduced || next !== pose ? 0 : elapsed + delta;
+      pose = next;
+      const frame = thalla ? pose + Math.floor(elapsed / (moving ? 150 : 600)) % (moving ? 6 : 2) : 'player';
+      if (delta && player.frame.name === frame && x === player.x && y === player.y) return;
+      const zoom = this.view.zoom;
+      field.classList.toggle('field-thalla', thalla);
+      const scale = Phaser.Math.Clamp(52 / (150 * zoom), 0.62, 1.28);
+      if (thalla) {
+        // Sheet 3 has 56 visible pixels and two transparent rows below the feet.
+        if (player.texture.key !== draft || player.frame.name !== frame) player.setTexture(draft, frame);
+        player.setOrigin(0.5, 62 / 64).setScale(draftScale);
+      } else {
+        if (player.texture.key !== marker) player.setTexture(marker, 'player');
+        player.setOrigin(0.5, 1).setScale(scale);
+      }
       player.setPosition(x, y).setDepth(y);
-      halo.setPosition(x, y - 50 * scale).setScale(scale).setDepth(y - 2);
-      shadow.setPosition(x, y - 7 * scale).setScale(scale).setDepth(y - 1);
-      field.classList.toggle('field-near', y < 750 || Boolean(debug && (x !== map.spawn.x || y !== map.spawn.y)));
+      halo.setVisible(!thalla).setPosition(x, y - 50 * scale).setScale(scale).setDepth(y - 2);
+      shadow.setPosition(x, thalla ? y : y - 7 * scale).setScale(thalla ? 0.21 * draftScale : scale).setDepth(y - 1);
+      field.classList.toggle('field-near', y < (thalla ? map.spawn.y : 750) || Boolean(debug && (x !== map.spawn.x || y !== map.spawn.y)));
       if (!debug) return;
       const line = 1.5 / this.view.zoom;
       debug.clear().lineStyle(line, 0xffffff);
@@ -106,16 +140,19 @@ class Meadow extends Phaser.Scene {
       debug.lineStyle(line, 0xffff00).strokeCircle(x, y, radius).fillStyle(0xffff00).fillCircle(x, y, 5);
     };
     this.events.on('update', (_, delta) => {
-      walk.update(delta);
-      if (walk.foot.x !== player.x || walk.foot.y !== player.y) paint();
+      const reduced = motion.matches || document.documentElement.classList.contains('reduced-motion');
+      // Consume the finite path in one update, retaining collision and gate sweeps.
+      walk.update(reduced ? Infinity : delta);
+      const moved = walk.foot.x !== player.x || walk.foot.y !== player.y;
+      paint(delta, !reduced && moved && !!walk.target, reduced);
     });
     const layout = ({ width, height }) => {
       const center = map.camera.initialTarget;
       const view = this.view = fieldCamera(width, height, center);
       this.cameras.main.setZoom(view.zoom).centerOn(center.x, center.y);
-      // The development marker stays readable at phone scale.
-      const scale = Phaser.Math.Clamp(52 / (150 * view.zoom), 0.62, 1.28);
-      player.setScale(scale);
+      // Match the compact caption line box plus borders, padding and rounding.
+      const caption = 1.1 * Phaser.Math.Clamp(width * 0.034, 12, 19) + 5;
+      draftScale = Math.max(0.5, Math.min(4, 80 / (56 * view.zoom), (clearance - caption / view.zoom) / 62));
       paint();
       const targets = gates.map(({ sprite, labelKey }) => ({
         id: sprite.name, labelKey, ...view.bounds(sprite.getBounds())

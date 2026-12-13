@@ -53,6 +53,12 @@
   box-shadow: 0 2px 4px #1d291d55;
 }
 
+/* Leave room below the captions for Thalla at phone scale. */
+.field-thalla .field-gate span {
+  line-height: 1.1;
+  padding-block: 1px;
+}
+
 .field-gate--arena span {
   background: #773820;
 }

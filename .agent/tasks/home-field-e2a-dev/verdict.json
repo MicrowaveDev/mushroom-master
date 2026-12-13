@@ -1,0 +1,20 @@
+{
+  "stage": "E2a-dev",
+  "issue": 11,
+  "reviewer": "review_e2a_dev",
+  "base": "e4c5824fb50190ba4380ae293328ab3f30364ce3",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "2919ff029e1b1d03bace1c484aafcf44bd757d9919845aa0509e56b5c264c2c3",
+  "verification": "107/107",
+  "verdict": "PASS",
+  "criteria": {
+    "AC1": {"status":"PASS","proof":["raw/inputs.json","exclusion.py","HomeScreen.js:61–63","HomeField.js:82–89"],"finding":"Все входные хеши совпали. PNG идентичен исходному. Повторный поиск в dist и public не обнаружил файла, байтов или ссылки."},
+    "AC2": {"status":"PASS","proof":["raw/mobile.json","raw/desktop.json","mountField.js:101–123"],"finding":"Оба idle-кадра, 26–31 вправо, разворот влево, остановка и возобновление вверх и вниз. Все 231 наблюдение согласованы с направлением."},
+    "AC3": {"status":"PASS","proof":["raw/screenshots/{mobile,desktop}-{idle,walk,reverse,stop}.{json,png}"],"finding":"Просмотрены обе последовательности после JSON. Высота 79,63 и 80 CSS px. Все 32 кадра имеют базовую линию 62 и прозрачные боковые поля. Отдельная тень, доступные кнопки. Все 38 sidecar без ошибок."},
+    "AC4": {"status":"PASS","proof":["home-field-thalla.spec.js:95","raw/regression/playable/{mobile,desktop}.json","raw/regression.txt"],"finding":"После смены героя прежний маркер без текстуры Тхаллы и цели. Один старт, продолжение того же забега. Независимо воспроизведены отмена при смене героя и перенаправление Arena → Journey с единственным входом в Journey."},
+    "AC5": {"status":"PASS","proof":["mountField.js:142–148","home-field-thalla.spec.js:85","raw/thalla.txt"],"finding":"Системная и игровая настройки проверены по отдельности. Мгновенное прохождение маршрута со статичной позой."},
+    "AC6": {"status":"PASS","proof":["raw/regression.txt","raw/thalla.txt","raw/unit.txt","raw/build.txt","regress.sh"],"finding":"30 регрессионных, 5 новых браузерных и 672 модульных проверки, production build. Изоляция вывода подтверждена."}
+  },
+  "findings": [],
+  "notes": "Повторный поиск охватил 675 файлов public вместо исходных 674 из-за постороннего тестового PNG gacha-plan/admin_promote_season. На результат исключения Тхаллы это не влияет. Устройства проверялись в эмуляции. C AC6 и #12 остаются открытыми, разрешения на production нет."
+}

@@ -1,0 +1,43 @@
+{
+  "a1": {
+    "path": ".agent/tasks/home-field-a1/verdict.json",
+    "sha256": "fe9fdbf2a231143d4f5b3beca6ee285f63dbe83c9c19c703a250e56c538e27f0",
+    "verdict": "PASS"
+  },
+  "a2": {
+    "path": ".agent/tasks/home-field-a2/verdict.json",
+    "sha256": "931e07ecfe8a29ea8be48b10765c8bfa55ad18a6206f782e7b266259444b4a0d",
+    "verdict": "PASS"
+  },
+  "b": {
+    "path": ".agent/tasks/home-field-b/verdict.json",
+    "sha256": "68bf98e020f515c9df25501e4f58556d28bdaed72c6ad4d62fe4072786b20287",
+    "verdict": "PASS"
+  },
+  "d": {
+    "path": ".agent/tasks/home-field-d/verdict.json",
+    "sha256": "0c90047ecaaa508321f84057ff29f712a167ef7a6be4417073e91a3c9e961705",
+    "verdict": "PASS"
+  },
+  "e1": {
+    "path": ".agent/tasks/home-field-e1/verdict.json",
+    "sha256": "446868d8410ebd89e873ba24477ac8846759b861727ada27396a62bb5a0c11e9",
+    "verdict": "PASS"
+  },
+  "c": {
+    "path": ".agent/tasks/home-field-c/verdict.json",
+    "sha256": "a7b94b96a78d5055214bf6f12cb9d6a51ca9539cf11ceb96b5c229439319c91f",
+    "verdict": "BLOCKED"
+  },
+  "c/stride-6825060": {
+    "path": ".agent/tasks/home-field-c/stride-6825060/verdict.json",
+    "sha256": "23b7b289f4f5e658311acde068752414748f5888f765b3d1c6fa74b948e4d26a",
+    "verdict": "BLOCKED",
+    "AC6": {
+      "id": "AC6",
+      "status": "FAIL",
+      "evidence": "Профили №3, кадры 2–7, дополнительный оригинал №6",
+      "finding": "Противоход руки и перенос веса не подтверждены."
+    }
+  }
+}
