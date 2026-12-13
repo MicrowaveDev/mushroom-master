@@ -22,14 +22,14 @@ const copy = {
 
 export const FieldSquad = {
   name: 'FieldSquad',
-  props: ['state', 'page', 'actions', 't'],
+  props: ['firstPick', 'state', 'page', 'actions', 't'],
   emits: ['back', 'skins'],
   data() {
     return { preview: this.page.entry || this.state.bootstrap.activeCharacterId, skin: null, pending: false, failed: false };
   },
   computed: {
     labels() { return copy[this.state.lang]; },
-    roster() { return this.state.bootstrap.characters; },
+    roster() { return this.state.bootstrap.characters || this.state.bootstrap.mushrooms; },
     hero() { return this.roster.find(h => h.id === this.preview) || this.roster[0]; },
     current() { return this.hero.id === this.state.bootstrap.activeCharacterId; },
     progress() { return this.state.bootstrap.progression[this.hero.id] || {}; },
@@ -37,6 +37,10 @@ export const FieldSquad = {
     fitting() { return this.page.name === 'skins'; },
     equipped() { return this.progress.activePortrait || 'default'; },
     selected() { return this.skins.find(p => p.id === (this.skin ?? this.equipped)); },
+    note() {
+      if (this.firstPick) return this.warning ? this.t.entryClassic : this.t.entryHint;
+      return this.warning ? this.labels.warning : this.labels.hint;
+    },
     warning() {
       return !this.current && fieldMode({ ...this.state.bootstrap, activeCharacterId: this.hero.id }) !== 'field';
     }
@@ -45,7 +49,7 @@ export const FieldSquad = {
     replayPortraitConfig,
     confirm() {
       if (!this.current) this.actions.saveCharacter(this.hero.id);
-      this.$emit('back');
+      if (!this.firstPick) this.$emit('back');
     },
     async equip() {
       if (this.pending || !this.selected?.unlocked || this.selected.id === this.equipped) return;
@@ -87,10 +91,11 @@ export const FieldSquad = {
             <b v-if="h.id === state.bootstrap.activeCharacterId" aria-hidden="true">✓</b>
           </button>
         </div>
-        <p class="squad-note" role="status">{{ warning ? labels.warning : labels.hint }}</p>
+        <p class="squad-note" role="status">{{ note }}</p>
         <div class="squad-actions">
-          <button data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
-          <button class="squad-gold" data-testid="squad-confirm" @click="confirm">{{ current ? labels.done : labels.choose }}</button>
+          <button v-if="firstPick" @click="$emit('back')">{{ t.fieldBack }}</button>
+          <button v-else data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
+          <button class="squad-gold" data-testid="squad-confirm" @click="confirm">{{ firstPick ? t.entryStart : current ? labels.done : labels.choose }}</button>
         </div>
       </template>
       <template v-else>

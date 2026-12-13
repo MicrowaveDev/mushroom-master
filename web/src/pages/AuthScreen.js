@@ -2,6 +2,7 @@ import { AuthScreen as CoreAuthScreen } from '@microwavedev/backpack-game-core/v
 import { replayPortraitConfig } from '../replay-portrait-config.js';
 import { GoogleIdentityButton } from '@microwavedev/backpack-game-core/vue/components';
 
+const welcome = [{ id: 'house', src: new URL('../home-field/woodland/classic.png', import.meta.url).href }];
 const portraits = ['thalla', 'lomie', 'kirt'].map((id) => ({
   id,
   src: `/portraits/${id}/default.png`,
@@ -11,7 +12,7 @@ const portraits = ['thalla', 'lomie', 'kirt'].map((id) => ({
 export const AuthScreen = {
   name: 'MushroomAuthScreen',
   components: { CoreAuthScreen, GoogleIdentityButton },
-  props: ['state', 't', 'isLocalDevAuthEnabled'],
+  props: ['woodland', 'state', 't', 'isLocalDevAuthEnabled'],
   emits: ['login-telegram', 'login-browser', 'login-dev', 'cancel-telegram-code'],
   computed: {
     googleAuthEnabled() {
@@ -48,7 +49,51 @@ export const AuthScreen = {
       };
     }
   },
+  watch: {
+    'state.authCode'(code) {
+      if (!this.woodland) return;
+      if (!code) {
+        this.releaseCode();
+        this.$nextTick(() => this.$el.querySelector('.auth-cta')?.focus());
+        return;
+      }
+      history.pushState({ ...history.state, entryCode: true }, '');
+      this.telegram = window.Telegram?.WebApp?.BackButton;
+      this.telegram?.onClick(this.cancelCode);
+      this.telegram?.show();
+      window.addEventListener('popstate', this.popCode, true);
+      this.$nextTick(() => this.$el.querySelector('.auth-code-open')?.focus());
+    }
+  },
+  beforeUnmount() { this.releaseCode(); },
   methods: {
+    popCode(event) {
+      event.stopImmediatePropagation();
+      this.cancelCode();
+    },
+    cancelCode() { this.$emit('cancel-telegram-code'); },
+    releaseCode() {
+      window.removeEventListener('popstate', this.popCode, true);
+      this.telegram?.offClick(this.cancelCode);
+      this.telegram?.hide();
+      this.telegram = null;
+      if (!history.state?.entryCode) return;
+      // Successful login is already navigating. A late popstate must not
+      // redirect a returning player while bootstrap is still pending.
+      if (this.state.sessionKey) history.replaceState({}, '');
+      else history.back();
+    },
+    keydown(event) {
+      if (!this.woodland || !this.state.authCode) return;
+      if (event.key === 'Escape') this.cancelCode();
+      if (event.key !== 'Tab') return;
+      const items = this.$el.querySelectorAll('.auth-code-sheet a, .auth-code-sheet button:not(.auth-code-close)');
+      const first = items[0], last = items[items.length - 1];
+      if (event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    },
     googleLoginError() {
       this.state.error = this.state.lang === 'ru'
         ? 'Не удалось войти через Google. Попробуй ещё раз.'
@@ -61,7 +106,8 @@ export const AuthScreen = {
   template: `
     <core-auth-screen
       class="mushroom-auth-screen"
-      :portraits="portraits"
+      @keydown="keydown"
+      :portraits="woodland ? welcome : portraits"
       :locale="state.lang"
       :labels="labels"
       :catalog-counts="counts"
@@ -89,6 +135,6 @@ export const AuthScreen = {
     </core-auth-screen>
   `,
   data() {
-    return { portraits };
+    return { portraits, welcome };
   }
 };

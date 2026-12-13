@@ -1,0 +1,29 @@
+{
+  "stage": "H12",
+  "issue": 11,
+  "base": "efb35275fdba4de6bdcf2d5061a14eb913e175ea",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewer": "review_h12",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "manifestSha256": "a9e1996d28075fde2d02b08557d8120bc43c6c3e8a23558b36943cb9a68ad905",
+  "verifiedFiles": 170,
+  "verdict": "PASS",
+  "scope": "Локальная проверка Chromium. Telegram и Google эмулированы. Физические устройства и внешние провайдеры вне проверки.",
+  "verification": "Независимый ревьюер проверил 170/170 хешей, SHA-256 манифеста, обе базы, чистоту ядра, proof.py, git diff --check и текущие пары JSON/PNG. Серверы, сборки и тесты самостоятельно не запускал.",
+  "previousReview": {
+    "verdict": "CHANGES",
+    "manifestSha256": "718b2f322fe7c99f51d50fe74d095d6d0ca235ccfd7322677dd05f15965603b8",
+    "failed": ["AC1", "AC4"],
+    "resolution": "P1, преждевременный доступ к первому выбору на /characters. Исправлено и проверено повторно. См. problems.md."
+  },
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["web/src/main.js:209–229","tests/game/home-field-entry.spec.js:196","modes.mjs","raw/modes.log"],"finding":"Сверены 14 входных решений. При задержке /api/friends доступна только загрузка. Проверены новичок, кэш вернувшегося игрока и отключённое поле в closed-pilot без query."},
+    "AC2": {"status":"PASS","evidence":["raw/pilot/closed-pilot-auth-390-ru.png","modes.mjs"],"finding":"Статичный лес, одна иллюстрация, без Phaser и canvas до авторизации. В обычной сборке прежние портреты."},
+    "AC3": {"status":"PASS","evidence":["raw/entry/retry.png","raw/entry/code.png","raw/entry.log","raw/classic.log"],"finding":"Повтор после 503, четыре способа отменить вход по коду, фокус, имитация Telegram и Google, истёкшая сессия."},
+    "AC4": {"status":"PASS","evidence":["web/src/main.js:211–215,990–1026","raw/pilot/closed-pilot-{intro,pick}-*","raw/entry/preview-kirt.png"],"finding":"Первый выбор требует immersive и отсутствия обоих идентификаторов героя. Предупреждения видны до подтверждения. Портрет непрозрачен, фон и миниатюры его не перекрывают."},
+    "AC5": {"status":"PASS","evidence":["tests/game/home-field-entry.spec.js","raw/entry/{starting,tutorial,tutorial-shop}","raw/field.log"],"finding":"Один PUT и один POST, сумка и два предмета, тот же забег после reload. Просмотр, повторный выбор и восстановление не запускают новый забег."},
+    "AC6": {"status":"PASS","evidence":["proof.py","modes.mjs","raw/{before,pilot,entry}"],"finding":"67 пар PNG/JSON. Пересмотрены актуальные кадры на трёх размерах. На 375×667 с открытой подсказкой магазин доступен после прокрутки. Пропуск и готовность видны сразу."},
+    "AC7": {"status":"PASS","evidence":["raw/{unit,entry,field,classic,build,pilot}.log","docs/user-flows.md"],"finding":"675 модульных и 62 браузерные проверки по журналам, обе сборки, регистрация и документация."}
+  },
+  "findings": []
+}

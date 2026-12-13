@@ -1,0 +1,122 @@
+/* Static Flow A. The forest and safe frame are shared with the workshop. */
+.entry {
+  --ink: var(--cream);
+  --accent: var(--honey);
+  --muted: var(--mist);
+  --border: var(--edge);
+  --surface-strong: #faf4df;
+  font: 15px/1.35 Arial, sans-serif;
+}
+.entry .panel, .entry.panel {
+  border: 1px solid var(--edge);
+  border-top-color: #fff3bc;
+  border-radius: 24px;
+  color: var(--cream);
+  background: var(--shine), var(--glass);
+  box-shadow: inset 0 1px #d8ffdda1, 0 5px 14px #071d224a;
+  max-height: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@supports (backdrop-filter: blur(1px)) {
+  .entry .panel, .entry.panel { --glass: #00251eb0; backdrop-filter: blur(8px); }
+}
+.entry h2 {
+  margin: 0;
+  font: bold clamp(23px, 5vw, 30px)/1.15 Georgia, serif;
+  color: var(--honey);
+  text-align: center;
+}
+.entry :is(button:not(.squad-face), .auth-code-open) {
+  min-height: 46px;
+  border-radius: 17px;
+  font: bold 16px/1.2 Arial, sans-serif;
+  padding: 8px 12px;
+  background: var(--pine);
+  border: 1px solid var(--edge);
+  color: var(--cream);
+}
+.entry :is(.primary, button.squad-gold):not(.squad-face) {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#ffe6a0,#ffba53);
+  border: 2px solid #fff2bd;
+  color: #452710;
+  font-size: 18px;
+}
+.entry :is(button, a):focus-visible { outline: 3px solid #fff1a6; outline-offset: 2px; }
+.entry button:not(.primary,.squad-gold,.squad-face):hover { background: #144c40; }
+.entry button:not(.squad-face):active { background: #021f20; color: var(--cream); }
+.entry .auth-hero-card { gap: 10px; padding: 18px 20px 12px; }
+.entry .auth-eyebrow { margin: 0; color: var(--mist); }
+.entry .auth-portrait {
+  width: clamp(80px, 13dvh, 126px);
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+  box-shadow: none;
+}
+.entry .auth-tagline { color: var(--cream); font-size: 16px; }
+.entry .auth-features { gap: 6px; border-block: 1px solid var(--line); padding: 10px 0; }
+.entry .auth-features li { font-weight: bold; }
+.entry .auth-features li::before { width: 32px; height: 32px; background: center / contain no-repeat url(./woodland/friends.png); }
+.entry .auth-features li:nth-child(2)::before { background-image: url(/artifacts/ferment_phial.png); }
+.entry .auth-features li:nth-child(3)::before { background-image: url(/artifacts/opening_bell_spore.png); }
+.entry .auth-actions { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; gap: 8px; }
+.entry .auth-actions > :is(.auth-cta,.google-identity-button) { grid-column: 1/-1; }
+.entry .auth-actions button:not(.primary) { font-size: 14px; padding-inline: 6px; }
+.entry .auth-browser-note { font-size: 13px; color: var(--mist); }
+.entry .auth-lang-row { margin: 0; gap: 4px; }
+.entry .auth-lang-row button { opacity: 1; transition: none; min-width: 46px; border-color: transparent; background: transparent; }
+.entry .auth-lang-row button.active { background: #336652; color: var(--honey); border-color: var(--edge); }
+.entry:has(.auth-code-modal) .auth-hero-card, .entry .auth-code-close, .entry .auth-code-backdrop { display: none; }
+.entry .auth-code-modal { position: static; padding: 0; grid-template-columns: minmax(0,1fr); }
+.entry .auth-code-sheet { padding: 18px; grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere; }
+.entry .auth-code-sheet .eyebrow { color: var(--honey); font: bold 22px Georgia,serif; margin: 0; }
+.entry .auth-code-command-label a { display: inline-grid; align-items: center; min-height: 46px; }
+.entry .auth-code-sheet .muted { color: var(--mist); margin: 0; }
+.entry .onboarding-card { padding: clamp(16px,3vw,28px); }
+.entry .onboarding-body { align-items: center; }
+.entry .onboarding-step-num { background: #336652; color: var(--honey); border: 1px solid var(--edge); }
+.entry .onboarding-step strong { color: var(--cream); font-size: 17px; }
+.entry .onboarding-step p, .entry .onboarding-preview-caption { color: var(--mist); font-size: 14px; }
+.entry .onboarding-preview { background: none; padding: 0; border: 0; }
+.entry .onboarding-preview-roster { display: grid; width: 100%; grid-template-columns: repeat(3,1fr); }
+.entry .onboarding-preview-portrait {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/4;
+  border-radius: 14px;
+  border: 0;
+  background: #faf4df;
+  transform: none;
+}
+.entry.entry-pick, .entry.entry-empty { margin: auto; max-width: 548px; }
+.entry.entry-empty button { margin: 16px auto 0; }
+.entry .squad-actions button { min-height: 46px; }
+.entry .route-loading-spinner { animation: none; width: 80px; height: 80px; border: 0; background: url(./woodland/classic.png) center / contain no-repeat; }
+.game-application:has(.entry) .app-notification {
+  position: static;
+  background: #502c24;
+  color: #fff6da;
+  border: 1px solid #ffdf91;
+  margin: 4px auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width:720px) {
+  .entry .onboarding-body { grid-template-columns: 1fr; gap: 14px; }
+  .entry .onboarding-preview { order: -1; }
+  .entry .onboarding-preview-roster { grid-template-columns: repeat(6,1fr); gap: 5px; }
+  .entry .onboarding-preview-portrait { border-radius: 9px; }
+  .entry.entry-pick { padding: 12px; }
+}
+@media (max-height:760px) {
+  .entry .auth-hero-card { gap: 6px; padding: 10px 12px; }
+  .entry .auth-portrait { width: 62px; }
+  .entry .auth-features { padding: 5px 0; gap: 3px; }
+  .entry .auth-features li::before { width: 26px; height: 26px; }
+  .entry .auth-tagline { font-size: 14px; }
+  .entry .auth-actions button:not(.primary) { font-size: 14px; padding: 6px; }
+}

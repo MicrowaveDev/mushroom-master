@@ -1,3 +1,4 @@
+import { FirstPick } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
 import { fieldBuild, fieldMode, presentation } from './home-field/eligibility.js';
 import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
@@ -19,7 +20,7 @@ import { useDevTools } from './composables/useDevTools.js';
 import { useCustomization } from './composables/useCustomization.js';
 import { useTelegramWebApp } from './composables/useTelegramWebApp.js';
 import { createReducedMotionTracker } from './composables/useReducedMotion.js';
-import { GameShell } from '@microwavedev/backpack-game-core/vue/app';
+import { GameShell, createScreenRegistry } from '@microwavedev/backpack-game-core/vue/app';
 import { HistoryScreen, SupportAdminScreen } from '@microwavedev/backpack-game-core/vue/pages';
 import { TutorialPopup, HomeSocialSidebar as CoreHomeSocialSidebar } from '@microwavedev/backpack-game-core/vue/components';
 import { artifactFusionRecipes } from '../../app/shared/artifact-fusions.js';
@@ -65,12 +66,12 @@ const HomeSocialSidebar = { ...CoreHomeSocialSidebar, components: { ...CoreHomeS
 const loadArena = fieldBuild ? () => import('./home-field/Arena.js') : null;
 const Arena = loadArena ? defineAsyncComponent(loadArena) : null;
 const ReplayDuel = defineAsyncComponent(() => import('./components/ReplayDuel.js').then(m => m.ReplayDuel));
-const shellScreenRegistry = Object.freeze({});
+const shellScreenRegistry = createScreenRegistry();
 
 const App = {
   components: {
     ArtifactGridBoard, FighterCard, ReplayDuel, GameShell,
-    AuthScreen, OnboardingScreen, HomeScreen, CharactersScreen,
+    AuthScreen, OnboardingScreen, HomeScreen, CharactersScreen, FirstPick,
     AbandonDetails: {
       props: ['state', 't', 'formatDelta'],
       emits: ['cancel', 'confirm'],
@@ -205,14 +206,24 @@ const App = {
     // reducedMotion setting. Used by useGameState to gate View Transitions.
     // See docs/html5-ux-optimization-plan.md §V1 item 1.
     const motionTracker = createReducedMotionTracker();
+    // Cached player data can arrive before fresh eligibility. Only the
+    // non-interactive loading theme and auth are allowed during that gap.
+    const firstPick = computed(() => presentation(state).immersive &&
+      !state.bootstrap.activeMushroomId && !state.bootstrap.activeCharacterId &&
+      ['onboarding', 'characters'].includes(state.screen));
+    const entryTheme = computed(() => presentation(state).entry || firstPick.value ||
+      (state.startingFirstRun && presentation(state).immersive));
     const gs = useGameState(state, {
-      shouldAnimate: () => !motionTracker.getValue()
+      // A document cross-fade would superimpose the roster on the new portrait.
+      shouldAnimate: () => !motionTracker.getValue() && !entryTheme.value
     });
     const shellAuthStatus = computed(() => {
       if (state.screen === 'home-field-preview') {
         return state.sessionKey && state.bootstrap ? 'authenticated' : 'unauthenticated';
       }
       if (state.loading && state.showLoading) return 'loading';
+      // Bootstrap projects the player before it finishes resolving the destination.
+      if (state.sessionKey && !state.bootstrapReady && ['auth', 'onboarding', 'characters'].includes(state.screen)) return 'loading';
       if (state.sessionKey && state.bootstrap) return 'authenticated';
       if (!state.sessionKey) return 'unauthenticated';
       return 'loading';
@@ -324,6 +335,7 @@ const App = {
     // (instead of inside useAuth) avoids a circular dependency on useGameRun,
     // which is constructed after useAuth.
     async function saveCharacter(mushroomId) {
+      if (state.startingFirstRun) return;
       const expectedFirstPick = !state.bootstrap?.activeMushroomId;
       if (expectedFirstPick) {
         state.startingFirstRun = true;
@@ -339,6 +351,12 @@ const App = {
           return;
         }
         if (result.wasFirstPick && !state.gameRun) {
+          // The first save deliberately skips a bootstrap. Project the confirmed
+          // hero now so the workshop applies the same fallback as a reload.
+          if (presentation(state).immersive) {
+            state.bootstrap.activeCharacterId = mushroomId;
+            state.bootstrap.activeMushroomId = mushroomId;
+          }
           // First-pick branch: a brand-new player should not have to discover
           // "Start Game" on the home screen. Auto-start a solo run; the run
           // creates its own prep screen with the starter preset already seeded.
@@ -740,6 +758,10 @@ const App = {
       await openRoute(parseStartParams(), { replaceHistory: true });
       const onPopstate = () => {
         const target = parseStartParams();
+        if (state.sessionKey && target.screen === 'auth') {
+          gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true });
+          return;
+        }
         // RoundRewards owns same-URL history. Never fetch the finished battle
         // again while its sheet is folding or advancing to the workshop.
         if (arenaLayout.value && arenaRound.value && target.replay === state.currentBattle?.id) return;
@@ -805,7 +827,7 @@ const App = {
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
       shellScreenRegistry,
-      entryTheme: computed(() => presentation(state).entry),
+      entryTheme, firstPick,
       shellAuthStatus,
       shellNavigationItems,
       shellLabels,
@@ -850,20 +872,20 @@ const App = {
       @menu-change="setShellMenuOpen"
     >
       <template #loading>
-        <section v-if="state.loading && state.showLoading" class="route-loading-screen" data-testid="app-loading">
+        <section v-if="state.loading && state.showLoading" :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="app-loading">
           <div class="route-loading-card panel">
             <span class="route-loading-spinner" aria-hidden="true"></span>
             <h2>{{ t.title }}</h2>
           </div>
         </section>
-        <section v-else class="route-loading-screen" data-testid="app-pending" aria-hidden="true"></section>
+        <section v-else :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="app-pending" aria-hidden="true"></section>
       </template>
 
       <template #unauthenticated>
         <home-field-preview-screen v-if="state.screen === 'home-field-preview'" />
         <auth-screen
           v-else
-          :style="entryTheme ? { '--surface': '#fff2d5', '--ink': '#382819' } : null"
+          :woodland="entryTheme" :class="{ entry: entryTheme }"
           :state="state" :t="t" :is-local-dev-auth-enabled="isLocalDevAuthEnabled"
           @login-telegram="loginViaTelegram"
           @login-browser="loginViaBrowserCode"
@@ -958,14 +980,20 @@ const App = {
 
       <home-field-preview-screen v-if="state.screen === 'home-field-preview'" />
       <template v-else>
-        <section v-if="state.screen === 'firstRunStarting' || state.startingFirstRun" class="route-loading-screen" data-testid="first-run-starting">
+        <section v-if="state.screen === 'firstRunStarting' || state.startingFirstRun" :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="first-run-starting" role="status">
           <div class="route-loading-card panel">
             <span class="route-loading-spinner" aria-hidden="true"></span>
             <h2>{{ t.startingRun }}</h2>
           </div>
         </section>
 
-        <onboarding-screen
+        <section v-else-if="firstPick && !state.bootstrap.mushrooms?.length"
+          class="entry entry-empty panel" role="status">
+          <h2>{{ t.fieldLoadFailed }}</h2>
+          <button class="primary" @click="refreshBootstrap()">{{ t.entryRetry }}</button>
+        </section>
+
+        <onboarding-screen :class="{ entry: firstPick }" :woodland="firstPick"
           v-else-if="state.screen === 'onboarding'"
           :state="state"
           :t="t"
@@ -990,6 +1018,9 @@ const App = {
           @roll-asset-pack="rollAssetPack($event)" @burn-asset-pack="burnAssetPack($event)"
           @load-wallet-bundles="loadWalletBundles($event)" @purchase-wallet="purchaseWalletCoins($event)"
         />
+
+        <first-pick v-else-if="state.screen === 'characters' && firstPick"
+          :state="state" :t="t" :actions="fieldActions" @back="goTo('onboarding', {}, { replaceHistory: true })" />
 
         <characters-screen v-else-if="state.screen === 'characters'"
           :state="state" :t="t" :portrait-position="portraitPosition"
@@ -1193,4 +1224,7 @@ const App = {
   `
 };
 
-createApp(App).mount('#app');
+const mount = () => createApp(App).mount('#app');
+if (fieldBuild && presentation({}).entry) {
+  import('./home-field/field.css').then(mount, mount);
+} else mount();

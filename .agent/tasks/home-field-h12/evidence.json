@@ -1,0 +1,53 @@
+{
+  "stage": "H12",
+  "issue": 11,
+  "base": "efb35275fdba4de6bdcf2d5061a14eb913e175ea",
+  "coreBase": "7b832090a98b0f5f401b92b90a02312eef62e869",
+  "reviewedFiles": "raw/reviewed.sha256",
+  "evidenceRoot": "raw/",
+  "commands": [
+    "bash .agent/tasks/home-field-h12/check.sh before",
+    "bash .agent/tasks/home-field-h12/check.sh unit",
+    "bash .agent/tasks/home-field-h12/check.sh entry",
+    "bash .agent/tasks/home-field-h12/check.sh field",
+    "bash .agent/tasks/home-field-h12/check.sh classic",
+    "bash .agent/tasks/home-field-h12/check.sh build",
+    "python3 .agent/tasks/home-field-h12/proof.py"
+  ],
+  "tests": {
+    "unit": 675,
+    "entry": 4,
+    "field": 23,
+    "classic": 35
+  },
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": "Вход G7 и H1–H11 с H3-icons и H3a. input.log фиксирует проверку до правок, proof.py сверяет изменённые исходники с соответствующими ревизиями. Для обычной сборки проверены три прежних портрета, отсутствие поля и мастерской даже с field=1. entry проверяет принудительный откат и Кирта, field — возврат через Классику. В закрытой сборке на /characters имитируется отключение поля в bootstrap после первого забега. До ответа /api/friends видна только загрузка, далее классический выбор без нового старта. Инструменты администрирования не изменялись."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": "build, modes.log. В dev и closed-pilot от входа до выбора нет canvas, запросов Phaser и mountField. В закрытой сборке нет query. Общие токены H3a, фон H9 и статичная иллюстрация вместо трёх PNG до входа."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": "entry, entry.log, entry/{retry,code}. Ошибка 503, повторный вход в локальную SQLite, Telegram с тестовым кодом, четыре способа отмены и возврат фокуса, успешное подтверждение и истёкшая сессия. Проверка Google через подмену GIS в classic. На исходной версии браузерный вход падал, поэтому before для этапов после входа использует локальную сессию и /onboarding."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": "entry, entry/{intro-insets,preview-*,empty}. Три шага, шесть героев, отдельная кнопка старта, отмена без сохранения. По одному непрозрачному портрету без HUD. Пустой каталог и повторное чтение. В четвёртом сценарии entry задержан /api/friends для новичка и вернувшегося игрока с кэшем. Доступ к первому выбору закрыт до готовности bootstrap. Неподдерживаемый герой заранее отмечен."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": "entry, entry/{starting,tutorial,tutorial-shop}. До подтверждения нет записей. Один PUT активного героя и один POST старта. Раунд 1, solo, стартовая сумка и обе вещи. Сохранён ID после reload. При смене Тхаллы на Ломиэ один PUT без POST. Возврат к сессии с тем же забегом через имитацию Telegram также не вызывает старт."
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": "before и build. 18 исходных и 36 новых пар в before/development-* и pilot/{closed-pilot,development}-{auth,intro,pick}-{375,390,1440}-{ru,en}. modes.mjs проверяет размеры, пересечения и попадание в центр кнопок, разрешение изображений и ширину документа. 13 дополнительных пар через entry с уменьшением движения, клавиатурой, touch и проверкой отступов. Кадр tutorial-shop намеренно прокручен. В английском тексте active относится к навыку. В pilot/closed-pilot-pick-1440-en и pilot/closed-pilot-pick-390-ru видны один главный портрет, шесть лиц и предупреждение о начале забега. Документный переход между портретами отключён."
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": "unit запускает npm run game:test, build выполняет npm run game:build и npm run game:build -- --mode closed-pilot, затем npm run game:start и preview. entry, field и classic запускают npm run game:test:e2e с отдельными фильтрами. Регистрация через *.spec.js. Сводка в evidence.json. Логи сборки содержат предупреждения Vite о размерах пакетов и импорте ArtifactGridBoard. Промежуточные попытки в browser.log, draft, initial и entry-first не входят в приёмку. Только локальная проверка, границы указаны в handoff.md."
+    }
+  }
+}

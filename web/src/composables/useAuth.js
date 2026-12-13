@@ -365,7 +365,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       if (loadingTimer) clearTimeout(loadingTimer);
       state.loading = false;
       state.showLoading = false;
-      state.bootstrapReady = true;
+      state.bootstrapReady = Boolean(state.sessionKey);
     }
   }
 
@@ -464,6 +464,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   }
 
   async function loginViaBrowserCode() {
+    state.error = '';
     clearAuthPoll();
     let clientId = localStorage.getItem(WEB_CLIENT_ID_KEY);
     if (!clientId) {

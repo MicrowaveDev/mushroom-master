@@ -56,6 +56,23 @@ Last verified against code: 2026-04-13.
 ## Flow A: First Launch (New Player)
 
 ```
+H12 · Closed pilot and explicit local equivalent (#11)
+  [Req 3-A, 12-D, 15-L] The following overrides the Classic presentation below.
+  Start at / without flags in the closed build or /?field=1 in development.
+  Before bootstrap the static forest, painted house and catalog never start Phaser.
+  Telegram code replaces the welcome card. Cancel, Escape and browser or Telegram
+  Back restore sign-in. Failed login keeps the provider actions available for retry.
+  After bootstrap the normal field eligibility and Classic preference apply.
+  A new player sees three steps and six portraits. Choose a fighter opens a
+  preview with stats and six thumbnails. Back returns to the introduction.
+  Preview does not save. Start run confirms once and immediately starts solo.
+  Thalla enters the workshop with a bag, two preset items and purchase guidance.
+  Other fighters show a Classic warning before confirmation. Returning players
+  resume their own progress. A later switch never auto-starts another run.
+  Test: PLAYWRIGHT_SPEC=home-field-entry.spec.js npm run game:test:e2e
+  Captures: .agent/tasks/home-field-h12/raw/pilot/closed-pilot-{auth,intro,pick}-{375,390,1440}-{ru,en}.png
+  Recovery and tutorial: .agent/tasks/home-field-h12/raw/entry/
+
 Step 1: Auth Screen
   Screen: auth → AuthScreen.js
   Screenshot: screenshots/01-auth-gate.png, screenshots/01-auth-gate-desktop.png
@@ -180,7 +197,7 @@ Development checkpoint D (same entry, simulated Arena in controls spec)
   button over the lower edge uses the same selected-hero decision. The controls spec
   in Playwright injects deferred start/resume mocks and tests retry.
   [Req 15-D/E] At limit both field actions explain the lock. Classic retains resume.
-  Missing selection opens the classic roster. Initial onboarding is unchanged.
+  Missing selection at the Arena opens the classic roster. See Flow A for first login.
   [Req 15-F/J/M] Stats expands above the action buttons. Journey opens a localized dialog.
   Escape or Telegram Back closes the dialog first, then Stats. RU/EN preserves position.
   Test: PLAYWRIGHT_SPEC=home-field-controls.spec.js npm run game:test:e2e

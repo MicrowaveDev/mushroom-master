@@ -1,8 +1,8 @@
 /* Keep document scrolling for the controller's edge drag. Blur only the
    backing plate so fixed menus and drag previews stay in viewport coordinates. */
-html:has(.workshop, .arena, .recap), body:has(.workshop, .arena, .recap), #app:has(.workshop, .arena, .recap) { min-height: 0; }
-html:has(.workshop, .arena, .recap) { scroll-padding-block: 120px 110px; }
-.game-application:has(.workshop, .arena, .recap) {
+html:has(.workshop, .arena, .recap, .entry), body:has(.workshop, .arena, .recap, .entry), #app:has(.workshop, .arena, .recap, .entry) { min-height: 0; }
+html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px; }
+.game-application:has(.workshop, .arena, .recap, .entry) {
   max-width: none;
   padding: var(--ft) var(--fr) var(--fb) var(--fl);
   min-height: min(100dvh, var(--tg-viewport-height, 100dvh));
@@ -11,15 +11,15 @@ html:has(.workshop, .arena, .recap) { scroll-padding-block: 120px 110px; }
   grid-template-columns: minmax(0, 1fr);
   isolation: isolate;
 }
-.game-application:has(.workshop, .arena, .recap) .app-header { display: none; }
-.game-application:has(.workshop, .arena, .recap)::before, .game-application:has(.workshop, .arena, .recap)::after {
+.game-application:has(.workshop, .arena, .recap, .entry) .app-header { display: none; }
+.game-application:has(.workshop, .arena, .recap, .entry)::before, .game-application:has(.workshop, .arena, .recap, .entry)::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -2;
   background: #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
 }
-.game-application:has(.workshop, .arena, .recap)::after {
+.game-application:has(.workshop, .arena, .recap, .entry)::after {
   background-image: url(/home-field/terrain/edge_right_forest_01.png);
   background-position: right center;
   mask-image: linear-gradient(to right, transparent 32%, black 68%);
@@ -420,11 +420,11 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 
 /* The lantern and mushrooms sit in the exposed forest beyond the glass. */
 @media (max-width: 860px) and (min-height: 768px) {
-  .game-application:has(.workshop, .arena, .recap)::before {
+  .game-application:has(.workshop, .arena, .recap, .entry)::before {
     background: url(/home-field/props/mushroom_cluster_small_amber.png) left 12px bottom 0 / 7dvh no-repeat,
       #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
   }
-  .game-application:has(.workshop, .arena, .recap)::after {
+  .game-application:has(.workshop, .arena, .recap, .entry)::after {
     background: url(/home-field/props/mycelium_lantern_amber.png) right 18px top 0 / 9dvh no-repeat,
       #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
   }
@@ -436,4 +436,19 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 @media (max-height: 450px) {
   .workshop .prep-topbar { position: static; }
   .workshop .backpack-interaction-menu { max-height: calc(100dvh - var(--ft) - var(--fb) - 100px) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workshop .tutorial-popup { animation: none !important; }
+}
+
+/* The sticky Ready bar must leave the first purchase hint and Skip unobstructed. */
+@media (max-width: 860px) and (max-height: 760px) {
+  .workshop .tutorial-popup:has(#tutorial-title-buy_first_item) {
+    padding: 7px 9px;
+    border-radius: 14px;
+  }
+  .workshop #tutorial-title-buy_first_item { margin: 0 0 3px; font-size: 17px; }
+  .workshop #tutorial-body-buy_first_item { font: 14px/1.2 Arial, sans-serif; padding-right: 52px; }
+  .workshop #tutorial-body-buy_first_item + .tutorial-popup-actions { margin-top: 4px; }
 }
