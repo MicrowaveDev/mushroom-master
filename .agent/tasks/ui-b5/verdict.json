@@ -1,0 +1,64 @@
+{
+  "decision": "CHANGES",
+  "reviewer": "/root/review",
+  "mode": "independent read-only",
+  "revision": "f77a32e4466c3d4f179c72b3f8e95823a50e932d",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "evidenceRoot": ".agent/tasks/ui-b5/",
+  "manifest": "raw/reviewed.sha256",
+  "manifestSha256": "60d2c66c950e207a2cc9b3e4ec0aa9fddb986b39158e9bf44ed5c1c21076246e",
+  "checks": {
+    "reviewed": "1385/1385",
+    "bundles": "47/47",
+    "sqlite": "python3 .agent/tasks/ui-b5/verify.py --sqlite и независимые SELECT в трёх БД подтвердили результаты",
+    "gallery": "657 PNG с JSON, отсутствующих локальных файлов по ссылкам галереи нет",
+    "scope": "git diff --check прошёл, git status показывает только .agent/tasks/ui-b5/, ядро чистое"
+  },
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": ["read.mjs", "direct.patch", "raw/summary.json", "raw/direct/en-13-replay-390-100.png", "raw/direct/ru-trace.json"],
+      "finding": "Шесть завершённых solo в RU и EN. На закрытой сборке без query проверены переходы до возвращения домой, включая прямой переход к повтору без обновления итогов."
+    },
+    "AC2": {
+      "status": "FAIL",
+      "priority": "P1",
+      "owner": "Переход с поляны в мастерскую",
+      "evidence": ["raw/after/ru-04-retry-390-100.png", "raw/after/en-04-continue-390-100.png", "raw/after/en-07-restored-390-100.png", "raw/after/ru-trace.json", "raw/after/en-trace.json", "problems.md"],
+      "finding": "После утраты ответа 200 команда повтора отправляет новый POST start и получает 409. Поляна остаётся в состоянии ошибки со счётчиком 0/10. После нового входа доступно продолжение с 1/10. Новая сессия сохраняет забег, точный экземпляр предмета и открытый шаг размещения. На поляне с Continue всё ещё предлагается выбрать персонажа.",
+      "cause": "web/src/home-field/HomeField.js и web/src/pages/HomeScreen.js повторяют выбор по старому bootstrap. web/src/composables/useGameRun.js записывает активный забег только после получения ответа.",
+      "required": "При неопределённом исходе перечитать состояние выбранного героя до повторного старта и предложить продолжение найденного забега. Проверить отказ до записи и смену героя."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": ["verify.py", "raw/summary.json", "raw/before/en-trace.json", "raw/after/ru-trace.json", "raw/direct/en-trace.json"],
+      "finding": "В трёх SQLite суммарно шесть забегов, 33 раунда, 33 уникальных боя и 33 уникальных начисления на 36 спор. Суммарно 195 мицелия. Повторные запросы старта отклонены, награды после возврата и просмотра неизменны. Положительный бонус завершения в этих боях не выпал."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": ["raw/after/ru-trace.json", "raw/after/en-trace.json", "raw/before/ru-trace.json", "raw/before/en-trace.json", "raw/direct/ru-trace.json", "raw/direct/en-trace.json"],
+      "finding": "Все 169 строк последних боёв попарно совпали с повторами в порядке показа. Сверены идентификаторы боёв, количество и индексы событий SQLite."
+    },
+    "AC5": {
+      "status": "FAIL",
+      "priority": "P2",
+      "owner": "A3 и интеграция итогов забега",
+      "evidence": ["raw/gallery.html", "raw/after/ru-12-recap-390-100.png", "raw/after/ru-12-refreshed-390-100.png", "raw/before/en-12-recap-348-125.png", "raw/after/en-trace.json", "raw/wait-after.log", "problems.md"],
+      "finding": "Матрица размеров и локалей, 125%, длинные строки и сценарии ввода представлены. На первом открытии итогов поражения отсутствует Тхалла по требованию 12-C. В четырёх основных трассах контейнер пуст, запросы картинок отсутствуют. Обновление того же URL возвращает иллюстрацию 532×560 при неизменных наградах.",
+      "cause": "web/src/pages/RunCompleteScreen.js ищет только player.mushroomId. В vendor/backpack-game-core/src/server/ports/mushroom/gameplay/run-service.js ответ solo ready содержит ID в lastRound.mushroomId, а getGameRun после обновления заполняет player.mushroomId.",
+      "required": "Разрешать героя по данным завершённого забега, включая lastRound.mushroomId. Проверить непосредственный переход из последнего боя до обновления страницы."
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": ["run.sh", "local.cjs", "raw/ordinary.log", "raw/pilot.log", "raw/unit.log", "raw/browser.log", "raw/classic.log", "raw/bundles.sha256"],
+      "finding": "Проверены логи обеих сборок, 685/685 модульных, 23/23 профильных E2E и 8/8 Classic и отката. Challenge исключён, повторные попытки отключены. Сценарий с query в rewards находится в исключённом challenge."
+    },
+    "AC7": {
+      "status": "PASS",
+      "evidence": ["spec.md", "handoff.md", "problems.md", "evidence.md", "evidence.json", "raw/reviewed.sha256"],
+      "finding": "Область записи соблюдена. Команды, ограничения и воспроизведения достаточны для передачи владельцам. Оба дефекта относятся к продукту. Блокирующих ошибок стенда не выявлено."
+    }
+  },
+  "limitations": "Ревью выполнялось без запуска серверов и новых браузерных прогонов. Проверены текущие исходники, трассы, выборка PNG после чтения JSON, SQLite и хеши. Физический Telegram и полный H24 вне проверки.",
+  "next": "Передать оба дефекта владельцам. После исправления обновить ожидания стенда, повторить сценарии и независимое ревью на исправленной версии."
+}

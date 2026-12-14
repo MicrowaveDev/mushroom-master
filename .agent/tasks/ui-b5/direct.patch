@@ -1,0 +1,75 @@
+--- read.mjs
++++ direct.mjs
+@@ -19,7 +19,7 @@
+ app.use(express.static(root));
+ app.get(/^\/(?!api\/)[^.]*$/,(_,res)=>res.sendFile('index.html',{root}));
+ app.use(backend);
+-const server=app.listen(job==='after'?4735:4835,'127.0.0.1');
++const server=app.listen(4835,'127.0.0.1');
+ await once(server,'listening');
+ const baseURL='http://127.0.0.1:'+server.address().port;
+ import {execFileSync} from 'node:child_process';
+@@ -70,8 +70,6 @@
+       for(const zoom of matrix?[125,100]:[100]){
+         await page.setViewportSize({width,height});
+         await page.evaluate(async z=>{
+-          for(const [side,n] of Object.entries({top:24,bottom:12,left:4,right:4}))
+-            document.documentElement.style.setProperty('--tg-content-safe-area-inset-'+side,n+'px');
+           document.documentElement.style.fontSize=z+'%';
+           await document.fonts.ready;
+           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+@@ -123,20 +121,16 @@
+       assert.deepEqual(trace.retry.db,trace.pending);
+       await expect(action).toContainText(/снова|Retry/);
+       await shot('04-retry',action);
+-      assert.equal(trace.response,200);assert.equal(trace.retry.status,409);
+-      assert.match(trace.retry.body.error,/already have an active game run/);
+       await visit();await expect(action).toHaveAccessibleName(/Продолжить|Continue/);
+     }
+-    if(recovery)await shot('04-continue',action);
+     await action.tap();await waitForPrepReady(page);
+     trace.started=snapshot();assert.equal(trace.started.runs.length,1);
+     const run=trace.started.runs[0].game_run_id,route='/api/game-run/'+run;
+     if(recovery)assert.deepEqual(trace.pending,trace.started);
+-    await call('/api/dev/game-run/'+run+'/force-shop','POST',{artifactIds:['spore_needle','trefoil_sack','birchbark_hook','root_shell','burning_cap']});
++    await call('/api/dev/game-run/'+run+'/force-shop','POST',{artifactIds:['spore_needle','trefoil_sack']});
+     await page.reload({waitUntil:'networkidle'});await waitForPrepReady(page);
+     const ready=loc('.prep-ready-btn'),tip=id('tutorial-popup');
+     await loc('#tutorial-title-buy_first_item').waitFor();
+-    await expect(loc('.shop-item')).toHaveCount(5);
+     await shot('05-workshop',ready,true);
+     const copy=loc('.tutorial-popup-body'), original=await copy.innerText();
+     await copy.evaluate(el=>el.textContent=(el.innerText+' ').repeat(3));
+@@ -183,9 +177,6 @@
+       assert.equal(db.rounds.length,i);assert.equal(db.runs.length,1);
+       if(data.status==='completed'){
+         trace.battle=data.lastRound.battleId;
+-        trace.hero=data.player.mushroomId;
+-        const boot=await call('/api/bootstrap');
+-        trace.roster=(boot.characters||boot.mushrooms||[]).map(h=>h.id);
+         await shot('10-result',loc('.replay-result-button-full'),true);
+         await page.keyboard.press('Escape');await id('restore-result').waitFor();
+         await log.tap();await rows.first().waitFor();
+@@ -200,22 +191,7 @@
+     await expect(replay).toHaveAttribute('href','/replay/'+trace.battle);
+     await expect(loc('.recap-trim.loaded')).toHaveAttribute('data-art','C');
+     trace.final=snapshot();trace.earnings=await id('run-earnings').locator('b').allInnerTexts();
+-    const inspectArt=async()=>{
+-      await loc('.recap-trim.loaded').waitFor();
+-      await page.waitForTimeout(1200);
+-      return page.evaluate(()=>({
+-        art:document.querySelector('.recap-art')?.outerHTML,
+-        assets:performance.getEntriesByType('resource').filter(r=>r.name.includes('thalla-')).map(r=>[new URL(r.name).pathname,r.responseStatus]),
+-        images:[...document.querySelectorAll('.recap-art img')].map(i=>[i.className,i.naturalWidth,i.naturalHeight])
+-      }));
+-    };
+-    trace.arrival=await inspectArt();
+-    console.log('recap',trace.arrival);
+     await shot('12-recap',replay,true);
+-    await page.reload({waitUntil:'networkidle'});
+-    trace.refresh=await inspectArt();console.log('refresh',trace.refresh);
+-    await shot('12-refreshed',replay);
+-    assert.deepEqual(snapshot(),trace.final);
+     await replay.press('Enter');
+     await speed.tap();await loc('.arena .replay-result-button-full').waitFor({timeout:30000});
+     await log.tap();await rows.first().waitFor();trace.replay=await rows.allInnerTexts();
