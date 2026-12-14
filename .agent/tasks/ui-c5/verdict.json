@@ -1,0 +1,16 @@
+{
+  "overall": "PASS",
+  "scope": "C5 · независимое локальное ревью только чтением",
+  "base": "6196c09",
+  "core": "ffd5d2f",
+  "manifestSHA256": "1933adf25e595832cb9e930476ded1e22a4319dfa484aaf0e5caad3b315a5b93",
+  "criteria": {
+    "AC1": ["PASS", "raw/after/348x620-ru-large-rank.png, raw/browser/1440-ru-friend.png, raw/browser/390-ru-current.png", "Длинные имена переносятся, рейтинг и собственная строка читаемы, оси выровнены."],
+    "AC2": ["PASS", "read.mjs, raw/after.log, raw/after/390x844-en-large-bell.png, raw/after/348x620-ru-dock.png", "Один диалог, пауза, возврат фокуса, панель В. Во всех 120 замерах ширина выхода 46 px, высота не менее 46 px, пересечений нет."],
+    "AC3": ["PASS", "tests/game/home-field-community-pilot.spec.js, raw/browser/348-ru-retry.png, raw/browser/390-ru-failure.png, raw/browser/348-en-restored.png", "Проверены отказ чтения, повтор, блокировка при записи, локализованная ошибка, повторное сохранение и восстановление после reload."],
+    "AC4": ["PASS", "raw/gallery.html, raw/freshness.json, verify.py", "Повторно проверены 304 пары PNG/JSON, 122 до, 122 после и 60 E2E. Визуально сверены мобильные и десктопные кадры после JSON. Матрица RU/EN, шесть размеров и два масштаба полная."],
+    "AC5": ["PASS", "raw/reviewed.sha256, raw/unit.log, raw/browser.log, raw/classic.log, raw/ordinary.log, raw/pilot.log", "Независимо проверены 634/634 хеша и git diff --check. По журналам прошли 684/684 модульных, 6/6 E2E без query, 8/8 Classic и откат, обе сборки."]
+  },
+  "findings": [],
+  "limitations": "Проверка локального пилота. Telegram эмулирован. Сервер, сборки и E2E повторно не запускались в режиме только чтения."
+}

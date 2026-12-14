@@ -4,6 +4,10 @@ import { FriendsScreen } from '../pages/FriendsScreen.js';
 import { LeaderboardScreen } from '../pages/LeaderboardScreen.js';
 import { SettingsScreen } from '../pages/SettingsScreen.js';
 
+if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
+  import('./field-community.css');
+}
+
 export const FieldCommunity = {
   name: 'FieldCommunity',
   components: { ActivityFeed, FriendsScreen, LeaderboardScreen, SettingsScreen },
@@ -56,6 +60,11 @@ export const FieldCommunity = {
       this.notice = '';
       this.load();
     },
+    retryRead() {
+      const target = this.$el.querySelector('[aria-pressed=true]') || this.$el.closest('dialog')?.querySelector('header button');
+      target?.focus();
+      this.load(true);
+    },
     async load(retry = false, silent = false) {
       clearTimeout(this.timer);
       const ticket = ++this.generation;
@@ -98,8 +107,10 @@ export const FieldCommunity = {
       try {
         if (action === 'save') {
           await this.actions.saveSettings();
-          if (this.state.error) this.state.error = this.t.fieldSaveFailed;
-          else this.notice = 'fieldSaved';
+          this.notice = this.state.error ? 'fieldSaveFailed' : 'fieldSaved';
+          this.state.error = '';
+          await this.$nextTick();
+          this.$refs.feedback?.scrollIntoView({ block: 'nearest' });
           return;
         }
         if (action === 'add') {
@@ -142,13 +153,19 @@ export const FieldCommunity = {
         this.failed = true;
       } finally {
         this.busy = false;
+        if (action === 'save' && !this.disposed) {
+          await this.$nextTick();
+          if (document.activeElement === document.body) {
+            this.$refs.preferences?.$el.querySelector('.setting-save')?.focus({ preventScroll: true });
+          }
+        }
       }
     }
   },
   template: `
-    <section class="grove" :class="{ 'woodland-friends': tab === 'friends' }" :aria-busy="loading || busy" @change="notice = ''">
+    <section class="grove community-grid" :class="{ 'woodland-friends': tab === 'friends' }" :aria-busy="loading || busy" @change="notice = ''">
       <template v-if="tab === 'settings'">
-        <SettingsScreen :state="state" :t="t" :saving="busy" @save-settings="mutate('save')" />
+        <SettingsScreen ref="preferences" :inert="busy" :state="state" :t="t" :saving="busy" @save-settings="mutate('save')" />
       </template>
       <template v-else>
         <div v-if="page.name !== 'notifications'" class="grove-tabs" role="group" :aria-label="t.fieldCommunity">
@@ -160,11 +177,11 @@ export const FieldCommunity = {
         <p v-if="loading" role="status">{{ t.loading }}</p>
         <template v-else-if="failed">
           <p role="alert">{{ t.fieldLoadFailed }}</p>
-          <button @click="load(true)">{{ t.fieldReload }}</button>
+          <button @click="retryRead">{{ t.fieldReload }}</button>
         </template>
         <template v-else-if="tab === 'leaderboard'">
           <div v-if="!position" class="grove-player">
-            <strong>{{ t.fieldYou }} · {{ player.name }}</strong>
+            <strong>{{ t.fieldYou }} · <bdi>{{ player.name }}</bdi></strong>
             <b>{{ player.rating }}</b>
           </div>
           <LeaderboardScreen v-if="state.leaderboard.length" :state="state" :t="t" :current-player-id="player.id" />
@@ -195,7 +212,8 @@ export const FieldCommunity = {
           <ActivityFeed v-else-if="activityGroups?.length || !inbox.invitations.length" :activity-groups="activityGroups" :t="t" />
         </template>
       </template>
-      <p v-if="notice && notice !== 'fieldFriendFailed'" role="status">{{ t[notice] }}</p>
+      <p v-if="notice && notice !== 'fieldFriendFailed'" ref="feedback"
+        :role="notice === 'fieldSaveFailed' ? 'alert' : 'status'">{{ t[notice] }}</p>
     </section>
   `
 };

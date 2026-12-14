@@ -1,0 +1,88 @@
+/* Keep the three destinations under the same fingers as list lengths change. */
+.field-dialog:has(.community-grid .grove-tabs) {
+  height: min(40rem, var(--room));
+}
+.field-dialog:has(.community-grid) > header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 700 1.75rem/1.15 'Woodland Alegreya', Georgia, serif;
+}
+.field-dialog:has(.community-grid) > header h2::after { display: none; }
+.field-panel > .community-grid {
+  --community-action: .9375rem;
+  --community-font: 'Woodland Nunito', Arial, sans-serif;
+  font: 500 1rem/1.4 var(--community-font);
+  font-variant-numeric: tabular-nums;
+  gap: 10px;
+}
+.field-panel .community-grid :is(button, select, .friends-add-input) {
+  font: 800 var(--community-action)/1.2 var(--community-font);
+  overflow-wrap: anywhere;
+}
+.field-panel .community-grid :is(p, .setting-hint, .setting-label, .home-activity-item strong) {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.field-panel .community-grid :is(.grove-invite strong, h3) {
+  font: 700 1.25rem/1.4 'Woodland Alegreya', Georgia, serif;
+  text-align: start;
+}
+.field-panel .community-grid .grove-tabs {
+  grid-template-columns: auto auto auto;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+  padding-block-end: 8px;
+}
+.field-panel .community-grid .grove-tabs button {
+  align-content: start;
+  min-width: 0;
+  font-size: var(--community-action);
+}
+.field-panel .community-grid .grove-tabs button[aria-pressed=true] {
+  background: #336652;
+  color: var(--honey);
+  border-color: var(--edge);
+}
+.community-grid.grove .friend-roster-entry strong {
+  line-height: 1.4;
+  overflow: visible;
+  unicode-bidi: plaintext;
+}
+.community-grid.grove .friend-roster-entry span { max-width: 45%; }
+.community-grid.grove :is(.grove-player, .leaderboard-row) {
+  grid-template-columns: 2.7rem minmax(0, 1fr) 3.5rem;
+  gap: 6px;
+  align-items: baseline;
+  padding: 9px 6px;
+}
+.community-grid .leaderboard-row span:first-of-type { unicode-bidi: plaintext; }
+.community-grid.grove .grove-player strong {
+  grid-column: span 2;
+  font: 800 1rem/1.4 var(--community-font);
+}
+.community-grid.grove :is(.grove-player b, .leaderboard-row span:last-child) {
+  font: 800 1rem/1.4 var(--community-font);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.community-grid.grove .home-activity-item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  justify-items: center;
+}
+.community-grid.grove .home-activity-item > div:last-child { justify-self: stretch; }
+.community-grid.grove .settings-panel .setting-row { padding-block: 5px; }
+.community-grid.grove .setting-label { font-weight: 800; }
+.community-grid.grove .setting-hint { display: block; font-weight: 500; }
+.community-grid.grove [role=alert] { color: var(--honey); }
+.community-grid.grove .setting-save { border-radius: 18px; }
+
+@media (max-width: 540px) {
+  .field-dialog:has(.community-grid) > header h2 { font-size: 1.5rem; }
+  .field-panel > .community-grid { --community-action: .875rem; }
+  .community-grid.grove .settings-panel .setting-row:last-of-type {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.community-grid .home-activity-feed { border: none; padding: 0; }
+.community-grid .home-activity-group h3 { color: var(--honey); }

@@ -1,0 +1,91 @@
+{
+  "base": "6196c09a754ee19f91bd7a48e80b572956bfb12b",
+  "core": "ffd5d2f",
+  "revision": "raw/reviewed.sha256",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "finding": "Общие оси имён и значений, многострочный состав и рейтинг, собственное место и отдельная строка. Длинные данные тестовые.",
+      "proof": [
+        "raw/after/348x620-ru-large-rank.png",
+        "raw/browser/1440-en-friend.png",
+        "raw/browser/390-ru-current.png",
+        "raw/after.log"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh browser"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "finding": "Один диалог, пауза, возврат через Telegram, браузер, Escape и крестик. Колокольчик, нижняя панель В, Tab и touch. Для 120 состояний проверены 46 px, попадания и отсутствие пересечения после прокрутки к цели.",
+      "proof": [
+        "raw/after/390x844-en-large-bell.png",
+        "raw/after/348x620-ru-dock.png",
+        "raw/after/348x620-ru-large-settings.png",
+        "raw/after.log",
+        "raw/browser.log"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh browser"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "finding": "Загрузка, пустые списки, отказ чтения, повтор c фокусом, задержка и отказ записи, сохранение через API и reload. Данные состава, истории и входящего вызова подставлены без отправки.",
+      "proof": [
+        "raw/browser/348-ru-empty.png",
+        "raw/browser/348-en-loading.png",
+        "raw/browser/390-ru-retry.png",
+        "raw/browser/348-en-feed.png",
+        "raw/browser/348-ru-failure.png",
+        "raw/browser/390-ru-saved.png",
+        "raw/browser/1440-en-restored.png",
+        "raw/browser/390-ru-incoming.png",
+        "raw/browser.log"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh browser"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "finding": "Две локали, шесть размеров и два масштаба, эмуляция insets и reduced motion. 122 до, 122 после на closed-pilot без query, 60 в E2E на home-field-test без query. Проверены размеры, scrollY, overflowX, изображения и rawStatusTokens.",
+      "proof": [
+        "raw/before/375x667-ru-rank.png",
+        "raw/after/375x667-ru-rank.png",
+        "raw/after/1440x900-en-settings.png",
+        "raw/gallery.html",
+        "raw/freshness.json"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh baseline",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh before",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh builds",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh browser",
+        "python3 .agent/tasks/ui-c5/verify.py --gallery"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "finding": "game:test 684/684, обе сборки, изоляция CSS, Classic и откат 8/8, штатный game:test:e2e с PLAYWRIGHT_SPEC=home-field-community-pilot.spec.js 6/6 без повторов в финальной серии.",
+      "proof": [
+        "raw/unit.log",
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/catalog.log",
+        "raw/classic.log",
+        "raw/browser.log"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh builds",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh unit",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-c5/run.sh browser"
+      ]
+    }
+  }
+}
