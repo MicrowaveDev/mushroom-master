@@ -1,0 +1,146 @@
+{
+  "base": "878a4da5342713d12a342fb8499f5e4dc33423f4",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h18-5/run.sh builds",
+        "bash .agent/tasks/home-field-h18-5/run.sh core",
+        "bash .agent/tasks/home-field-h18-5/run.sh unit",
+        "bash .agent/tasks/home-field-h18-5/run.sh frames",
+        "bash .agent/tasks/home-field-h18-5/run.sh after",
+        "python3 .agent/tasks/home-field-h18-5/verify.py"
+      ],
+      "proof": [
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/catalog.log",
+        "raw/classic.log",
+        "raw/unit.log",
+        "raw/core.log",
+        "raw/frames.log",
+        "raw/recap/ru-ordinary.png"
+      ],
+      "finding": "685/685 после повтора, 539/539 ядро, 5/5 серверные, 8/8 Classic. Проверены прямой запрет при откате, состав JS/CSS и оригиналы PNG."
+    },
+    "AC2": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h18-5/run.sh browser",
+        "bash .agent/tasks/home-field-h18-5/run.sh repeat",
+        "bash .agent/tasks/home-field-h18-5/run.sh after",
+        "python3 .agent/tasks/home-field-h18-5/verify.py"
+      ],
+      "proof": [
+        "raw/browser.log",
+        "raw/repeat.log",
+        "raw/after.log",
+        "raw/wallet/1440-en-catalog-thalla.png",
+        "raw/after/ru-grid.png"
+      ],
+      "finding": "50 E2E и два отдельных повтора рамок. Навигация, облики, пополнение, экипировка и XP. В закрытой сборке без query два входа и локальная примерка без записей."
+    },
+    "AC3": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h18-5/run.sh after",
+        "python3 .agent/tasks/home-field-h18-5/verify.py"
+      ],
+      "proof": [
+        "raw/after/checks.json",
+        "raw/after/ru-348-125-A.png",
+        "raw/after/en-1440-125-B.png",
+        "raw/after/ru-long.png",
+        "raw/after/en-loading.png",
+        "raw/after/en-error.png",
+        "raw/after/en-empty.png",
+        "raw/after/en-missing.png"
+      ],
+      "finding": "60 состояний примерки на пяти размерах и двух масштабах RU/EN. В каждой шесть целей ≥44 px, проверены центры, фокус, возврат, уменьшенное движение и отступы."
+    },
+    "AC4": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h18-5/run.sh after",
+        "bash .agent/tasks/home-field-h18-5/run.sh frames",
+        "python3 .agent/tasks/home-field-h18-5/verify.py"
+      ],
+      "proof": [
+        "raw/after.log",
+        "raw/frames.log",
+        "raw/after/ru-confirm.png",
+        "raw/after/ru-stale.png",
+        "raw/after/en-reconcile.png",
+        "raw/after/ru-refused.png",
+        "raw/after/ru-owned.png"
+      ],
+      "finding": "Отмена и возврат без автопокупки. 12 → 15, HTTP 409, затем новый ключ. Повтор с тем же ключом после потери запроса. Двойной клик, потеря ответа, сверка, отказ применения 403 и повтор. 50 → 35 один раз. Нет версии — 409."
+    },
+    "AC5": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h18-5/run.sh devices",
+        "python3 .agent/tasks/home-field-h18-5/verify.py"
+      ],
+      "proof": [
+        "raw/devices.log",
+        "raw/devices/offline.png",
+        "raw/before/en-preview.png",
+        "raw/return/en-preview.png"
+      ],
+      "finding": "Два контекста и вкладка, ответ 200 удержан после списания дольше клиентского таймаута, сеть выключена 66 235 мс, процесс Express заменён с сохранением SQLite. Другой клиент подтверждает тот же товар, вкладка повторяет после восстановления. Одна связанная с выдачей строка −12, баланс 38. До применения слот пуст, затем один. Второй аккаунт без прав и расходов."
+    },
+    "AC6": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h18-5/run.sh devices",
+        "bash .agent/tasks/home-field-h18-5/run.sh frames",
+        "python3 .agent/tasks/home-field-h18-5/verify.py"
+      ],
+      "proof": [
+        "raw/devices.log",
+        "raw/frames.log",
+        "raw/before/ru-recap.png",
+        "raw/return/ru-recap.png",
+        "raw/before/ru-preview.png",
+        "raw/return/ru-preview.png"
+      ],
+      "finding": "Один досрочно завершённый забег до и после. Смена Thalla → Lomie → Thalla, новые сессии, A в bootstrap и на итогах, C → A дважды бесплатно. Серверный тест сохраняет бесплатно полученную B при смене цены."
+    },
+    "AC7": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h18-5/run.sh recap",
+        "python3 .agent/tasks/home-field-h18-5/verify.py"
+      ],
+      "proof": [
+        "raw/recap.log",
+        "raw/recap/checks.json",
+        "raw/recap/ru-348-cleared-A-stats-125.png",
+        "raw/recap/ru-348-eliminated-B-awards-125.png",
+        "raw/recap/ru-1440-cleared-C-closed-125.png",
+        "raw/recap/ru-fallback-C.png",
+        "raw/recap/ru-plain.png",
+        "raw/recap/en-restored.png"
+      ],
+      "finding": "540 состояний. Три исхода × три рамки × три раскрытия × пять размеров × два масштаба × две локали. Проверены координаты заголовка между рамками, действия и границы, отсутствие внешних предметов, B → C → чистый кант, возврат B и повтор боя. Для победы в локальной SQLite увеличен запас жизней. Матрица использует тестовые записи владения."
+    },
+    "AC8": {
+      "status": "PASS",
+      "commands": [
+        "bash .agent/tasks/home-field-h18-5/run.sh devices",
+        "bash .agent/tasks/home-field-h18-5/run.sh after",
+        "bash .agent/tasks/home-field-h18-5/run.sh recap",
+        "bash .agent/tasks/home-field-h18-5/run.sh browser",
+        "python3 .agent/tasks/home-field-h18-5/verify.py"
+      ],
+      "proof": [
+        "raw/gallery.html",
+        "raw/before/en-recap.png",
+        "raw/return/en-recap.png"
+      ],
+      "finding": "493 пары. Сверка PNG с JSON, размером viewport и диагностикой, исходники и сборки в манифесте."
+    }
+  }
+}
