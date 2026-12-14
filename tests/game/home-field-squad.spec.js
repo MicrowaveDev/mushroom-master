@@ -4,7 +4,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const folder = path.join(repoRoot, '.agent/tasks/home-field-h4/raw/frames');
+const folder = process.env.SQUAD_CAPTURE_DIR || path.join(repoRoot, 'tmp/squad-frames');
 
 async function seed(page, request, lang = 'ru', fresh = false) {
   await resetDevDb(request);
@@ -21,14 +21,27 @@ async function seed(page, request, lang = 'ru', fresh = false) {
   const writes = [];
   page.on('request', req => {
     const route = new URL(req.url()).pathname;
-    if (/active-character|game-run\/start|\/portrait$/.test(route) && req.method() !== 'GET') writes.push(route);
+    if (/active-character|game-run\/start|\/portrait$|\/assets\/|\/wallet\//.test(route) && req.method() !== 'GET') writes.push(route);
   });
   page.setDefaultTimeout(7000);
   return { call, writes };
 }
 
-async function open(page) {
-  await page.goto('/home?field=1');
+async function enablePilot(page, configure) {
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.homeField.enabled = true;
+    configure?.(json.data);
+    await route.fulfill({ response, json });
+  });
+}
+
+async function open(page, configure) {
+  await enablePilot(page, configure);
+  await page.goto('/home');
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.locator('.field-dock [data-testid=field-squad]')).toBeVisible();
   await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy', 'false');
   await page.waitForFunction(() => document.querySelector('[data-testid=home-field-stage]').fieldGame.scene.scenes[0].children.getByName('player').alpha === 1);
   await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top:24px; --tg-safe-area-inset-bottom:12px; --tg-content-safe-area-inset-left:4px; --tg-safe-area-inset-right:4px }' });
@@ -43,12 +56,12 @@ async function shot(page, name, description) {
   await captureScreenshot(page, folder, name + '.png', { description, fullPage: false });
 }
 
-for (const [width, height] of [[375,667],[390,844],[1440,900]]) {
+for (const [width, height] of [[348,620],[375,667],[390,844],[1280,900],[1440,900]]) {
   test.describe('Squad ' + width, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 720 });
     for (const lang of ['ru','en']) test('[Req 15-B/J/M] six previews and cancel ' + lang, async ({ page, request }) => {
       const { call, writes } = await seed(page, request, lang);
-      const { mushrooms: characters } = await call('/api/bootstrap');
+      const { mushrooms: characters, progression } = await call('/api/bootstrap');
       if (width === 375) await page.emulateMedia({ reducedMotion: 'reduce' });
       await open(page);
       const dialog = page.getByRole('dialog');
@@ -56,6 +69,8 @@ for (const [width, height] of [[375,667],[390,844],[1440,900]]) {
       await expect(page.locator('.field-hud')).toHaveCSS('opacity','0');
       await expect(page.locator('.squad-face')).toHaveCount(6);
       await expect(page.locator('.field-gate').first()).toHaveCSS('opacity','0');
+      await page.evaluate(() => document.fonts.ready);
+      const active = characters.find(h => h.id === 'thalla');
       let anchor;
       for (const hero of characters) {
         const face = page.getByTestId('squad-' + hero.id);
@@ -63,6 +78,10 @@ for (const [width, height] of [[375,667],[390,844],[1440,900]]) {
         else await face.click();
         await expect(face).toHaveAttribute('aria-pressed','true');
         await expect(page.getByTestId('squad-thalla')).toHaveAttribute('aria-current','true');
+        await expect(dialog.locator('.squad-face[aria-current=true] b')).toHaveText('✓');
+        await expect(dialog.locator('.squad-face[aria-pressed=true]')).toHaveCount(1);
+        await expect(dialog.locator('.squad-lead small')).toHaveText(hero === active ? /Ваш боец|Your fighter/ : /Примерка|Preview/);
+        if (hero !== active) await expect(dialog.locator('.squad-note')).toContainText(active.name[lang]);
         await expect(dialog.locator('h3')).toHaveText(hero.name[lang]);
         await expect(dialog.locator('dd')).toHaveText(['health','attack','defense','speed'].map(k => String(hero.baseStats[k])));
         if (hero.id !== 'thalla') await expect(dialog.locator('.squad-note')).toContainText(/Классика|Classic/);
@@ -89,6 +108,32 @@ for (const [width, height] of [[375,667],[390,844],[1440,900]]) {
         expect(metrics.opaque).toBe('rgb(250, 244, 223)');
         expect(metrics.min).toBeGreaterThanOrEqual(13);
         expect(metrics.reachable).toBe(true);
+        if (width === 348) {
+          const [first, fourth] = [metrics.positions[2], metrics.positions[5]];
+          expect(fourth[1] - first[1] - first[3]).toBeGreaterThanOrEqual(14);
+        }
+        await page.getByTestId('squad-skins').click();
+        await expect(dialog).toHaveCount(1);
+        await expect(dialog.locator('[data-page=skins] h3')).toHaveText(hero.name[lang]);
+        await expect(page.getByTestId('skin-equip')).toBeDisabled();
+        const variants = progression[hero.id].portraits;
+        await expect(dialog.locator('.squad-skins button')).toHaveCount(variants.length);
+        for (const variant of variants) {
+          const option = page.getByTestId('skin-' + variant.id);
+          await expect(option).toBeVisible();
+          if (variant.unlocked) {
+            await expect(option).toBeEnabled();
+          } else {
+            await expect(option).toBeDisabled();
+            await option.evaluate(el => el.click());
+            await expect(option).toHaveAttribute('aria-pressed','false');
+          }
+        }
+        await expect(page.getByTestId('skin-default')).toHaveAttribute('aria-pressed','true');
+        await page.keyboard.press('Escape');
+        await expect(page.getByTestId('squad-skins')).toBeFocused();
+        await expect(face).toHaveAttribute('aria-pressed','true');
+        await face.focus();
       }
       if (width === 375) {
         await page.evaluate(() => {
@@ -149,6 +194,22 @@ test('[Req 15-B] onboarding first pick starts exactly once', async ({ page, requ
   expect(writes).toEqual(['/api/active-character','/api/game-run/start']);
 });
 
+test('[Req 15-B] pilot first pick previews before starting exactly once', async ({ page, request }) => {
+  const { writes } = await seed(page, request, 'ru', true);
+  await enablePilot(page);
+  await page.goto('/onboarding');
+  await page.locator('.onboarding-card button').click();
+  await expect(page.getByTestId('squad-thalla')).toBeFocused();
+  await page.getByTestId('squad-lomie').click();
+  await expect(page.locator('.squad-note')).toContainText('Классике');
+  await page.getByTestId('squad-thalla').click();
+  await shot(page,'first-pick','First run preview before confirmation');
+  expect(writes).toEqual([]);
+  await page.getByTestId('squad-confirm').click();
+  await expect(page.getByTestId('prep-ready')).toBeAttached();
+  expect(writes).toEqual(['/api/active-character','/api/game-run/start']);
+});
+
 for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']]) {
   test('[Req 14-F/15-J] skins '+width, async ({ page, request }) => {
     await page.setViewportSize({width,height});
@@ -161,10 +222,32 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     });
     expect(grant.ok()).toBe(true);
     await call('/api/assets/'+encodeURIComponent(target.assetId)+'/purchase','POST',{ equip:false });
-    const bought = (await call('/api/bootstrap')).progression.thalla;
+    const snapshot = await call('/api/bootstrap');
+    const bought = snapshot.progression.thalla;
     expect(bought.portraits.find(p => p.id === target.id).unlocked).toBe(true);
     await open(page);
     const canvas = await page.locator('canvas').elementHandle();
+    const shop = page.getByTestId('field-shop');
+    const tile = page.locator('[data-page=shop] [data-skin="'+target.id+'"]');
+    const menu = page.getByTestId('field-menu');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('field-squad')).toBeFocused();
+    await menu.click();
+    await shop.click();
+    await expect(tile).toHaveText(lang === 'ru' ? 'В наличии' : 'Owned');
+    await expect(tile).toHaveAttribute('aria-disabled','true');
+    const view = page.locator('.catalog article').filter({has:page.locator('[data-skin="'+target.id+'"]')}).locator('.catalog-view');
+    await view.click();
+    await expect(page.locator('.catalog-preview .purse-note')).toContainText(/отряде|Squad/);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await shot(page,width+'-catalog-owned','Owned skin in catalog before equipping in Squad');
+    await page.keyboard.press('Escape');
+    await expect(view).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(shop).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await page.getByTestId('field-squad').click();
     const skins = page.getByTestId('squad-skins');
     const equip = page.getByTestId('skin-equip');
     await skins.click();
@@ -179,9 +262,18 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     expect(writes).toEqual([]);
     await skins.click();
     await page.getByTestId('skin-'+target.id).click();
-    await page.route('**/api/mushroom/thalla/portrait', route => route.fulfill({status:503,json:{success:false,error:'Offline'}}), {times:1});
+    let release;
+    const waitForFailure = new Promise(resolve => { release = resolve; });
+    await page.route('**/api/mushroom/thalla/portrait', async route => {
+      await waitForFailure;
+      await route.fulfill({status:503,json:{success:false,error:'Offline'}});
+    }, {times:1});
     await equip.click();
+    await expect(equip).toBeDisabled();
+    await shot(page,width+'-pending','Saving the owned portrait');
+    release();
     await expect(page.locator('[data-page=skins] [role=alert]').first()).toBeVisible();
+    await shot(page,width+'-error','Failed to save, retry available');
     await expect(equip).toBeInViewport({ ratio:1 });
     await equip.click();
     await expect(skins).toBeFocused();
@@ -192,17 +284,22 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     expect((await call('/api/bootstrap')).progression.thalla.activePortrait).toBe(target.id);
     await page.reload();
     await expect(page.locator('.field-face img')).toHaveAttribute('src',target.path);
+    await menu.click();
+    await shop.click();
+    await expect(tile).toHaveText(lang === 'ru' ? 'Надет' : 'Equipped');
+    await expect(tile).toHaveAttribute('aria-disabled','true');
+    await shot(page,width+'-catalog-equipped','Equipped in Squad and reflected in the catalog after reload');
+    const final = await call('/api/bootstrap');
+    expect(final.activeMushroomId).toBe('thalla');
+    expect(final.wallet.balances.soft_coin).toBe(snapshot.wallet.balances.soft_coin);
+    expect(writes).toEqual(Array(2).fill('/api/mushroom/thalla/portrait'));
+    expect(new URL(page.url()).search).toBe('');
   });
 }
 
 test('[Req 15-A/E] empty pilot Squad starts only after first confirmation', async ({ page, request }) => {
   const { writes } = await seed(page, request, 'ru', true);
-  await page.route('**/api/bootstrap', async route => {
-    const response = await route.fetch();
-    const json = await response.json();
-    json.data.homeField.enabled = true;
-    await route.fulfill({ response, json });
-  });
+  await enablePilot(page);
   await page.goto('/home');
   await expect(page.locator('.field-empty')).toBeVisible();
   await page.getByTestId('field-squad').click();
@@ -216,4 +313,18 @@ test('[Req 15-A/E] empty pilot Squad starts only after first confirmation', asyn
   await page.getByTestId('squad-confirm').click();
   await expect(page.getByTestId('prep-ready')).toBeAttached();
   expect(writes).toEqual(['/api/active-character','/api/game-run/start']);
+});
+
+test('[Req 14-F/15-M] no skins available, cancel without writing', async ({page,request}) => {
+  const { writes } = await seed(page, request);
+  await open(page, data => { data.progression.thalla.portraits = []; });
+  await page.getByTestId('squad-skins').click();
+  await expect(page.getByText('Нет доступных обликов')).toBeVisible();
+  await expect(page.getByTestId('skin-equip')).toBeDisabled();
+  await shot(page,'empty-skins','No portraits available');
+  await page.evaluate(() => window.telegramBack());
+  await expect(page.getByTestId('squad-skins')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('field-squad')).toBeFocused();
+  expect(writes).toEqual([]);
 });

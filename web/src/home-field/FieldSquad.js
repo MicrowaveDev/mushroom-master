@@ -1,24 +1,9 @@
 import { replayPortraitConfig } from '../replay-portrait-config.js';
 import { fieldMode } from './eligibility.js';
-
-const copy = {
-  ru: {
-    roles: { control: 'Тактик', defensive: 'Страж', aggressive: 'Штурмовик', balanced: 'Универсал' },
-    stats: { health: 'Здоровье', attack: 'Атака', defense: 'Защита', speed: 'Скорость' },
-    active: 'Ваш боец', preview: 'Просмотр', choose: 'Выбрать', done: 'Готово',
-    hint: 'Выберите бойца для просмотра', warning: 'На поляне этого бойца пока нет. Откроется Классика.',
-    equipped: 'Надет', locked: 'Закрыт', equip: 'Надеть', owned: 'В наличии',
-    empty: 'Нет доступных обликов', retry: 'Не удалось надеть облик. Попробуйте ещё раз.'
-  },
-  en: {
-    roles: { control: 'Tactician', defensive: 'Defender', aggressive: 'Striker', balanced: 'All-rounder' },
-    stats: { health: 'Health', attack: 'Attack', defense: 'Defense', speed: 'Speed' },
-    active: 'Your fighter', preview: 'Preview', choose: 'Select', done: 'Done',
-    hint: 'Choose a fighter to preview', warning: 'This fighter can’t enter the meadow yet. Classic will open.',
-    equipped: 'Equipped', locked: 'Locked', equip: 'Equip', owned: 'Owned',
-    empty: 'No skins available', retry: 'Couldn’t equip this skin. Try again.'
-  }
-};
+import { squadCopy } from './squad-copy.js';
+if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
+  import('./field-squad.css');
+}
 
 export const FieldSquad = {
   name: 'FieldSquad',
@@ -28,9 +13,10 @@ export const FieldSquad = {
     return { preview: this.page.entry || this.state.bootstrap.activeCharacterId, skin: null, pending: false, failed: false };
   },
   computed: {
-    labels() { return copy[this.state.lang]; },
-    roster() { return this.state.bootstrap.characters || this.state.bootstrap.mushrooms; },
+    labels() { return squadCopy[this.state.lang]; },
+    roster() { return this.state.bootstrap.characters || this.state.bootstrap.mushrooms || []; },
     hero() { return this.roster.find(h => h.id === this.preview) || this.roster[0]; },
+    active() { return this.roster.find(h => h.id === this.state.bootstrap.activeCharacterId); },
     current() { return this.hero.id === this.state.bootstrap.activeCharacterId; },
     progress() { return this.state.bootstrap.progression[this.hero.id] || {}; },
     skins() { return this.progress.portraits || []; },
@@ -40,9 +26,8 @@ export const FieldSquad = {
     note() {
       if (this.firstPick) return this.warning ? this.t.entryClassic : this.t.entryHint;
       if (this.current) return this.labels.hint;
-      const active = this.roster.find(h => h.id === this.state.bootstrap.activeCharacterId);
-      const who = active ? this.labels.active + ' · ' + active.name[this.state.lang] : '';
-      return [who, this.warning && this.labels.warning].filter(Boolean).join('. ');
+      if (this.active) return this.labels.switchHint(this.active.name[this.state.lang], this.warning);
+      return this.warning ? this.labels.warning : this.labels.hint;
     },
     warning() {
       return !this.current && fieldMode({ ...this.state.bootstrap, activeCharacterId: this.hero.id }) !== 'field';
@@ -68,11 +53,12 @@ export const FieldSquad = {
       <div class="squad-lead">
         <img class="forest-portrait" :key="hero.id + (selected?.path || '')"
           :src="selected?.path || progress.activePortraitUrl || hero.imagePath" :alt="hero.name[state.lang]">
-        <div aria-live="polite">
-          <small v-if="!fitting">{{ current ? labels.active : labels.preview }}</small>
+        <div class="squad-summary" aria-live="polite">
+          <small v-if="!fitting" :class="{ 'squad-preview': !current }">{{ current ? labels.active : labels.preview }}</small>
           <h3>{{ hero.name[state.lang] }}</h3>
           <template v-if="!fitting">
-            <span>{{ labels.roles[hero.styleTag] }} · {{ t.level }} {{ progress.level || 1 }}</span>
+            <span>{{ labels.roles[hero.styleTag] }}</span>
+            <span>{{ t.level }} {{ progress.level || 1 }}</span>
             <dl>
               <div v-for="(label, key) in labels.stats" :key="key">
                 <dt>{{ label }}</dt><dd>{{ hero.baseStats[key] }}</dd>
@@ -81,7 +67,7 @@ export const FieldSquad = {
           </template>
           <template v-else>
             <p>{{ selected?.name?.[state.lang] || labels.empty }}</p>
-            <small v-if="selected">{{ selected.id === equipped ? labels.equipped : labels.owned }}</small>
+            <small v-if="selected">{{ selected.id === equipped ? labels.equipped : labels.preview }}</small>
           </template>
         </div>
       </div>
