@@ -1,0 +1,28 @@
+{
+  "session":"C6",
+  "verdict":"PASS",
+  "reviewer":"/root/review",
+  "mode":"Independent read-only review. Local pilot only. No server or build restart. Selected PNG inspected after JSON.",
+  "base":"f77a32e4466c3d4f179c72b3f8e95823a50e932d",
+  "core":"ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "manifest":"raw/reviewed.sha256",
+  "sha256":"bf13b48ca56f7909569678e576dde2e2d4311c783067e4b722505d02b6501899",
+  "verified":4063,
+  "criteria":{
+    "AC1":{"status":"PASS","proof":"raw/{ordinary,pilot,unit,browser,classic}.log","finding":"Обе сборки, 685 unit, 54 профильных E2E, 8 Classic/откат. Изменения ограничены C6."},
+    "AC2":{"status":"PASS","proof":"raw/gallery.html, gallery.log, counts.json, references.json, *.probe.json","finding":"1348 пар и ссылки, RU/EN, все пять размеров, 100/125%. В A3 на 375 и 1280 при 125% по 18 замеров checks.json без отдельных PNG."},
+    "AC3":{"status":"PASS","proof":"raw/c2/after/348-ru-large-return.png, raw/c3/after/348x620-ru-large-scrolled.png, raw/c1.log, raw/c5.log","finding":"Панель В, переходы, переносы, сетка и доступ к действиям после прокрутки."},
+    "AC4":{"status":"PASS","proof":"raw/wallet/1440-ru-catalog-thalla.png, raw/a4/after/ru-348-125-A.png, raw/a4/after/ru-error.png, raw/a3/after/en-390-cleared-C-closed-125.png, raw/a3/after/checks.json","finding":"Лица и цены в кадре, примерка отличается от установки, отказ чтения обработан, 180 замеров итогов без потери целей и горизонтального переполнения."},
+    "AC5":{"status":"PASS","proof":"raw/b1/after/*shop-348*.rect.json, raw/focus/after/ru-buy-tab4.png, raw/auto/ru-390-auto-before.png","finding":"Пять цен доступны, до кнопки готовности остаётся 2 px. Фокус после автопостановки виден без искусственного сброса прокрутки."},
+    "AC6":{"status":"PASS","proof":"raw/b3/after/ru-live-fx-000 → 110 → 185 → pause → fast, *timeline.json","finding":"Направление и HP читаются, пауза и ускорение убирают анимацию. Совпали ID и все события боя и повтора, 23 RU и 19 EN."},
+    "AC7":{"status":"PASS","proof":"raw/{c2,focus,auto,extra,recap}.log","finding":"Из 170 переходов 164 фокуса на контролах, у всех три попадания. Остальные шесть на BODY вне модалок."},
+    "AC8":{"status":"PASS","proof":"raw/reviewed.sha256, evidence.md/json, handoff.md, problems.md, reproduce.sh","finding":"Сверены критерии, доказательства, повторные проверки и состав передачи."}
+  },
+  "blockers":[],
+  "optional":[
+    {"priority":"P3","owner":"C2/C5","finding":"Закрыть колокольчик. HUD скрыт на первом замере, через 50 мс доступен. Синхронизировать показ и возврат фокуса.","proof":"raw/extra.log RETURN"},
+    {"priority":"P3","owner":"B1","finding":"В подтверждении выхода после трёх Tab синий контур крестика. Унифицировать с меню.","proof":"raw/extra/ru-abandon-tab3.png"},
+    {"priority":"P3","owner":"B4","finding":"На 348×620 при 125% после чтения подсказки добавить указание на прокрутку к товару.","proof":"raw/focus/after/ru-buy-tab4.png"}
+  ],
+  "limits":"Физический Telegram и коммерческие сценарии за пределами C6."
+}
