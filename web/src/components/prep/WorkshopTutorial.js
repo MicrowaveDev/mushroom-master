@@ -1,0 +1,93 @@
+// The workshop already shows the selected instance and its illustration.
+// Only the explicit purchase placement mode has a direct auto-place button.
+const copy = {
+  ru: {
+    place_artifact: 'В «Хранилище» нажми на предмет и выбери «Переместить» или «Разместить автоматически».',
+    place_bag: 'В «Хранилище» нажми на сумку и выбери «Переместить» или «Разместить автоматически».',
+    itemTitle: 'Размести предмет',
+    bagTitle: 'Расширь поле',
+    move: 'Нажми на свободную клетку в рюкзаке.',
+    moveBag: 'Выбери место за пределами рюкзака.',
+    item: 'Нажми на свободную клетку или выбери «Авторазмещение».',
+    bag: 'Нажми за пределами рюкзака или выбери «Авторазмещение».',
+    full: 'Нет места. Вернись в магазин и освободи клетки в рюкзаке.',
+    automatic_artifacts: 'Предметы действуют сами. Нажми «Готов», чтобы начать бой.'
+  },
+  en: {
+    place_artifact: 'Tap the item in Storage and choose Move or Auto place.',
+    place_bag: 'Tap the bag in Storage and choose Move or Auto place.',
+    itemTitle: 'Place your item',
+    bagTitle: 'Expand your backpack',
+    move: 'Tap a free cell in the backpack.',
+    moveBag: 'Choose a space outside the backpack.',
+    item: 'Tap a free cell or choose Auto place.',
+    bag: 'Tap outside the backpack or choose Auto place.',
+    full: 'No room. Go back to the shop and free up space.',
+    automatic_artifacts: 'Items act on their own. Choose Ready to fight.'
+  }
+};
+
+export const WorkshopTutorial = {
+  name: 'WorkshopTutorial',
+  props: ['step', 'lang', 'placing', 'selected', 'noRoom'],
+  emits: ['dismiss', 'skip'],
+  computed: {
+    title() {
+      if (!this.selected) return this.step.title;
+      const text = copy[this.lang] || copy.en;
+      return this.selected.family === 'bag' ? text.bagTitle : text.itemTitle;
+    },
+    body() {
+      const text = copy[this.lang] || copy.en;
+      if (this.selected) {
+        const bag = this.selected.family === 'bag';
+        if (!this.placing) return bag ? text.moveBag : text.move;
+        if (this.noRoom) return text.full;
+        return bag ? text.bag : text.item;
+      }
+      return text[this.step.id] || this.step.body;
+    }
+  },
+  mounted() {
+    document.addEventListener('keydown', this.escape);
+    this.reveal();
+  },
+  beforeUnmount() {
+    document.removeEventListener('keydown', this.escape);
+  },
+  watch: { 'step.id': 'reveal' },
+  methods: {
+    escape(event) {
+      if (event.key === 'Escape' && !this.selected && !event.defaultPrevented) this.$emit('dismiss');
+    },
+    reveal() {
+      this.$nextTick(() => {
+        const el = this.$refs.hint;
+        if (!el || document.querySelector('dialog[open]')) return;
+        const actions = el.closest('.workshop').querySelector('.workshop-actions');
+        const column = el.closest('.prep-shop-column');
+        const root = getComputedStyle(document.documentElement);
+        const available = window.innerHeight - parseFloat(root.scrollPaddingTop) - parseFloat(root.scrollPaddingBottom);
+        const target = (this.placing || this.step.id === 'buy_first_item') &&
+          column.offsetHeight <= available ? column : el;
+        const rect = target.getBoundingClientRect();
+        if (rect.bottom > actions.getBoundingClientRect().top || rect.top < 0) {
+          target.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+  },
+  template: `
+    <div class="workshop-tutorial tutorial-popup--inline" data-testid="tutorial-popup" data-backpack-context-action>
+      <section ref="hint" class="tutorial-popup" aria-live="polite" :aria-labelledby="'tutorial-title-' + step.id">
+        <h2 class="tutorial-popup-title" :id="'tutorial-title-' + step.id">{{ title }}</h2>
+        <button type="button" class="tutorial-popup-close" :aria-label="step.closeLabel" @click="$emit('dismiss')">×</button>
+        <p class="tutorial-popup-body" :id="'tutorial-body-' + step.id">{{ body }}</p>
+        <div class="tutorial-popup-actions">
+          <button v-if="!selected && !step.actionRequired" type="button" class="tutorial-popup-primary" @click="$emit('dismiss')">{{ step.primaryLabel }}</button>
+          <button type="button" class="tutorial-popup-skip" @click="$emit('skip')">{{ step.skipLabel }}</button>
+        </div>
+      </section>
+    </div>
+  `
+};

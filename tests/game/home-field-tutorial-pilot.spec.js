@@ -1,0 +1,183 @@
+import { test, expect } from '@playwright/test';
+import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
+import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
+
+const folder = process.env.TUTORIAL_CAPTURE_DIR || 'tmp/tutorial-frames';
+
+async function reachable(locator) {
+  const box = await locator.evaluate(el => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height, hit: el.contains(document.elementFromPoint(x + width/2, y + height/2)) };
+  });
+  expect(box.hit, JSON.stringify(box)).toBe(true);
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+}
+
+for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,844,'restore'], [1440,900,'bag']]) {
+  test.describe(mode, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce' });
+    for (const lang of ['ru', 'en']) {
+      test(`[Req 2-A/G, 4-E, 12-A, 13-B, 15-K] ${lang} B4 first purchase, ${mode}, return`, async ({page,request}) => {
+        await resetDevDb(request);
+        const {sessionKey} = await createSession(request, { telegramId: 10410, tutorialEnabled: true });
+        const call = (...args) => api(request, sessionKey, ...args);
+        await call('/api/active-character','PUT',{mushroomId:'thalla'});
+        await call('/api/settings','POST',{lang});
+        const run = await call('/api/game-run/start','POST',{mode:'solo'});
+        await call('/api/dev/game-run/'+run.id+'/force-shop','POST',{artifactIds:['spore_needle','trefoil_sack']});
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        await page.addInitScript(([key,locale]) => {
+          localStorage.setItem('sessionKey',key);
+          localStorage.setItem('mushroomPreferredLang',locale);
+          const handlers = new Set();
+          window.telegramBack = () => handlers.forEach(fn=>fn());
+          window.Telegram = { WebApp:{ BackButton:{
+            show(){}, hide(){}, onClick(fn){ handlers.add(fn); }, offClick(fn){ handlers.delete(fn); }
+          } } };
+          const observe = () => {
+            window.peak = Math.max(window.peak || 0, document.querySelectorAll('dialog[open],.tutorial-popup').length);
+          };
+          new MutationObserver(observe).observe(document,{subtree:true,childList:true,attributeFilter:['open']});
+        },[sessionKey,lang]);
+        await page.route('**/api/bootstrap', async route => {
+          const response = await route.fetch();
+          const json = await response.json();
+          json.data.homeField.enabled = true;
+          await route.fulfill({response,json});
+        });
+        const id = name => page.getByTestId(name);
+        const tip = id('tutorial-popup');
+        const step = name => page.locator('#tutorial-title-'+name);
+        const shot = async name => {
+          expect(new URL(page.url()).search).toBe('');
+          await assertImagesLoaded(page);
+          await assertNoHorizontalOverflow(page);
+          await captureScreenshot(page, folder, [lang,mode,name].join('-')+'.png',
+            {fullPage:false,preserveScroll:true,description:'B4 '+name});
+        };
+        await page.goto('/prep',{waitUntil:'networkidle'});
+        await waitForPrepReady(page);
+        await expect(step('buy_first_item')).toBeVisible();
+        const menu = id('workshop-menu');
+        const ready = page.locator('.prep-ready-btn');
+        await reachable(ready);
+        await shot('buy');
+        if (mode === 'restore') {
+          await menu.press('Enter');
+          await expect(tip).toHaveCount(0);
+          await expect(page.locator('.workshop-menu header button')).toBeFocused();
+          await page.goBack();
+          await expect(menu).toBeFocused();
+          await menu.tap();
+          let release;
+          const gate = new Promise(resolve => { release = resolve; });
+          await page.route('**/api/friends/challenges', async route => {
+            await gate;
+            await route.fulfill({status:503,json:{success:false}});
+          },{times:1});
+          await id('workshop-friends').tap();
+          await expect(page.locator('.grove[aria-busy=true]')).toBeVisible();
+          await expect(tip).toHaveCount(0);
+          await shot('loading');
+          release();
+          await expect(page.locator('.grove [role=alert]')).toBeVisible();
+          await shot('error');
+          await page.locator('.grove [role=alert] + button').tap();
+          await expect(page.locator('.friends-code-value')).toBeVisible();
+          await expect(page.getByRole('dialog')).toHaveCount(1);
+          await shot('friends');
+          await page.evaluate(()=>window.telegramBack());
+          await expect(menu).toBeFocused();
+          await expect(step('buy_first_item')).toBeVisible();
+          expect(await page.evaluate(()=>window.peak)).toBe(1);
+        }
+        const bag = mode === 'bag';
+        if (bag) await page.locator('.tutorial-popup-close').press('Enter');
+        await page.locator('.shop-item[data-artifact-id='+(bag?'trefoil_sack':'spore_needle')+']').tap();
+        const place = step(bag?'place_bag':'place_artifact');
+        await expect(place).toBeVisible();
+        const item = page.locator('.container-item');
+        await expect(item).toHaveAttribute('aria-pressed','true');
+        const auto = id('workshop-auto');
+        await expect(auto).toBeFocused();
+        await expect(tip).toContainText(bag ? /за пределами|outside/ : /свободную клетку|free cell/);
+        await expect(tip).not.toContainText(/Выбери предмет|Select it|Выбери её/i);
+        await shot('chosen');
+        await reachable(ready);
+        await reachable(auto);
+        if (mode === 'restore') {
+          await item.tap();
+          await expect(tip).toHaveCount(0);
+          await expect(id('backpack-context-menu')).toBeVisible();
+          await shot('item');
+          await page.keyboard.press('Escape');
+          await expect(place).toBeVisible();
+          expect((await call('/api/bootstrap')).settings.tutorial.seenStepIds).not.toContain('place_artifact');
+          await shot('escape');
+          let confirmLoading;
+          const loading = new Promise(resolve => { confirmLoading=resolve; });
+          let resume;
+          const gate = new Promise(resolve => { resume=resolve; });
+          await page.route('**/api/bootstrap', async route => { confirmLoading(); await gate; await route.fallback(); },{times:1});
+          await page.reload({waitUntil:'domcontentloaded'});
+          await loading;
+          await expect(tip).toHaveCount(0);
+          resume();
+          await expect(place).toBeVisible();
+          await expect(tip).toContainText(/Хранилище|Storage/);
+          await expect(tip).toContainText(/Переместить|Move/);
+          await shot('restored');
+          await item.tap();
+          await id('backpack-move').press('Enter');
+          await expect(tip).toContainText(/свободную клетку|free cell/);
+          await page.locator('.artifact-inventory-grid [data-cell-x="2"][data-cell-y="0"]').tap();
+        } else if (mode === 'manual') {
+          await page.locator('.artifact-inventory-grid [data-cell-x="2"][data-cell-y="0"]').press('Enter');
+        } else {
+          await auto.tap();
+        }
+        await expect(item).toHaveCount(0);
+        if (bag) {
+          await expect(place).toHaveCount(0);
+          await shot('expanded');
+        } else {
+          await expect(step('automatic_artifacts')).toBeVisible();
+          await shot('placed');
+        }
+        if (mode === 'auto' || mode === 'restore') {
+          const saved = page.waitForResponse(r=>r.url().endsWith('/api/settings') && r.request().postDataJSON()?.tutorial?.disabled);
+          await page.locator('.tutorial-popup-skip').tap();
+          expect((await saved).ok()).toBe(true);
+          await page.reload({waitUntil:'networkidle'});
+          await waitForPrepReady(page);
+          await expect(tip).toHaveCount(0);
+          const data = await call('/api/bootstrap');
+          expect(data.settings.tutorial.disabled).toBe(true);
+          expect(data.activeGameRun.id).toBe(run.id);
+          await reachable(ready);
+        }
+        if (mode === 'manual') {
+          await expect(tip).toBeVisible();
+          await reachable(ready);
+          const time = Date.now();
+          await page.clock.install({time:new Date(time-60000)});
+          await page.clock.pauseAt(new Date(time));
+          await ready.tap();
+          const line = page.locator('button.arena-event');
+          await line.press('Space');
+          await expect(tip).toHaveCount(0);
+          await expect(line).toHaveAccessibleName(/^(Продолжить|Resume)/);
+          await page.clock.runFor(1000);
+          await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','0');
+          await reachable(line);
+          await shot('paused');
+          await line.tap();
+          await page.clock.runFor(500);
+          await expect(page.locator('.arena-stage')).not.toHaveAttribute('data-replay-index','0');
+        }
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}

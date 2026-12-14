@@ -396,13 +396,6 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   .workshop .workshop-actions { padding: 4px 0; gap: 0 4px; }
 }
 
-.workshop .tutorial-popup button { min-height: 46px; }
-.workshop .tutorial-popup .tutorial-popup-close { width: 46px; height: 46px; color: #382819; }
-.workshop .tutorial-popup .tutorial-popup-skip { color: #385c36; opacity: 1; font: bold 14px Arial,sans-serif; }
-.workshop .tutorial-popup .tutorial-popup-primary { background: #385c36; color: white; }
-.workshop .tutorial-popup button:focus-visible { outline-color: #237365; }
-.workshop .tutorial-popup .tutorial-popup-title { padding-right: 46px; color: #385c36; }
-.workshop .tutorial-popup .tutorial-popup-body { padding-right: 38px; }
 .workshop .prep-topbar .backpack-sale-action { color: #ffd0bd; min-height: 46px; }
 .workshop .fusion-reveal { background: #052c28ce; }
 .workshop .artifact-grid-cell--bag:not(.artifact-grid-cell--preview) {
@@ -436,21 +429,6 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 @media (max-height: 450px) {
   .workshop .prep-topbar { position: static; }
   .workshop .backpack-interaction-menu { max-height: calc(100dvh - var(--ft) - var(--fb) - 100px) !important; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .workshop .tutorial-popup { animation: none !important; }
-}
-
-/* The sticky Ready bar must leave the first purchase hint and Skip unobstructed. */
-@media (max-width: 860px) and (max-height: 760px) {
-  .workshop .tutorial-popup:has(#tutorial-title-buy_first_item) {
-    padding: 7px 9px;
-    border-radius: 14px;
-  }
-  .workshop #tutorial-title-buy_first_item { margin: 0 0 3px; font-size: 17px; }
-  .workshop #tutorial-body-buy_first_item { font: 14px/1.2 Arial, sans-serif; padding-right: 52px; }
-  .workshop #tutorial-body-buy_first_item + .tutorial-popup-actions { margin-top: 4px; }
 }
 
 /* Workshop header. The wallet stays above the board even during a sale. */
@@ -608,8 +586,43 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   .workshop.placing .container-item-copy { font: 800 1.125rem/1.4 var(--woodland-copy); }
 }
 
-@media (max-width: 860px) {
-  .workshop.placing .tutorial-popup { padding-block: 6px; }
-  .workshop.placing .tutorial-popup-actions { margin-top: 4px; }
-  .workshop.placing .tutorial-popup-body { line-height: 1.25; }
+/* Reserve the first shop row for the current goal. */
+.workshop .prep-shop-column > [data-tutorial-host]:empty { display: none; }
+.workshop .workshop-placement { grid-area: 2 / 1; }
+.workshop .workshop-tutorial { grid-area: 1 / 1; margin-bottom: 6px; }
+.workshop .workshop-tutorial .tutorial-popup {
+  border-radius: 14px;
+  border-left: 4px solid #d6a449;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  animation: none;
 }
+.workshop .workshop-tutorial .tutorial-popup-title {
+  color: #385c36;
+  margin: 0 0 4px;
+  padding-right: 46px;
+  font: 700 1.125rem/1.2 var(--woodland-heading);
+}
+.workshop .tutorial-popup-body {
+  padding-right: 46px;
+  font: 500 1rem/1.35 var(--woodland-copy);
+}
+.workshop .tutorial-popup-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+.workshop .tutorial-popup button {
+  min-height: 46px;
+  border-radius: 14px;
+  font: 800 var(--woodland-action)/1.2 var(--woodland-copy);
+}
+.workshop .tutorial-popup .tutorial-popup-close {
+  top: 4px;
+  right: 4px;
+  width: 46px;
+  height: 46px;
+  background: transparent;
+  color: #382819;
+  font-size: 1.5rem;
+}
+.workshop .tutorial-popup .tutorial-popup-skip { color: #385c36; opacity: 1; }
+.workshop .tutorial-popup .tutorial-popup-primary { background: #385c36; color: white; }
+.workshop .tutorial-popup button:focus-visible { outline-color: #237365; }
+.workshop .tutorial-popup-primary:focus-visible { outline-color: #fff1a6; }

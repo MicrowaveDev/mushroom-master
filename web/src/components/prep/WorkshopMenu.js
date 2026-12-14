@@ -5,7 +5,7 @@ export const WorkshopMenu = {
   name: 'WorkshopMenu',
   components: { GameDialog },
   props: ['t', 'windowReady', 'busy'],
-  emits: ['panel', 'abandon'],
+  emits: ['visibility', 'panel', 'abandon'],
   data: () => ({ illustrations, opened: false, returning: false, destination: '', token: null }),
   beforeUnmount() {
     this.detach();
@@ -13,6 +13,7 @@ export const WorkshopMenu = {
   methods: {
     open() {
       this.opened = true;
+      this.$emit('visibility', true);
       this.token = performance.timeOrigin + performance.now();
       try {
         history.pushState({ ...history.state, workshopMenu: this.token }, '');
@@ -45,6 +46,7 @@ export const WorkshopMenu = {
       event?.stopImmediatePropagation();
       this.detach();
       this.opened = this.returning = false;
+      this.$emit('visibility', false);
       const name = this.destination;
       this.destination = '';
       // Release native modality and the history entry before opening the shared sheet.

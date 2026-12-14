@@ -1,0 +1,19 @@
+{
+  "session": "B4",
+  "base": "4c8d08d7eab33dc265a9a6c45a969a63a1bb0084",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "reviewer": "/root/review",
+  "mode": "independent read-only",
+  "decision": "PASS",
+  "previous": "review-1.json",
+  "manifest": "raw/reviewed.sha256",
+  "manifestSha256": "f8050ef4756da42dc7e7fd14f7fb64adf592f42d7079d04b4deb53dd39b10594",
+  "criteria": [
+    {"id":"AC1","status":"PASS","proof":["raw/before/","raw/after/","raw/browser/*-auto-chosen.png","raw/browser/*-bag-chosen.png","raw/browser/*-manual-placed.png"],"finding":"Выбор учтён, повторного выбора нет. Оба способа размещения работают."},
+    {"id":"AC2","status":"PASS","proof":["raw/browser/*-restore-{loading,error,friends,item,escape}.png","raw/browser.log"],"finding":"Подсказка скрывается, показан один диалог. Проверены 503, повтор, Back, Escape и возврат."},
+    {"id":"AC3","status":"PASS","proof":["raw/browser/*-restore-restored.png","raw/browser/*-manual-paused.png","raw/browser.log"],"finding":"Восстановление шага, сохранение пропуска, пауза и продолжение подтверждены."},
+    {"id":"AC4","status":"PASS","proof":["raw/change/after/ru-long.png","raw/after/ru-long.png","raw/after/en-long.png","raw/after.log","raw/gallery.html"],"finding":"P2 закрыто. При 20 px после Tab кнопка занимает 371,375–417,375 px по вертикали, нижняя панель начинается на 551,766 px. Замеры до и после PNG совпадают. Подтверждены фокус, перенос, попадание в цель и 72 сравнения."},
+    {"id":"AC5","status":"PASS","proof":["raw/ordinary.log","raw/pilot.log","raw/unit.log","raw/browser.log","raw/classic.log","raw/freshness.json","raw/reviewed.sha256"],"finding":"684/684 модульных, 8/8 E2E, 8/8 Classic. Независимо проверены 184 пары, 406/406 SHA и git diff --check."}
+  ],
+  "summary":"С предыдущей проверкой совпали 83 хеша продукта, теста и браузерных доказательств. Открытых замечаний по локальному пилоту нет. Физический Telegram не проверялся."
+}

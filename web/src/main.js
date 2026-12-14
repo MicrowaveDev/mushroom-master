@@ -1132,6 +1132,8 @@ const App = {
           @sell-dragover="onSellZoneDragOver($event)" @sell-dragleave="onSellZoneDragLeave"
           @sell-drop="onSellZoneDrop($event)"
           @signal-ready="signalReady" @abandon="requestPrepExit"
+          :tutorial-step="useWorkshop ? tutorialStep : null"
+          @dismiss-step="tutorial.dismissCurrent()" @skip-tutorial="tutorial.skipAll()"
           :workshop="useWorkshop" :window-ready="!!prepBook" :has-fusion-candidates="hasFusionCandidates"
           @panel="openGameSidebarPanel"
           @deactivate-bag="deactivateBag($event)"
@@ -1244,7 +1246,7 @@ const App = {
 
       <template #overlays>
       <tutorial-popup
-        v-if="shellAuthStatus === 'authenticated' && tutorialStep"
+        v-if="shellAuthStatus === 'authenticated' && !useWorkshop && tutorialStep"
         :step="tutorialStep"
         :reduced-motion="Boolean(state.bootstrap?.settings?.reducedMotion)"
         @dismiss="tutorial.dismissCurrent()"

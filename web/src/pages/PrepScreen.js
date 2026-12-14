@@ -2,6 +2,7 @@ import { illustrations } from '../home-field/FieldWindow.js';
 import { BAG_COLUMNS, BAG_ROWS } from '../constants.js';
 import { shapePrepScreenViewState } from '@microwavedev/backpack-game-core/client-view-model';
 import { BackpackInteractionControls, PrepScreen as CorePrepScreen } from '@microwavedev/backpack-game-core/vue/components';
+import { WorkshopTutorial } from '../components/prep/WorkshopTutorial.js';
 import { WorkshopMenu } from '../components/prep/WorkshopMenu.js';
 import { RunHud } from '../components/prep/RunHud.js';
 import { StorageZone } from '../components/prep/StorageZone.js';
@@ -13,13 +14,13 @@ import { FusionReveal } from '../components/prep/FusionReveal.js';
 export const PrepScreen = {
   name: 'PrepScreen',
   props: [
-    'workshop', 'windowReady', 'hasFusionCandidates', 'state', 't', 'interaction', 'storageItems', 'builderTotals',
+    'tutorialStep', 'workshop', 'windowReady', 'hasFusionCandidates', 'state', 't', 'interaction', 'storageItems', 'builderTotals',
     'renderArtifactFigure', 'getArtifact', 'formatArtifactBonus',
     'preferredOrientation', 'getArtifactPrice', 'effectiveRows', 'placementPreviewAt',
     'fusionIngredientRowIds', 'fusionCandidateRowIds', 'fusionCandidateShopArtifactIds'
   ],
   emits: [
-    'panel', 'auto-place', 'container-drag-start', 'drag-end',
+    'dismiss-step', 'skip-tutorial', 'panel', 'auto-place', 'container-drag-start', 'drag-end',
     'container-dragover', 'container-drop',
     'unplace', 'rotate', 'cell-drop', 'inventory-drag-start',
     'buy-run-item', 'refresh-shop',
@@ -31,6 +32,7 @@ export const PrepScreen = {
     CorePrepScreen,
     BackpackInteractionControls,
     WorkshopMenu,
+    WorkshopTutorial,
     RunHud,
     StorageZone,
     BackpackZone,
@@ -38,7 +40,7 @@ export const PrepScreen = {
     PrepActions,
     FusionReveal
   },
-  data: () => ({ illustrations, expanded: false, purchase: null, placingId: null, noRoom: false }),
+  data: () => ({ illustrations, menuOpen: false, expanded: false, purchase: null, placingId: null, noRoom: false }),
   watch: {
     'state.actionInFlight'(busy) {
       if (busy || !this.purchase) return;
@@ -88,6 +90,9 @@ export const PrepScreen = {
     }
   },
   computed: {
+    selectedStorageItem() {
+      return this.storageItems.find(row => String(row.rowId) === this.interaction.state.selectedId);
+    },
     placingBag() {
       return this.placingId && this.storageItems.some(row => String(row.rowId) === this.placingId && row.family === 'bag');
     },
@@ -131,7 +136,7 @@ export const PrepScreen = {
       <template v-if="workshop" #heading>
         <div class="workshop-title">
           <h2>{{ t.workshop }}</h2>
-          <workshop-menu :t="t" :window-ready="windowReady" :busy="state.actionInFlight"
+          <workshop-menu @visibility="menuOpen = $event" :t="t" :window-ready="windowReady" :busy="state.actionInFlight"
             @panel="(name, origin) => $emit('panel', name, origin)" @abandon="$emit('abandon')" />
         </div>
         <strong class="run-round-heading">{{ t.round }} {{ state.gameRun.currentRound }}</strong>
@@ -185,6 +190,9 @@ export const PrepScreen = {
       </template>
 
       <template #shop>
+        <workshop-tutorial v-if="tutorialStep && !menuOpen" :step="tutorialStep" :lang="state.lang"
+          :placing="!!placingId" :selected="selectedStorageItem" :no-room="noRoom"
+          @dismiss="$emit('dismiss-step')" @skip="$emit('skip-tutorial')" />
         <div v-if="placingId" class="workshop-placement" data-backpack-context-action>
           <button ref="auto" data-testid="workshop-auto" :disabled="interaction.isBusy()"
             @click="interaction.autoPlace()">{{ state.lang === 'ru' ? 'Авторазмещение' : t.backpackInteraction.autoPlace }}</button>
