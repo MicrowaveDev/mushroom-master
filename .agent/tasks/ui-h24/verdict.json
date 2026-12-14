@@ -1,0 +1,31 @@
+{
+  "stage": "H24",
+  "reviewer": "/root/review",
+  "decision": "PASS",
+  "scope": "Только локальная приёмка закрытого пилота",
+  "mushroom": "641410c97dd9fd7c46e6ecfec35ef43e86bb5cd8",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "manifest": "raw/reviewed.sha256",
+  "manifestSHA256": "9e8db74732fd408642520b3b17ccc7e5be464f305eefc4ed64ba94d96f5329f5",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":["raw/versions.txt","raw/h23.sha256","run.sh"],"finding":"Обе ревизии совпали. Отличие от 279d8c5 только в журнале. Изменений отслеживаемых файлов нет, новые файлы ограничены H24."},
+    "AC2": {"status":"PASS","evidence":["raw/test.log","raw/stall.log","raw/repeat.log","raw/game:test.log","raw/core.log"],"finding":"Первые 1239 успешных и 2 отменённых сохранены. Повтор 1241/1241, игра 700/700 включая 369–370, ядро 539/539."},
+    "AC3": {"status":"PASS","evidence":["raw/bundles.sha256","raw/isolation.log","raw/art.txt","raw/connectors.log"],"finding":"Сверены 492 хеша двух сборок и изоляция каталога, ресурсов и стилей. Валидаторы поля, 131 артефакта и 31 сезонного изображения прошли."},
+    "AC4": {"status":"PASS","evidence":["raw/full.log","raw/full-list.log","tests.json"],"finding":"Порядок всех 245 сценариев в 40 файлах совпал с реестром. 244 прошли с первой попытки, один штатный пропуск кандидата."},
+    "AC5": {"status":"PASS","evidence":["raw/camera.log","raw/candidate.log","raw/playground.log","raw/screens.log","raw/menu.log"],"finding":"2/2, 1/1, 106/106, 3/3. Нет пропущенных файлов с ?field=1. Все пять последовательностей запуска сверены поимённо, без retries."},
+    "AC6": {"status":"PASS","evidence":["raw/classic.log","raw/transition.log","raw/throttled/ru.json","raw/throttled/en.json","raw/decode.log"],"finding":"8/8 Classic и откат. Известная вспышка после успешного bootstrap воспроизведена. 24 входа без самозапуска, восемь нажатий дали по одному забегу. Все отмеченные загрузочные URL декодируются."},
+    "AC7": {"status":"PASS","evidence":["raw/stress.log","raw/windows.log","raw/motion.jpg","raw/throttled/ru.json"],"finding":"Проверены движение и возврат по последовательности кадров, единый холст, меню, крайние балансы и попадание в порталы после поворота."},
+    "AC8": {"status":"PASS","evidence":["raw/captures/h18-e2e/ru-workshop-348-620-125.png","raw/after/ru-05-offer-348-125.png","raw/after/ru-trace.json","raw/after/en-trace.json"],"finding":"В обычной мастерской одновременно видны свободные клетки и пять цен. В обучении при 125% доступна прокрутка. Потерянный ответ восстановлен без второго старта."},
+    "AC9": {"status":"PASS","evidence":["raw/summary.json","raw/victory.log","raw/victory-after/ru-cleared-390-125.png","raw/after/en-12-recap-1440-125.png"],"finding":"Проверены четыре полных пути, 21 раунд и 157 событий финальных боёв. Все естественные исходы — поражения. Для победы использован подготовленный локальный забег R2 с настоящим финальным UI."},
+    "AC10": {"status":"PASS","evidence":["raw/devices.log","raw/live.log","raw/shop/after/checks.json","raw/shop/recap/checks.json","raw/shop/devices/offline.png"],"finding":"В пилоте C по умолчанию и A/B только для примерки. Проверены 60 примерок, 540 состояний итогов. Синтетическая операция после 66635 мс офлайн и перезапуска сохранила один дебет, одно владение, один слот и изоляцию аккаунтов."},
+    "AC11": {"status":"PASS","evidence":["raw/extra.log","raw/stress.log","raw/menu/mobile-0.png","raw/captures/h18-e2e/en-arena-348-620-125.png"],"finding":"Матрица RU/EN и пяти размеров, увеличение, длинные строки, Back, insets, reduced motion, пустые состояния и отказы подтверждены. 56 переходов Tab с доступным центром и краями."},
+    "AC12": {"status":"PASS","evidence":["raw/gallery.html","raw/gallery-check.log","raw/reviewed.sha256","handoff.md","problems.md"],"finding":"4921/4921 хешов и 2126 свежих пар подтверждены. Пять промежуточных предупреждений объяснены и сверены по URL и готовым кадрам. Объёмные материалы исключены из списка переноса."}
+  },
+  "findings": [
+    {"priority":"P2","blocking":false,"location":"web/src/main.js:228–235, web/src/home-field/eligibility.js:24–30, raw/loading/375-transition.png","reproduce":"Прямой /home с Тхаллой без забега и успешным bootstrap. Задержать friends на 700 мс.","actual":"Classic доступен 40–95 мс обычно и 296–315 мс при задержке. До ответа bootstrap нарушения не показаны. Без ввода нет старта, при нажатии один разрешённый старт.","expected":"Сохранить статическую загрузку до окончательного выбора представления. Это ранее признанный неблокирующим риск H13-recheck, новых последствий в H24 нет."},
+    {"priority":"P3","blocking":false,"location":"tests/game/home-field-controls.spec.js:162–163","reproduce":"Снять меню сразу после Enter в отдельном playground.","actual":"На двух ранних кадрах 2 и 8 ещё не декодированных иконок. Все соответствующие URL успешно декодированы в двух повторных открытиях каждого размера.","expected":"Перед контрольным снимком готового интерфейса ожидать декодирования и окончания анимации, сохранив отдельную диагностику загрузки."},
+    {"priority":"P3","blocking":false,"location":"tests/game/window-frames.test.js, raw/stall.log","reproduce":"Параллельный npm test при активности других процессов на локальных портах.","actual":"Первый запуск завис с соединением к локальному порту Chrome. Причина не установлена. Последовательный и полный повторы прошли.","expected":"При повторении записать фактические адреса HTTP-слушателей и привязку запросов Supertest."}
+  ],
+  "checks": ["python3 .agent/tasks/ui-h24/verify.py --sqlite","git diff --check","git status и ревизии Mushroom/core","Независимая сверка реестра с пятью Playwright-журналами и набора ?field=1","Скан всех 2126 JSON и наличия обеих частей каждой пары в манифесте","Визуальная выборка после JSON на 348, 375, 390 и 1440 px, последовательность движения, контроль временных предупреждений и декодирования","Проверка серверного ограничения testCatalog и NODE_ENV=test, условий выбора загрузочного интерфейса и решения H13"],
+  "limits": "Расширение пилота, физический Telegram, реальные провайдеры и PostgreSQL не проверялись. Ревью выполнено только чтением, без запуска серверов, изменения файлов и публикации."
+}

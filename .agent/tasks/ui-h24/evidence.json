@@ -1,0 +1,182 @@
+{
+  "stage": "H24",
+  "scope": "local closed pilot",
+  "sha": "641410c97dd9fd7c46e6ecfec35ef43e86bb5cd8",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "criteria": {
+    "AC1": {
+      "title": "Изоляция",
+      "status": "PASS",
+      "evidence": [
+        "raw/versions.txt",
+        "raw/h23.log",
+        "raw/source.sha256",
+        "raw/versions.txt"
+      ],
+      "command": "git rev-parse HEAD && git submodule status",
+      "finding": "[Версии](raw/versions.txt), h23.sha256 и h23.log. В 641410c после 279d8c5 изменён один журнал. Совпали все 51 контрольная сумма кода и документов из H23. Исходники игры и ядро чистые. Серверы 4664/4764 и 4864, локальные SQLite, без .env и DATABASE_URL. Временная площадка для стандартного Playwright находится внутри raw/stage. Сверялись 412 файлов app, tests и web/src до каждого прогона с source.sha256. Сервер запускается из этих же файлов. Для истории предыдущих этапов пути захватов изолированы. Данные кандидата и оригиналы иллюстраций доступны только для чтения. В challenge, auth, admin и wallet зарегистрированные сценарии используют тестовые аккаунты и локальные ответы. Реальные приглашения, выдачи, списания и внешние провайдеры не использовались."
+    },
+    "AC2": {
+      "title": "Модульные проверки",
+      "status": "PASS",
+      "evidence": [
+        "raw/test.log",
+        "raw/stall.log",
+        "raw/game:test.log",
+        "raw/repeat.log",
+        "raw/core.log"
+      ],
+      "command": "qa_h24 run test && qa_h24 run repeat && qa_h24 run core",
+      "finding": "test.log и stall.log фиксируют первый запуск с двумя отменами. game:test.log — 700/700, repeat.log — 1241/1241, core.log — 539/539. Каждый отдельно, до старта Playwright. В game:test №369 и 370 проверяют 4-P/R/T с 350 единицами мицелия и уровнем 5, генерация предложений штатная. №522–526 включают запрет выдачи, откат транзакции, старую цену, смену профиля и поздний ответ после выхода. Повторы наборов не суммируются."
+    },
+    "AC3": {
+      "title": "Графика и выдачи",
+      "status": "PASS",
+      "evidence": [
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/isolation.log",
+        "raw/art.txt",
+        "raw/bundles.sha256",
+        "raw/connectors.log"
+      ],
+      "command": "qa_h24 run builds && qa_h24 art",
+      "finding": "ordinary.log и pilot.log, 492 хеша в bundles.sha256, isolation.log. Две свежие сборки. Vite предупреждает о крупных чанках. check-build и verify.py исключили из обычной сборки каталог пилота, стили рамки, иллюстрации итогов, шрифты Woodland и загрузчик поля. A/B/C закрытой сборки побайтно совпали с исходными PNG и хешами плана. art.txt, connectors.log, home-field-validate.log, оба журнала provenance-check и логи validate с параметрами. Оба production-режима валидатора поля проверяют 39 ассетов, 7 персонажей, 3 слоя. Пройдены проверки стыков, краёв, происхождения и покрытия 131 предмета и 31 сезонной иллюстрации. Опции production относятся только к проверке файлов."
+    },
+    "AC4": {
+      "title": "Полный E2E",
+      "status": "PASS",
+      "evidence": [
+        "raw/full.log",
+        "raw/full-list.log"
+      ],
+      "command": "qa_h24 run full",
+      "finding": "Без фильтра npm run game:test:e2e, 245 тестов в 40 файлах, 244 с первой попытки за 16,2 минуты, 0 повторов и 0 падений. Штатно пропущен только №51 home-field-candidate-preview.spec.js, активирован отдельно. Проверить full-list.log и full.log. Камера и playground уже входят в обычную регистрацию. Единственный условный test.skip находится в tests/game/home-field-candidate-preview.spec.js:46. В составе набора 186 проверок home-field. Режим сборки home-field-test, 1 worker, настройка retries=1 сохранена. Сырые пары полного прогона в full-.agent и captures. Прокрутка документа сохранена в 24 кадрах действий мастерской, меню и журналов боя. Abandoned является английским runOutcomeAbandoned, accepted входит в описание достижения."
+    },
+    "AC5": {
+      "title": "Отдельные запуски",
+      "status": "PASS",
+      "evidence": [
+        "raw/camera.log",
+        "raw/candidate.log",
+        "raw/playground.log",
+        "raw/screens.log",
+        "raw/menu.log",
+        "raw/menu/mobile-0.png"
+      ],
+      "command": "for stage in camera candidate playground screens; do qa_h24 run \"$stage\"; done",
+      "finding": "Камера 2/2, кандидат 1/1 с HOME_FIELD_CANDIDATE_PREVIEW=1 и тремя исходниками grass.sha256, playground 106/106 из 17 файлов (все прямые ?field=1 кроме вынесенной камеры плюс recovery и preview), дополнительный game:test:screens 3/3. См. camera, candidate, playground, screens с суффиксами -list.log и .log. Отдельных файлов с названием playground нет. Во всех пяти запусках нет автоматических повторов, незавершённых проверок и падений. Каждый из 245 зарегистрированных сценариев пройден хотя бы один раз. Два ранних кадра меню проверены отдельно в menu.log, [готовое меню](raw/menu/mobile-0.png)."
+    },
+    "AC6": {
+      "title": "Вход и откат",
+      "status": "PASS",
+      "evidence": [
+        "raw/classic.log",
+        "raw/transition.log",
+        "raw/decode.log",
+        "raw/throttled/ru.json",
+        "raw/throttled/en.json",
+        "raw/throttled/ru-ready.png",
+        "raw/throttled/en-ready.png",
+        "raw/loading/375-transition.png",
+        "raw/decoded/375-ready.png"
+      ],
+      "command": "qa_h24 pilot classic loading && qa_h24 transition && qa_h24 decode",
+      "finding": "classic.log — 8 проверок /home и /prep в RU/EN на обычной выдаче и на закрытой при forced, disabled, unsupported. Сохранены Classic и прежнее обучение. На закрытой сборке без query [холодный вход](raw/throttled/ru-ready.png) и [английский](raw/throttled/en-ready.png) с выключенным кэшем, 130 мс, 1,5 МБ/с вниз, 300 кБ/с вверх, плюс 700 мс задержки bootstrap. До canvas около 5,3 с от начала навигации. В этом варианте кнопка Classic не попала в кадр. Проверки без ограничения скорости с задержкой friends показали известную вспышку. [Промежуточный кадр](raw/loading/375-transition.png) и [готовое поле](raw/decoded/375-ready.png), transition.log и decode.log. На 24 входах без действия ноль стартов, 8 нажатий в независимых сессиях дали по одному. Риск и точный повтор описаны в problems.md. Оценивать по фактическому селектору из transition.sh. Первый cold.mjs проверял скрытый элемент."
+    },
+    "AC7": {
+      "title": "Поляна",
+      "status": "PASS",
+      "evidence": [
+        "raw/stress.log",
+        "raw/windows.log",
+        "raw/empty.log",
+        "raw/stress/348-ru-large-closed.png",
+        "raw/stress/348-ru-large-open.png",
+        "raw/after/en-01-walk-390-125.png",
+        "raw/throttled/ru-568.png"
+      ],
+      "command": "qa_h24 pilot stress empty windows && qa_h24 transition",
+      "finding": "[Вариант В](raw/stress/348-ru-large-closed.png), [меню](raw/stress/348-ru-large-open.png), [движение к метке](raw/after/en-01-walk-390-125.png), [поворот](raw/throttled/ru-568.png), stress.log, windows.log, empty.log, throttled/{ru,en}.json. Один холст, сверху уведомления и меню, внизу профиль и кошелёк с действием. Проверены 0 и 12 345, длинные подписи, оси, шесть значков, закрытие от 44 px, изоляция фона и восстановление фокуса. При отсутствии героя открывается выбор без старта. На 844×390, 568×320 и после возврата в 390×844 подписи двух порталов разнесены и проходят hit-test. Камера отдельно проверяет преобразование координат и безопасные зоны."
+    },
+    "AC8": {
+      "title": "Мастерская и обучение",
+      "status": "PASS",
+      "evidence": [
+        "raw/after.log",
+        "raw/after/ru-trace.json",
+        "raw/after/en-trace.json",
+        "raw/before/ru-05-offer-348-100.png",
+        "raw/after/ru-05-workshop-348-125.png",
+        "raw/after/ru-05-offer-348-125.png",
+        "raw/windows-after/en-1280-exit.png"
+      ],
+      "command": "qa_h24 pilot before after",
+      "finding": "[Контроль](raw/before/ru-05-offer-348-100.png), [стрелка](raw/after/ru-05-workshop-348-125.png), [цены](raw/after/ru-05-offer-348-125.png), [выход](raw/windows-after/en-1280-exit.png). Вместо трёх предложений на эскизе проверены все пять, включая нижние границы и попадание в цель при 100/125%. На малой высоте в обучении нужна прокрутка. Проверены верхний и нижний фон, длинный текст, фокус при переходе к товару, покупка, выбранный экземпляр, авторазмещение и ручное размещение, пропуск и восстановление. В before и after применена одинаковая учебная витрина через dev force-shop после проверки исходных пяти предложений. В after потерян успешный ответ старта. POST start → GET bootstrap, один переход в игру, одно использование лимита, оффер совпал. После смены сессии восстановилось размещение. См. before.log, after.log, after/{ru,en}-trace.json и дополнительные home-field-workshop, tutorial-pilot, start-recovery в реестре."
+    },
+    "AC9": {
+      "title": "Бой, итоги и повтор",
+      "status": "PASS",
+      "evidence": [
+        "raw/summary.json",
+        "raw/victory.log",
+        "raw/before.log",
+        "raw/after.log",
+        "raw/after/ru-09-fight-390-100.png",
+        "raw/after/en-12-recap-1440-125.png",
+        "raw/after/ru-13-replay-348-125.png",
+        "raw/after/en-14-return-390-100.png",
+        "raw/victory-after/ru-cleared-390-125.png",
+        "raw/victory-after/en-eliminated-1440-100.png"
+      ],
+      "command": "qa_h24 pilot before after victory",
+      "finding": "[Портреты и HP](raw/after/ru-09-fight-390-100.png), [итоги](raw/after/en-12-recap-1440-125.png), [повтор](raw/after/ru-13-replay-348-125.png), [возврат](raw/after/en-14-return-390-100.png). Без query пройдены четыре пути от поля до дома, все завершились поражением. В контроле RU/EN 6 и 5 раундов, при восстановлении 5 и 5. Сверка с SQLite — 21 уникальный бой, 21 начисление, по одной сезонной записи на забег. Двойной клик не повторяет Ready. В финальных боях 59+38+41+19 событий совпали с повтором, индексы и типы сверены с БД. Видны Тхалла и рамка C без перезагрузки.\n\n[Победа](raw/victory-after/ru-cleared-390-125.png) и [поражение](raw/victory-after/en-eliminated-1440-100.png) отдельно по R2. В victory.log 40 измерений и 4 трассы. В локальной SQLite для победы подготовлены 99 жизней и восемь предыдущих раундов, для поражения одна жизнь. Последний Ready, бой, закрытие и восстановление результата, переход к итогам и перезагрузка реальные. Сверены fallback героя последнего раунда, отказ картинки и Telegram Back. Проверка оформления не подтверждает баланс победных наград на искусственной записи."
+    },
+    "AC10": {
+      "title": "Оформление и профиль",
+      "status": "PASS",
+      "evidence": [
+        "raw/devices.log",
+        "raw/live.log",
+        "raw/recap.log",
+        "raw/shop/after/checks.json",
+        "raw/shop/recap/checks.json",
+        "raw/after/ru-01-frame-390-125.png",
+        "raw/shop/after/en-error.png",
+        "raw/shop/devices/offline.png",
+        "raw/shop/recap/ru-348-cleared-A-awards-125.png"
+      ],
+      "command": "qa_h24 pilot live devices recap",
+      "finding": "[Примерка без выдачи](raw/after/ru-01-frame-390-125.png), [ошибка](raw/shop/after/en-error.png), [потеря сети](raw/shop/devices/offline.png), [развёрнутые итоги](raw/shop/recap/ru-348-cleared-A-awards-125.png). В пилоте C по умолчанию, A/B доступны только для просмотра, вход из меню и кошелька, возврат и смена героя. 60 примерок и 540 комбинаций исхода, рамки, секции, масштаба, локали и размера проверены измерениями в shop/{after,recap}/checks.json. PNG выборочные. Нет изменения положения заголовка между рамками. Ошибка оформления допускает C и чистый кант. Сверены имена, отряд, облики и возврат из пополнения.\n\nТолько тестовый каталог A5 с вымышленной ценой. В live.log проверены недостаток средств, устаревшие условия, повтор, отказ применения, повторный вход и одна запись на счёте. В devices.log две независимые сессии одного аккаунта, ещё одна вкладка и другой аккаунт. После потери ответа, 66 635 мс без сети и перезапуска SQLite сохранила один дебет 12, баланс 38 из 50, одну запись владения и один выбранный слот. Повтор A → C → A и смена бойца не повторяют дебет. Второй аккаунт изолирован. Ни цена, ни выдача не утверждены для игроков."
+    },
+    "AC11": {
+      "title": "Доступность и остальные окна",
+      "status": "PASS",
+      "evidence": [
+        "raw/extra.log",
+        "raw/stress.log",
+        "raw/full.log",
+        "raw/extra/ru-wallet-tab2.png",
+        "raw/extra/en-recipe.png",
+        "raw/after/ru-02-empty-390-100.png"
+      ],
+      "command": "qa_h24 extra && qa_h24 run full",
+      "finding": "[Пример клавиатурного обхода](raw/extra/ru-wallet-tab2.png), [рецепт](raw/extra/en-recipe.png), [пустой журнал](raw/after/ru-02-empty-390-100.png). RU/EN 348×620, 375×667, 390×844, 1280×900 и 1440×900, 100 и 125% корневого шрифта, подмена длинных текстов, касания, клавиши, reduced motion, эмуляция insets и Back, browser Back. Контрольная матрица относится к основному пути. Дополнительные окна проверены в применимых состояниях. extra.log и 64 probe.json фиксируют 56 переходов Tab с попаданием в центр и по краям. Максимум один диалог. Обрезаны только специально скрытые field-sr. В итогах английское accepted входит в предложение о достижении из app/shared/run-achievements.json. Проверки уведомлений, настроек, друзей, рейтинга, журнала и возврата к записи, шести героев и отказов приведены по именам в tests.json."
+    },
+    "AC12": {
+      "title": "Доказательства",
+      "status": "PASS",
+      "evidence": [
+        "raw/gallery.html",
+        "raw/gallery-check.log",
+        "raw/verification.log"
+      ],
+      "command": "python3 \"$f/verify.py\" --gallery --sqlite && node \"$f/gallery-check.mjs\"",
+      "finding": "2126 пар PNG и JSON в raw/gallery.html. Предупреждения для трёх промежуточных кадров загрузки и двух кадров открытия меню сохранены, см. problems.md и отдельные кадры после декодирования. Проверены фильтры, загрузка и ширина галереи на 348 и 1440 px, gallery-check.log. Движение см. в full-.agent/tasks/home-field-g6/raw/audit/ от prompt и step до return, контактный лист motion.jpg. Команды регенерации в handoff.md. SHA от корня игры в reviewed.sha256, сборки в bundles.sha256. Независимое решение отдельно в verdict.json."
+    }
+  },
+  "risks": "problems.md",
+  "reproduction": "handoff.md",
+  "tests": "tests.json",
+  "review": "verdict.json"
+}
