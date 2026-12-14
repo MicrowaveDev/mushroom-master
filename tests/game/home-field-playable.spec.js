@@ -78,7 +78,8 @@ for (const [size, viewport] of Object.entries(sizes)) {
       expect(page.url()).toContain(prep);
       const resumed = new URL(page.url()).pathname;
       expect(mutations).toEqual([start]);
-      await page.getByRole('button', { name: /abandon|покинуть/i }).click();
+      await page.getByTestId('workshop-menu').click();
+      await page.getByTestId('workshop-abandon').click();
       await page.getByRole('button', { name: /abandon with penalty|покинуть со штрафом/i }).click();
       await expect(page.locator('.run-complete-card')).toBeVisible();
       // Hold the first public request so the previous bootstrap cannot

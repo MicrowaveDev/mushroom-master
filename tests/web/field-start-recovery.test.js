@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { useGameRun } from '../../web/src/composables/useGameRun.js';
+
+function setup(t, respond) {
+  const local = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  let key = 'session-A';
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => key } });
+  t.after(() => {
+    if (local) Object.defineProperty(globalThis, 'localStorage', local);
+    else delete globalThis.localStorage;
+  });
+  const state = {
+    sessionKey: key,
+    bootstrap: { player: { id: 'A' }, activeMushroomId: 'thalla', activeGameRuns: [], battleLimit: { used: 0 } }
+  };
+  const run = {
+    id: 'run-A', mode: 'solo', status: 'active', player: { playerId: 'A' }, mushroomId: 'thalla',
+    shopOffer: ['one'], loadoutItems: [], rounds: []
+  };
+  const snapshot = { ...state.bootstrap, activeGameRuns: [run], activeGameRun: run, battleLimit: { used: 4, limit: 10 } };
+  const calls = [], screens = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    calls.push(url);
+    const data = await respond(url, snapshot);
+    return Response.json({ success: true, data });
+  });
+  const game = useGameRun(state, screen => screens.push(screen));
+  const start = beforePrep => game.startNewGameRun('solo', { fieldHeroId: 'thalla', throwOnError: true, beforePrep });
+  return { state, start, calls, screens, switchTab: () => { key = 'session-B'; } };
+}
+
+for (const change of ['session', 'storage', 'player', 'hero', 'server player', 'run owner', 'challenge', 'wrong hero']) {
+  test('[Req 15-K] field recovery rejects changed ' + change, async t => {
+    const { state, calls, screens, start, switchTab } = setup(t, async (url, fresh) => {
+      if (url.endsWith('start')) throw new Error('lost');
+      if (change === 'session') state.sessionKey = 'session-B';
+      if (change === 'storage') switchTab();
+      if (change === 'player') state.bootstrap.player = { id: 'B' };
+      if (change === 'hero') state.bootstrap.activeMushroomId = 'kirt';
+      if (change === 'server player') fresh.player = { id: 'B' };
+      if (change === 'run owner') fresh.activeGameRun.player.playerId = 'B';
+      if (change === 'challenge') fresh.activeGameRun.mode = 'challenge';
+      if (change === 'wrong hero') fresh.activeGameRun.mushroomId = 'kirt';
+      return fresh;
+    });
+    await assert.rejects(start(), /changed|Inconsistent/);
+    assert.deepEqual(calls, ['/api/game-run/start', '/api/bootstrap']);
+    assert.equal(state.gameRun, undefined);
+    assert.deepEqual(state.bootstrap.activeGameRuns, []);
+    assert.deepEqual(screens, []);
+    assert.equal(state.startingRun, false);
+  });
+}
+
+test('[Req 15-K] failed reads keep Retry read-only and preserve the authoritative counter', async t => {
+  let reads = 0;
+  const { start, calls, state, screens } = setup(t, async (url, fresh) => {
+    if (url.endsWith('start') || ++reads < 3) throw new Error('offline');
+    return fresh;
+  });
+  await assert.rejects(start());
+  await assert.rejects(start());
+  await Promise.all([start(), start()]);
+  assert.deepEqual(calls, ['/api/game-run/start', '/api/bootstrap', '/api/bootstrap', '/api/bootstrap']);
+  assert.deepEqual(screens, ['prep']);
+  assert.equal(state.bootstrap.battleLimit.used, 4);
+  assert.deepEqual(state.gameRunShopOffer, ['one']);
+});
+
+test('[Req 15-K] refuse a late start after account switch', async t => {
+  const { start, state, screens } = setup(t, async (url, fresh) => {
+    state.sessionKey = 'session-B';
+    return fresh.activeGameRun;
+  });
+  await assert.rejects(start(), /changed/);
+  assert.equal(state.gameRun, undefined);
+  assert.deepEqual(screens, []);
+});
+
+test('[Req 15-K] do not navigate if the account switches during departure', async t => {
+  const { start, switchTab, screens } = setup(t, async (url, fresh) => fresh.activeGameRun);
+  await start(async () => { switchTab(); });
+  assert.deepEqual(screens, []);
+});
+
+test('[Req 15-K] an empty success body also requires a server read', async t => {
+  const { start, calls, state, screens } = setup(t, async (url, fresh) => url.endsWith('start') ? null : fresh);
+  await start();
+  assert.deepEqual(calls, ['/api/game-run/start', '/api/bootstrap']);
+  assert.deepEqual(screens, ['prep']);
+  assert.equal(state.gameRun.id, 'run-A');
+});

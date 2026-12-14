@@ -1,0 +1,38 @@
+{
+  "base": "37543ecb7908501373e2fdb1eefd4ca4a09b6847",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "scope": "local closed pilot",
+  "pairs": {
+    "before": 44,
+    "after": 62
+  },
+  "gallery": "raw/gallery.html",
+  "results": {
+    "unit": 697,
+    "targeted": 15,
+    "e2e": 37,
+    "classic": 8
+  },
+  "criteria": [
+    {
+      "ac": "AC1",
+      "status": "PASS",
+      "evidence": "На закрытой сборке /home без query удержали ответ после записи в собственной SQLite, проверили блокировку ввода и оборвали доставку. raw/before/{ru,en}-trace.json и кадры loading → lost → retry фиксируют 200, затем 409 и отсутствие перехода."
+    },
+    {
+      "ac": "AC2",
+      "status": "PASS",
+      "evidence": "raw/after/{ru,en}-trace.json показывает один POST старта, один переход к тому же ID, отсутствие reload, один расход и совпадение пяти предложений. Снимки SQLite pending и final идентичны. Обучение может писать настройки. Покупок нет."
+    },
+    {
+      "ac": "AC3",
+      "status": "PASS",
+      "evidence": "raw/targeted.log содержит 15 успешных тестов, включая недоступное чтение, пустой ответ, смену сессии, игрока и героя, другой режим и счётчик. raw/browser.log включает по три сценария в каждом языке с реальным локальным сервером и подменой транспорта, в том числе 409 до записи. Проверка повторного чтения исключает дублирование старта."
+    },
+    {
+      "ac": "AC4",
+      "status": "PASS",
+      "evidence": "raw/unit.log 697/697, raw/browser.log 37/37 по controls, playable, recovery, start-recovery. raw/ordinary.log и raw/pilot.log подтверждают сборки. raw/classic.log 8/8 по ordinary, forceFallback, unsupported и disabled. Полный E2E не запускался."
+    }
+  ]
+}

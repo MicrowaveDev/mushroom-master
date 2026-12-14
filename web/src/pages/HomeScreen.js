@@ -112,7 +112,9 @@ export const HomeScreen = {
         return this.resumeFieldRun({ skipTransition: true });
       }
       if (!run && intent.type === 'start-run') {
-        return this.startFieldRun('solo', { skipTransition: true, throwOnError: true, beforePrep: depart });
+        return this.startFieldRun('solo', {
+          fieldHeroId: hero.id, skipTransition: true, throwOnError: true, beforePrep: depart
+        });
       }
       throw new Error('Invalid Arena action');
     },

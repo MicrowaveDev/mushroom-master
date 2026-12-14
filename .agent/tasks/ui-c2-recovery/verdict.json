@@ -1,0 +1,19 @@
+{
+  "session": "ui-c2-recovery",
+  "verdict": "PASS",
+  "scope": "Локальный закрытый пилот #11, исправление B5",
+  "base": "37543ec",
+  "core": "ffd5d2f",
+  "reviewed_sha256": "ec345f2c48a24d7d7604492eba5d43142dd7dd52c659402866b693f1e2e90a9d",
+  "criteria": [
+    {"ac":"AC1","status":"PASS","evidence":"raw/before/{ru,en}-trace.json, ru-retry-390-100.png, en-retry-1440-100.png","finding":"После записи и потери 200 второй POST получает 409. В БД один забег, переход отсутствует."},
+    {"ac":"AC2","status":"PASS","evidence":"web/src/composables/useGameRun.js, web/src/pages/HomeScreen.js, raw/after/{ru,en}-trace.json, ru-workshop-390-100.png, en-workshop-1440-100.png","finding":"Один POST старта, один переход к исходному ID без reload, расход 1, пять предложений совпадают, состояние SQLite после записи сохранено."},
+    {"ac":"AC3","status":"PASS","evidence":"tests/web/field-start-recovery.test.js, tests/game/home-field-start-recovery.spec.js, raw/targeted.log, raw/browser.log","finding":"Отказ до записи допускает ручной повтор. После сбоя чтения Retry сначала читает сервер. Смена сессии, игрока, героя и чужой режим проверены."},
+    {"ac":"AC4","status":"PASS","evidence":"raw/{unit,browser,ordinary,pilot,classic}.log, raw/gallery.html, verify.py, raw/{reviewed,bundles}.sha256","finding":"Обе сборки успешны. Unit 697/697, профильные E2E 37/37, Classic 8/8. Независимо проверены 106 пар и четыре трассы, 248 файлов и 47 файлов сборок по SHA-256, git diff --check. JSON и PNG просмотрены на 390×844 и 1440×900, дополнительно 348×620 при 125%."}
+  ],
+  "blocking_findings": [],
+  "observations": [
+    {"priority":"P3","frame":"raw/after/ru-home-348-125.png","reproduction":"RU, обучение на поляне, 348×620, 125%","actual":"Подписи порталов соприкасаются, герой плохо различим за меткой.","expected":"Развести подписи и сохранить видимость героя при визуальном аудите C6. За пределами исправления старта."}
+  ],
+  "limits":"Проверка по артефактам и коду. Без повторного запуска сборок и браузера, физического Telegram и полного E2E."
+}

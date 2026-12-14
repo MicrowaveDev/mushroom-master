@@ -131,13 +131,71 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
   }
 
+  // A failed transport can hide a committed start. Keep Retry read-only until
+  // bootstrap confirms that this player has no active run for the selected hero.
+  let unconfirmedStart = null;
+
+  async function startFieldSolo(heroId, playerId, current) {
+    const api = gameApi();
+
+    async function reconcile() {
+      const fresh = await api.getRoute('bootstrap');
+      if (!current() || fresh.player?.id !== playerId ||
+          (fresh.activeCharacterId || fresh.activeMushroomId) !== heroId ||
+          !Array.isArray(fresh.activeGameRuns)) {
+        throw new Error('Arena selection changed');
+      }
+      const run = fresh.activeGameRuns.find(item => item.mushroomId === heroId);
+      if (run) {
+        if (!run.id || run.mode !== 'solo' || run.status !== 'active' || run.player?.playerId !== playerId ||
+            run.id !== fresh.activeGameRun?.id) throw new Error('Active run changed');
+      } else if (fresh.activeGameRun) {
+        throw new Error('Inconsistent active run');
+      }
+      unconfirmedStart = null;
+      return run && { run, snapshot: fresh };
+    }
+
+    if (!current()) throw new Error('Arena selection changed');
+    if (unconfirmedStart?.playerId === playerId && unconfirmedStart.heroId === heroId) {
+      const recovered = await reconcile();
+      if (recovered) return recovered;
+    }
+    let started;
+    try {
+      started = await api.postRoute('gameRunStart', {}, { mode: 'solo' });
+      if (!started?.id) throw new Error('Missing start response');
+    } catch (error) {
+      if (!current()) throw error;
+      unconfirmedStart = { playerId, heroId };
+      const recovered = await reconcile();
+      if (!recovered) throw error;
+      return recovered;
+    }
+    if (!current() || started.mushroomId !== heroId || started.player?.playerId !== playerId) {
+      throw new Error('Arena selection changed');
+    }
+    return { run: started };
+  }
+
   async function startNewGameRun(mode = 'solo', options = {}) {
     if (state.startingRun) return;
     state.startingRun = true;
     try {
       state.error = '';
-      const data = await gameApi().postRoute('gameRunStart', {}, { mode });
-      const viewState = gameRunStartResultViewState(data);
+      const { sessionKey, bootstrap } = state;
+      const playerId = bootstrap?.player?.id;
+      const { fieldHeroId } = options;
+      const current = () => !fieldHeroId || (
+        state.sessionKey === sessionKey && localStorage.getItem('sessionKey') === sessionKey &&
+        state.bootstrap === bootstrap && bootstrap.player?.id === playerId &&
+        (bootstrap.activeCharacterId || bootstrap.activeMushroomId) === fieldHeroId
+      );
+      const { run, snapshot } = fieldHeroId
+        ? await startFieldSolo(fieldHeroId, playerId, current)
+        : { run: await gameApi().postRoute('gameRunStart', {}, { mode }) };
+      if (!current()) throw new Error('Arena selection changed');
+      const viewState = gameRunStartResultViewState(run);
       state.gameRun = viewState.run;
       state.gameRunRounds = viewState.rounds;
       state.gameRunShopOffer = viewState.shopOffer;
@@ -145,8 +203,17 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       state.gameRunResult = viewState.result;
       state.fusionRevealQueue = viewState.fusionRevealQueue;
       projectRunLoadout(viewState.run);
-      attachActiveRunToBootstrap(viewState.run);
+      if (snapshot) {
+        // The server already counted this start. Keep unrelated field state intact.
+        bootstrap.activeGameRuns = snapshot.activeGameRuns;
+        bootstrap.activeGameRun = run;
+        bootstrap.battleLimit = snapshot.battleLimit;
+        state.gameRunRounds = run.rounds || [];
+      } else {
+        attachActiveRunToBootstrap(viewState.run);
+      }
       if (options.beforePrep && await options.beforePrep() === false) return;
+      if (!current()) return;
       goTo('prep', {}, { skipTransition: !!options.skipTransition });
     } catch (error) {
       if (options.throwOnError) throw error;

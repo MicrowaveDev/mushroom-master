@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test';
+import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
+
+test.use({ hasTouch: true, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+
+const start = '/api/game-run/start';
+
+for (const lang of ['ru', 'en']) {
+  for (const fault of ['lost', 'offline', 'rejected']) {
+    test(`[Req 15-C/K] field start recovery · ${lang} · ${fault}`, async ({ page, request }) => {
+      await resetDevDb(request);
+      const { sessionKey } = await createSession(request, {});
+      await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+      await api(request, sessionKey, '/api/settings', 'POST', { lang });
+      await page.addInitScript(({ sessionKey, lang }) => {
+        localStorage.setItem('sessionKey', sessionKey);
+        localStorage.setItem('mushroomPreferredLang', lang);
+      }, { sessionKey, lang });
+      let reads = 0;
+      await page.route('**/api/bootstrap', async route => {
+        reads++;
+        if (fault === 'offline' && reads === 2) return route.abort('failed');
+        const response = await route.fetch();
+        const json = await response.json();
+        json.data.homeField.enabled = true;
+        await route.fulfill({ response, json });
+      });
+      await page.goto('/home');
+      const action = page.getByTestId('field-action');
+      await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy', 'false');
+      const visits = [], starts = [];
+      page.on('framenavigated', frame => {
+        if (frame === page.mainFrame()) visits.push(new URL(frame.url()).pathname);
+      });
+      page.on('request', req => {
+        if (new URL(req.url()).pathname === start) starts.push(req.method());
+      });
+      const held = Promise.withResolvers(), release = Promise.withResolvers();
+      await page.route('**' + start, async route => {
+        if (fault === 'rejected') return route.fulfill({ status: 409, json: { error: 'Rejected' } });
+        const response = await route.fetch();
+        held.resolve(response);
+        await release.promise;
+        await route.abort('failed');
+      }, { times: 1 });
+      await action.tap();
+      let committed;
+      if (fault !== 'rejected') {
+        const response = await held.promise;
+        expect(response.status()).toBe(200);
+        committed = (await response.json()).data;
+        await expect(action).toBeDisabled();
+        await page.getByTestId('gate-arena').press('Enter');
+        release.resolve();
+      }
+      if (fault !== 'lost') {
+        await expect(action).toHaveAccessibleName(/Попробовать снова|Retry/);
+        expect(starts).toEqual(['POST']);
+        expect(visits).toEqual([]);
+        await action.press('Enter');
+      }
+      await waitForPrepReady(page);
+      const fresh = await api(request, sessionKey, '/api/bootstrap');
+      expect(fresh.activeGameRuns).toHaveLength(1);
+      const run = fresh.activeGameRun;
+      expect(run).toMatchObject({ mode: 'solo', mushroomId: 'thalla', status: 'active' });
+      if (committed) expect(run.id).toBe(committed.id);
+      expect(fresh.battleLimit.used).toBe(1);
+      expect(await page.locator('.shop-item').evaluateAll(nodes => nodes.map(n => n.dataset.artifactId)))
+        .toEqual(run.shopOffer);
+      expect(visits).toEqual(['/game-run/' + run.id]);
+      expect(starts).toEqual(fault === 'rejected' ? ['POST', 'POST'] : ['POST']);
+      expect(reads).toBe(fault === 'offline' ? 3 : 2);
+    });
+  }
+}
