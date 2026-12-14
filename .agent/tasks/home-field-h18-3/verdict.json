@@ -1,0 +1,34 @@
+{
+  "session": "A3/H18.3",
+  "reviewer": "/root/review_a3",
+  "mode": "independent read-only",
+  "base": "762a44e329ea73b6ad1eb026b16fccfe6ba03e3e",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "manifest": "raw/reviewed.sha256",
+  "manifestSha256": "7f2d05ccea2e9094edf6afcd0ef7f1986ad239b40a07e7f70f361c4bd75f239e",
+  "verdict": "PASS",
+  "findings": [],
+  "criteria": {
+    "AC1": {
+      "result": "PASS",
+      "evidence": ["tests/game/window-frames.test.js:215–308","raw/focused.log","raw/after.log","docs/game-requirements.md §14-I"],
+      "finding": "Два ключа одного профиля и отдельный аккаунт, смена героя, приоритет допустимого выбора, отсутствие записей при чтении, очистка и отклонение позднего ответа."
+    },
+    "AC2": {
+      "result": "PASS",
+      "evidence": ["raw/after/checks.json","raw/browser.log","raw/before/","raw/after/"],
+      "finding": "Все 540 комбинаций присутствуют. Повторно проверил отсутствие взаимного перекрытия измеренных кнопок, минимум 46 px. Сохранены лес, личный фонарь, раскрытия, повтор и возврат."
+    },
+    "AC3": {
+      "result": "PASS",
+      "evidence": ["raw/after/ru-plain.png","raw/after/ru-fallback-C.png","raw/after/ru-catalog.png","raw/after.log",".agent/tasks/field-catalog/check-build.mjs"],
+      "finding": "При сбое B → C → чистый кант, при задержке сохранены раскрытие и положение кнопки. Выбор восстановлен. Classic, откат, неподдерживаемый герой и обычная сборка изолированы. Каталог без продаж рамок."
+    },
+    "AC4": {
+      "result": "PASS",
+      "evidence": ["raw/unit.log","raw/browser.log","raw/gallery.html","handoff.md","raw/reviewed.sha256"],
+      "finding": "По журналам 684/684 и 26/26, обе сборки. Повторно проверил 254 пары PNG/JSON, 546 хешей, git diff --check, verify.py и изоляцию FieldCatalog."
+    }
+  },
+  "limits": "Сначала открыл JSON, затем девять PNG. Работал только на чтение. Тесты с записью не перезапускал. Физический Telegram, внешние оплаты, приглашения и H24 за границами этого вердикта."
+}

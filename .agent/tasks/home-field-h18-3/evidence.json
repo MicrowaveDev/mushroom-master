@@ -1,0 +1,11 @@
+{
+  "stage":"A3/H18.3",
+  "base":"762a44e329ea73b6ad1eb026b16fccfe6ba03e3e",
+  "core":"ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "revision":"raw/reviewed.sha256",
+  "commands":"bash .agent/tasks/home-field-h18-3/run.sh <job>",
+  "AC1":{"status":"PASS","jobs":["focused","after"],"proof":["raw/focused.log","raw/after.log","tests/game/window-frames.test.js"]},
+  "AC2":{"status":"PASS","jobs":["before","after","browser"],"proof":["raw/before/checks.json","raw/after/checks.json","raw/gallery.html","raw/browser.log"],"states":540,"pairs":254},
+  "AC3":{"status":"PASS","jobs":["builds","after","browser"],"proof":["raw/after.log","raw/after/ru-plain.json","raw/after/en-delayed.json","raw/after/ru-fallback-C.json","verify.py"]},
+  "AC4":{"status":"PASS","jobs":["builds","unit","browser"],"proof":["raw/unit.log","raw/browser.log","raw/pilot.log","raw/ordinary.log","handoff.md"],"unit":684,"e2e":26,"excluded":["challenge invitation","physical device","real providers","H24"]}
+}

@@ -893,7 +893,7 @@ export async function createApp({ testFrameCatalog } = {}) {
           });
         }),
         bootstrap: asyncRoute(async (req, res) => {
-          const data = await profileRuntimeService.getBootstrap(req.user.id);
+          const data = await profileRuntimeService.getBootstrap(req.user.id, { profileFrames });
           res.json({ success: true, data });
         })
       },
@@ -939,7 +939,7 @@ export async function createApp({ testFrameCatalog } = {}) {
     createProfileRouteGroup({
       handlers: {
         profile: asyncRoute(async (req, res) => {
-          res.json({ success: true, data: await profileRuntimeService.getProfile(req.user.id) });
+          res.json({ success: true, data: await profileRuntimeService.getProfile(req.user.id, { profileFrames }) });
         }),
         activeCharacter: asyncRoute(async (req, res) => {
           res.json({

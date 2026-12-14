@@ -544,6 +544,13 @@ Closed pilot · H11 · Flow B and Flow C
   tab can recover that final replay before Continue. Standalone history has
   no continuation or awards. Journal Back keeps its record and scroll.
   The pilot recap leads with outcome, mycelium, spores and rank progress.
+  The upper corners follow the results panel in all three outcomes and when
+  reading details (14-I). Mushroom Edge is the default. Bootstrap restores an
+  eligible saved profile choice across fighters and devices. On failure show
+  Mushroom Edge then plain trim. Keep the controls and disclosure available,
+  leave the saved choice alone and retry the artwork on re-entry. Returning to
+  Classic removes the frame. Signing out discards the profile. The live shop
+  still offers previews only. See .agent/tasks/home-field-h18-3/raw/gallery.html.
   After defeat, a red heading, Watch last battle (if available) and Try
   again lead back into play. A clear or challenge win highlights earnings,
   badge previews and Home in gold. Early exit stays neutral. Play again

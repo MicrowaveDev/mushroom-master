@@ -461,7 +461,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
   this requirement first.
 
 - **14-I.** Closed-pilot results window frames are profile cosmetics independent
-  of fighter, portrait, earnings and combat. The proposed profile slot is
+  of fighter, portrait, earnings and combat. The profile slot is
   `window_frame/profile/self`. A valid saved choice takes precedence, otherwise
   use free Mushroom Edge (C, `frame.mushroom_edge`). Mycelium (A, `frame.mycelium`)
   and Amber Leaves (B, `frame.amber_leaves`) are preview-only pending terms.
@@ -469,8 +469,20 @@ Membership is not stored. It is derived from overlap between item cells and acti
   Keep both corners on the panel's upper edge in every outcome and disclosure.
   Preserve the forest, Thalla's own lantern and clear actions below. A failed
   image falls back to C then an undecorated edge without changing selection.
-  Profile integration and replacement of the temporary Shop preview are later
-  stages of the [frame plan](frame-shop-plan.md).
+  In the pilot the authenticated `GET /api/bootstrap` and `GET /api/profile`
+  include `data.windowFrames` with the same `selectedId` and `items` as
+  `GET /api/assets/frames`. Each item identifies the asset, access, ownership,
+  eligibility to equip and eligibility to acquire. Reading creates no choice.
+  The frame endpoints require HOME_FIELD_ENABLED and HOME_FIELD_FRAMES_ENABLED
+  with forced rollback off. Otherwise they return 403 and both profile reads
+  omit windowFrames. A failed catalog read also omits it. An eligible results
+  screen still shows C. Never persist this fallback or reuse a previous account.
+  `POST /api/assets/:assetId/equip` accepts only C in the closed catalog.
+  `POST /api/assets/:assetId/purchase` returns 403 for every live frame.
+  Only an isolated test catalog may accept a new purchase with Idempotency-Key
+  and offerVersion. Reconfirm changed terms after 409 and reconcile uncertain
+  results before retrying the same intent. Acquisition does not equip a frame.
+  Replacement of the temporary Shop preview belongs to A4 of the [frame plan](frame-shop-plan.md).
 
 ## 15. Home Field Hub
 

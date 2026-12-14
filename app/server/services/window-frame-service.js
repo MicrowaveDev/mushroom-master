@@ -52,9 +52,13 @@ async function setEquipment(client, input) {
 }
 
 export function createProfileFrames(testCatalog) {
-  function catalog() {
+  function enabled() {
     const { enabled, forceFallback } = getHomeFieldConfig();
-    if (!enabled || forceFallback || process.env.HOME_FIELD_FRAMES_ENABLED !== 'true') throw unavailable();
+    return enabled && !forceFallback && process.env.HOME_FIELD_FRAMES_ENABLED === 'true';
+  }
+
+  function catalog() {
+    if (!enabled()) throw unavailable();
     if (testCatalog && process.env.NODE_ENV === 'test') return testCatalog();
     return frames;
   }
@@ -77,6 +81,7 @@ export function createProfileFrames(testCatalog) {
   });
 
   return {
+    enabled,
     getState: service.getState,
     equip: service.equip,
     async acquire(playerId, assetId, request) {

@@ -31,6 +31,13 @@
 }
 .recap-trim img + img { left: auto; right: calc(-1 * var(--out) * var(--unit)); transform: scaleX(-1); }
 
+/* Reserve space for the painted edge inside Telegram's safe rectangle. */
+.recap-frame.live-recap-frame {
+  width: min(calc(100% - 12px), 590px);
+  margin: 20px auto 4px;
+  max-height: calc(min(100dvh,var(--tg-viewport-height,100dvh)) - var(--ft) - var(--fb) - 24px);
+}
+
 /* Only the local fitting room owns the backdrop and control row. */
 .game-application.frame-study:has(.recap)::before {
   background: #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;

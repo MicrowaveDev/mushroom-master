@@ -45,7 +45,7 @@ import { HomeScreen } from './pages/HomeScreen.js';
 import { CharactersScreen } from './pages/CharactersScreen.js';
 import { PrepScreen } from './pages/PrepScreen.js';
 import { ReplayScreen } from './pages/ReplayScreen.js';
-import { RunCompleteScreen } from './pages/RunCompleteScreen.js';
+import { RunCompleteScreen, framedResults } from './pages/RunCompleteScreen.js';
 import { RunSummaryScreen } from './pages/RunSummaryScreen.js';
 import { FriendsScreen } from './pages/FriendsScreen.js';
 import { LeaderboardScreen } from './pages/LeaderboardScreen.js';
@@ -62,6 +62,13 @@ import { ArtifactGridBoard } from './components/ArtifactGridBoard.js';
 import { FighterCard } from './components/FighterCard.js';
 import { ArtifactStatSummary } from './components/ArtifactStatSummary.js';
 const HomeSocialSidebar = { ...CoreHomeSocialSidebar, components: { ...CoreHomeSocialSidebar.components, ArtifactStatSummary, ArtifactGridBoard } };
+
+// Inline the build gate so Vite omits even the unused frame chunk and PNGs.
+const FramedResults = import.meta.env.DEV || import.meta.env.MODE === 'home-field-test' || import.meta.env.MODE === 'closed-pilot'
+  ? defineAsyncComponent(() => import('./home-field/RecapFrame.js')
+    .then(({ RecapFrame }) => framedResults(RecapFrame))
+    .catch(() => RunCompleteScreen))
+  : RunCompleteScreen;
 
 const loadArena = fieldBuild ? () => import('./home-field/Arena.js') : null;
 const Arena = loadArena ? defineAsyncComponent(loadArena) : null;
@@ -97,7 +104,7 @@ const App = {
       `
     },
     PrepScreen,
-    ReplayScreen, RunCompleteScreen, RunSummaryScreen, ProfileScreen,
+    ReplayScreen, RunCompleteScreen, FramedResults, RunSummaryScreen, ProfileScreen,
     FriendsScreen, LeaderboardScreen, HistoryScreen, WikiScreen, WikiDetailScreen, RecipesScreen,
     PrepBook: fieldBuild ? defineAsyncComponent(async () => {
       await import('./home-field/field.css');
@@ -1133,7 +1140,8 @@ const App = {
           @fusion-reveal-complete="completeFusionReveal"
         />
 
-        <run-complete-screen v-else-if="state.screen === 'runComplete' && state.gameRunResult"
+        <component v-else-if="state.screen === 'runComplete' && state.gameRunResult"
+          :is="useRecap ? 'FramedResults' : 'RunCompleteScreen'"
           :state="state" :t="t" :immersive="useRecap" :key="state.gameRunResult.id" @go-home="handleRunComplete" @play-again="handleRunRetry"
         />
 

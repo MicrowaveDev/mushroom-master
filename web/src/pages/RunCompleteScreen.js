@@ -523,3 +523,18 @@ export const RunCompleteScreen = {
     </CoreRunCompleteScreen>
   `
 };
+
+// Keep the same screen instance through art errors and preference changes.
+// Bootstrap belongs to the current session and is discarded on logout.
+export function framedResults(RecapFrame) {
+  return {
+    name: 'FramedResults',
+    components: { RecapFrame, RunCompleteScreen },
+    inheritAttrs: false,
+    props: ['state'],
+    template: `
+      <RecapFrame class="live-recap-frame" :frame-id="state.bootstrap?.windowFrames?.selectedId">
+        <RunCompleteScreen :state="state" v-bind="$attrs" />
+      </RecapFrame>`
+  };
+}

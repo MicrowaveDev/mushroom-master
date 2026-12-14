@@ -211,3 +211,98 @@ test('[Req 14-I] AC11 wallet lock, rollback after debit and failed selection', a
   assert.equal((await service.getState(id)).selectedId, a);
   assert.equal((await getWalletState(id)).balance, 7);
 });
+
+test('[Req 14-I] bootstrap and profile follow the account across devices, heroes and rollback', async t => {
+  const [one, two] = await setup(t);
+  let broken = false;
+  const app = await listen(t, { testFrameCatalog: () => {
+    if (broken) throw new Error('fixture offline');
+    return [offer(a, 0), offer(b, 0), base];
+  } });
+  const read = async (login, expected) => {
+    for (const path of ['/api/bootstrap', '/api/profile']) {
+      const { body } = await request(app).get(path).set('X-Session-Key', login.session.sessionKey).expect(200);
+      assert.equal(body.data.windowFrames?.selectedId, expected, path);
+      if (expected) assert.deepEqual(body.data.windowFrames, (await api(app, login).get()).body.data);
+    }
+  };
+  await read(one, c);
+  await read(two, c);
+  assert.deepEqual(await rows('player_equipped_assets', one.player.id), []);
+  assert.deepEqual(await rows('player_asset_instances', one.player.id), []);
+
+  const key = one.session.sessionKey;
+  const hero = mushroomId => request(app).put('/api/active-character')
+    .set('X-Session-Key', key).send({ mushroomId }).expect(200);
+  await hero('thalla');
+  const device = await createPlayer({ telegramId: one.player.telegram_id });
+  assert.equal(device.player.id, one.player.id);
+  assert.notEqual(device.session.sessionKey, key);
+  const x = api(app, one);
+  for (const id of [a, b]) {
+    const item = (await x.get()).body.data.items.find(entry => entry.assetId === id);
+    await x.buy(id, 'fixture-' + id, item.offerVersion).expect(200);
+    await x.equip(id).expect(200);
+    await read(device, id);
+    await read(two, c);
+  }
+  await hero('kirt');
+  await read(one, b);
+  await hero('thalla');
+  await read(device, b);
+  const saved = await rows('player_equipped_assets', one.player.id);
+  broken = true;
+  await read(one, undefined);
+  broken = false;
+  for (const [name, value] of [['HOME_FIELD_FORCE_FALLBACK','true'], ['HOME_FIELD_FRAMES_ENABLED','false'],
+    ['HOME_FIELD_ENABLED','false']]) {
+    const previous = process.env[name];
+    process.env[name] = value;
+    await read(one, undefined);
+    process.env[name] = previous;
+  }
+  assert.deepEqual(await rows('player_equipped_assets', one.player.id), saved);
+  await read(one, b);
+  await api(app, device).equip(c).expect(200);
+  await read(one, c);
+});
+
+test('[Req 14-I] logout clears the client frame and a late bootstrap cannot restore it', async t => {
+  const { useAuth } = await import('../../web/src/composables/useAuth.js');
+  const state = { sessionKey:'first', screen:'profile', bootstrapFailed:false };
+  const storage = new Map([['sessionKey', 'first']]);
+  for (const name of ['window','localStorage','fetch']) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
+    t.after(() => {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+      else delete globalThis[name];
+    });
+  }
+  globalThis.window = { location:{pathname:'/profile'} };
+  Object.defineProperty(globalThis, 'localStorage', { configurable:true, value:{
+    getItem:key=>storage.get(key), removeItem:key=>storage.delete(key)
+  } });
+  const started = Promise.withResolvers(), gate = Promise.withResolvers();
+  const first = { player:{id:'first'}, settings:{lang:'ru'}, windowFrames:{selectedId:a} };
+  globalThis.fetch = async url => {
+    if (url !== '/api/bootstrap') return Response.json({success:true,data:{}});
+    started.resolve();
+    await gate.promise;
+    return Response.json({success:true,data:first});
+  };
+  const auth = useAuth(state, undefined, {});
+  auth.applyBootstrapData(first);
+  assert.equal(state.bootstrap.windowFrames.selectedId, a);
+  const late = auth.refreshBootstrap();
+  await started.promise;
+  await auth.logout();
+  assert.equal(state.bootstrap, null);
+  assert.equal(state.gameRunResult, null);
+  state.sessionKey = 'second';
+  storage.set('sessionKey', 'second');
+  auth.applyBootstrapData({player:{id:'second'},settings:{lang:'ru'}});
+  gate.resolve();
+  assert.equal(await late, false);
+  assert.equal(state.bootstrap.player.id, 'second');
+  assert.equal(state.bootstrap.windowFrames, undefined);
+});

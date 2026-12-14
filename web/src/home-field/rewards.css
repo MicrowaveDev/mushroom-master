@@ -335,3 +335,10 @@ html.reduced-motion :is(.recap,.recap *)::after {
   display: grid;
   gap: 12px;
 }
+
+.game-application:has(.recap.run-complete-screen, .recap.recap-loading)::before {
+  background: #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
+}
+.game-application:has(.recap.run-complete-screen, .recap.recap-loading)::after {
+  background: #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
+}

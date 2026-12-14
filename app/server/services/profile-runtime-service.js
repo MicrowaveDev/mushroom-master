@@ -15,6 +15,20 @@ import {
   updateSettings
 } from './player-service.js';
 
+// Keep optional cosmetics out of combat snapshots and off the login critical
+// path when disabled. Both reads use the same app-scoped catalog as /assets.
+async function withFrames(read, { playerId, profileFrames }) {
+  const data = await read(playerId);
+  if (!profileFrames?.enabled()) return data;
+  try {
+    return { ...data, windowFrames: await profileFrames.getState(playerId) };
+  } catch {
+    // A failed cosmetic read must never lock a player out.
+    console.warn('window_frames_read_failed');
+    return data;
+  }
+}
+
 export const profileRuntimeService = createProfileRuntimeService({
   loginProviders: {
     google: (payload) => loginWithGoogle(payload),
@@ -23,8 +37,8 @@ export const profileRuntimeService = createProfileRuntimeService({
     web: (payload) => loginWithWebSession(payload)
   },
   adapters: {
-    getBootstrap: ({ playerId }) => getBootstrap(playerId),
-    getProfile: ({ playerId }) => getPlayerState(playerId),
+    getBootstrap: context => withFrames(getBootstrap, context),
+    getProfile: context => withFrames(getPlayerState, context),
     setActiveCharacter: ({ playerId, characterId }) => selectActiveMushroom(playerId, characterId),
     updateSettings: ({ playerId, settings }) => updateSettings(playerId, settings)
   },

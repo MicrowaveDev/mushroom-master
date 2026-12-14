@@ -9,7 +9,7 @@ test.use({ hasTouch:true, viewport:{width:375,height:667} });
 async function shot(page,name,description) {
   await assertNoHorizontalOverflow(page);
   await assertImagesLoaded(page);
-  await captureScreenshot(page,path.join(repoRoot,'.agent/tasks/home-field-h11/raw/frames'),name+'.png',
+  await captureScreenshot(page,process.env.RECAP_OUTPUT || path.join(repoRoot,'.agent/tasks/home-field-h11/raw/frames'),name+'.png',
     {fullPage:false,preserveScroll:true,description});
 }
 
@@ -19,6 +19,14 @@ async function setup(page,request) {
   const user=await createSession(request,{telegramId:5551,username:'sprout'});
   const call=(url,method,data)=>api(request,user.sessionKey,url,method,data);
   await call('/api/active-character','PUT',{mushroomId:'thalla'});
+  // Enable only this page in the home-field-test build. The shared test
+  // server stays closed and no URL switch is required.
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.homeField.enabled = true;
+    await route.fulfill({ response, json });
+  });
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.addInitScript(key=>{
     localStorage.setItem('sessionKey',key);
@@ -89,7 +97,7 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
   const initial=await balance(call);
   const run=await call('/api/game-run/start','POST',{mode:'solo'});
   const route='/api/game-run/'+run.id;
-  await page.goto('/prep?field=1');
+  await page.goto('/prep');
   for(let round=1;round<=9;round++) {
     await waitForPrepReady(page);
     await page.locator('.prep-ready-btn').tap();
@@ -135,6 +143,7 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
     }
   }
   await expect(page.locator('.recap .secondary')).toBeFocused();
+  await expect(page.locator('.recap-trim.loaded')).toHaveAttribute('data-art','C');
   const toggle=page.locator('.recap-awards');
   const data=await call(route);
   if(data.endReason==='max_losses')await expect(page.locator('.recap a')).toHaveAttribute('href','/replay/'+data.lastRound.battleId);
@@ -187,7 +196,7 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
 test('[Req 1-F, 9-E/G] abandon, empty collection, rejected retry and explicit single restart',async({page,request})=>{
   const {call,counts}=await setup(page,request);
   await call('/api/game-run/start','POST',{mode:'solo'});
-  await page.goto('/prep?field=1');
+  await page.goto('/prep');
   await waitForPrepReady(page);
   await page.getByTestId('workshop-menu').tap();
   await page.getByTestId('workshop-abandon').tap();
@@ -234,7 +243,7 @@ test('[Req 8-D, 9-A/B, 12-B] challenge HTTP and SSE share one replay and one fin
   const invite=await call('/api/game-run/challenge','POST',{friendPlayerId:b.player.id});
   const run=await other('/api/friends/challenges/'+invite.id+'/accept','POST',{});
   const route='/api/game-run/'+run.id;
-  await page.goto('/prep?field=1');
+  await page.goto('/prep');
   const replays=[];
   page.on('framenavigated',f=>{if(f===page.mainFrame()&&f.url().includes('/replay/'))replays.push(f.url());});
   for(let round=1;round<=9;round++){
@@ -276,7 +285,7 @@ test('[Req 8-D, 9-A/B, 12-B] challenge HTTP and SSE share one replay and one fin
   const opponent=await credited(second,other,initial);
   const winner=after.spore>opponent.spore ? page : second;
   if(winner===page) {
-    await page.goto('/run-complete/'+run.id+'?field=1');
+    await page.goto('/run-complete/'+run.id);
   }
   await expect(winner.locator('.run-complete-hero h2')).toHaveText('Победа');
   await expect(winner.locator('.recap-replay')).toBeVisible();
@@ -293,7 +302,7 @@ test('[Req 1-F, 9-E] unavailable recap retries a read only, Escape returns Home'
   await call(route+'/abandon','POST',{});
   const gate=Promise.withResolvers();
   await page.route('**'+route,r=>gate.resolve(r),{times:1});
-  await page.goto('/run-complete/'+run.id+'?field=1');
+  await page.goto('/run-complete/'+run.id);
   const response=await gate.promise;
   await expect(page.locator('.recap-loading [role=status]')).toBeVisible();
   await response.fulfill({json:{success:true,data:null}});
@@ -301,7 +310,34 @@ test('[Req 1-F, 9-E] unavailable recap retries a read only, Escape returns Home'
   await shot(page,'retry','Unavailable recap and read-only retry');
   await page.locator('.recap-loading .primary').tap();
   await expect(page.locator('.recap .secondary')).toBeFocused();
+  await expect(page.locator('.recap-trim.loaded')).toHaveAttribute('data-art','C');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('home-field-stage')).toBeVisible();
   expect(counts.starts+counts.ready).toBe(0);
+});
+
+test('[Req 14-I] plain trim keeps details and Home usable when Mushroom Edge fails', async ({page, request}) => {
+  const {call, counts} = await setup(page, request);
+  const run = await call('/api/game-run/start', 'POST', {mode:'solo'});
+  await call('/api/game-run/'+run.id+'/abandon', 'POST', {});
+  const writes = [];
+  page.on('request', r => {
+    if (r.method() === 'POST' && r.url().includes('/api/assets/')) writes.push(r.url());
+  });
+  const gate = Promise.withResolvers();
+  await page.route('**/assets/C-*.png', r => gate.resolve(r), {times:1});
+  await page.goto('/run-complete/'+run.id, {waitUntil:'domcontentloaded'});
+  const image = await gate.promise;
+  const stats = page.locator('.recap-stats');
+  await stats.tap();
+  await expect(stats).toHaveAttribute('aria-expanded','true');
+  await image.abort();
+  await expect(page.locator('.recap-frame')).toHaveCount(1);
+  await expect(page.locator('.recap-trim')).toHaveCount(0);
+  await expect(stats).toHaveAttribute('aria-expanded','true');
+  await shot(page,'plain','Open details after unavailable Mushroom Edge');
+  await page.locator('.recap .secondary').tap();
+  await expect(page.getByTestId('home-field-stage')).toBeVisible();
+  expect(counts.starts+counts.ready).toBe(0);
+  expect(writes).toEqual([]);
 });
