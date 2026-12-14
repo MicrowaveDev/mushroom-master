@@ -226,10 +226,35 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         await expect(id('journal-History')).toHaveAttribute('aria-pressed','true');
         expect(await stage.evaluate(n => n.fieldGame === window.initial && n.fieldGame.isPaused)).toBe(true);
         await press(record);
+        // Observe intervals created by this viewing only. Pausing identifies
+        // the replay interval without relying on minified callback names.
+        await page.evaluate(() => {
+          const start = window.setInterval, stop = window.clearInterval;
+          const active = window.viewingIntervals = new Map();
+          window.setInterval = (...args) => {
+            const id = start(...args);
+            active.set(id,args[1]);
+            return id;
+          };
+          window.clearInterval = id => { active.delete(id); stop(id); };
+          window.restoreIntervals = () => { window.setInterval=start; window.clearInterval=stop; };
+        });
         await press(round);
-        await expect(page.locator('.fighter-hp')).toHaveCount(2);
+        const event = page.locator('button.arena-event');
+        await expect(event).toBeVisible();
+        const intervals = () => page.evaluate(() => [...window.viewingIntervals.keys()]);
+        const playing = await intervals();
+        await press(event);
+        await expect(page.locator('.arena-stage')).toHaveAttribute('data-paused','true');
+        const paused = await intervals();
+        expect(playing.filter(id => !paused.includes(id))).toHaveLength(1);
+        await press(event);
+        const resumed = (await intervals()).filter(id => !paused.includes(id));
+        expect(resumed).toHaveLength(1);
         await page.keyboard.press('Escape');
         await expect(round).toBeFocused();
+        expect(await intervals()).not.toContain(resumed[0]);
+        await page.evaluate(() => window.restoreIntervals());
         // Only the last viewing uses an extended fixture. The first playback
         // and both Back paths above exercise the original server response.
         if (lang === 'ru') await page.route('**/api/battles/*',async r => {

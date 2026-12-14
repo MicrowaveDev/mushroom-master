@@ -1,3 +1,4 @@
+import { useReplay } from '../composables/useReplay.js';
 import { formatReplayEvent } from '../replay/format.js';
 
 if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
@@ -24,8 +25,27 @@ export default {
   props: ['logRows','finished'],
   emits: ['select-log-row'],
   data() { return { panel: '' }; },
+  created() {
+    // Both routes own a single interval on their respective replay state.
+    const { state, getMushroom } = this.replayView;
+    const { stopReplay, autoplayReplay } = useReplay(state, null, getMushroom);
+    this.playback = { stopReplay, autoplayReplay };
+  },
   computed: {
     t() { return this.replayView.t; },
+    paused() { return !this.finished && !this.replayView.state.replayTimer; },
+    fast() {
+      const { state, longBattleSpeedBoost } = this.replayView;
+      return state.replaySpeed * (longBattleSpeedBoost || 1) >= 8;
+    },
+    strike() {
+      const e = this.replayView.activeEvent;
+      return e?.type === 'action' && e.targetSide !== this.replayView.activeSpeech?.side ? e : null;
+    },
+    playbackLabel() {
+      const ru = this.replayView.state.lang === 'ru';
+      return this.paused ? (ru ? 'Продолжить' : 'Resume') : (ru ? 'Пауза' : 'Pause');
+    },
     names() {
       const { state, getMushroom } = this.replayView;
       const name = side => {
@@ -43,11 +63,15 @@ export default {
     },
     pendingStuns() {
       const { activeReplayState, activeEvent, activeSpeech } = this.replayView;
-      return ['left', 'right'].filter(side => activeReplayState?.[side]?.stunned &&
+      return ['left', 'right'].filter(side => activeReplayState?.[side]?.stunned && activeReplayState[side].currentHealth > 0 &&
         side !== activeSpeech?.side && !(activeEvent?.targetSide === side && activeEvent.stunned));
     }
   },
   methods: {
+    togglePlayback() {
+      if (this.paused) this.playback.autoplayReplay();
+      else this.playback.stopReplay();
+    },
     narration(row) {
       // The roll can succeed on a knockout, but there is no turn to skip.
       if (!row?.stunned || row.state?.[row.targetSide]?.currentHealth !== 0) return row?.text;
@@ -64,11 +88,19 @@ export default {
   },
   template: `
     <div class="journal-duel arena-stage" :class="{ 'show-bags': panel === 'bags' }"
+      :data-fast="fast" :data-paused="paused" :data-target="strike?.targetSide"
       :data-replay-index="logRows[0]?.replayIndex"
       :data-lethal="replayView.activeReplayState?.[replayView.activeEvent?.targetSide]?.currentHealth === 0">
       <slot />
-      <span v-for="side in pendingStuns" :key="side" class="arena-stun" :data-side="side">{{ t.artifactFamily_stun }}</span>
-      <p class="arena-event">{{ event }}</p>
+      <div v-for="side in ['left','right']" :key="side" class="arena-feedback" :data-side="side">
+        <span v-if="strike?.targetSide === side" :key="logRows[0]?.replayIndex" class="arena-impact" aria-hidden="true">
+          <span>{{ side === 'right' ? '→' : '←' }}</span>−{{ strike.damage }} HP
+        </span>
+        <span v-if="pendingStuns.includes(side)" class="arena-stun" :data-side="side">{{ t.artifactFamily_stun }}</span>
+      </div>
+      <p v-if="finished" class="arena-event">{{ event }}</p>
+      <button v-else class="arena-event" :title="playbackLabel" :aria-label="playbackLabel + ' · ' + event"
+        @click="togglePlayback">{{ event }}</button>
       <button class="arena-log-toggle" :aria-expanded="panel === 'log'" @click="toggle('log')">{{ t.journalLog }}</button>
       <button class="arena-bags-toggle" :aria-expanded="panel === 'bags'" @click="toggle('bags')">{{ t.backpack }}</button>
       <slot name="exit" />

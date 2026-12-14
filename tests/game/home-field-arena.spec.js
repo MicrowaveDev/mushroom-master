@@ -200,7 +200,14 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
       await expect(page.locator('.arena-event')).toContainText(/Блок 3|3 blocked/);
       await expect(page.locator('.arena-event')).toContainText(/Оглушение|Stunned/);
       await expect(page.locator('.duel-attribution')).toHaveCount(0);
-      await expect(page.locator('.fighter--hit .fighter-effect-pop')).toHaveCount(3);
+      await expect(page.locator('.fighter--hit .fighter-effect-pop:visible')).toHaveCount(2);
+      const mark = page.locator('.arena-impact');
+      await expect(mark).toHaveText((actor==='left'?'→':'←')+'−12 HP');
+      await expect(mark).toHaveCSS('animation-name','none');
+      const target = await page.locator('.fighter--hit img').boundingBox();
+      const box = await mark.boundingBox();
+      expect(box.y+box.height).toBeLessThan(target.y);
+      expect(Math.abs(box.x+box.width/2-target.x-target.width/2)).toBeLessThan(9);
       await expect(page.locator('.fighter--acting-now .fighter-portrait-inner')).toHaveCSS('animation-name','none');
       await shot(page,'cast-'+hero+'-'+portrait.id);
       await captureElementScreenshot(page,frames,'.fighter--speaking','crop-'+hero+'-'+portrait.id+'.png');
@@ -321,4 +328,101 @@ test('[Req 13-B, 15-L] H10 Classic selection survives resume and Ready', async (
   await expect(page.locator('.replay-layout .fighter-hp')).toHaveCount(2);
   await expect(page.locator('.app-header')).toBeVisible();
   await expect(page.locator('.arena, .workshop, canvas')).toHaveCount(0);
+});
+
+test('[Req 13-B/E/G] pause, change speeds and resume one replay interval', async ({page,request})=>{
+  const {call,route} = await solo(page,request);
+  const {lastRound} = await call(route+'/ready','POST',{});
+  const battle = await call('/api/battles/'+lastRound.battleId);
+  const start = Date.now();
+  await page.clock.install({time:new Date(start-60000)});
+  await page.clock.pauseAt(new Date(start));
+  await page.goto('/replay/'+lastRound.battleId);
+  expect(new URL(page.url()).search).toBe('');
+  const stage = page.locator('.arena-stage');
+  const line = stage.locator('button.arena-event');
+  const speeds = stage.locator('.replay-speed-btn');
+  await expect(line).toHaveAccessibleName(/^(Пауза|Pause)/);
+  await line.press('Space');
+  await expect(line).toBeFocused();
+  await expect(line).toHaveAccessibleName(/^(Продолжить|Resume)/);
+  for (const i of [1,2,0,2]) {
+    await speeds.nth(i).tap();
+    await expect(speeds.nth(i)).toHaveClass(/active/);
+    await page.clock.runFor(2000);
+    await expect(stage).toHaveAttribute('data-replay-index','0');
+  }
+  await line.tap();
+  // The runner's 320ms base at 8x is clamped to 50ms by the replay model.
+  for (const [i,e] of battle.events.entries()) {
+    await expect(stage).toHaveAttribute('data-replay-index',String(i));
+    await expect(stage.locator('.arena-impact')).toHaveCount(Number(e.type==='action'));
+    await expect(stage.locator('.fighter-effect-pop:visible')).toHaveCount(0);
+    if (e.type==='action') {
+      await expect(stage).toHaveAttribute('data-target',e.targetSide);
+      await expect(stage.locator('.arena-impact')).toContainText('−'+e.damage+' HP');
+    }
+    await page.clock.runFor(49);
+    await expect(stage).toHaveAttribute('data-replay-index',String(i));
+    await page.clock.runFor(1);
+  }
+  await page.clock.runFor(2000);
+  await expect(stage.locator('.arena-impact')).toHaveCount(0);
+  await expect(line).toHaveCount(0);
+});
+
+test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separate', async ({page,request})=>{
+  const {call,route} = await solo(page,request);
+  const {lastRound} = await call(route+'/ready','POST',{});
+  await page.route('**/api/battles/*',async r=>{
+    const response=await r.fetch(), json=await response.json();
+    const base=json.data.events.find(e=>e.type==='action');
+    // Initiative switches. The same side hits again before the skipped turn.
+    const action=(targetSide,hp,stunned)=>{
+      const actorSide=targetSide==='left'?'right':'left';
+      const state=structuredClone(base.state);
+      state[actorSide].stunned=false;
+      Object.assign(state[targetSide],{currentHealth:hp,stunned:true});
+      return {...base,actorSide,targetSide,state,stunned,damage:5,artifactAttribution:null};
+    };
+    json.data.events=['left','right'].flatMap(side=>{
+      const hit=action(side,10,true);
+      return [hit,{type:'step_start',step:2,state:hit.state},action(side,5,false),action(side,0,false)];
+    });
+    json.data.events.push({type:'battle_end',winnerSide:'left',state:json.data.events.at(-1).state});
+    await r.fulfill({response,json});
+  });
+  const start=Date.now();
+  await page.clock.install({time:new Date(start-60000)});
+  await page.clock.pauseAt(new Date(start));
+  await page.setViewportSize({width:348,height:620});
+  await page.goto('/replay/'+lastRound.battleId);
+  const stage=page.locator('.arena-stage');
+  await expect(stage).toBeVisible();
+  await page.addStyleTag({content:'html {font-size:125% !important}'});
+  await page.evaluate(()=>document.fonts.ready);
+  for(const [index,side] of [[2,'left'],[6,'right']]){
+    for(let i=0;i<100 && await stage.getAttribute('data-replay-index')!==String(index);i++) await page.clock.runFor(20);
+    await expect(stage).toHaveAttribute('data-replay-index',String(index));
+    const badge=stage.locator('.arena-stun[data-side='+side+']');
+    for(const speed of [2,8]){
+      await stage.locator('.replay-speed-btn').nth(speed===2?0:2).tap();
+      await expect(stage).toHaveAttribute('data-fast',String(speed===8));
+      const mark=stage.locator('.arena-impact');
+      await expect(mark).toHaveText((side==='left'?'←':'→')+'−5 HP');
+      await expect(badge).toHaveText(/Оглушение|Stun/);
+      const a=await mark.boundingBox(), b=await badge.boundingBox();
+      const img=await stage.locator('.fighter--hit img').boundingBox();
+      expect(a.y+a.height).toBeLessThan(b.y);
+      expect(b.y+b.height).toBeLessThan(img.y);
+      for(const box of [a,b]){
+        expect(box.x).toBeGreaterThanOrEqual(img.x);
+        expect(box.x+box.width).toBeLessThanOrEqual(img.x+img.width);
+      }
+      await shot(page,'repeat-'+side+'-'+speed);
+    }
+    await page.clock.runFor(50);
+    await expect(stage).toHaveAttribute('data-replay-index',String(index+1));
+    await expect(stage.locator('.arena-stun,.fighter-status-badge:visible')).toHaveCount(0);
+  }
 });

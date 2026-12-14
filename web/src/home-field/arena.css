@@ -201,18 +201,26 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
    show pending turns recorded by the simulation. */
 .arena-stage[data-lethal=true] .fighter-effect-pop--stun,
 .arena-stage[data-lethal=true] .fighter--stunned .fighter-portrait-inner::after { display: none; }
-.arena-stage .arena-stun {
+.arena-stage .arena-feedback {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: none;
   grid-area: 1 / 1;
   justify-self: center;
   align-self: start;
-  margin-top: 8px;
+  margin-top: 6px;
+}
+.arena-stage .arena-feedback:has(.arena-impact + .arena-stun) { margin-top: 0; }
+.arena-stage .arena-impact + .arena-stun { padding-block: 0; font-size: .75rem; }
+.arena-stage .arena-stun {
   padding: 4px 8px;
   background: #edddff;
   color: #49236a;
   border-radius: 12px;
   font: 800 .875rem/1.2 'Woodland Nunito', Arial, sans-serif;
 }
-.arena-stage .arena-stun[data-side=right] { grid-column: 2; }
+.arena-stage .arena-feedback[data-side=right] { grid-column: 2; }
 .arena .round-sheet.field-dialog {
   width: min(460px,var(--span));
   margin: auto auto 0;
@@ -250,3 +258,68 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   40%, 52% { transform: scaleX(1); background: white; }
   53% { transform: scaleX(0); }
 }
+
+/* The speaker and the impact share the empty track ABOVE opposite portraits. */
+.arena-stage .arena-impact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: #ffd5c0;
+  color: #721a12;
+  font: 800 1rem/1.2 'Woodland Nunito', Arial, sans-serif;
+  pointer-events: none;
+  --travel: 12px;
+}
+.arena-stage .arena-impact span { font: bold 1.4rem/1 Arial, sans-serif; }
+.arena-stage[data-target=right] .arena-impact { --travel: -12px; }
+.arena-stage[data-target=left] .arena-impact { flex-direction: row-reverse; }
+.arena-stage[data-target] .fighter-effect-pop--damage { display: none; }
+.arena-stage[data-target] .fighter--hit .fighter-hp { color: #ffd5c0; }
+.arena-stage[data-target] .fighter--hit .fighter-portrait-inner { box-shadow: 0 0 0 2px #ffa47a; }
+.arena-stage .fighter-hp-meter span { transition: none; }
+.journal-duel.arena-stage .fighter-portrait-inner { animation: none; }
+.arena-stage .fighter--stunned .fighter-portrait-inner::after { content: none; }
+.arena-stage[data-fast=true] .fighter-effect-stack { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .arena-stage[data-fast=false][data-paused=false] .arena-impact {
+    animation: arena-strike 185ms ease-out;
+  }
+}
+@keyframes arena-strike {
+  from { transform: translateX(var(--travel)); }
+  65% { transform: translateX(calc(-.2 * var(--travel))); }
+}
+.journal-duel.arena-stage button.arena-event {
+  max-width: 100%;
+  position: relative;
+  margin: 0;
+  border: 0;
+  border-inline-start: 3px solid var(--honey);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 4px 24px 4px 6px;
+  color: var(--cream);
+  background: linear-gradient(90deg,#41603955,transparent);
+  font: 800 1rem/1.25 'Woodland Nunito', Arial, sans-serif;
+  text-align: start;
+}
+.arena-stage button.arena-event::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: calc(50% - 7px);
+  height: 14px;
+  width: 4px;
+  box-sizing: content-box;
+  border-inline: 4px solid var(--honey);
+}
+.arena-stage[data-paused=true] button.arena-event::after {
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-left: 12px solid var(--honey);
+  right: 0;
+}
+.journal-duel.arena-stage button.arena-event:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; }
