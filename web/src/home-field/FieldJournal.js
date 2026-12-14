@@ -3,6 +3,7 @@ import { replayLoadResultViewState } from '@microwavedev/backpack-game-core/clie
 import { reactive, onBeforeUnmount } from 'vue/dist/vue.esm-bundler.js';
 import { ProfileScreen } from '../pages/ProfileScreen.js';
 import { RunSummaryScreen } from '../pages/RunSummaryScreen.js';
+import ArenaStage from './ArenaStage.js';
 import { ReplayScreen } from '../pages/ReplayScreen.js';
 import { useReplay } from '../composables/useReplay.js';
 import { createMushroomGameApiClient } from '../api.js';
@@ -119,30 +120,15 @@ export const FieldJournal = {
 const JournalLayout = {
   props: ['logRows', 'finished', 'continueLabel'],
   emits: ['go-results', 'select-log-row', 'toggle-result'],
-  inject: ['logLabel', 'bagLabel'],
-  data() { return { bags: false, log: false }; },
+  components: { ArenaStage },
   inheritAttrs: false,
-  methods: {
-    toggleBags() {
-      this.bags = !this.bags;
-      if (this.bags) this.$nextTick(() => this.$el.querySelector('.duel-loadout-side')?.scrollIntoView({ block: 'nearest' }));
-    }
-  },
   template: `
-    <div class="journal-duel" :class="{ 'show-bags': bags }">
+    <ArenaStage :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">
       <slot name="battle-stage" />
-      <p class="journal-event">{{ logRows[0]?.text }}</p>
-      <button v-if="finished" class="squad-gold" data-testid="journal-home" @click="$emit('go-results')">{{ continueLabel }}</button>
-      <div class="journal-tools">
-        <button :aria-expanded="bags" @click="toggleBags">{{ bagLabel }}</button>
-        <button :aria-expanded="log" @click="log = !log">{{ logLabel }}</button>
-      </div>
-      <section v-if="log" tabindex="0" :aria-label="logLabel">
-        <ol data-testid="battle-log">
-          <li v-for="row in logRows" :key="row.replayIndex">{{ row.text }}</li>
-        </ol>
-      </section>
-    </div>
+      <template #exit>
+        <button v-if="finished" class="squad-gold" data-testid="journal-home" @click="$emit('go-results')">{{ continueLabel }}</button>
+      </template>
+    </ArenaStage>
   `
 };
 
@@ -169,6 +155,9 @@ export const JournalDetail = {
   mounted() { this.load(); },
   beforeUnmount() { this.disposed = true; },
   methods: {
+    arenaFighter(id, options) {
+      return this.actions.replay.buildReplayFighter(id, { ...options, arena: true });
+    },
     async load() {
       if (this.failed) this.$emit('focus-start');
       this.loading = true;
@@ -219,7 +208,7 @@ export const JournalDetail = {
         </section>
       </template>
     </RunSummaryScreen>
-    <ReplayScreen v-else :layout="layout" :state="view" :t="t" v-bind="actions.replay"
+    <ReplayScreen v-else :layout="layout" :state="view" :t="t" v-bind="actions.replay" :build-replay-fighter="arenaFighter"
       :get-mushroom="getMushroom" :get-artifact="getArtifact" :active-event="replay.activeEvent"
       :active-speech="speech" :battle-status-text="replay.battleStatusText"
       :replay-finished="replay.replayFinished" :active-replay-state="replay.activeReplayState"

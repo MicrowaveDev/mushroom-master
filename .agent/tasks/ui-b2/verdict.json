@@ -1,0 +1,45 @@
+{
+  "session": "B2",
+  "review": 2,
+  "verdict": "PASS",
+  "base": "762a44e",
+  "core": "ffd5d2f",
+  "manifestSHA256": "d0d4e8240e17794220275f4f559771208e7088143a4e5fbf45f12e6d56faa5c0",
+  "matrix": [
+    {
+      "criterion": "AC1",
+      "evidence": "raw/after/ru-live-348-125, en-history-348-125, ru-history-long, en-live-1440-125, raw/arena/cast-review и 15 crop",
+      "result": "PASS. Реплики над рисунками, лица открыты, имена и HP выровнены внизу непрозрачных карточек. Проверены длинные строки и 125%."
+    },
+    {
+      "criterion": "AC2",
+      "evidence": "ArenaStage.js, raw/arena/pending, lethal, log, bags, raw/failure/pending",
+      "result": "PASS. Направление, урон, HP и блок согласованы с событиями. Исправлено смещение pending. При смертельном ударе отсутствует ложное оглушение. Сохранены содержательная строка на step_start, приоритет раскрытого журнала и спокойный цвет скорости."
+    },
+    {
+      "criterion": "AC3",
+      "evidence": "raw/after/*-timeline.json, raw/journal/390-ru-replay, 1440-en-finish, 390-ru-history, home-field-journal.spec.js:210–260",
+      "result": "PASS. Общая отрисовка и совпадение 30 RU и 11 EN событий от первого действия до battle_end. Проверены возврат к раунду, фильтр, прокрутка, фокус, Home и отсутствие выдач или продолжения."
+    },
+    {
+      "criterion": "AC4",
+      "evidence": "raw/unit.log, ordinary.log, after-build.log, browser.log, journal.log, classic.log, raw/classic/*.json и *.png, read.mjs:34–64, verify.py:18–24",
+      "result": "PASS. 682/682 модульных, обе сборки, 11/11 E2E и повтор 4/4 журнала. Матрица боя и истории RU/EN подтверждена. Во всех восьми новых проверках ordinary, forceFallback, unsupported и disabled локаль установлена до навигации. Фактические html.lang, заголовки и изображения соответствуют RU/EN. Для unsupported подтверждён Кирт."
+    },
+    {
+      "criterion": "AC5",
+      "evidence": "spec.md, evidence.md/json, handoff.md, problems.md, review-1.json, raw/gallery.html, raw/failure/first.sha256, raw/reviewed.sha256, raw/bundles.sha256",
+      "result": "PASS. Повторно сверены 579 хешей и 41 хеш сборок. verify.py без флагов подтвердил 268 пар PNG/JSON. git diff --check чист. Из 558 исходных файлов изменены только восемь файлов проверки, отчётов и галереи. Исходники игры, тесты, предыдущие кадры и сборки совпадают с первым ревью. Передача B3 присутствует."
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "priority": "P2",
+      "criteria": ["AC4", "AC5"],
+      "status": "RESOLVED",
+      "description": "Исправлено прежнее ошибочное обозначение второго прогона Classic как EN. Проверены все восемь новых JSON и PNG, отдельный лог и контроль фактического языка. Предыдущие записи Classic в after.log исключены из доказательств локали."
+    }
+  ],
+  "findings": [],
+  "limits": "PASS относится к локальному закрытому пилоту. Ревью проведено без записи, повторных сборок и запуска E2E. Физический Telegram не проверялся. Единичный предыдущий сбой теста магазина задокументирован, итоговый прогон прошёл."
+}

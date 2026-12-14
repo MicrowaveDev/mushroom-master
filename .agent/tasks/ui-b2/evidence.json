@@ -1,0 +1,29 @@
+{
+  "before": "77baa51",
+  "base": "762a44e329ea73b6ad1eb026b16fccfe6ba03e3e",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "scope": "B2 closed pilot",
+  "commands": "handoff.md",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": "bash \"$f/run.sh\" before и after. Сравнить raw/before/ru-live-348-125.png с raw/after/ru-live-348-125.png и raw/after/en-history-348-125.png. Одна строка сетки для речи над иллюстрациями по эскизу bubble.png. Хвост направлен вниз, имена и HP под рисунком. Проверены обычные и увеличенные строки, включая raw/after/ru-history-long.png и raw/after/ru-history-long-controls.png. bash \"$f/run.sh\" browser снимает raw/arena/cast-review.png и 15 crop-*.png c JSON при всех вариантах. Геометрия лиц, хвостика, меток и непрозрачная подложка проверены на живых карточках."
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": "bash \"$f/run.sh\" after и browser. В raw/after/en-live-348-125.png Аксилин справа наносит 28, остаётся 72 из 100, блок 2. Сила предмета +13 не прибавляется. В raw/after/ru-live-348-125.png Тхалла слева наносит 4, остаётся 121 из 125, блок 10. Источник, цель, HP и метки из события. raw/arena/pending.png, lethal.png, skip-left.png, skip-right.png, log.png и bags.png показывают пограничные случаи и раскрытие. Выбор строки и скоростей проверен клавиатурой и касанием. На авторском прогоне исправлены сдвиг pending и расхождение при успешном броске на оглушение у цели с нулём HP."
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": "bash \"$f/run.sh\" after и python3 \"$f/verify.py\" --matrix. Одинаковые battleId, исходные события и проекции от первого действия до battle_end в raw/after/{ru,en}-{live,history}-timeline.json. 30 событий RU, 11 EN. Сравнение обеих сторон, реплик, меток, вкладов, сводки и сохранения события на step_start. Отдельно bash \"$f/run.sh\" journal, raw/journal/390-ru-replay.png и raw/journal/1440-en-finish.png. Back возвращает фокус к раунду, затем к фильтру и позиции, Home закрывает просмотр. Нет наград, продолжения или лишней записи. Проверены пустой список, загрузка, ответ без боя, 503 и повтор."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": "bash \"$f/run.sh\" unit, after, browser, journal. raw/unit.log 682/682 на финальной версии. В одном предыдущем прогоне 681/682 из-за проверки магазина уровня 5. Причина не установлена. raw/ordinary.log, after-build.log, isolation.log и bundles.sha256 для сборок и каталога. После CHANGES проверка bash \"$f/run.sh\" classic на прежних сборках. В raw/classic.log и raw/classic/{ru,en}-{ordinary,forceFallback,unsupported,disabled}.png с JSON проверены html.lang и заголовки «Грибы» и «Mushrooms». Старые метки Classic в raw/after.log исключены из доказательств. RU/EN 348×620, 375×667, 390×844, 1280×900, 1440×900 при 100% и 125% для обоих маршрутов, без query. Проверены 5 целей, перенос Backpack, insets, reduced motion. raw/browser.log 11/11 в зарегистрированных home-field-arena, home-field-journal, home-field-surfaces, включая Classic и Ready с заморозкой до старта. Кадр raw/smoke/ru-arena-348-620-125.png. После устранения гонки теста только в home-field-journal.spec.js повторно 4/4 в raw/journal.log. Итоговые кадры журнала относятся к этому повтору. Это 11 уникальных E2E. В сборках остаётся предупреждение Vite о размере чанков."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": "python3 \"$f/verify.py\" --gallery --freeze, shasum -a 256 -c \"$f/raw/reviewed.sha256\", git diff --check. [Передача B3](handoff.md) содержит фрагмент для требований. Вне хешей самого манифеста остаётся независимый verdict.json. Приёмка только для эмуляции, без физического клиента и запуска."
+    }
+  }
+}

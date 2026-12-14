@@ -171,9 +171,13 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         } else await press(round);
         await expect(close).toBeFocused();
         await expect(page.locator('.fighter-hp')).toHaveText([/\d+ \/ \d+/,/\d+ \/ \d+/]);
-        await expect(page.locator('.fighter-speech-bubble').first()).toBeVisible();
-        const geometry = await page.locator('.journal-duel').evaluate(el => {
-          const bubble = el.querySelector('.fighter-speech-bubble');
+        await page.evaluate(()=>document.fonts.ready);
+        // A step marker can replace the speech between two Playwright calls.
+        // Find and measure in one frame, waiting for a speaking fighter.
+        const sample = await page.waitForFunction(() => {
+          const el = document.querySelector('.journal-duel');
+          const bubble = el?.querySelector('.fighter-speech-bubble');
+          if (!bubble?.getClientRects().length) return false;
           const fighter = bubble.closest('.fighter');
           const image = fighter.querySelector('img').getBoundingClientRect();
           const rect = bubble.getBoundingClientRect();
@@ -181,37 +185,37 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
           const face = edge => image.top + image.height * Number(css.getPropertyValue('--portrait-face-'+edge))/100;
           const name = fighter.querySelector('.fighter-name-overlay').getBoundingClientRect();
           const tail = getComputedStyle(bubble,'::after');
-          const edge = css.getPropertyValue('--bubble-tail-edge').trim();
           const matrix = new DOMMatrix(tail.transform);
           const size = parseFloat(tail.height);
           const radius = (Math.abs(matrix.b)*parseFloat(tail.width) + Math.abs(matrix.d)*size)/2;
           // Measure the outer tip conservatively from the bubble border.
-          const extension = radius - size/2 - parseFloat(tail[edge]) -
-            parseFloat(edge === 'top' ? tail.marginTop : tail.marginBottom);
-          const top = rect.top - (edge === 'top' ? extension : 0);
-          const bottom = rect.bottom + (edge === 'bottom' ? extension : 0);
+          const extension = radius - size/2 - parseFloat(tail.bottom) - parseFloat(tail.marginBottom);
+          const bottom = rect.bottom + extension;
           const bars = [...el.querySelectorAll('.fighter-hp')].map(n => n.getBoundingClientRect().y);
-          return { inside: rect.left>=image.left && rect.right<=image.right && rect.bottom<=image.bottom && rect.top>=image.top,
-            faceClear: top >= face('bottom')+4 || bottom <= face('top')-4,
-            tailInside: extension > 0 && top >= image.top && bottom <= image.bottom,
+          const card = fighter.getBoundingClientRect();
+          return { inside: rect.left>=image.left && rect.right<=image.right && rect.bottom<=image.bottom && rect.top>=card.top,
+            faceClear: bottom <= face('top')-4,
+            tailInside: extension > 0 && bottom <= image.top,
             aboveName: bottom < name.top,
             aligned: Math.abs(bars[0]-bars[1])<10 };
         });
+        const geometry = await sample.jsonValue();
+        await sample.dispose();
         expect(geometry).toEqual({ inside:true,faceClear:true,tailInside:true,aboveName:true,aligned:true });
         console.log(width, lang, geometry);
-        await expect(page.locator('.journal-event')).toBeInViewport({ratio:1});
+        await expect(page.locator('.arena-event')).toBeInViewport({ratio:1});
         await shot('replay');
         await press(page.locator('.replay-speed-btn').last());
-        await press(page.locator('.journal-tools button').last());
+        await press(page.locator('.arena-log-toggle'));
         await expect(id('battle-log')).toBeVisible();
         await expect(id('journal-home')).toBeVisible({timeout:15000});
         await expect(id('journal-home')).toHaveText(lang === 'ru' ? 'Домой' : 'Home');
         await expect(id('replay-rewards')).toHaveCount(0);
         await expect(id('journal-home')).toBeInViewport({ratio:1});
         await shot('finish');
-        await press(page.locator('.journal-tools button').first());
+        await press(page.locator('.arena-bags-toggle'));
         await expect(page.locator('.duel-loadout-side').first()).toBeVisible();
-        await expect(page.locator('.journal-tools button').first()).toBeInViewport({ratio:1});
+        await expect(page.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
         await shot('bags');
         await page.goBack();
         await expect(round).toBeFocused();

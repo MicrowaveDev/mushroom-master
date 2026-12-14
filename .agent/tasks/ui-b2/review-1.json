@@ -1,0 +1,13 @@
+{
+  "session": "B2", "verdict": "CHANGES", "base": "762a44e", "core": "ffd5d2f",
+  "manifestSHA256": "33c34d6db7f4d0efefb9352cf5bda211b259ba010dca4091c4dd7dd6b04e383f",
+  "matrix": [
+    {"criterion":"AC1","evidence":"raw/after/ru-live-348-125, en-history-348-125, ru-history-long, en-live-1440-125, raw/arena/cast-review, 15 crop и тесты геометрии","result":"PASS. Лица открыты, реплики над рисунком, имена и HP внизу. Удлинённые строки сохраняют выравнивание HP."},
+    {"criterion":"AC2","evidence":"ArenaStage.js, raw/arena/pending, lethal, log, bags и raw/failure/pending","result":"PASS. Смещение pending устранено. Стрелка, урон, остаток HP и блок соответствуют событию. Летальный бросок не показывает оглушение. Сохранены содержательная строка на step_start, приоритет раскрытого журнала и спокойный цвет скорости."},
+    {"criterion":"AC3","evidence":"raw/after/*-timeline.json, raw/journal/390-ru-replay, 1440-en-finish, 390-ru-history, home-field-journal.spec.js:210–260","result":"PASS. Совпадают 30 RU и 11 EN событий от первого действия до конца боя. Проверены возврат к раунду, фильтр, прокрутка, фокус, Home, отсутствие наград и записей."},
+    {"criterion":"AC4","evidence":"raw/unit.log, ordinary.log, after-build.log, browser.log, journal.log, after.log, read.mjs:32–50","result":"FAIL. 682/682, обе сборки, 11/11 E2E и повтор 4/4 подтверждены. Матрица боя и истории RU/EN подтверждена. Проверки Classic и отката ошибочно маркируют второй прогон как EN."},
+    {"criterion":"AC5","evidence":"spec.md, evidence.md/json, handoff.md, raw/gallery.html, raw/reviewed.sha256, raw/bundles.sha256","result":"FAIL только в части заявления о двух локалях Classic и отката. 558 хешей и 41 хеш сборок сверены. verify.py без флагов подтвердил 260 пар, git diff --check чист. Передача B3 присутствует."}
+  ],
+  "findings": [{"priority":"P2","file":".agent/tasks/ui-b2/read.mjs:32–50,67–70","reproduction":"Запустить режим after в чистой копии. В отдельном контексте EN создаётся сессия без lang. До /home задаётся только sessionKey. Сервер по умолчанию использует ru, а mushroomPreferredLang задаётся позже в capture. Для ordinary вызова capture вообще нет. В журнал выводится переменная цикла, verify.py считает строки Classic PASS без проверки реального языка.","expected":"Перед /home установить mushroomPreferredLang по lang, затем проверять фактическую локаль или локализованный текст Classic. Повторить isolated ordinary, forceFallback, unsupported и disabled в RU/EN на прежних сборках. Можно отдельным узким прогоном без пересъёмки боёв. Приложить свежий лог, обновить verify.py, evidence и хеши, затем повторить независимое ревью."}],
+  "limits":"Проверка read-only. Сборки и E2E повторно не запускались. Физический Telegram вне локальной приёмки."
+}

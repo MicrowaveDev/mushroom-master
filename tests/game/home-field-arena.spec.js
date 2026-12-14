@@ -2,9 +2,9 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
-import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
+import { captureElementScreenshot, assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
 
-const frames = path.join(repoRoot, '.agent/tasks/home-field-h10/raw/frames');
+const frames = path.join(repoRoot, process.env.ARENA_SHOTS || 'tmp/arena-frames');
 async function shot(page, name) {
   await assertImagesLoaded(page);
   await assertNoHorizontalOverflow(page);
@@ -15,6 +15,12 @@ test.use({ hasTouch:true, viewport:{ width:375, height:667 } });
 test.beforeEach(async ({page, request}) => {
   await resetDevDb(request);
   page.setDefaultTimeout(8000);
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.homeField.enabled = true;
+    await route.fulfill({response,json});
+  });
   await page.emulateMedia({reducedMotion:'reduce'});
 });
 
@@ -29,10 +35,13 @@ async function solo(page, request) {
 
 test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuation', async ({page,request}) => {
   const {call} = await solo(page,request);
-  await page.goto('/prep?field=1');
+  await page.goto('/prep');
   await waitForPrepReady(page);
   let ready = 0;
   page.on('request',r=>{if(r.url().endsWith('/ready')) ready++;});
+  const start = Date.now();
+  await page.clock.install({ time:new Date(start-60000) });
+  await page.clock.pauseAt(new Date(start));
   await page.locator('.prep-ready-btn').tap();
   await expect(page.locator('.arena .fighter-hp')).toHaveCount(2);
   await page.addStyleTag({content:':root { --tg-content-safe-area-inset-top:24px; --tg-safe-area-inset-bottom:12px; --tg-content-safe-area-inset-left:4px; --tg-safe-area-inset-right:4px; }'});
@@ -47,7 +56,7 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
   await expect(speed.first()).toHaveClass(/active/);
   for(const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
     await page.setViewportSize({width,height});
-    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await page.clock.runFor(34);
     const boxes = await page.locator('.arena header,.fighter-portrait,.fighter-hp,.arena-event,.arena button:visible').evaluateAll(nodes=>nodes.map(el=>{
       const {left,top,right,bottom,width,height}=el.getBoundingClientRect();
       return {left,top,right,bottom,width,height,button:el.tagName==='BUTTON',hit:el.contains(document.elementFromPoint(left+width/2,top+height/2))};
@@ -66,6 +75,9 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
     }
   }
   await page.setViewportSize({width:375,height:667});
+  for (let i=0; i<40 && !(await page.locator('.fighter-speech-bubble').count()); i++) await page.clock.runFor(40);
+  await expect(page.locator('.fighter-speech-bubble')).toBeVisible();
+  await expect(speed.first()).toHaveCSS('background-color','rgb(50, 93, 73)');
   await page.locator('.arena-bags-toggle').tap();
   await expect(page.locator('.duel-loadout-side:visible')).toHaveCount(2);
   await shot(page,'bags');
@@ -80,6 +92,7 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
   await first.press('Enter');
   await expect(page.locator('.arena-event')).toHaveText(text);
   await page.locator('.arena-log-toggle').tap();
+  await page.clock.resume();
   await speed.last().tap();
   await expect(speed.last()).toHaveClass(/active/);
   await expect(page.getByTestId('replay-rewards')).toHaveCount(1,{timeout:30000});
@@ -112,7 +125,7 @@ test('[Req 12-B, 13-C] H10 reconnect missed challenge', async ({page,request})=>
   const ready = '/api/game-run/'+run.id+'/ready';
   await api(request,a.sessionKey,ready,'POST',{});
   const result = await api(request,b.sessionKey,ready,'POST',{});
-  await page.goto('/game-run/'+run.id+'?field=1');
+  await page.goto('/game-run/'+run.id);
   await expect(page.locator('.arena .fighter-hp')).toHaveCount(2);
   expect(page.url()).toContain(result.lastRound.battleId);
   await page.locator('.replay-speed-btn').last().tap();
@@ -125,7 +138,7 @@ test('[Req 12-B, 13-C] H10 reconnect missed challenge', async ({page,request})=>
 test('[Req 13-B/D] H10 reload, unavailable data and standalone Home', async ({page,request})=>{
   const {call,route} = await solo(page,request);
   const {lastRound} = await call(route+'/ready','POST',{});
-  const url = '/replay/'+lastRound.battleId+'?field=1';
+  const url = '/replay/'+lastRound.battleId;
   await page.goto(url);
   await page.reload();
   await expect(page.locator('.arena .fighter-hp')).toHaveCount(2);
@@ -151,7 +164,7 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
   const {call,route} = await solo(page,request);
   const {lastRound} = await call(route+'/ready','POST',{});
   const {progression} = await call('/api/bootstrap');
-  const url = '/replay/'+lastRound.battleId+'?field=1';
+  const url = '/replay/'+lastRound.battleId;
   let actor, hero, portrait, skip = false;
   await page.route('**/api/battles/*', async r=>{
     const response = await r.fetch();
@@ -165,9 +178,13 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
     // Force both sides through the same worst-case hit, without attribution.
     const event = {...action,actorSide:actor,targetSide:target,damage:12,blockedDamage:3,stunned:true,
       type:skip?'skip':'action',artifactAttribution:null};
+    event.state[target].stunned = !skip;
+    event.state[target].currentHealth = event.state[target].maxHealth - (skip ? 0 : event.damage);
+    event.state[actor].stunned = false;
     battle.events = Array(30).fill(event);
     await r.fulfill({response,json});
   });
+  await page.setViewportSize({width:348,height:620});
   const cards = [];
   let count = 0;
   for (const id of ['thalla','lomie','kirt','axilin','morga','dalamar']) {
@@ -176,10 +193,17 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
       actor = count++ % 2 ? 'left' : 'right';
       await page.goto(url);
       await expect(page.locator('.fighter-speech-bubble')).toBeVisible();
+      await page.addStyleTag({content:'html {font-size:125% !important}'});
+      await page.evaluate(()=>document.fonts.ready);
+      await expect(page.locator('.arena-event')).toContainText(actor==='left'?'→':'←');
+      await expect(page.locator('.arena-event')).toContainText('−12 HP');
+      await expect(page.locator('.arena-event')).toContainText(/Блок 3|3 blocked/);
+      await expect(page.locator('.arena-event')).toContainText(/Оглушение|Stunned/);
       await expect(page.locator('.duel-attribution')).toHaveCount(0);
       await expect(page.locator('.fighter--hit .fighter-effect-pop')).toHaveCount(3);
       await expect(page.locator('.fighter--acting-now .fighter-portrait-inner')).toHaveCSS('animation-name','none');
       await shot(page,'cast-'+hero+'-'+portrait.id);
+      await captureElementScreenshot(page,frames,'.fighter--speaking','crop-'+hero+'-'+portrait.id+'.png');
       cards.push(await page.locator('.fighter--speaking').evaluate(el=>el.outerHTML));
       for (const fighter of await page.locator('.fighter').all()) {
         const check = await fighter.evaluate(el=>{
@@ -190,11 +214,11 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
           const face = edge => box.top + box.height * Number(css.getPropertyValue('--portrait-face-'+edge))/100;
           const bubble = el.querySelector('.fighter-speech-bubble');
           const rect = (bubble || el.querySelector('.fighter-effect-stack')).getBoundingClientRect();
-          const edge = css.getPropertyValue('--bubble-tail-edge').trim();
-          const top = rect.top - (bubble && edge==='top'?9:0);
-          const bottom = rect.bottom + (bubble && edge==='bottom'?9:0);
+          const top = rect.top;
+          const bottom = rect.bottom + (bubble ? 9 : 0);
+          const card = el.getBoundingClientRect();
           return {fill:getComputedStyle(img).backgroundColor,
-            inside:rect.left>=box.left && rect.right<=box.right && top>=box.top && bottom<=box.bottom,
+            inside:rect.left>=box.left && rect.right<=box.right && top>=card.top && bottom<=(bubble?box.top:box.bottom),
             faceClear:top>=face('bottom')+4 || bottom<=face('top')-4, aboveName:bottom<name.top};
         });
         expect(check,hero+' '+portrait.id).toEqual({fill:'rgb(250, 244, 223)',inside:true,faceClear:true,aboveName:true});
@@ -211,24 +235,84 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
 
   // Review contact sheet from the rendered cards. Geometry is tested above
   // in the live phone viewport, before the cards are grouped for comparison.
-  await page.setViewportSize({width:1000,height:1000});
+  await page.setViewportSize({width:1000,height:1200});
   await page.evaluate(cards=>{
     const review=document.createElement('div');
     review.className='arena';
     review.style.cssText='position:fixed;inset:0;background:#092e29;z-index:9999';
     const grid=document.createElement('div');
-    grid.className='journal-duel';
-    grid.style.cssText='grid-template-columns:repeat(5,165px);max-width:865px;grid-template-rows:repeat(3,310px);margin:24px auto';
-    grid.innerHTML=cards.join('');
+    grid.className='journal-duel arena-stage';
+    grid.style.cssText='grid-template-columns:repeat(5,165px);max-width:865px;grid-template-rows:repeat(3,375px);margin:24px auto';
+    grid.innerHTML=cards.map(card=>'<div class="duel-fighters" style="grid-area:auto;grid-template-columns:1fr">'+card+'</div>').join('');
     review.append(grid);
     document.body.append(review);
   },cards);
+  const cast = page.locator('body > .arena .fighter-speech-bubble');
+  await expect(cast).toHaveCount(15);
+  for (const card of await cast.all()) await expect(card).toBeInViewport({ratio:1});
   await shot(page,'cast-review');
+});
+
+test('[Req 6-G, 13-E/G] pending stun, skipped action and lethal stun roll', async ({page,request})=>{
+  const {call,route} = await solo(page,request);
+  const {lastRound} = await call(route+'/ready','POST',{});
+  await page.route('**/api/battles/*', async r=>{
+    const response = await r.fetch();
+    const json = await response.json();
+    const battle = json.data;
+    const base = battle.events.find(e=>e.type==='action');
+    const hit = {...base, actorSide:'left', targetSide:'right', stunned:true, damage:8, artifactAttribution:null};
+    hit.state.right.stunned = true;
+    hit.state.left.stunned = false;
+    hit.state.right.currentHealth = 5;
+    const pending = {type:'step_start', step:2, state:hit.state};
+    const skipped = {type:'skip', step:2, actorSide:'right', state:structuredClone(hit.state)};
+    skipped.state.right.stunned = false;
+    const lethal = {...hit, step:2, state:structuredClone(skipped.state)};
+    lethal.state.right.currentHealth = 0;
+    battle.events = [hit,pending,skipped,lethal,{type:'battle_end',winnerSide:'left',state:lethal.state}];
+    await r.fulfill({response,json});
+  });
+  const start = Date.now();
+  await page.clock.install({time:new Date(start-60000)});
+  await page.clock.pauseAt(new Date(start));
+  await page.goto('/replay/'+lastRound.battleId);
+  const stage=page.locator('.arena-stage');
+  const line=page.locator('.arena-event');
+  await expect(line).toContainText('5 HP');
+  const hit=await line.innerText();
+  const next=async index=>{
+    for(let i=0;i<100 && await stage.getAttribute('data-replay-index')!==String(index);i++) await page.clock.runFor(20);
+    await expect(stage).toHaveAttribute('data-replay-index',String(index));
+  };
+  await next(1);
+  await expect(line).toHaveText(hit);
+  const badge=page.locator('.arena-stun[data-side=right]');
+  await expect(badge).toHaveText(/Оглушение|Stun/);
+  const rect=await badge.boundingBox();
+  const image = await page.locator('.fighter--right img').boundingBox();
+  expect(rect.y+rect.height).toBeLessThan(image.y);
+  expect(rect.x).toBeGreaterThanOrEqual(image.x);
+  expect(rect.x+rect.width).toBeLessThanOrEqual(image.x+image.width);
+  await expect(line).toBeInViewport({ratio:1});
+  await expect(page.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
+  await shot(page,'pending');
+  await next(2);
+  await expect(badge).toHaveCount(0);
+  await expect(line).toContainText(/пропускает|skips/);
+  await next(3);
+  await expect(line).toContainText('0 HP');
+  await expect(line).not.toContainText(/оглуш|stun/i);
+  await expect(page.locator('.fighter-effect-pop--stun')).toBeHidden();
+  await shot(page,'lethal');
+  await page.locator('.arena-log-toggle').tap();
+  await expect(line).not.toContainText(/оглуш|stun/i);
+  await expect(page.locator('.arena-log button').first()).not.toContainText(/оглуш|stun/i);
 });
 
 test('[Req 13-B, 15-L] H10 Classic selection survives resume and Ready', async ({page,request})=>{
   await solo(page,request);
-  await page.goto('/home?field=1');
+  await page.goto('/home');
   await page.getByTestId('field-menu').tap();
   await page.getByTestId('home-field-classic').tap();
   await page.getByTestId('home-resume-run').tap();
