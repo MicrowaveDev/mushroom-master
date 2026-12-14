@@ -91,7 +91,7 @@ for (const [width,height] of [[348,620],[390,844],[375,667],[1440,900]]) {
       await page.keyboard.press('Escape');
       await expect(first).toBeFocused();
       await activate(page.getByTestId('wallet-skins'));
-      const skin=page.locator('[data-skin][aria-disabled=false]').first();
+      const skin=page.getByTestId('skin-action');
       await expect(skin).toBeVisible();
       await expect(page.locator('.catalog article .forest-portrait').first()).toHaveCSS('background-color','rgb(250, 244, 223)');
       await save('skins');
@@ -235,15 +235,17 @@ test('[Req 4-X/Y, 14-F] H8 direct buy, pack and ownership', async ({page,request
   await expect(page.locator('.purse-pack')).toHaveCount(0);
   const card=page.locator('[data-skin="'+direct.id+'"]');
   await card.click();
+  const action=page.getByTestId('skin-action');
+  await action.click();
   const confirm=page.getByTestId('wallet-confirm');
   await expect(confirm).toHaveText('Buy and equip');
   await shot(page,'purchase');
   await confirm.click();
   await expect(page.locator('.purse-result')).toHaveText('Skin purchased and equipped.');
   await page.keyboard.press('Escape');
-  await expect(card).toBeFocused();
+  await expect(action).toBeFocused();
   await expect(card).toContainText('Equipped');
-  await expect(card).toHaveAttribute('aria-disabled','true');
+  await expect(card).toHaveAttribute('aria-current','true');
   const after=await get();
   expect(after.progression.thalla.activePortrait).toBe(direct.id);
   expect(after.progression.thalla.mycelium).toBe(before.progression.thalla.mycelium);
@@ -275,11 +277,13 @@ test('[Req 4-X/Y, 14-F] H8 direct buy, pack and ownership', async ({page,request
     expect(r.request().headers()['idempotency-key']).toMatch(/^asset-roll:/);
     await r.fulfill({json:{success:true,data:{roll:{id:'mock'},rollResult:{assetName:random.name,rarity:'rare'}}}});
   });
+  // Use a short viewport so the compact storefront still exercises scroll restoration.
+  await page.setViewportSize({width:390,height:667});
   await enter(page);
   await page.getByTestId('wallet-skins').click();
   const roll=page.locator('[data-pack-id=sample] button');
   await page.locator('[data-page=shop]').evaluate(el=>{el.scrollTop=el.scrollHeight;});
-  await roll.scrollIntoViewIfNeeded();
+  await roll.evaluate(el=>el.scrollIntoView({block:"center"}));
   const scroll=()=>page.locator('[data-page=shop]').evaluate(el=>el.scrollTop);
   const y=await scroll();
   expect(y).toBeGreaterThan(0);
@@ -322,8 +326,8 @@ test('[Req 4-X, 14-F] buy from the shop preview and return to the same tile', as
   const tiles=page.locator('[data-page=shop] article');
   const first=tiles.first();
   const second=tiles.nth(1);
-  const buy=first.locator('.squad-gold');
-  const id=await buy.getAttribute('data-skin');
+  const buy=page.getByTestId('skin-action');
+  const id=await first.locator('[data-skin]').getAttribute('data-skin');
   const item=before.progression.thalla.portraits.find(p=>p.id===id);
   const rect=await first.boundingBox();
   const next=await second.boundingBox();
@@ -331,9 +335,17 @@ test('[Req 4-X, 14-F] buy from the shop preview and return to the same tile', as
   expect(next.x).toBeGreaterThan(rect.x+rect.width);
   await expect(buy).toBeInViewport({ratio:1});
   await expect(buy).toContainText(String(item.price));
-  const view=first.locator('.catalog-view');
+  const view=page.locator('.skin-command .catalog-view');
   await view.click();
   await expect(balance).toHaveCount(0);
+  const fitting=page.locator('.catalog-preview');
+  await expect(fitting.locator('.skin-tile')).toHaveCount(3);
+  await fitting.locator('[aria-current=true]').click();
+  await expect(fitting.getByTestId('skin-action')).toHaveText('Надет');
+  await fitting.locator('.skin-tile').nth(1).click();
+  await expect(fitting.locator('[aria-current=true]')).toHaveAttribute('data-skin','default');
+  await expect(fitting.locator('.skin-stage img')).toHaveAttribute('src',before.progression.thalla.portraits.find(p=>p.id==='2').path);
+  await fitting.locator('.skin-tile').first().click();
   const submit=page.locator('.catalog-preview .squad-gold');
   await submit.click();
   expect((await get()).wallet.balances.soft_coin).toBe(5000);
@@ -341,13 +353,13 @@ test('[Req 4-X, 14-F] buy from the shop preview and return to the same tile', as
   await expect(page.locator('.purse-result')).toContainText('Облик куплен и надет');
   const back=page.locator('dialog > header button');
   await back.click();
-  await expect(page.locator('.catalog-preview [data-skin]')).toHaveText('Надет');
+  await expect(page.locator('.catalog-preview [aria-current=true]')).toHaveAttribute('data-skin',id);
   await back.click();
   await expect(view).toBeFocused();
   await expect(balance).toHaveText(String(5000-item.price));
   await expect(view).toBeInViewport({ratio:1});
   await expect(first.locator('[data-skin]')).toHaveAttribute('data-skin',id);
-  await expect(first.locator('[data-skin]')).toHaveText('Надет');
+  await expect(first.locator('.skin-active')).toHaveText('Надет');
   expect((await get()).wallet.balances.soft_coin).toBe(5000-item.price);
 });
 
@@ -358,7 +370,7 @@ test('[Req 4-X/Y] low balance opens top-up without a second store or purchase', 
   const back=page.locator('dialog > header button');
   const shortcut=page.getByTestId('wallet-skins');
   await shortcut.click();
-  const buy=page.locator('article [data-skin][aria-disabled=false]').first();
+  const buy=page.getByTestId('skin-action');
   await buy.click();
   await page.getByTestId('wallet-topup').click();
   await expect(shortcut).toBeFocused();
@@ -397,6 +409,12 @@ for (const [width,height] of [[348,620],[1440,900]]) {
       const images = panel.locator('article .forest-portrait');
       await expect(images).toHaveCount(progression[id].portraits.length);
       await panel.evaluate(el => { el.scrollTop = 0; });
+      const active = panel.locator('.skin-tile[aria-current=true]');
+      await expect(active).toHaveCount(1);
+      await expect(active).toHaveAttribute('data-skin',progression[id].activePortrait || 'default');
+      await expect(active.locator('.skin-active')).toHaveText(lang==='ru'?'Надет':'Equipped');
+      await expect(panel.locator('.skin-tile[aria-pressed=true]')).toHaveCount(1);
+      await expect(panel.getByTestId('skin-action')).toHaveCount(1);
       const name = [width,lang,'catalog',id].join('-');
       await shot(page,name);
       for (const buy of await panel.locator('.squad-gold').all()) {
@@ -448,4 +466,53 @@ test('[Req 14-I] Wallet opens a temporary frame and Back restores the tile witho
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('field-wallet')).toBeFocused();
   expect(writes).toEqual([]);
+});
+
+test('[Req 14-F] showcase keeps the equipped tile while browsing and only equips on request', async ({page, request}) => {
+  await page.setViewportSize({width:348,height:620});
+  const { get, player } = await setup(page,request,'ru');
+  const grant = await request.post('/api/admin/support/actions/wallet-grant', {
+    headers: { authorization:'Bearer e2e-support','x-support-actor-id':'e2e-wallet' },
+    data: {playerId:player.id,amount:5000,reason:'wallet_test',note:'Local showcase test'}
+  });
+  expect(grant.ok()).toBe(true);
+  await enter(page);
+  await page.getByTestId('wallet-skins').click();
+  const shop = page.locator('[data-page=shop]');
+  const current = shop.locator('.skin-tile[aria-current=true]');
+  const selected = shop.locator('.skin-tile[aria-pressed=true]');
+  await expect(current).toHaveAttribute('data-skin','default');
+  const rect = await current.boundingBox();
+  const other = await selected.boundingBox();
+  expect(rect.width).toBeCloseTo(other.width,0);
+  expect(rect.height).toBeCloseTo(other.height,0);
+  const mark = await current.locator('.skin-active').boundingBox();
+  expect(mark.y + mark.height).toBeLessThanOrEqual((await shop.locator('.skin-command').boundingBox()).y);
+  await current.click();
+  await expect(shop.getByTestId('skin-action')).toHaveAttribute('aria-disabled','true');
+  await shop.locator('.catalog-view').click();
+  const preview = page.locator('[data-page=preview]');
+  await expect(preview.locator('.skin-tile[aria-pressed=true]')).toHaveAttribute('data-skin','default');
+  await preview.locator('[data-skin="2"]').click();
+  await page.goBack();
+  await expect(selected).toHaveAttribute('data-skin','2');
+  await expect(current).toHaveAttribute('data-skin','default');
+  await shot(page,'browse');
+  const before = await get();
+  expect(before.wallet.balances.soft_coin).toBe(5000);
+  await shop.getByTestId('skin-action').click();
+  await page.getByTestId('wallet-confirm').click();
+  await expect(page.locator('.purse-result')).toContainText('Облик куплен и надет');
+  await page.goBack();
+  await expect(current).toHaveAttribute('data-skin','2');
+  await expect(selected).toHaveAttribute('data-skin','2');
+  await shop.locator('[data-skin=default]').click();
+  const funds = (await get()).wallet.balances.soft_coin;
+  await expect(shop.getByTestId('skin-action')).toHaveText('Надеть');
+  await shop.getByTestId('skin-action').click();
+  await expect(current).toHaveAttribute('data-skin','default');
+  await expect(shop.locator('.skin-active')).toHaveCount(1);
+  const after = await get();
+  expect(after.progression.thalla.activePortrait).toBe('default');
+  expect(after.wallet.balances.soft_coin).toBe(funds);
 });

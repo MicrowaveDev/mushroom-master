@@ -43,7 +43,7 @@ export const FieldWallet = {
   props: ['page', 'state', 't', 'actions', 'stats', 'spores', 'surface'],
   emits: ['checkout','preview','shop','topup'],
   data() {
-    return { fighter: this.page.entry?.fighter || this.state.bootstrap.activeCharacterId, provider: '',
+    return { choice: this.page.entry?.choice || { id: null }, fighter: this.page.entry?.fighter || this.state.bootstrap.activeCharacterId, provider: '',
       submitted: false, bought: false, refreshing: false };
   },
   computed: {
@@ -123,9 +123,9 @@ export const FieldWallet = {
       await this.actions.refreshWallet();
       this.refreshing = false;
     },
-    selectSkin(origin, p) {
+    selectSkin(origin, p, label) {
       this.$emit('checkout', origin, { kind: 'buy', payload: { assetId: p.assetId }, portrait: p,
-        title: this.local(this.hero.name), detail: this.local(p.name), cost: p.price ?? p.cost });
+        title: this.local(this.hero.name), detail: label, cost: p.price ?? p.cost });
     },
     selectPack(origin, pack, action) {
       this.$emit('checkout', origin, { ...action, title: pack.title, detail: action.label,
@@ -189,8 +189,9 @@ export const FieldWallet = {
     <FieldCatalog v-else-if="!walletPage" :state="state" :t="t" :hero="hero" :portraits="portraits"
       :actions="actions" :spores="spores" :checkout="order?.kind==='frame'"
       @review="(origin,entry) => $emit('checkout',origin,entry)" @topup="$emit('topup')"
-      :progress="progress" :preview="page.entry?.item" @fighter="fighter=$event"
-      @preview="(origin,item) => $emit('preview',origin,{fighter:hero.id,item})" @buy="selectSkin">
+      :progress="progress" :preview="page.entry?.item" :selected-id="choice.id"
+      @select="choice.id=$event" @fighter="fighter=$event; choice.id=null"
+      @preview="(origin,item) => $emit('preview',origin,{fighter:hero.id,item,choice})" @buy="selectSkin">
       <GachaPackCard v-for="pack in packs" :key="pack.id" :pack="pack" card-class="purse-pack">
         <template #actions="{ actions: choices }">
           <button v-for="choice in choices" :key="choice.kind" :data-pack-action="choice.kind"

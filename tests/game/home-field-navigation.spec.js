@@ -130,7 +130,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
             for (const share of widths) expect(share).toBeCloseTo(0.5, 1);
           }
           if (name === 'shop') {
-            await expect(content.locator('.squad-gold')).toContainText(lang === 'ru' ? 'Купить' : 'Buy');
+            await expect(dialog.locator('.skin-command .squad-gold')).toContainText(lang === 'ru' ? 'Купить' : 'Buy');
             await activate(page.getByTestId('catalog-frames'));
             await expect(dialog.locator('.catalog .recap-frame')).toHaveCount(3);
             await expect(dialog.locator('.catalog .squad-gold')).toHaveCount(0);

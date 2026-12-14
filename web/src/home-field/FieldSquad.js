@@ -1,3 +1,4 @@
+import { skinName } from './skin-name.js';
 import { replayPortraitConfig } from '../replay-portrait-config.js';
 import { fieldMode } from './eligibility.js';
 import { squadCopy } from './squad-copy.js';
@@ -35,6 +36,7 @@ export const FieldSquad = {
   },
   methods: {
     replayPortraitConfig,
+    skinName,
     confirm() {
       if (!this.current) this.actions.saveCharacter(this.hero.id);
       if (!this.firstPick) this.$emit('back');
@@ -66,7 +68,7 @@ export const FieldSquad = {
             </dl>
           </template>
           <template v-else>
-            <p>{{ selected?.name?.[state.lang] || labels.empty }}</p>
+            <p>{{ skinName(hero.id, selected, state.lang) || labels.empty }}</p>
             <small v-if="selected">{{ selected.id === equipped ? labels.equipped : labels.preview }}</small>
           </template>
         </div>
@@ -93,7 +95,7 @@ export const FieldSquad = {
             :aria-pressed="selected?.id === p.id" :disabled="!p.unlocked || pending" @click="skin = p.id; failed = false">
             <img :src="p.path" :style="{ objectPosition: replayPortraitConfig(hero.id, p.id).imagePosition }" alt="">
             {{ p.id === equipped ? labels.equipped : p.unlocked ? labels.owned : labels.locked }}
-            <span class="field-sr">{{ p.name?.[state.lang] }}</span>
+            <span class="field-sr">{{ skinName(hero.id, p, state.lang) }}</span>
           </button>
         </div>
         <p v-if="failed" role="alert">{{ labels.retry }}</p>

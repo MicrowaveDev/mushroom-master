@@ -234,11 +234,12 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     await expect(page.getByTestId('field-squad')).toBeFocused();
     await menu.click();
     await shop.click();
-    await expect(tile).toHaveText(lang === 'ru' ? 'В наличии' : 'Owned');
-    await expect(tile).toHaveAttribute('aria-disabled','true');
-    const view = page.locator('.catalog article').filter({has:page.locator('[data-skin="'+target.id+'"]')}).locator('.catalog-view');
+    await expect(tile).toContainText(lang === 'ru' ? 'В наличии' : 'Owned');
+    await expect(tile).toHaveAttribute('aria-current','false');
+    await tile.click();
+    const view = page.locator('.skin-command .catalog-view');
     await view.click();
-    await expect(page.locator('.catalog-preview .purse-note')).toContainText(/отряде|Squad/);
+    await expect(page.locator('.catalog-preview [data-testid=skin-action]')).toHaveText(/Надеть|Equip/);
     await expect(page.getByRole('dialog')).toHaveCount(1);
     await shot(page,width+'-catalog-owned','Owned skin in catalog before equipping in Squad');
     await page.keyboard.press('Escape');
@@ -286,8 +287,8 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     await expect(page.locator('.field-face img')).toHaveAttribute('src',target.path);
     await menu.click();
     await shop.click();
-    await expect(tile).toHaveText(lang === 'ru' ? 'Надет' : 'Equipped');
-    await expect(tile).toHaveAttribute('aria-disabled','true');
+    await expect(tile).toContainText(lang === 'ru' ? 'Надет' : 'Equipped');
+    await expect(tile).toHaveAttribute('aria-current','true');
     await shot(page,width+'-catalog-equipped','Equipped in Squad and reflected in the catalog after reload');
     const final = await call('/api/bootstrap');
     expect(final.activeMushroomId).toBe('thalla');

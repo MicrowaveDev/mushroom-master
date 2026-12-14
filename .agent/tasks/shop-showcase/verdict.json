@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "closed pilot skin showcase",
+  "unit": 78,
+  "playwright": 42,
+  "builds": [
+    "classic",
+    "closed-pilot"
+  ],
+  "excluded": [
+    "live payments",
+    "deployment"
+  ]
+}

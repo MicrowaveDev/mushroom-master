@@ -1,0 +1,25 @@
+{
+  "AC1": {
+    "status": "PASS",
+    "sha256": {
+      "raw/final/browse.png": "e21fff06a5ff37ad3569a591a45d217ac90c47180099475d8e2b947713587ee6",
+      "raw/final/348-ru-skins.png": "7220ed55e0a8299346f3494050edaded073a62282c3b323d62eede7e82edd0cb",
+      "raw/final/1440-en-skins.png": "095763a80cc77a0e43f25699a554ff03888be92ddae37493c9f9bf5c3d38f97f"
+    }
+  },
+  "AC2": {
+    "status": "PASS",
+    "sha256": {
+      "raw/final/348-ru-preview.png": "7df9dfe1c869062662edcbc360677070ce4b2a251570d308dd0c553963960015",
+      "raw/final/purchase.png": "688e67700ae8814eb35deb226ad4c7e3a8fa6b3e231434d9e43d9bbdd9e345fe"
+    }
+  },
+  "AC3": {
+    "status": "PASS",
+    "sha256": {
+      "raw/final/packs.png": "9835010ad72e8f5ead2f9e7c94af045f30829ee3613416a7d689e8bf1355847a",
+      "raw/final/equipped.png": "a0595e6b6a6657ecff5d81909a21f66b195b47413327766d88cb21643e2c8368",
+      "raw/final/390-en-skins.png": "309927b829e9b2c63ec72dbc0ba9c7ce1dfcb2097e8bd2c6fe0a600266e4b707"
+    }
+  }
+}
