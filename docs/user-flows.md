@@ -141,6 +141,13 @@ Step 3: Character Select
 ## Flow B: Solo Game Run (Main Loop)
 
 ```
+H23 · Current closed pilot (#11)
+  Use authenticated /home without query flags. The historical development
+  checkpoints below describe their original revisions. Follow Step 1 for
+  today's HUD and menu. Verify the integrated journey in ui-h23/raw/gallery.html
+  under .agent/tasks and the registered home-field-start-recovery,
+  home-field-navigation and home-field-tutorial-pilot Playwright specs.
+
 Playable Home G6 · interaction audit (disposable checkout only)
   [Req 15-B/J/K] With Thalla selected and no movement history, enter /home?field=1.
   Observe the RU hint, tap the ring at 390 or use arrows at 1440. No automatic start.
@@ -352,9 +359,10 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - [Req 15-B] Walkable green field with selected mushroom chibi at lower-middle spawn
     - [Req 15-B] Arena entrance (top-right of field) with localized signpost text
     - [Req 15-B] Journey entrance (top-left of field) marked as under construction
-    - Floating portrait, name and level open Squad. The adjacent balances open Wallet. Journal → Overview shows statistics and run status.
-    - Top-right menu opens language and Classic. The site header returns on Classic.
-    - Bottom quick action shows daily usage and limit or unlimited status. It moves to bottom right on desktop.
+    - Bottom panel with Squad (fighter and level), Wallet (balances) and the Arena button with daily usage and limit or unlimited status.
+    - Top right holds Notifications and Menu. Return focus to the visible bell when Notifications closes.
+    - Menu shows Journal, Friends, Leaderboard, Shop, Library and Recipes, with Settings, language and Classic below. Journal → Overview shows statistics and run status.
+    - A selected fighter sees movement guidance until the first move. Tap the pearl below Thalla. Keep the gate captions separate at 125% and omit the first-pick prompt.
   Sees:
     - [Req 15-A] Selected mushroom chibi at spawn (idle animation)
     - [Req 15-B] Both Arena and Journey entrances visible inside mobile safe frame
@@ -368,6 +376,7 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Actions and outcomes:
     - Tap a gate to walk there, or activate its focused button with Enter or Space.
     - [Req 15-C/G/K] Arena entry and the quick action share one guarded start or resume path.
+    - [Req 15-K] If a solo start response is lost, read bootstrap. Open the saved run and original offers once. On a failed read Retry repeats the read. After confirmed absence an explicit retry may start a run.
     - [Req 15-F/M] Journey opens the under-construction dialog from the gate or profile.
     - HUD interaction cancels pending movement. While a panel is open, keyboard and pointer input cannot steer the hero.
     - Escape, browser Back or Telegram Back restores the previous view and focus. Tap the backdrop to dismiss.
@@ -440,6 +449,12 @@ Step 2: Prep Screen (Round N)
       copy of a starter item. Choose a cell or Auto place. Back to shop
       cancels placement and keeps the purchase. Select the item for the
       usual Move, Rotate, Auto place and Sell actions.
+    - In training, use the down arrow when offers fall below the footer.
+      After purchase read the hint above placement actions. Use the up arrow
+      for hidden cells. Escape closes the item menu and restores the hint.
+      After reload, open the purchased item in Storage and choose Move
+      (Переместить) or Auto place. Skip persists. Friends and battle playback
+      never share the screen with a second tutorial popup.
   Above the fold (Classic mobile):
     - Round HUD: "Раунд N" / "Round N"
     - Stats HUD: Coins C, Wins W, Lives L
@@ -483,15 +498,19 @@ H10 · Closed pilot Arena (#11)
   step above them, names and HP below. The speaker names the action.
   Full event text and available artifact contributions stay in view.
   Choose 2×, 4× or 8×. Backpack and Battle log disclose one section at a time.
+  Tap the current event or press Enter or Space to pause or resume.
+  Resuming starts a full interval at the chosen speed. At 2× follow the
+  direction and actual damage above the target. At effective 8× or faster
+  only the current hit remains. The log retains every event.
   Select a past event during playback to continue watching from there.
   After completion the log is read-only. Collapse the result to inspect it.
-  The last battle of the active run has inline rewards and Continue.
+  The current run shows a collapsible reward dialog and Continue over the stopped battle.
   Standalone links offer Home. An unavailable entry offers Retry and Home.
   Field Journal keeps its own viewer and Back stack (Flow E).
   E2E: home-field-arena.spec.js, home-field-journal.spec.js
   Captures: .agent/tasks/home-field-h10/raw/{pilot,arena}/
 
-Step 3: Battle Replay (auto-shown after ready)
+Step 3: Battle Replay (Classic, auto-shown after ready)
   Screen: replay → ReplayScreen.js
   Screenshot: screenshots/run/solo-04-round-replay.png
   Condition: Post-Ready lands directly on the replay screen. Navigated by
@@ -567,8 +586,7 @@ Closed pilot · H11 · Flow B and Flow C
   eligible saved profile choice across fighters and devices. On failure show
   Mushroom Edge then plain trim. Keep the controls and disclosure available,
   leave the saved choice alone and retry the artwork on re-entry. Returning to
-  Classic removes the frame. Signing out discards the profile. The live shop
-  still offers previews only. See .agent/tasks/home-field-h18-3/raw/gallery.html.
+  Classic removes the frame. Signing out discards the profile. In the live shop A and B remain preview-only. See .agent/tasks/home-field-h18-3/raw/gallery.html.
   After defeat, a red heading, Watch last battle (if available) and Try
   again lead back into play. A clear or challenge win highlights earnings,
   badge previews and Home in gold. Early exit stays neutral. Play again
@@ -584,6 +602,9 @@ Closed pilot · H11 · Flow B and Flow C
   Already earned markers. An empty run shows a quiet message instead.
   Home refreshes the meadow balances.
   The paired Thalla illustration follows the viewer's settled fighter.
+  On direct solo completion, fall back to lastRound.mushroomId if player
+  lacks the fighter ID. Verify the illustration before reload. Watch the
+  last battle and compare its log to the original before returning Home.
   Missing art falls back to that fighter's portrait or the forest.
   Only Play again or Try again starts a new solo run. An unavailable recap can be
   retried without starting or settling a run.
@@ -677,13 +698,12 @@ Step 6: Fusion Recipes
 **Flow B summary** (canonical post-2026-04-14):
 ```
 home → start game → prep round 1 → ready → replay (autoplay) →
-  ↳ replay finishes: inline rewards card + Continue button →
+  ↳ replay finishes → rewards and Continue →
   ↳ continue → prep round 2 → ready → replay → ... →
   ↳ run complete (max losses or max rounds) → home
 
-The replay screen IS the post-Ready landing screen. There is no separate
-round-result screen — the rewards card is rendered inline on the replay
-once the battle finishes, and a single Continue button either advances
+Ready opens playback. When the battle ends, rewards appear inline in Classic
+or in the pilot dialog over the arena. A single Continue button advances
 to the next prep round or routes to runComplete (via onReplayFinish)
 when the run ended.
 ```
@@ -849,7 +869,8 @@ H5 · Field Journal (#11)
   An empty list has a message. Select a run, see the record and select a round
   to watch its replay. Failed requests can be retried or dismissed.
   The same window shows two fighters, HP, speech, current event and speed.
-  Expand bags or the combat log on demand. Back restores the selected round,
+  Pause or resume with the event button. Expand bags or the full combat log
+  on demand. Back restores the selected round,
   then the filtered list, scroll and focused run. Home at the end dismisses
   the entire stack to the same field. No round rewards or Continue here.
   E2E: home-field-journal.spec.js

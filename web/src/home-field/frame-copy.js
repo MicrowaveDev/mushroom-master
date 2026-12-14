@@ -1,3 +1,10 @@
+const sporeForms = { one: 'спора', few: 'споры', many: 'спор' };
+const plural = new Intl.PluralRules('ru');
+
+export function framePrice(amount, lang) {
+  return amount + ' ' + (lang === 'ru' ? sporeForms[plural.select(amount)] : 'Spore');
+}
+
 export const frameCopy = {
   ru: {
     title: 'Рамка окна итогов', win: 'Победа', loss: 'Поражение', saved: 'Установлено',

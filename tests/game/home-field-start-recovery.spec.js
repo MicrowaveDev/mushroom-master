@@ -7,9 +7,9 @@ const start = '/api/game-run/start';
 
 for (const lang of ['ru', 'en']) {
   for (const fault of ['lost', 'offline', 'rejected']) {
-    test(`[Req 15-C/K] field start recovery · ${lang} · ${fault}`, async ({ page, request }) => {
+    test(`[Req 15-B/C/K] field start recovery · ${lang} · ${fault}`, async ({ page, request }) => {
       await resetDevDb(request);
-      const { sessionKey } = await createSession(request, {});
+      const { sessionKey } = await createSession(request, { tutorialEnabled: fault === 'lost' });
       await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
       await api(request, sessionKey, '/api/settings', 'POST', { lang });
       await page.addInitScript(({ sessionKey, lang }) => {
@@ -28,6 +28,32 @@ for (const lang of ['ru', 'en']) {
       await page.goto('/home');
       const action = page.getByTestId('field-action');
       await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy', 'false');
+      if (fault === 'lost') {
+        await page.setViewportSize({ width: 348, height: 620 });
+        await page.evaluate(async () => {
+          document.documentElement.style.fontSize = '125%';
+          await document.fonts.ready;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        await expect(page.getByTestId('tutorial-popup')).toHaveCount(0);
+        const stage = page.getByTestId('home-field-stage');
+        const hero = () => stage.evaluate(el => {
+          const scene = el.fieldGame.scene.scenes[0];
+          const player = scene.children.getByName('player');
+          return { visible: player.visible, ...scene.view.bounds(player.getBounds()) };
+        });
+        const spawn = await hero();
+        expect(spawn.visible).toBe(true);
+        const journey = await page.locator('.field-gate--journey span').boundingBox();
+        const arena = await page.locator('.field-gate--arena span').boundingBox();
+        expect(journey.x + journey.width).toBeLessThan(arena.x);
+        expect(Math.max(journey.y + journey.height, arena.y + arena.height)).toBeLessThan(spawn.y);
+        const ring = await page.getByTestId('field-ring').boundingBox();
+        expect(spawn.y + spawn.height).toBeLessThan(ring.y - 10);
+        await page.touchscreen.tap(ring.x + ring.width / 2, ring.y + ring.height / 2);
+        await expect(page.getByTestId('field-ring')).toHaveCount(0);
+        expect((await hero()).y).toBeGreaterThan(spawn.y);
+      }
       const visits = [], starts = [];
       page.on('framenavigated', frame => {
         if (frame === page.mainFrame()) visits.push(new URL(frame.url()).pathname);

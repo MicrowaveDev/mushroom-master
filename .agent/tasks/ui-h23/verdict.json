@@ -1,0 +1,69 @@
+{
+  "decision": "PASS",
+  "session": "H23",
+  "base": "867e9533657b9ad3a3f7875819c674881bd50e1a",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "manifestSha256": "915756a968e23b30c077a4ea09424c2cafc8225f8f58c79cdd023bc78ef76246",
+  "previousManifestSha256": "619a8441d142d4196b6730262d353cfcf2134b6b631e1121334c80572a6a7c27",
+  "checks": [
+    {
+      "ac": "AC1",
+      "status": "PASS",
+      "evidence": "raw/after/{ru,en}-01-home-348-125, ru-01-walk-348-125, raw/stress/ru-empty, home-field-start-recovery.spec.js",
+      "finding": "Подписи разнесены, герой и метка видны. После движения вниз метка исчезает. Выбор доступен без героя."
+    },
+    {
+      "ac": "AC2",
+      "status": "PASS",
+      "evidence": "raw/windows-after.log, raw/windows-after/ru-348-return, en-390-exit, home-field-navigation.spec.js",
+      "finding": "При возврате фокуса в десяти проверках обе цели доступны и видимы. Крестик имеет обводку 3 px #fff1a6."
+    },
+    {
+      "ac": "AC3",
+      "status": "PASS",
+      "evidence": "raw/{gaps,after}/{ru,en}-05-{workshop,offer}-348-125, raw/browser/{ru,en}-auto-cells, raw/workshop/insets-348",
+      "finding": "При scrollY 92 просветы устранены, высоты 824 и 797 сохранены. Видны пять цен, стрелки переводят фокус, все 36 клеток доступны. Обычная мастерская проверена отдельно."
+    },
+    {
+      "ac": "AC4",
+      "status": "PASS",
+      "evidence": "tests/game/frame-copy.test.js, raw/windows-after/ru-348-confirm, raw/after/ru-01-frame-390-125, en-01-squad-390-100, read.mjs, windows.mjs",
+      "finding": "Проверены 11 чисел в двух локалях, «12 спор» и остаток 38. Фон готов, проверены оба входа, отмена без записи и возврат."
+    },
+    {
+      "ac": "AC5",
+      "status": "PASS",
+      "evidence": "raw/after/{ru,en}-trace.json, en-09-fight-1440-125, ru-12-recap-348-125, en-13-replay-390-100, raw/browser.log",
+      "finding": "Повторная проверка SQLite прошла. В каждом забеге один старт и одно восстановительное чтение, всего 11 боёв и начислений, 54 события повторов совпадают. Проверены отказ и недоступность чтения."
+    },
+    {
+      "ac": "AC6",
+      "status": "PASS",
+      "evidence": "verify.py --sqlite, raw/stress, raw/after, raw/windows-after, raw/browser.log",
+      "finding": "Подтверждены 1001 пара PNG/JSON, RU/EN, пять размеров и два масштаба, длинные строки, клавиатура и касание, Back, insets, reduced motion, загрузка, пустые и ошибочные состояния."
+    },
+    {
+      "ac": "AC7",
+      "status": "PASS",
+      "evidence": "raw/{ordinary,pilot,classic,unit,browser}.log, raw/bundles.sha256, run.sh, local.cjs",
+      "finding": "Обе сборки и изоляция проверены, 47/47 хешей, Classic и откат 8/8, повторный game:test 700/700, профильные E2E 80/80 без автоповторов. Продукт и E2E неизменны после уточнения AC9."
+    },
+    {
+      "ac": "AC8",
+      "status": "PASS",
+      "evidence": "docs/game-requirements.md, docs/user-flows.md, transfer.txt, handoff.md, raw/reviewed.sha256, tmp/h23-pre-4t.sha256",
+      "finding": "B3, B4, R1, R2 и актуальные переходы отражены. git diff --check прошёл, 2126/2126 контрольных сумм совпали. После первого ревью изменены только тест уровня 5 и материалы H23."
+    },
+    {
+      "ac": "AC9",
+      "status": "PASS",
+      "evidence": "tests/game/round-resolution.test.js:927, raw/levels.log, raw/level-1.log … raw/level-30.log, raw/unit.log 369–370",
+      "finding": "4-P/4-R и 4-T используют общий startThallaRunAtLevelFive. Импорт earnMycelium удалён. После реального раунда заданы 350 мицелия только Тхалле игрока и проверен уровень 5 перед новым стартом. Проверки начального предложения, обновления и следующего раунда сохранены. Все 30 пар прошли, 60/60 без пропусков."
+    }
+  ],
+  "findings": [],
+  "risks": [
+    "Проверены Chromium и эмуляция Telegram. Физические устройства и полный набор H24 не входят в это ревью.",
+    "Оба итоговых забега завершились поражением. Проверка победы остаётся в материалах R2."
+  ]
+}

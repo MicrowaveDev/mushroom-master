@@ -4,7 +4,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
 
-const frames = path.join(repoRoot, '.agent/tasks/home-field-h9/raw/frames');
+const frames = process.env.WORKSHOP_OUTPUT || path.join(repoRoot, '.agent/tasks/home-field-h9/raw/frames');
 const shot = async (page, name) => {
   await page.waitForTimeout(240);
   await assertImagesLoaded(page);
@@ -28,8 +28,14 @@ async function setup(page, request, offers, tutorialEnabled = false) {
   const run = await call('/api/game-run/start','POST',{mode:'solo'});
   const force = artifactIds => call('/api/dev/game-run/'+run.id+'/force-shop','POST',{artifactIds});
   await force(offers);
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.homeField.enabled = true;
+    await route.fulfill({ response, json });
+  });
   const open = async () => {
-    await page.goto('/prep?field=1',{waitUntil:'networkidle'});
+    await page.goto('/prep',{waitUntil:'networkidle'});
     await waitForPrepReady(page);
     await expect(page.locator('.recipe-trigger')).toBeEnabled();
   };
@@ -97,6 +103,12 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
     await expect(page.locator('.workshop-menu')).toHaveCount(0);
     await expect(page.locator('[data-page='+name+']:visible')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(1);
+    if (name === 'abandon') {
+      const close = page.locator('dialog[open] > header button');
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+      await expect(close).toBeFocused();
+      await expect(close).toHaveCSS('outline', 'rgb(255, 241, 166) solid 3px');
+    }
     if (await page.locator('.confirm-penalty').isVisible()) await shot(page,'penalty');
     await page.keyboard.press('Escape');
     await expect(menu).toBeFocused();
@@ -305,12 +317,6 @@ test('[Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-p
   // Leave an older copy in Storage to catch selection by catalog id.
   const old = await call(route+'/buy','POST',{artifactId:'spore_needle'});
   await force(['spore_needle','trefoil_sack','birchbark_hook','root_shell','burning_cap']);
-  await page.route('**/api/bootstrap',async route=>{
-    const response=await route.fetch();
-    const json=await response.json();
-    json.data.homeField.enabled=true;
-    await route.fulfill({response,json});
-  });
   await page.goto('/prep');
   await waitForPrepReady(page);
   expect(new URL(page.url()).search).toBe('');

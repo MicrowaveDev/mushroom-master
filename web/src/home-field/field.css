@@ -517,8 +517,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   .field-index .field-tools { padding-top: 3px; }
 }
 
-/* Native modality already blocks input. Keep the origin focusable during close. */
-.squad-open :is(.field-hud, .field-gate, .field-ring, .field-hint) { opacity: 0; }
 .field-panel:is([data-page=squad], [data-page=skins]) {
   gap: 10px;
   font: bold 14px/1.25 Arial, sans-serif;
@@ -632,7 +630,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 
 /* Journal keeps one glass surface while the stack changes depth. */
-.field-shell:has(.journal-open) :is(.field-hud,.field-gate,.field-ring,.field-hint) { opacity: 0; }
 .journal-open .field-panel {
   font: 600 15px/1.35 Arial, sans-serif;
   color: var(--cream);
@@ -768,7 +765,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .journal-duel .fighter-inline-inventory { --artifact-cell-size: clamp(15px,4.5vw,26px); --board-gap: 2px; }
 
 /* Community and preferences share the sheet, with a single scroll owner. */
-.field-shell:has(.grove) :is(.field-hud,.field-gate,.field-ring,.field-hint) { opacity: 0; }
 .grove {
   display: grid;
   grid-template-columns: minmax(0,1fr);

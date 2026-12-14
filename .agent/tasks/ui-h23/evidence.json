@@ -1,0 +1,216 @@
+{
+  "session": "H23",
+  "base": "867e9533657b9ad3a3f7875819c674881bd50e1a",
+  "core": "ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "candidate": "raw/reviewed.sha256",
+  "status": "PASS",
+  "checks": [
+    {
+      "ac": "AC1",
+      "status": "PASS",
+      "result": "Выбрана Тхалла, окно выбора больше не сжимает сцену. На 348×620 RU при 125% между подписями 57 px. Касание под героем перемещает его вниз, перезагрузка сохраняет пройденный шаг. Проверены рамка спрайта в Phaser, холст, обе подписи и доступ к выбору без героя.",
+      "evidence": [
+        "raw/before/ru-01-home-348-125.png",
+        "raw/after/ru-01-home-348-125.json",
+        "raw/after/en-01-walk-348-125.png",
+        "raw/stress/ru-empty.png",
+        "raw/empty.log",
+        "raw/browser.log"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh before",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh browser",
+        "bash .agent/tasks/ui-h23/stress.sh",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    },
+    {
+      "ac": "AC2",
+      "status": "PASS",
+      "result": "При закрытии уведомлений проверены 10 сочетаний языка и ширины непосредственно на событии focus. В исходном RU/EN при 348 opacity равна 0. В итоге 1, обе цели проходят elementFromPoint. После Tab обводка крестика 3 px #fff1a6.",
+      "evidence": [
+        "raw/windows-before.log",
+        "raw/windows-after.log",
+        "raw/windows-after/ru-348-return.png",
+        "raw/windows-after/en-1440-exit.png",
+        "raw/workshop/penalty.png"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh windows-before",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh windows-after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh browser",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    },
+    {
+      "ac": "AC3",
+      "status": "PASS",
+      "result": "Стрелки и прокрутка в обе стороны, 36 ячеек, 5 цен над футером, покупка за монету забега и размещение. При 348×620 и 125% сравнение gaps с after даёт одинаковые координаты и высоты 824 RU и 797 EN. На scrollY=92 однородная заливка над шапкой и под футером. Без обучения проверены 36 ячеек, 5 цен, кнопки, перетаскивание и возврат.",
+      "evidence": [
+        "raw/gaps/ru-05-workshop-348-125.png",
+        "raw/after/ru-05-workshop-348-125.png",
+        "raw/after/en-05-offer-348-125.json",
+        "raw/browser/ru-auto-cells.png",
+        "raw/browser/en-auto-chosen.png",
+        "raw/workshop/insets-348.png"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh browser",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    },
+    {
+      "ac": "AC4",
+      "status": "PASS",
+      "result": "Меню и кошелёк ведут в общий магазин. После повторного входа ожидаются готовность сцены и два кадра, у подложки примерки проверена вариация яркости. В примере с тестовым каталогом баланс 50, цена 12 спор, остаток 38. Отмена без POST assets. Для 11 целых чисел обе локали, в EN сохраняется название валюты Spore.",
+      "evidence": [
+        "raw/windows-before/ru-348-confirm.png",
+        "raw/windows-after/ru-348-confirm.png",
+        "raw/windows-after/en-1440-confirm.png",
+        "raw/after/ru-01-frame-390-125.png",
+        "raw/after/en-01-squad-390-100.png",
+        "raw/unit.log"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh unit",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh windows-before",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh windows-after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh browser",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    },
+    {
+      "ac": "AC5",
+      "status": "PASS",
+      "result": "До правки контрольные запуски, после правки потеря ответа 200 и автоматическое чтение. По одному POST старта и переходу, первый набор предложений совпал. Лишь после сверки назначен учебный набор. Новый вход после покупки, ручное размещение, бой, итоги сразу после последнего боя, повтор, возврат домой. После правки 5 и 6 раундов, 11 начислений. В двух последних боях 29 и 25 событий совпали с повторами. SHA снимков и проверка SQLite входят в процедуру ниже.",
+      "evidence": [
+        "raw/after/ru-trace.json",
+        "raw/after/en-trace.json",
+        "raw/after/ru-07-restored-390-100.png",
+        "raw/after/en-09-fight-1440-125.png",
+        "raw/after/ru-12-recap-348-125.png",
+        "raw/after/en-13-replay-390-100.png"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh before",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh after",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    },
+    {
+      "ac": "AC6",
+      "status": "PASS",
+      "result": "RU/EN 348×620, 375×667, 390×844, 1280×900 и 1440×900, 100 и 125% текста. Дополнительно 1280×800 в мастерской. Длинный текст, имя и 12 345 подставлены только для проверки вёрстки. Телеграм и безопасные зоны эмулированы. Касание, клавиши, Tab, Escape, Back, загрузка, ошибка, повтор, пусто, reduced motion.",
+      "evidence": [
+        "raw/stress.log",
+        "raw/stress/348-en-large-closed.png",
+        "raw/stress/348-ru-large-open.png",
+        "raw/after/en-05-long-375-125.png",
+        "raw/community/348-ru-loading.png",
+        "raw/community/348-en-retry.png",
+        "raw/after/ru-02-empty-390-100.png",
+        "raw/workshop/insets-1280.png"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh after",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh browser",
+        "bash .agent/tasks/ui-h23/stress.sh",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    },
+    {
+      "ac": "AC7",
+      "status": "PASS",
+      "result": "Обычная и закрытая сборки, выборочная проверка изоляции чанка сцены, иллюстраций и шрифтов. 8 проверок Classic, выключения, другого героя и принудительного отката. Модульные и профильные браузерные сценарии в итоговой сводке.",
+      "evidence": [
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/bundles.sha256",
+        "raw/classic.log",
+        "raw/unit.log",
+        "raw/browser.log"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh unit",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh builds",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh classic",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh browser",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    },
+    {
+      "ac": "AC8",
+      "status": "PASS",
+      "result": "Сверены 4-D, 13-B/E, 14-I, 15-B/K/M и Flow B, журнал, H18.4. Список переноса, контрольные суммы, отдельные риски и ограничения.",
+      "evidence": [
+        "raw/../transfer.txt",
+        "raw/../handoff.md",
+        "raw/../problems.md",
+        "raw/reviewed.sha256"
+      ],
+      "commands": [
+        "git diff --check",
+        "git diff -- docs",
+        "git status --short --untracked-files=all",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    },
+    {
+      "ac": "AC9",
+      "status": "PASS",
+      "result": "Причина риска в подготовке 4-P/4-R и 4-T воспроизводится расчётом уровней. 350 мицелия, две явные проверки профиля до старта, прежние проверки предложения, обновления и следующего раунда. 30 запусков обоих тестов, 60/60 и полный game:test.",
+      "evidence": [
+        "raw/unit-initial.log",
+        "raw/levels.log",
+        "raw/level-1.log",
+        "raw/level-2.log",
+        "raw/level-3.log",
+        "raw/level-4.log",
+        "raw/level-5.log",
+        "raw/level-6.log",
+        "raw/level-7.log",
+        "raw/level-8.log",
+        "raw/level-9.log",
+        "raw/level-10.log",
+        "raw/level-11.log",
+        "raw/level-12.log",
+        "raw/level-13.log",
+        "raw/level-14.log",
+        "raw/level-15.log",
+        "raw/level-16.log",
+        "raw/level-17.log",
+        "raw/level-18.log",
+        "raw/level-19.log",
+        "raw/level-20.log",
+        "raw/level-21.log",
+        "raw/level-22.log",
+        "raw/level-23.log",
+        "raw/level-24.log",
+        "raw/level-25.log",
+        "raw/level-26.log",
+        "raw/level-27.log",
+        "raw/level-28.log",
+        "raw/level-29.log",
+        "raw/level-30.log",
+        "raw/unit.log"
+      ],
+      "commands": [
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh levels",
+        "env -i HOME=\"$HOME\" PATH=\"$PATH\" bash .agent/tasks/ui-h23/run.sh unit",
+        "python3 .agent/tasks/ui-h23/verify.py --sqlite"
+      ]
+    }
+  ],
+  "gallery": "raw/gallery.html",
+  "pairs": 1001,
+  "results": {
+    "unit": 700,
+    "e2e": 80,
+    "classic": 8,
+    "level5": 60
+  },
+  "limitations": "handoff.md"
+}

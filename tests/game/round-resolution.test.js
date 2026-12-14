@@ -39,7 +39,6 @@ import {
   getShopOffer,
   forceShopOffer,
   findCheapArtifact,
-  earnMycelium,
   bootRun
 } from './helpers.js';
 import { query } from '../../app/server/db.js';
@@ -925,15 +924,26 @@ test('[Req 4-R] generateShopOffer works normally when no eligible items', () => 
   assert.ok(offer.every(id => !charItemIds.has(id)), 'no character items in offer');
 });
 
-test('[Req 4-P, 4-R] solo run shop includes character item at level 5', async () => {
+async function startThallaRunAtLevelFive(telegramId) {
   await freshDb();
-  const { playerId, run } = await bootRun({ telegramId: 8001, mushroomId: 'thalla' });
-  // Earn enough mycelium to reach level 5 (need ≥350 mycelium)
-  await earnMycelium(playerId, run.id, 70);
+  const { playerId, run } = await bootRun({ telegramId, mushroomId: 'thalla' });
+  await resolveRound(playerId, run.id);
   await abandonGameRun(playerId, run.id);
+  // A reward multiplier cannot pin level 5: a win at 70× reaches level 9
+  // and unlocks a second item. Seed only XP, leaving offer generation live.
+  await query(
+    'UPDATE player_mushrooms SET mycelium = 350 WHERE player_id = $1 AND mushroom_id = $2',
+    [playerId, 'thalla']
+  );
+  const { thalla } = (await getPlayerState(playerId)).progression;
+  assert.equal(thalla.mycelium, 350);
+  assert.equal(thalla.level, 5);
 
-  // Start a new run at level 5 — the initial shop should include a character item
-  const run2 = await startGameRun(playerId, 'solo');
+  return { playerId, run: await startGameRun(playerId, 'solo') };
+}
+
+test('[Req 4-P, 4-R] solo run shop includes character item at level 5', async () => {
+  const { playerId, run: run2 } = await startThallaRunAtLevelFive(8001);
   const shopOffer = await getShopOffer(run2.id, playerId, 1);
 
   const charItemIds = new Set(getEligibleCharacterItems('thalla', 5).map(a => a.id));
@@ -947,13 +957,7 @@ test('[Req 4-T] character item appears in all three solo offer phases: initial, 
   // offer, each manual refresh, and each between-round offer. A separate test
   // at the unit level could mock each slice, but this scenario exercises the
   // real pipeline across phases — catching regressions in any one of them.
-  await freshDb();
-  const { playerId, run } = await bootRun({ telegramId: 8201, mushroomId: 'thalla' });
-  // Raise to level 5 so character items become eligible, then start a new run.
-  await earnMycelium(playerId, run.id, 70);
-  await abandonGameRun(playerId, run.id);
-
-  const run2 = await startGameRun(playerId, 'solo');
+  const { playerId, run: run2 } = await startThallaRunAtLevelFive(8201);
   const charItemIds = new Set(getEligibleCharacterItems('thalla', 5).map(a => a.id));
   assert.ok(charItemIds.size > 0, 'precondition: eligible items exist for thalla at level 5');
 

@@ -1,6 +1,6 @@
 import { RecapFrame, recapFrames, defaultFrame } from './RecapFrame.js';
 import { frameShop } from './frame-shop.js';
-import { frameCopy } from './frame-copy.js';
+import { frameCopy, framePrice } from './frame-copy.js';
 import './frame-fitting.css';
 
 const outcomes = {
@@ -39,6 +39,7 @@ export const FrameFitting = {
     if (!this.checkout && this.snapshot) this.shop.read();
   },
   methods: {
+    framePrice,
     async submit() {
       if (this.busy) return;
       if (this.offer && !this.checkout) return this.$emit('review', this.$refs.submit, { kind:'frame', item:this.frame });
@@ -95,7 +96,7 @@ export const FrameFitting = {
         <button v-else-if="offer || (item?.canEquip && item.owned && selected!==saved)"
           ref="submit" class="squad-gold" data-testid="frame-action" :disabled="busy" @click="submit">
           {{ !offer ? labels.apply : !item.price ? labels.claim : checkout ? labels.confirm : labels.buy }}
-          <span v-if="offer && item.price" class="catalog-price">{{ item.price }} {{ t.profileCurrency }}</span>
+          <span v-if="offer && item.price" class="catalog-price">{{ framePrice(item.price, lang) }}</span>
         </button>
       </template>
     </section>`

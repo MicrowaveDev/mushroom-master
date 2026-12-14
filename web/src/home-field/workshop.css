@@ -409,6 +409,7 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 .prep-book [data-page=abandon] .confirm-danger { background: #8b3022; color: white; }
 .prep-book [data-page=abandon] .confirm-actions button { min-height: 46px; }
 .prep-book [data-page=abandon] .confirm-actions .ghost { color: #382819; }
+.prep-book > header button:focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
 .prep-book [data-page=abandon] .confirm-actions button:focus-visible { outline: 3px solid #237365; }
 
 /* The lantern and mushrooms sit in the exposed forest beyond the glass. */
@@ -586,6 +587,18 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   .workshop.placing .container-item-copy { font: 800 1.125rem/1.4 var(--woodland-copy); }
 }
 
+/* Extend the sticky plates through the safe areas. Clip their paint at the
+   panel edge without creating a scroll container or changing board geometry. */
+@media (max-width: 860px) and (min-height: 451px) {
+  .workshop:has(.workshop-tutorial) { overflow: clip; }
+  .workshop:has(.workshop-tutorial) :is(.prep-topbar,.workshop-actions)::before {
+    inset-inline: calc(-1 * clamp(9px, 2vw, 24px));
+    border-radius: 0;
+  }
+  .workshop:has(.workshop-tutorial) .prep-topbar::before { top: calc(-1 * var(--ft)); }
+  .workshop:has(.workshop-tutorial) .workshop-actions::before { bottom: calc(-1 * var(--fb)); }
+}
+
 /* Reserve the first shop row for the current goal. */
 .workshop .prep-shop-column > [data-tutorial-host]:empty { display: none; }
 .workshop .workshop-placement { grid-area: 2 / 1; }
@@ -622,7 +635,15 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   color: #382819;
   font-size: 1.5rem;
 }
+.workshop .tutorial-popup .tutorial-scroll {
+  min-width: 46px;
+  margin-right: auto;
+  padding: 0;
+  background: #385c36;
+  color: white;
+  font-size: 1.4rem;
+}
 .workshop .tutorial-popup .tutorial-popup-skip { color: #385c36; opacity: 1; }
 .workshop .tutorial-popup .tutorial-popup-primary { background: #385c36; color: white; }
 .workshop .tutorial-popup button:focus-visible { outline-color: #237365; }
-.workshop .tutorial-popup-primary:focus-visible { outline-color: #fff1a6; }
+.workshop :is(.tutorial-scroll,.tutorial-popup-primary):focus-visible { outline-color: #fff1a6; }

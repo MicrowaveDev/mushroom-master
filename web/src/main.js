@@ -482,8 +482,12 @@ const App = {
       if (useWorkshop.value && (state.fusionRevealQueue?.length || backpackInteraction.state.contextMenuOpen)) return null;
       const step = tutorial.activeStep;
       if (useWorkshop.value && step?.id === 'buy_first_item') return { ...step, body: gs.t.value.workshopBuy };
-      if (step?.id === 'home_start' && presentation(state).immersive && state.gameRun?.mode === 'challenge') {
-        return { ...step, title: gs.t.value.modeChallenge, body: gs.t.value.fieldResumeHint };
+      if (step?.id === 'home_start' && presentation(state).immersive) {
+        if (state.gameRun?.mode === 'challenge') {
+          return { ...step, title: gs.t.value.modeChallenge, body: gs.t.value.fieldResumeHint };
+        }
+        // The meadow already teaches movement and offers the selected fighter's Arena action.
+        if (state.bootstrap.activeCharacterId || state.bootstrap.activeMushroomId) return null;
       }
       return step;
     });

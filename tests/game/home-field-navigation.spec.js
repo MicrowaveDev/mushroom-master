@@ -182,10 +182,18 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
           }
           await page.keyboard.press('ArrowRight');
           expect(await read()).toEqual({ ...initial, paused: true });
+          if (name === 'notifications') {
+            await origin.evaluate(el => el.addEventListener('focus', () => {
+              const b = el.getBoundingClientRect();
+              window.bellVisibleOnFocus = getComputedStyle(el.closest('.field-hud')).opacity === '1' &&
+                el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+            }, { once: true }));
+          }
           if (lang === 'en') await page.evaluate(() => window.back());
           else if (width === 375) await activate(close);
           else await page.keyboard.press('Escape');
           await expect(origin).toBeFocused();
+          if (name === 'notifications') expect(await page.evaluate(() => window.bellVisibleOnFocus)).toBe(true);
           if (nested) await page.goBack();
           await expect(nested ? menu : origin).toBeFocused();
           await expect(dialog).toHaveCount(0);

@@ -63,6 +63,23 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
         const ready = page.locator('.prep-ready-btn');
         await reachable(ready);
         await shot('buy');
+        if (mode === 'auto') {
+          await page.evaluate(() => {
+            document.documentElement.style.fontSize = '125%';
+            document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', '24px');
+            document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', '12px');
+          });
+          await tip.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+          const cue = id('tutorial-scroll');
+          await expect(cue).toHaveText('↓');
+          await reachable(cue);
+          await shot('scroll');
+          await cue.press('Enter');
+          const offer = page.locator('.shop-item').first();
+          await expect(offer).toBeFocused();
+          await reachable(offer);
+          await shot('offer');
+        }
         if (mode === 'restore') {
           await menu.press('Enter');
           await expect(tip).toHaveCount(0);
@@ -106,6 +123,22 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
         await shot('chosen');
         await reachable(ready);
         await reachable(auto);
+        if (mode === 'auto') {
+          const cue = id('tutorial-scroll');
+          await expect(cue).toHaveText('↑');
+          await reachable(cue);
+          await cue.press('Enter');
+          await expect(page.locator('.artifact-inventory-grid button:focus')).toHaveCount(1);
+          const cells = page.locator('.artifact-inventory-grid .cell');
+          await expect(cells).toHaveCount(36);
+          const grid = await id('unified-grid').boundingBox();
+          expect(grid.y).toBeGreaterThanOrEqual((await page.locator('.prep-topbar').boundingBox()).y +
+            (await page.locator('.prep-topbar').boundingBox()).height);
+          expect(grid.y + grid.height).toBeLessThanOrEqual((await page.locator('.workshop-actions').boundingBox()).y);
+          await shot('cells');
+          await auto.evaluate(el => el.scrollIntoView({block:'center'}));
+          await reachable(auto);
+        }
         if (mode === 'restore') {
           await item.tap();
           await expect(tip).toHaveCount(0);

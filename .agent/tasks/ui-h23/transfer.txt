@@ -1,0 +1,15 @@
+docs/game-requirements.md
+docs/user-flows.md
+tests/game/frame-copy.test.js
+tests/game/home-field-navigation.spec.js
+tests/game/home-field-start-recovery.spec.js
+tests/game/home-field-tutorial-pilot.spec.js
+tests/game/home-field-workshop.spec.js
+tests/game/round-resolution.test.js
+web/src/components/prep/WorkshopTutorial.js
+web/src/home-field/FrameFitting.js
+web/src/home-field/field-hud.css
+web/src/home-field/field.css
+web/src/home-field/frame-copy.js
+web/src/home-field/workshop.css
+web/src/main.js

@@ -2,6 +2,7 @@
 // Only the explicit purchase placement mode has a direct auto-place button.
 const copy = {
   ru: {
+    down: 'Прокрутить к предложениям', up: 'Прокрутить к клеткам рюкзака',
     place_artifact: 'В «Хранилище» нажми на предмет и выбери «Переместить» или «Разместить автоматически».',
     place_bag: 'В «Хранилище» нажми на сумку и выбери «Переместить» или «Разместить автоматически».',
     itemTitle: 'Размести предмет',
@@ -14,6 +15,7 @@ const copy = {
     automatic_artifacts: 'Предметы действуют сами. Нажми «Готов», чтобы начать бой.'
   },
   en: {
+    down: 'Scroll to offers', up: 'Scroll to backpack cells',
     place_artifact: 'Tap the item in Storage and choose Move or Auto place.',
     place_bag: 'Tap the bag in Storage and choose Move or Auto place.',
     itemTitle: 'Place your item',
@@ -31,7 +33,9 @@ export const WorkshopTutorial = {
   name: 'WorkshopTutorial',
   props: ['step', 'lang', 'placing', 'selected', 'noRoom'],
   emits: ['dismiss', 'skip'],
+  data: () => ({ direction: '' }),
   computed: {
+    scrollLabel() { return (copy[this.lang] || copy.en)[this.direction]; },
     title() {
       if (!this.selected) return this.step.title;
       const text = copy[this.lang] || copy.en;
@@ -50,13 +54,42 @@ export const WorkshopTutorial = {
   },
   mounted() {
     document.addEventListener('keydown', this.escape);
+    this.resize = new ResizeObserver(this.updateCue);
+    this.resize.observe(this.$refs.hint.closest('.workshop'));
+    window.addEventListener('scroll', this.updateCue, { passive: true });
+    window.addEventListener('resize', this.updateCue);
     this.reveal();
   },
   beforeUnmount() {
+    this.resize.disconnect();
+    window.removeEventListener('scroll', this.updateCue);
+    window.removeEventListener('resize', this.updateCue);
     document.removeEventListener('keydown', this.escape);
   },
-  watch: { 'step.id': 'reveal' },
+  watch: { 'step.id': 'reveal', selected: 'updateCue' },
   methods: {
+    goal() {
+      const shop = this.$refs.hint?.closest('.workshop');
+      if (this.selected) return shop?.querySelector('.artifact-inventory-grid');
+      if (this.step.id === 'buy_first_item') return shop?.querySelector('.shop-item');
+    },
+    updateCue() {
+      const goal = this.goal();
+      const shop = goal?.closest('.workshop');
+      const rect = goal?.getBoundingClientRect();
+      if (!rect) this.direction = '';
+      else if (rect.bottom > shop.querySelector('.workshop-actions').getBoundingClientRect().top) this.direction = 'down';
+      else if (rect.top < shop.querySelector('.prep-topbar').getBoundingClientRect().bottom) this.direction = 'up';
+      else this.direction = '';
+    },
+    scrollToGoal() {
+      const goal = this.goal();
+      goal?.scrollIntoView({ block: 'center' });
+      // The board itself is a container. Continue keyboard placement on a cell.
+      const cell = goal?.querySelector('button.artifact-grid-cell--preview-valid') ||
+        goal?.querySelector('button.artifact-grid-cell--base-inv:not(.artifact-grid-cell--occupied)');
+      (cell || goal)?.focus({ preventScroll: true });
+    },
     escape(event) {
       if (event.key === 'Escape' && !this.selected && !event.defaultPrevented) this.$emit('dismiss');
     },
@@ -84,6 +117,8 @@ export const WorkshopTutorial = {
         <button type="button" class="tutorial-popup-close" :aria-label="step.closeLabel" @click="$emit('dismiss')">×</button>
         <p class="tutorial-popup-body" :id="'tutorial-body-' + step.id">{{ body }}</p>
         <div class="tutorial-popup-actions">
+          <button v-if="direction" type="button" class="tutorial-scroll" data-testid="tutorial-scroll"
+            :aria-label="scrollLabel" :title="scrollLabel" @click="scrollToGoal">{{ direction === 'up' ? '↑' : '↓' }}</button>
           <button v-if="!selected && !step.actionRequired" type="button" class="tutorial-popup-primary" @click="$emit('dismiss')">{{ step.primaryLabel }}</button>
           <button type="button" class="tutorial-popup-skip" @click="$emit('skip')">{{ step.skipLabel }}</button>
         </div>

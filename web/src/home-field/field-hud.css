@@ -26,7 +26,13 @@
   .field-shell .field-gate span { font-size: 11px; padding-inline: 3px; }
 }
 
-/* Keep the meadow quiet throughout the window stack. */
+@media (max-width: 390px) {
+  .field-shell .field-gate span { padding-inline: 7px; }
+}
+
+/* Native close restores focus before Vue removes the panel contents.
+   Even the global reduced-motion transition lasts until the next paint. */
+.field-shell :is(.field-hud,.field-gate,.field-actions,.field-actions *) { transition-property: none; }
 .field-shell:has(.field-dialog[open]) :is(.field-hud,.field-gate,.field-hint,.field-ring) { opacity: 0; }
 .field-shell .field-dialog::backdrop {
   background: linear-gradient(#0719147d, #05191285 28%, #051912f2 50%);
