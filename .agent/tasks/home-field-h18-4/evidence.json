@@ -1,0 +1,127 @@
+{
+  "base": "6196c09",
+  "core": "ffd5d2f",
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "screens": [
+        "raw/wallet/348-ru-skins.png",
+        "raw/wallet/1440-en-catalog-thalla.png",
+        "raw/wallet/equipped.png",
+        "raw/squad/390-skins.png"
+      ],
+      "logs": [
+        "raw/browser.log",
+        "raw/focus.log",
+        "raw/after.log",
+        "raw/unit.log",
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/classic.log",
+        "raw/catalog.log"
+      ]
+    },
+    {
+      "id": "AC2",
+      "status": "PASS",
+      "screens": [
+        "raw/after/en-390-125-C.png",
+        "raw/after/ru-1440-125-A.png",
+        "raw/after/ru-348-125-B.png",
+        "raw/after/ru-missing.png"
+      ],
+      "logs": [
+        "raw/browser.log",
+        "raw/focus.log",
+        "raw/after.log",
+        "raw/unit.log",
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/classic.log",
+        "raw/catalog.log"
+      ]
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "screens": [
+        "raw/after/ru-topup.png",
+        "raw/after/ru-confirm.png",
+        "raw/after/ru-stale.png",
+        "raw/after/ru-reconcile.png",
+        "raw/after/ru-owned.png"
+      ],
+      "logs": [
+        "raw/browser.log",
+        "raw/focus.log",
+        "raw/after.log",
+        "raw/unit.log",
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/classic.log",
+        "raw/catalog.log"
+      ]
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "screens": [
+        "raw/after/en-refused.png",
+        "raw/after/en-applied.png",
+        "raw/after/en-recap.png"
+      ],
+      "logs": [
+        "raw/browser.log",
+        "raw/focus.log",
+        "raw/after.log",
+        "raw/unit.log",
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/classic.log",
+        "raw/catalog.log",
+        "raw/session-after.log"
+      ]
+    },
+    {
+      "id": "AC5",
+      "status": "PASS",
+      "screens": [
+        "raw/before/ru-390-125.png",
+        "raw/after/ru-390-125-A.png",
+        "raw/after/en-long.png",
+        "raw/after/en-loading.png",
+        "raw/after/en-error.png",
+        "raw/after/en-empty.png"
+      ],
+      "logs": [
+        "raw/browser.log",
+        "raw/focus.log",
+        "raw/after.log",
+        "raw/unit.log",
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/classic.log",
+        "raw/catalog.log"
+      ]
+    },
+    {
+      "id": "AC6",
+      "status": "PASS",
+      "screens": [],
+      "logs": [
+        "raw/browser.log",
+        "raw/focus.log",
+        "raw/after.log",
+        "raw/unit.log",
+        "raw/ordinary.log",
+        "raw/pilot.log",
+        "raw/classic.log",
+        "raw/catalog.log",
+        "raw/focus.log"
+      ]
+    }
+  ],
+  "pairs": 348,
+  "geometry": "raw/after/checks.json"
+}

@@ -261,7 +261,8 @@ H2 · Field windows (#11)
 H3 · Field navigation (#11)
   [Req 15-B/J/M] On the eligible field, tap the portrait for Squad or the balances
   for Wallet. Menu opens Journal (see Flow E), Friends, Leaderboard,
-  Notifications, Library, Recipes and Settings. Change RU/EN without leaving Home.
+  Shop, Library, Recipes and Settings. Open Notifications next to Menu.
+  Change RU/EN without leaving Home.
   Open a library entry or recipe. Back restores its list, then the menu, then
   the same field. Keep the hero still, return focus and preserve the active game.
   Classic deliberately leaves the scene. Reopen the field and resume the same run.
@@ -293,8 +294,9 @@ H7 · Book (#11)
 H3a · Woodland glass (#11)
   [Req 15-B/J/M] In a closed pilot open /home with Thalla. The HUD shows a cropped
   portrait, two balances, Menu and the Arena action. Open Menu by touch, then
-  keyboard. Tab through Journal, Friends, Leaderboard, Notifications, Library,
+  keyboard. Tab through Journal, Friends, Leaderboard, Shop, Library,
   Recipes, Settings, RU, EN, Classic and Close. Escape returns to Menu on the HUD.
+  Notifications opens next to Menu on the meadow.
   Test: PLAYWRIGHT_SPEC=home-field-navigation.spec.js npm run game:test:e2e
   Captures and glass tokens: .agent/tasks/home-field-h3a/handoff.md
 
@@ -316,11 +318,27 @@ H8 · Wallet and permanent skins (#11)
   to review the provider, amount and price. Back cancels before confirmation.
   Confirm once to request checkout. Pending or cancelled invoices do not
   grant Spore. Refresh balance reads the server, including after web checkout.
-  Skins previews each fighter without selecting them. Confirm a direct
+  Enter Shop from Wallet or Menu. Skins previews each fighter without selecting them. Confirm a direct
   purchase to buy and equip. Equip other owned skins in Squad. Enabled packs
   show odds and separate confirmations for rolls and duplicate exchanges.
   Test: PLAYWRIGHT_SPEC=home-field-wallet.spec.js npm run game:test:e2e
   Captures: .agent/tasks/home-field-h8/raw/frames/ and raw/pilot/
+
+H18.4 · Results frames (#11)
+  [Req 14-I] From either Shop entrance choose Frames and open a tile.
+  The check marks the saved frame, initially free Mushroom Edge. Compare
+  Victory and Defeat, then switch between thumbnails. Mycelium and Amber
+  Leaves are preview-only. Back, Escape or Telegram Back restores the tile.
+  Another Back returns to the original Menu or Wallet. No run starts.
+  In the synthetic test catalog only, review the name, price and remaining
+  Spore. Back cancels. Top up and return to the same preview, then explicitly
+  reopen checkout. Confirm changed terms again. If the response is lost,
+  check balance and ownership before retrying. Apply a purchased frame
+  separately. Reopen after a fighter change, restore C and reuse the owned
+  frame without paying again. Changing account clears the preview.
+  Tests: home-field-navigation.spec.js, home-field-wallet.spec.js,
+  window-frames.test.js and .agent/tasks/home-field-h18-4/live.mjs
+  Captures: .agent/tasks/home-field-h18-4/raw/gallery.html
 
 Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
   Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)

@@ -1,0 +1,57 @@
+.field-panel .frame-fitting {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.catalog.frame-fitting .catalog-sample { padding: 22px 8px 0; }
+.catalog.frame-fitting .catalog-sample .recap-frame {
+  aspect-ratio: auto;
+  border-radius: 20px;
+  background: linear-gradient(#425635, #0b3129);
+}
+.frame-fitting .catalog-win { padding: 36px 8px 6px; font-size: clamp(1.25rem, 5vw, 1.65rem); }
+.frame-fitting .catalog-win img { width: 36%; height: clamp(84px, 16dvh, 144px); }
+.frame-fitting .frame-choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.field-panel .frame-choices button {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px 5px 6px;
+  border: 2px solid var(--line);
+  background: var(--pine);
+  color: var(--cream);
+  min-width: 0;
+  font-size: .875rem;
+}
+.field-panel .frame-choices button[aria-pressed=true] { border-color: var(--honey); color: var(--honey); }
+.frame-choices .recap-frame { aspect-ratio: auto; height: 40px; background: #355443; border: 1px solid #ae9357; border-radius: 8px; }
+.frame-status { color: var(--mist); }
+.frame-status strong { color: var(--honey); }
+.frame-bill { padding: 10px; background: var(--pine); border-radius: 12px; }
+.frame-bill div { display: flex; justify-content: space-between; gap: 8px; line-height: 1.5; }
+.frame-fitting .squad-gold { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.frame-fitting .catalog-price { padding: 5px 7px; color: var(--cream); background: #593114; border-radius: 8px; }
+@media (max-height: 680px) {
+  .field-panel .frame-fitting { gap: 5px; }
+  .frame-fitting .catalog-win { padding-top: 26px; }
+  .frame-fitting .catalog-win img { height: 76px; }
+  .frame-choices .recap-frame { height: 30px; }
+}
+.frame-fitting .frame-choices button { align-self: stretch; height: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .field-panel .frame-fitting, .field-panel .frame-fitting * { transition: none; animation: none; }
+}
+.frame-fitting { container-type: inline-size; }
+.frame-choices .recap-frame { justify-content: center; color: var(--honey); font-size: 1.1rem; }
+@container (max-width: 18.5rem) {
+  .frame-fitting .frame-choices { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .field-panel .frame-choices button {
+    grid-template-columns: 24% minmax(0,1fr);
+    align-items: center;
+    padding: 6px 8px;
+    text-align: left;
+    gap: 12px;
+  }
+  .frame-choices .recap-frame { height: 28px; }
+}

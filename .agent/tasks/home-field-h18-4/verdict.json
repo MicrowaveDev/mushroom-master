@@ -1,0 +1,22 @@
+{
+  "session": "A4+C4 / H18.4",
+  "reviewer": "/root/review_a4",
+  "verdict": "PASS",
+  "base": "6196c09",
+  "core": "ffd5d2f",
+  "manifestSHA256": "fd286d3d88bbe7012b4984bd3886c63cfb635d9d2c3d4ea40b33eb2464d58303",
+  "verified": {"files":740,"pairs":348,"geometry":60},
+  "criteria": [
+    {"id":"AC1","result":"PASS","evidence":"raw/wallet/348-ru-skins.png, raw/browser.log. Сохранены оба входа, две колонки, выбор бойца, баланс, плашка цены, покупка и экипировка обликов."},
+    {"id":"AC2","result":"PASS","evidence":"raw/after/ru-390-125-A.png, en-1440-125-B.png, raw/focus.log. Отличимы C и примерка A/B, победа и поражение. Проверены отмена, фокус, Back, отсутствие покупок в пилоте и ошибка рисунка."},
+    {"id":"AC3","result":"PASS","evidence":"raw/after.log, raw/after/en-owned.png, raw/unit.log. Синтетическая цена 12 → 15, повторное подтверждение, возврат из пополнения, потеря ответа, повтор с тем же ключом. По одной выдаче и списанию, остаток 35 в каждой локали."},
+    {"id":"AC4","result":"PASS","evidence":"raw/after/ru-applied.png, raw/after.log, raw/session-before.log, raw/session-after.log. Подтверждены отдельное применение, отказ, смена героя и аккаунта, возврат к C. Независимый повтор node --test tests/game/home-field-wallet.test.js прошёл 1/1."},
+    {"id":"AC5","result":"PASS","evidence":"raw/after/checks.json, raw/gallery.html. Проверены 60 состояний, 348 пар PNG/JSON, повторно открыты JSON и кадры 348, 390 и 1440 при 125%. Ошибок геометрии и перекрытий не обнаружено."},
+    {"id":"AC6","result":"PASS","evidence":"Независимо повторены verify.py, check-build.mjs и shasum -a 256 -c, совпало 740/740 файлов. По журналам обе сборки, unit 685/685, E2E 45/45, повтор 4/4, Classic и откат 8/8."}
+  ],
+  "resolved": [
+    {"priority":"P2","file":"web/src/home-field/frame-shop.js","result":"Исправлено. При смене сессии блокировка снимается синхронно. Токен операции не позволяет позднему ответу снять блокировку нового аккаунта или изменить его профиль."}
+  ],
+  "findings": [],
+  "scope": "Локальный закрытый пилот с SQLite и эмуляцией Telegram. Реальные платежи, физический Telegram и полный H24 вне проверки."
+}

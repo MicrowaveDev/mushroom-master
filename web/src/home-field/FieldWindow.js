@@ -46,23 +46,31 @@ export const FieldWindow = {
     }
   },
   watch: {
-    // Keep the current step in the tutorial controller, including across
-    // nested pages and a minimized / resumed workshop book.
+    'state.sessionKey'() { this.closeStore(); },
+    // Keep the current step in the tutorial controller across nested pages.
     visible(open) { this.actions.setWindowOpen(open); }
   },
   mounted() {
     this.telegram = window.Telegram?.WebApp?.BackButton;
     this.telegram?.onClick(this.back);
     this.telegram?.hide();
+    window.addEventListener('storage', this.sessionChanged);
     window.addEventListener('popstate', this.pop, true);
   },
   beforeUnmount() {
     if (this.visible) this.actions.setWindowOpen(false);
+    window.removeEventListener('storage', this.sessionChanged);
     window.removeEventListener('popstate', this.pop, true);
     this.telegram?.offClick(this.back);
     this.telegram?.hide();
   },
   methods: {
+    sessionChanged(event) {
+      if ((!event.key || event.key === 'sessionKey') && event.newValue !== this.state.sessionKey) this.closeStore();
+    },
+    closeStore() {
+      if (this.pages.some(page => page.name === 'shop')) this.home();
+    },
     // Minimize the native sheet while retaining its live pages and their scroll.
     // Remove its history markers until the user reopens it from preparation.
     collapse() {
@@ -109,7 +117,7 @@ export const FieldWindow = {
     topup() {
       if (this.returning || this.top !== 'checkout') return;
       const wallet = this.pages.findIndex(p => p.name === 'wallet');
-      if (wallet < 0) {
+      if (wallet < 0 || this.pages.at(-1).entry?.kind === 'frame') {
         // Replace the unaffordable order. Back still leads to the selected item.
         Object.assign(this.pages.at(-1), { name: 'wallet', entry: { topup: true } });
         this.$nextTick(() => this.$refs.sheet?.focusStart());
@@ -152,6 +160,9 @@ export const FieldWindow = {
     },
     restore(depth) {
       if (depth >= this.pages.length) return;
+      if (this.pages[depth].entry?.topup && this.pages[depth - 1]?.entry?.item?.art) {
+        this.actions.refreshWallet();
+      }
       const origin = this.pages[depth].origin;
       this.folded = this.folding && depth === 0;
       this.folding = false;

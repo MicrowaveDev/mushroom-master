@@ -4,7 +4,18 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const folder = path.join(repoRoot, '.agent/tasks/home-field-h3/raw/navigation');
+async function openPilot(page) {
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.homeField.enabled = true;
+    await route.fulfill({ response, json });
+  });
+  await page.goto('/home');
+  await expect(page).toHaveURL(/\/home$/);
+}
+
+const folder = process.env.FIELD_NAV_OUTPUT || path.join(repoRoot, '.agent/tasks/home-field-h3/raw/navigation');
 const paths = {
   squad: ['.squad-face', 'Отряд', 'Squad'],
   wallet: ['.home-wallet-bundle', 'Кошелёк', 'Wallet'],
@@ -50,7 +61,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
   test.describe(String(width), () => {
     const touch = width < 720;
     test.use({ viewport: { width, height }, hasTouch: touch });
-    test('[Req 15-B/J/K/M] H3 all field paths preserve the active game', async ({ page, request }) => {
+    test('[Req 15-B/J/K/M, 14-I] H3 all field paths preserve the active game', async ({ page, request }) => {
       page.setDefaultTimeout(6000);
       if (width === 375) await page.emulateMedia({ reducedMotion: 'reduce' });
       const errors = [], writes = [];
@@ -73,7 +84,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
         const route = new URL(r.url()).pathname;
         if (r.method() !== 'GET' && route.startsWith('/api/') && route !== '/api/settings') writes.push(route);
       });
-      await page.goto('/home?field=1');
+      await openPilot(page);
       const stage = page.getByTestId('home-field-stage');
       await expect(stage).toHaveAttribute('aria-busy', 'false');
       await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 24px; --tg-safe-area-inset-bottom: 12px; --tg-content-safe-area-inset-left: 4px; --tg-safe-area-inset-right: 4px; }' });
@@ -124,7 +135,15 @@ for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
             await expect(dialog.locator('.catalog .recap-frame')).toHaveCount(3);
             await expect(dialog.locator('.catalog .squad-gold')).toHaveCount(0);
             await activate(content.locator('.catalog-view'));
-            await expect(dialog.locator('.catalog-preview .recap-trim.loaded')).toBeVisible();
+            const sample = dialog.locator('.catalog-preview .catalog-sample .recap-trim.loaded');
+            await expect(sample).toHaveAttribute('data-art', 'C');
+            await expect(dialog.locator('.frame-choices button')).toHaveCount(3);
+            await activate(dialog.locator('[data-choice=A]'));
+            await activate(dialog.locator('[data-result=loss]'));
+            await expect(sample).toHaveAttribute('data-art', 'A');
+            await expect(dialog.locator('.frame-status')).toContainText(/Только примерка|Preview only/);
+            await expect(dialog.locator('.catalog-preview .catalog-win img')).toHaveAttribute('src', /eliminated/);
+            await expect(page.getByTestId('frame-action')).toHaveCount(0);
             await capture(page, prefix + 'frame-preview', 'Frame preview');
             await close.click();
             await expect(content.locator('.catalog-view')).toBeFocused();
@@ -198,7 +217,7 @@ test('[Req 15-J/M] retry a failed list, article and wallet without leaving Home'
   for (const route of ['**/api/leaderboard', '**/api/wiki/characters/*', '**/api/wallet/bundles*']) {
     await page.route(route, r => r.abort(), { times: 1 });
   }
-  await page.goto('/home?field=1');
+  await openPilot(page);
   const stage = page.getByTestId('home-field-stage');
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   const canvas = await stage.locator('canvas').elementHandle();
@@ -228,7 +247,7 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
   const page = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' });
   try {
     await page.addInitScript(key => localStorage.setItem('sessionKey', key), user.sessionKey);
-    await page.goto('/home?field=1');
+    await openPilot(page);
     await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy', 'false');
     const menu = page.getByTestId('field-menu');
     await menu.tap();

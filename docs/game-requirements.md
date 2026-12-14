@@ -482,7 +482,15 @@ Membership is not stored. It is derived from overlap between item cells and acti
   Only an isolated test catalog may accept a new purchase with Idempotency-Key
   and offerVersion. Reconfirm changed terms after 409 and reconcile uncertain
   results before retrying the same intent. Acquisition does not equip a frame.
-  Replacement of the temporary Shop preview belongs to A4 of the [frame plan](frame-shop-plan.md).
+  Menu and Wallet open the same two-column Shop. In Frames, open a tile
+  to compare three trims on the results window. Switching victory, defeat
+  or a thumbnail is local. Mark the saved choice separately. Back cancels
+  the preview and restores the tile. A missing catalog grants no actions.
+  Only the injected test catalog exercises checkout. Show the frame, server
+  price, balance and remainder before explicit confirmation. Insufficient
+  funds lead to Wallet and back to the preview without submitting an order.
+  Re-read ownership and balance after uncertain responses. Apply separately
+  and reflect only the server selection. Returning to C preserves purchases.
 
 ## 15. Home Field Hub
 

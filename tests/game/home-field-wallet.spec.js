@@ -2,10 +2,21 @@ import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
+async function openPilot(page) {
+  await page.goto('/home');
+  await expect(page).toHaveURL(/\/home$/);
+}
+
 const wallet = '[data-page=wallet]';
 const bundle = '.home-wallet-bundle';
 const intent = '**/api/wallet/purchase-intents';
 async function setup(page, request, lang = 'en', telegram = false) {
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.homeField.enabled = true;
+    await route.fulfill({ response, json });
+  });
   page.setDefaultTimeout(8000);
   await resetDevDb(request);
   const { sessionKey, player } = await createSession(request, { username: 'grove', lang });
@@ -22,7 +33,7 @@ async function setup(page, request, lang = 'en', telegram = false) {
   return { get: () => api(request, sessionKey, '/api/bootstrap'), player };
 }
 async function enter(page) {
-  await page.goto('/home?field=1');
+  await openPilot(page);
   await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy','false');
   await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 24px; --tg-safe-area-inset-bottom: 12px; --tg-content-safe-area-inset-left: 4px; --tg-safe-area-inset-right: 4px; }' });
   await page.getByTestId('field-wallet').click();
@@ -246,6 +257,7 @@ test('[Req 4-X/Y, 14-F] H8 direct buy, pack and ownership', async ({page,request
     const response=await r.fetch();
     const json=await response.json();
     const b=json.data;
+    b.homeField.enabled=true;
     b.assetAcquisition.gachaEnabled=true;
     Object.assign(b.progression.thalla.portraits.find(p=>p.id===random.id),{
       rollAvailable:!rolls, purchaseAvailable:false, packId:'sample', owned:!!rolls, unlocked:!!rolls
@@ -302,7 +314,7 @@ test('[Req 4-X, 14-F] buy from the shop preview and return to the same tile', as
   });
   expect(grant.ok()).toBeTruthy();
   const before=await get();
-  await page.goto('/home?field=1');
+  await openPilot(page);
   await page.getByTestId('field-menu').click();
   await page.getByTestId('field-shop').click();
   const balance=page.getByTestId('catalog-balance');
@@ -410,3 +422,30 @@ for (const [width,height] of [[348,620],[1440,900]]) {
     }
   });
 }
+
+test('[Req 14-I] Wallet opens a temporary frame and Back restores the tile without writing', async ({page,request}) => {
+  await setup(page,request,'en',true);
+  const writes=[];
+  page.on('request',req=>{
+    if(req.method()==='POST' && /assets|game-run|purchase-intents/.test(req.url())) writes.push(req.url());
+  });
+  await enter(page);
+  const shortcut=page.getByTestId('wallet-skins');
+  await shortcut.click();
+  await page.getByTestId('catalog-frames').click();
+  const tile=page.locator('.catalog-view').last();
+  await tile.click();
+  const status=page.locator('.frame-status');
+  await expect(status).toContainText('Preview · Amber Leaves');
+  await expect(page.locator('[data-choice=C]')).toContainText('✓');
+  await page.locator('[data-choice=A]').click();
+  await expect(status).toContainText('Preview · Mycelium');
+  await expect(page.getByTestId('frame-action')).toHaveCount(0);
+  await page.evaluate(()=>window.back());
+  await expect(tile).toBeFocused();
+  await page.goBack();
+  await expect(shortcut).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('field-wallet')).toBeFocused();
+  expect(writes).toEqual([]);
+});

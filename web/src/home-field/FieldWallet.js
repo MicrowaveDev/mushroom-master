@@ -155,9 +155,9 @@ export const FieldWallet = {
     </div>
     <p v-if="walletPage" class="purse-note">{{ labels.note }}</p>
     <div v-if="walletPage && !page.entry?.topup" role="group" :aria-label="t.fieldWallet" class="purse-tabs">
-      <button data-testid="wallet-skins" @click="$emit('shop',$event.currentTarget)">{{ t.shop }} · {{ t.fieldSkins }}</button>
+      <button data-testid="wallet-skins" @click="$emit('shop',$event.currentTarget)">{{ t.shop }} · {{ t.fieldSkins }} · {{ state.lang==='ru' ? 'Рамки' : 'Frames' }}</button>
     </div>
-    <template v-if="order">
+    <template v-if="order && order.kind!=='frame'">
       <div class="purse-review">
         <img v-if="order.portrait" class="forest-portrait" :src="order.portrait.path" :alt="order.detail">
         <img v-else :src="order.bundle ? '/achievements/last_spore.png' : '/artifacts/opening_bell_spore.png'" alt="">
@@ -187,6 +187,8 @@ export const FieldWallet = {
       </p>
     </template>
     <FieldCatalog v-else-if="!walletPage" :state="state" :t="t" :hero="hero" :portraits="portraits"
+      :actions="actions" :spores="spores" :checkout="order?.kind==='frame'"
+      @review="(origin,entry) => $emit('checkout',origin,entry)" @topup="$emit('topup')"
       :progress="progress" :preview="page.entry?.item" @fighter="fighter=$event"
       @preview="(origin,item) => $emit('preview',origin,{fighter:hero.id,item})" @buy="selectSkin">
       <GachaPackCard v-for="pack in packs" :key="pack.id" :pack="pack" card-class="purse-pack">
@@ -220,8 +222,8 @@ export const FieldWallet = {
         <a v-for="link in wallet.supportEntries" :key="link.label" :href="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
       </div>
     </template>
-    <p v-if="state.walletRefreshFailed" role="alert">{{ labels.stale }}</p>
-    <button v-if="state.walletRefreshFailed || ((walletPage || submitted && order.bundle) && ['pending','opened','confirmed'].includes(state.walletPurchaseStatus))"
+    <p v-if="!page.entry?.item?.art && state.walletRefreshFailed" role="alert">{{ labels.stale }}</p>
+    <button v-if="(!page.entry?.item?.art && state.walletRefreshFailed) || ((walletPage || submitted && order.bundle) && ['pending','opened','confirmed'].includes(state.walletPurchaseStatus))"
       :disabled="busy" @click="refresh">{{ labels.balance }}</button>
   `
 };
