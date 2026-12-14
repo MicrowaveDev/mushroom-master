@@ -1,0 +1,10 @@
+{
+  "base":"37543ecb7908501373e2fdb1eefd4ca4a09b6847",
+  "core":"ffd5d2f46381bed5f5ae1e83303502eeb3e6a6c2",
+  "revision":"raw/reviewed.sha256",
+  "commands":"bash .agent/tasks/ui-a3-recovery/run.sh <job>",
+  "AC1":{"status":"PASS","jobs":["before","after"],"proof":["raw/before/checks.json","raw/after/checks.json"],"liveTransitions":4},
+  "AC2":{"status":"PASS","proof":["raw/focused.log","raw/after.log","raw/after-isolation.log","verify.py"],"jobs":["after"]},
+  "AC3":{"status":"PASS","proof":["raw/gallery.html","raw/browser.log","raw/after/checks.json"],"jobs":["after","browser"],"measurementsPerStage":40},
+  "AC4":{"status":"PASS","proof":["raw/after-pilot.log","raw/after-ordinary.log","raw/unit.log","raw/browser.log","handoff.md"],"jobs":["unit","browser","after"],"tests":687,"e2e":6,"pairs":135,"excluded":["invitations","physical Telegram","H24"]}
+}

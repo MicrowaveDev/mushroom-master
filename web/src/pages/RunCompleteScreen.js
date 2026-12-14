@@ -30,7 +30,11 @@ export const RunCompleteScreen = {
   computed: {
     runHero() {
       const roster = this.state.bootstrap?.characters || this.state.bootstrap?.mushrooms;
-      return roster?.find(hero => hero.id === this.player.mushroomId);
+      // A saved run identifies its viewer on player. Solo Ready returns only
+      // counters there and identifies the fighter on the settled last round.
+      const id = this.player.mushroomId
+        ?? (this.state.gameRunResult?.mode === 'solo' ? this.lastRound?.mushroomId : null);
+      return roster?.find(hero => hero.id === id);
     },
     illustration() {
       return this.pair && this.pair.id === this.runHero?.id && this.pair[this.outcomeTone];

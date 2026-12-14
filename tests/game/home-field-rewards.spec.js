@@ -341,3 +341,43 @@ test('[Req 14-I] plain trim keeps details and Home usable when Mushroom Edge fai
   expect(counts.starts+counts.ready).toBe(0);
   expect(writes).toEqual([]);
 });
+
+for (const lang of ['ru', 'en']) {
+  test('[Req 12-B/C/D, 14-I] final solo replay shows Thalla before reload · '+lang, async ({page, request}) => {
+    const { call } = await setup(page, request);
+    await page.addInitScript(locale => localStorage.setItem('mushroomPreferredLang', locale), lang);
+    const run = await call('/api/game-run/start', 'POST', {mode:'solo'});
+    const route = '/api/game-run/'+run.id;
+    // Leave the deciding Ready and its actual replay to the browser. The
+    // existing recovery test deliberately reloads before Continue.
+    let data = run;
+    while (data.player.livesRemaining > 1 && data.player.completedRounds < 8) {
+      data = await call(route+'/ready', 'POST', {});
+    }
+    await page.goto('/prep');
+    const art = [];
+    page.on('request', req => {
+      if (/\/thalla-(cleared|eliminated)-/.test(req.url())) art.push(req.url());
+    });
+    for (let round = data.player.completedRounds; round < 9; round++) {
+      await waitForPrepReady(page);
+      const ready = page.waitForResponse('**'+route+'/ready');
+      await page.locator('.prep-ready-btn').tap();
+      data = (await (await ready).json()).data;
+      await page.locator('.arena .replay-speed-btn').last().tap();
+      await result(page);
+      await page.locator('.replay-result-button-full').tap();
+      if (data.status === 'completed') break;
+    }
+    expect(data.status).toBe('completed');
+    const tone = data.endReason === 'max_rounds' ? 'cleared' : 'eliminated';
+    const image = page.locator('.recap-chibi');
+    await expect(image).toHaveAttribute('src', new RegExp('/thalla-'+tone+'-'));
+    await image.evaluate(img => img.decode());
+    expect(art.some(url => url.includes('/thalla-cleared-'))).toBeTruthy();
+    expect(art.some(url => url.includes('/thalla-eliminated-'))).toBeTruthy();
+    await expect(page.locator('.recap .secondary')).toBeFocused();
+    expect(new URL(page.url()).search).toBe('');
+    await shot(page, 'live-'+lang, 'Final solo replay, Thalla before any reload');
+  });
+}
