@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тхалла · Движение и позы</title>
+  <link rel="stylesheet" href="character-motion.css">
+  <script defer src="character-motion.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Тхалла <span>Движение и позы</span></h1>
+    <nav aria-label="Сцена">
+      <button id="field" aria-pressed="true">Поле</button>
+      <button id="arena" aria-pressed="false">Арена</button>
+      <a href="#recap">Итоги ↓</a>
+    </nav>
+  </header>
+
+  <div class="workspace">
+    <div class="settings">
+      <label id="sourceLabel">Лист поля
+        <select id="source">
+          <option value="selected">ART-Q2 C · 128 px</option>
+          <option value="pilot">Пилот B3 · 64 px</option>
+        </select>
+      </label>
+      <div id="combat" hidden>Арена · 128 px<br>Слева, лицом вправо</div>
+      <p id="status"></p>
+      <label id="directionLabel">Направление
+        <select id="direction">
+          <option value="0">↓ Вниз</option>
+          <option value="1">↑ Вверх</option>
+          <option value="2">← Влево</option>
+          <option value="3" selected>→ Вправо</option>
+        </select>
+      </label>
+      <label id="speedLabel" hidden>Темп боя
+        <select id="speed">
+          <option value="600">В игре · 2×</option>
+          <option value="1200">Замедленно · 1×</option>
+        </select>
+      </label>
+      <label>Цикл<select id="cycle"></select></label>
+    </div>
+
+    <section aria-label="Просмотр">
+      <div id="stage">
+        <div class="ruler"><span id="frame"></span><span id="pivot"></span></div>
+        <div id="actors">
+          <canvas id="idle" hidden aria-label="Стойка для сравнения"></canvas>
+          <canvas id="pose" aria-label="Выбранный кадр"></canvas>
+        </div>
+        <div id="failure" role="alert" hidden>
+          <p id="error"></p>
+          <button id="retry">Повторить</button>
+        </div>
+      </div>
+      <div class="view">
+        <label><input id="compare" type="checkbox"> Стойка слева</label>
+        <select id="scale" aria-label="Масштаб">
+          <option value="game">Как в игре</option>
+          <option value="76">≈ 76 px</option>
+          <option value="80">≈ 80 px</option>
+          <option value="92">≈ 92 px</option>
+          <option value="native">Оригинал</option>
+          <option value="large" selected>Увеличение</option>
+        </select>
+      </div>
+      <div class="transport">
+        <button id="prev" aria-label="Предыдущий кадр">←</button>
+        <button id="play">▶ Играть</button>
+        <button id="next" aria-label="Следующий кадр">→</button>
+      </div>
+    </section>
+
+    <section class="film" aria-label="Кадры">
+      <div class="caption"><strong id="step"></strong><span id="timing"></span></div>
+      <div id="frames"></div>
+      <p id="hint"></p>
+      <a id="link" hidden>Ссылка на кадр</a>
+    </section>
+  </div>
+  <section id="recap">
+    <h2>Итоги забега</h2>
+    <p>Две отдельные иллюстрации. В циклах движения они не используются.</p>
+    <div class="pair">
+      <figure><img src="../web/src/home-field/recap/thalla-cleared.png" alt="Тхалла стоит, уперев руки в бока"><figcaption>Победа</figcaption></figure>
+      <figure><img src="../web/src/home-field/recap/thalla-eliminated.png" alt="Тхалла опустилась на колени"><figcaption>Поражение</figcaption></figure>
+    </div>
+    <a href="#top">↑ К кадрам</a>
+  </section>
+</main>
+</body>
+</html>
