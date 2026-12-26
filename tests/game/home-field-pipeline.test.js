@@ -1767,6 +1767,7 @@ test('[11-C] Thalla identity is shared by both rendered prompts', () => {
   assert.ok(recovery.portraitPrompt.includes('docs/design-requirements.md §§10-E, 11'));
   assert.ok(recovery.portraitPrompt.includes('docs/home-field-chibi-style-reference.md#silhouette-review'));
   assert.ok(recovery.portraitPrompt.includes('docs/character-motion.md#field'));
+  assert.ok(recovery.portraitPrompt.includes('docs/character-motion.html'));
   assert.match(recovery.portraitPrompt, /transparent_background: true/);
   assert.doesNotMatch(queue.stdout, /#ff00ff|--chroma-key|transparent_background: false/i);
   assert.deepEqual(recovery.referenced_image_paths, [
@@ -1949,6 +1950,7 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
     assert.ok(output.includes(entry.identity), hero);
     assert.ok(output.includes(entry.chibi), hero);
     assert.ok(output.includes(chibiIdentity(hero)), hero);
+    assert.ok(output.includes('Artist and independent reviewer open docs/character-motion.html'), hero);
     if (hero === 'thalla') {
       assert.match(output, /concept B governs chibi proportions.*rounded head about half.*short legs.*youthful silhouette/);
       assert.match(output, /gold sprig on each visible boot front/);

@@ -14,16 +14,16 @@ The reference image for **generation** and the atlas for **display** have differ
 
 ## Silhouette review
 
-Apply this check to each short study as well as a full sheet. Keep the field character’s apparent age and proportions when deriving battle poses.
+Open the [interactive motion reference](character-motion.html) at the [same source and frame](character-motion.md#visual-reference) as the artist. Apply this check to each short study as well as a full sheet. Keep the field character’s apparent age and proportions when deriving battle poses.
 
-1. **Coordinator.** Give the artist and independent reviewer the same hero ID, skin, [profile](../app/shared/character-styles/), [design §§10-E and 11](design-requirements.md), selected concept and approved same-view comparison frame with paths and hashes. For Thalla use B for proportions and ART-Q2 C for the in-game silhouette (frame 24, zero-based, facing right). The expression concept C is a different file. The comparison atlas stays out of the generation attachments.
+1. **Coordinator.** Give the artist and independent reviewer the same hero ID, skin, [profile](../app/shared/character-styles/), [design §§10-E and 11](design-requirements.md), selected concept and approved same-view comparison frame with paths and hashes. For Thalla use B for proportions and ART-Q2 C for the in-game silhouette ([frame 24](character-motion.html#selected/3/idle/0), zero-based, facing right). The expression concept C is a different file. The comparison atlas stays out of the generation attachments.
 2. **Artist.** Even for a hand-written pose study, include the field appearance text from [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json) and the hero profile before motion instructions. Preserve the elevated camera in side views. Use the portrait for identity and colors. Prefer a shorter step if a pose stretches the body. Save the exact request, ordered attachments, hashes, raw RGBA and same-scale comparison.
 3. **Reviewer.** Reopen the inputs, comparison frame and raw result. Compare crown to chin against crown to planted sole in the closest upright pose at equal visible heights of 76, 80 and 92 CSS px. Exclude ears above the crown, held items, shadow and padding. Compare cheek shape, eyes, neck, torso and leg length. Check every pose for a change in apparent age. For Thalla, B and ART-Q2 C give roughly 36–38 px of head at 80 px. This is a visual guide. Foreshortening and poses affect measurements. A convincingly older or elongated figure fails even if the ratio is close.
 4. **Report.** Give evidence for each of silhouette and face, pattern continuity, and motion. Mark untested items explicitly. A missing comparison blocks acceptance. Mark visible drift `needs_regen` before making more directions or heroes. Retain the useful motion observations. A short study never grants production approval.
 
 ### Manual pose prompt
 
-Select [field](character-motion.md#field) or [arena](character-motion.md#arena) first. Give the same section to the reviewer. Use its section link, facing and requested pose descriptions in slot order. Leave out unrelated states.
+Before writing the request, use the [interactive viewer](character-motion.html) to identify the view and poses. Select [field](character-motion.md#field) or [arena](character-motion.md#arena) first. Give the same section to the reviewer. Use its section link, facing and requested pose descriptions in slot order. Leave out unrelated states.
 
 For a local field study, run this from the product root with the actual hero ID. Paste the output **into the image prompt**, then append only the pose and layout instructions. Keep the references and visual rules together. The image model cannot inspect local Markdown. Production sheets still follow the queue.
 

@@ -133,6 +133,8 @@ function reset(start = 0) {
 }
 
 function load(start = 0) {
+  // A retry must reopen the linked step, even when the initial image was missing.
+  index = start;
   link.hidden = true;
   pause();
   ready = false;
@@ -159,7 +161,7 @@ function load(start = 0) {
     byId('actors').hidden = false;
     controls.forEach(control => control.disabled = false);
     ready = true;
-    reset(start);
+    reset(index);
   };
   request.src = sheet.path;
 }
@@ -178,8 +180,8 @@ function scene(combat, key, start) {
 
 byId('field').onclick = () => { if (arena) scene(false); };
 byId('arena').onclick = () => { if (!arena) scene(true); };
-source.onchange = byId('retry').onclick = () => load();
-direction.onchange = cycle.onchange = () => reset();
+source.onchange = byId('retry').onclick = () => load(index);
+direction.onchange = cycle.onchange = () => { index = 0; reset(); };
 speed.onchange = () => reset(index);
 byId('scale').onchange = byId('compare').onchange = resize;
 window.addEventListener('resize', resize);

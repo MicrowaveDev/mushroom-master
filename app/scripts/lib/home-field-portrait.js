@@ -27,6 +27,7 @@ export function portraitInstructions(hero, inputs = portraitInputs(hero)) {
     hero === 'thalla'
       ? 'B is selected. Skip three new concepts. B governs Thalla’s drawing and proportions. A is for other heroes. C guides expression only. Check the selected still on the field before the 8x4 sheet.'
       : 'Use image two (A) for neutral proportions and drawing style only. Never copy Thalla’s identity, hair, colors, costume or lantern. When unlocked compare three concepts on the field before selection.',
+    'Artist and independent reviewer open docs/character-motion.html locally. Follow docs/character-motion.md#visual-reference and share the same frame link (source, facing, cycle and step). Keep the viewer out of the image attachments.',
     'Follow docs/home-field-chibi-style-reference.md. Independent review of stills and motion is required. Obtain human approval of the exact sheet before promotion.'
   ];
 }
@@ -41,7 +42,7 @@ export function chibiIdentity(hero, root = repoRoot) {
     throw new Error(`Expected style for ${hero} with identity and chibi details in ${file}`);
   }
   return [
-    'Design references (do not render text): docs/design-requirements.md §§10-E, 11, docs/home-field-chibi-style-reference.md#silhouette-review and docs/character-motion.md#field.',
+    'Design references (do not render text): docs/design-requirements.md §§10-E, 11, docs/home-field-chibi-style-reference.md#silhouette-review, docs/character-motion.md#field and docs/character-motion.html.',
     `Hero reference: app/shared/character-styles/${hero}.json.`,
     profile.identity.trim(), profile.chibi.trim()
   ].join(' ');

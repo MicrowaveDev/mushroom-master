@@ -2,6 +2,14 @@
 
 Use this map for all heroes and skins. It describes the slots the game consumes. Keep appearance in the [hero profile](../app/shared/character-styles/), [design §§10-E, 11–12](design-requirements.md) and [style reference](home-field-chibi-style-reference.md). Update this map with any change to slot order, facing or state selection.
 
+## Visual reference
+
+[Open the interactive Thalla reference](character-motion.html) locally from the checkout. Open the HTML file directly in a browser. Use **Ссылка на кадр** to share the exact step. Send the repository-relative link so it works across checkouts. Zoom and comparison settings remain local. Try [right-facing idle, frame 24](character-motion.html#selected/3/idle/0), [walking in profile](character-motion.html#selected/3/walk/0), [arena contact](character-motion.html#arena/600/attack/1) or [run outcomes](character-motion.html#recap). For final acceptance also inspect the actual field or battle replay.
+
+1. **Before generation** the coordinator and artist choose the same scene, source, facing, cycle and frame. Pass the link and those choices with the task. For another hero borrow the movement, keeping that hero’s own face, clothing and equipment. Keep the two existing generation attachments. The viewer stays local.
+2. **Field** run `npm run game:home-field:validate -- --preview-thalla` before using ART-Q2 C. The local sheet guides proportions and detail. Its walk is still under review. If missing or invalid, [restore the exact source](home-base-forest-edge-art.md) before judging against C. The tracked B3 sheet reproduces only the closed pilot. Neither sheet replaces the selected B drawing.
+3. **Independent review** reopen the same view. Compare the candidate at game scale, then step through weight transfer, markings and foot contact at larger scale. Watch a complete loop including the last-to-first transition. Record source path and SHA-256, facing, cycle, slot and screenshots alongside the [three verdicts](#review). Report missing evidence explicitly. For recap compare the corresponding still.
+
 ## Handoff
 
 Give the artist and independent reviewer the same section link, hero ID, skin, view, required slots in order, reference paths and SHA-256 hashes. Specify whether the job is a short study or a complete export. Follow the [manual prompt and comparison procedure](home-field-chibi-style-reference.md#manual-pose-prompt) for sprite studies. Keep the existing attachment order. This document is text guidance.

@@ -200,6 +200,6 @@ Stage 1 detail budget:
 3. Produce the candidate sheet under `.agent/home-field-workspace/candidates/chibi-active-roster/latest/`.
 4. Validate only `thalla`, including `--check-chibi-animation`.
 5. Build contact/readability/alpha evidence and mobile+desktop Home Field previews using candidate routing.
-6. Independently review motion and portrait likeness before recording the verdict. Update `docs/home-field-asset-review.json` for `thalla` only.
+6. Reopen the [visual reference](character-motion.html) and follow the [comparison steps](character-motion.md#visual-reference). Independently review motion and portrait likeness before recording the verdict. Update `docs/home-field-asset-review.json` for `thalla` only.
 
 The Stage 1 batch may end with `needs_review`, `needs_regen`, or `rejected`. Human approval is required before promotion to app-facing PNGs or expansion to the next roster stage.

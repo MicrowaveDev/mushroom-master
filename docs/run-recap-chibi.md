@@ -4,7 +4,7 @@
 
 ## Before generating
 
-Share the [recap state mapping](character-motion.md#run-recap) with the artist and reviewer. Include the selected outcome and its pose directions in the actual prompt.
+Share the [recap state mapping](character-motion.md#run-recap) and [interactive reference](character-motion.html) with the artist and reviewer. Include the selected outcome and its pose directions in the actual prompt.
 
 Check the hero’s [game profile](../app/shared/character-styles/) for identity details and corrections. Follow the pose directions below for the recap.
 
