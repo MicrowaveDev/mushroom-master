@@ -70,7 +70,7 @@
 }
 .field-dialog.field-index .field-tools {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr auto 1fr 1fr;
   padding-top: 9px;
   gap: 0;
 }
@@ -81,6 +81,9 @@
   color: #c0d7c9;
 }
 .field-dialog.field-index .field-panel .field-tools [aria-pressed=true] { color: var(--honey); }
+@container (max-width: 21rem) {
+  .field-dialog.field-index .field-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @container (max-width: 18.5rem) {
   .field-dialog.field-index .field-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

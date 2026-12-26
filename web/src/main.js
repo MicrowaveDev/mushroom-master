@@ -848,6 +848,7 @@ const App = {
     const acceptChallenge = () => social.acceptChallenge(replay.autoplayReplay);
     const store = useCustomization(state, auth.refreshWallet, { inlineFeedback: true });
     const fieldActions = {
+      logout: handleLogout,
       setWindowOpen(open) { windowOpen.value = open; },
       describeRun: gs.describeRun,
       replay: {

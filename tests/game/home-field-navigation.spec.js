@@ -284,7 +284,7 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
       }
       await assertNoHorizontalOverflow(page);
     }
-    for (const key of [...Object.keys(paths).slice(3), 'RU', 'EN', 'classic', 'close']) {
+    for (const key of [...Object.keys(paths).slice(3), 'RU', 'EN', 'logout', 'classic', 'close']) {
       await page.keyboard.press('Tab');
       const item = ['RU','EN'].includes(key) ? dialog.getByText(key, { exact: true })
         : key === 'close' ? close : page.getByTestId(key === 'classic' ? 'home-field-classic' : 'field-' + key);

@@ -260,6 +260,9 @@ export const FieldWindow = {
               <button v-for="lang in ['ru','en']" :key="lang" :aria-pressed="state.lang === lang"
                 @click="state.lang = lang">{{ lang.toUpperCase() }}</button>
             </div>
+            <button v-if="!prep" data-testid="field-logout" :disabled="state.loading" @click="actions.logout()">
+              {{ t.logout }}
+            </button>
             <button data-testid="home-field-classic" :title="t.fieldClassicScreen" @click="classic">
               <img :src="illustrations.classic" alt="">{{ t.fieldClassic }}
             </button>
