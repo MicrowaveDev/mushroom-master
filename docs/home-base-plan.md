@@ -144,6 +144,7 @@
 | ART-P-GEN / 5 | verified | 01a2b060-3642-7fe1-ade4-dabc06ca4a64 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | 7163ebc → raw d2dc04b0 | Один вызов, 1254×1254 RGBA. Отношение 1,48 вместо ориентира 1,25–1,35. Передано на проверку видимой ширины и зазора. |
 | ART-P / 5 | verified | 01a2b061-f0da-7e80-9a73-dc9d367b8c4d | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | 7163ebc → de096ba + fc1ac83 | PASS critic_p, [замеры](../.agent/tasks/art-p/evidence.md). Подтверждены хеши, скамья 47×31,83 с зазором 3,45. Только локально BASE-4/7. |
 | BASE-4 / 7 | verified | 01a2b06d-8f00-7110-af39-4711aebb0aa6 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-4 | 5a79573 → d07dc6b → d5c7696 | PASS review_base4. [Галерея](../.agent/tasks/base-4/raw/index.html), 4 записи, повтор 5/5 + ритм. Учтена прозрачность у окна, мушка снята как дефект экрана. Далее BASE-5 |
+| BASE-5 / 8 | verified | 01a2b07a-b784-7582-83d6-20f593ca6db2 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-5 | aa63222 → b033230 + 117c186 → 87cd4f4 | PASS review_base5. [8/8](../.agent/tasks/base-5/evidence.md), узкий экран, отложено обновление при переходе и меню. Повтор 4/4 на общей версии. Далее BASE-6 |
 | BASE-4–7 | pending | — | — | — | По зависимостям выше |
 
 ### Принятая передача BASE-0
