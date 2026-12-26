@@ -219,12 +219,10 @@ test('[lang] refreshBootstrap keeps selected local language and persists over st
     const settingsRequest = requests.find((request) => request.path === '/api/settings');
     assert.ok(settingsRequest, 'stale server locale should be corrected');
     assert.equal(settingsRequest.options.headers['X-Session-Key'], 'session-1');
-    assert.deepEqual(JSON.parse(settingsRequest.options.body), {
-      lang: 'ru',
-      reducedMotion: true,
-      battleSpeed: '2x',
-      replaySpeed: 4
-    });
+    assert.deepEqual(JSON.parse(settingsRequest.options.body), { lang: 'ru' });
+    assert.equal(state.bootstrap.settings.battleSpeed, '2x');
+    assert.equal(state.bootstrap.settings.reducedMotion, true);
+    assert.equal(state.bootstrap.settings.replaySpeed, 4);
   } finally {
     globalThis.fetch = originalFetch;
     globalThis.localStorage = originalLocalStorage;

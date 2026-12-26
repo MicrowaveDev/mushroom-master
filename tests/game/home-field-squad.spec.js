@@ -390,3 +390,35 @@ for (const [width, height, lang] of [[375,667,'ru'], [1280,800,'en']]) {
     await shot(page, width+'-after-failure', 'Friends after leaving a pending fighter selection');
   });
 }
+
+test('[Req 14-F, 15-M] preview a second paid skin on a different fighter through top-up and back', async ({ page, request }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  const { call, writes } = await seed(page, request);
+  const target = (await call('/api/bootstrap')).progression.lomie.portraits.filter(p => p.purchaseAvailable && !p.unlocked)[1];
+  expect(target).toBeTruthy();
+  await open(page);
+  const ui = id => page.getByTestId(id);
+  await ui('squad-lomie').click();
+  await ui('squad-skins').click();
+  const skin = ui('skin-' + target.id);
+  await skin.click();
+  await shot(page, '430-skins', 'Preview of an unequipped skin for another fighter');
+  await ui('skin-shop').click();
+  const selected = page.locator('[data-page=shop] [data-skin][aria-pressed=true]');
+  await expect(page.locator('[data-page=shop] select')).toHaveValue('lomie');
+  await expect(selected).toHaveAttribute('data-skin', target.id);
+  await expect(selected.locator('[data-portrait]')).toHaveAttribute('src', target.path);
+  await shot(page, '430-shop', 'Shop preserves both the preview fighter and selected skin');
+  await ui('skin-action').click();
+  await ui('wallet-topup').click();
+  await expect(page.locator('.home-wallet-bundle').first()).toBeVisible();
+  await shot(page, '430-topup', 'Top up with the second skin selected');
+  await page.goBack();
+  await expect(selected).toHaveAttribute('data-skin', target.id);
+  await expect(ui('skin-action')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(ui('skin-shop')).toBeFocused();
+  await expect(skin).toHaveAttribute('aria-pressed', 'true');
+  expect((await call('/api/bootstrap')).activeMushroomId).toBe('thalla');
+  expect(writes).toEqual([]);
+});

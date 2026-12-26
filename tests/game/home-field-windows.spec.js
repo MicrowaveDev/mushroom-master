@@ -86,7 +86,7 @@ for (const touch of [true, false]) {
         await activate(profile);
         await expect(close).toBeFocused();
         await expect(dialog.locator('.profile-header')).toContainText(/meadow/i);
-        await expect(dialog.locator('.profile-characters--empty')).toBeVisible();
+        await expect(dialog.locator('.profile-characters--empty')).toHaveText(lang === 'ru' ? 'Боёв пока нет' : 'No battles yet');
         await expect(dialog.locator('.field-record button[aria-pressed]')).toHaveCount(4);
         await shot(page, prefix + '-' + lang + '-profile');
         const awards = page.getByTestId('journal-Awards');

@@ -46,7 +46,7 @@ export const FieldWindow = {
       return {
         ...this.entries, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         preview: this.state.lang === 'ru' ? 'Примерка' : 'Preview', wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
-        record: this.t.gameSummaryTitle, playback: [this.t.journalReplay, this.pages.at(-1)?.entry?.numberLabel].filter(Boolean).join(' · '),
+        record: this.t.gameSummaryTitle, playback: [this.t.journalReplay, entry?.numberLabel].filter(Boolean).join(' · '),
         journey: this.t.homeJourneyExit, limit: this.t.homeArenaDailyLimit
       }[this.pages.at(-1)?.tab || this.top];
     }
@@ -54,7 +54,7 @@ export const FieldWindow = {
   watch: {
     'pages.length'(depth, previous) {
       this.slide?.cancel();
-      if (!depth || !this.visible || document.documentElement.classList.contains('reduced-motion') ||
+      if (!depth || !this.visible || this.portrait || document.documentElement.classList.contains('reduced-motion') ||
           matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       this.$nextTick(() => {
         const sheet = this.$refs.sheet?.$el;
@@ -258,7 +258,7 @@ export const FieldWindow = {
               <button v-for="lang in ['ru','en']" :key="lang" :aria-pressed="state.lang === lang"
                 @click="state.lang = lang">{{ lang.toUpperCase() }}</button>
             </div>
-            <button data-testid="home-field-classic" @click="classic">
+            <button data-testid="home-field-classic" :title="t.fieldClassicScreen" @click="classic">
               <img :src="illustrations.classic" alt="">{{ t.fieldClassic }}
             </button>
           </div>

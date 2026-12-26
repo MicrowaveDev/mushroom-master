@@ -139,7 +139,12 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     const api = gameApi();
 
     async function reconcile() {
-      const fresh = await api.getRoute('bootstrap');
+      let fresh;
+      try {
+        fresh = await api.getRoute('bootstrap');
+      } catch (cause) {
+        throw Object.assign(new Error('Unconfirmed start', { cause }), { unconfirmedStart: true });
+      }
       if (!current() || fresh.player?.id !== playerId ||
           (fresh.activeCharacterId || fresh.activeMushroomId) !== heroId ||
           !Array.isArray(fresh.activeGameRuns)) {
@@ -216,12 +221,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       if (!current()) return;
       goTo('prep', {}, { skipTransition: !!options.skipTransition });
     } catch (error) {
-      if (options.throwOnError) {
-        if (unconfirmedStart && unconfirmedStart.playerId === state.bootstrap?.player?.id && unconfirmedStart.heroId === options.fieldHeroId) {
-          throw Object.assign(new Error('Unconfirmed start', { cause: error }), { unconfirmedStart: true });
-        }
-        throw error;
-      }
+      if (options.throwOnError) throw error;
       state.error = error.message || 'Could not start game run';
     } finally {
       state.startingRun = false;

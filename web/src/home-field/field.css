@@ -239,7 +239,8 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .field-scroll .profile-screen > * { min-width: 0; }
 @media (min-width: 721px) {
   .field-dialog { margin-right: min(2vw, max(0px, var(--span) - 520px)); }
-  .field-dialog.field-large, .field-dialog:has([data-page=playback]) { margin-right: 0; }
+  .field-dialog.field-large { margin-right: min(2vw, max(0px, var(--span) - 1040px)); }
+  .field-dialog:has([data-page=playback]) { margin-right: 0; }
 }
 @media (max-width: 720px) {
   .field-dialog, .field-dialog.field-large { width: min(96vw, var(--span)); margin-bottom: 0; }

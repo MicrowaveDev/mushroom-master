@@ -89,7 +89,7 @@ export const HomeScreen = {
           characterId: run.characterId || run.mushroomId
         }))
       };
-      if (!this.policy.immersive) {
+      if (!this.policy?.immersive) {
         const { roles } = squadCopy[source.lang] || squadCopy.en;
         normalizedBootstrap.characters = normalizedBootstrap.characters.map(hero => ({
           ...hero, styleTag: roles[hero.styleTag] || hero.styleTag

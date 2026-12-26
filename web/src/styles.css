@@ -76,3 +76,7 @@
 .home-roster-action-buttons button, [data-testid=home-field-reopen] { min-height: 44px; }
 .home-roster-action-panel { scroll-margin-block-end: 88px; }
 .home-character-style { text-transform: none; }
+@media (max-width: 720px) {
+  .home[data-testid=home-screen] { padding-bottom: calc(76px + var(--app-safe-area-bottom, 0px)); }
+  .home .home-bottom-actions .home-action-btn { min-width: 44px; min-height: 44px; }
+}

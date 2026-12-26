@@ -355,7 +355,9 @@ Development checkpoint E1 (real runs)
   Start with npm run game:start and open /home?field=1 after login and character selection.
   [Req 15-K] Walk into Arena or use the shortcut to start solo. Wait for prep.
   Back returns to the meadow. Reload and use Continue to reopen the same run.
-  The field query survives local login and navigation. A failed start enables Retry.
+  The field query survives local login and navigation. After a rejected start, retry. After an uncertain start, check the run before retrying.
+  Tap each gate and sign repeatedly under both motion settings. Only a fresh
+  backdrop gesture, close or Back dismisses a blocked entrance.
   [Req 15-N] Abandon in prep, confirm, then choose Home on the summary.
   Check the refreshed balances, daily usage, spawn and restored start action.
   [Req 15-F/G] Switching via Classic cancels the walk. Journey and public preview never start runs.
@@ -392,10 +394,13 @@ H3 · Field navigation (#11)
   [Req 15-B/J/M] On the eligible field, tap the portrait for Squad or the balances
   for Wallet. Menu opens Journal (see Flow E), Friends, Leaderboard,
   Shop, Library, Recipes and Settings. Open Notifications next to Menu.
-  Change RU/EN without leaving Home.
+  Change RU/EN without leaving Home. On a visible meadow the bell indicates
+  inbound challenges. Friends and Notifications offer accept or decline once.
+  A failed refresh preserves the code, focus and last list. Check the current
+  invitation before allowing a repeat acceptance.
   Open a library entry or recipe. Back restores its list, then the menu, then
   the same field. Keep the hero still, return focus and preserve the active game.
-  Classic deliberately leaves the scene. Reopen the field and resume the same run.
+  Classic uses localized roles and offers Resume even before the first battle. Reopen the field and resume the same run.
   Test: PLAYWRIGHT_SPEC=home-field-navigation.spec.js npm run game:test:e2e
   Captures: .agent/tasks/home-field-h3/raw/navigation/{390,1440}-{ru,en}-*.png
   Isolation and pilot checks: .agent/tasks/home-field-h3/handoff.md
@@ -411,7 +416,9 @@ H7 · Book (#11)
   action is disabled. Read on
   the right on desktop, or turn to a single page on mobile. Open related
   entries or follow result → ingredient → recipes. Locked sections keep their
-  thresholds. Retry a failed article in place. Back restores the prior
+  thresholds. Tap the centered circular portrait to see the full picture.
+  Back, Escape, backdrop or close restores article scroll and portrait focus.
+  Revisiting an open recipe or article unwinds to it. Retry a failed article in place. Back restores the prior
   selection, search and scroll. A count indicates location in the current
   run, not a promise of fusion. Components must touch by an edge in the grid.
   [Req 2-A, 4-A/D] In prep select a stored item, open a recipe, minimize,
@@ -436,7 +443,10 @@ H4 · Squad and skins (#11)
   Skins opens inside the same window. Only unlocked skins can be equipped, and
   equipping a skin does not select its fighter. Back cancels an unconfirmed
   preview one level at a time. Done returns unchanged. Select confirms a switch
-  after the Classic warning. Choosing Thalla again restores access to her own
+  after the Classic warning. Wait for the save, retry failures in Squad and
+  preserve the original fighter on failure. Open a purchasable skin in Shop
+  with the same fighter and selection. Back restores the preview.
+  Choosing Thalla again restores access to her own
   game. An existing player never starts another game by changing fighters.
   Test: PLAYWRIGHT_SPEC=home-field-squad.spec.js npm run game:test:e2e
   Captures: .agent/tasks/home-field-h4/raw/frames/ and raw/pilot/390-thalla.png
@@ -449,7 +459,9 @@ H8 · Wallet and permanent skins (#11)
   Confirm once to request checkout. Pending or cancelled invoices do not
   grant Spore. Refresh balance reads the server, including after web checkout.
   Enter Shop from Wallet or Menu. Skins previews each fighter without selecting them. Confirm a direct
-  purchase to buy and equip. Equip other owned skins in Squad. Enabled packs
+  purchase to buy and equip. With insufficient funds, keep the item and cost,
+  compare bundle estimates, confirm the provider and price separately and
+  return to the item. Recheck ownership and balance after uncertain responses. Equip other owned skins in Squad. Enabled packs
   show odds and separate confirmations for rolls and duplicate exchanges.
   Test: PLAYWRIGHT_SPEC=home-field-wallet.spec.js npm run game:test:e2e
   Captures: .agent/tasks/home-field-h8/raw/frames/ and raw/pilot/
@@ -561,9 +573,9 @@ Step 2: Prep Screen (Round N)
       remains. Classic, unsupported heroes and rollback retain the regular prep.
     - The first row shows Workshop, run coins and Menu. Round, wins and lives
       occupy the second row. The menu opens Notifications, Friends, Settings
-      and Abandon. Before confirming, compare run points before and after
+      and End run with a penalty. Before confirming, compare run points before and after
       the penalty. Cancel keeps the run and coins and returns focus to Menu.
-      Recipes and Ready stay at the bottom. Minimize the book
+      Recipes and Start battle (Ready in challenges) stay at the bottom. Minimize the book
       to keep the selected recipe while editing.
     - On phones the 6×6 board has a vertical Storage strip on its right
       (Запас / Stock). Empty slots are decorative. When the strip fills,
@@ -994,9 +1006,11 @@ H5 · Field Journal (#11)
   scrolling list. Overview shows player, current fighter stats and run status.
   Expand a played character for progress. Season shows current and peak ranks,
   points and next rank. Awards groups earned and locked badges by season,
-  general milestones and character. Reading awards grants nothing.
+  general milestones and character. Read each condition from the catalog. Reading awards grants nothing.
   History shows the bootstrap list (up to ten games). Filter by Solo or Challenge.
-  An empty list has a message. Select a run, see the record and select a round
+  Distinguish an empty history from an empty filter. Keep name and date
+  through loading and retry. Show the round in the replay header.
+  Select a run, see the record and select a round
   to watch its replay. Failed requests can be retried or dismissed.
   The same window shows two fighters, HP, speech, current event and speed.
   Pause or resume with the event button. Expand bags or the full combat log
@@ -1060,7 +1074,9 @@ Step 3: Challenge idle timeout
 In the closed pilot Menu → Settings opens above the paused field.
 Language, replay tutorial, reduced motion, battle speed and mobile controls
 remain reachable on the short sheet. Save posts settings without a bootstrap
-refresh. Mobile controls are device-local. A scheduled tutorial waits until prep. Back restores menu focus.
+refresh. Changing language saves only language. Back discards an unsaved
+battle speed even after changing language. Failed saves preserve the draft
+and offer retry. Mobile controls are device-local. A scheduled tutorial waits until prep. Back restores menu focus.
 Reload and reopen Settings to verify the saved values (home-field-community.spec.js).
 
 ```

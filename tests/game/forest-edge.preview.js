@@ -142,6 +142,8 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
       yard: 'After walking east and south, the trail ends at the lantern beside the house',
       editor: 'Yard A editor with the installed house, lantern, bench and moss',
       return: 'Back at the fork after visiting the yard, first movement hint dismissed',
+      'arena-message': 'Arena at the daily limit, with a way back to the meadow',
+      'journey-message': 'Closed Journey and a way back to the meadow',
       'daily-limit': 'Simulated daily limit, locked Arena and 10/10 battles'
     }[name] || 'First visit, both signs and movement hint at ' + name;
     await captureScreenshot(page, output, name + '.png', { description });
@@ -309,44 +311,47 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
     await expect(ui('gate-arena')).toHaveAccessibleName('Продолжить');
     await ui('gate-arena').tap();
     await waitForPrepReady(page);
-    // A one-response daily-limit fixture exercises the locked label and
-    // left edge without starting or charging for a second run.
-    await page.route('**/api/bootstrap', async route => {
-      const response = await route.fetch();
-      const json = await response.json();
-      json.data.battleLimit = { used: 10, limit: 10 };
-      json.data.settings.reducedMotion = true;
-      await route.fulfill({ response, json });
-    }, { times: 1 });
-    await page.goto('/home');
-    await ready(true);
-    await expect(ui('gate-arena')).toHaveAccessibleName('Дневной лимит исчерпан');
-    await expect(ui('field-action')).toContainText('10 / 10');
-    await expect(page.locator('html')).toHaveClass(/reduced-motion/);
-    await shot('daily-limit');
-    // Browser touch on aria-disabled explains the limit. Playwright's
-    // locator.tap would wait for the control to become enabled.
-    const board = await ui('gate-arena').locator('.forest-board').boundingBox();
-    await page.touchscreen.tap(board.x + 4, board.y + board.height / 2);
-    await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
-    await page.keyboard.press('Escape');
-    await expect(ui('gate-arena')).toBeFocused();
-    for (const id of ['arena', 'journey']) {
-      const gate = ui('gate-' + id);
-      for (let i = 0; i < 4; i++) {
-        const rect = await (i % 2 ? gate : gate.locator('.forest-board')).boundingBox();
-        await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
-        await expect(page.locator('#field-message')).toContainText(id === 'arena' ? 'Сегодня нельзя' : 'в разработке');
-        if (i === 0) await page.touchscreen.tap(4, 4);
-        else if (i === 1) await page.goBack();
-        else await page.keyboard.press('Escape');
-        await expect(gate).toBeFocused();
+    // A touch can teleport to the gate and synthesize a click on the new
+    // backdrop. Alternate sign and arch on both sides of the motion setting.
+    for (const reduced of [true, false]) {
+      await page.route('**/api/bootstrap', async route => {
+        const response = await route.fetch();
+        const json = await response.json();
+        json.data.battleLimit = { used: 10, limit: 10 };
+        json.data.settings.reducedMotion = reduced;
+        await route.fulfill({ response, json });
+      }, { times: 1 });
+      await page.goto('/home');
+      await ready(true);
+      await expect(ui('gate-arena')).toHaveAccessibleName('Дневной лимит исчерпан');
+      await expect(ui('field-action')).toContainText('10 / 10');
+      await expect.poll(() => page.locator('html').evaluate(el => el.classList.contains('reduced-motion'))).toBe(reduced);
+      if (reduced) await shot('daily-limit');
+      // Browser touch on aria-disabled explains the limit. Playwright's
+      // locator.tap would wait for the control to become enabled.
+      const board = await ui('gate-arena').locator('.forest-board').boundingBox();
+      await page.touchscreen.tap(board.x + 4, board.y + board.height / 2);
+      await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
+      await page.keyboard.press('Escape');
+      await expect(ui('gate-arena')).toBeFocused();
+      for (const id of ['arena', 'journey']) {
+        const gate = ui('gate-' + id);
+        for (let i = 0; i < 8; i++) {
+          const rect = await (i % 2 ? gate : gate.locator('.forest-board')).boundingBox();
+          await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
+          await expect(page.locator('#field-message')).toContainText(id === 'arena' ? 'Сегодня нельзя' : 'в разработке');
+          if (i === 0 && reduced) await shot(id + '-message');
+          if (i === 0) await page.touchscreen.tap(4, 4);
+          else if (i === 1) await page.goBack();
+          else await page.keyboard.press('Escape');
+          await expect(gate).toBeFocused();
+        }
       }
+      await ui('field-action').press('Enter');
+      await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
+      await page.keyboard.press('Escape');
+      await expect(ui('field-action')).toBeFocused();
     }
-    await ui('field-action').press('Enter');
-    await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
-    await page.keyboard.press('Escape');
-    await expect(ui('field-action')).toBeFocused();
     expect(starts).toEqual(['solo']);
   }
   expect(errors).toEqual([]);

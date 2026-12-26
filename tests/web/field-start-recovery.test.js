@@ -59,8 +59,8 @@ test('[Req 15-K] failed reads keep Retry read-only and preserve the authoritativ
     if (url.endsWith('start') || ++reads < 3) throw new Error('offline');
     return fresh;
   });
-  await assert.rejects(start());
-  await assert.rejects(start());
+  await assert.rejects(start(), { unconfirmedStart: true });
+  await assert.rejects(start(), { unconfirmedStart: true });
   await Promise.all([start(), start()]);
   assert.deepEqual(calls, ['/api/game-run/start', '/api/bootstrap', '/api/bootstrap', '/api/bootstrap']);
   assert.deepEqual(screens, ['prep']);

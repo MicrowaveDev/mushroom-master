@@ -43,7 +43,9 @@ export const FieldJournal = {
                 <img :src="stats.activePortraitUrl || fighter.imagePath" class="forest-portrait" alt="">
                 <div><h3>{{ fighter.name[state.lang] }} · {{ t.level }} {{ stats.level || 1 }}</h3>{{ status }}</div>
               </div>
-              <h4>{{ (stats.wins || stats.draws || stats.losses) ? t.homeFieldDrawerStats : copy.noBattles }}</h4>
+              <h4 :class="{ 'profile-characters--empty': !model.playedCharacters.length }">
+                {{ (stats.wins || stats.draws || stats.losses) ? t.homeFieldDrawerStats : copy.noBattles }}
+              </h4>
               <div class="field-values">
                 <div v-for="key in ['wins','draws','losses']" :key="key"><b>{{ stats[key] || 0 }}</b>{{ t[key] }}</div>
               </div>
@@ -69,7 +71,6 @@ export const FieldJournal = {
                 <p>{{ hero.passiveDescription }}</p>
               </details>
             </details>
-            <p v-else class="profile-characters--empty">{{ t.profileCharactersEmpty }}</p>
           </section>
           <section v-if="opened.Season" v-show="tab === 'Season'" class="field-scroll" tabindex="0" :aria-label="t.journalSeason">
             <div class="journal-row journal-rank">
