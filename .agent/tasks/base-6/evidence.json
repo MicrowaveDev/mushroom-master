@@ -1,0 +1,14 @@
+{
+  "base": "51f4c6bd85fae151bb709eeaf9981a93a59b8a78",
+  "task": "BASE-6",
+  "issue": 11,
+  "criteria": {
+    "AC1": {"status":"PASS","proof":["raw/regression.log","raw/regression/base-5/raw/zero.png","raw/regression/base-5/raw/return.png","raw/regression/base-5/raw/continue.png","raw/regression/base-1/raw/390-en.png"]},
+    "AC2": {"status":"PASS","proof":["raw/regression.log","raw/regression/base-1/raw/390-walk.json","raw/regression/base-4/raw/348-plot.png","raw/regression/base-4/raw/1440-plot.png","raw/regression/base-3/raw/348-turn.png","raw/regression/base-3/raw/348-move.png"]},
+    "AC3": {"status":"PASS","proof":["raw/acceptance.log","raw/reopen.png","raw/overlap.png","raw/stock.png","raw/restored-plot.png","raw/regression/base-3/raw/offline.png","raw/regression/base-3/raw/conflict.png"]},
+    "AC4": {"status":"PASS","proof":["raw/acceptance.log","raw/rollback.json","raw/enabled.png","raw/disabled.png","raw/future.png","raw/restored.png"]},
+    "AC5": {"status":"PASS","proof":["raw/unit.log","raw/hashes.log","raw/playback.json","raw/timings.json","raw/regression/base-4/raw/390-state.json","raw/index.html"]},
+    "AC6": {"status":"PASS","proof":["raw/build.log","raw/hashes.log","demo.sh","evidence.md"]}
+  },
+  "external": {"status":"UNKNOWN","reason":"Independent 1x motion critique and coordinator sign-off pending. No physical phone, native Telegram or PostgreSQL verification."}
+}

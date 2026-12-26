@@ -148,6 +148,16 @@ H23 · Current closed pilot (#11)
   under .agent/tasks and the registered home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
+Playable Home · return to a furnished plot (BASE-6, isolated home-field-test)
+  [Req 15-B6/C/D/F/K] Earn the unlock as Thalla, place the lantern on the left and the house on the right.
+  Reload and choose Decorate. Tap the house, try moving it onto the lantern, then Back.
+  Store the lantern. Move the house left, store it and reload. Both items are available again.
+  Place the house on the left and the lantern on the right. Leave the editor.
+  With the pilot off or an unsupported map, check both portals and Arena on the original field.
+  Restore the supported version. Verify the same placements, revision, hero, XP and spores.
+  Start under lag, return and continue. Check for one new run in total.
+  Test and local artwork instructions in .agent/tasks/base-6/evidence.md
+
 Playable Home · first lantern (BASE-5, isolated home-field-test)
   [Req 15-B5/C/I/J/K/M/N] Start as Thalla with zero mycelium. Walk or enter Arena directly.
   Between rounds, Back to Home shows the credited balances and Continue returns to the same round.
