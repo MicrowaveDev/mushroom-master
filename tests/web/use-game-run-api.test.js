@@ -52,7 +52,6 @@ test('useGameRun routes run mutations through the shared route client', async ()
     rotatedBags: [],
     freshPurchases: [],
     fusionRevealQueue: [],
-    sellDragOver: false,
     draggingArtifactId: '',
     draggingItem: null,
     draggingSource: ''
@@ -260,7 +259,6 @@ test('useGameRun applies shared game-run response patches', async () => {
     rotatedBags: [],
     freshPurchases: [],
     fusionRevealQueue: [],
-    sellDragOver: false,
     draggingArtifactId: '',
     draggingItem: null,
     draggingSource: ''

@@ -445,13 +445,12 @@ final CSS, product catalogs, image paths, generated art, and localization.
 | `web/src/pages/RecipesScreen.js` | Wraps core `CatalogPageScreen` around the local artifact catalog browser. | Recipe copy and catalog browser wiring stay local; the page frame is generic. |
 | `web/src/components/ReplayDuel.js` | Wraps core `ReplayDuel`. | Combatant shaping, artifact lookup, loadout projection, visual effects, attribution copy, local fighter/grid rendering stay local. |
 | `web/src/pages/ReplayScreen.js` | Wraps core `ReplayScreen`. | Replay timeline state, route events, reward/currency DTOs, combatant DTOs, and local `ReplayDuel` stay local. |
-| `web/src/components/prep/RunHud.js` | Wraps core `RunHud`. | Run-currency icon/name and Mushroom state mapping stay local. |
-| `web/src/components/prep/SellZone.js` | Wraps core `SellZone`. | Drag state and sell-price copy stay local. |
+| `web/src/components/prep/RunHud.js` | Wraps core `RunHud` in Classic. Both Classic and Workshop use core `BackpackSaleAction`. | Run-currency icon/name and Mushroom state mapping stay local. |
 | `web/src/components/prep/PrepActions.js` | Wraps core `PrepActions`. | Challenge mode, ready/abandon route events, and labels stay local. |
 | `web/src/components/prep/FusionReveal.js` | Wraps core `FusionReveal`. | Artifact lookup, local `ArtifactFigure`, result labels, and reveal queue ownership stay local. |
 | `web/src/components/prep/BackpackZone.js` | Wraps core `BackpackZone`. | Container artifacts, fusion highlights, artifact names, local grid rendering, and placement events stay local. |
 | `web/src/components/prep/InventoryZone.js` | Wraps core `InventoryZone`. | Active-bag chips, placement preview, stat/footer slots, local grids/stats, and drag events stay local. |
-| `web/src/components/prep/ShopZone.js` | Wraps core `ShopZone` plus core `shapeShopItemRows`. | Prices, budget, catalog descriptions, fusion classes, sell-zone bridge, local previews, and route events stay local. |
+| `web/src/components/prep/ShopZone.js` | Wraps core `ShopZone` plus core `shapeShopItemRows`. | Prices, budget, catalog descriptions, fusion classes, local previews, and route events stay local. |
 | `web/src/pages/PrepScreen.js` | Wraps core `PrepScreen` layout shell with slots for existing prep zones and uses core `shapePrepScreenViewState` for neutral prep selectors. | Drag/drop events, shop actions, ready/abandon events, fusion reveal queue mutation, and product grid/art rendering stay local. |
 | `web/src/components/HomeSocialSidebar.js` | Uses core `RecipeList`; other structure remains local. | Telegram sharing, friends/challenges, activity panels, local artifact previews, and social navigation stay local. |
 | `web/src/pages/FusionAnimationLabScreen.js` | Uses core `RecipeCard` / `RecipeList`. | Lab playback state, Mushroom recipe catalog, artifact lookup, local reveal/grid/stat rendering stay local. |

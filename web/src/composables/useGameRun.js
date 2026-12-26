@@ -569,31 +569,6 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     return isFresh ? price : Math.floor(price / 2);
   }
 
-  function onSellZoneDragOver(event) {
-    event.preventDefault();
-    state.sellDragOver = true;
-  }
-
-  function onSellZoneDragLeave() {
-    state.sellDragOver = false;
-  }
-
-  function onSellZoneDrop(event) {
-    event.preventDefault();
-    state.sellDragOver = false;
-    // Prefer the full dragged-instance handle (carries a row id) so the
-    // server can disambiguate duplicates. Fall back to the bare
-    // draggingArtifactId / dataTransfer text for the shop-drag path,
-    // which never has a row id anyway.
-    const target = state.draggingItem
-      || state.draggingArtifactId
-      || event.dataTransfer?.getData('text/plain');
-    if (target) sellRunItemAction(target);
-    state.draggingArtifactId = '';
-    state.draggingItem = null;
-    state.draggingSource = '';
-  }
-
   async function reloadRunLoadout() {
     const api = gameApi();
     const response = await api.request(api.routePath('bootstrap'));
@@ -612,7 +587,6 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     startNewGameRun, resumeGameRun, signalReady,
     receiveChallenge, continueToNextRound, requestAbandonRun, cancelAbandonRun, confirmAbandonRun, loadRunShopOffer, loadRunSummary, loadRunComplete,
     refreshRunShop, sellRunItemAction, buyRunShopItem,
-    getRunRefreshCost, getRunSellPrice, persistRunLoadout, reloadRunLoadout,
-    onSellZoneDragOver, onSellZoneDragLeave, onSellZoneDrop
+    getRunRefreshCost, getRunSellPrice, persistRunLoadout, reloadRunLoadout
   };
 }

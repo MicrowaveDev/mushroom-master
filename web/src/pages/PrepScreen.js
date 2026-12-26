@@ -24,7 +24,6 @@ export const PrepScreen = {
     'container-dragover', 'container-drop',
     'unplace', 'rotate', 'cell-drop', 'inventory-drag-start',
     'buy-run-item', 'refresh-shop',
-    'sell-dragover', 'sell-dragleave', 'sell-drop',
     'signal-ready', 'abandon', 'deactivate-bag', 'rotate-bag', 'bag-chip-drag-start',
     'fusion-reveal-complete'
   ],
@@ -160,9 +159,6 @@ export const PrepScreen = {
     },
     runRefreshCost() {
       return this.prepViewState.runRefreshCost;
-    },
-    runSellPriceLabel() {
-      return this.prepViewState.runSellPriceLabel;
     }
   },
   template: `
@@ -249,7 +245,6 @@ export const PrepScreen = {
           :state="state"
           :t="t"
           :run-refresh-cost="runRefreshCost"
-          :run-sell-price-label="runSellPriceLabel"
           :get-artifact="getArtifact"
           :get-artifact-price="getArtifactPrice"
           :preferred-orientation="preferredOrientation"
@@ -257,9 +252,6 @@ export const PrepScreen = {
           :fusion-candidate-shop-artifact-ids="fusionCandidateShopArtifactIds"
           @buy-run-item="buy"
           @refresh-shop="$emit('refresh-shop')"
-          @sell-dragover="$emit('sell-dragover', $event)"
-          @sell-dragleave="$emit('sell-dragleave')"
-          @sell-drop="$emit('sell-drop', $event)"
         />
       </template>
 

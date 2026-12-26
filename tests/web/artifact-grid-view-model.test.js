@@ -9,7 +9,8 @@ import { FusionReveal } from '../../web/src/components/prep/FusionReveal.js';
 import { StorageZone } from '../../web/src/components/prep/StorageZone.js';
 import { PrepActions } from '../../web/src/components/prep/PrepActions.js';
 import { RunHud } from '../../web/src/components/prep/RunHud.js';
-import { SellZone } from '../../web/src/components/prep/SellZone.js';
+import { createBackpackInteractionState } from '@microwavedev/backpack-game-core/vue/composables';
+import { useMushroomBackpackInteraction } from '../../web/src/composables/useBackpackInteraction.js';
 import { ShopZone } from '../../web/src/components/prep/ShopZone.js';
 import { FusionAnimationLabScreen } from '../../web/src/pages/FusionAnimationLabScreen.js';
 import { artifactFusionRecipes } from '../../app/shared/artifact-fusions.js';
@@ -158,7 +159,7 @@ test('[artifact-grid] backpack zone keeps Mushroom compatibility over core', () 
   assert.match(BackpackZone.template, /<artifact-stat-summary/);
 });
 
-test('[artifact-grid] prep HUD and sell zone keep Mushroom compatibility over core', () => {
+test('[artifact-grid] prep HUD keeps Mushroom compatibility over core', () => {
   const hudPlayer = RunHud.computed.player.call({
     state: { gameRun: { player: { coins: 4, wins: 1, livesRemaining: 3 } } }
   });
@@ -168,10 +169,30 @@ test('[artifact-grid] prep HUD and sell zone keep Mushroom compatibility over co
   assert.deepEqual(labels, { wins: 'Wins', lives: 'Lives' });
   assert.deepEqual(currency, { amount: 4, icon: '\uD83E\uDE99' });
   assert.match(RunHud.template, /currency-class="run-hud-item run-hud-coins"/);
-  assert.deepEqual(SellZone.emits, ['sell-dragover', 'sell-dragleave', 'sell-drop']);
-  assert.equal(SellZone.computed.pricePrefix(), '\uD83E\uDE99');
-  assert.equal(SellZone.computed.inactivePrefix(), '\uD83D\uDCB0');
-  assert.match(SellZone.template, /@dragover="\$emit\('sell-dragover', \$event\)"/);
+});
+
+test('[Req 4-J] backpack menu sells only the selected instance and respects cancellation', async () => {
+  const sold = [];
+  const interaction = useMushroomBackpackInteraction({
+    state: {
+      activeBags: [], builderItems: [], rotatedBags: [],
+      containerItems: [1, 2].map(id => ({ id, artifactId: 'spore_needle' }))
+    },
+    interactionState: createBackpackInteractionState(),
+    getArtifact: () => ({ width: 1, height: 1 }),
+    getSellPrice: () => 1,
+    onSell: item => sold.push(item.id)
+  });
+  interaction.select(1);
+  interaction.cancel();
+  assert.equal(await interaction.sell(), false);
+  assert.deepEqual(sold, []);
+  interaction.select(2);
+  assert.equal(interaction.state.contextMenuOpen, true);
+  assert.equal(interaction.getSellPrice(), 1);
+  assert.equal(await interaction.sell(), true);
+  assert.deepEqual(sold, [2]);
+  assert.equal(interaction.state.contextMenuOpen, false);
 });
 
 test('[artifact-grid] prep actions keep Mushroom compatibility over core', () => {
@@ -252,19 +273,15 @@ test('[artifact-grid] shop zone shapes offer rows through the shared core helper
     state: {
       gameRunShopOffer: ['needle', 'bag'],
       gameRun: { player: { coins: 2 } },
-      sellDragOver: true,
-      draggingArtifactId: 'needle',
       lang: 'en'
     },
     t: {
       shop: 'Shop',
       refreshShop: 'Refresh',
       characterItem: 'Character',
-      bagSlots: 'slots',
-      sellArea: 'Sell here'
+      bagSlots: 'slots'
     },
     runRefreshCost: 3,
-    runSellPriceLabel: '2',
     getArtifact: (id) => catalog.get(id),
     getArtifactPrice: (artifact) => artifact?.price || 0,
     artifactName: ShopZone.methods.artifactName,
@@ -286,19 +303,15 @@ test('[artifact-grid] shop zone shapes offer rows through the shared core helper
 
   const wrapperContext = {
     state: {
-      gameRun: { player: { coins: 2 } },
-      sellDragOver: true,
-      draggingArtifactId: 'needle'
+      gameRun: { player: { coins: 2 } }
     },
     t: {
       shop: 'Shop',
       refreshShop: 'Refresh',
       characterItem: 'Character',
-      bagSlots: 'slots',
-      sellArea: 'Sell here'
+      bagSlots: 'slots'
     },
-    runRefreshCost: 3,
-    runSellPriceLabel: '2'
+    runRefreshCost: 3
   };
   assert.deepEqual(ShopZone.computed.labels.call(wrapperContext), {
     title: 'Shop',
@@ -309,17 +322,9 @@ test('[artifact-grid] shop zone shapes offer rows through the shared core helper
     bagSlots: 'slots'
   });
   assert.equal(ShopZone.computed.refreshDisabled.call(wrapperContext), true);
-  assert.deepEqual(ShopZone.computed.sellZone.call(wrapperContext), {
-    active: true,
-    draggingItemId: 'needle',
-    priceLabel: '2',
-    pricePrefix: '\uD83E\uDE99',
-    inactivePrefix: '\uD83D\uDCB0',
-    inactiveText: 'Sell here'
-  });
+  assert.match(ShopZone.template, /:show-sell-zone="false"/);
   assert.match(ShopZone.template, /CoreShopZone/);
   assert.match(ShopZone.template, /@buy="\$emit\('buy-run-item', \$event\.artifactId\)"/);
-  assert.match(ShopZone.template, /@sell-dragover="\$emit\('sell-dragover', \$event\)"/);
   assert.match(ShopZone.template, /<artifact-grid-board/);
 });
 

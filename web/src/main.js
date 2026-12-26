@@ -189,7 +189,6 @@ const App = {
       pendingAbandonNetPoints: -2,
       startingFirstRun: false,
       startingRun: false,
-      sellDragOver: false,
       actionInFlight: false,
       opponentReady: false,
       sseConnected: true
@@ -1143,8 +1142,6 @@ const App = {
           @unplace="unplaceToContainer($event)" @rotate="rotatePlacedArtifact($event)"
           @cell-drop="onInventoryCellDrop($event)" @inventory-drag-start="onInventoryPieceDragStart($event)"
           @buy-run-item="buyRunShopItem($event)" @refresh-shop="refreshRunShop"
-          @sell-dragover="onSellZoneDragOver($event)" @sell-dragleave="onSellZoneDragLeave"
-          @sell-drop="onSellZoneDrop($event)"
           @signal-ready="signalReady" @abandon="requestPrepExit"
           :tutorial-step="useWorkshop ? tutorialStep : null"
           @dismiss-step="tutorial.dismissCurrent()" @skip-tutorial="tutorial.skipAll()"

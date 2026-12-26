@@ -10,11 +10,11 @@ export const ShopZone = {
   name: 'ShopZone',
   components: { ArtifactGridBoard, CoreShopZone },
   props: [
-    'workshop', 'state', 't', 'runRefreshCost', 'runSellPriceLabel', 'getArtifact',
+    'workshop', 'state', 't', 'runRefreshCost', 'getArtifact',
     'getArtifactPrice', 'preferredOrientation', 'formatArtifactBonus',
     'fusionCandidateShopArtifactIds'
   ],
-  emits: ['buy-run-item', 'refresh-shop', 'sell-dragover', 'sell-dragleave', 'sell-drop'],
+  emits: ['buy-run-item', 'refresh-shop'],
   computed: {
     shopItemRows() {
       return shapeShopItemRows({
@@ -44,16 +44,6 @@ export const ShopZone = {
     },
     refreshDisabled() {
       return !!this.state.actionInFlight || (this.state.gameRun.player?.coins || 0) < this.runRefreshCost;
-    },
-    sellZone() {
-      return {
-        active: !!this.state.sellDragOver,
-        draggingItemId: this.state.draggingArtifactId || '',
-        priceLabel: this.runSellPriceLabel,
-        pricePrefix: '\uD83E\uDE99',
-        inactivePrefix: '\uD83D\uDCB0',
-        inactiveText: this.t?.sellArea
-      };
     }
   },
   methods: {
@@ -134,13 +124,9 @@ export const ShopZone = {
       :refresh-disabled="refreshDisabled"
       :row-class="offerClass"
       :item-attrs="itemDataset"
-      :sell-zone="sellZone"
       :show-sell-zone="false"
       @refresh="$emit('refresh-shop')"
       @buy="$emit('buy-run-item', $event.artifactId)"
-      @sell-dragover="$emit('sell-dragover', $event)"
-      @sell-dragleave="$emit('sell-dragleave')"
-      @sell-drop="$emit('sell-drop', $event)"
     >
       <template #visual="{ row }">
         <artifact-grid-board

@@ -354,6 +354,43 @@ test('[Req 8-A/D, 12-A] H9 isolated challenge reload and opponent ready', async 
   await shot(page,'challenge');
 });
 
+test('[Req 4-J] H9 touch sale cancels without loss, then refunds the item on drop', async ({page,request}) => {
+  const {call, route, open, current} = await setup(page,request,['spore_needle']);
+  const initial = (await current()).player.coins;
+  const item = await call(route+'/buy','POST',{artifactId:'spore_needle'});
+  await open();
+  const stored = page.locator(`.container-item[data-backpack-row-id="${item.id}"]`);
+  const sale = page.getByTestId('backpack-sell-drop-zone');
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type,point) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
+  const dragToSale = async () => {
+    await expect(stored).toBeVisible();
+    const box = await stored.boundingBox();
+    const start = {x:box.x+box.width/2,y:box.y+box.height/2};
+    await send('touchStart',start);
+    await send('touchMove',{x:start.x,y:start.y-40});
+    await expect(sale).toBeVisible();
+    await expect(sale).toHaveText(/· 1$/);
+    await expect(page.locator('.sell-zone')).toHaveCount(0);
+    const target = await sale.boundingBox();
+    await send('touchMove',{x:target.x+target.width/2,y:target.y+target.height/2});
+    await expect(sale).toHaveClass(/backpack-interaction-drop-active/);
+  };
+  const paid = await current();
+  await dragToSale();
+  await send('touchCancel');
+  await expect(sale).toHaveCount(0);
+  const canceled = await current();
+  expect(canceled.loadoutItems).toEqual(paid.loadoutItems);
+  expect(canceled.player.coins).toBe(initial-1);
+  await dragToSale();
+  await send('touchEnd');
+  await expect(stored).toHaveCount(0);
+  const sold = await current();
+  expect(sold.player.coins).toBe(initial);
+  expect(sold.loadoutItems.some(row => row.id === item.id)).toBe(false);
+});
+
 test('[Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-place and sell', async ({page,request})=>{
   await page.setViewportSize({width:348,height:620});
   const {force,current,call,route} = await setup(page,request,['spore_needle']);
