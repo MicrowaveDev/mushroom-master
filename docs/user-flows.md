@@ -1020,6 +1020,9 @@ Step 1: Home or History Screen
   Screenshot: screenshots/08-history.png
   [Req 13-B] One entry per game run. Open its summary, then choose a round.
   Direct /run-summary/:gameRunId keeps its standalone list of replay links.
+  On load failure, keep the address and offer Retry or Home. Ignore responses
+  after leaving the summary. Malformed escapes in profile, run-summary or
+  game-run IDs return Home without starting a run.
 
 H5 · Field Journal (#11)
   [Req 9-G, 13-B–G, 15-M] Menu → Journal. The four controls stay above the
