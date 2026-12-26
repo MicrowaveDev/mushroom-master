@@ -13,6 +13,7 @@ Open the profile using the game ID and compare it with the current game portrait
 
 - `identity` describes the game character’s visible features. Record owner corrections here and keep the [design requirements](../../../docs/design-requirements.md) consistent. Preserve differences between the game portrait and lore where the field contract calls for them.
 - `chibi` describes how to simplify or animate that character. General proportions and rendering rules live in [the common style](../home-field/home-field-style-anchor.json).
+- Keep distinctive pattern landmarks in `identity` and pose instructions in `chibi`. Link each available visual reference here, including [Lomië’s default cap](../../../docs/reference/home-field/lomie-cap.png). Review each skin separately under design §10-E.
 - Both the planning brief and the queue’s portrait prompt combine these fields. Keep scheduling, output format and approval constraints in [the prompt registry](../home-field/home-field-prompts.json). A style update leaves approval state unchanged.
 
 Inspect a brief with `npm run game:home-field:next -- --type=character --id=lomie --include-existing --ignore-review-gate`. For display assets follow the [preview checks](../../../docs/home-field-chibi-style-reference.md#local-preview-quality).

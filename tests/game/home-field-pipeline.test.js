@@ -1933,10 +1933,12 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
     assert.deepEqual([...output.matchAll(/referenced_image_paths = (.+)/g)].map(m => JSON.parse(m[1])), [paths]);
     for (const file of paths) assert.ok(output.includes(fileSha256(file)), file);
     assert.ok(output.includes(style.chibiFit), hero);
+    assert.match(output, /surface patterns fixed to the same landmarks/, hero);
     assert.ok(output.includes(entry.identity), hero);
     assert.ok(output.includes(entry.chibi), hero);
     if (hero === 'lomie') {
       assert.match(output, /oval openings.*milky white.*subtle glow.*escaping spores/);
+      assert.match(output, /same asymmetric cap pattern.*fixed relative to the dome/);
       assert.match(output, /separate scene layer/);
     } else {
       assert.doesNotMatch(output, /milky white|Triple Knot of the Abyss/);

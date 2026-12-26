@@ -12,6 +12,12 @@ For a sketch, interaction study or gallery, decide which renderer the image repr
 
 The reference image for **generation** and the atlas for **display** have different jobs. Thalla’s B concept still governs drawing. ART-Q2 C governs local display. These preview checks grant no production approval.
 
+## Pattern continuity
+
+Apply [§10-E](design-requirements.md#10-group-consistency-rules) to field and combat. Before generation, identify one reference for each skin and view. Record its path, SHA-256 and the order of distinctive spots, holes, stripes or embroidery relative to fixed landmarks. For Lomië compare the [idle cap](reference/home-field/lomie-cap.png) with each visible surface, including during recoil. Use this crop for visual QA. Preserve the required portrait and concept input order in the field pipeline.
+
+Show the idle frame beside each pose at native resolution and enlarged. Then play the sequence and loop at game scale. Follow the surface through rotation and partial occlusion. Moving light may change brightness, never the pattern layout. Record mismatches by frame and correct the source before re-export. Check any mirrored pose against the intended side. Geometry, hashes and prompt tests cannot establish visual continuity.
+
 ## Field-only contract
 
 Thalla, Lomie, Axilin, Kirt, Morga and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected [hero profile](../app/shared/character-styles/). Use the game portrait for likeness and apply recorded design corrections such as [Lomie’s luminous cap openings](design-requirements.md#6-lomië-requirements). Apply [§11](design-requirements.md#11-home-field-chibi-requirements) only on the field.
