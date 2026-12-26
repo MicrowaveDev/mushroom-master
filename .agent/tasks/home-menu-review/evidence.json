@@ -1,0 +1,41 @@
+{
+  "task": "home-menu-review",
+  "revision": "3529ad5dd6dd6ec91830e4d6c1cce7609ec12113",
+  "scope": "Review and prototypes only",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "critique.md",
+        "raw/menu.log",
+        "raw/extras.log",
+        "raw/events.log",
+        "raw/journeys.log",
+        "../../home-field-workspace/home-base-review/menus-3529ad5/checksums.json"
+      ],
+      "command": "npm run game:home-field:preview -- --scope=forest-edge --check",
+      "note": "Local audit instrumentation explained in evidence.md. M17 reproduced on three repeat taps. No fix applied."
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "../../../docs/home-menu-plan.md",
+        "critique.md"
+      ],
+      "session": "01a2b3be-dba6-7262-b6dd-85d1feedae6d"
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "raw/interaction.log",
+        "raw/variants.log",
+        "../../home-field-workspace/home-base-review/menus-3529ad5/compare-topup.png",
+        "../../home-field-workspace/home-base-review/menus-3529ad5/variants/shots/375-A-profile.png",
+        "../../home-field-workspace/home-base-review/menus-3529ad5/variants/shots/375-B-profile.png",
+        "raw/library2.log",
+        "../../home-field-workspace/home-base-review/menus-3529ad5/library-wiki.png"
+      ],
+      "command": "cd .agent/home-field-workspace/home-base-review/menus-3529ad5/variants && node check.cjs"
+    }
+  }
+}

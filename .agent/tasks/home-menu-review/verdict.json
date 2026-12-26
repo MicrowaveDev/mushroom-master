@@ -1,0 +1,7 @@
+{
+  "task": "home-menu-review",
+  "status": "PASS",
+  "scope": "Independent critique, plan and local comparison of two prototypes",
+  "evidence": "evidence.json",
+  "excluded": ["implementation", "live payments", "Telegram WebView", "player testing", "release"]
+}
