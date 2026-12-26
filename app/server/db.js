@@ -6,6 +6,7 @@ import { repoRoot } from '../shared/repo-root.js';
 import { PORTRAIT_VARIANTS } from './game-data.js';
 import { createId, nowIso } from './lib/utils.js';
 import { initModels } from './models/index.js';
+import { definePlayerHomeState } from './models/player-home-state.js';
 
 let state;
 
@@ -81,6 +82,7 @@ async function initSchema(sequelize) {
   }
 
   initModels(sequelize);
+  definePlayerHomeState(sequelize);
   await sequelize.sync();
   await ensurePostSyncIndexes(sequelize);
   await backfillLegacyWalletBalances(sequelize);

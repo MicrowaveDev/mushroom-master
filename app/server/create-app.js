@@ -23,6 +23,7 @@ import {
   createBrowserSessionRedirectHtml
 } from '@microwavedev/backpack-game-core/server';
 import { isWindowFrameId } from '@microwavedev/backpack-game-core/modules/assets';
+import { homeBaseEnabled, readHomeBase, saveHomeBase } from './services/home-base-service.js';
 import { createProfileFrames } from './services/window-frame-service.js';
 import { getChallengeInbox } from './services/player-service.js';
 import { googleAuthConfig } from './google-auth.js';
@@ -894,6 +895,14 @@ export async function createApp({ testFrameCatalog } = {}) {
         }),
         bootstrap: asyncRoute(async (req, res) => {
           const data = await profileRuntimeService.getBootstrap(req.user.id, { profileFrames });
+          if (homeBaseEnabled()) {
+            try {
+              data.homeBase = await readHomeBase(req.user.id);
+            } catch {
+              // An unreadable plot must never block the Arena or become an empty save.
+              log.warn('home_base_read_failed');
+            }
+          }
           res.json({ success: true, data });
         })
       },
@@ -906,6 +915,15 @@ export async function createApp({ testFrameCatalog } = {}) {
       }
     })
   ]);
+
+  app.get('/api/home-base', requireAuth, asyncRoute(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ success: true, data: await readHomeBase(req.user.id) });
+  }));
+
+  app.put('/api/home-base', requireAuth, asyncRoute(async (req, res) => {
+    res.json({ success: true, data: await saveHomeBase(req.user.id, req.body) });
+  }));
 
   app.post(
     '/api/client-events',

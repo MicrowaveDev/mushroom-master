@@ -1,0 +1,7 @@
+{
+  "base": "942f6813b410feacca69db1902fb959c20ae4561",
+  "AC1": { "status": "PASS", "proof": "raw/tests.txt tests 2–5" },
+  "AC2": { "status": "PASS", "proof": "raw/tests.txt test 1, raw/requests.txt 401, 403, 400 and skip" },
+  "AC3": { "status": "PASS", "proof": "raw/tests.txt test 1, raw/requests.txt 200/409 races and injected 500" },
+  "AC4": { "status": "PASS", "proof": "raw/tests.txt test 1, raw/requests.txt disabled 403 and unreadable 409" }
+}
