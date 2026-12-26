@@ -41,7 +41,7 @@ export function chibiIdentity(hero, root = repoRoot) {
     throw new Error(`Expected style for ${hero} with identity and chibi details in ${file}`);
   }
   return [
-    'Design references (do not render text): docs/design-requirements.md §§10-E, 11 and docs/home-field-chibi-style-reference.md#silhouette-review.',
+    'Design references (do not render text): docs/design-requirements.md §§10-E, 11, docs/home-field-chibi-style-reference.md#silhouette-review and docs/character-motion.md#field.',
     `Hero reference: app/shared/character-styles/${hero}.json.`,
     profile.identity.trim(), profile.chibi.trim()
   ].join(' ');

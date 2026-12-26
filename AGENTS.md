@@ -150,6 +150,8 @@ Use transparent_background: true for every new character sheet and retry. Requir
 
 For every character tile batch follow [pattern continuity](docs/home-field-chibi-style-reference.md#pattern-continuity) and design §10-E. Compare the same skin across poses before expanding the batch. Record visible drift as a failed visual check even when geometry passes.
 
+For every chibi study, sheet, retry and recap, give the artist and reviewer the same [motion and state map](docs/character-motion.md) section, view and required slots. Include the relevant pose instructions in the image request. Keep client-only states out of the sheet.
+
 Use the [manual pose prompt](docs/home-field-chibi-style-reference.md#manual-pose-prompt) for hand-written studies. Include the requirements links and their visual instructions in the actual prompt and verify both before generation. For every field chibi and every pose derived from it, including manual studies, retries and handoffs, follow the [silhouette review](docs/home-field-chibi-style-reference.md#silhouette-review) before assessing motion. The coordinator must give the author and independent reviewer the same references, actual prompt and checks under design §§10-E and 11. Record separate verdicts for proportions, markings and motion. A failed or missing likeness review blocks expansion even if movement improves.
 
 The following queue and 64px requirements apply to **production field sprite proofs**.

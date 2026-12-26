@@ -23,6 +23,8 @@ Apply this check to each short study as well as a full sheet. Keep the field cha
 
 ### Manual pose prompt
 
+Select [field](character-motion.md#field) or [arena](character-motion.md#arena) first. Give the same section to the reviewer. Use its section link, facing and requested pose descriptions in slot order. Leave out unrelated states.
+
 For a local field study, run this from the product root with the actual hero ID. Paste the output **into the image prompt**, then append only the pose and layout instructions. Keep the references and visual rules together. The image model cannot inspect local Markdown. Production sheets still follow the queue.
 
 ```sh
@@ -35,7 +37,7 @@ console.log(chibiIdentity(process.argv[2]), style.chibiFit);
 JS
 ```
 
-For a combat study retain the design references, identity, silhouette and marking rules. Replace field movement, camera and export instructions with the agreed arena pose, view and 128 px export. Before calling the tool, check the exact prompt against the applicable output. Set `transparent_background: true` on the call. The reviewer compares the saved request with the output and checks the actual attachments. Missing references, abbreviated rules or conflicting pose directions require correction before proceeding.
+For a combat study retain the design references, identity, silhouette and marking rules. Change the motion link to `docs/character-motion.md#arena`. Replace field movement, camera and export instructions with the agreed arena pose, view and 128 px export. Before calling the tool, check the exact prompt against the applicable output. Set `transparent_background: true` on the call. The reviewer compares the saved request with the output and checks the actual attachments. Missing references, abbreviated rules or conflicting pose directions require correction before proceeding.
 
 ## Pattern continuity
 

@@ -132,6 +132,8 @@ Last verified against source materials: 2026-04-13.
 
 ## 11. Home Field Chibi Requirements
 
+See the [shared motion and state map](character-motion.md) for field and arena slots and separate recap illustrations.
+
 - **11-A.** All six heroes follow [the field style standard](home-field-chibi-style-reference.md). Keep the top of the head visible and feet planted in the elevated camera.
 - **11-B.** Soft hand-drawn elevated 2.5D field chibi with childlike features, a youthful rounded face and expressive eyes in the hero’s own portrait color. Head about half the visible height, overall width roughly 60–65% of height excluding accessories (guides only). Slim body, visible waist, readable arms and both legs, planted feet, simple masses and a warm dark outline. Target 80 CSS px visible height on mobile, check 76–92 CSS px with 64x64 frames. The temporary 52px mushroom sets no scale. Preserve age and appearance outside Home Field.
   - Apply the [silhouette review](home-field-chibi-style-reference.md#silhouette-review) to manual studies, retries and derived combat poses. Compare apparent age, face, head size and leg length at the same visible height before evaluating gait. A successful step cannot compensate for a more mature or elongated silhouette.

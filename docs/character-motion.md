@@ -1,0 +1,60 @@
+# Character motion and states
+
+Use this map for all heroes and skins. It describes the slots the game consumes. Keep appearance in the [hero profile](../app/shared/character-styles/), [design §§10-E, 11–12](design-requirements.md) and [style reference](home-field-chibi-style-reference.md). Update this map with any change to slot order, facing or state selection.
+
+## Handoff
+
+Give the artist and independent reviewer the same section link, hero ID, skin, view, required slots in order, reference paths and SHA-256 hashes. Specify whether the job is a short study or a complete export. Follow the [manual prompt and comparison procedure](home-field-chibi-style-reference.md#manual-pose-prompt) for sprite studies. Keep the existing attachment order. This document is text guidance.
+
+In the actual image request include the section path and spell out only the relevant poses, anchors and layout. The model cannot open repository links. For a study use only the requested subset. For sprite jobs set `transparent_background: true`, inspect raw alpha and keep ground shadows, particles, UI, arrows and text out of the art. Preserve the same face, head size, costume markings, accessory hand and foot baseline.
+
+## Field
+
+[Runtime](../web/src/home-field/mountField.js) · [production contract](home-field-chibi-candidate-contract.md) · [design §11](design-requirements.md)
+
+One transparent 512×256 sheet. Four rows of eight 64×64 cells. Zero-based rows face down, up, left and right respectively. Keep the elevated view even in profile. The 128 px ART-Q2 C comparison sheet is a local reference.
+
+| Slots per row | Draw | Check in motion |
+| --- | --- | --- |
+| 0, 1 · idle | Planted stance, then a gentle 1–3 px bob | Both feet remain grounded. No crouch or identity change. |
+| 2–7 · walk | First foot contacts, weight passes over it, opposite foot contacts, weight passes back. Use two holds or in-betweens as needed. | Both legs take the lead. The free arm counters the step. Keep the carrying hand attached. Check the wrap from 7 to 2. |
+
+For a four-pose side study ask for those four walk beats in order, with the same camera and scale. Shorten the stride if the torso or legs lengthen. Check feet and knees independently of prop sway. A study does not authorize a full sheet.
+
+The player selects the row by facing and switches between idle and walk. Turning, stopping, arrival, camera movement and reduced motion require no extra cells. Preview the actual loops at 600 ms per idle frame and 150 ms per walking frame. Verify every direction on the field before accepting a complete sheet.
+
+## Arena
+
+[Sheet registry](../web/src/home-field/duel/sheets.js) · [state selection](../web/src/home-field/ArenaScene.js) · [animation](../web/src/home-field/arena.css)
+
+One transparent 640×128 strip per supported view. Five 128×128 cells with feet aligned to y=124. Face the opponent. The pilot registers [Thalla on the left](../web/src/home-field/duel/thalla.png) and [Lomie on the right](../web/src/home-field/duel/lomie.png), default skins. Verify the actual side before reuse. Preserve asymmetric markings and grips.
+
+| Slot | Draw in this order |
+| --- | --- |
+| 0 · idle | Balanced ready stance, feet planted. |
+| 1 · wind | Shift weight back, prepare the striking arm or weapon. |
+| 2 · contact | Extend toward the opponent, keep the same body proportions. The client moves the actor across the stage. |
+| 3 · guard | Brace and cover the body, without a wounded expression. |
+| 4 · recoil | React away from the hit with visible weight transfer. |
+
+| Game state | Existing poses and presentation |
+| --- | --- |
+| Ready, waiting | Idle. |
+| Attack | Wind, contact, wind, idle. Reuse the return poses. |
+| Full block | Guard, then idle. No recoil. |
+| Partial block with damage | Guard, recoil, idle. |
+| Damage without block | Recoil, idle. |
+| Stun, skipped turn | Status belongs to the affected fighter. A skipped turn has no attack. |
+| Item activation, retaliation, status effects | The client places effects, icons and damage on the appropriate fighter. No extra sprite. |
+| Pause, seek, reduced motion, high speed | Reuse the event poses. Check the full attack at 2×, shorter movement at 4× and static outcome at 8× with normal playback settings. |
+| Win, loss, draw | The scene styles the existing idle pose. No additional ending cells. |
+
+Review both attack directions and the return to idle in the actual replay. A fighter changing sides as an attacker does not require swapping sheet slots.
+
+## Run recap
+
+Follow the [recap workflow](run-recap-chibi.md) for two standalone illustrations per hero, `cleared` and `eliminated`. Use its pose, composition and reference rules. These images never occupy field or battle slots.
+
+## Review
+
+Return the exact prompt, ordered sources, raw output, exported slots where applicable and a comparison at game size. Record separate verdicts for silhouette and apparent age, markings and equipment, and movement or still pose. For studies identify untested directions. A missing required pose, repeated support leg, sliding foot or visible identity drift blocks expansion. Follow the [silhouette review](home-field-chibi-style-reference.md#silhouette-review) before approving another batch.

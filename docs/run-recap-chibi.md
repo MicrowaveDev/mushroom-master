@@ -4,6 +4,8 @@
 
 ## Before generating
 
+Share the [recap state mapping](character-motion.md#run-recap) with the artist and reviewer. Include the selected outcome and its pose directions in the actual prompt.
+
 Check the hero’s [game profile](../app/shared/character-styles/) for identity details and corrections. Follow the pose directions below for the recap.
 
 1. Resolve the hero ID and open the actual game portrait in [portraits](../web/public/portraits/) with view_image. Consult the [design requirements](design-requirements.md) and [character prompt template](character-image-prompt-template.md). Record visible identity anchors, including the silhouette, face, hair, ears, skin, iris colour, fungal features, costume, materials and personal accessory.

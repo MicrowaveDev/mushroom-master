@@ -1766,6 +1766,7 @@ test('[11-C] Thalla identity is shared by both rendered prompts', () => {
   assert.ok(recovery.portraitPrompt.includes(identity));
   assert.ok(recovery.portraitPrompt.includes('docs/design-requirements.md §§10-E, 11'));
   assert.ok(recovery.portraitPrompt.includes('docs/home-field-chibi-style-reference.md#silhouette-review'));
+  assert.ok(recovery.portraitPrompt.includes('docs/character-motion.md#field'));
   assert.match(recovery.portraitPrompt, /transparent_background: true/);
   assert.doesNotMatch(queue.stdout, /#ff00ff|--chroma-key|transparent_background: false/i);
   assert.deepEqual(recovery.referenced_image_paths, [
