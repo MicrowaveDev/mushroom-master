@@ -1,0 +1,6 @@
+{
+  "AC1": {"status":"PASS","proof":["raw/348-inventory.png","raw/348-house.png","raw/348-blocked.png","raw/1440-drag.png"]},
+  "AC2": {"status":"PASS","proof":["raw/editor.log","raw/348-focus.png","raw/390-corner.png","raw/348-turn.png","raw/conflict.png","raw/348-reentry.png"]},
+  "AC3": {"status":"PASS","proof":["raw/pilot/editor.log","raw/store.log","raw/store/348-1-cards.json","raw/store/348-0-cards.json","raw/index.html"]},
+  "AC4": {"status":"PASS","proof":["raw/unit.log","raw/build.log"]}
+}

@@ -22,16 +22,43 @@ function covers(p, { col, row }) {
   return col >= p.col && col < p.col + cols && row >= p.row && row < p.row + rows;
 }
 
+// Match the two pilot silhouettes when the private art fixture is absent.
+function emblem(body) {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" ' +
+    'fill="#ffdb73" stroke="#643a20" stroke-width="2">' + body + '</svg>';
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+const emblems = {
+  mushroom_house: emblem('<rect x="9" y="18" width="30" height="25" rx="6"/>' +
+    '<path fill="#68351f" d="M19 43V32a5 5 0 0 1 10 0v11Z"/><path fill="#b64925" d="M3 20Q24-12 45 20Q24 27 3 20Z"/>'),
+  mushroom_lantern: emblem('<rect x="16" y="13" width="16" height="28" rx="5"/>' +
+    '<ellipse cx="24" cy="12" rx="14" ry="7" fill="#b64925"/><path d="M12 41H36"/>')
+};
+
 export const BaseEditor = {
   props: ['base', 'field', 'copy', 'sessionKey', 'bounds', 'firstLantern', 'shop', 'fitting'],
   emits: ['close', 'sync'],
   data: () => ({
     cells, covers, grid, cursor: 0, selected: '', moving: false, target: null, message: '',
-    pending: false, uncertain: null, returning: false, depth: 0
+    flash: null, pending: false, uncertain: null, returning: false, depth: 0
   }),
   computed: {
     trying() { return this.shop && !this.shop.offer.owned && this.selected === this.shop.offer.id; },
     stock() { return availableObjects(this.base); },
+    outlines() {
+      if (!this.target) return this.base.placements;
+      return this.base.placements.filter(item => !cells.some(c => covers(item, c) && covers(this.target, c)));
+    },
+    inventory() { return [...this.stock, ...this.base.placements.map(p => p.objectId)]; },
+    available() {
+      if (!this.aiming) return [];
+      const foot = this.field.foot();
+      return cells.map(c => !placementError([...this.remaining, { objectId: this.selected, ...c }],
+        foot, this.shop?.offer.id));
+    },
+    warning() {
+      return !!this.problem || ['conflict', 'retry', 'check', 'closed', 'declined', 'unknown'].includes(this.message);
+    },
     placed() { return this.base.placements.find(p => p.objectId === this.selected); },
     aiming() { return this.selected && (!this.placed || this.moving); },
     remaining() { return this.base.placements.filter(p => p.objectId !== this.selected); },
@@ -52,7 +79,7 @@ export const BaseEditor = {
   mounted() {
     this.field.edit(true);
     this.resize = new ResizeObserver(() => {
-      this.pointer = null;
+      this.cancelDrag();
       this.$nextTick(() => {
         if (!this.disposed && (this.selected || this.$refs.frame.contains(document.activeElement))) this.reveal();
       });
@@ -79,12 +106,14 @@ export const BaseEditor = {
   },
   beforeUnmount() {
     this.disposed = true;
+    clearTimeout(this.flashTimer);
     this.resize.disconnect();
     window.removeEventListener('popstate', this.pop, true);
     this.telegram?.offClick(this.back);
     this.telegram?.hide();
   },
   methods: {
+    icon(id) { return this.field.icon(id) || emblems[id]; },
     push() {
       try {
         history.pushState({ ...history.state, plot: this.token }, '');
@@ -93,6 +122,7 @@ export const BaseEditor = {
     },
     back() {
       if (this.pending || this.returning) return;
+      if (this.pointer?.object && this.dragged) return this.cancelDrag();
       if (this.depth && history.state?.plot === this.token) {
         this.returning = true;
         history.back();
@@ -101,12 +131,17 @@ export const BaseEditor = {
     pop(event) {
       event.stopImmediatePropagation();
       this.depth = Math.max(0, this.depth - 1);
+      if (this.pointer?.object && this.dragged) {
+        this.push();
+        return this.cancelDrag();
+      }
       if (this.pending) return this.push();
       this.returning = false;
       this.restore();
     },
     restore() {
       if (!this.selected) return this.$emit('close', this.message === 'closed');
+      this.pointer = null;
       this.selected = '';
       this.moving = false;
       this.uncertain = this.target = null;
@@ -114,25 +149,75 @@ export const BaseEditor = {
       if (!['conflict', 'saved', 'closed'].includes(this.message)) this.message = '';
       this.focusStart();
     },
-    startPan(event) {
-      if (!event.isPrimary || event.button !== 0) return;
+    startPan(event, card) {
+      if (!event.isPrimary || event.button !== 0 || this.pointer) return;
       event.preventDefault();
-      event.target.setPointerCapture(event.pointerId);
+      const cell = event.target.closest('[data-cell]');
+      const index = cell ? Number(cell.dataset.cell) : -1;
+      const item = index >= 0 && this.occupant(index);
+      const id = card || (item && (!this.aiming || item.objectId === this.selected) && item.objectId);
       this.dragged = false;
-      this.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      this.pointer = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        object: !this.locked && id,
+        original: { selected: this.selected, moving: this.moving, cursor: this.cursor,
+          message: this.message, target: this.target },
+        focus: document.activeElement?.dataset.testid,
+        col: item ? cells[index].col - item.col : 0,
+        row: item ? cells[index].row - item.row : 0
+      };
+      event.target.setPointerCapture(event.pointerId);
     },
     pan(event) {
-      if (this.pointer?.id !== event.pointerId) return;
-      const dx = event.clientX - this.pointer.x;
-      const dy = event.clientY - this.pointer.y;
-      if (!this.dragged && Math.hypot(dx, dy) < 6) return;
+      const p = this.pointer;
+      if (p?.id !== event.pointerId) return;
+      const dx = event.clientX - p.x;
+      const dy = event.clientY - p.y;
+      if (!this.dragged && Math.hypot(dx, dy) < 7) return;
+      if (!this.dragged && p.object) {
+        // The card disappears on selection. Keep the gesture on the stable root.
+        this.$el.setPointerCapture(p.id);
+        if (!this.selected || this.selected !== p.object) this.select(p.object, true);
+        this.moving = !!this.placed;
+      }
       this.dragged = true;
-      this.pointer.x = event.clientX;
-      this.pointer.y = event.clientY;
-      this.field.pan(dx, dy);
+      p.x = event.clientX;
+      p.y = event.clientY;
+      if (!p.object) return this.field.pan(dx, dy);
+      const hit = document.elementFromPoint(p.x, p.y)?.closest('[data-cell]');
+      const cell = hit && cells[Number(hit.dataset.cell)];
+      const i = cell ? cells.findIndex(c => c.col === cell.col - p.col && c.row === cell.row - p.row) : -1;
+      if (i >= 0) {
+        if (this.cursor !== i || !this.target) this.choose(i);
+      } else {
+        this.target = null;
+        this.field.preview(null);
+      }
+    },
+    cancelDrag() {
+      const p = this.pointer;
+      this.pointer = null;
+      if (!p?.object || !this.dragged) return;
+      Object.assign(this, p.original);
+      this.$nextTick(() => {
+        if (this.disposed) return;
+        const previous = [...this.$el.querySelectorAll('button')].find(el => el.dataset.testid === p.focus);
+        previous?.focus({ preventScroll: true });
+      });
+      this.field.preview(this.problem === 'outside_grid' ? null : this.target);
     },
     endPan(event) {
-      if (this.pointer?.id === event.pointerId) this.pointer = null;
+      if (this.pointer?.id !== event.pointerId) return;
+      if (event.type === 'pointercancel') return this.cancelDrag();
+      if (this.dragged && this.pointer.object) {
+        this.pan(event);
+        if (!this.target) return this.cancelDrag();
+        // Only a completed drop adds a Back step. Cancellation restores the
+        // old draft without an asynchronous history traversal.
+        if (!this.pointer.original.selected) this.push();
+        this.$nextTick(this.focusCell);
+      }
+      this.pointer = null;
     },
     reveal() {
       const area = this.$refs.frame.getBoundingClientRect();
@@ -160,33 +245,36 @@ export const BaseEditor = {
     focusStart() {
       this.$nextTick(() => {
         if (this.message === 'closed') this.$refs.back.focus();
-        else if (this.$refs.stock?.length) this.$refs.stock[0].focus();
+        else if (this.stock.length) this.$el.querySelector('.base-card').focus();
         else this.focusCell();
       });
     },
     occupant(i) { return this.base.placements.find(p => covers(p, cells[i])); },
     cellStyle(i) {
       const c = cells[i];
-      const style = { gridColumn: c.col + 1, gridRow: c.row + 1 };
-      const saved = this.occupant(i);
-      // Keep each square interactive, but don't draw seams over the saved roof.
-      if (saved && !(this.target && covers(this.target, c))) {
-        const { cols, rows } = footprint(saved.objectId);
-        if (c.col > saved.col) style.borderLeftWidth = 0;
-        if (c.col < saved.col + cols - 1) style.borderRightWidth = 0;
-        if (c.row > saved.row) style.borderTopWidth = 0;
-        if (c.row < saved.row + rows - 1) style.borderBottomWidth = 0;
-      }
-      return style;
+      return { gridColumn: c.col + 1, gridRow: c.row + 1 };
     },
-    select(id) {
+    outline(item) {
+      const { cols, rows } = footprint(item.objectId);
+      return {
+        gridColumn: (item.col + 1) + ' / span ' + Math.min(cols, grid.cols - item.col),
+        gridRow: (item.row + 1) + ' / span ' + Math.min(rows, grid.rows - item.row)
+      };
+    },
+    select(id, dragging = false) {
       if (this.locked) return;
+      this.flash = null;
       this.message = '';
-      if (!this.selected) this.push();
+      if (!this.selected && !dragging) this.push();
       this.selected = id;
       this.moving = false;
       this.target = null;
       this.field.preview(null);
+      if (dragging) return;
+      if (this.placed) {
+        this.cursor = cells.findIndex(c => covers(this.placed, c));
+        this.$nextTick(this.reveal);
+      }
       this.$nextTick(() => this.$refs.move ? this.$refs.move.focus() : this.focusCell());
     },
     move() {
@@ -238,26 +326,38 @@ export const BaseEditor = {
       this.pending = false;
       this.uncertain = result === 'check' ? sent : null;
       this.message = result;
+      if (result === 'saved' && this.target) {
+        clearTimeout(this.flashTimer);
+        this.flash = this.target;
+        this.flashTimer = setTimeout(() => { this.flash = null; }, 850);
+      }
       if (result === 'saved' || result === 'conflict') this.$emit('sync', state);
       if (['saved', 'conflict', 'closed'].includes(result)) this.back();
       else this.$nextTick(() => this.$refs.confirm?.focus());
     }
   },
   template: `
-    <section class="base-editor" data-testid="base-editor" :aria-label="copy.open" @keydown.enter="$event.repeat && $event.preventDefault()">
-      <div class="base-frame" data-testid="base-frame" ref="frame" @pointerdown="startPan" @pointermove="pan"
-        @pointerup="endPan" @pointercancel="endPan">
+    <section class="base-editor" data-testid="base-editor" @pointermove="pan" @pointerup="endPan" @pointercancel="endPan"
+      @lostpointercapture.self="cancelDrag" :aria-label="copy.open" @keydown.enter="$event.repeat && $event.preventDefault()">
+      <div class="base-frame" data-testid="base-frame" ref="frame" @pointerdown="startPan($event)">
         <div class="base-grid" :style="[bounds, { '--cols': grid.cols, '--rows': grid.rows }]" @keydown="arrow">
           <button v-for="(c,i) in cells" :key="i" ref="cell" :tabindex="cursor === i ? 0 : -1"
-            :style="cellStyle(i)" :data-testid="'base-cell-' + i" :aria-disabled="locked"
+            :data-cell="i" :style="cellStyle(i)" :data-testid="'base-cell-' + i" :aria-disabled="locked"
             :aria-label="copy.cell + ' ' + (c.col+1) + ', ' + (c.row+1) + ' · ' + (copy[occupant(i)?.objectId] || copy.free)"
-            :class="{ mark: target && covers(target,c), invalid: problem, chosen: placed && !moving && covers(placed,c) }"
+            :class="{ mark: target && covers(target,c), occupied: occupant(i), available: available[i] }"
             @focus="cursor === i && reveal()" @click="choose(i, $event)"></button>
+          <span v-for="item in outlines" :key="item.objectId" class="base-outline"
+            :class="{ chosen: item === placed && !moving, flash: flash?.objectId === item.objectId }"
+            :style="outline(item)"></span>
+          <span v-if="target" class="base-outline draft" :class="{ invalid: problem }" :style="outline(target)"></span>
         </div>
       </div>
-      <div class="base-tray">
+      <div class="base-tray" :class="{ warning }">
         <div role="status" data-testid="base-status">{{ hint }}</div>
         <div class="base-actions">
+          <div v-if="selected" class="base-current" :title="copy[selected]">
+            <img :src="icon(selected)" :alt="copy[selected]" draggable="false">
+          </div>
           <button v-if="uncertain" ref="confirm" data-testid="base-check" :disabled="pending" @click="save">{{ copy.verify }}</button>
           <button v-else-if="trying" ref="confirm" data-testid="base-buy" class="primary"
             :disabled="locked || !target || !!problem || !shop.affordable" @click="purchase">{{ shop.buyLabel }}</button>
@@ -269,9 +369,14 @@ export const BaseEditor = {
             <button ref="confirm" data-testid="base-store" :disabled="locked" @click="save">{{ copy.store }}</button>
           </template>
           <template v-else>
-            <button v-for="id in stock" ref="stock" :key="id" :disabled="locked" :data-testid="'base-' + id" @click="select(id)">{{ copy[id] }}</button>
+            <button v-for="id in inventory" :key="id" :disabled="locked" class="base-card"
+              :class="{ installed: !stock.includes(id) }" :aria-label="copy[id] + ' · ' + (stock.includes(id) ? copy.stock : copy.onPlot)"
+              :data-testid="(stock.includes(id) ? 'base-' : 'base-installed-') + id"
+              @pointerdown="startPan($event, id)" @click="select(id)">
+              <img :src="icon(id)" alt="" draggable="false">{{ copy[id] }}
+            </button>
           </template>
-          <button ref="back" data-testid="base-back" :disabled="pending || returning" @click="back">{{ selected ? copy.cancel : copy.done }}</button>
+          <button ref="back" :class="{ primary: !selected }" data-testid="base-back" :disabled="pending || returning" @click="back">{{ selected ? copy.cancel : copy.done }}</button>
         </div>
       </div>
     </section>

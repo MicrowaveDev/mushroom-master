@@ -207,16 +207,20 @@ Playable Home · estate artwork and Journal (BASE-4, isolated home-field-test)
   Local review and isolated ports: .agent/tasks/base-4/evidence.md
   Screenshots: .agent/tasks/base-8b/raw/art/{348,390,1440}-{editor,plot,journal}.png
 
-Playable Home · estate editor (BASE-3, pilot)
+Playable Home · estate editor (BASE-9, pilot)
   [Req 15-B3/H/I/J/K/M] With HOME_FIELD_ENABLED=true and HOME_BASE_PILOT=1, open /home
   as Thalla after earning mycelium. Start or resume directly, or choose Decorate.
   Choose Lantern, a cell, then Place. Move a lantern away from the door to fit the House.
+  Drag a card or a placed item to preview its footprint. Drop outside or interrupt
+  the drag to restore the previous selection. Only Place commits a new position.
   Select an existing item to Move or Store it. Use arrows, Enter and Tab to confirm.
   Back or Escape cancels the draft, then returns to walking. Check the door and both gates.
   Disconnect during save, check the draft and retry only after rereading the plot.
   Reload or change language to verify the last saved placement.
   Test: HOME_FIELD_ENABLED=true HOME_BASE_PILOT=1 PLAYWRIGHT_SPEC=home-base-editor.spec.js npm run game:test:e2e
-  Screenshots: .agent/tasks/base-8b/raw/{348,375,390,1280,1440}-{home,plot,move}.png
+  Screenshots: .agent/tasks/base-9/raw/pilot/{348,375,390,1280,1440}-{home,plot,move}.png
+  Local art fixture: bash .agent/tasks/base-9/test.sh
+  Screenshots: .agent/tasks/base-9/raw/{348,390,1440}-{inventory,blocked,drag,house,reentry}.png
 
 Playable Home · estate walk (BASE-1, isolated home-field-test only)
   [Req 15-B/H/I/R2] Select Thalla and opt in with window.fieldEstate = true before loading /home?field=1.

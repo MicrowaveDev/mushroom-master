@@ -1,3 +1,4 @@
+import { useEstateArt } from './home-base-art.js';
 import path from 'node:path';
 import { open } from './home-base-fixture.js';
 import { test, expect } from '@playwright/test';
@@ -5,12 +6,15 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw');
+const raw = path.join(repoRoot, '.agent/tasks/base-9/raw', process.env.HOME_BASE_ART === '1' ? '' : 'pilot');
 const lamp = 'mushroom_lantern';
 const house = 'mushroom_house';
 const endpoint = '/api/home-base';
 test.skip(process.env.HOME_BASE_PILOT !== '1' || process.env.HOME_FIELD_ENABLED !== 'true', 'Requires both pilot flags');
 test.use({ hasTouch: true });
+test.beforeEach(async ({ page }) => {
+  if (process.env.HOME_BASE_ART === '1') await useEstateArt(page);
+});
 
 async function visibleGrid(page, ui, target, actions = ['place']) {
   const geometry = await page.getByTestId(/^base-cell-/).evaluateAll(buttons => {
@@ -457,3 +461,108 @@ test('[Req 15-B3/C/K] cancel an active approach, then start and resume in one ac
   await waitForPrepReady(page);
   expect(starts).toEqual(['solo']);
 });
+
+for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
+  test('[Req 15-B3] drag inventory and move a saved footprint at ' + width, async ({ page, request }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: width === 348 ? 'reduce' : 'no-preference' });
+    const { ui, read, frame } = await open(page, request);
+    if (width === 348) await page.addStyleTag({ content: 'html{font-size:125%!important}' });
+    const shot = async (name, description) => {
+      const icons = page.locator('.base-actions img');
+      await expect(icons.first()).toBeVisible();
+      expect(await icons.evaluateAll(async imgs => {
+        await Promise.all(imgs.map(img => img.decode()));
+        return imgs.every(img => img.naturalWidth > 0 && !img.src.startsWith('blob:'));
+      })).toBe(true);
+      await captureScreenshot(page, raw, width + '-' + name + '.png', { description });
+    };
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
+    const center = async id => {
+      const r = await ui(id).boundingBox();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    async function drag(from, to, end = 'drop') {
+      const a = await center(from);
+      const b = await center(to);
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (width === 1440) {
+        await page.mouse.move(a.x, a.y);
+        await page.mouse.down();
+        await page.mouse.move(b.x, b.y, { steps: 8 });
+        if (end === 'cancel') {
+          await ui('editor').evaluate(el => el.releasePointerCapture(1));
+          await page.mouse.move(b.x + 2, b.y);
+        }
+        await page.mouse.up();
+      } else {
+        await touch('touchStart', a);
+        await touch('touchMove', mid);
+        await touch('touchMove', b);
+        if (end === 'turn') {
+          await page.setViewportSize({ width: height, height: width });
+          await expect(ui(house)).toBeFocused();
+          await page.setViewportSize({ width, height });
+        }
+        await touch(end === 'drop' ? 'touchEnd' : 'touchCancel');
+      }
+    }
+    await ui('open').tap();
+    await expect(ui(lamp)).toBeFocused();
+    await shot('inventory', 'Drag either item or finish decorating with Done');
+    await drag(lamp, 'cell-0', 'cancel');
+    await expect(ui(lamp)).toBeFocused();
+    await expect(ui('back')).toHaveText('Готово');
+    await drag(lamp, 'cell-0');
+    await expect(ui('place')).toBeEnabled();
+    await expect(ui('cell-0')).toHaveClass(/mark/);
+    expect((await read()).revision).toBe(0);
+    expect((await frame()).walls).not.toContain(lamp);
+    await ui('place').tap();
+    await expect(page.locator('.base-outline.flash')).toHaveCSS('animation-name', width === 348 ? 'none' : 'base-settle');
+    await expect(ui(house)).toBeFocused();
+    const saved = await read();
+    const depth = await page.evaluate(() => history.length);
+    for (const end of width === 348 ? ['cancel', 'outside', 'turn'] : ['cancel', 'outside']) {
+      await drag('cell-0', end === 'outside' ? 'back' : 'cell-3', end === 'outside' ? 'drop' : end);
+      await expect(ui(house)).toBeFocused();
+      await expect(ui('back')).toHaveText('Готово');
+      await expect(ui('cell-0')).toHaveAttribute('tabindex', '0');
+      expect(await page.evaluate(() => history.length)).toBe(depth);
+      expect(await read()).toEqual(saved);
+    }
+    await drag(house, 'cell-0');
+    await expect(ui('place')).toBeDisabled();
+    await expect(ui('status')).toHaveText('Место занято');
+    await shot('blocked', 'A single blocked house footprint overlaps the lantern, placement disabled');
+    await page.goBack();
+    await expect(ui(house)).toBeFocused();
+    await drag('cell-0', 'cell-3');
+    await expect(ui('cell-3')).toHaveClass(/mark/);
+    await drag('cell-0', 'cell-2', 'cancel');
+    await expect(ui('cell-3')).toBeFocused();
+    await expect(ui('cell-3')).toHaveClass(/mark/);
+    await shot('drag', 'Lantern dragged to a new cell with the saved position still visible');
+    expect(await read()).toEqual(saved);
+    await ui('place').tap();
+    await expect(ui(house)).toBeFocused();
+    expect((await read()).placements).toEqual([{ objectId: lamp, col: 9, row: 0 }]);
+    await drag(house, 'cell-0');
+    await expect(ui('place')).toBeEnabled();
+    await ui('place').tap();
+    await expect(ui('back')).toHaveText('Готово');
+    await drag('cell-7', 'cell-8');
+    await expect(ui('cell-1')).toHaveClass(/mark/);
+    await expect(ui('place')).toBeEnabled();
+    await shot('house', 'Lower right grab keeps the house anchored to the same corner');
+    await page.goBack();
+    await expect(ui('back')).toHaveText('Готово');
+    await page.goBack();
+    await expect(ui('open')).toBeFocused();
+    await ui('open').tap();
+    await expect(ui('cell-0')).toHaveAccessibleName(/Домик/);
+    await shot('reentry', 'Only confirmed placements remain after Back and re-entry');
+    await cdp.detach();
+  });
+}

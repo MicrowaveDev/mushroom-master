@@ -16,13 +16,15 @@ export function prepare(atlas) {
   sheet.frames.forEach(({ frame }, i) => Object.assign(frame, { x: i % 8 * 128, y: Math.floor(i / 8) * 128, w: 128, h: 128 }));
 }
 
+export const icon = id => '/__estate__/' + id + '.png';
+
 export function preload(scene) {
   const trees = window.estateForest
     ? ['spruce_01', 'spruce_02', 'birch_01', 'birch_02', 'willow_01', 'willow_02'] : [];
   for (const id of [...Object.keys(props), ...trees]) {
     if (id === 'oyster_bench' && !window.estateShop) continue;
     scene.game.fieldAssets.critical.add(id);
-    scene.load.image(id, '/__estate__/' + id + '.png');
+    scene.load.image(id, icon(id));
   }
 }
 

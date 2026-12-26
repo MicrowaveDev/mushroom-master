@@ -438,6 +438,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
   return { dispose, cover,
     edit: editing => game.edit(editing),
     pan: (dx, dy) => game.pan(dx, dy),
+    icon: id => assets.art?.icon(id),
     preview: p => game.yard.preview(p),
     guide: visible => game.yard?.guide(visible),
     apply: placements => game.yard.apply(placements),

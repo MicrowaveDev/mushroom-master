@@ -48,19 +48,49 @@
   grid-template-rows: repeat(var(--rows), 1fr);
 }
 .field-shell .base-grid button {
-  border: 1px solid #fff4c2b8;
+  border: 0;
   border-radius: 0;
-  background: #14281a30;
+  background: #19352215;
   padding: 0;
-  box-shadow: none;
+  box-shadow: inset 0 0 0 .65px #ffefab55;
   transition: none;
   transform: none;
 }
-.field-shell .base-grid button:is(.chosen,.mark) {
-  background: #b7fc7c42;
-  border: 3px solid #d6ff87;
+.field-shell .base-grid button.available {
+  background: radial-gradient(circle, #f3ffc99c 2px, transparent 3px), #c1fb8026;
+  cursor: crosshair;
 }
-.field-shell .base-grid button.invalid.mark { background: #b425165e; border: 3px dashed #ffb799; }
+.field-shell .base-grid button:is(.occupied,.mark) {
+  background: transparent;
+  box-shadow: none;
+  cursor: grab;
+}
+.base-outline {
+  pointer-events: none;
+  border: 1px solid #ffdf8a96;
+  border-radius: 10px;
+  margin: 1px;
+}
+.base-outline:is(.chosen,.draft,.flash) {
+  border: 3px solid #ffdf85;
+  box-shadow: 0 0 0 1px #543717, inset 0 0 12px #fff59666;
+}
+.base-outline:is(.draft,.flash) {
+  border-color: #dbff98;
+  background: #b6ff6817;
+}
+.base-outline.invalid {
+  border: 3px dashed #ffbf9b;
+  background: #b61e194a;
+  box-shadow: inset 0 0 12px #902410;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .base-outline.flash { animation: base-settle .8s ease-out; }
+  @keyframes base-settle {
+    30% { box-shadow: 0 0 15px #fff49e, inset 0 0 14px #fffaac; }
+    100% { opacity: .35; }
+  }
+}
 .field-shell .base-editor button:focus-visible, .field-actions.with-base button:focus-visible {
   outline: 3px solid #fff5b4;
   outline-offset: -5px;
@@ -70,18 +100,52 @@
   inset: auto var(--fr) var(--fb) var(--fl);
   margin: auto;
   max-width: 460px;
-  padding: 8px;
+  padding: 6px 9px 7px;
   text-align: center;
-  font: 700 clamp(14px, .8rem, 17px)/1.2 var(--hud-copy);
+  font: 700 clamp(14px, .8rem, 17px)/1.15 var(--hud-copy);
   color: #fff1cb;
-  background: #102f26;
-  border-radius: 16px;
+  background: linear-gradient(160deg,#21483b,#0c2b24);
+  box-shadow: inset 0 0 0 1px #cfb66f, 0 4px 14px #031e17aa;
+  border-radius: 20px;
 }
-.base-actions { display: flex; gap: 5px; margin-top: 6px; }
+.base-tray.warning { color: #ffc09e; box-shadow: inset 0 0 0 2px #ed9264; }
+.base-actions { display: flex; align-items: center; gap: 5px; margin-top: 4px; min-height: 60px; }
 .base-editor .base-actions button { flex: 1 1 auto; padding-inline: 4px; }
-.base-editor .base-actions button:last-child { background: transparent; }
-.base-editor .base-actions button.primary { background: #ffce68; color: #40230e; }
+.base-editor .base-actions button.primary {
+  background: linear-gradient(#ffe69b,#ffae38);
+  border: 2px solid #fff1b7;
+  box-shadow: 0 3px #a95f20, inset 0 -3px 4px #d9822f;
+  color: #422308;
+  font: bold clamp(16px, .95rem, 19px)/1.1 "Source Serif 4", Georgia, serif;
+}
+.base-editor .base-actions button.primary:focus-visible { outline-color: #643c15; }
 .base-editor .base-actions button:disabled { opacity: .6; }
+.base-editor .base-actions .base-card, .base-current {
+  position: relative;
+  flex: 1 1 0;
+  padding: 1px;
+  font-size: clamp(13px, .72rem, 15px);
+  background: radial-gradient(ellipse at top, #758653, #254f3d 80%);
+  box-shadow: inset 0 0 0 1px #baa369;
+  border-radius: 12px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+/* The bench makes a third card. Reserve room for all three labels at 125%. */
+.base-editor .base-actions .base-card:nth-child(3) + .primary { flex: 0 0 29%; }
+.base-editor .base-actions .base-card { padding-inline: 5px; }
+.base-actions img { display: block; margin: auto; height: 40px; pointer-events: none; }
+.base-editor .base-actions .installed { background: #122f28; box-shadow: inset 0 0 0 1px #568467; }
+.base-card.installed::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #d3ff98;
+}
+.base-current { flex: 0 0 46px; cursor: default; box-shadow: inset 0 0 0 2px #ffda7c; }
+
 
 /* Share the utility row without resizing the play area or shifting Arena. */
 .base-invite {
