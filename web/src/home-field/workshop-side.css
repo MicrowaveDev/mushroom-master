@@ -215,6 +215,11 @@
   .workshop .workshop-tutorial .tutorial-popup-close {font-size:20px}
   .workshop .workshop-tutorial .tutorial-popup-skip {min-width:72px}
   .workshop:not(.show-offers) .short-hint {grid-area:3/1;margin:0}
+  @media (max-height:650px) {
+    /* Keep the first row visible after automatic placement at 125% type. */
+    .workshop:has(.short-hint):not(.learning-loadout) .prep-loadout-column {padding-block:4px}
+    .workshop:has(.short-hint):not(.learning-loadout) .workshop-actions {margin-top:0;padding-block:5px}
+  }
   .workshop .workshop-tutorial .short-skip {position:static;clip-path:none;width:auto;height:auto}
   .workshop .short-hint .tutorial-popup-primary {display:none}
   .workshop .artifact-container-count {min-width:16px;height:17px;padding:0 3px;color:#102926;background:#d1dfbd;font-size:11px}

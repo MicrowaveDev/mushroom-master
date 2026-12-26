@@ -184,6 +184,12 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
         } else {
           await expect(step('automatic_artifacts')).toBeVisible();
           await shot('placed');
+          if (mode === 'auto') {
+            const hud = await page.locator('.prep-topbar').boundingBox();
+            const grid = await page.locator('.artifact-inventory-grid').boundingBox();
+            expect(grid.y).toBeGreaterThanOrEqual(hud.y + hud.height);
+            expect(await page.evaluate(() => scrollY)).toBe(0);
+          }
         }
         if (mode === 'auto' || mode === 'restore') {
           const saved = page.waitForResponse(r=>r.url().endsWith('/api/settings') && r.request().postDataJSON()?.tutorial?.disabled);
