@@ -29,7 +29,8 @@ export const FieldWindow = {
   computed: {
     visible() { return !!this.top && !this.folded; },
     book() { return this.pages.find(p => ['wiki','recipes'].includes(p.name)); },
-    panels() { return this.pages.filter(p => !['article','artifact'].includes(p.name)); },
+    panels() { return this.pages.filter(p => !['article','artifact','portrait'].includes(p.name)); },
+    portrait() { return this.top === 'portrait' ? this.pages.at(-1).entry : null; },
     top() { return this.pages.at(-1)?.name; },
     entries() {
       return {
@@ -38,6 +39,7 @@ export const FieldWindow = {
       };
     },
     title() {
+      if (this.portrait) return this.t.fieldLibrary;
       return {
         ...this.entries, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         preview: this.state.lang === 'ru' ? 'Примерка' : 'Preview', wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
@@ -135,7 +137,7 @@ export const FieldWindow = {
       const token = performance.timeOrigin + performance.now();
       const pushed = this.push(token);
       this.pages.push({ name, origin, token, entry, pushed, icons: illustrations });
-      this.$nextTick(() => this.$refs.sheet?.focusStart());
+      if (name !== 'portrait') this.$nextTick(() => this.$refs.sheet?.focusStart());
     },
     topup() {
       if (this.returning || this.top !== 'checkout') return;
@@ -151,12 +153,24 @@ export const FieldWindow = {
       this.returning = true;
       history.go(-steps);
     },
+    read(name, origin, entry) {
+      if (this.returning || this.portrait) return;
+      // Following a backlink should revisit the original leaf, including its scroll.
+      const index = this.pages.findIndex(p => p.name === name && (name === 'article'
+        ? p.entry[0] === entry[0] && p.entry[1] === entry[1]
+        : p.entry === entry));
+      if (index < 0) return this.open(name, origin, entry);
+      if (index + 1 < this.pages.length) this.returnToBook(index + 1);
+    },
     index(tab, origin) {
       if (this.returning) return;
       this.book.tab = tab;
       const depth = this.panels.length;
       if (depth === this.pages.length) return;
       this.pages[depth].origin = origin;
+      this.returnToBook(depth);
+    },
+    returnToBook(depth) {
       const steps = this.pages.slice(depth).filter(p => p.pushed).length;
       if (!steps) return this.restore(depth);
       this.returning = true;
@@ -254,7 +268,8 @@ export const FieldWindow = {
         </template>
         <slot v-else-if="page.name === 'abandon'" name="abandon" />
         <FieldBook v-else-if="page === book || page === parked[0]" :page="page" :state="state" :actions="actions" :t="t"
-          :details="page === parked[0] ? parked.slice(1) : pages.slice(panels.length)" :prep="prep" @read="open" @index="index" @collapse="collapse" />
+          :details="page === parked[0] ? parked.slice(1) : pages.slice(panels.length, portrait ? -1 : undefined)"
+          :prep="prep" @read="read" @index="index" @collapse="collapse" />
         <FieldPage v-else-if="!['profile','record','playback','journey','limit'].includes(page.name)"
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
@@ -280,6 +295,10 @@ export const FieldWindow = {
           <button class="squad-gold" @click="back">{{ pages.length > 1 ? t.fieldToJournal : t.fieldMeadow }}</button>
         </template>
       </div>
+      <GameDialog v-if="portrait" class="field-dialog book-viewer" :title="portrait.title" :close-label="t.close"
+        @back="back" @keydown.tab.stop>
+        <img :src="portrait.image" :alt="portrait.title">
+      </GameDialog>
     </GameDialog>
   `
 };

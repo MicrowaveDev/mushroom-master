@@ -31,6 +31,7 @@ const Article = {
     <p v-if="loading" role="status">{{ t.loading }}</p>
     <WikiDetailScreen v-else-if="selectedWiki?.title_ru || selectedWiki?.title_en" embedded
       :state="{ selectedWiki, lang: state.lang }" :t="t"
+      @portrait="(origin, entry) => $emit('read', 'portrait', origin, entry)"
       @open-wiki="(entry, origin) => $emit('read', 'article', origin, entry)" />
     <template v-else>
       <p role="alert">{{ t.fieldLoadFailed }}</p>
@@ -53,7 +54,7 @@ const LibraryIndex = {
     </div>
     <div class="book-list" :key="query + activeCategory">
       <button v-for="entry in filteredEntries" :key="entry.section + entry.slug" class="book-row"
-        :data-testid="'book-' + entry.slug" :aria-current="selected?.[1] === entry.slug"
+        :data-testid="'book-' + entry.slug" :aria-current="selected?.[0] === entry.section && selected[1] === entry.slug"
         @click="$emit('read', 'article', $event.currentTarget, [entry.section, entry.slug])">
         <i v-if="entry.imagePath && entry.section === 'characters'" class="squad-face">
           <span :class="entry.slug"><img :src="entry.imagePath" alt=""></span>
@@ -124,7 +125,13 @@ export const FieldBook = {
   components: { RecipesScreen, LibraryIndex, RecipeLeaf, Article },
   props: ['state','t','page','details','actions','prep'],
   emits: ['read','collapse','index'],
-  data() { return { query: '', filter: 'all', loading: false, visitedRecipes: this.page.name === 'recipes' }; },
+  data() { return { query: '', filter: 'all', loading: false, wide: false, visitedRecipes: this.page.name === 'recipes' }; },
+  mounted() {
+    this.spread = matchMedia('(min-width: 761px)');
+    this.wide = this.spread.matches;
+    this.spread.addEventListener('change', this.resize);
+  },
+  beforeUnmount() { this.spread.removeEventListener('change', this.resize); },
   watch: {
     tab(value) { if (value === 'recipes') this.visitedRecipes = true; }
   },
@@ -159,6 +166,7 @@ export const FieldBook = {
   methods: {
     image: artifactBitmapPath,
     name: ArtifactCatalogBrowser.methods.artifactName,
+    resize(event) { this.wide = event.matches; },
     read(...args) { this.$emit('read', ...args); },
     async reload() {
       this.loading = true;
@@ -200,12 +208,13 @@ export const FieldBook = {
             </div>
             <div class="book-list" :key="query + filter">
               <button class="book-row" v-for="item in matches" :key="item.id" :data-testid="'book-' + item.id"
-                :aria-current="details.at(-1)?.entry === item.id" :disabled="!item.artifact"
+                :aria-current="wide && (details.at(-1)?.entry ?? matches[0]?.id) === item.id" :disabled="!item.artifact"
                 @click="read('artifact', $event.currentTarget, item.id)">
                 <img v-if="item.artifact" :src="image(item.artifact)" alt="">
                 <span>
                   {{ item.artifact ? name(item.artifact) : t.bookMissing }}
                   <span v-if="item.ingredients.length" class="book-formula">
+                    <b aria-hidden="true">=</b>
                     <template v-for="(id, index) in item.ingredients">
                       <b v-if="index" aria-hidden="true">+</b>
                       <img v-if="catalog.get(id)?.artifact" class="book-mini" :src="image(catalog.get(id).artifact)"
@@ -220,7 +229,7 @@ export const FieldBook = {
           </template>
         </RecipesScreen>
       </aside>
-      <div v-show="!details.length" class="book-paper book-preview">
+      <div v-if="wide" v-show="!details.length" :key="tab === 'recipes' && matches[0]?.id" class="book-paper book-preview">
         <RecipeLeaf v-if="tab === 'recipes' && matches.length" :item="matches[0]" :state="state" :t="t" :catalog="catalog" @read="read"/>
         <div v-else class="book-cover"><img :src="page.icons[tab]" alt="">{{ tab === 'wiki' ? t.bookIntro : t.bookEmpty }}</div>
       </div>

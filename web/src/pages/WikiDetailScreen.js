@@ -55,7 +55,7 @@ export const WikiDetailScreen = {
   name: 'WikiDetailScreen',
   components: { WikiBlock },
   props: { state: Object, t: Object, embedded: Boolean },
-  emits: ['go', 'open-wiki'],
+  emits: ['go', 'open-wiki', 'portrait'],
   computed: {
     entry() {
       return this.state.selectedWiki || {};
@@ -79,6 +79,9 @@ export const WikiDetailScreen = {
   },
   methods: {
     sectionLabel(section, index) {
+      if (section.tier && this.embedded && this.entry.section === 'characters') {
+        return this.state.lang === 'ru' ? `Глава ${section.tier}` : `Chapter ${section.tier}`;
+      }
       if (section.tier) {
         return this.state.lang === 'ru' ? `Уровень ${section.tier}` : `Tier ${section.tier}`;
       }
@@ -109,9 +112,17 @@ export const WikiDetailScreen = {
       <button v-if="!embedded" class="ghost wiki-back-button" @click="$emit('go', 'wiki')">{{ t.wiki }}</button>
 
       <header class="wiki-detail-cover panel" :class="{ 'has-media': entry.image }">
-        <img v-if="entry.image" :src="entry.image" :alt="title" class="wiki-detail-portrait" :style="coverPortraitStyle" />
+        <button v-if="embedded && entry.image && entry.section === 'characters'" type="button" class="book-portrait"
+          aria-haspopup="dialog" :aria-label="(state.lang === 'ru' ? 'Показать портрет целиком, ' : 'View full portrait, ') + title"
+          @click="$emit('portrait', $event.currentTarget, { image: entry.image, title })">
+          <img :src="entry.image" alt="" class="wiki-detail-portrait">
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <img v-else-if="entry.image" :src="entry.image" :alt="title" class="wiki-detail-portrait" :style="coverPortraitStyle" />
         <div class="wiki-detail-cover-copy">
-          <p class="eyebrow">{{ t.wiki }}</p>
+          <p v-if="!embedded" class="eyebrow">{{ t.wiki }}</p>
           <h2>{{ title }}</h2>
           <p v-if="summary" class="wiki-detail-summary">{{ summary }}</p>
         </div>
@@ -124,7 +135,9 @@ export const WikiDetailScreen = {
           class="wiki-section-card"
           :class="{ 'is-locked': section.locked }"
         >
-          <div class="wiki-section-index">{{ sectionLabel(section, index) }}</div>
+          <div v-if="!embedded || section.tier || visibleSections.length > 1" class="wiki-section-index">
+            {{ sectionLabel(section, index) }}
+          </div>
           <div class="wiki-section-copy">
             <template v-if="!section.locked">
               <wiki-block
@@ -135,7 +148,8 @@ export const WikiDetailScreen = {
             </template>
             <div v-else class="wiki-locked-section">
               <span class="wiki-lock-icon" aria-hidden="true"></span>
-              <span>{{ t.wikiUnlockAt.replace('{n}', section.threshold) }}</span>
+              <span v-if="embedded" aria-hidden="true">{{ state.lang === 'ru' ? 'От ' + section.threshold + ' мицелия' : section.threshold + ' mycelium required' }}</span>
+              <span :class="{ 'field-sr': embedded }">{{ t.wikiUnlockAt.replace('{n}', section.threshold) }}</span>
             </div>
           </div>
         </div>

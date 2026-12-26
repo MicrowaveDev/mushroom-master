@@ -1,4 +1,4 @@
-/* One glass binding over either scene. Only the reading page gets ivory paper. */
+/* One glass binding over either scene. */
 .field-dialog.field-large { height: min(770px, var(--room)); }
 .field-large .field-panel:not([data-page=menu]) { flex: 1; min-height: 0; overflow: hidden; padding: 10px; }
 .field-panel > .field-book {
@@ -38,7 +38,14 @@
 }
 .field-book .book-collapse { grid-column: 1/-1; }
 .field-book nav img { width: 32px; height: 32px; object-fit: contain; }
-.field-book nav button[aria-pressed=true] { background: #385c36; border-color: var(--honey); color: white; }
+.field-book nav button {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--line);
+  border-radius: 0;
+  color: var(--mist);
+}
+.field-book nav button[aria-pressed=true] { background: transparent; border-color: var(--honey); color: var(--honey); }
 .field-book .book-tools input { flex: 1.5; font: 16px Arial, sans-serif; padding-inline: 10px; }
 .field-book input::placeholder { color: var(--mist); }
 .field-book .book-tools select { font-size: 14px; }
@@ -74,41 +81,111 @@
 .field-book small { display: block; font: bold 14px/1.4 Arial, sans-serif; color: var(--mist); }
 .field-book .book-list button:is(:hover,[aria-current=true]) { background: #144c40; color: var(--honey); }
 .field-book .book-paper {
-  --line: #385c3640;
-  background: #faf4df;
-  color: var(--ink);
-  border-radius: 8px 8px 16px 16px;
-  padding: clamp(12px,2vw,28px);
+  --ink: var(--cream);
+  --sage: var(--mist);
+  --accent: var(--honey);
+  --line: #c3efce3d;
+  color: var(--cream);
+  padding: 6px 6px 15px;
+  font: 650 1rem/1.45 var(--woodland-copy);
 }
+@media (min-width: 761px) {
+  .field-book .book-paper { padding: 10px 24px; border-left: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .book-paper > article { animation: book-read 110ms ease-out; }
+  html:not(.reduced-motion) .field-book nav button { transition: color 110ms, border-color 110ms; }
+}
+@keyframes book-read { from { opacity: 0; } }
 .book-cover { display: grid; justify-items: center; text-align: center; gap: 18px; margin: 12% auto; max-width: 23ch; font: bold 24px/1.3 Georgia,serif; }
 .book-cover img { width: 160px; }
-.book-paper small, .book-paper h4, .book-paper .eyebrow { color: var(--sage); }
-.book-paper button:hover { background: #385c3614; }
-.book-paper button.book-row:enabled::after { content: '›'; color: var(--sage); font-size: 26px; }
+.book-paper :is(.book-row, .wiki-related-card):enabled:hover { background: #335d48; }
+.book-paper :is(button.book-row:enabled, .wiki-related-card)::after { content: '›'; color: var(--sage); font-size: 26px; }
 .book-paper .book-hero { display: flex; align-items: center; gap: 12px; }
 .book-hero img { width: 35%; height: 156px; object-fit: contain; }
-.book-hero h3, .book-paper .wiki-detail h2 { font: bold clamp(22px,2vw,30px)/1.12 Georgia,serif; margin: 5px 0; color: var(--ink); }
-.book-paper h4 { font: bold 21px Georgia,serif; margin: 18px 0 4px; }
+.book-paper :is(.wiki-detail-cover h2, .book-hero h3) { color: var(--honey); font: 800 1.65rem/1.08 var(--woodland-heading); margin: 0 0 8px; }
+.book-paper .book-hero small { margin-bottom: 4px; }
+.book-paper h4 { font: 750 1.27rem/1.2 var(--woodland-heading); color: var(--honey); margin: 18px 0 4px; }
 .book-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 12px 0; margin-top: 12px; border-block: 1px solid var(--line); }
-.book-stat strong { color: var(--sage); font-size: 18px; }
+.book-stat strong { color: var(--honey); font-size: 18px; }
 .field-book .book-paper p { margin-block: 12px; }
-.book-paper .wiki-section-card, .book-paper .wiki-section-copy, .book-paper .wiki-related-card {
-  color: inherit; background: none; border: none; box-shadow: none; padding-inline: 0;
+.field-book .wiki-section-copy p:first-child { margin-top: 0; }
+.book-paper :is(.wiki-detail-cover, .wiki-related) {
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
 }
-.book-paper .wiki-detail-portrait { background: #faf4df; }
+.book-paper .wiki-detail { display: grid; gap: 22px; }
+.book-paper .wiki-detail-cover.has-media { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.book-paper .wiki-detail-cover .wiki-detail-summary { margin: 0; color: inherit; font: inherit; }
+.book-paper :is(.wiki-article-paragraph, .wiki-article-list) { color: inherit; }
+.book-paper .wiki-article-paragraph a { color: var(--honey); }
+.book-paper .wiki-detail-portrait { border: none; }
+.book-paper button.book-portrait {
+  position: relative;
+  height: clamp(108px, 23dvh, 184px);
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  margin: 6px 0;
+  padding: 0;
+  box-shadow: 0 0 0 3px var(--pine), 0 0 0 5px var(--honey);
+  cursor: zoom-in;
+}
+.book-portrait .wiki-detail-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-position: center 13%;
+  object-view-box: inset(0 16% 44% 16%);
+}
+.book-portrait svg {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  padding: 3px;
+  color: var(--honey);
+  background: var(--pine);
+  border: 1px solid;
+  border-radius: 50%;
+}
+.field-dialog .field-dialog.book-viewer {
+  width: min(660px, var(--span));
+  margin: auto;
+  --glass: var(--pine);
+}
+.field-dialog .book-viewer::backdrop { background: #031615b0; }
+.book-viewer > header h2 { font-family: 'Woodland Alegreya', Georgia, serif; overflow-wrap: anywhere; min-width: 0; }
+.field-dialog.book-viewer > header h2::after { display: none; }
+.book-viewer > img { width: 100%; min-height: 0; object-fit: contain; padding: 10px; }
+.book-paper .wiki-related .eyebrow {
+  font: 750 1.24rem/1.2 var(--woodland-heading);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--honey);
+  margin: 0 0 2px;
+}
+.book-paper .wiki-related .wiki-related-card { padding: 10px 0; border-top: 1px solid var(--line); border-bottom: none; }
+.book-paper .wiki-related-card span { flex: 1; }
+.book-paper .wiki-related-card small { color: var(--mist); }
 .book-paper pre { white-space: pre-wrap; }
 .field-large :is(.field-book,header) :focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
-.field-large .book-paper :focus-visible, .field-large .book-paper:focus-visible { outline: 3px solid #237365; outline-offset: -3px; }
 body:has(.prep-book[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .field-panel > .field-book { grid-template-columns: minmax(0,1fr); }
-  .field-book.reading .book-index, .field-book .book-preview { display: none; }
+  .field-book.reading .book-index { display: none; }
   .field-book nav button { font-size: 14px; }
   .book-hero img { height: 106px; }
   .book-stats { font-size: 14px; }
 }
 .field-shell:has(.field-large[open]) :is(.field-hud, .field-gate, .field-ring, .field-hint) { opacity: 0; }
+.book-paper .wiki-section-list { gap: 0; }
 .book-paper .wiki-section-card {
+  padding: 14px 0;
   grid-template-columns: 1fr;
   gap: 6px;
   border-top: 1px solid var(--line);
@@ -121,13 +198,43 @@ body:has(.prep-book[open]) { overflow: hidden; }
   padding: 0;
   margin: 0;
   border: 0;
-  color: var(--sage);
+  color: var(--honey);
   justify-content: start;
-  font: bold 16px/1.4 Georgia,serif;
+  font: 750 1.15rem/1.2 var(--woodland-heading);
 }
-.book-paper .wiki-locked-section { color: var(--ink); font: 15px/1.4 Arial,sans-serif; }
-.book-paper .wiki-lock-icon { border-color: var(--sage); background: var(--sage); }
-.book-paper .wiki-detail-portrait { border: none; }
+.book-paper .wiki-section-card.is-locked { grid-template-columns: auto 1fr; align-items: center; }
+.woodland-library .book-paper .wiki-locked-section {
+  color: var(--mist);
+  font: 650 .96rem/1.4 var(--woodland-copy);
+  gap: 7px;
+  justify-content: end;
+}
+.book-paper .wiki-lock-icon {
+  border: none;
+  background: var(--honey);
+  width: 12px;
+  height: 10px;
+  flex: none;
+  border-radius: 2px;
+  position: relative;
+  margin: 3px 1px 0 2px;
+}
+.book-paper .wiki-lock-icon::before {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  left: 2px;
+  box-sizing: border-box;
+  width: 8px;
+  height: 9px;
+  border-radius: 6px 6px 0 0;
+  border: 2px solid var(--honey);
+}
+@media (max-width: 350px) {
+  .book-paper .wiki-detail { gap: 15px; }
+  .book-paper .wiki-detail-cover.has-media { gap: 8px; }
+  .woodland-library .book-paper .wiki-locked-section { font-size: .92rem; }
+}
 
 .book-index { grid-area: 1 / 1; }
 .book-paper { grid-area: 1 / 2; }

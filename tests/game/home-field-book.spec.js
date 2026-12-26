@@ -6,7 +6,7 @@ import { artifactFusionRecipes } from '../../app/shared/artifact-fusions.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const folder = path.join(repoRoot, '.agent/tasks/home-field-h7/raw/frames');
+const folder = path.join(repoRoot, '.agent/tasks/ux-book/raw');
 const widths = [[390,844],[1440,900],[375,667],[1280,800]];
 const visible = (page, selector) => page.locator(selector + ':visible');
 const list = page => visible(page, '.book-list');
@@ -46,6 +46,38 @@ async function shot(page, label) {
     expect(await list(page).count() + await paper(page).count()).toBe(1);
   }
   await captureScreenshot(page, folder, width+'-'+label+'.png', {fullPage:false, description:'H7 '+label});
+}
+
+async function checkPortrait(page, lang, width) {
+  const button = paper(page).locator('.book-portrait');
+  const box = await button.boundingBox(), sheet = await paper(page).boundingBox();
+  expect(Math.abs(box.x + box.width/2 - sheet.x - sheet.width/2)).toBeLessThan(2);
+  expect(Math.abs(box.height - box.width)).toBeLessThan(1);
+  await expect(paper(page).locator('.wiki-section-index').first()).toHaveText(lang === 'ru' ? 'Глава 1' : 'Chapter 1');
+  const scroll = await paper(page).evaluate(el=>el.scrollTop);
+  const src = await button.locator('img').getAttribute('src');
+  await button.tap();
+  const viewer = page.locator('dialog.book-viewer');
+  const exit = viewer.getByRole('button');
+  await expect(exit).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(exit).toBeFocused();
+  const image = viewer.locator('img');
+  await expect(image).toHaveAttribute('src',src);
+  await expect(image).toHaveCSS('object-fit','contain');
+  await expect(image).toBeInViewport({ ratio: 1 });
+  await assertImagesLoaded(page);
+  await assertNoHorizontalOverflow(page);
+  expect((await viewer.evaluate(libraryLayout)).issues).toEqual([]);
+  await captureScreenshot(page, folder, width+'-'+lang+'-portrait.png', {fullPage:false, description:'H7 full portrait'});
+  if (width === 348) await page.mouse.click(1,1);
+  else if (width === 390) await exit.tap();
+  else if (width === 1440) await page.goBack();
+  else if (width === 375) await page.keyboard.press('Escape');
+  else await page.evaluate(()=>window.back());
+  await expect(viewer).toHaveCount(0);
+  await expect(button).toBeFocused();
+  expect(await paper(page).evaluate(el=>el.scrollTop)).toBe(scroll);
 }
 
 async function setup(page, request, lang) {
@@ -93,14 +125,16 @@ for (const lang of ['ru','en']) {
       for (const [width,height] of [[348,620], ...widths]) {
         await page.setViewportSize({width,height});
         await page.evaluate(() => document.fonts.ready);
-        const layout = await page.getByRole('dialog').evaluate(libraryLayout);
-        expect(layout.controls).toHaveLength(6);
-        expect(layout.issues).toEqual([]);
+        await expect.poll(async () => {
+          const layout = await page.getByRole('dialog').evaluate(libraryLayout);
+          return { count: layout.controls.length, issues: layout.issues };
+        }).toEqual({ count: 6, issues: [] });
         await shot(page,lang+'-library');
         const thalla = page.getByTestId('book-thalla');
         await thalla.tap();
         await expect(paper(page).locator('.wiki-detail')).toBeVisible();
         await shot(page,lang+'-article');
+        await checkPortrait(page, lang, width);
         await page.keyboard.press('Escape');
         await expect(thalla).toBeFocused();
         await expect(query).toHaveValue('thalla');
@@ -109,6 +143,18 @@ for (const lang of ['ru','en']) {
       await page.getByTestId('book-recipes').click();
       await filter.selectOption('fusion');
       await expect(list(page).getByRole('button')).toHaveCount(artifactFusionRecipes.length);
+      await expect(list(page).getByRole('button').first()).toHaveAttribute('aria-current','true');
+      await shot(page,lang+'-recipe-preview');
+      await page.setViewportSize({width:375,height:667});
+      await expect(list(page).locator('[aria-current=true]')).toHaveCount(0);
+      await list(page).getByRole('button').first().click();
+      await shot(page,lang+'-recipe');
+      await paper(page).getByTestId('book-ingredients').getByRole('button').first().click();
+      await shot(page,lang+'-ingredient');
+      await close(page).click();
+      await expect(paper(page).getByTestId('book-ingredients')).toBeVisible();
+      await close(page).click();
+      await expect(filter).toBeVisible();
       for (const recipe of artifactFusionRecipes) await expect(page.getByTestId('book-'+recipe.resultArtifactId)).toBeEnabled();
       await page.setViewportSize({width:348,height:620});
       const zoom = await page.addStyleTag({content:'html {font-size:125% !important}'});
@@ -152,9 +198,13 @@ for (const lang of ['ru','en']) {
       const part = paper(page).getByTestId('book-ingredients').getByRole('button').first();
       await part.click();
       await paper(page).getByTestId('book-results').getByRole('button').first().click();
-      await expect(part).toBeVisible();
+      await expect(part).toBeFocused();
+      await expect(page.locator('[data-page=artifact]')).toHaveCount(1);
+      await part.click();
       await page.goBack();
-      await expect(paper(page).getByTestId('book-results').getByRole('button').first()).toBeFocused();
+      await expect(part).toBeFocused();
+      await part.click();
+      await expect(paper(page).getByTestId('book-results')).toBeVisible();
       await page.evaluate(()=>window.back());
       await expect(part).toBeFocused();
       await close(page).click();
@@ -303,4 +353,38 @@ test('[Req 11-F, 15-J] H7 missing ingredient, retry, locked and long related pag
   await expect(paper(page).getByTestId('book-ingredients').getByRole('button').last()).toBeDisabled();
   expect(await paper(page).locator('button:disabled').last().evaluate(el => getComputedStyle(el, '::after').content)).toBe('none');
   await shot(page,'missing');
+});
+
+test('[Req 11-F, 14-D] H7 browse character portraits and a related entry with motion', async ({page,request}) => {
+  await setup(page,request,'ru');
+  await page.setViewportSize({width:375,height:667});
+  await page.emulateMedia({ reducedMotion:'no-preference' });
+  await page.goto('/home?field=1');
+  await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy','false');
+  await insets(page);
+  await page.getByTestId('field-menu').click();
+  await page.getByTestId('field-wiki').click();
+  await page.getByRole('combobox').selectOption('characters');
+  for (const id of ['axilin','dalamar','kirt','lomie','morga','thalla']) {
+    const row = page.getByTestId('book-'+id);
+    await row.click();
+    await expect(paper(page).locator('.book-portrait')).toBeVisible();
+    await expect(paper(page).locator('.wiki-detail')).toHaveCSS('animation-duration','0.11s');
+    await paper(page).evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+    if (id !== 'thalla') {
+      await shot(page,'ru-'+id);
+      await close(page).click();
+      await expect(row).toBeFocused();
+    }
+  }
+  const link = paper(page).locator('.wiki-related-card').first();
+  await link.scrollIntoViewIfNeeded();
+  await shot(page,'ru-related');
+  await link.click();
+  await expect(paper(page).locator('.wiki-detail')).toBeVisible();
+  await paper(page).evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+  await expect(paper(page).locator('.wiki-section-index')).toHaveCount(0);
+  await shot(page,'ru-related-entry');
+  await page.goBack();
+  await expect(link).toBeFocused();
 });
