@@ -109,3 +109,41 @@ for (const setting of ['system', 'player']) {
     await expect(hint).toHaveCount(0);
   });
 }
+
+test('[Req 15-G] projected walking pace across directions and long frames', async ({ page, request }) => {
+  const { stage } = await open(page, request);
+  const samples = [];
+  for (const [width, height] of [[390,844],[1440,900]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => stage.evaluate(el => el.fieldGame.canvas.width)).toBe(width);
+    const sample = await stage.evaluate(el => {
+      const game = el.fieldGame;
+      const scene = game.scene.scenes[0];
+      const { walk, view } = scene;
+      const start = { ...walk.foot };
+      const origin = view.project(start);
+      const results = [];
+      // Drive the real update listener synchronously so wall-clock jitter cannot affect measurements.
+      for (const [dx,dy] of [[1,0],[0,-1],[0,1],[1,1]]) {
+        Object.assign(walk.foot, start);
+        walk.steer(dx,dy);
+        for (let frame=0; frame<6; frame++) scene.events.emit('update', frame*100/6, 100/6);
+        const point = view.project(walk.foot);
+        results.push(Math.hypot(point.x-origin.x,point.y-origin.y)*10);
+      }
+      Object.assign(walk.foot, start);
+      walk.steer(1,0);
+      scene.events.emit('update', 1000, 1000);
+      const jump = view.project(walk.foot).x-origin.x;
+      walk.cancel('test');
+      Object.assign(walk.foot, start);
+      return { width: game.canvas.width, expected: 240*view.zoom, results, jump };
+    });
+    samples.push(sample);
+  }
+  console.log('Projected px/s (right, up, down, diagonal), long frame px', JSON.stringify(samples));
+  for (const {expected,results,jump} of samples) {
+    for (const speed of results) expect(speed).toBeCloseTo(expected, 3);
+    expect(jump).toBeLessThanOrEqual(expected * 0.05 + 0.001);
+  }
+});

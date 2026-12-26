@@ -4,6 +4,7 @@ import map from '../../app/shared/home-field/home-field-map.json' with { type: '
 import { validateMap } from '../../app/shared/home-field/home-field-validator.js';
 import { createWalk } from '../../web/src/home-field/navigation/walk.js';
 import { route, firstHit } from '../../web/src/home-field/navigation/routes.js';
+import { fieldCamera } from '../../web/src/home-field/camera.js';
 
 function setup() {
   const log = [];
@@ -84,5 +85,27 @@ test('[Req 15-G] diagonal corner crossing emits one entry independent of frame i
     for (let elapsed = 0; elapsed < 1000; elapsed += ms) walk.update(ms);
     const entries = log.filter(event => event.name === 'field-entry');
     assert.deepEqual(entries, [{ name: 'field-entry', gate: 'arena', heroId: 'thalla', requestId: 2 }]);
+  }
+});
+
+test('[Req 15-G] projected pace survives camera bends, frame rate and instant travel', () => {
+  for (const [width,height] of [[360,635],[1388,710]]) {
+    const view = fieldCamera(width,height,{x:0,y:0,width,height},map);
+    for (const fps of [30,60,120]) {
+      for (const dir of [-1,1]) {
+        const { walk } = setup();
+        walk.foot.y -= dir * 2;
+        const start = view.project(walk.foot);
+        walk.steer(0,dir);
+        for (let i=0; i<fps/3; i++) walk.update(1000/fps,view);
+        const travel = (view.project(walk.foot).y - start.y) * dir;
+        assert.ok(Math.abs(travel - 80*view.zoom) < 1e-6);
+      }
+    }
+    const { walk, log } = setup();
+    walk.targetGate({ gate:'arena', requestId:1 });
+    walk.update(Infinity,view);
+    assert.equal(walk.target,null);
+    assert.deepEqual(log.map(e=>e.gate), ['arena']);
   }
 });

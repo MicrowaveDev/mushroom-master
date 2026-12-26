@@ -33,6 +33,15 @@ export function fieldCamera(width, height, area, map) {
     focus: { x: (Math.round(width / 2) - origin.x) / zoom, y: (Math.round(height / 2) - origin.y) / zoom },
     worldY: v => (screenY(v) - origin.y) / zoom,
     project: p => ({ x: origin.x + p.x * zoom, y: screenY(p.y) }),
+    // A straight map segment has a constant screen scale only up to the
+    // next bend of screenY. Measure in projected units before camera zoom.
+    walkBand(y, dy) {
+      const above = boundary => y < boundary || (y === boundary && dy < 0);
+      if (above(base)) return { scale: 1, boundary: dy > 0 ? base : -Infinity };
+      if (above(spawn)) return { scale: slope / zoom, boundary: dy > 0 ? spawn : base };
+      if (above(front)) return { scale: lower / zoom, boundary: dy > 0 ? front : spawn };
+      return { scale: 1, boundary: dy > 0 ? Infinity : front };
+    },
     invert,
     bounds: b => ({
       x: origin.x + b.x * zoom, y: origin.y + b.y * zoom,

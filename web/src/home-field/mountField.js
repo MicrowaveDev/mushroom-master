@@ -209,10 +209,12 @@ class Meadow extends Phaser.Scene {
       const reduced = effects.reduced();
       // Consume the finite path in one update, retaining collision and gate sweeps.
       const { x, y } = walk.foot;
-      walk.update(reduced ? Infinity : delta);
+      // Discard catch-up time after a stall instead of jumping across the field.
+      const walkDelta = Math.min(delta, 50);
+      walk.update(reduced ? Infinity : walkDelta, this.view);
       if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
-      paint(delta, !reduced && moved && !!walk.target, reduced);
+      paint(walkDelta, !reduced && moved && !!walk.target, reduced);
       effects.update(delta, reduced, elapsed);
     });
     const layout = ({ width, height }) => {

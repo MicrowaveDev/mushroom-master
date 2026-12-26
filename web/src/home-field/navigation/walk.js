@@ -26,7 +26,7 @@ export function createWalk(map, hero, emit) {
     path = direct ? [destination] : route(map, foot, clampPoint(destination, map.walkBounds));
   }
 
-  function update(ms) {
+  function update(ms, view) {
     if (pending && pending.heroId !== hero()) return cancel('hero-change');
     let remaining = ms * 0.24;
     while (path.length && remaining > 0) {
@@ -40,15 +40,21 @@ export function createWalk(map, hero, emit) {
       }
       foot.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
       // Keep each sweep shorter than the gap between the two gates.
-      const step = Math.min(distance, remaining, 8);
-      const next = step === distance ? { x, y } : { x: foot.x + dx * step / distance, y: foot.y + dy * step / distance };
+      const band = dy && view ? view.walkBand(foot.y, dy) : null;
+      const cost = band ? Math.hypot(dx, dy * band.scale) / distance : 1;
+      const toBend = band ? (band.boundary - foot.y) * distance / dy : Infinity;
+      const step = Math.min(distance, remaining / cost, 8, toBend);
+      const next = step === distance ? { x, y } : {
+        x: foot.x + dx * step / distance,
+        y: step === toBend ? band.boundary : foot.y + dy * step / distance
+      };
       const bounded = clampPoint(next, map.walkBounds);
       const hit = firstHit(map, foot, bounded);
       const fraction = Math.max(0, Math.min(1, hit - 0.0001));
       const start = { x: foot.x, y: foot.y };
       foot.x += (bounded.x - foot.x) * fraction;
       foot.y += (bounded.y - foot.y) * fraction;
-      remaining -= step;
+      remaining -= step * cost;
       if (step === distance) path.shift();
 
       // A diagonal can clip a corner between frames with both endpoints

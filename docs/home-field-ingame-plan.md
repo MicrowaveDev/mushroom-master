@@ -338,7 +338,7 @@ The last three signals are contracts for later sessions. A2 attaches no gameplay
 
 - **Chibi collider**: a circle of radius `28 px` (≈ one-eighth of a tile) centered at the chibi's feet anchor.
 - **Collision rectangles** from `home-field-map.json` are axis-aligned (AABB). Polygons are not supported in v1.
-- **Movement**: on `pointerdown` (or arrow/WASD keypress), the controller sets a `target` world point. Each frame the chibi advances along the straight line from current position to target at fixed world speed (`speed = 240 px/sec`), scaled by `delta` from `update(time, delta)`.
+- **Movement**: on `pointerdown` (or arrow/WASD keypress), the controller sets a `target` world point. Each frame the chibi advances along the straight line from current position to target at a constant projected pace of 240 × camera zoom CSS pixels per second. Split steps at camera stretch boundaries and check collisions in map coordinates. Cap travel time at 50 ms per frame to avoid catch-up jumps. Reduced motion still resolves the path immediately.
 - **Stop conditions**: (a) target reached within `4 px` tolerance; (b) chibi collider intersects any collision AABB *after* the step — in that case, the chibi rolls back the step component(s) that caused the collision, stops at the contact boundary, and clears `target`.
 - **No sliding, no pathfinding.** If a prop sits between the chibi and the tap target, the chibi stops at the prop. The map must keep the line between spawn and Arena clear.
 - **Hotspot activation**: when the collider overlaps a hotspot AABB, the renderer emits `nearHotspot(id)`. Vue surfaces the corresponding DOM button as the active CTA. Activation requires an explicit click/tap/keypress, not proximity alone.

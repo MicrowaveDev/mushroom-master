@@ -213,6 +213,7 @@ Development checkpoint D (same entry, simulated Arena in controls spec)
 
 Development checkpoint E2a-dev (same authenticated entry as E1)
   [Req 15-A/G/I] Select Thalla. Check the lantern, idle and walk, reverse and stop.
+  On the same screen, walking down, up and diagonally covers the same visible distance per second as walking sideways. A stalled frame advances at most 50 ms.
   Either reduced-motion preference freezes the sprite and skips travel animation.
   Since H2, switching to another hero stays in Classic even in the playground. Draft gait remains open in #12.
   Test: PLAYWRIGHT_SPEC=home-field-thalla.spec.js npm run game:test:e2e
