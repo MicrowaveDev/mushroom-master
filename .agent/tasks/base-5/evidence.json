@@ -2,11 +2,11 @@
   "base": "aa632229a6625a8a53d01c0feac9fc206a3b235a",
   "task": "BASE-5",
   "criteria": {
-    "AC1": {"status":"PASS","proof":["raw/return.log","raw/reward.png","raw/recap.png","raw/continue.png"]},
-    "AC2": {"status":"PASS","proof":["raw/return.log","raw/return.png","raw/shared.png","raw/placed.png"]},
-    "AC3": {"status":"PASS","proof":["raw/return.log","raw/regression.log","raw/conflict.png","raw/retry.png"]},
-    "AC4": {"status":"PASS","proof":["raw/return.log","raw/pending-414.png","raw/invite-348.png","raw/invite-620.png","raw/english.png","raw/index.html"]},
-    "AC5": {"status":"PASS","proof":["raw/build-final.log","raw/regression.log","raw/unit-final.log","raw/regression/base-4/raw/timing.json"]}
+    "AC1": {"status":"PASS","proof":["raw/return-p1.log","raw/reward.png","raw/recap.png","raw/continue.png","raw/late-menu.png","raw/late.log"]},
+    "AC2": {"status":"PASS","proof":["raw/return-p1.log","raw/return.png","raw/shared.png","raw/placed.png"]},
+    "AC3": {"status":"PASS","proof":["raw/return-p1.log","raw/regression.log","raw/conflict.png","raw/retry.png"]},
+    "AC4": {"status":"PASS","proof":["raw/return-p1.log","raw/pending-414.png","raw/invite-348.png","raw/invite-620.png","raw/english.png","raw/index.html"]},
+    "AC5": {"status":"PASS","proof":["raw/build-p1.log","raw/regression-p1.log","raw/regression.log","raw/unit-final.log","raw/regression/base-4/raw/timing.json"]}
   },
   "limits":["Chromium only","No physical device or native Telegram","BASE-4 optional 60 second recordings excluded"],
   "independentReview":"coordinator"

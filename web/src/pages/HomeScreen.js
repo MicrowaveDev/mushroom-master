@@ -105,6 +105,11 @@ export const HomeScreen = {
     }
   },
   methods: {
+    remountField(opener) {
+      this.fieldVersion++;
+      // The old dialog's focus target leaves the DOM along with the old map.
+      if (opener) this.$nextTick(() => this.$refs.meadow?.$refs[opener]?.focus({ preventScroll: true }));
+    },
     async performArena(intent, depart) {
       const { hero, run, locked } = arenaState(this.normalizedState.bootstrap);
       if (!this.policy.immersive || this.state.startingRun || locked ||
@@ -133,7 +138,7 @@ export const HomeScreen = {
     }
   },
   template: `
-    <HomeField :key="fieldKey" @remount="fieldVersion++" @base="state.bootstrap.homeBase = $event" v-if="policy.immersive" :t="normalizedText" :state="normalizedState"
+    <HomeField ref="meadow" :key="fieldKey" @remount="remountField" @base="state.bootstrap.homeBase = $event" v-if="policy.immersive" :t="normalizedText" :state="normalizedState"
       :get-mushroom="getMushroom" :portrait-position="portraitPosition"
       :activity-groups="activityGroups" :actions="fieldActions" :get-artifact="getArtifact"
       :resolve-wallet-surface="resolveWalletSurface" :perform-arena="performArena" @picker="openRoster" @classic="state.classicHome = true" />

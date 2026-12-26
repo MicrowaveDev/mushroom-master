@@ -17,7 +17,7 @@ export const HomeField = !fieldBuild ? null : {
     try { learned = !!key && localStorage.getItem(key) === '1'; } catch { /* Storage may be disabled. */ }
     return {
       firstLantern: false, skipping: false, skipResult: '',
-      editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
+      expanded: false, editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
       field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
   },
   computed: {
@@ -30,7 +30,17 @@ export const HomeField = !fieldBuild ? null : {
       if (this.skipResult === 'check') return this.copy.checkSkip;
       return this.skipResult ? this.copy.retrySkip : this.copy.skip;
     },
-    canEdit() { return this.editor?.unlocked(this.state.bootstrap); },
+    unlocked() { return this.editor?.unlocked(this.state.bootstrap); },
+    wantsEstate() {
+      return this.unlocked || (import.meta.env.MODE === 'home-field-test' && window.fieldEstate === true);
+    },
+    canEdit() { return this.expanded && this.unlocked; },
+    needsMap() { return this.editor && this.wantsEstate !== this.expanded; },
+    remountReady() {
+      // Disposing the current Phaser scene cancels an in-flight Arena departure.
+      // Keep the dialog stack too, and recheck access when the field is idle.
+      return this.needsMap && !this.busy && !this.drawer && this.state.screen === 'home';
+    },
     copy() { return baseCopy[this.state.lang] || baseCopy.ru; },
     arena() { return arenaState(this.state.bootstrap); },
     heroId() { return this.state.bootstrap.activeCharacterId; },
@@ -43,12 +53,11 @@ export const HomeField = !fieldBuild ? null : {
   },
   watch: {
     offerLantern(show) { this.field?.guide(!!show); },
-    canEdit(value, previous) {
-      // A new bootstrap can change which map the scene must load.
-      if (previous !== undefined && value !== previous) this.$emit('remount');
+    remountReady(ready) {
+      if (ready) this.$emit('remount', this.restoreOpener);
     },
     'state.bootstrap.homeBase'(base) {
-      if (this.ready && this.canEdit && this.expanded) this.field.apply(base.placements);
+      if (this.ready && this.canEdit) this.field.apply(base.placements);
     },
     heroId() { this.failed = false; }
   },
@@ -90,6 +99,7 @@ export const HomeField = !fieldBuild ? null : {
       try { if (this.progressKey) localStorage.setItem(this.progressKey, '1'); } catch { /* Keep this visit usable. */ }
     },
     cover(name) {
+      this.restoreOpener = !name && this.needsMap ? this.drawer : '';
       this.drawer = name;
       if (this.ready) this.field.cover(!!name);
     },
@@ -177,7 +187,7 @@ export const HomeField = !fieldBuild ? null : {
       const scene = await import('./mountField.js');
       if (expired()) return;
       this.editor = scene;
-      const expanded = this.expanded = this.canEdit || (import.meta.env.MODE === 'home-field-test' && window.fieldEstate === true);
+      const expanded = this.expanded = this.wantsEstate;
       const assets = await scene.prepareField(this.state.bootstrap.homeField, this.heroId, signal, expanded);
       if (expired()) return;
       reason = 'webgl';

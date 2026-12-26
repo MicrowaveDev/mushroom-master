@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 const raw = join(import.meta.dirname, 'raw');
 const frames = [
-  'zero', 'reward', 'continue', 'recap', 'return', 'preview', 'placed', 'shared',
+  'zero', 'reward', 'continue', 'late-menu', 'recap', 'return', 'preview', 'placed', 'shared',
   'invite-348', 'english', 'invite-375', 'invite-620', 'invite-1280', 'invite-1440',
   'pending', 'pending-414', 'retry-ru', 'offline', 'retry', 'conflict'
 ];

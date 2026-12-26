@@ -151,6 +151,8 @@ H23 · Current closed pilot (#11)
 Playable Home · first lantern (BASE-5, isolated home-field-test)
   [Req 15-B5/C/I/J/K/M/N] Start as Thalla with zero mycelium. Walk or enter Arena directly.
   Between rounds, Back to Home shows the credited balances and Continue returns to the same round.
+  Delay the balance response until Continue starts fading out. A single tap still resumes round two.
+  If Menu is open, keep it open. On close, load the unlocked map and restore focus to Menu.
   Finish a real run and review all rewards. On Home, finish walking guidance first if needed.
   Follow the steady trail or choose Place your first lantern. Pick a cell and confirm.
   Escape or Back cancels the preview. Back again returns focus to Decorate.

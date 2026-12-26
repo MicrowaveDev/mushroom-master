@@ -285,9 +285,9 @@ test('[Req 15-B5/A/N] Kirt earns the unlock, Thalla keeps her own HUD and a lost
   for (const id of ['thalla', 'kirt']) expect(after.progression[id].mycelium).toBe(before.progression[id].mycelium);
 });
 
-test('[Req 15-B5/C/N] returning mid-run after the first reward keeps Continue and the new balance', async ({ page, request }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const { arena, stage, ui, walk, read, balance, shot, call } = await visit(page, request, false);
+async function firstRound(page, request) {
+  const home = await visit(page, request, false);
+  const { walk, arena, call } = home;
   await walk();
   await page.evaluate(() => { delete window.fieldMock; });
   await arena.tap();
@@ -297,18 +297,92 @@ test('[Req 15-B5/C/N] returning mid-run after the first reward keeps Continue an
   await expect(page.getByTestId('replay-rewards')).toBeVisible({ timeout: 30000 });
   await page.locator('.replay-result-button-full').tap();
   await waitForPrepReady(page);
+  return { ...home, run };
+}
+
+async function backToField(page, { stage, arena, ui, run }) {
   await page.goBack();
   if (new URL(page.url()).pathname === '/game-run/' + run.id) await page.goBack();
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   await expect(arena).toHaveAccessibleName('Продолжить');
   await expect(ui('invite')).toHaveCount(0);
+}
+
+async function resumedRound(page, { call, run, read }) {
+  await waitForPrepReady(page);
+  await expect(page.locator('.run-round-heading')).toContainText('2');
+  expect((await call('/api/bootstrap')).activeGameRun.id).toBe(run.id);
+  expect((await read()).introduced).toBe(false);
+}
+
+test('[Req 15-B5/C/N] returning mid-run after the first reward keeps Continue and the new balance', async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const home = await firstRound(page, request);
+  const { ui, arena, shot, balance } = home;
+  await backToField(page, home);
   const after = await balance();
   await expect(page.getByTestId('field-wallet').locator('b')).toHaveText([String(after.xp), String(after.spores)]);
   await expect(ui('open')).toBeEnabled();
   await shot('continue');
   await arena.tap();
-  await waitForPrepReady(page);
-  await expect(page.locator('.run-round-heading')).toContainText('2');
-  expect((await call('/api/bootstrap')).activeGameRun.id).toBe(run.id);
-  expect((await read()).introduced).toBe(false);
+  await resumedRound(page, home);
 });
+
+for (const action of ['Continue', 'Menu']) {
+  test('[Req 15-B5/C/M/N] delayed unlock during ' + action, async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const home = await firstRound(page, request);
+    const { arena, ui, stage, shot, balance } = home;
+    const after = await balance();
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/api/bootstrap', async route => {
+      const response = await route.fetch();
+      await held;
+      await route.fulfill({ response });
+    }, { times: 1 });
+    await backToField(page, home);
+    await expect(ui('open')).toHaveCount(0);
+    const wallet = page.getByTestId('field-wallet').locator('b');
+    if (action === 'Continue') {
+      // Separate arrival from departure. Release the real response only after
+      // the exit veil starts rising, then observe when the new HUD is painted.
+      await expect.poll(() => stage.evaluate(el =>
+        el.fieldGame.scene.scenes[0].children.getByName('veil').alpha)).toBe(0);
+      await stage.evaluate(el => {
+        const observer = new MutationObserver(() => {
+          if (el.querySelector('canvas') && document.querySelector('.field-values b')?.textContent !== '0') {
+            window.awardDuringExit = el.fieldGame.scene.scenes[0].children.getByName('veil').alpha;
+            observer.disconnect();
+          }
+        });
+        observer.observe(el.closest('.field-shell'), { subtree: true, characterData: true, childList: true });
+      });
+      await arena.tap();
+      await page.waitForFunction(() => {
+        const game = document.querySelector('[data-testid=home-field-stage]')?.fieldGame;
+        return game?.scene.scenes[0].children.getByName('veil').alpha > 0;
+      }, null, { timeout: 1500 });
+      release();
+      await resumedRound(page, home);
+      const veil = await page.evaluate(() => window.awardDuringExit);
+      expect(veil).toBeGreaterThan(0);
+      expect(veil).toBeLessThan(1);
+      console.log('Balance visible during departure, veil opacity', veil);
+    } else {
+      const menu = page.getByTestId('field-menu');
+      await menu.tap();
+      await expect(page.getByTestId('field-profile')).toBeVisible();
+      release();
+      await expect(wallet).toHaveText([String(after.xp), String(after.spores)]);
+      await expect(page.getByTestId('field-profile')).toBeVisible();
+      await expect(ui('open')).toHaveCount(0);
+      await shot('late-menu');
+      await page.keyboard.press('Escape');
+      await expect(ui('open')).toBeEnabled();
+      await expect(menu).toBeFocused();
+      await arena.tap();
+      await resumedRound(page, home);
+    }
+  });
+}
