@@ -7,6 +7,7 @@
  * by produce-home-field-assets.js.
  */
 
+import { assertChibiSheetAlpha } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from '../../shared/repo-root.js';
@@ -110,6 +111,7 @@ function main() {
   const cellWidth = grid.frameWidth;
   const cellHeight = grid.frameHeight;
   const keyRgb = chromaKey ? parseHexColor(chromaKey) : null;
+  if (!keyRgb) assertChibiSheetAlpha(sheet);
   fs.mkdirSync(outputAbs, { recursive: true });
 
   const written = [];

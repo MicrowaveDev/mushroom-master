@@ -146,6 +146,8 @@ Use [docs/design-requirements.md](/Users/microwavedev/workspace/mushroom-master/
 
 For character art read [the hero profile](app/shared/character-styles/) by game ID before writing a prompt. Record owner corrections there. For **local sketches, galleries and battle previews**, follow [preview quality](docs/home-field-chibi-style-reference.md#local-preview-quality). Run `npm run game:home-field:validate -- --preview-thalla` and check the actual copy too. Use full ART-Q2 C frames (128×128) with smooth filtering. Stop on missing or mismatched art. Reserve the 64px draft for explicit pilot comparisons and the pilot itself. Check actual rendered frames at phone size before handoff.
 
+Use transparent_background: true for every new character sheet and retry. Require genuine RGBA transparency in margins and gaps, no matte or chroma backdrop. Check decoded alpha before staging. Reserve keyed processing for existing legacy sources.
+
 For every character tile batch follow [pattern continuity](docs/home-field-chibi-style-reference.md#pattern-continuity) and design §10-E. Compare the same skin across poses before expanding the batch. Record visible drift as a failed visual check even when geometry passes.
 
 The following queue and 64px requirements apply to **production field sprite proofs**.

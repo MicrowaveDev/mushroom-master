@@ -8,6 +8,7 @@
  * evidence can bind the same local source chain without running imagegen.
  */
 
+import { assertChibiSheetAlpha } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeEvidenceManifest } from '@microwavedev/backpack-game-core/tooling/evidence';
@@ -152,6 +153,7 @@ function main() {
   const { cellWidth, cellHeight } = assertCompleteStateSheet(header, source);
   const sheet = readPngAsRgba(sourceAbs);
 
+  assertChibiSheetAlpha(sheet);
   const stateAbs = path.resolve(repoRoot, STATE_SHEET_PATH);
   const referenceAbs = path.resolve(repoRoot, REFERENCE_PATH);
   const provenanceAbs = path.resolve(repoRoot, PROVENANCE_PATH);

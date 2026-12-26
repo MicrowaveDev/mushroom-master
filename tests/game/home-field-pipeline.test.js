@@ -239,7 +239,7 @@ function writeChibiReferenceSpriteBoxFixture(filePath, { oversized = false } = {
   fs.writeFileSync(filePath, encodeDeterministicPng({ width, height, rgba }));
 }
 
-function writeChibiSpritesheet(filePath, { staticIdle = false, staticWalk = false, deepIdle = false } = {}) {
+function writeChibiSpritesheet(filePath, { staticIdle = false, staticWalk = false, pinkCells = 0, deepIdle = false } = {}) {
   const width = 512;
   const height = 256;
   const frameWidth = 64;
@@ -247,6 +247,12 @@ function writeChibiSpritesheet(filePath, { staticIdle = false, staticWalk = fals
   const rgba = Buffer.alloc(width * height * 4);
   for (let row = 0; row < 4; row += 1) {
     for (let col = 0; col < 8; col += 1) {
+      if (row * 8 + col < pinkCells) {
+        for (let y = row * 64; y < (row + 1) * 64; y++) {
+          const start = (y * width + col * 64) * 4;
+          rgba.fill(Buffer.from([255, 0, 255, 255]), start, start + 64 * 4);
+        }
+      }
       const variant = col < 2 ? (staticIdle ? 0 : col) : staticWalk ? 2 : col;
       const r = 40 + (row * 30);
       const g = 90 + (variant * 12);
@@ -1656,7 +1662,8 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.doesNotMatch(result.stdout, /verify-chibi-proof-files -- --state-sheet/);
   assert.doesNotMatch(result.stdout, /thalla-state-sheet-palette-audit\.json/);
   assert.doesNotMatch(result.stdout, /thalla-state-sheet-palette-swatch\.png --fail-on-bloat/);
-  assert.doesNotMatch(result.stdout, /split-chibi-state-sheet -- --chroma-key=#ff00ff --resize/);
+  assert.match(result.stdout, /transparent_background: true/);
+  assert.doesNotMatch(result.stdout, /#ff00ff|--chroma-key|transparent_background: false/i);
   assert.doesNotMatch(result.stdout, /verify-chibi-proof-files -- --frames/);
   assert.match(result.stdout, /Candidate output path \(not written while sourceGate is blocked\).*candidates\/chibi-active-roster\/latest/);
   assert.match(result.stdout, /Runtime asset contract/);
@@ -1757,6 +1764,8 @@ test('[11-C] Thalla identity is shared by both rendered prompts', () => {
   const { style } = JSON.parse(fs.readFileSync(path.join(path.dirname(homeFieldPromptsPath), 'home-field-style-anchor.json')));
   assert.ok(recovery.portraitPrompt.includes(style.chibiFit));
   assert.ok(recovery.portraitPrompt.includes(identity));
+  assert.match(recovery.portraitPrompt, /transparent_background: true/);
+  assert.doesNotMatch(queue.stdout, /#ff00ff|--chroma-key|transparent_background: false/i);
   assert.deepEqual(recovery.referenced_image_paths, [
     path.join(repoRoot, 'web/public/portraits/thalla/default.png'),
     path.join(repoRoot, 'docs/reference/home-field/thalla-young-concepts/B.png')
@@ -3641,6 +3650,27 @@ test('[home-field] chibi proof preflight blocks a source matching exhausted repa
       fs.rmSync(fixtureDir, { recursive: true, force: true });
     }
   });
+});
+
+test('[home-field] reject opaque backgrounds before staging or splitting, even in one cell', () => {
+  const dir = fs.mkdtempSync(path.join(repoRoot, 'tmp-alpha-'));
+  const source = path.join(dir, 'sheet.png');
+  const output = path.join(dir, 'frames');
+  try {
+    for (const pinkCells of [32, 1]) {
+      writeChibiSpritesheet(source, { pinkCells });
+      for (const script of [chibiPreflightScriptPath, chibiStageLocalSourceScriptPath, chibiSplitScriptPath]) {
+        const args = [script, `--source=${source}`];
+        if (script === chibiSplitScriptPath) args.push(`--output-dir=${output}`);
+        const result = spawnSync(process.execPath, args, { cwd: repoRoot, encoding: 'utf8' });
+        assert.equal(result.status, 1, script);
+        assert.match(result.stderr, /transparent padding/, script + result.stderr);
+        assert.equal(fs.existsSync(output), false);
+      }
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('[home-field] chibi proof preflight identifies supplied complete local state sheet', () => {

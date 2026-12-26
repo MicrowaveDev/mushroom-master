@@ -228,6 +228,8 @@ function validateSourceGateRecovery(issues, itemId, recovery, queueCommand) {
     }
   }
   if (!/built-in image_gen.*without asking again.*view_image.*SHA-256.*visible identity anchors.*referenced_image_paths.*Portrait first and mandatory.*mandatory second image.*paid APIs/.test(recovery.authorization) ||
+      !/transparent_background: true/.test(recovery.portraitPrompt) ||
+      /#ff00ff|transparent_background: false/i.test(recovery.portraitPrompt) ||
       !/8 columns by 4 rows/.test(recovery.portraitPrompt) ||
       !/supplied\/.*SHA-256/.test(recovery.saveSource)) {
     issues.push(`${itemId}: recovery requires standing portrait-guided authorization and verified local capture`);

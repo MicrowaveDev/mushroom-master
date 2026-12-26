@@ -200,6 +200,8 @@ If the run is blocked by image-output capture, say that. Do not describe it as a
 
 ### Transparent candidates · ART-Q
 
+Use transparent_background: true for every new character sheet and retry. Require genuine RGBA transparency in margins and gaps, no matte or chroma backdrop. This applies to production, exploratory, field and duel sheets. Reject opaque results. The fallback below applies only to other assets or legacy inputs.
+
 For new isolated Home Field cutouts (buildings, lanterns, foliage, small objects, effect layers and exploratory character sheets) request built-in Imagegen with `transparent_background: true` first. Retain the original PNG and alpha. Keep terrain opaque and repeatable. A silhouette must work without the renderer's light and ground shadow. Use the reviewed positive references and include this prompt constraint:
 
 > Genuine RGBA transparency, no white or black matte, no chroma backdrop, no checkerboard, no baked ground shadow. Keep the whole silhouette, natural partially covered edge pixels and a continuous outline. Leave clear padding on each side. Preserve proportions, scale and the ground anchor across poses.

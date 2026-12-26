@@ -120,7 +120,7 @@
           "After generation compare the raw generated source, repaired source, final candidate and composed mobile preview using 64px frames against the same portrait. Record matches and losses per anchor. An independent reviewer must reopen both inputs, verify both paths, SHA-256, attachment evidence and mobile likeness. Block missing proof and mark identity drift needs_regen. Compare concepts on the mobile field at 76–92 CSS px visible height. Record visibility at both ends. The old 52px marker sets no display rule. Keep 64px frames."
         ],
         "portraitPath": "web/public/portraits/thalla/default.png",
-        "portraitPrompt": "Elevated top-down view. One 512x256 PNG, 8 columns by 4 rows of 64px cells on solid #ff00ff, 12-18 character colors. Rows down, up, left, right. Each row has two idle frames with a gentle bob then six alternating grounded walk poses. Consistent identity, scale and foot baseline, character only, no shadow, marks, labels, grid lines or scenery."
+        "portraitPrompt": "Use transparent_background: true for every new character sheet and retry. Require genuine RGBA transparency in margins and gaps, no matte or chroma backdrop. Elevated top-down view. One 512x256 PNG, 8 columns by 4 rows of 64px cells with transparent padding, 12-18 character colors. Rows down, up, left, right. Each row has two idle frames with a gentle bob then six alternating grounded walk poses. Consistent identity, scale and foot baseline, character only, no shadow, marks, labels, grid lines or scenery."
       },
       "agentInstructions": [
         "Treat the existing Thalla Home Field chibi Stage 1 source hash as blocked; do not run the default production path against that hash.",
@@ -178,9 +178,9 @@
         "auditReferencePalette": "npm run game:home-field:palette-audit -- .agent/home-field-workspace/reference/thalla_chibi_turnaround.reference.png --out=.agent/home-field-workspace/review/thalla-reference-palette-audit.json --swatch=.agent/home-field-workspace/review/thalla-reference-palette-swatch.png --fail-on-bloat",
         "verifyStateSheet": "npm run game:home-field:verify-chibi-proof-files -- --state-sheet",
         "auditStateSheetPalette": "npm run game:home-field:palette-audit -- .agent/home-field-workspace/raw/thalla_chibi.states.source.png --out=.agent/home-field-workspace/review/thalla-state-sheet-palette-audit.json --swatch=.agent/home-field-workspace/review/thalla-state-sheet-palette-swatch.png --fail-on-bloat",
-        "splitStateSheet": "npm run game:home-field:split-chibi-state-sheet -- --chroma-key=#ff00ff --resize",
+        "splitStateSheet": "npm run game:home-field:split-chibi-state-sheet -- --resize",
         "verifyFrames": "npm run game:home-field:verify-chibi-proof-files -- --frames",
-        "produceCandidate": "npm run game:home-field:produce -- --scope=chibi --candidate thalla --resize --chroma-key=#ff00ff",
+        "produceCandidate": "npm run game:home-field:produce -- --scope=chibi --candidate thalla --resize",
         "verifyCandidate": "npm run game:home-field:verify-chibi-proof-files -- --candidate",
         "auditCandidatePalette": "npm run game:home-field:palette-audit -- .agent/home-field-workspace/candidates/chibi-active-roster/latest/web/public/home-field/characters/thalla/spritesheet.png --out=.agent/home-field-workspace/review/thalla-candidate-palette-audit.json --swatch=.agent/home-field-workspace/review/thalla-candidate-palette-swatch.png --fail-on-bloat",
         "candidateEvidence": "HOME_FIELD_CANDIDATE_ROOT=.agent/home-field-workspace/candidates/chibi-active-roster/latest HOME_FIELD_CANDIDATE_IDS=thalla npm run game:home-field:candidate-evidence",
@@ -193,8 +193,8 @@
           "method": "For active supplied local-source mode, stage-chibi-local-source derives a deterministic non-production reference proxy from the supplied state sheet; reference imagegen is skipped. Inactive imagegen/API methods are printed only with --show-fallbacks.",
           "maxSameCauseAttempts": 2,
           "normalizeReferenceSize": "512x384",
-          "paletteBudget": "12-18 artist-visible colors; fewer than 20 total design colors excluding transparency and #ff00ff",
-          "mustShow": "tiny down, up, left, and right source-sprite views inside invisible 96x96 boxes with at least 70% empty #ff00ff space",
+          "paletteBudget": "12-18 artist-visible colors; fewer than 20 total design colors excluding transparency",
+          "mustShow": "tiny down, up, left, and right source-sprite views inside invisible 96x96 boxes with at least 70% transparent space",
           "styleReferencesUsage": "mandatory second image B with handheld lantern for Thalla only. Never use a concept as a proof source."
         },
         "stateSheet": {

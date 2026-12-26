@@ -8,6 +8,8 @@
  * Portrait-guided creation happens before local preflight.
  */
 
+import { readPngAsRgba } from '../lib/bitmap-image-toolkit.js';
+import { assertChibiSheetAlpha } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -100,15 +102,24 @@ function completeStateSheetInfo(inputPath) {
     }
     const cellWidth = grid?.frameWidth ?? header.width / 8;
     const cellHeight = grid?.frameHeight ?? header.height / 4;
-    const complete = Boolean(grid) && cellWidth === cellHeight && cellWidth >= 64;
+    const validGrid = Boolean(grid) && cellWidth === cellHeight && cellWidth >= 64;
+    let alphaError;
+    if (validGrid) {
+      try {
+        assertChibiSheetAlpha(readPngAsRgba(abs));
+      } catch (err) {
+        alphaError = err.message;
+      }
+    }
     return {
       path: inputPath,
+      alphaError,
       width: header.width,
       height: header.height,
       cellWidth,
       cellHeight,
       sha256,
-      complete
+      complete: validGrid && !alphaError
     };
   } catch (err) {
     return {
@@ -226,6 +237,7 @@ function main() {
   console.log(`- local image inputs supplied: ${localInputs.length}`);
   console.log(`- local image input source: ${localInputSelection.sourceLabel}`);
   for (const info of localInputInfos) {
+    if (info.alphaError) console.error(info.alphaError);
     if (info.error) {
       console.log(`  - ${info.path}: unreadable PNG (${info.error})`);
     } else {
