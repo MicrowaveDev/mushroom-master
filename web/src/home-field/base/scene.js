@@ -53,7 +53,7 @@ export function estateLayer(scene, map, walk) {
     animate(delta, blocked) { details?.animate(delta, blocked); },
     journalCue() {
       const house = saved.find(item => item.shape.name === 'mushroom_house');
-      if (!house || Math.hypot(walk.foot.x - house.anchor.x, walk.foot.y - house.anchor.y) > 3 * grid.w) return;
+      if (!house || Math.hypot(walk.foot.x - house.anchor.x, walk.foot.y - house.anchor.y) > 4 * grid.w) return;
       const { shape } = house;
       const { x, y } = scene.view.project(house.anchor);
       const top = y - (shape.displayHeight || 180) * scene.view.zoom;

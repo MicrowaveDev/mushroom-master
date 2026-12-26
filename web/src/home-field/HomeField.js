@@ -108,7 +108,7 @@ export const HomeField = !fieldBuild ? null : {
       if (this.ready) this.field.cover(!!name);
       if (!name && !this.fitting && !document.documentElement.classList.contains('reduced-motion') &&
           !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        this.$el.querySelector('.field-hud')?.animate([{ opacity: 0 }, { opacity: 1 }], 120);
+        this.$el.querySelector('.field-window')?.animate([{ opacity: .8 }, { opacity: 1 }], 120);
       }
       if (!name && this.fitting) {
         this.$nextTick(() => this.edit());
