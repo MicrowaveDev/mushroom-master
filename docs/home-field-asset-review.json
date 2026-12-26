@@ -945,6 +945,78 @@
           "desktopScreenshotSha256": "cbc0b7c8faa54169e2292029ee09bb54b89ac2c52d7e9051ecf1b1b4f00ac595"
         }
       ]
+    },
+    "art-p-v1": {
+      "evidence": ".agent/tasks/art-p/evidence.json",
+      "scope": "Local estate fixtures only. Integrated movement, shadows, editor and shop remain to be checked in BASE-4 and BASE-7.",
+      "candidates": [
+        {
+          "id": "mushroom_house",
+          "variant": "house",
+          "sha256": "9f5232c96a3027d5cec84bcab5fbef2ffa45164f6cd22ffba1a0779d1e362683",
+          "verdict": "needs_review",
+          "accepted": false,
+          "reason": "Closed wooden door and the mushroom roof remain distinct from the glowing Arena at 100 CSS px. Check the moving hero, window light and contact shadow on the integrated map.",
+          "repeatCheck": "pass",
+          "connectorCheck": "not_applicable",
+          "cleanPreviewCheck": "pass",
+          "sceneFitCheck": "pending",
+          "familyCohesionCheck": "pass",
+          "styleCohesionCheck": "pass",
+          "alphaCheck": "pass",
+          "scaleCheck": "pass",
+          "candidateRoot": ".agent/home-field-workspace/candidates/home-base/latest",
+          "candidateEvidenceManifest": ".agent/tasks/art-p/raw/base-4.json",
+          "candidateSha256": "9f5232c96a3027d5cec84bcab5fbef2ffa45164f6cd22ffba1a0779d1e362683",
+          "rawSourceSha256": "d3d72b99a51aafd81e37200306095d42b4f24f051fc156b8301509737de08995",
+          "mobileScreenshotSha256": "a35f9456eecd998c1df4971509ff5abb4465980f517873feb522f512e4ff5d41",
+          "desktopScreenshotSha256": "3932fa6466cfd87c24af1b5063b4932d97af81b182f1049e84d5c7bbeef4965a"
+        },
+        {
+          "id": "mushroom_lantern",
+          "variant": "lamp",
+          "sha256": "d12f5f862a891ee806cba1e44be62a8f25ecc7a5dcdb54636083196137d6a4c5",
+          "verdict": "needs_review",
+          "accepted": false,
+          "reason": "The suspended amber drop and opening read on all four mattes at 56 and 96 CSS px. The gap to the house is 4.16 CSS px at 348. Align the separate shadow to the roots in BASE-4.",
+          "repeatCheck": "pass",
+          "connectorCheck": "not_applicable",
+          "cleanPreviewCheck": "pass",
+          "sceneFitCheck": "pending",
+          "familyCohesionCheck": "pass",
+          "styleCohesionCheck": "pass",
+          "alphaCheck": "pass",
+          "scaleCheck": "pass",
+          "candidateRoot": ".agent/home-field-workspace/candidates/home-base/latest",
+          "candidateEvidenceManifest": ".agent/tasks/art-p/raw/base-4.json",
+          "candidateSha256": "d12f5f862a891ee806cba1e44be62a8f25ecc7a5dcdb54636083196137d6a4c5",
+          "rawSourceSha256": "743df27996337eee32e9904e685fe7469d6073142223ddafe7a71ee9a382efe8",
+          "mobileScreenshotSha256": "a35f9456eecd998c1df4971509ff5abb4465980f517873feb522f512e4ff5d41",
+          "desktopScreenshotSha256": "3932fa6466cfd87c24af1b5063b4932d97af81b182f1049e84d5c7bbeef4965a"
+        },
+        {
+          "id": "oyster_bench",
+          "variant": "oyster_bench",
+          "sha256": "67e20dfd17e266c0f4e0ec6d0b1136faaaa53af68a892d6b3a54b386d823e0bb",
+          "verdict": "needs_review",
+          "accepted": false,
+          "reason": "The wide seat and raised shelves read at 47 by 31.83 CSS px without stretching. The root notch is shallow. The house gap is 3.45 CSS px at 348. Test the lantern behind the seat in BASE-7.",
+          "repeatCheck": "pass",
+          "connectorCheck": "not_applicable",
+          "cleanPreviewCheck": "pass",
+          "sceneFitCheck": "pending",
+          "familyCohesionCheck": "pass",
+          "styleCohesionCheck": "pass",
+          "alphaCheck": "pass",
+          "scaleCheck": "pass",
+          "candidateRoot": ".agent/home-field-workspace/candidates/home-base/latest",
+          "candidateEvidenceManifest": ".agent/tasks/art-p/raw/base-7.json",
+          "candidateSha256": "67e20dfd17e266c0f4e0ec6d0b1136faaaa53af68a892d6b3a54b386d823e0bb",
+          "rawSourceSha256": "d2dc04b01ebe1099f886a6ecf01624d7a49e2458a9fc5a32b6b8fd8d4fbadc1b",
+          "mobileScreenshotSha256": "d1a9b3adb4ceebc7ca31fee40754e548e5111aedd392786f2fe37979c2dcae33",
+          "desktopScreenshotSha256": "1c2ab88d9b0d491fc93ccfc4f911d120ec2e20f4612a74f76ff2f02028b442c9"
+        }
+      ]
     }
   }
 }
