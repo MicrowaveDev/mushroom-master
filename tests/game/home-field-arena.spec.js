@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { simulateBattle } from '../../app/server/services/battle-engine.js';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
@@ -13,7 +14,9 @@ async function shot(page, name) {
 }
 
 test.use({ hasTouch:true, viewport:{ width:375, height:667 } });
-test.beforeEach(async ({page, request}) => {
+test.beforeEach(async ({page, request}, testInfo) => {
+  // Existing H10 portrait geometry must stay deterministic for random bots.
+  if (!testInfo.title.includes('ARENA-')) await page.route(/\/assets\/lomie-[^/]+\.png$/,r=>r.abort());
   await resetDevDb(request);
   page.setDefaultTimeout(8000);
   await page.route('**/api/bootstrap', async route => {
@@ -447,14 +450,18 @@ test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separ
   }
 });
 
-// Use the normal H10 route and unfiltered simulator timeline. In CI empty
-// cells exercise geometry and timing without distributing candidate artwork.
+// Use the normal H10 route, actual pilot bitmaps and unfiltered simulator timeline.
+const sheetHashes = {
+  thalla:'bee5ded74ddc60c2a793f6d33c0902b11d62128fd4a4dadd5cbd575896d5a38a',
+  lomie:'51a991cb6b2c41c5791e9a484fbac40e081c4f2c00823f2676b197684b79ca7f'
+};
 async function duel(page, request) {
   const {call, route} = await solo(page,request);
   const {lastRound} = await call(route+'/ready','POST',{});
   const battle = await call('/api/battles/'+lastRound.battleId);
   const fighter = (side, mushroomId, displayName, artifactId) => ({
     playerId:battle.snapshots[side].playerId, mushroomId, displayName,
+    portraitId:'default',activePortrait:'default',
     loadout:{items:[{artifactId,x:0,y:0,width:1,height:1}]}
   });
   const snapshots = {
@@ -464,21 +471,17 @@ async function duel(page, request) {
   const {events} = simulateBattle(snapshots,'seed-0');
   Object.assign(battle,{snapshots,events});
   await page.route('**/api/battles/*', r=>r.fulfill({json:{success:true,data:battle}}));
-  const assets = process.env.ARENA_ART;
-  const pair = {};
-  for(const [id,side] of [['thalla','left'],['lomie','right']]) {
-    const src='/arena-test/'+id+'.png';
-    pair[id]={default:{[side]:{src}}};
-    await page.route('**'+src, r=>r.fulfill(assets ? {path:path.join(assets,id+'.png')} : {
-      contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="128"/>'
-    }));
-  }
-  await page.addInitScript(sheets=>{window.__arenaTestSheets=sheets;},pair);
   const start = Date.now();
   await page.clock.install({time:new Date(start-60000)});
   await page.clock.pauseAt(new Date(start));
   await page.goto('/replay/'+lastRound.battleId);
   await expect(page.locator('.arena-scene')).toBeVisible();
+  for(const [side,id] of [['left','thalla'],['right','lomie']]) {
+    const src=await page.locator('.arena-lane[data-side='+side+'] .arena-sprite')
+      .evaluate(el=>getComputedStyle(el).backgroundImage.slice(5,-2));
+    const response=await request.get(src);
+    expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(sheetHashes[id]);
+  }
   return battle;
 }
 
@@ -497,7 +500,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
   await expect(scene.locator('[data-side=right] .arena-loss')).toHaveText('→ −3');
   await expect(scene.locator('.arena-bonuses img')).toHaveCount(2);
   await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','none');
-  for(const [width,height] of [[375,667],[320,568],[390,844],[1440,900]]) {
+  for(const [width,height] of [[375,667],[320,568],[390,844],[1280,800],[1440,900]]) {
     await page.setViewportSize({width,height});
     await shot(page,'duel-'+width);
     const layout = await stage.evaluate(el=>{
@@ -505,7 +508,11 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
       const quote = rect('.arena-quote');
       const speaker = rect('[data-side=left] .arena-actor');
       const bounds = rect('.duel-fighters');
+      const controls = [...el.querySelectorAll('button')].map(button=>button.getBoundingClientRect());
       return {
+        separate: controls.every((box,i)=>box.width>=46 && box.height>=46 &&
+          controls.slice(i+1).every(other=>box.right<=other.left || other.right<=box.left ||
+            box.top>=other.bottom || other.top>=box.bottom)),
         aligned: Math.abs(quote.left+quote.width/2-speaker.left-speaker.width/2)<3,
         clear: quote.top>=bounds.bottom && quote.bottom+7<speaker.top,
         hud: [...el.querySelectorAll('.arena-role')].every(role=>{
@@ -516,7 +523,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
         })
       };
     });
-    expect(layout).toEqual({aligned:true,clear:true,hud:true});
+    expect(layout).toEqual({separate:true,aligned:true,clear:true,hud:true});
     await expect(stage.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
   }
   await page.setViewportSize({width:375,height:667});
@@ -551,14 +558,16 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
       await expect(scene).toHaveAttribute('data-motion','full');
       const actor=scene.locator('[data-action=attack] .arena-actor');
       await expect(actor).toHaveCSS('animation-name','arena-lunge');
-      await scene.evaluate((el,ms)=>{
-        for(const animation of el.getAnimations({subtree:true})) {
-          animation.pause();
-          animation.currentTime=ms*.46;
-        }
-      },ms);
       await line.evaluate(el=>el.blur());
-      await shot(page,'duel-contact');
+      for (const [phase,frame] of [[.08,'wind'],[.46,'contact'],[.56,'recoil'],[.95,'return']]) {
+        await scene.evaluate((el,time)=>{
+          for(const animation of el.getAnimations({subtree:true})) {
+            animation.pause();
+            animation.currentTime=time;
+          }
+        },ms*phase);
+        await shot(page,'duel-'+frame);
+      }
       await line.press('Enter');
       await expect(actor).toHaveCSS('animation-name','none');
       await line.press('Space');
@@ -571,12 +580,14 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
 
 test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portraits',async({page,request})=>{
   const battle=await duel(page,request);
-  await page.route('**/arena-test/lomie.png',r=>r.abort());
-  for(const portraitId of ['default','unknown']){
-    battle.snapshots.right.portraitId=portraitId;
+  let misses=0;
+  await page.route(/\/assets\/lomie-[^/]+\.png$/,r=>{misses++;return r.abort();});
+  for(const portraitId of ['default','unknown',null]){
+    Object.assign(battle.snapshots.right,{portraitId,activePortrait:portraitId});
     await page.reload();
     await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
     await expect(page.locator('.arena-scene')).toHaveCount(0);
+    expect(misses).toBe(1);
   }
 });
 
@@ -617,4 +628,49 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   await expect(stage).toHaveAttribute('data-replay-index','3');
   await page.goto('/home');
   await expect(page.locator('.arena')).toHaveCount(0);
+});
+
+test('[Req 13-E] ARENA-1 English, fast battle setting and reduced motion',async({page,request})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.route('**/api/bootstrap',async r=>{
+    const response=await r.fetch();
+    const json=await response.json();
+    json.data.homeField.enabled=true;
+    Object.assign(json.data.settings,{lang:'en',battleSpeed:'2x',replaySpeed:2,reducedMotion:true});
+    await r.fulfill({response,json});
+  });
+  await page.setViewportSize({width:390,height:844});
+  await duel(page,request);
+  await page.addStyleTag({content:':root {--tg-content-safe-area-inset-top:24px;--tg-safe-area-inset-bottom:12px;font-size:125% !important}'});
+  const ms=Number(process.env.VITE_REPLAY_AUTOPLAY_FAST_MS || 180)/2;
+  await page.clock.runFor(ms*2);
+  const scene=page.locator('.arena-scene');
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','2');
+  await expect(scene).toHaveAttribute('data-motion','still');
+  await expect(page.locator('.arena-details-toggle')).toHaveText('Details');
+  await expect(page.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
+  await shot(page,'duel-en');
+});
+
+test('[Req 12-B, 13-E] ARENA-2 actual challenge uses equipped default portraits',async({page,request})=>{
+  const a=await createSession(request,{telegramId:11001,username:'duelist'});
+  const b=await createSession(request,{telegramId:11002,username:'rival'});
+  for(const [self,other,mushroomId] of [[a,b,'thalla'],[b,a,'lomie']]){
+    await api(request,self.sessionKey,'/api/active-character','PUT',{mushroomId});
+    const {player}=await api(request,other.sessionKey,'/api/bootstrap');
+    await api(request,self.sessionKey,'/api/friends/add-by-code','POST',{friendCode:player.friendCode});
+  }
+  const invite=await api(request,a.sessionKey,'/api/game-run/challenge','POST',{friendPlayerId:b.player.id});
+  const run=await api(request,b.sessionKey,'/api/friends/challenges/'+invite.id+'/accept','POST',{});
+  const ready='/api/game-run/'+run.id+'/ready';
+  await api(request,a.sessionKey,ready,'POST',{});
+  const result=await api(request,b.sessionKey,ready,'POST',{});
+  const battle=await api(request,a.sessionKey,'/api/battles/'+result.lastRound.battleId);
+  expect(battle.snapshots.left).toMatchObject({mushroomId:'thalla',portraitId:'default'});
+  expect(battle.snapshots.right).toMatchObject({mushroomId:'lomie',portraitId:'default'});
+  await page.addInitScript(key=>localStorage.setItem('sessionKey',key),a.sessionKey);
+  await page.goto('/game-run/'+run.id);
+  await expect(page.locator('.arena-scene')).toBeVisible();
+  await page.locator('.arena-event').tap();
+  await shot(page,'duel-live');
 });
