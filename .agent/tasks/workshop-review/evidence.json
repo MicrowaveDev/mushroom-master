@@ -1,0 +1,38 @@
+{
+  "AC1": {
+    "status": "PASS",
+    "sha256": {
+      "raw/final/offers-last.png": "63ee8add6fd705b9bd6e9d0e0a50637f0f2129f4edf6d02407ac77dd1257b90a",
+      "raw/final/exit-ru-348.png": "8240397bce26b3d9dcd61ba19ddf081a86e506bf23f9ee18dcbc0b224cee6f32",
+      "raw/final/exit-en-390.png": "02861dd8c2faf8f86bd5adedbf46f0d5a30e1aa154909002a02e98e805a606b4"
+    }
+  },
+  "AC2": {
+    "status": "PASS",
+    "sha256": {
+      "raw/final/storage-end.png": "dec91de835b46df115fb0d9d92b7fbc2b76b2ad89f13be9c881c87ecf6589ec0",
+      "raw/final/selection.png": "8ad653678268f1f3d3824da9b06bd92ef82cb09fdc31286ae724c522690e627b",
+      "raw/final/menu-ru-348.png": "8cd9542c49e778980d74a0ea3bdea50b6359f6fd2f1f3fd2b0ea25a5c04a07a4"
+    }
+  },
+  "AC3": {
+    "status": "PASS",
+    "sha256": {
+      "raw/final/insets-1440.png": "b1d9a448b50de0fe89841a78e0255cfeaeb614426aef31a4d8c72bd27e7fc593",
+      "raw/final/ru-auto-placed.png": "6647a6625874422f2bf2ded337de864d84a36bb5b636dc81077fb05144e8fb3b",
+      "raw/final/en-auto-placed.png": "5d183107ce1e02510d0f756dd7ab653f4076330182eb656bdfd8db3c986a6426",
+      "raw/final/mask.png": "d9c263f330667dba3ee376e7e591e428527bf05228583367d0c73c3baa16392b"
+    }
+  },
+  "WR2": {
+    "status": "PASS",
+    "sha256": {
+      "raw/final/side-348.png": "a2606575f6311dbf0e5f9d14c70d744285a41a5b57459939c7a3443108e1c5c0",
+      "raw/final/side-348-125.png": "6f8858a01a4472e60a5368be24466d72b8f4df0b301ceb50f1a6c41e633c26b0",
+      "raw/final/side-375.png": "3c38f84605a22e9d500b6b022bccd03dd7ba36d736b8b196955e01759c3f1d8b",
+      "raw/final/side-390.png": "1eb46500cef6c06a7fef8acbd38cf73a32702ea3448a06d440c2186e4615b8f1",
+      "raw/final/side-446.png": "c48f994a2a0d781b138fffe95db104e6f1250b188f89664bd756565b3b97febb",
+      "raw/final/penalty.png": "8848581f3c71d0095ab6234f77df91d784c6a62f3b8a662859085c0ab49bda94"
+    }
+  }
+}

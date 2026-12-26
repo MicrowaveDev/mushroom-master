@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "unit": 78,
+  "playwright": 19,
+  "firstPass": 18,
+  "rerun": "B1 after readiness check 3/3",
+  "builds": [
+    "classic",
+    "closed-pilot"
+  ],
+  "gaps": [
+    "physical device"
+  ]
+}

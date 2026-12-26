@@ -395,6 +395,8 @@ test('[Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-p
   await page.locator('.artifact-inventory-grid [data-cell-x="2"][data-cell-y="0"]').press('Enter');
   const placed=page.locator('.artifact-inventory-grid [data-backpack-row-id="'+id+'"]').first();
   await expect(placed).toBeVisible();
+  // The optimistic item appears before the move request finishes.
+  await expect(page.getByTestId('prep-ready')).toBeEnabled();
   await placed.tap();
   await page.getByTestId('backpack-sell').tap();
   await expect.poll(async ()=>(await current()).player.coins).toBe(initial);
@@ -463,3 +465,37 @@ test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer bes
     expect(await page.evaluate(()=>scrollY)).toBe(0);
   }
 });
+
+for (const lang of ['ru','en']) {
+  test('[Req 2-F, 4-E, 15-K] ' + lang + ' workshop menu and penalty keep cancel reachable without ending the run', async ({page,request}) => {
+    const {open,call,current} = await setup(page,request,['spore_needle','trefoil_sack','birchbark_hook','root_shell','burning_cap']);
+    await call('/api/settings','POST',{lang});
+    await page.addInitScript(locale=>localStorage.setItem('mushroomPreferredLang',locale),lang);
+    await open();
+    const before = await current();
+    const menu = page.getByTestId('workshop-menu');
+    const panel = page.locator('[data-page=abandon]:visible');
+    for (const [width,height,zoom] of [[348,620,125],[390,844,100],[1280,800,100]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(percent=>{document.documentElement.style.fontSize=percent+'%';},zoom);
+      await menu.tap();
+      await reachable(page,'[data-testid=workshop-abandon]');
+      await shot(page,'menu-'+lang+'-'+width);
+      await page.getByTestId('workshop-abandon').tap();
+      await expect(panel).toBeVisible();
+      await expect(panel.locator('.confirm-penalty')).toContainText('-2');
+      await expect(panel.locator('.confirm-rank-impact strong')).toHaveText(['0','-2']);
+      await shot(page,'exit-'+lang+'-'+width);
+      for (const selector of ['.confirm-actions .ghost','.confirm-actions .confirm-danger']) {
+        await reachable(page,'[data-page=abandon] '+selector);
+      }
+      expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      await panel.locator('.confirm-actions .ghost').tap();
+      await expect(panel).toHaveCount(0);
+      await expect(menu).toBeFocused();
+      const after = await current();
+      expect(after.id).toBe(before.id);
+      expect(after.player.coins).toBe(before.player.coins);
+    }
+  });
+}

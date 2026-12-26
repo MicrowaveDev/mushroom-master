@@ -438,16 +438,18 @@ Step 2: Prep Screen (Round N)
       remains. Classic, unsupported heroes and rollback retain the regular prep.
     - The first row shows Workshop, run coins and Menu. Round, wins and lives
       occupy the second row. The menu opens Notifications, Friends, Settings
-      and Abandon. Abandon shows the penalty before confirmation. Back returns
-      focus to Menu. Recipes and Ready stay at the bottom. Minimize the book
+      and Abandon. Before confirming, compare run points before and after
+      the penalty. Cancel keeps the run and coins and returns focus to Menu.
+      Recipes and Ready stay at the bottom. Minimize the book
       to keep the selected recipe while editing.
     - On phones the 6×6 board has a vertical Storage strip on its right
       (Запас / Stock). Empty slots are decorative. When the strip fills,
       scroll vertically or use its arrows. Lives are shown as hearts.
       Desktop retains the horizontal Storage row and the shop on the right.
       On phones all five prices fit below their icons during first purchase.
-      Details expands names, effects and stats. Refresh shows
-      the current price. Drag directly to the grid or tap to buy.
+      Role badges stay inside the top right of each item. Details expands
+      names, effects and stats. Refresh shows the current price. Drag
+      directly to the grid or tap to buy.
     - A tap purchase selects the new instance in Storage, even for a second
       copy of a starter item. Choose a cell or Auto place. Back to shop
       cancels placement and keeps the purchase. Select the item for the
