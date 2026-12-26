@@ -145,6 +145,7 @@
 | ART-P / 5 | verified | 01a2b061-f0da-7e80-9a73-dc9d367b8c4d | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | 7163ebc → de096ba + fc1ac83 | PASS critic_p, [замеры](../.agent/tasks/art-p/evidence.md). Подтверждены хеши, скамья 47×31,83 с зазором 3,45. Только локально BASE-4/7. |
 | BASE-4 / 7 | verified | 01a2b06d-8f00-7110-af39-4711aebb0aa6 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-4 | 5a79573 → d07dc6b → d5c7696 | PASS review_base4. [Галерея](../.agent/tasks/base-4/raw/index.html), 4 записи, повтор 5/5 + ритм. Учтена прозрачность у окна, мушка снята как дефект экрана. Далее BASE-5 |
 | BASE-5 / 8 | verified | 01a2b07a-b784-7582-83d6-20f593ca6db2 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-5 | aa63222 → b033230 + 117c186 → 87cd4f4 | PASS review_base5. [8/8](../.agent/tasks/base-5/evidence.md), узкий экран, отложено обновление при переходе и меню. Повтор 4/4 на общей версии. Далее BASE-6 |
+| BASE-6 / 9 | verified | 01a2b08b-8e0c-7991-9904-5589af17f708 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-6 | 51f4c6b → 99ef5b9 → 00fa81d | PASS review_base6. [91+61+1](../.agent/tasks/base-6/evidence.md). Подпись времени уточнена. Отдельно повторён откат 403/409, ревизия 7 и один старт. Точка возврата 00fa81d. Далее BASE-7 |
 | BASE-4–7 | pending | — | — | — | По зависимостям выше |
 
 ### Принятая передача BASE-0
