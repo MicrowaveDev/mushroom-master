@@ -10,3 +10,16 @@
   text-align: center;
   text-wrap: balance;
 }
+
+/* Four cutouts share the existing tray. Let wider labels keep their width. */
+.base-editor .base-actions:has(.base-card:nth-child(4)) {
+  gap: 3px;
+}
+.base-editor .base-actions:has(.base-card:nth-child(4)) .base-card {
+  flex: 1 0 auto;
+  padding-inline: 4px;
+}
+.base-editor .base-actions .base-card:nth-child(4) + .primary {
+  flex: 0 0 auto;
+  font-size: 16px;
+}

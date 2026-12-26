@@ -5,6 +5,7 @@ import { yardRhythm } from './rhythm.js';
 
 export const lids = [[-9.5, -36.5], [1, -38]];
 const props = {
+  velvet_spore_mat: [23, 84, 210, 93, 0, 136],
   oyster_bench: [36, 64, 189, 128, 47 * 128 / 189, 123],
   mushroom_house: [15, 52, 482, 444, 100, 276],
   mushroom_lantern: [36, 23, 184, 226, 56, 107]
@@ -22,6 +23,7 @@ export function preload(scene) {
   const trees = window.estateForest
     ? ['spruce_01', 'spruce_02', 'birch_01', 'birch_02', 'willow_01', 'willow_02'] : [];
   for (const id of [...Object.keys(props), ...trees]) {
+    if (id === 'velvet_spore_mat' && !window.estateMoss) continue;
     if (id === 'oyster_bench' && !window.estateShop) continue;
     scene.game.fieldAssets.critical.add(id);
     scene.load.image(id, icon(id));
@@ -29,16 +31,22 @@ export function preload(scene) {
 }
 
 export function prop(scene, { objectId, row }, preview) {
+  const moss = objectId === 'velvet_spore_mat';
   const bench = objectId === 'oyster_bench';
   const house = objectId === 'mushroom_house';
   const [left, top, w, h, minHeight, width] = props[objectId];
   const shape = scene.add.container().setName((preview ? 'preview-' : '') + objectId);
   const texture = scene.textures.get(objectId);
   if (!texture.has('visible')) texture.add('visible', 0, left, top, w, h);
-  // Keep even the faint alpha beyond the measured bench bounds.
-  const sprite = bench
+  // Keep even the faint alpha beyond the measured bounds of both small cutouts.
+  const sprite = bench || moss
     ? scene.add.image(0, 0, objectId, '__BASE').setOrigin((left + w / 2) / 256, (top + h) / 256)
     : scene.add.image(0, 0, objectId, 'visible').setOrigin(0.5, 1);
+  if (moss) {
+    // Ground cover sits under the hero and their shadow, with no light or raised base.
+    shape.add(sprite).setScale(width / w).setSize(w, h).setAlpha(preview ? 0.64 : 1);
+    return { shape, ground: true };
+  }
   const shadow = scene.add.ellipse(0, -h * 0.025, w * 0.9, h * 0.14, 0x182b1e, 0.35);
   const glow = !bench && scene.add.image(house ? -w * 0.19 : 0, house ? -h * 0.42 : -h * 0.51, 'gold')
     .setDisplaySize(w * 0.21, w * 0.21).setAlpha(house ? 0.56 : 0.26);

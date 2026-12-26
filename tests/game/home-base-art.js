@@ -6,7 +6,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 const read = file => readFileSync(path.join(repoRoot, file));
 const json = file => JSON.parse(read('.agent/tasks/' + file));
 
-export function verifiedArt(bench = false, forest = false) {
+export function verifiedArt(bench = false, forest = false, moss = false) {
   const { root, assets } = json('art-q/evidence.json');
   const batch = json('art-p/raw/batch.json');
   const files = new Map();
@@ -27,6 +27,13 @@ export function verifiedArt(bench = false, forest = false) {
     }
   }
   files.set('C.png', verify('C', root + '/C.png', assets.C.sha256));
+  if (moss) {
+    const [entry] = json('base-12/prep/candidate-evidence.manifest.json').entries;
+    const id = 'velvet_spore_mat';
+    const file = '.agent/home-field-workspace/candidates/base-12/latest/' + id + '.png';
+    if (entry.id !== id || entry.candidateOutput.path !== file || entry.crop.join() !== '23,84,210,93') throw Error(id);
+    files.set(id + '.png', verify(id, file, entry.candidateOutput.sha256));
+  }
   if (forest) {
     const hashes = read('.agent/tasks/base-8b/trees.sha256').toString().trim().split('\n');
     if (hashes.length !== 6) throw Error('Expected the six edge trees');
@@ -39,9 +46,10 @@ export function verifiedArt(bench = false, forest = false) {
 }
 
 // No files in dist or public. Only serve the checked bytes in this page.
-export async function useEstateArt(page, bench = false) {
+export async function useEstateArt(page, bench = false, moss = false) {
   const forest = process.env.HOME_BASE_FOREST === '1';
-  const files = verifiedArt(bench, forest);
+  const files = verifiedArt(bench, forest, moss);
+  if (moss) await page.addInitScript(() => { window.estateMoss = true; });
   if (forest) await page.addInitScript(() => { window.estateForest = true; });
   if (bench) await page.addInitScript(() => { window.estateShop = true; });
   await page.route('**/__estate__/*', route => {

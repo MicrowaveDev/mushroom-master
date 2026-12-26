@@ -1,3 +1,4 @@
+import { benchId, expandedIds, fence, moss, openings, yard } from './home-base-yard.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -186,14 +187,15 @@ test('[Req 15-B6/B7] reopen a v1 estate, preserve the bench, edit once, roll bac
   const run = await startGameRun(id, 'solo');
   await earnMycelium(id, run.id, 1);
   const offer = { id: 'oyster_bench', owned: true, price: 5, balance: 0 };
-  const shop = { id: offer.id, offer: async () => offer };
+  const owned = [offer.id];
+  const shop = { inventory: async () => ({ owned, offer }) };
   const read = () => readHomeBase(id, undefined, shop);
   const row = async () => (await query('SELECT * FROM player_home_state WHERE player_id=$1', [id])).rows[0];
   const replace = placements => query('UPDATE player_home_state SET placements_json=$1 WHERE player_id=$2',
     [JSON.stringify(placements, null, 2), id]);
   await query(`INSERT INTO player_home_state (player_id, map_version, revision, introduced, placements_json)
     VALUES ($1,1,7,false,'[]')`, [id]);
-  const start = { level: 1, revision: 7, introduced: false, placements: [], mapVersion: 2, offer };
+  const start = { level: 1, revision: 7, introduced: false, placements: [], mapVersion: 2, owned, offer };
   assert.deepEqual(await read(), start);
   await query('UPDATE player_home_state SET introduced=true WHERE player_id=$1', [id]);
 
@@ -231,7 +233,7 @@ test('[Req 15-B6/B7] reopen a v1 estate, preserve the bench, edit once, roll bac
   assert.equal(original.map_version, 1);
   assert.equal(original.v1_backup_json, null);
   await assert.rejects(readHomeBase(id), /home_base_unreadable/);
-  await assert.rejects(readHomeBase(id, undefined, { ...shop, offer: async () => ({ ...offer, owned: false }) }),
+  await assert.rejects(readHomeBase(id, undefined, { inventory: async () => ({ owned: [] }) }),
     /home_base_unreadable/);
   const moved = [{ ...house, col: 0, row: 8 }, { ...bench, col: 11, row: 9 }, lamp];
   await assert.rejects(saveHomeBase(id, save(6, moved), shop), /home_base_conflict/);
@@ -263,4 +265,64 @@ test('[Req 15-B6/B7] reopen a v1 estate, preserve the bench, edit once, roll bac
     process.env.HOME_BASE_PILOT = '1';
   }
   assert.deepEqual(await read(), next);
+});
+
+test('[Req 15-B2/B3/B6/B7] delist a bench, keep the yard, reject spoofed rights and a closed fence', async t => {
+  const owner = await createPlayer();
+  const visitor = await createPlayer();
+  for (const { player: { id } } of [owner, visitor]) {
+    await selectActiveMushroom(id, 'thalla');
+    const run = await startGameRun(id, 'solo');
+    await earnMycelium(id, run.id, 1);
+  }
+  // Test-only snapshots, including two obstacles without inventory grants.
+  let listed = true;
+  let rights = [benchId];
+  const shop = {
+    mount() {},
+    async inventory(id) {
+      const owned = id === owner.player.id ? rights : [];
+      const offer = { id: benchId, owned: owned.includes(benchId), price: 5, balance: 0 };
+      return listed ? { owned, offer } : { owned };
+    }
+  };
+  const app = (await createApp({ testHomeShop: shop })).listen(Number(process.env.PLAYWRIGHT_TEST_BACKEND_PORT || 0), '127.0.0.1');
+  await once(app, 'listening');
+  t.after(() => new Promise(resolve => app.close(resolve)));
+  const one = api(app, owner);
+  const other = api(app, visitor);
+  const unowned = async (client, body) => {
+    const result = await client.put(body).expect(403);
+    assert.equal(result.body.error, 'home_base_unowned');
+  };
+  await unowned(one, save(0, yard));
+  await unowned(other, save(0, [yard[2]]));
+  await other.put({ ...save(0, yard), owned: [benchId, moss] }).expect(400);
+  await other.put({ ...save(0, yard), offer: { id: moss, owned: true } }).expect(400);
+  await other.put(save(0, [{ ...yard[3], owned: true }])).expect(400);
+  assert.equal((await other.get()).revision, 0);
+  await one.put(save(0, yard.slice(0, 3))).expect(200);
+  listed = false;
+  const hidden = (await one.bootstrap()).homeBase;
+  assert.equal('offer' in hidden, false);
+  assert.deepEqual(hidden.owned, [benchId]);
+  assert.deepEqual(hidden.placements, yard.slice(0, 3));
+  await one.put(save(1, yard.slice(0, 2))).expect(200);
+  assert.deepEqual((await one.get()).owned, [benchId]);
+  rights = [benchId, moss];
+  await one.put(save(2, yard)).expect(200);
+  await one.put(save(2, [])).expect(409);
+  await unowned(other, save(0, yard));
+  assert.deepEqual((await one.bootstrap()).homeBase.placements, yard);
+  await one.put(save(3, [yard[3], { ...yard[3], objectId: benchId }])).expect(400);
+  rights = [...expandedIds, moss];
+  let revision = 3;
+  for (const opened of openings) {
+    const before = await one.get();
+    const result = await one.put(save(revision, fence)).expect(400);
+    assert.equal(result.body.error, 'blocked_path');
+    assert.deepEqual(await one.get(), before);
+    await one.put(save(revision++, opened)).expect(200);
+    assert.deepEqual((await one.bootstrap()).homeBase.placements, opened);
+  }
 });

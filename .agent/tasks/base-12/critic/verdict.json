@@ -1,0 +1,32 @@
+{
+  "candidateExperiments": {
+    "base-12-v1": {
+      "evidence": ".agent/tasks/base-12/critic/review.md",
+      "scope": "Local Forest Edge A only. Chromium 145.0.7632.6. Static art assessment at 348x620, 390x844 and 1440x900.",
+      "candidates": [
+        {
+          "id": "velvet_spore_mat",
+          "variant": "velvet_spore_mat",
+          "sha256": "1e32b9c902ca1343b53bf1f7a89f289bdb2c754575e46368a29d77e6777be71d",
+          "verdict": "needs_review",
+          "accepted": false,
+          "reason": "The low grey-green silhouette sits under Thalla and her shadow. Two asymmetric grass openings and broken cream veins survive on the cutout. At 41.85 CSS px the lower notch and vein tips soften in the translucent editor preview. Check small-screen contrast on a phone before deciding on release.",
+          "repeatCheck": "pass",
+          "connectorCheck": "not_applicable",
+          "cleanPreviewCheck": "pass",
+          "sceneFitCheck": "pass",
+          "familyCohesionCheck": "pass",
+          "styleCohesionCheck": "pass",
+          "alphaCheck": "pass",
+          "scaleCheck": "pending",
+          "candidateRoot": ".agent/home-field-workspace/candidates/base-12/latest",
+          "candidateEvidenceManifest": ".agent/tasks/base-12/prep/candidate-evidence.manifest.json",
+          "candidateSha256": "1e32b9c902ca1343b53bf1f7a89f289bdb2c754575e46368a29d77e6777be71d",
+          "rawSourceSha256": "b3d8dfdaa14ef14bcb35fd2a5f1c7e3a311bc84a1c7b4dbb7296a034e1ed23a2",
+          "mobileScreenshotSha256": "76a4b01cfb7db0f7f891841af90d009cda45ebcee4b2c3a30a0f8f19694a4778",
+          "desktopScreenshotSha256": "54a8ba18e84321f3f03c6044280af4e26da02d3cbe912788b1568a1bf23ed8c2"
+        }
+      ]
+    }
+  }
+}

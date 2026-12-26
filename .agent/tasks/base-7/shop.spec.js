@@ -202,7 +202,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
       const purchased = await bootstrap();
       expect(purchased.wallet.balance).toBe(0);
       expect(purchased.progression.thalla.mycelium).toBe(1);
-      expect(purchased.homeBase).toEqual({ ...before, offer: { ...order, owned:true, balance:0 } });
+      expect(purchased.homeBase).toEqual({ ...before, owned:[id], offer: { ...order, owned:true, balance:0 } });
       if (en) {
         await expect(ui('place')).toBeFocused();
         await page.keyboard.press('Enter');
@@ -531,7 +531,7 @@ test('[Req 15-B7] check absence and funds before a new explicit order, then keep
   await reload();
   await ui('open').tap();
   await expect(ui(id)).toHaveCount(1);
-  expect(await read()).toEqual({ ...before, offer: { ...order, owned:true, balance:3 } });
+  expect(await read()).toEqual({ ...before, owned:[id], offer: { ...order, owned:true, balance:3 } });
   expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:3 });
 });
 

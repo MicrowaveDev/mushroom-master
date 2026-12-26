@@ -11,7 +11,7 @@ const outstanding = shallowRef(null);
 
 const labels = {
   ru: {
-    tab: 'Поляна', oyster_bench: 'Скамья', name: 'Скамья-вешенка', fit: 'Примерить на поляне',
+    tab: 'Поляна', oyster_bench: 'Скамья', velvet_spore_mat: 'Мох', name: 'Скамья-вешенка', fit: 'Примерить на поляне',
     demo: 'Имитация покупки', owned: 'В наличии', buy: 'Купить', unit: 'спор',
     short: n => 'Не хватает ' + n + ' ' + (n === 1 ? 'споры' : 'спор'),
     bought: 'Скамья куплена. Поставить здесь?', declined: 'Покупка не прошла',
@@ -20,7 +20,7 @@ const labels = {
     checking: 'Проверяем покупку…', buying: 'Покупаем скамью…', keep: 'Оставить в запасе'
   },
   en: {
-    tab: 'Glade', oyster_bench: 'Bench', name: 'Oyster Bench', fit: 'Preview in glade',
+    tab: 'Glade', oyster_bench: 'Bench', velvet_spore_mat: 'Moss', name: 'Oyster Bench', fit: 'Preview in glade',
     demo: 'Simulated purchase', owned: 'Owned', buy: 'Buy', unit: 'spores',
     short: n => n + (n === 1 ? ' more spore needed' : ' more spores needed'),
     bought: 'Bench purchased. Place it here?', declined: 'Purchase failed',
@@ -53,10 +53,10 @@ export function createShop(home) {
     product,
     get unresolved() {
       const order = outstanding.value;
-      return !!order && order.session === home.state.sessionKey && order.id === this.offer.id && !this.offer.owned;
+      return !!this.offer && !!order && order.session === home.state.sessionKey && order.id === this.offer.id && !this.offer.owned;
     },
     get copy() { return { ...baseCopy[home.state.lang], ...labels[home.state.lang] }; },
-    get offer() { return home.state.bootstrap.homeBase.offer; },
+    get offer() { return home.state.bootstrap.homeBase?.offer; },
     get affordable() { return home.spores >= this.offer.price; },
     get shortfall() { return this.copy.short(this.offer.price - home.spores); },
     get cost() { return this.offer.price + ' ' + this.copy.unit; },
@@ -71,7 +71,7 @@ export function createShop(home) {
       home.$refs.windows.home();
     },
     async purchase(verifyOnly, signal) {
-      if (verifyOnly !== this.unresolved || this.offer.owned || (!verifyOnly && !this.affordable)) return;
+      if (!this.offer || verifyOnly !== this.unresolved || this.offer.owned || (!verifyOnly && !this.affordable)) return;
       const session = home.state.sessionKey;
       const api = createMushroomGameApiClient(session);
       const { id, price } = this.offer;
@@ -97,7 +97,7 @@ export function createShop(home) {
     // Even an unrelated plot save can reveal a purchase made before Back.
     // Apply the matching balance synchronously with ownership, without bootstrap.
     syncWallet(state) {
-      if (!validSnapshot(state, this.offer.id)) return;
+      if (!this.offer || !validSnapshot(state, this.offer.id)) return;
       if (this.unresolved) outstanding.value = null;
       const { balance } = state.offer;
       const { player, wallet } = home.state.bootstrap;

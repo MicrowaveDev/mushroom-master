@@ -1,3 +1,4 @@
+import { benchId, expandedIds, fence, moss, openings, yard } from './home-base-yard.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import original from '../../app/shared/home-field/home-field-map.json' with { type: 'json' };
@@ -5,7 +6,7 @@ import { grid, mapVersion } from '../../app/shared/home-base/index.js';
 import { estateMap } from '../../web/src/home-field/estate.js';
 import { fieldCamera } from '../../web/src/home-field/camera.js';
 import { plot } from '../../web/src/home-field/base/scene.js';
-import { adjacentCell, cells } from '../../web/src/home-field/base/BaseEditor.js';
+import { BaseEditor, adjacentCell, cells } from '../../web/src/home-field/base/BaseEditor.js';
 import { change, reconcile, unlocked } from '../../web/src/home-field/base/state.js';
 
 const lamp = { objectId: 'mushroom_lantern', col: 9, row: 1 };
@@ -74,4 +75,24 @@ test('[Req 15-B3] pan every square into safe reach and round-trip through the ed
       assert.ok(Math.hypot(hit.x - point.x, hit.y - point.y) < 1e-6);
     }
   }
+});
+
+test('[Req 15-B3/B7] editor marks a sealed approach invalid and permits opening it without a grant', () => {
+  function check(placements, owned, target, offer) {
+    const vm = { base: { placements, owned }, remaining: placements, target, selected: target.objectId,
+      aiming: true, field: { foot: () => original.spawn }, shop: offer && { offer } };
+    const compute = key => BaseEditor.computed[key].call(vm);
+    for (const key of ['trying', 'previewIds', 'proposal']) vm[key] = compute(key);
+    const i = cells.findIndex(c => c.row === target.row && c.col === target.col);
+    assert.equal(compute('available')[i], !compute('problem'));
+    return compute('problem');
+  }
+  for (const [i, opened] of openings.entries()) {
+    const rest = fence.filter(p => p !== fence[i + 1]);
+    assert.equal(check(rest, expandedIds, fence[i + 1]), 'blocked_path');
+    assert.equal(check(rest, expandedIds, opened[i + 1]), null);
+  }
+  assert.equal(check(yard.slice(0, 3), [benchId], yard[3]), 'invalid_list');
+  assert.equal(check(yard.slice(0, 3), [benchId, moss], yard[3]), null);
+  assert.equal(check([yard[0], yard[3]], [moss], yard[2], { id: benchId, owned: false }), null);
 });

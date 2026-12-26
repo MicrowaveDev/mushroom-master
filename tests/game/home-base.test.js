@@ -1,8 +1,9 @@
+import { benchId, expandedIds, fence, moss, openings, yard } from './home-base-yard.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contact, radius } from '../../app/shared/home-field/geometry.js';
 import {
-  availableObjects, blocksHero, grid, isPlotCell, mapVersion, placementError, placementGeometry, validHomeBase, withHomeBase
+  availableObjects, blocksHero, catalog, grid, isPlotCell, mapVersion, placementError, placementGeometry, validHomeBase, withHomeBase
 } from '../../app/shared/home-base/index.js';
 import field from '../../app/shared/home-field/home-field-map.json' with { type: 'json' };
 import { estateMap } from '../../web/src/home-field/estate.js';
@@ -20,7 +21,7 @@ test('[Req 15-B3/B7] the two wings have 72 single-cell sites and 47 house sites'
   assert.deepEqual(availableObjects({ level: 1, placements: [] }), [lamp.objectId, house.objectId]);
   assert.deepEqual(availableObjects({ level: 1, placements: [lamp] }), [house.objectId]);
   assert.deepEqual(availableObjects({ level: 1, placements: [lamp, house] }), []);
-  assert.deepEqual(availableObjects({ level: 1, placements: [lamp, house], offer: { id: bench.objectId, owned: true } }),
+  assert.deepEqual(availableObjects({ level: 1, placements: [lamp, house], owned: [bench.objectId] }),
     [bench.objectId]);
   assert.deepEqual(grid, { x: 608, y: 400, cols: 12, rows: 10, w: 144, h: 144 });
   assert.equal(plots.length, 72);
@@ -134,5 +135,96 @@ test('[Req 15-B6] unknown schemas and invalid placements cannot be loaded as val
   }
   for (const patch of [{ row: 1 }, { col: 2 }, { col: '6' }, { row: -1 }, { col: NaN }, { col: 11 }, { row: 9 }]) {
     assert.equal(placementError([{ ...house, ...patch }]), 'outside_grid');
+  }
+});
+
+test('[Req 15-B3/B6/B7] the catalog and a preview cannot grant stock or a saved layout', () => {
+  const state = { level: 1, revision: 1, mapVersion: 2, introduced: true, placements: [] };
+  const free = [lamp.objectId, house.objectId];
+  const offer = { id: benchId, owned: true };
+  assert.ok(catalog[moss]);
+  assert.ok(validHomeBase(state));
+  for (const owned of [null, undefined, {}, moss, [moss, moss], ['constructor'], ['unknown'], [lamp.objectId]]) {
+    assert.equal(validHomeBase({ ...state, owned }), false);
+  }
+  assert.deepEqual(availableObjects({ ...state, owned: null }), []);
+  assert.deepEqual(availableObjects({ ...state, offer }), free);
+  assert.deepEqual(availableObjects({ ...state, owned: [moss, benchId] }), [...free, moss, benchId]);
+  assert.deepEqual(availableObjects({ ...state, placements: yard, owned: [moss, benchId] }), []);
+  assert.equal(validHomeBase({ ...state, offer, placements: [bench] }), false);
+  assert.equal(validHomeBase({ ...state, owned: [benchId], placements: yard }), false);
+  assert.ok(validHomeBase({ ...state, owned: [benchId, moss], placements: yard }));
+});
+
+test('[Req 15-B2/B3] occupied moss admits a foot but never a second object', () => {
+  const mat = yard.at(-1);
+  const { collision: rect } = placementGeometry(mat);
+  const foot = { x: rect.x + 72, y: rect.y + 72 };
+  const owned = [benchId, moss];
+  assert.equal(placementError(yard, foot, owned), null);
+  assert.equal(blocksHero(yard, foot), false);
+  assert.equal(placementError([mat, { ...mat, objectId: benchId }], null, owned), 'overlap');
+  assert.equal(placementError([mat, mat], null, owned), 'duplicate');
+  assert.equal(placementError([yard[0], { ...mat, row: 5 }], null, owned), 'blocked_path');
+  assert.deepEqual(withHomeBase({ collision: [] }, yard).collision.map(r => r.id), [house.objectId, lamp.objectId, benchId]);
+});
+
+test('[Req 15-B2/B3/H] reject a sealed yard, walk the four reopened approaches and through the moss', () => {
+  assert.equal(radius, 28);
+  assert.equal(placementError(fence, null, expandedIds), 'blocked_path');
+  assert.equal(placementError(fence.toReversed(), null, expandedIds), 'blocked_path');
+  const door = placementGeometry(fence[0]).door;
+  const { anchor } = placementGeometry(yard.at(-1));
+  const mat = { ...anchor, y: anchor.y - 32 };
+  const corner = { x: 2408, y: 1912 };
+  const route = [door, corner, door, field.spawn, ...field.hotspots.flatMap(g => [g.approach, field.spawn])];
+  for (const items of [fence, ...openings, yard, [...fence.slice(0, -1), yard.at(-1)]]) {
+    const events = [];
+    const map = withHomeBase(estateMap(field), items);
+    const walk = createWalk(map, () => 'thalla', (event, data) => {
+      if (event === 'field-entry') events.push(data.gate);
+      if (event === 'field-cancel' && data.reason !== 'redirect') events.push(data.reason);
+    });
+    function reach(target) {
+      walk.move(target);
+      for (let i = 0; walk.target && i < 3000; i++) walk.update(16);
+      assert.equal(walk.target, null);
+      return { x: walk.foot.x, y: walk.foot.y };
+    }
+    if (items === fence) {
+      assert.notDeepEqual(reach(door), door);
+      assert.deepEqual(events, ['collision']);
+      continue;
+    }
+    assert.equal(placementError(items, null, [...expandedIds, moss]), null);
+    const path = items.at(-1).objectId === moss ? [mat, door, mat, ...route] : route;
+    for (const p of path) assert.deepEqual(reach(p), { x: p.x, y: p.y }, JSON.stringify(items));
+    assert.deepEqual(events, map.hotspots.map(g => g.id));
+  }
+});
+
+test('[Req 15-B2/B3] do not trap Thalla against the north edge when the door itself is accessible', () => {
+  const foot = { x: 1832, y: 472 };
+  const top = { ...house, col: 6, row: 0 };
+  const light = { ...lamp, col: 9, row: 0 };
+  const seat = { ...bench, col: 8, row: 1 };
+  const closed = [top, light, seat];
+  const side = [top, { ...light, col: 10 }, seat];
+  const owned = [benchId, moss];
+  assert.equal(placementError(closed, null, owned), null);
+  assert.equal(placementError(closed, foot, owned), 'trapped');
+  assert.equal(blocksHero(closed, foot), true);
+  const door = placementGeometry(top).door;
+  for (const items of [[top, light], side, [...side, { ...light, objectId: moss }]]) {
+    assert.equal(placementError(items, foot, owned), null);
+    assert.equal(blocksHero(items, foot), false);
+    assert.equal(placementError(items, door, owned), null);
+    for (const goal of [door, field.spawn, { x: 2408, y: 1912 }, ...field.hotspots.map(g => g.approach)]) {
+      const walk = createWalk(withHomeBase(estateMap(field), items), () => 'thalla', () => {});
+      Object.assign(walk.foot, foot);
+      walk.move(goal);
+      walk.update(Infinity);
+      assert.deepEqual({ x: walk.foot.x, y: walk.foot.y }, { x: goal.x, y: goal.y });
+    }
   }
 });

@@ -162,6 +162,20 @@ Playable Home · Forest Edge (BASE-8B, isolated home-field-test)
   Reproduce from the game root with bash .agent/tasks/base-8b/repeat.sh
   Current evidence and scope in .agent/tasks/base-8b/evidence.md
 
+Playable Home · Velvet Moss (BASE-12, isolated home-field-test)
+  [Req 15-B2/B3/B4/B6/B7] With one mycelium, the ordinary stock still contains only Lantern
+  and House. Use the local SQLite yard fixture with test ownership of Bench and Moss.
+  No offer is on sale. Reopen House (8,3), Lantern (6,4) and Bench (10,5), zero-based.
+  Walk southeast and choose Decorate. Preview a bench move and cancel. Choose Moss.
+  Tap the occupied bench cell and check Place is disabled. Pick (9,6), cancel and verify
+  the bench still blocks its original cell. Repeat and confirm. Check the four cards,
+  reload, tap the moss and walk across it. Visit the house and close Journal with Back.
+  Check the same placements, balance and one saved edit. Repeat with reduced motion.
+  On the north edge, stand at (8,0) between House (6,0) and Lantern (9,0).
+  Preview Bench (8,1). The exit warning disables Place. Leave the side open or cancel.
+  If another tab closes the gap, reconcile the stale edit and return to spawn without entering a gate.
+  Run bash .agent/tasks/base-12/run.sh with the verified local PNGs. See .agent/tasks/base-12/evidence.md.
+
 Playable Home · local Glade simulation (BASE-10, isolated home-field-test)
   [Req 15-B7/B3/M] Enter Menu → Shop → Glade with Thalla, one mycelium and a furnished plot.
   See Oyster Bench, the simulation label, test price and current balance. Preview on the plot.

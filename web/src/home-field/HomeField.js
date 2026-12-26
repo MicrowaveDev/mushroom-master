@@ -11,7 +11,7 @@ export const HomeField = !fieldBuild ? null : {
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
   emits: ['classic', 'picker', 'base', 'remount'],
   provide() {
-    return { estateShop: () => this.canEdit && this.shop };
+    return { estateShop: () => this.canEdit && this.shop?.offer && this.shop };
   },
   data() {
     const player = this.state.bootstrap.player?.id;
@@ -197,7 +197,7 @@ export const HomeField = !fieldBuild ? null : {
       const expanded = this.expanded = this.wantsEstate;
       const assets = await scene.prepareField(this.state.bootstrap.homeField, this.heroId, signal, expanded);
       if (expired()) return;
-      if (import.meta.env.MODE === 'home-field-test' && assets.art && window.estateShop && this.state.bootstrap.homeBase?.offer) {
+      if (import.meta.env.MODE === 'home-field-test' && assets.art && window.estateShop) {
         const { createShop } = await import('./base/shop.js');
         if (expired()) return;
         this.shop = createShop(this);

@@ -1,4 +1,4 @@
-import { availableObjects, footprint, grid, isPlotCell, placementError } from '../../../../app/shared/home-base/index.js';
+import { availableObjects, covers, footprint, grid, isPlotCell, placementError } from '../../../../app/shared/home-base/index.js';
 import { change, saveBase } from './state.js';
 
 export const cells = Array.from({ length: grid.cols * grid.rows }, (_, i) =>
@@ -15,11 +15,6 @@ export function adjacentCell(index, key) {
     if (next !== -1) return next;
   }
   return index;
-}
-
-function covers(p, { col, row }) {
-  const { cols, rows } = footprint(p.objectId);
-  return col >= p.col && col < p.col + cols && row >= p.row && row < p.row + rows;
 }
 
 // Match the two pilot silhouettes when the private art fixture is absent.
@@ -43,13 +38,17 @@ export const BaseEditor = {
     conflictItem: '', flash: null, pending: false, uncertain: null, returning: false, depth: 0
   }),
   computed: {
-    trying() { return this.shop && !this.shop.offer.owned && this.selected === this.shop.offer.id; },
+    trying() { return this.shop?.offer && !this.shop.offer.owned && this.selected === this.shop.offer.id; },
     verifying() { return this.trying && this.shop.unresolved; },
     backLocked() { return this.returning || (this.pending && !this.verifying); },
     keepInStock() {
-      return this.fitting && this.shop?.offer.owned && this.selected === this.shop.offer.id && !this.placed && !this.uncertain;
+      return this.fitting && this.shop?.offer?.owned && this.selected === this.shop.offer.id && !this.placed && !this.uncertain;
     },
     stock() { return availableObjects(this.base); },
+    previewIds() {
+      const owned = this.base.owned || [];
+      return this.trying ? [...owned, this.selected] : owned;
+    },
     outlines() {
       if (!this.target) return this.base.placements;
       return this.base.placements.filter(item => !cells.some(c => covers(item, c) && covers(this.target, c)));
@@ -59,7 +58,7 @@ export const BaseEditor = {
       if (!this.aiming) return [];
       const foot = this.field.foot();
       return cells.map(c => !placementError([...this.remaining, { objectId: this.selected, ...c }],
-        foot, this.shop?.offer.id));
+        foot, this.previewIds));
     },
     warning() {
       return this.verifying || !!this.problem || ['conflict', 'retry', 'check', 'closed', 'declined'].includes(this.message);
@@ -69,14 +68,14 @@ export const BaseEditor = {
     remaining() { return this.base.placements.filter(p => p.objectId !== this.selected); },
     proposal() { return this.target ? [...this.remaining, this.target] : this.remaining; },
     problem() {
-      if (this.target) return placementError(this.proposal, this.field.foot(), this.shop?.offer.id);
+      if (this.target) return placementError(this.proposal, this.field.foot(), this.previewIds);
     },
     locked() { return this.pending || this.returning || !!this.uncertain || this.message === 'closed'; },
     hint() {
       if (this.pending && this.trying) return this.verifying ? this.copy.checking : this.copy.buying;
       if (this.pending) return this.copy.saving;
       if (this.trying) return this.shop.hint(this.message || this.problem);
-      if (this.message === 'conflict' && this.shop?.offer.owned && this.conflictItem === this.shop.offer.id) {
+      if (this.message === 'conflict' && this.shop?.offer?.owned && this.conflictItem === this.shop.offer.id) {
         return this.stock.includes(this.shop.offer.id) ? this.copy.benchStock : this.copy.benchPlaced;
       }
       if (this.message) return this.copy[this.message];
@@ -103,14 +102,14 @@ export const BaseEditor = {
     this.telegram = window.Telegram?.WebApp?.BackButton;
     this.telegram?.onClick(this.back);
     this.telegram?.show();
-    if (this.fitting && this.shop) {
+    if (this.fitting && this.shop?.offer) {
       this.select(this.shop.offer.id);
       if (this.placed) {
         this.cursor = cells.findIndex(c => covers(this.placed, c));
         this.$nextTick(this.reveal);
       } else {
         const free = cells.findIndex(c => !placementError([...this.remaining, { objectId: this.selected, ...c }],
-          this.field.foot(), this.shop.offer.id));
+          this.field.foot(), this.previewIds));
         if (free >= 0) this.choose(free);
       }
     } else if (this.firstLantern && this.stock.includes('mushroom_lantern')) this.select('mushroom_lantern');

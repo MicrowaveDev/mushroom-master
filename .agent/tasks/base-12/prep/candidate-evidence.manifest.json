@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T16:35:40.035Z",
+  "candidateRoot": ".agent/home-field-workspace/candidates/base-12/latest",
+  "ids": [
+    "velvet_spore_mat"
+  ],
+  "entries": [
+    {
+      "id": "velvet_spore_mat",
+      "type": "prop",
+      "cells": [
+        1,
+        1
+      ],
+      "walkable": true,
+      "world": [
+        136,
+        60.228571428571435
+      ],
+      "rawSource": {
+        "path": ".agent/tasks/base-12/generator/velvet_spore_mat.source.png",
+        "sha256": "b3d8dfdaa14ef14bcb35fd2a5f1c7e3a311bc84a1c7b4dbb7296a034e1ed23a2"
+      },
+      "candidateOutput": {
+        "path": ".agent/home-field-workspace/candidates/base-12/latest/velvet_spore_mat.png",
+        "sha256": "1e32b9c902ca1343b53bf1f7a89f289bdb2c754575e46368a29d77e6777be71d"
+      },
+      "raw": {
+        "width": 1704,
+        "height": 923,
+        "alpha": {
+          "zero": 994853,
+          "near1to7": 12367,
+          "mid8to254": 565322,
+          "opaque": 250,
+          "solid240plus": 558486
+        },
+        "crop": [
+          159,
+          175,
+          1393,
+          607
+        ],
+        "anchor": [
+          855.5,
+          782
+        ]
+      },
+      "width": 256,
+      "height": 256,
+      "alpha": {
+        "zero": 52058,
+        "near1to7": 296,
+        "mid8to254": 13182,
+        "opaque": 0,
+        "solid240plus": 12302
+      },
+      "crop": [
+        23,
+        84,
+        210,
+        93
+      ],
+      "anchor": [
+        128,
+        177
+      ]
+    }
+  ],
+  "request": {
+    "path": ".agent/tasks/base-12/generator/request.json",
+    "sha256": "0ffc0fdb888333e339a4730ab9867554b2f69ae7ccdbf05a06e669848b968af1"
+  },
+  "generation": {
+    "path": ".agent/tasks/base-12/generator/generation.json",
+    "sha256": "77e80ad98c47e766ac4585d83579d2d255de316c0d525f2c00bfe9eca1b55422"
+  },
+  "grass": {
+    "path": "web/public/home-field/terrain/grass_base_01.png",
+    "sha256": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0"
+  },
+  "browser": "145.0.7632.6",
+  "transform": "Full source, premultiplied alpha, high-quality uniform fit inside transparent 256x256, no masking or trimming",
+  "reviewEvidence": [
+    {
+      "path": ".agent/tasks/base-12/prep/dpr1-1x.png",
+      "sha256": "38a6d6e1b17fad9eceb1f1f56b115d38ddec7940c396bd69982194fe0c5a48ec",
+      "dpr": 1,
+      "scale": 1,
+      "css": [
+        240,
+        156
+      ],
+      "buffer": [
+        240,
+        156
+      ]
+    },
+    {
+      "path": ".agent/tasks/base-12/prep/dpr1-2x.png",
+      "sha256": "d11370906f456ce3f856a4d271a38f123859610e504361d7ac9c8dc046f36b75",
+      "dpr": 1,
+      "scale": 2,
+      "css": [
+        480,
+        312
+      ],
+      "buffer": [
+        480,
+        312
+      ]
+    },
+    {
+      "path": ".agent/tasks/base-12/prep/dpr1-4x.png",
+      "sha256": "8193835465272e47ac3f025abfe0e70a135579818beb6dcd52e02d3ea039bd1a",
+      "dpr": 1,
+      "scale": 4,
+      "css": [
+        960,
+        624
+      ],
+      "buffer": [
+        960,
+        624
+      ]
+    },
+    {
+      "path": ".agent/tasks/base-12/prep/dpr2-1x.png",
+      "sha256": "36dea158a632d03a0fa9625bcf916d404125eb0dcc87e1daa808e1c5a0eed866",
+      "dpr": 2,
+      "scale": 1,
+      "css": [
+        240,
+        156
+      ],
+      "buffer": [
+        480,
+        312
+      ]
+    },
+    {
+      "path": ".agent/tasks/base-12/prep/dpr2-2x.png",
+      "sha256": "8193835465272e47ac3f025abfe0e70a135579818beb6dcd52e02d3ea039bd1a",
+      "dpr": 2,
+      "scale": 2,
+      "css": [
+        480,
+        312
+      ],
+      "buffer": [
+        960,
+        624
+      ]
+    },
+    {
+      "path": ".agent/tasks/base-12/prep/dpr2-4x.png",
+      "sha256": "b869a5f2a74643cb556760caadf9a80bbaba44e7d279990f45a7733e87d401b6",
+      "dpr": 2,
+      "scale": 4,
+      "css": [
+        960,
+        624
+      ],
+      "buffer": [
+        1920,
+        1248
+      ]
+    }
+  ],
+  "candidateEvidenceKey": "03b9f056775eff5a88737ae6b0db9edbdfa7f8e6d7a4e53f59f59a3c25e1b4df"
+}

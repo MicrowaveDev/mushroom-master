@@ -1,0 +1,75 @@
+{
+  "id": "velvet_spore_mat",
+  "family": "base-12",
+  "mode": "local raw only",
+  "tool": "image_gen.imagegen",
+  "startedUTC": "2026-12-26T16:34:26.782Z",
+  "returnedUTC": "2026-12-26T16:35:01.011Z",
+  "verifiedUTC": "2026-12-26T16:35:28.013Z",
+  "requestFile": ".agent/tasks/base-12/generator/request.json",
+  "promptFile": ".agent/tasks/base-12/prompt/prompt.txt",
+  "promptSha256": "0064ecbb1d2a5983af05b2cc8dcf8a3837926b09e7172cbe700633c91e8e8bba",
+  "attempts": 1,
+  "source": {
+    "path": ".agent/tasks/base-12/generator/velvet_spore_mat.source.png",
+    "sha256": "b3d8dfdaa14ef14bcb35fd2a5f1c7e3a311bc84a1c7b4dbb7296a034e1ed23a2",
+    "bytes": 940877,
+    "format": "PNG",
+    "mode": "RGBA",
+    "width": 1704,
+    "height": 923,
+    "alpha": {
+      "zero": 994853,
+      "near1to7": 12367,
+      "partial8to254": 565322,
+      "opaque": 250
+    },
+    "bboxAlpha32": [
+      159,
+      176,
+      1551,
+      782
+    ],
+    "bboxAlpha1": [
+      0,
+      7,
+      1654,
+      923
+    ]
+  },
+  "original": "/Users/microwavedev/.codex/generated_images/01a2b333-17f9-7f72-88ff-0a98af9cd1aa/exec-b74ff4a1-393c-4036-961f-abee6be8968f.png",
+  "originalSha256": "b3d8dfdaa14ef14bcb35fd2a5f1c7e3a311bc84a1c7b4dbb7296a034e1ed23a2",
+  "verification": {
+    "capture": "generatedImage(result) and direct output_hint PNG path, copied with cp -n",
+    "cmp": true,
+    "shasum": "shasum -a 256",
+    "dataUriMatchesOriginal": true,
+    "dataUriVerification": "Compared full base64 payload in 65536-character chunks after single command output was truncated by terminal. No regeneration.",
+    "decoder": "Pillow 11.3.0 PNG load, getchannel A histogram and alpha >= 32 bbox. Right and bottom exclusive.",
+    "bboxAlpha2": [
+      158,
+      174,
+      1555,
+      785
+    ],
+    "bboxAlpha8": [
+      158,
+      175,
+      1552,
+      782
+    ],
+    "bboxAlpha128": [
+      159,
+      176,
+      1551,
+      781
+    ],
+    "alphaGE250": 552827
+  },
+  "deviations": [
+    "Requested 1024x1024, built-in returned 1704x923. Original kept unmodified.",
+    "Visible bbox at alpha >= 32 is 1392x606 (2.297:1 instead of target 1.84:1). Preserve aspect within 136x74 world envelope, about 136x59.2.",
+    "Sparse alpha 1 pixels beyond artwork. Use a padded silhouette box, preserve natural edge coverage and verify in scene."
+  ],
+  "handoff": "Single original only. Separate candidate preparation and independent scene review pending at capture."
+}

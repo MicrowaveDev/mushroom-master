@@ -25,7 +25,7 @@ async function guard() {
   if (db.dialect !== 'sqlite' || db.sequelize.options.storage !== path.resolve(repoRoot, process.env.SQLITE_STORAGE)) refuse(403);
 }
 
-async function offer(playerId, client) {
+async function inventory(playerId, client) {
   await guard();
   const { rows } = await query(
     `SELECT w.balance, a.status FROM player_wallet_balances w
@@ -33,7 +33,8 @@ async function offer(playerId, client) {
      WHERE w.player_id=$1 AND w.currency_code=$3`, [playerId, id, WALLET_CURRENCY_CODE], client
   );
   if (rows.length !== 1 || ![null, 'active'].includes(rows[0].status)) refuse(409);
-  return { id, price, owned: rows[0].status === 'active', balance: rows[0].balance };
+  const owned = rows[0].status === 'active' ? [id] : [];
+  return { owned, offer: { id, price, owned: owned.includes(id), balance: rows[0].balance } };
 }
 
 async function buy(playerId, body) {
@@ -57,7 +58,7 @@ async function buy(playerId, body) {
 }
 
 export const simulator = {
-  id, offer,
+  inventory,
   mount(app, auth, route) {
     if (!isolated()) refuse(403);
     app.post(endpoint, auth, route(async (req, res) => {

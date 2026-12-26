@@ -59,7 +59,9 @@ for (const [key, items] of Object.entries(layouts)) {
     ...map.hotspots.flatMap(g => [corner, g.approach, map.spawn])])
   report.layouts[key] = { items, occupied: used.size, blocked: used.size - 1, ...trip }
 }
+// The real mat is now walkable. Use a solid marker for this negative control.
 const walls = layouts.b.filter(p => p.row === 5 || p.row === 6)
+  .map(p => p.objectId === mat ? { ...p, objectId: 'test_fence_right' } : p)
 assert.deepEqual(walls.map(p => [p.col, p.row].join()).sort(), ['10,5','7,5','8,6','9,6'])
 const fence = [home, ...walls]
 const validation = placementError(fence, null, bench)

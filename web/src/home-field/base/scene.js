@@ -33,11 +33,11 @@ export function estateLayer(scene, map, walk) {
   const { art } = scene.game.fieldAssets;
   const details = art?.details(scene, () => saved);
   if (details) scene.game.events.on('field-covered', details.reset);
-  function position({ shape, anchor, preview, resize }) {
+  function position({ shape, anchor, preview, resize, ground }) {
     resize?.(scene.view.zoom);
     const y = scene.view.worldY(anchor.y);
     // A blocked preview must not hide the object or hero explaining the refusal.
-    shape.setPosition(anchor.x, y).setDepth(preview ? 1 : y);
+    shape.setPosition(anchor.x, y).setDepth(preview ? 1 : ground ? 0 : y);
   }
   function draw(placement, preview) {
     const visual = art?.prop(scene, placement, preview) || { shape: silhouette(scene, placement, preview) };
@@ -80,7 +80,10 @@ export function estateLayer(scene, map, walk) {
     apply(placements) {
       scene.game.events.emit('field-covered');
       map.collision = withHomeBase(terrain, placements).collision;
-      if (blocksHero(placements, walk.foot)) Object.assign(walk.foot, map.spawn);
+      if (blocksHero(placements, walk.foot)) {
+        walk.cancel('blocked');
+        Object.assign(walk.foot, map.spawn);
+      }
       saved.forEach(item => item.shape.destroy());
       saved = placements.map(p => draw(p, false));
     },
