@@ -1,14 +1,14 @@
 import { skinName } from './skin-name.js';
 import { FrameFitting } from './FrameFitting.js';
-import { frameCopy } from './frame-copy.js';
+import { frameCopy, framePrice, frameStatus } from './frame-copy.js';
 import { RecapFrame, recapFrames, defaultFrame } from './RecapFrame.js';
 import './catalog.css';
 
 const copy = {
-  ru: { frames: 'Рамки', preview: 'Примерить', equip: 'Надеть', retry: 'Не удалось надеть облик', buy: 'Купить', fighter: 'Боец',
+  ru: { frames: 'Рамки', preview: 'Примерить', equip: 'Надеть', retry: 'Не удалось надеть облик', buy: 'Проверить цену', short: 'Не хватает', note: 'Примерка бесплатна. «Купить и надеть» сменит портрет бойца.', fighter: 'Боец',
     empty: 'Нет доступных обликов',
     owned: 'В наличии', equipped: 'Надет', random: 'Из набора', locked: 'Закрыт', missing: 'Рамка не загрузилась' },
-  en: { frames: 'Frames', preview: 'Preview', equip: 'Equip', retry: 'Could not equip skin', buy: 'Buy', fighter: 'Fighter',
+  en: { frames: 'Frames', preview: 'Preview', equip: 'Equip', retry: 'Could not equip skin', buy: 'Check price', short: 'Short by', note: 'Preview for free. “Buy and equip” changes the fighter’s portrait.', fighter: 'Fighter',
     empty: 'No skins available',
     owned: 'Owned', equipped: 'Equipped', random: 'From a pack', locked: 'Locked', missing: 'Frame failed to load' }
 };
@@ -28,6 +28,11 @@ export const FieldCatalog = {
     selected() {
       return this.products.find(item => item.id === this.selectedId)
         || this.products.find(item => this.available(item)) || this.products[0];
+    },
+    deficit() {
+      const item = this.selected;
+      const delta = (item.price ?? item.cost) - this.spores;
+      return delta > 0 ? this.labels.short + ' ' + framePrice(delta, this.lang) : '';
     },
     canEquip() { return this.selected?.unlocked && this.selected.id !== this.equipped; },
     frameTitle() { return frameCopy[this.lang].title; },
@@ -68,11 +73,9 @@ export const FieldCatalog = {
     status(item) {
       if (item.art) {
         const snapshot = this.state.bootstrap.windowFrames;
-        const row = snapshot?.items.find(i => i.assetId === item.id);
-        const text = frameCopy[this.lang];
-        if (item.id === (snapshot?.selectedId || defaultFrame)) return '✓ ' + text.saved;
-        if (item.id === defaultFrame) return text.free;
-        return row?.owned ? text.owned : row?.canAcquire ? text.preview : text.only;
+        const row = snapshot?.items?.find(i => i.assetId === item.id);
+        if (snapshot && !row) return frameCopy[this.lang].unavailable;
+        return frameStatus(row, item.id === (snapshot?.selectedId || defaultFrame), this.lang);
       }
       if (item.id === (this.progress.activePortrait || 'default')) return this.labels.equipped;
       if (item.unlocked) return this.labels.owned;
@@ -118,6 +121,11 @@ export const FieldCatalog = {
           <img class="forest-portrait" :src="selected.path" :alt="name(selected)">
           <h3>{{ name(hero) }} · {{ name(selected) }}</h3>
         </div>
+        <div v-if="!preview && selected" class="skin-line">
+          <h3>{{ name(selected) }}</h3>
+          <button class="catalog-view" :disabled="pending"
+            @click="$emit('preview',$event.currentTarget,selected)">{{ labels.preview }}</button>
+        </div>
         <div class="skin-grid" :aria-label="t.fieldSkins" role="group">
           <article v-for="item in products" :key="hero.id + item.id">
             <button class="skin-tile" :aria-pressed="selected.id===item.id" :aria-current="equipped===item.id"
@@ -131,13 +139,10 @@ export const FieldCatalog = {
           </article>
         </div>
         <p v-if="!products.length">{{ labels.empty }}</p>
+        <p v-if="!preview && selected && available(selected)" class="purse-note">{{ labels.note }}</p>
         <slot v-if="!preview"/>
         <div v-if="selected" class="skin-command">
-          <div v-if="!preview" class="skin-line">
-            <h3>{{ name(selected) }}</h3>
-            <button class="catalog-view" :disabled="pending"
-              @click="$emit('preview',$event.currentTarget,selected)">{{ labels.preview }}</button>
-          </div>
+          <p v-if="available(selected) && deficit && !state.walletRefreshFailed" class="purse-estimate" role="status">{{ deficit }}</p>
           <p v-if="error" role="alert">{{ labels.retry }}</p>
           <button data-testid="skin-action" :class="{ 'squad-gold': available(selected) || canEquip }"
             :aria-disabled="pending || (!available(selected) && !canEquip)" @click="act($event.currentTarget)">

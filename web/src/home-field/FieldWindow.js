@@ -40,6 +40,9 @@ export const FieldWindow = {
     },
     title() {
       if (this.portrait) return this.t.fieldLibrary;
+      const entry = this.pages.at(-1)?.entry;
+      if (entry?.topup) return this.state.lang === 'ru' ? 'Пополнение' : 'Top up';
+      if (entry?.kind === 'buy') return this.state.lang === 'ru' ? 'Цена облика' : 'Skin price';
       return {
         ...this.entries, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         preview: this.state.lang === 'ru' ? 'Примерка' : 'Preview', wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
@@ -141,17 +144,11 @@ export const FieldWindow = {
     },
     topup() {
       if (this.returning || this.top !== 'checkout') return;
-      const wallet = this.pages.findIndex(p => p.name === 'wallet');
-      if (wallet < 0 || this.pages.at(-1).entry?.kind === 'frame') {
-        // Replace the unaffordable order. Back still leads to the selected item.
-        Object.assign(this.pages.at(-1), { name: 'wallet', entry: { topup: true } });
-        this.$nextTick(() => this.$refs.sheet?.focusStart());
-        return;
-      }
-      const steps = this.pages.slice(wallet + 1).filter(p => p.pushed).length;
-      if (!steps) return this.restore(wallet + 1);
-      this.returning = true;
-      history.go(-steps);
+      // Reuse the review's history slot. Back returns to the selected product,
+      // including when the original wallet is still mounted under the shop.
+      const page = this.pages.at(-1);
+      Object.assign(page, { name: 'wallet', entry: { topup: page.entry } });
+      this.$nextTick(() => this.$refs.sheet?.focusStart());
     },
     read(name, origin, entry) {
       if (this.returning || this.portrait) return;
@@ -239,7 +236,7 @@ export const FieldWindow = {
       <template #close><svg v-if="pages.length > 1" class="field-back" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </svg><span v-else>×</span></template>
-      <Teleport v-if="top === 'shop'" to="#field-panel > header">
+      <Teleport v-if="top === 'shop' || pages.at(-1)?.entry?.topup || pages.at(-1)?.entry?.kind === 'buy'" to="#field-panel > header">
         <span class="catalog-balance" data-testid="catalog-balance">
           <img src="/achievements/last_spore.png" :alt="t.profileCurrency">
           {{ spores }}

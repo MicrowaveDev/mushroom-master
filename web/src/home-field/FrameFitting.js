@@ -1,6 +1,6 @@
 import { RecapFrame, recapFrames, defaultFrame } from './RecapFrame.js';
 import { frameShop } from './frame-shop.js';
-import { frameCopy, framePrice } from './frame-copy.js';
+import { frameCopy, framePrice, frameStatus } from './frame-copy.js';
 import './frame-fitting.css';
 
 const outcomes = {
@@ -23,9 +23,16 @@ export const FrameFitting = {
     snapshot() { return this.state.bootstrap.windowFrames; },
     saved() { return this.snapshot?.selectedId || defaultFrame; },
     item() { return this.snapshot?.items?.find(i => i.assetId === this.selected); },
+    status() {
+      if (this.missing) return this.labels.missing;
+      if (this.shop.stale || (this.snapshot && this.state.walletRefreshFailed)) return this.labels.stale;
+      if (this.snapshot && !this.item) return this.labels.unavailable;
+      if (this.offer) return this.checkout ? this.labels.title : this.labels.preview;
+      return frameStatus(this.item, this.selected === this.saved, this.lang);
+    },
     offer() {
       const row = this.item;
-      return row?.access === 'offer' && row.canAcquire && !row.owned && row.offerVersion &&
+      return this.selected !== this.saved && row?.access === 'offer' && row.canAcquire && !row.owned && row.offerVersion &&
         row.currencyCode === 'soft_coin' && Number.isSafeInteger(row.price) && row.price >= 0;
     },
     busy() { return this.shop.busy || this.state.fieldPurchaseBusy; }
@@ -42,7 +49,10 @@ export const FrameFitting = {
     framePrice,
     async submit() {
       if (this.busy) return;
-      if (this.offer && !this.checkout) return this.$emit('review', this.$refs.submit, { kind:'frame', item:this.frame });
+      if (this.offer && !this.checkout) return this.$emit('review', this.$refs.submit, {
+        kind: 'frame', item: this.frame, title: this.labels.title, detail: this.frame[this.lang],
+        cost: this.item.price, offerVersion: this.item.offerVersion
+      });
       this.$refs.status.focus();
       if (this.offer) await this.shop.buy(this.item);
       else if (this.item?.canEquip && this.selected !== this.saved) await this.shop.apply(this.item);
@@ -73,16 +83,10 @@ export const FrameFitting = {
         </div>
       </template>
       <div role="status" tabindex="-1" ref="status" class="frame-status">
-        <strong>{{ selected===saved ? '✓ '+labels.saved : checkout ? labels.title : labels.preview }} · {{ frame[lang] }}</strong>
-        <div v-if="missing">{{ labels.missing }}</div>
+        <strong>{{ frame[lang] }}</strong>
+        <div>{{ status }}</div>
         <div v-if="busy">{{ t.loading }}</div>
-        <div v-else-if="shop.stale || (snapshot && state.walletRefreshFailed)">{{ labels.stale }}</div>
-        <div v-else-if="snapshot && !item">{{ labels.unavailable }}</div>
-        <template v-else-if="!missing">
-          <div v-if="shop.target===selected && shop.error">{{ labels[shop.error] }}</div>
-          <div v-if="item?.owned">{{ item.access==='default' ? labels.free : labels.owned }}</div>
-          <div v-else-if="!offer">{{ labels.only }}</div>
-        </template>
+        <div v-else-if="shop.target===selected && shop.error">{{ labels[shop.error] }}</div>
       </div>
       <button v-if="shop.stale || (snapshot && state.walletRefreshFailed)" :disabled="busy" @click="shop.read()">{{ labels.retry }}</button>
       <template v-else-if="!missing">
@@ -91,8 +95,9 @@ export const FrameFitting = {
           <div>{{ labels.cost }} <b>{{ item.price }}</b></div>
           <div>{{ spores >= item.price ? labels.left : labels.short }} <b>{{ Math.abs(spores-item.price) }}</b></div>
         </div>
+        <p v-if="checkout && offer" class="purse-note">{{ labels.separate }}</p>
         <button v-if="checkout && offer && spores < item.price" class="squad-gold" data-testid="wallet-topup"
-          :disabled="busy" @click="$emit('topup')">{{ t.walletShopTitle }}</button>
+          :disabled="busy" @click="$emit('topup')">{{ labels.topup }}</button>
         <button v-else-if="offer || (item?.canEquip && item.owned && selected!==saved)"
           ref="submit" class="squad-gold" data-testid="frame-action" :disabled="busy" @click="submit">
           {{ !offer ? labels.apply : !item.price ? labels.claim : checkout ? labels.confirm : labels.buy }}
