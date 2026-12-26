@@ -1,0 +1,19 @@
+{
+  "screenshot": "375-move.png",
+  "description": "Move the lantern beside the saved house in English",
+  "viewport": {
+    "width": 375,
+    "height": 667
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "scrollHeight": 667,
+    "clientHeight": 667,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

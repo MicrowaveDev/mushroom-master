@@ -4,11 +4,16 @@ import { radius } from '../../../app/shared/home-field/geometry.js';
 import { createWalk } from './navigation/walk.js';
 import { bindInput } from './navigation/input.js';
 import Phaser from 'phaser';
+import { estateLayer, plot } from './base/scene.js';
 import { estateMap } from './estate.js';
 import original from '../../../app/shared/home-field/home-field-map.json';
 import registry from '../../../app/shared/home-field/home-field-assets.json';
 import { validateAll } from '../../../app/shared/home-field/home-field-validator.js';
 import { fieldCamera } from './camera.js';
+
+// Load the editor and its catalog only with the pilot scene.
+export { BaseEditor } from './base/BaseEditor.js';
+export { unlocked } from './base/state.js';
 
 // Dev, test and explicitly approved closed build only. Draft gait tracked in #12.
 const draft = 'thalla-draft';
@@ -156,6 +161,7 @@ class Meadow extends Phaser.Scene {
     const player = this.add.image(x, y, ...(this.textures.exists(draft) ? [draft, 0] : [marker, 'player'])).setName('player').setOrigin(0.5, 1).setDepth(y);
     const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(20000);
     const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
+    const yard = map.camera.followFrom && estateLayer(this, map, walk);
     const effects = this.game.effects = meadowEffects(this, player, gates, sprouts);
     this.game.unbindInput = bindInput(this, walk, effects);
     const field = this.game.canvas.closest('.field-window');
@@ -223,7 +229,7 @@ class Meadow extends Phaser.Scene {
       walk.update(reduced ? Infinity : walkDelta, this.view);
       if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
-      if (this.view.follow(walk.foot.x)) {
+      if (!this.game.editing && this.view.follow(walk.foot.x)) {
         const { focus } = this.view;
         this.cameras.main.centerOn(focus.x, focus.y);
         effects.positionVeil(this.view);
@@ -240,21 +246,29 @@ class Meadow extends Phaser.Scene {
         if (!this.view) throw new Error('No room for field');
         return;
       }
-      const view = this.view = fieldCamera(width, height, area, map);
+      const normal = fieldCamera(width, height, area, map);
+      const frame = this.game.editing && field.parentElement.querySelector('.base-frame').getBoundingClientRect();
+      const view = this.view = frame ? fieldCamera(width, height, {
+        x: frame.x - host.x, y: frame.y - host.y, width: frame.width, height: frame.height
+      }, map, plot) : normal;
       this.cameras.main.setZoom(view.zoom);
       ground(width + view.travel, height, view);
       shade(width + view.travel, height, view);
-      view.follow(walk.foot.x);
+      view.follow(frame ? Infinity : walk.foot.x);
       this.cameras.main.centerOn(view.focus.x, view.focus.y);
       effects.layout(view);
       for (const { prop, y } of props) prop.setY(view.worldY(y)).setDepth(view.worldY(y));
-      const gap = view.project(map.spawn).y - Math.max(...gates.map(g => view.bounds(g.sprite.getBounds()))
+      const gap = normal.project(map.spawn).y - Math.max(...gates.map(g => normal.bounds(g.sprite.getBounds()))
         .map(b => b.y + b.height));
       compact = gap < 120;
-      const sideRoom = area.width - original.walkBounds.w * view.zoom;
-      const headRoom = view.project(map.walkBounds).y - area.y;
+      const sideRoom = area.width - original.walkBounds.w * normal.zoom;
+      const headRoom = normal.project(map.walkBounds).y - area.y;
       draftScale = Math.min(80 / 56, sideRoom / 48, headRoom / 62,
         (gap - (compact ? 4 : 26)) / 62) / view.zoom;
+      if (yard) {
+        const bounds = yard.layout();
+        if (frame) this.game.events.emit('base-layout', bounds);
+      }
       paint();
       effects.update(0, effects.reduced(), elapsed);
       // Anchor both cues to the projected spawn. In shallow landscapes use
@@ -270,6 +284,15 @@ class Meadow extends Phaser.Scene {
         side
       });
     };
+    if (yard) {
+      this.game.yard = yard;
+      this.game.edit = editing => {
+        this.game.events.emit('field-covered');
+        this.game.editing = editing;
+        if (!editing) yard.preview(null);
+        layout(this.scale.gameSize);
+      };
+    }
     layout(this.scale.gameSize);
     this.scale.on('resize', layout);
     this.events.once('shutdown', () => this.scale.off('resize', layout));
@@ -316,7 +339,7 @@ class FieldGame extends Phaser.Game {
   }
 }
 
-export function mountField(host, ready, layout, hero, assets, fail) {
+export function mountField(host, ready, layout, hero, assets, fail, baseLayout) {
   const create = type => new FieldGame({
     type,
     parent: host,
@@ -351,6 +374,7 @@ export function mountField(host, ready, layout, hero, assets, fail) {
   game.hero = hero;
   // Playwright observes the real Phaser loop, including after DOM removal.
   if (import.meta.env.MODE === 'home-field-test') host.fieldGame = game;
+  if (baseLayout) game.events.on('base-layout', baseLayout);
   game.events.on('field-layout', layout);
   game.events.once('field-ready', ready);
 
@@ -371,6 +395,7 @@ export function mountField(host, ready, layout, hero, assets, fail) {
     game.effects = null;
     game.unbindInput?.();
     resize.disconnect();
+    if (baseLayout) game.events.off('base-layout', baseLayout);
     game.events.off('field-layout', layout);
     game.events.off('field-ready', ready);
     game.destroy(true);
@@ -381,6 +406,11 @@ export function mountField(host, ready, layout, hero, assets, fail) {
     if (covered) game.events.emit('field-covered');
     game.isPaused = covered || document.hidden;
   }
-  return { dispose, cover, interrupt: () => game.effects?.interrupt(), journey: () => game.effects?.journey(),
+  return { dispose, cover,
+    edit: editing => game.edit(editing),
+    preview: p => game.yard.preview(p),
+    apply: placements => game.yard.apply(placements),
+    foot: () => ({ ...game.scene.scenes[0].walk.foot }),
+    interrupt: () => game.effects?.interrupt(), journey: () => game.effects?.journey(),
     depart: () => disposed ? false : game.effects?.depart() };
 }

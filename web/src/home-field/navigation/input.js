@@ -39,7 +39,7 @@ export function bindInput(scene, walk, effects) {
     lastGate = gate;
   }
   field.addEventListener('pointerdown', event => {
-    if (scene.game.covered || !event.isPrimary || event.button !== 0) return;
+    if (scene.game.covered || scene.game.editing || !event.isPrimary || event.button !== 0) return;
     field.focus({ preventScroll: true });
     keys.clear();
     pointer = event.pointerId;
@@ -53,7 +53,7 @@ export function bindInput(scene, walk, effects) {
     if (pointer === event.pointerId) pointer = null;
   }, options);
   function key(event) {
-    if (scene.game.covered || !directions[event.code]) return;
+    if (scene.game.covered || scene.game.editing || !directions[event.code]) return;
     if (event.type === 'keydown') {
       if (event.altKey || event.metaKey || event.ctrlKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
       event.preventDefault();
@@ -77,7 +77,7 @@ export function bindInput(scene, walk, effects) {
     keys.clear();
     walk.steer(0, 0);
   }, options);
-  const target = intent => { if (!scene.game.covered) walk.targetGate(intent); };
+  const target = intent => { if (!scene.game.covered && !scene.game.editing) walk.targetGate(intent); };
   events.on('field-target', target);
   events.on('field-covered', stopForControls);
   return () => {

@@ -1,3 +1,4 @@
+import { baseCopy } from './base/copy.js';
 import { FieldWindow, illustrations } from './FieldWindow.js';
 import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-view-model';
 import { arenaIntent, arenaState } from './ui/arena.js';
@@ -8,17 +9,19 @@ export const HomeField = !fieldBuild ? null : {
   components: { FieldWindow },
   notificationIcon: illustrations.notifications,
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
-  emits: ['classic', 'picker'],
+  emits: ['classic', 'picker', 'base', 'remount'],
   data() {
     const player = this.state.bootstrap.player?.id;
     const key = player && 'mushroom-field-walked:' + player;
     let learned = false;
     try { learned = !!key && localStorage.getItem(key) === '1'; } catch { /* Storage may be disabled. */ }
     return {
-      learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
+      editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
       field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
   },
   computed: {
+    canEdit() { return this.editor?.unlocked(this.state.bootstrap); },
+    copy() { return baseCopy[this.state.lang] || baseCopy.ru; },
     arena() { return arenaState(this.state.bootstrap); },
     heroId() { return this.state.bootstrap.activeCharacterId; },
     hero() { return this.arena.hero; },
@@ -29,9 +32,28 @@ export const HomeField = !fieldBuild ? null : {
     action() { return this.t[this.busy ? 'homeArenaStarting' : this.arena.label]; }
   },
   watch: {
+    canEdit(value, previous) {
+      // A new bootstrap can change which map the scene must load.
+      if (previous !== undefined && value !== previous) this.$emit('remount');
+    },
+    'state.bootstrap.homeBase'(base) {
+      if (this.ready && this.canEdit && this.expanded) this.field.apply(base.placements);
+    },
     heroId() { this.failed = false; }
   },
   methods: {
+    edit() {
+      if (this.busy || this.drawer || !this.ready || !this.canEdit) return;
+      this.editing = true;
+      this.actions.setWindowOpen(true);
+    },
+    finish(closed) {
+      this.field.edit(false);
+      this.actions.setWindowOpen(false);
+      this.editing = false;
+      if (closed) this.$emit('base', null);
+      else this.$nextTick(() => this.$refs.build?.focus({ preventScroll: true }));
+    },
     walked() {
       if (!this.hero || this.learned) return;
       this.learned = true;
@@ -45,6 +67,13 @@ export const HomeField = !fieldBuild ? null : {
       if (!this.busy && !this.drawer) this.$refs.windows.open(name, this.$refs[name]);
     },
     keyboard(event) {
+      if (this.editing) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          if (!event.repeat) this.$refs.editor?.back();
+        }
+        return;
+      }
       if (this.drawer && event.key === 'Escape') {
         event.preventDefault();
         if (!event.repeat) this.$refs.windows.back();
@@ -56,7 +85,7 @@ export const HomeField = !fieldBuild ? null : {
       if (!this.drawer && heroId === this.heroId) this.activate(gate);
     },
     async activate(gate) {
-      if (this.busy || this.drawer) return;
+      if (this.busy || this.drawer || this.editing) return;
       this.field?.interrupt();
       if (gate === 'journey') {
         this.field?.journey();
@@ -112,14 +141,15 @@ export const HomeField = !fieldBuild ? null : {
       if (!document.createElement('canvas').getContext('2d')) return fail(reason);
       reason = 'atlas';
       await import('./field.css');
-      const { mountField, prepareField } = await import('./mountField.js');
+      const scene = await import('./mountField.js');
       if (expired()) return;
-      const expanded = import.meta.env.MODE === 'home-field-test' && window.fieldEstate === true;
-      const assets = await prepareField(this.state.bootstrap.homeField, this.heroId, signal, expanded);
+      this.editor = scene;
+      const expanded = this.expanded = this.canEdit || (import.meta.env.MODE === 'home-field-test' && window.fieldEstate === true);
+      const assets = await scene.prepareField(this.state.bootstrap.homeField, this.heroId, signal, expanded);
       if (expired()) return;
       reason = 'webgl';
       const vm = this;
-      this.field = mountField(host, function ready() {
+      this.field = scene.mountField(host, function ready() {
         if (expired()) return;
         clearTimeout(vm.timer);
         this.on('field-entry', vm.entry);
@@ -128,17 +158,19 @@ export const HomeField = !fieldBuild ? null : {
           this.off('field-entry', vm.entry);
           this.off('field-walked', vm.walked);
         };
+        if (vm.canEdit) vm.field.apply(vm.state.bootstrap.homeBase.placements);
         vm.ready = true;
         if (vm.drawer) vm.field.cover(true);
       }, (targets, cue) => {
         this.targets = targets;
         this.cue = cue;
-      }, () => this.heroId, assets, fail);
+      }, () => this.heroId, assets, fail, bounds => { this.bounds = bounds; });
     } catch (error) {
       fail(error?.reason || reason);
     }
   },
   beforeUnmount() {
+    if (this.editing) this.actions.setWindowOpen(false);
     this.controller?.abort();
     clearTimeout(this.timer);
     window.removeEventListener('keydown', this.keyboard, true);
@@ -151,15 +183,15 @@ export const HomeField = !fieldBuild ? null : {
   },
   template: `
     <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
-      <div class="field-window" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
+      <div class="field-window" :inert="editing" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
-        <template v-if="ready && hero && cue && !learned && !busy && !drawer">
+        <template v-if="!editing && ready && hero && cue && !learned && !busy && !drawer">
           <span class="field-ring" aria-hidden="true" data-testid="field-ring"
             :style="{ left: cue.x + 'px', top: cue.y + 'px' }"></span>
           <span class="field-hint" role="status" data-testid="field-hint" :class="{ 'field-hint-side': cue.side }"
             :style="{ left: cue.labelX + 'px', top: cue.labelY + 'px' }">{{ touch ? t.fieldTap : t.fieldClick }}</span>
         </template>
-        <button type="button" v-for="gate in targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
+        <button type="button" v-for="gate in editing ? [] : targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
           :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
           :aria-label="gate.id === 'arena' ? action : journey"
           :aria-disabled="busy || (gate.id === 'arena' && arena.locked)"
@@ -169,7 +201,7 @@ export const HomeField = !fieldBuild ? null : {
         </button>
         <span v-if="!ready" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
-      <div class="field-hud">
+      <div class="field-hud" :inert="editing" :style="{ opacity: editing ? 0 : null }">
         <div class="field-utilities">
           <button ref="notifications" class="field-menu field-bell" data-testid="field-notifications"
             aria-controls="field-panel" aria-haspopup="dialog" :aria-label="t.notifications"
@@ -207,16 +239,19 @@ export const HomeField = !fieldBuild ? null : {
               <div><img src="/achievements/last_spore.png" alt=""><span class="field-sr">{{ t.profileCurrency }}</span><b>{{ spores }}</b></div>
             </button>
           </div>
-          <div class="field-actions">
+          <div class="field-actions" :class="{ 'with-base': canEdit }">
             <div data-tutorial-host="home"></div>
             <button class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
               :aria-disabled="arena.locked" aria-labelledby="field-command" aria-describedby="field-daily" @click="activate('arena')">
               <span id="field-command">{{ failed ? t.fieldRetry : action }}</span>
               <small id="field-daily">{{ t.fieldBattles }} <b>{{ arena.allowance || t.unlimited }}</b></small>
             </button>
+            <button v-if="canEdit" ref="build" class="base-open" data-testid="base-open" :disabled="!ready || busy" @click="edit">{{ copy.open }}</button>
           </div>
         </div>
       </div>
+      <component v-if="editing" :is="editor.BaseEditor" ref="editor" :base="state.bootstrap.homeBase" :copy="copy" :field="field"
+        :session-key="state.sessionKey" :bounds="bounds" @sync="$emit('base', $event)" @close="finish" />
       <FieldWindow ref="windows" :actions="actions" :activity-groups="activityGroups" :spores="spores"
         :get-artifact="getArtifact" :resolve-wallet-surface="resolveWalletSurface" :state="state" :t="t" :get-mushroom="getMushroom"
         :portrait-position="portraitPosition" :stats="stats" :journey="journey"

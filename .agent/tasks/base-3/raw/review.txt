@@ -1,0 +1,14 @@
+[game:test:e2e] backend port 23806
+[game:test:e2e] frontend port 23906
+[1/11] tests/game/home-base-editor.spec.js:70:3 › [Req 15-B3/H/I/J/M] edit and restore at 348
+[2/11] tests/game/home-base-editor.spec.js:70:3 › [Req 15-B3/H/I/J/M] edit and restore at 390
+[3/11] tests/game/home-base-editor.spec.js:70:3 › [Req 15-B3/H/I/J/M] edit and restore at 1440
+[4/11] tests/game/home-base-editor.spec.js:70:3 › [Req 15-B3/H/I/J/M] edit and restore at 375
+[5/11] tests/game/home-base-editor.spec.js:70:3 › [Req 15-B3/H/I/J/M] edit and restore at 1280
+[6/11] tests/game/home-base-editor.spec.js:148:1 › [Req 15-B3/H/M] keyboard placement, move and return to stock
+[7/11] tests/game/home-base-editor.spec.js:192:1 › [Req 15-B3/H/K] lost response, offline read, explicit retry, disabled access
+[8/11] tests/game/home-base-editor.spec.js:234:1 › [Req 15-B3/H/K] stale tab, blocked foot, door and both gates
+[9/11] tests/game/home-base-editor.spec.js:301:1 › [Req 15-B3/K] missing or unreadable data keeps the original arena
+[10/11] tests/game/home-base-editor.spec.js:321:1 › [Req 15-B3/J] move a central lantern to make room for the house
+[11/11] tests/game/home-base-editor.spec.js:357:1 › [Req 15-B3/C/K] cancel an active approach, then start and resume in one action
+  11 passed (47.1s)

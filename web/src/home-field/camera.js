@@ -1,6 +1,6 @@
 // Navigation stays in map coordinates across rotation. Only open grass between
 // the arch bases, spawn and foreground is expanded. Sprites stay isotropic.
-export function fieldCamera(width, height, area, map) {
+export function fieldCamera(width, height, area, map, plot) {
   const { x, y, width: w, height: h } = area;
   const center = map.camera.initialTarget.x;
   const gate = map.layers.find(l => l.id === 'objects').objects.find(o => o.hotspotId).y;
@@ -8,13 +8,14 @@ export function fieldCamera(width, height, area, map) {
   const spawn = map.spawn.y;
   const front = map.collision.find(c => c.id === 'fallen_branch').y;
   const portrait = h > w;
-  const zoom = Math.min(w / 1040, h / 814, portrait ? 0.85 : 1);
+  // Frame the whole plot between the safe insets and editor controls.
+  const zoom = plot ? Math.min(1, (w - 20) / plot.width, (h - 12) / plot.height) : Math.min(w / 1040, h / 814, portrait ? 0.85 : 1);
   const left = x + w / 2;
   const short = height <= 500 && width >= 440 && h < 280;
-  const arch = y + Math.max((short ? 20 : 26) + 142 * zoom, h * (portrait ? 0.23 : 0.24));
+  const arch = plot ? y + h / 2 + (gate - plot.y) * zoom : y + Math.max((short ? 20 : 26) + 142 * zoom, h * (portrait ? 0.23 : 0.24));
   const ground = arch + (base - gate) * zoom;
-  const feet = y + h * (short ? 0.79 : portrait ? 0.64 : 0.68);
-  const edge = y + h - (short ? 6 : 12) - (map.walkBounds.y + map.walkBounds.h - front) * zoom;
+  const feet = plot ? arch + (spawn - gate) * zoom : y + h * (short ? 0.79 : portrait ? 0.64 : 0.68);
+  const edge = plot ? arch + (front - gate) * zoom : y + h - (short ? 6 : 12) - (map.walkBounds.y + map.walkBounds.h - front) * zoom;
   const slope = (feet - ground) / (spawn - base);
   const lower = (edge - feet) / (front - spawn);
   const screenY = v => v <= base ? arch + (v - gate) * zoom
@@ -35,7 +36,7 @@ export function fieldCamera(width, height, area, map) {
   // under the missing half-frame margin, never shrink the walking sprite.
   const right = origin.x + map.world.width * zoom;
   const limit = origin.x + (map.walkBounds.x + map.walkBounds.w) * zoom;
-  const travel = map.camera.followFrom == null ? 0
+  const travel = plot ? (plot.x - center) * zoom : map.camera.followFrom == null ? 0
     : Math.max(0, right - width, limit + 36 - (portrait ? x + w : width));
   return {
     zoom, area, origin, base, focus, travel,

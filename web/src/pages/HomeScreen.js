@@ -39,6 +39,7 @@ export const HomeScreen = {
   ],
   data() {
     return {
+      fieldVersion: 0,
       homeAdapters: {
         getSeasonProgressSummary,
         getRunAchievementsByIds,
@@ -58,6 +59,10 @@ export const HomeScreen = {
     };
   },
   computed: {
+    fieldKey() {
+      const bootstrap = this.normalizedState.bootstrap;
+      return [bootstrap.player?.id, bootstrap.activeCharacterId, this.fieldVersion].join(':');
+    },
     policy() { return presentation(this.state); },
     mode() { return this.policy.mode; },
     normalizedState() {
@@ -128,7 +133,7 @@ export const HomeScreen = {
     }
   },
   template: `
-    <HomeField :key="normalizedState.bootstrap.player?.id + ':' + normalizedState.bootstrap.activeCharacterId" v-if="policy.immersive" :t="normalizedText" :state="normalizedState"
+    <HomeField :key="fieldKey" @remount="fieldVersion++" @base="state.bootstrap.homeBase = $event" v-if="policy.immersive" :t="normalizedText" :state="normalizedState"
       :get-mushroom="getMushroom" :portrait-position="portraitPosition"
       :activity-groups="activityGroups" :actions="fieldActions" :get-artifact="getArtifact"
       :resolve-wallet-surface="resolveWalletSurface" :perform-arena="performArena" @picker="openRoster" @classic="state.classicHome = true" />

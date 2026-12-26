@@ -1,0 +1,75 @@
+.field-dock .field-actions.with-base {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.field-actions.with-base [data-tutorial-host] { grid-column: 1 / -1; }
+.field-actions.with-base [data-tutorial-host]:empty { display: none; }
+.field-dock .field-actions.with-base .field-main {
+  flex-direction: column;
+  gap: 0;
+  padding: 2px;
+  font-size: clamp(15px, 1rem, 19px);
+}
+.field-dock .field-actions.with-base .field-main small {
+  padding: 0 4px;
+  font-size: clamp(11px, .7rem, 14px);
+}
+.field-dock .with-base button.base-open, .base-editor .base-actions button {
+  font: 800 clamp(14px, .84rem, 18px)/1.2 var(--hud-copy);
+  padding: 4px 8px;
+  background: #315d47;
+  color: #fff3cc;
+  box-shadow: none;
+  border: none;
+  border-radius: 10px;
+  min-height: 44px;
+}
+@media (max-height: 500px) and (min-width: 460px) {
+  .field-dock:has(.with-base) { gap: 4px; padding-inline: 4px; }
+  .field-dock .field-actions.with-base { width: 52%; }
+  .field-dock .with-base button.base-open { padding-inline: 4px; font-size: 13px; }
+}
+.base-editor { position: absolute; inset: 0; touch-action: manipulation; }
+.base-frame { position: absolute; inset: var(--ft) var(--fr) calc(var(--fb) + 116px) var(--fl); }
+.base-grid {
+  display: grid;
+  position: absolute;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+.field-shell .base-grid button {
+  border: 1px solid #fff4c2b8;
+  border-radius: 0;
+  background: #14281a30;
+  padding: 0;
+  box-shadow: none;
+  transition: none;
+  transform: none;
+}
+.field-shell .base-grid button:is(.chosen,.mark) {
+  background: #b7fc7c42;
+  border: 3px solid #d6ff87;
+}
+.field-shell .base-grid button.invalid.mark { background: #b425165e; border: 3px dashed #ffb799; }
+.field-shell .base-editor button:focus-visible, .field-actions.with-base button:focus-visible {
+  outline: 3px solid #fff5b4;
+  outline-offset: -5px;
+}
+.base-tray {
+  position: absolute;
+  inset: auto var(--fr) var(--fb) var(--fl);
+  margin: auto;
+  max-width: 460px;
+  padding: 8px;
+  text-align: center;
+  font: 700 clamp(14px, .8rem, 17px)/1.2 var(--hud-copy);
+  color: #fff1cb;
+  background: #102f26;
+  border-radius: 16px;
+}
+.base-actions { display: flex; gap: 5px; margin-top: 6px; }
+.base-editor .base-actions button { flex: 1 1 auto; padding-inline: 4px; }
+.base-editor .base-actions button:last-child { background: transparent; }
+.base-editor .base-actions button.primary { background: #ffce68; color: #40230e; }
+.base-editor .base-actions button:disabled { opacity: .6; }

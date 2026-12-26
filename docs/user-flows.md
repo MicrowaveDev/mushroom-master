@@ -148,12 +148,23 @@ H23 · Current closed pilot (#11)
   under .agent/tasks and the registered home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
+Playable Home · estate editor (BASE-3, pilot)
+  [Req 15-B3/H/I/J/K/M] With HOME_FIELD_ENABLED=true and HOME_BASE_PILOT=1, open /home
+  as Thalla after earning mycelium. Start or resume directly, or choose Decorate.
+  Choose Lantern, a cell, then Place. Move a central lantern to the edge to fit the House.
+  Select an existing item to Move or Store it. Use arrows, Enter and Tab to confirm.
+  Back or Escape cancels the draft, then returns to walking. Check the door and both gates.
+  Disconnect during save, check the draft and retry only after rereading the plot.
+  Reload or change language to verify the last saved placement.
+  Test: HOME_FIELD_ENABLED=true HOME_BASE_PILOT=1 PLAYWRIGHT_SPEC=home-base-editor.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/base-3/raw/{348,375,390,1280,1440}-{home,plot,move}.png
+
 Playable Home · estate walk (BASE-1, isolated home-field-test only)
   [Req 15-B/H/I/R2] Select Thalla and opt in with window.fieldEstate = true before loading /home?field=1.
   Start between two gates. Walk right along the lit branch, reach the empty yard, rotate
   and tap the path. Check the same hero scale at both ends of a walk, the one-step
   Arena shortcut and its daily limit. Return left, dismiss Journey with Back and enter Arena once.
-  Without opt-in the original clearing and movement limits remain in use.
+  Without opt-in or an unlocked pilot plot the original clearing and movement limits remain in use.
   Test: PLAYWRIGHT_SPEC=home-field-estate.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/base-1/raw/{348,390,1440}-{start,edge,yard}.png
 

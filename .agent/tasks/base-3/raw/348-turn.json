@@ -1,0 +1,19 @@
+{
+  "screenshot": "348-turn.png",
+  "description": "Rotated placement with asymmetric insets",
+  "viewport": {
+    "width": 620,
+    "height": 348
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 620,
+    "clientWidth": 620,
+    "scrollHeight": 348,
+    "clientHeight": 348,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

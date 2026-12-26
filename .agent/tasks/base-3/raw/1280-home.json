@@ -1,0 +1,19 @@
+{
+  "screenshot": "1280-home.png",
+  "description": "Thalla with both gates, battle shortcut and decoration entry",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "scrollHeight": 800,
+    "clientHeight": 800,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

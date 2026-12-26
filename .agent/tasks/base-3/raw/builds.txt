@@ -1,0 +1,14 @@
+tmp/base3-regular ✓ built in 638ms
+fieldEstate []
+fieldMock []
+/api/home-base []
+base-editor []
+mushroom_house []
+Обустроить []
+tmp/closed-pilot/dist ✓ built in 1.24s
+fieldEstate []
+fieldMock []
+/api/home-base ['mountField-BZxi41j3.js']
+base-editor ['mountField-BZxi41j3.js']
+mushroom_house ['index-Cr_OcZza.js', 'mountField-BZxi41j3.js']
+Обустроить ['index-Cr_OcZza.js']

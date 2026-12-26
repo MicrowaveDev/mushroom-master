@@ -1,0 +1,19 @@
+{
+  "screenshot": "1280-plot.png",
+  "description": "Lantern preview at the far corner, all eight cells, Place and Cancel",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "scrollHeight": 800,
+    "clientHeight": 800,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

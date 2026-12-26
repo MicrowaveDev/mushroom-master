@@ -1,0 +1,19 @@
+{
+  "screenshot": "offline.png",
+  "description": "Unconfirmed draft and check action during connection loss",
+  "viewport": {
+    "width": 430,
+    "height": 932
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "scrollHeight": 932,
+    "clientHeight": 932,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

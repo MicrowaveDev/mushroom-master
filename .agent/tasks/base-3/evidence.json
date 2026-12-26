@@ -1,0 +1,12 @@
+{
+  "base": "bff5ea395a7c8e232d782b10580559fd0ee08249",
+  "requirement": "15-B3",
+  "command": "HOME_FIELD_ENABLED=true HOME_BASE_PILOT=1 PLAYWRIGHT_TEST_BACKEND_PORT=23806 PLAYWRIGHT_TEST_FRONTEND_PORT=23906 PLAYWRIGHT_SPEC=home-base-editor.spec.js npm run game:test:e2e",
+  "criteria": {
+    "AC1": {"status":"PASS","proof":["raw/348-home.png","raw/builds.txt","raw/review.txt #9,11"]},
+    "AC2": {"status":"PASS","proof":["raw/348-plot.png","raw/348-turn.png","raw/348-move.png","raw/review.txt #1–6"]},
+    "AC3": {"status":"PASS","proof":["raw/blocked.png","raw/door.png","raw/review.txt #1–6,8,10"]},
+    "AC4": {"status":"PASS","proof":["raw/conflict.png","raw/offline.png","raw/review.txt #7,8"]}
+  },
+  "limits": ["Chromium", "Telegram BackButton stub", "Temporary art", "Independent acceptance pending"]
+}
