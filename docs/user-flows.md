@@ -148,6 +148,22 @@ H23 · Current closed pilot (#11)
   under .agent/tasks and the registered home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
+Playable Home · Forest Edge paths (FIELD-3, local home-field-test)
+  [Req 15-B/B2/B3/B4/C/D/F/G/H/I/J/K] Open /home with Thalla C and yard A.
+  Above the fold (mobile) — the dim Journey sign and arch sit behind the grove
+  on the left. Arena is lower on the right. Keep both signs, the hero, the walking
+  cue, Menu, Notifications, fighter, balances, Decorate and the battle action visible.
+  Desktop note — both signs stay over their arches. The eastern path bends toward
+  the starting lantern position. The plot remains editable after a rotation.
+  Switch RU/EN and rotate. Tap Journey on its sign and arch. Dismiss Soon and tap
+  again without walking away. Tap the house, visit Journal, then open and close
+  Decorate. Walk back to the fork. The four placements and the hero's position survive
+  opening and closing the panels. The first movement dismisses the cue.
+  Start on the Arena sign and resume through the arch. The simulated daily limit
+  explains why entry is locked. Only one start request is sent.
+  Run npm run game:home-field:preview -- --scope=forest-edge --check
+  Screenshots and manifest live in .agent/tasks/field-2/raw/run-*/
+
 Playable Home · Forest Edge (BASE-8B, isolated home-field-test)
   [Req 15-B2/B3/B4/B6/G/H] Enter Home with Thalla and one mycelium. See both gates, the original
   starting position, the way into the forest, Decorate and the quick Arena action.
