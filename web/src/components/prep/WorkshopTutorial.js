@@ -2,6 +2,7 @@
 // Only the explicit purchase placement mode has a direct auto-place button.
 const copy = {
   ru: {
+    buy_first_item: 'Покупка появится в хранилище.',
     down: 'Прокрутить к предложениям', up: 'Прокрутить к клеткам рюкзака',
     place_artifact: 'В «Хранилище» нажми на предмет и выбери «Переместить» или «Разместить автоматически».',
     place_bag: 'В «Хранилище» нажми на сумку и выбери «Переместить» или «Разместить автоматически».',
@@ -15,6 +16,7 @@ const copy = {
     automatic_artifacts: 'Предметы действуют сами. Нажми «Готов», чтобы начать бой.'
   },
   en: {
+    buy_first_item: 'Your purchase goes to Storage.',
     down: 'Scroll to offers', up: 'Scroll to backpack cells',
     place_artifact: 'Tap the item in Storage and choose Move or Auto place.',
     place_bag: 'Tap the bag in Storage and choose Move or Auto place.',
@@ -55,7 +57,10 @@ export const WorkshopTutorial = {
   mounted() {
     document.addEventListener('keydown', this.escape);
     this.resize = new ResizeObserver(this.updateCue);
-    this.resize.observe(this.$refs.hint.closest('.workshop'));
+    const workshop = this.$refs.hint.closest('.workshop');
+    this.resize.observe(workshop);
+    this.resize.observe(workshop.querySelector('.workshop-actions'));
+    this.resize.observe(this.$refs.hint.closest('.prep-shop-column'));
     window.addEventListener('scroll', this.updateCue, { passive: true });
     window.addEventListener('resize', this.updateCue);
     this.reveal();
@@ -77,8 +82,11 @@ export const WorkshopTutorial = {
       const goal = this.goal();
       const shop = goal?.closest('.workshop');
       const rect = goal?.getBoundingClientRect();
-      if (!rect) this.direction = '';
-      else if (rect.bottom > shop.querySelector('.workshop-actions').getBoundingClientRect().top) this.direction = 'down';
+      if (!rect || document.documentElement.scrollHeight <= window.innerHeight) this.direction = '';
+      // A hint below the offers cannot point further down to reach them.
+      else if (rect.bottom > shop.querySelector('.workshop-actions').getBoundingClientRect().top) {
+        this.direction = !this.selected && rect.top < this.$refs.hint.getBoundingClientRect().top ? '' : 'down';
+      }
       else if (rect.top < shop.querySelector('.prep-topbar').getBoundingClientRect().bottom) this.direction = 'up';
       else this.direction = '';
     },
@@ -111,7 +119,8 @@ export const WorkshopTutorial = {
     }
   },
   template: `
-    <div class="workshop-tutorial tutorial-popup--inline" data-testid="tutorial-popup" data-backpack-context-action>
+    <div class="workshop-tutorial tutorial-popup--inline" :class="{ 'short-hint': !selected && ['buy_first_item','automatic_artifacts'].includes(step.id),
+        'first-offer': step.id === 'buy_first_item' && !selected }" data-testid="tutorial-popup" data-backpack-context-action>
       <section ref="hint" class="tutorial-popup" aria-live="polite" :aria-labelledby="'tutorial-title-' + step.id">
         <h2 class="tutorial-popup-title" :id="'tutorial-title-' + step.id">{{ title }}</h2>
         <button type="button" class="tutorial-popup-close" :aria-label="step.closeLabel" @click="$emit('dismiss')">×</button>
@@ -120,7 +129,7 @@ export const WorkshopTutorial = {
           <button v-if="direction" type="button" class="tutorial-scroll" data-testid="tutorial-scroll"
             :aria-label="scrollLabel" :title="scrollLabel" @click="scrollToGoal">{{ direction === 'up' ? '↑' : '↓' }}</button>
           <button v-if="!selected && !step.actionRequired" type="button" class="tutorial-popup-primary" @click="$emit('dismiss')">{{ step.primaryLabel }}</button>
-          <button type="button" class="tutorial-popup-skip" @click="$emit('skip')">{{ step.skipLabel }}</button>
+          <button type="button" class="tutorial-popup-skip" @click="$emit('skip')"><span class="skip-label">{{ step.skipLabel }}</span><span class="short-skip" aria-hidden="true">{{ lang === 'ru' ? 'Пропустить' : 'Skip' }}</span></button>
         </div>
       </section>
     </div>

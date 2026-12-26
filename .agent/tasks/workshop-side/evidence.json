@@ -1,0 +1,30 @@
+{
+  "AC1": {
+    "status": "PASS",
+    "sha256": {
+      "raw/verified/side-348.png": "9e3b53c9c5682b7c89cbc767eb65f3fa18d514795a32eb41130ed8c9066957e5",
+      "raw/verified/side-375.png": "799586f250992bd97365021d82488ec83d8bb2cd935416dec7b366bba6c4c640",
+      "raw/verified/side-390.png": "fd16a94e41436ec503ee54d7434ba610fc52c2e06c2a4b79662adee2f44a832c",
+      "raw/verified/side-446.png": "999a6fb3c43d7c54c2b8d2c022da8d32e15ab79d4d2c733e5c64fba195d8474e",
+      "raw/verified/insets-348.png": "9e9fdca48cb7ac5f1c8b601222bddf3b7d1d01ddd090224000981c24501ebcc9"
+    }
+  },
+  "AC2": {
+    "status": "PASS",
+    "sha256": {
+      "raw/verified/ru-manual-chosen.png": "f5bd8008604de9aae509563c2bd199c6aa4509ee942fa41227e8f0e7f4c6855d",
+      "raw/verified/ru-manual-placed.png": "a1e23de093a658480b18bbba80c3f1113b4e55dbe4cc0ed1918598aa9c9d821a",
+      "raw/verified/storage-end.png": "407a5b5d90ddbfebc36bc65f203269ca6a31e6f1fcda248f211fbcf213d96776",
+      "raw/verified/suggest-placement.png": "6cc8d7bd2bf41dd724578cf935006d42b7b918dfd739092433d0ea5e2605c5e8"
+    }
+  },
+  "AC3": {
+    "status": "PASS",
+    "sha256": {
+      "raw/verified/ru-auto-scroll.png": "2731267c8ed0a589a975152900e4cdb3148b7fc675e216b4da8f3809e8556977",
+      "raw/verified/en-auto-scroll.png": "de59e4d169837ffb427ba88a0d7345d3f8d124e64615a8be8764aa906b36d15c",
+      "raw/verified/ru-auto-chosen.png": "a4e8d406d3288ee691742442084e8c52543bf39cd7b3892bc93de035190138e0",
+      "raw/verified/insets-1280.png": "10b9ca0f0639bea32c5e51523a21d963c2ba92444d4d59c9d807e01527c84bac"
+    }
+  }
+}

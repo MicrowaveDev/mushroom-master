@@ -63,8 +63,11 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
     await expect(page.locator('.app-header:visible,canvas')).toHaveCount(0);
     await expect(page.locator('.artifact-inventory-grid .cell')).toHaveCount(36);
     await expect(page.locator('.shop-item-price')).toHaveCount(5);
-    const nav = await page.locator('.game-prep-navigation').boundingBox();
-    const board = await page.getByTestId('unified-grid').boundingBox();
+    // Let dynamic viewport units settle, then compare both rectangles in the same frame.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const [nav,board] = await page.evaluate(() =>
+      ['.game-prep-navigation','[data-testid="unified-grid"]'].map(selector =>
+        document.querySelector(selector).getBoundingClientRect().toJSON()));
     expect(nav.y).toBeGreaterThanOrEqual(30);
     expect(nav.y+nav.height).toBeLessThan(board.y);
     const ready = await page.locator('.prep-ready-btn').boundingBox();
@@ -195,7 +198,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await open();
   const popup = page.getByTestId('tutorial-popup');
   await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
-  await expect(popup).toContainText(/под рюкзаком|below the Backpack/i);
+  await expect(popup).toContainText(/в хранилище|goes to Storage/i);
   const menu = page.getByTestId('workshop-menu');
   const writes = [];
   const record = req => {
@@ -217,7 +220,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
   await page.locator('[data-tutorial-anchor=shop-affordable-artifact]').tap();
   await expect(popup).toContainText(/размести предмет|place your item/i);
-  await expect(page.locator('.tutorial-popup-skip')).toHaveCSS('color','rgb(56, 92, 54)');
+  await expect(page.locator('.tutorial-popup-skip')).toHaveCSS('color','rgb(206, 224, 223)');
   await shot(page,'tutorial');
   await expect(page.locator('.container-item')).toHaveAttribute('aria-pressed','true');
   await expect(page.getByTestId('workshop-auto')).toBeVisible();
@@ -363,4 +366,31 @@ test('[Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-p
   await expect(page.locator('.artifact-inventory-grid [data-backpack-row-id="'+fresh+'"]').first()).toBeVisible();
   await expect(page.locator('.artifact-shop')).toBeVisible();
   await expect(page.locator('.container-item')).toHaveAttribute('data-backpack-row-id',String(old.id));
+});
+
+test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer beside vertical storage', async ({page,request}) => {
+  const {open,call} = await setup(page,request,['spore_needle','trefoil_sack','birchbark_hook','root_shell','burning_cap'],true);
+  await call('/api/settings','POST',{lang:'ru'});
+  await page.addInitScript(()=>localStorage.setItem('mushroomPreferredLang','ru'));
+  await open();
+  for (const [width,height] of [[348,620],[375,667],[390,844],[446,690]]) {
+    await page.setViewportSize({width,height});
+    await shot(page,'side-'+width);
+    await expect(page.getByTestId('tutorial-scroll')).toHaveCount(0);
+    const board = await page.getByTestId('unified-grid').boundingBox();
+    const stock = await page.locator('.artifact-container-zone').boundingBox();
+    expect(stock.x).toBeGreaterThanOrEqual(board.x+board.width-1);
+    expect(await page.locator('.artifact-inventory-grid .cell').count()).toBe(36);
+    const bottom = (await page.locator('.workshop-actions').boundingBox()).y;
+    const offers = page.locator('.shop-item');
+    await expect(offers).toHaveCount(5);
+    await expect(offers.locator('.shop-item-price')).toHaveCount(5);
+    for (const price of await offers.locator('.shop-item-price').all()) {
+      const r = await price.boundingBox();
+      expect(r.y+r.height).toBeLessThanOrEqual(bottom);
+    }
+    await reachable(page,'.tutorial-popup-skip');
+    await reachable(page,'.prep-ready-btn');
+    expect(await page.evaluate(()=>scrollY)).toBe(0);
+  }
 });

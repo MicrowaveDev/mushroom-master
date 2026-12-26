@@ -1,6 +1,7 @@
 @import './rewards.css';
 @import './book.css';
 @import './workshop.css';
+@import './workshop-side.css';
 @import './entry.css';
 /* Keep shell chrome and the play rectangle on the same inset contract. */
 .game-application:has(.field-shell), .game-application:has(.workshop, .arena, .recap, .entry), .prep-book {

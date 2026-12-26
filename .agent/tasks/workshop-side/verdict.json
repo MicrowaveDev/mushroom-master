@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "unit": 78,
+  "playwright": 17,
+  "builds": [
+    "classic",
+    "closed-pilot"
+  ],
+  "gaps": [
+    "physical device"
+  ],
+  "rerun": "safe areas after synchronizing geometry reads"
+}

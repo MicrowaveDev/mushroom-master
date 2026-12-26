@@ -86,7 +86,9 @@ export const PrepScreen = {
     },
     scrollStorage(direction) {
       const list = this.$refs.storage.$el.querySelector('.artifact-container-items');
-      list?.scrollBy({ left: direction * list.clientWidth });
+      if (!list) return;
+      const vertical = getComputedStyle(list).flexDirection === 'column';
+      list.scrollBy(vertical ? { top: direction * list.clientHeight } : { left: direction * list.clientWidth });
     }
   },
   computed: {
@@ -126,7 +128,7 @@ export const PrepScreen = {
   },
   template: `
     <core-prep-screen
-      :root-class="['prep-screen', 'mushroom-prep-screen', { workshop, 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
+      :root-class="['prep-screen', 'mushroom-prep-screen', { workshop, 'learning-loadout': workshop && (placingId || ['buy_first_item','place_artifact','place_bag'].includes(tutorialStep?.id)), 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
       :ready="!!state.bootstrapReady"
       :round-label="t.round"
       :round-number="state.gameRun.currentRound"

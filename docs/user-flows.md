@@ -441,15 +441,20 @@ Step 2: Prep Screen (Round N)
       and Abandon. Abandon shows the penalty before confirmation. Back returns
       focus to Menu. Recipes and Ready stay at the bottom. Minimize the book
       to keep the selected recipe while editing.
-    - Empty Storage shows a zero count. Use the arrows for later items.
-      Shop sits on the right on desktop. On phones five prices fit below
-      their icons. Details expands names, effects and stats. Refresh shows
+    - On phones the 6×6 board has a vertical Storage strip on its right
+      (Запас / Stock). Empty slots are decorative. When the strip fills,
+      scroll vertically or use its arrows. Lives are shown as hearts.
+      Desktop retains the horizontal Storage row and the shop on the right.
+      On phones all five prices fit below their icons during first purchase.
+      Details expands names, effects and stats. Refresh shows
       the current price. Drag directly to the grid or tap to buy.
     - A tap purchase selects the new instance in Storage, even for a second
       copy of a starter item. Choose a cell or Auto place. Back to shop
       cancels placement and keeps the purchase. Select the item for the
       usual Move, Rotate, Auto place and Sell actions.
-    - In training, use the down arrow when offers fall below the footer.
+    - On phones the first training hint sits under the offers. An affordable
+      artifact is highlighted. Ready remains available with a quieter outline
+      until placement. Closing the hint dismisses one step, Skip ends training.
       After purchase read the hint above placement actions. Use the up arrow
       for hidden cells. Escape closes the item menu and restores the hint.
       After reload, open the purchased item in Storage and choose Move

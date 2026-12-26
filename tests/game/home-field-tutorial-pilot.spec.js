@@ -69,13 +69,12 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
             document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', '24px');
             document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', '12px');
           });
-          await tip.evaluate(el => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
-          const cue = id('tutorial-scroll');
-          await expect(cue).toHaveText('↓');
-          await reachable(cue);
+          // The compact first hint sits below the products. At larger type
+          // the offers should still be directly usable without a scroll cue.
           await shot('scroll');
-          await cue.press('Enter');
           const offer = page.locator('.shop-item').first();
+          await expect(id('tutorial-scroll')).toHaveCount(0);
+          await offer.focus();
           await expect(offer).toBeFocused();
           await reachable(offer);
           await shot('offer');
@@ -125,9 +124,16 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
         await reachable(auto);
         if (mode === 'auto') {
           const cue = id('tutorial-scroll');
-          await expect(cue).toHaveText('↑');
-          await reachable(cue);
-          await cue.press('Enter');
+          const top = await page.locator('.prep-topbar').boundingBox();
+          const board = await id('unified-grid').boundingBox();
+          if (board.y < top.y + top.height) {
+            await expect(cue).toHaveText('↑');
+            await reachable(cue);
+            await cue.press('Enter');
+          } else {
+            await expect(cue).toHaveCount(0);
+            await page.locator('.artifact-inventory-grid button.artifact-grid-cell--preview-valid').first().focus();
+          }
           await expect(page.locator('.artifact-inventory-grid button:focus')).toHaveCount(1);
           const cells = page.locator('.artifact-inventory-grid .cell');
           await expect(cells).toHaveCount(36);

@@ -8,6 +8,9 @@ export const RunHud = {
     player() {
       return this.state.gameRun?.player || {};
     },
+    lives() {
+      return this.player.livesRemaining ?? this.player.lives ?? 0;
+    },
     balance() {
       const n = this.runCurrency.amount;
       if (this.state.lang === 'en') return n + (n === 1 ? ' coin' : ' coins');
@@ -33,7 +36,10 @@ export const RunHud = {
       <div class="run-hud">
         <span class="run-hud-item run-hud-coins" data-tutorial-anchor="run-coins">{{ balance }}</span>
         <span class="run-hud-item run-hud-progress">{{ state.lang === 'ru' ? 'Побед' : t.wins }} {{ player.wins ?? 0 }}</span>
-        <span class="run-hud-item" data-tutorial-anchor="run-lives">{{ state.lang === 'ru' ? 'Жизней' : t.lives }} {{ player.livesRemaining ?? player.lives ?? 0 }}</span>
+        <span class="run-hud-item" data-tutorial-anchor="run-lives">
+          <span :class="{ 'life-label': lives > 0 && lives <= 5 }">{{ state.lang === 'ru' ? 'Жизней' : t.lives }} {{ lives }}</span>
+          <span v-if="lives > 0 && lives <= 5" aria-hidden="true" class="life-hearts">{{ '♥'.repeat(lives) }}</span>
+        </span>
       </div>
     </div>
     <CoreRunHud v-else
