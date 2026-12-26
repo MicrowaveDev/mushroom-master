@@ -110,3 +110,7 @@ Local completion does not approve release. Physical Telegram iOS and Android, th
 ### Local outcome
 
 2026-12-13 · G1–G7 passed independent local review. G5a corrected sideways foliage after player feedback. The [tested build](../.agent/tasks/home-field-g7/raw/build.sha256) uses product revision `cbf720c`. See [G7 results](../.agent/tasks/home-field-g7/evidence.md) and [hardware handoff](../.agent/tasks/home-field-g7/handoff.md). Paired local medians increased by about 49 ms cold and 64 ms warm. Profile readiness and live texture memory on Telegram devices before expanding. The [novice study](../.agent/tasks/home-field-g6/novices.md) is still pending. No public rollout.
+
+## Personal meadow
+
+Proposed follow-up · [Личная поляна](home-base-plan.md) covers a wider walkable area, building placement after the first mycelium reward and later purchases with spores. This is a plan for the closed pilot. The current game does not yet include construction.
