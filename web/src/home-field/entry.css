@@ -1,4 +1,4 @@
-/* Static Flow A. The forest and safe frame are shared with the workshop. */
+/* Static Flow A. Entry and run results retain the forest backdrop. */
 .entry {
   --ink: var(--cream);
   --accent: var(--honey);

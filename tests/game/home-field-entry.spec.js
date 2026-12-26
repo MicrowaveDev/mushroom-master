@@ -49,6 +49,8 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await expect(page.locator('.onboarding-step')).toHaveCount(3);
   await expect(page.getByRole('alert')).toHaveCount(0);
   await shot(page, 'intro-insets');
+  expect(await page.locator('.game-application').evaluate(el =>
+    getComputedStyle(el, '::before').backgroundImage)).toContain('edge_left_forest');
   const enter = page.locator('.onboarding-card button');
   for (const back of ['Escape','browser','telegram']) {
     await enter.tap();

@@ -24,6 +24,16 @@ test.beforeEach(async ({page, request}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
 });
 
+// CSS backgrounds do not participate in assertImagesLoaded.
+async function expectCavern(page) {
+  const bg = await page.locator('.game-application').evaluate(el => {
+    const layer = getComputedStyle(el, '::before');
+    return [layer.backgroundImage, layer.backgroundPosition, layer.backgroundSize,
+      getComputedStyle(el, '::after').backgroundImage];
+  });
+  expect(bg).toEqual([expect.stringContaining('arena-cavern'), '50% 50%', 'cover', 'none']);
+}
+
 async function solo(page, request) {
   const user = await createSession(request, { telegramId:10101, username:'grove' });
   const call = (url, method, data) => api(request, user.sessionKey, url, method, data);
@@ -35,8 +45,11 @@ async function solo(page, request) {
 
 test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuation', async ({page,request}) => {
   const {call} = await solo(page,request);
+  const cavern = page.waitForResponse(response => response.url().includes('arena-cavern'));
   await page.goto('/prep');
   await waitForPrepReady(page);
+  await expectCavern(page);
+  expect((await cavern).ok()).toBe(true);
   let ready = 0;
   page.on('request',r=>{if(r.url().endsWith('/ready')) ready++;});
   const start = Date.now();
@@ -62,6 +75,7 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
       return {left,top,right,bottom,width,height,button:el.tagName==='BUTTON',hit:el.contains(document.elementFromPoint(left+width/2,top+height/2))};
     }));
     console.log(width,height,boxes[0].top,boxes.at(-1).bottom);
+    await expectCavern(page);
     await shot(page,'insets-'+width);
     expect(boxes).toHaveLength(11);
     for(const [i,b] of boxes.entries()) {
@@ -107,6 +121,7 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
   await page.getByTestId('restore-result').tap();
   await next.evaluate(el=>{el.click();el.click();});
   await waitForPrepReady(page);
+  await expectCavern(page);
   expect(ready).toBe(1);
   expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(2);
 });
@@ -185,6 +200,10 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
     await r.fulfill({response,json});
   });
   await page.setViewportSize({width:348,height:620});
+  // Each tick replaces the impact node. Keep the same hit while measuring its position.
+  const start = Date.now();
+  await page.clock.install({ time:new Date(start-60000) });
+  await page.clock.pauseAt(new Date(start));
   const cards = [];
   let count = 0;
   for (const id of ['thalla','lomie','kirt','axilin','morga','dalamar']) {

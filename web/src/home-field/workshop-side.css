@@ -1,5 +1,3 @@
-.game-application:has(.workshop)::before {background:#294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover}
-.game-application:has(.workshop)::after {background:url(/home-field/terrain/edge_right_forest_01.png) right center / cover}
 .prep-screen.workshop {
   --pine:#12272a;
   --mist:#cee0df;

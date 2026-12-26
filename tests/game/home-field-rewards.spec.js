@@ -143,6 +143,8 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
     }
   }
   await expect(page.locator('.recap .secondary')).toBeFocused();
+  expect(await page.locator('.game-application').evaluate(el =>
+    getComputedStyle(el, '::before').backgroundImage)).toContain('edge_left_forest');
   await expect(page.locator('.recap-trim.loaded')).toHaveAttribute('data-art','C');
   const toggle=page.locator('.recap-awards');
   const data=await call(route);

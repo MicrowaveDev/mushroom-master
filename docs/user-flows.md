@@ -570,7 +570,9 @@ Step 2: Prep Screen (Round N)
   Closed pilot [Req 2-A/F/H, 4-D/E/F/G/AA, 11-E/F, 15-K]:
     - From the meadow, enter Arena or resume the same run. The full-screen
       Workshop replaces the field, site header and navigation. No Phaser canvas
-      remains. Classic, unsupported heroes and rollback retain the regular prep.
+      remains. The Workshop and full-screen battle share the C2 cavern
+      with its gate centered behind the panel. Entry and final results keep
+      the forest. Classic, unsupported heroes and rollback retain the regular prep.
     - The first row shows Workshop, run coins and Menu. Round, wins and lives
       occupy the second row. The menu opens Notifications, Friends, Settings
       and End run with a penalty. Before confirming, compare run points before and after
