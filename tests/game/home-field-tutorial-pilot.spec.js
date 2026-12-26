@@ -153,6 +153,7 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
           await page.keyboard.press('Escape');
           await expect(place).toBeVisible();
           expect((await call('/api/bootstrap')).settings.tutorial.seenStepIds).not.toContain('place_artifact');
+          await expect(item).toBeFocused();
           await shot('escape');
           let confirmLoading;
           const loading = new Promise(resolve => { confirmLoading=resolve; });
@@ -164,7 +165,7 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
           await expect(tip).toHaveCount(0);
           resume();
           await expect(place).toBeVisible();
-          await expect(tip).toContainText(/Хранилище|Storage/);
+          await expect(tip).toContainText(/запасе|Stock/);
           await expect(tip).toContainText(/Переместить|Move/);
           await shot('restored');
           await item.tap();

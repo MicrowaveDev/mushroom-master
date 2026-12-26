@@ -123,7 +123,7 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
   await expect(page.getByTestId('prep-book')).toBeFocused();
   const checkOfferNames = async () => {
     await expect(page.locator('[data-backpack-shop-id=root_shell]')).toHaveAccessibleName(/Корневой Панцирь.*\+5.*-1/);
-    await expect(page.locator('[data-backpack-shop-id=trefoil_sack]')).toHaveAccessibleName(/Трилистник.*4 ячеек/);
+    await expect(page.locator('[data-backpack-shop-id=trefoil_sack]')).toHaveAccessibleName(/Трилистник.*4 ячейки/);
   };
   await checkOfferNames();
   await page.locator('.offer-toggle').click();
@@ -131,6 +131,13 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
   await expect(page.locator('.shop-item-name:visible')).toHaveCount(5);
   await page.locator('.shop-item').first().scrollIntoViewIfNeeded();
   await shot(page,'offers');
+  const last = page.locator('.shop-item').last();
+  await last.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await reachable(page,'.shop-item:last-child');
+  const rect = await last.boundingBox();
+  expect(rect.y+rect.height).toBeLessThanOrEqual((await page.locator('.workshop-actions').boundingBox()).y);
+  await shot(page,'offers-last');
+  await page.locator('.artifact-shop-header').evaluate(el=>el.scrollIntoView({block:'center'}));
   const coins = (await current()).player.coins;
   const refresh = page.locator('.artifact-shop-header button');
   await page.route('**/refresh-shop',route=>route.abort(),{times:1});
@@ -198,7 +205,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await open();
   const popup = page.getByTestId('tutorial-popup');
   await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
-  await expect(popup).toContainText(/в хранилище|goes to Storage/i);
+  await expect(popup).toContainText(/в запасе|goes to Stock/i);
   const menu = page.getByTestId('workshop-menu');
   const writes = [];
   const record = req => {
@@ -249,8 +256,12 @@ test('[Req 4-E/F] H9 overflow in Storage preserves every instance and Ready', as
   const cards = page.locator('.container-item');
   await expect(cards).toHaveCount(5);
   await reachable(page,'.prep-ready-btn');
+  await expect(page.locator('.offer-toggle')).toHaveCount(0);
+  await expect(page.locator('.empty-offers')).toBeVisible();
+  await expect(page.getByTestId('storage-prev')).toBeDisabled();
   await page.getByTestId('storage-next').tap();
   await page.getByTestId('storage-next').tap();
+  await expect(page.getByTestId('storage-next')).toBeDisabled();
   await expect(cards.last()).toBeInViewport({ratio:1});
   await shot(page,'storage-end');
   const id = await cards.last().getAttribute('data-backpack-row-id');
@@ -259,7 +270,7 @@ test('[Req 4-E/F] H9 overflow in Storage preserves every instance and Ready', as
   await page.getByTestId('backpack-auto-place').tap();
   await expect(page.locator('.artifact-inventory-grid [data-backpack-row-id="'+id+'"]').first()).toBeVisible();
   await page.getByTestId('storage-prev').tap();
-  await page.getByTestId('storage-prev').tap();
+  await expect(page.getByTestId('storage-prev')).toBeDisabled();
   await expect(cards.first()).toBeInViewport({ratio:1});
   await reachable(page,'.prep-ready-btn');
 });
@@ -347,7 +358,13 @@ test('[Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-p
   await expect(selected).toHaveCount(0);
   expect((await current()).player.coins).toBe(paid);
   const item=page.locator('.container-item[data-backpack-row-id="'+id+'"]');
+  await expect(item).toBeFocused();
   await item.press('Enter');
+  await expect(page.getByTestId('backpack-storage')).toBeHidden();
+  await page.getByTestId('backpack-rotate').press('ArrowDown');
+  await expect(page.getByTestId('backpack-auto-place')).toBeFocused();
+  await page.getByTestId('backpack-auto-place').press('ArrowUp');
+  await expect(page.getByTestId('backpack-rotate')).toBeFocused();
   await page.getByTestId('backpack-move').press('Enter');
   await page.locator('.artifact-inventory-grid [data-cell-x="2"][data-cell-y="0"]').press('Enter');
   const placed=page.locator('.artifact-inventory-grid [data-backpack-row-id="'+id+'"]').first();

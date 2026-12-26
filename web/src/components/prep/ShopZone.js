@@ -25,6 +25,8 @@ export const ShopZone = {
         formatArtifactBonus: this.formatArtifactBonus
       }).map((row) => ({
         ...row,
+        // The shared tag appends a single fixed suffix. Format variable plurals here.
+        slotCount: this.workshop && row.isBag ? this.slotLabel(row.slotCount) : row.slotCount,
         unavailable: row.unavailable || !!this.state.actionInFlight,
         name: this.artifactName(row.artifact),
         description: this.artifactDescription(row.artifact)
@@ -37,7 +39,7 @@ export const ShopZone = {
         refreshPricePrefix: this.workshop ? '' : '\uD83E\uDE99',
         pricePrefix: this.workshop ? '' : '\uD83E\uDE99 ',
         characterItem: this.t?.characterItem,
-        bagSlots: this.t?.bagSlots
+        bagSlots: this.workshop ? '' : this.t?.bagSlots
       };
     },
     refreshDisabled() {
@@ -96,12 +98,17 @@ export const ShopZone = {
       if (!description) return '';
       return description[this.state.lang] || description.en || description.ru || '';
     },
+    slotLabel(count) {
+      if (this.state.lang === 'en') return count + (count === 1 ? ' slot' : ' slots');
+      const form = new Intl.PluralRules('ru').select(count);
+      return count + ' ' + ({ one:'ячейка', few:'ячейки' }[form] || 'ячеек');
+    },
     offerLabel(row) {
       return [
         row.name,
         this.t.coins + ' ' + row.price,
         row.characterItem && this.t.characterItem,
-        row.isBag && row.slotCount + ' ' + this.t.bagSlots,
+        row.isBag && row.slotCount,
         ...row.statRows.map(stat => stat.label + ' ' + (stat.text ?? stat.value)),
         row.description
       ].filter(Boolean).join(' · ');

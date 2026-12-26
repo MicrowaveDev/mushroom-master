@@ -40,8 +40,16 @@ export const PrepScreen = {
     PrepActions,
     FusionReveal
   },
-  data: () => ({ illustrations, menuOpen: false, expanded: false, purchase: null, placingId: null, noRoom: false }),
+  data: () => ({ illustrations, menuOpen: false, expanded: false, atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false }),
+  mounted() {
+    if (!this.workshop) return;
+    this.storageResize = new ResizeObserver(this.updateStorageEdges);
+    this.storageResize.observe(this.$refs.storage.$el);
+    this.updateStorageEdges();
+  },
+  beforeUnmount() { this.storageResize?.disconnect(); },
   watch: {
+    'storageItems.length'() { if (this.workshop) this.$nextTick(this.updateStorageEdges); },
     'state.actionInFlight'(busy) {
       if (busy || !this.purchase) return;
       const { artifactId, previous } = this.purchase;
@@ -60,9 +68,12 @@ export const PrepScreen = {
     },
     'interaction.state.selectedId'(id) {
       if (!this.placingId || id === this.placingId) return;
+      const previous = this.placingId;
       this.placingId = null;
       this.$nextTick(() => {
-        if (document.activeElement === document.body) this.$refs.details?.focus();
+        if (document.activeElement !== document.body) return;
+        const row = this.$refs.storage?.$el.querySelector('[data-backpack-row-id="' + CSS.escape(previous) + '"]');
+        (row || this.$refs.details || this.$refs.refreshArea?.$el.querySelector('button:enabled') || this.$el.querySelector('.prep-ready-btn'))?.focus();
       });
     }
   },
@@ -84,6 +95,28 @@ export const PrepScreen = {
       }
       this.$emit('buy-run-item', artifactId);
     },
+    updateStorageEdges() {
+      const list = this.$refs.storage?.$el.querySelector('.artifact-container-items');
+      if (!list) return;
+      const vertical = getComputedStyle(list).flexDirection === 'column';
+      const offset = vertical ? list.scrollTop : list.scrollLeft;
+      const limit = vertical ? list.scrollHeight - list.clientHeight : list.scrollWidth - list.clientWidth;
+      // Snap alignment can leave the list padding outside the viewport.
+      const style = getComputedStyle(list);
+      this.atStart = offset <= 1 + parseFloat(vertical ? style.paddingTop : style.paddingLeft);
+      this.atEnd = offset >= limit - 1 - parseFloat(vertical ? style.paddingBottom : style.paddingRight);
+    },
+    // The shared menu cycles through all enabled actions, including hidden ones.
+    skipStorageAction(event) {
+      if (!this.workshop || !this.selectedStorageItem) return;
+      const id = event.target.dataset.testid;
+      const down = event.key === 'ArrowDown' && id === 'backpack-rotate';
+      const up = event.key === 'ArrowUp' && id === 'backpack-auto-place';
+      if (!down && !up) return;
+      event.stopPropagation();
+      event.preventDefault();
+      event.currentTarget.querySelector(down ? '[data-testid=backpack-auto-place]' : '[data-testid=backpack-rotate]')?.focus();
+    },
     scrollStorage(direction) {
       const list = this.$refs.storage.$el.querySelector('.artifact-container-items');
       if (!list) return;
@@ -92,6 +125,12 @@ export const PrepScreen = {
     }
   },
   computed: {
+    emptyShop() { return this.workshop && !this.state.gameRunShopOffer?.length; },
+    emptyShopHint() {
+      const refresh = this.state.gameRun.player.coins >= this.runRefreshCost;
+      if (this.state.lang === 'ru') return refresh ? 'Товары закончились. Обнови магазин.' : 'Товары закончились. Не хватает монет на обновление.';
+      return refresh ? 'Sold out. Refresh the shop.' : 'Sold out. Not enough coins to refresh.';
+    },
     selectedStorageItem() {
       return this.storageItems.find(row => String(row.rowId) === this.interaction.state.selectedId);
     },
@@ -128,7 +167,7 @@ export const PrepScreen = {
   },
   template: `
     <core-prep-screen
-      :root-class="['prep-screen', 'mushroom-prep-screen', { workshop, 'learning-loadout': workshop && (placingId || ['buy_first_item','place_artifact','place_bag'].includes(tutorialStep?.id)), 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
+      :root-class="['prep-screen', 'mushroom-prep-screen', { workshop, 'in-stock': workshop && selectedStorageItem, 'recover-stock': workshop && !selectedStorageItem && ['place_artifact','place_bag'].includes(tutorialStep?.id), 'learning-loadout': workshop && (placingId || ['buy_first_item','place_artifact','place_bag'].includes(tutorialStep?.id)), 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
       :ready="!!state.bootstrapReady"
       :round-label="t.round"
       :round-number="state.gameRun.currentRound"
@@ -149,10 +188,10 @@ export const PrepScreen = {
 
       <template #loadout>
         <div v-if="workshop && storageItems.length > 1" class="storage-scroll" data-backpack-context-action>
-          <button data-testid="storage-prev" :aria-label="t.storagePrev" @click="scrollStorage(-1)">‹</button>
-          <button data-testid="storage-next" :aria-label="t.storageNext" @click="scrollStorage(1)">›</button>
+          <button data-testid="storage-prev" :aria-disabled="atStart" :aria-label="t.storagePrev" @click="scrollStorage(-1)">‹</button>
+          <button data-testid="storage-next" :aria-disabled="atEnd" :aria-label="t.storageNext" @click="scrollStorage(1)">›</button>
         </div>
-        <storage-zone ref="storage" :workshop="workshop"
+        <storage-zone ref="storage" @scroll.capture="updateStorageEdges" :workshop="workshop"
           :interaction="interaction"
           :state="state"
           :t="t"
@@ -167,7 +206,8 @@ export const PrepScreen = {
           @container-drop="$emit('container-drop', $event)"
         />
 
-        <backpack-interaction-controls :interaction="interaction" :labels="t.backpackInteraction" :name-for-item="(item) => getArtifact(item.artifactId)?.name?.[state.lang] || getArtifact(item.artifactId)?.name?.en || item.artifactId" />
+        <backpack-interaction-controls @keydown.capture="skipStorageAction" :interaction="interaction"
+          :labels="workshop ? { ...t.backpackInteraction, storage: state.lang === 'ru' ? 'В запас' : 'To stock' } : t.backpackInteraction" :name-for-item="(item) => getArtifact(item.artifactId)?.name?.[state.lang] || getArtifact(item.artifactId)?.name?.en || item.artifactId" />
 
         <backpack-zone :placement-hint="placementHint"
           :interaction="interaction"
@@ -201,10 +241,11 @@ export const PrepScreen = {
           <button data-testid="workshop-return" :disabled="interaction.isBusy()"
             @click="interaction.cancel()">{{ state.lang === 'ru' ? 'В магазин' : 'Back to shop' }}</button>
         </div>
-        <button v-if="workshop && !placingId" ref="details" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
+        <button v-if="workshop && !placingId && !emptyShop" ref="details" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
           {{ expanded ? t.hideOffers : t.showOffers }}
         </button>
-        <shop-zone v-if="!placingId" :workshop="workshop"
+        <p v-if="emptyShop && !placingId" class="empty-offers" role="status">{{ emptyShopHint }}</p>
+        <shop-zone ref="refreshArea" v-if="!placingId" :workshop="workshop"
           :state="state"
           :t="t"
           :run-refresh-cost="runRefreshCost"

@@ -2,10 +2,10 @@
 // Only the explicit purchase placement mode has a direct auto-place button.
 const copy = {
   ru: {
-    buy_first_item: 'Покупка появится в хранилище.',
+    buy_first_item: 'Покупка появится в запасе.',
     down: 'Прокрутить к предложениям', up: 'Прокрутить к клеткам рюкзака',
-    place_artifact: 'В «Хранилище» нажми на предмет и выбери «Переместить» или «Разместить автоматически».',
-    place_bag: 'В «Хранилище» нажми на сумку и выбери «Переместить» или «Разместить автоматически».',
+    place_artifact: 'Нажми на предмет в запасе и выбери «Переместить» или «Разместить автоматически».',
+    place_bag: 'Нажми на сумку в запасе и выбери «Переместить» или «Разместить автоматически».',
     itemTitle: 'Размести предмет',
     bagTitle: 'Расширь поле',
     move: 'Нажми на свободную клетку в рюкзаке.',
@@ -16,10 +16,10 @@ const copy = {
     automatic_artifacts: 'Предметы действуют сами. Нажми «Готов», чтобы начать бой.'
   },
   en: {
-    buy_first_item: 'Your purchase goes to Storage.',
+    buy_first_item: 'Your purchase goes to Stock.',
     down: 'Scroll to offers', up: 'Scroll to backpack cells',
-    place_artifact: 'Tap the item in Storage and choose Move or Auto place.',
-    place_bag: 'Tap the bag in Storage and choose Move or Auto place.',
+    place_artifact: 'Tap the item in Stock and choose Move or Auto place.',
+    place_bag: 'Tap the bag in Stock and choose Move or Auto place.',
     itemTitle: 'Place your item',
     bagTitle: 'Expand your backpack',
     move: 'Tap a free cell in the backpack.',

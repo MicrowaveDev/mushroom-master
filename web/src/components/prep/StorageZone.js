@@ -12,8 +12,9 @@ export const StorageZone = {
   emits: ['auto-place', 'container-dragover', 'container-drop'],
   computed: {
     labels() {
+      const title = this.workshop ? (this.state.lang === 'ru' ? 'Запас' : 'Stock') : this.t?.storage;
       return {
-        title: this.workshop && !this.storageItems.length ? this.t.storage + ' · 0' : this.t?.storage,
+        title: this.workshop && !this.storageItems.length ? title + ' · 0' : title,
         bagSlots: this.t?.bagSlots,
         empty: this.t?.storageHint,
         pendingTitle: this.t?.fusionPendingHint || 'Will fuse after this round',

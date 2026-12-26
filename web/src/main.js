@@ -94,7 +94,7 @@ const App = {
             </span>
             <span>
               <span>{{ t.rankExitNow }}</span>
-              <strong>{{ formatDelta(state.pendingAbandonNetPoints) }}</strong>
+              <strong :class="{ 'negative-score': state.pendingAbandonNetPoints < 0 }">{{ formatDelta(state.pendingAbandonNetPoints) }}</strong>
             </span>
           </div>
           <div class="confirm-actions">
