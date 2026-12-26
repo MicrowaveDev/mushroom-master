@@ -1,0 +1,8 @@
+{
+  "prompt": "Create a small 2D game animation spritesheet, landscape 2:1 transparent PNG containing TWO separate full body poses of ONE character in a rigid TWO COLUMN by ONE ROW grid. Same scale. Isolated clean alpha cutouts with generous margins, no shadows, text, lines of action, particles or effects. Big head about half of height. Petite body with real separate arms and legs, feet firmly on baseline, strong dark brown continuous outlines with simple warm painted color masses for tiny 80-pixel-high sprites. Compact silhouette. No intricate decoration or detailed rendering. Restrained soft shading. Thalla from first portrait, copy EXACTLY the drawing style, outfit, face and colors of SECOND image. Bronze elf, short white pixie hair, golden eyes, long pointed ears, uncovered head, white oyster mushroom shoulder fans, white gold trim wrap tunic, dark belt, brown boots. BOTH in strict side profile looking screen RIGHT (nose points right, only one eye visible). Far arm always holds small gold mushroom lantern hanging by its loop IN FRONT, screen RIGHT of her body near right knee. Near arm empty. First pose attack! Deep dynamic lunge right with near fist punching to the RIGHT straight out at chin level, lantern hangs below fist in other hand. Second pose crouching deep for defense, empty near forearm raised in front of face shielding head from the right, lantern in far hand dangling in front near her knee at screen right. Show lantern clearly on right in BOTH.",
+  "referenced_image_paths": [
+    "/tmp/arena-run.Qd9oDuay/ART/web/public/portraits/thalla/default.png",
+    "/tmp/arena-run.Qd9oDuay/ART/docs/reference/home-field/thalla-young-concepts/B.png"
+  ],
+  "transparent_background": true
+}

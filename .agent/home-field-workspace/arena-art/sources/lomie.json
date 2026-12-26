@@ -1,0 +1,8 @@
+{
+  "prompt": "Original game sprite production. Transparent background, full figures well separated, aligned feet and identical scale, absolutely no shadows, particles, ground, trails, light effects, lines of action, text or panels. Soft hand-painted watercolor storybook chibi, fine dark sepia contours, soft cel shading and rounded cheeks, head HALF total height, short legs, clear silhouettes readable at 80px. First attached image governs identity. Second image is ONLY for chibi proportions and watercolor style, do not transfer its character or colors. TWO sprites ONLY in one wide horizontal row, equal squares, ample clear space. Both strict side profile facing screen LEFT, nose points left, one violet-blue eye visible, elf Lomie with pale peach skin, long flowing indigo hair, pointed ear, huge broad low green living mushroom cap spanning nearly body height in width, turquoise rim and violet underside, large MILKY WHITE oval openings on top and smaller round white spots. Short layered indigo tunic cape with gold trim, dark violet boots. One short dark brown wand with three distinct purple crystal buds in a cluster at tip. Left sprite WINDUP leaning backwards gathering momentum, wand pulled high behind head to screen right ready to swing, knees bent. Right sprite DEFENSE head down crouching low behind wand held diagonally upright in front of face with both hands, warding off blow from screen left. Both boots grounded.",
+  "referenced_image_paths": [
+    "/tmp/arena-run.Qd9oDuay/ART/web/public/portraits/lomie/default.png",
+    "/tmp/arena-run.Qd9oDuay/ART/docs/reference/home-field/thalla-young-concepts/A.png"
+  ],
+  "transparent_background": true
+}

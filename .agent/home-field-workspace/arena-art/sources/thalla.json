@@ -1,0 +1,8 @@
+{
+  "prompt": "Original game sprite production. Transparent background, full figures well separated, aligned feet and identical scale, absolutely no shadows, particles, ground, trails, light effects, lines of action, text or panels. Soft hand-painted watercolor storybook chibi, fine dark sepia contours, soft cel shading and rounded cheeks, head HALF total height, short legs, clear silhouettes readable at 80px. First attached image governs identity. Second image is EXACT outfit, color, face and proportions to duplicate. FOUR sprites ONLY, square 2 by 2 grid, centered one per quadrant with generous clear margins. Every pose in strict side profile looking screen RIGHT (nose points right, only one eye visible), both feet in frame. Bronze elf Thalla with short swept white pixie hair, golden eye, long pointed ears, uncovered head, white oyster mushroom shoulder fans, white gold trim wrap tunic, dark belt, brown boots. Her far left hand ALWAYS holds one little golden mushroom lantern by loop. Top left windup, coiled low knees bent, free fist pulled way back. Top right striking lunge right extending free palm fully straight to right, determined, lantern trails behind. Bottom left defensive crouch, free forearm shielding her face from the right, lantern low. Bottom right hit recoil leaning backward towards left, eyes squeezed shut and mouth open, arms flung apart, one boot rooted. ",
+  "referenced_image_paths": [
+    "/tmp/arena-run.Qd9oDuay/ART/web/public/portraits/thalla/default.png",
+    "/tmp/arena-run.Qd9oDuay/ART/docs/reference/home-field/thalla-young-concepts/B.png"
+  ],
+  "transparent_background": true
+}
