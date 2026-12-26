@@ -1,0 +1,20 @@
+{
+  "assets": [
+    {
+      "id": "mushroom_house",
+      "type": "prop",
+      "sourcePath": ".agent/home-field-workspace/raw/art-q-v1/mushroom_house.png",
+      "outputPath": "mushroom_house.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "mushroom_lantern",
+      "type": "prop",
+      "sourcePath": ".agent/home-field-workspace/raw/art-q-v1/mushroom_lantern.png",
+      "outputPath": "mushroom_lantern.png",
+      "width": 256,
+      "height": 256
+    }
+  ]
+}

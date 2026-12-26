@@ -1,0 +1,116 @@
+{
+  "grass_base_01": {
+    "file": "web/public/home-field/terrain/grass_base_01.png",
+    "sha256": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+    "source": "web/public/home-field/terrain/grass_base_01.png",
+    "sourceHash": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+    "alpha": {
+      "zero": 0,
+      "near": 0,
+      "intermediate": 0,
+      "solid240plus": 65536,
+      "opaque": 65536
+    },
+    "crop": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "url": "/home-field/terrain/grass_base_01.png"
+  },
+  "grass_base_02": {
+    "file": "web/public/home-field/terrain/grass_base_02.png",
+    "sha256": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+    "source": "web/public/home-field/terrain/grass_base_02.png",
+    "sourceHash": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+    "alpha": {
+      "zero": 0,
+      "near": 0,
+      "intermediate": 0,
+      "solid240plus": 65536,
+      "opaque": 65536
+    },
+    "crop": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "url": "/home-field/terrain/grass_base_02.png"
+  },
+  "grass_flowers_01": {
+    "file": "web/public/home-field/terrain/grass_flowers_01.png",
+    "sha256": "49f99c0eda0db656016602f3af02984815642d61117b164af120bde1dfc4e7a5",
+    "source": "web/public/home-field/terrain/grass_flowers_01.png",
+    "sourceHash": "49f99c0eda0db656016602f3af02984815642d61117b164af120bde1dfc4e7a5",
+    "alpha": {
+      "zero": 0,
+      "near": 0,
+      "intermediate": 0,
+      "solid240plus": 65536,
+      "opaque": 65536
+    },
+    "crop": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "url": "/home-field/terrain/grass_flowers_01.png"
+  },
+  "mushroom_house": {
+    "file": ".agent/home-field-workspace/candidates/home-base/latest/mushroom_house.png",
+    "source": ".agent/home-field-workspace/raw/art-q-v1/mushroom_house.png",
+    "sourceHash": "d3d72b99a51aafd81e37200306095d42b4f24f051fc156b8301509737de08995",
+    "sha256": "9f5232c96a3027d5cec84bcab5fbef2ffa45164f6cd22ffba1a0779d1e362683",
+    "control": "house",
+    "side": 512,
+    "height": 100,
+    "cells": [
+      3,
+      2
+    ],
+    "alpha": {
+      "zero": 109959,
+      "near": 2314,
+      "intermediate": 149871,
+      "solid240plus": 146235,
+      "opaque": 0
+    },
+    "crop": [
+      15,
+      52,
+      482,
+      444
+    ],
+    "url": "/__estate_review__/mushroom_house.png"
+  },
+  "mushroom_lantern": {
+    "file": ".agent/home-field-workspace/candidates/home-base/latest/mushroom_lantern.png",
+    "source": ".agent/home-field-workspace/raw/art-q-v1/mushroom_lantern.png",
+    "sourceHash": "743df27996337eee32e9904e685fe7469d6073142223ddafe7a71ee9a382efe8",
+    "sha256": "d12f5f862a891ee806cba1e44be62a8f25ecc7a5dcdb54636083196137d6a4c5",
+    "control": "lamp",
+    "side": 256,
+    "height": 56,
+    "cells": [
+      1,
+      1
+    ],
+    "alpha": {
+      "zero": 44225,
+      "near": 754,
+      "intermediate": 20557,
+      "solid240plus": 18016,
+      "opaque": 0
+    },
+    "crop": [
+      36,
+      23,
+      184,
+      226
+    ],
+    "url": "/__estate_review__/mushroom_lantern.png"
+  }
+}

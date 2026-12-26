@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T03:13:39.695Z",
+  "candidateRoot": ".agent/home-field-workspace/candidates/home-base/latest",
+  "ids": [
+    "mushroom_house",
+    "mushroom_lantern"
+  ],
+  "entries": [
+    {
+      "id": "mushroom_house",
+      "type": "prop",
+      "candidateOutput": {
+        "path": ".agent/home-field-workspace/candidates/home-base/latest/mushroom_house.png",
+        "sha256": "9f5232c96a3027d5cec84bcab5fbef2ffa45164f6cd22ffba1a0779d1e362683"
+      },
+      "rawSource": {
+        "path": ".agent/home-field-workspace/raw/art-q-v1/mushroom_house.png",
+        "sha256": "d3d72b99a51aafd81e37200306095d42b4f24f051fc156b8301509737de08995"
+      }
+    },
+    {
+      "id": "mushroom_lantern",
+      "type": "prop",
+      "candidateOutput": {
+        "path": ".agent/home-field-workspace/candidates/home-base/latest/mushroom_lantern.png",
+        "sha256": "d12f5f862a891ee806cba1e44be62a8f25ecc7a5dcdb54636083196137d6a4c5"
+      },
+      "rawSource": {
+        "path": ".agent/home-field-workspace/raw/art-q-v1/mushroom_lantern.png",
+        "sha256": "743df27996337eee32e9904e685fe7469d6073142223ddafe7a71ee9a382efe8"
+      }
+    }
+  ],
+  "candidateEvidenceKey": "ed7b8b54fec747e50918a8f685bb6f45aa258e4dfbc342fb511a39a2cc44e174",
+  "previews": [
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-mobile-clean.png",
+      "sha256": "a35f9456eecd998c1df4971509ff5abb4465980f517873feb522f512e4ff5d41"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-mobile-clean.json",
+      "sha256": "4292e6985169b1c08d19129713eccc5a6ad0b893122e0b766c79bf00cbee8eed"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-desktop-clean.png",
+      "sha256": "3932fa6466cfd87c24af1b5063b4932d97af81b182f1049e84d5c7bbeef4965a"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-desktop-clean.json",
+      "sha256": "1ff865fe76e0b04a832a0712b193f6c37656b9c84cab6c5973ebac6869c8e104"
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-mobile-clean.png",
+      "sha256": "a35f9456eecd998c1df4971509ff5abb4465980f517873feb522f512e4ff5d41"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-desktop-clean.png",
+      "sha256": "3932fa6466cfd87c24af1b5063b4932d97af81b182f1049e84d5c7bbeef4965a"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/contact-sheet.png",
+      "sha256": "f75581939c834fcfac25961bcda59de6b49abfdccf8db19223dbedc95afe9e4b"
+    }
+  ],
+  "separateShadowTile": null,
+  "recoveredFailureNotes": {
+    "status": "none",
+    "notes": []
+  },
+  "manifestSha256": "efc1e7ae90e86fb3533a48cdb2b1a4890b7191151d695f80b45b8d15fb96fa2a"
+}

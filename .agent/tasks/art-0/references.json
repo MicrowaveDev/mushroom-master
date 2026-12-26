@@ -1,0 +1,28 @@
+{
+  "objects": [
+    ".agent/tasks/base-0/raw/390-control.png",
+    ".agent/tasks/base-0/raw/390-estate-plot.png",
+    "web/public/home-field/props/bush_cluster_dark_01.png",
+    "web/public/home-field/props/mushroom_cluster_small_amber.png"
+  ],
+  "grass": [
+    "web/public/home-field/terrain/grass_base_01.png"
+  ],
+  "sha256": {
+    ".agent/tasks/base-0/raw/390-control.png": "4f5c40c4ffb385de192146c0973c7e733773c0e658ff3030bd1b43438bdf392f",
+    ".agent/tasks/base-0/raw/390-estate-plot.png": "a6fbe48d7b5077b675d00126515b9fe9ea5f9b2c683dff02d83200a8a2597b74",
+    "web/public/home-field/props/bush_cluster_dark_01.png": "a09d337ac88516db720b6fadefc903b4f7a4998994d6e4d20f06b7907781e07d",
+    "web/public/home-field/props/mushroom_cluster_small_amber.png": "527fec4d1e16dbca2eccaaf3428c469675cc27e6fa2e78bccf06a459c8b74951",
+    "web/public/home-field/terrain/grass_base_01.png": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+    "web/public/home-field/exits/arena_mushroom_arch.png": "9c82bf51cb70182b2ce74e344318b9890c6216b743b9ff014b8ad086e0bee25d",
+    "web/public/home-field/props/mycelium_lantern_amber.png": "3c3a56d0f3ffda385859c204ea46d4da23d07afb44d73d4ba186d9df6aaf4596",
+    "web/public/home-field/terrain/grass_base_02.png": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+    "web/public/home-field/terrain/grass_flowers_01.png": "49f99c0eda0db656016602f3af02984815642d61117b164af120bde1dfc4e7a5",
+    ".agent/tasks/art-0/grass-queue.md": "30f56b6bcb643c8adb0b20385b927c469088c1115d919e2061938aa9a1ce9402",
+    ".agent/tasks/art-0/grass.txt": "2d5288540116d8835310987b93b33f2a678c8b9e6203f9d0ec7a3c66f9a3c301",
+    ".agent/tasks/art-0/mushroom_house.txt": "89fb90fcefcb3bea2fbbffcc54165ab758071b5f147e64f67ca190044be72324",
+    ".agent/tasks/art-0/mushroom_lantern.txt": "aba91e549956d02a6bcfac34c7afe8e11c6a5c902abd69a814adeda30c4447dd",
+    ".agent/tasks/art-0/oyster_bench.txt": "62c9898756c15fcbdbfe8111029e5732cf9550f9060ee292bcb675d7579f324d",
+    "app/shared/home-field/home-field-generation-queue.json": "211c235d3b61d5bca90fc7cff3e53f54a14913ca4fe96a9f841cc8c2f43daeab"
+  }
+}

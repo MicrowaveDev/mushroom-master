@@ -154,6 +154,8 @@ npm run game:home-field:produce -- --scope=objects --candidate
 npm run game:home-field:produce-family -- --family=grass --candidate
 npm run game:home-field:produce-family -- --family=path --candidate
 npm run game:home-field:preview -- --scope=combined
+# Isolated estate fixture after ART-0 setup (.agent/tasks/art-0/evidence.md)
+PLAYWRIGHT_TEST_BACKEND_PORT=23805 PLAYWRIGHT_TEST_FRONTEND_PORT=23905 npm run game:home-field:preview -- --scope=combined --estate
 ```
 
 `placeholder-tiles` writes visibly marked, non-production files only under

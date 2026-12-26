@@ -33,13 +33,17 @@ export const HOME_FIELD_PREVIEW_USAGE = `Usage: node app/scripts/runners/run-hom
 
 Options:
   --scope=grass|terrain|objects|chibi|combined  Select candidate assets (default: grass)
+  --estate                                      Combined BASE-0 fixture (isolated test ports only)
   --help, -h                                    Show this help`;
 
 export function previewConfig(argv, env = process.env) {
   const scope = argv.find((arg) => arg.startsWith('--scope='))?.slice('--scope='.length) || 'grass';
   const defaults = HOME_FIELD_PREVIEW_SCOPES[scope];
   if (!defaults) throw new Error(`Unknown preview scope "${scope}". Expected: ${Object.keys(HOME_FIELD_PREVIEW_SCOPES).join(', ')}`);
+  const estate = argv.includes('--estate');
+  if (estate && scope !== 'combined') throw new Error('--estate requires --scope=combined');
   return {
+    estate,
     scope,
     help: argv.includes('--help') || argv.includes('-h'),
     env: {
@@ -63,8 +67,9 @@ export function runHomeFieldPreview(argv = process.argv.slice(2)) {
   const child = spawn('npx', [
     'playwright',
     'test',
-    '--config=tests/game/playwright.config.js',
-    'tests/game/home-field-candidate-preview.spec.js',
+    ...(config.estate
+      ? ['--config=.agent/tasks/art-0/playwright.config.js']
+      : ['--config=tests/game/playwright.config.js', 'tests/game/home-field-candidate-preview.spec.js']),
     '--reporter=line'
   ], { cwd: repoRoot, stdio: 'inherit', env: config.env });
   child.on('exit', (code, signal) => {

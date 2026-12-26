@@ -1,0 +1,19 @@
+{
+  "screenshot": "cutouts.png",
+  "description": "mushroom_house, mushroom_lantern",
+  "viewport": {
+    "width": 1200,
+    "height": 576
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 1200,
+    "clientWidth": 1200,
+    "scrollHeight": 576,
+    "clientHeight": 576,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

@@ -1,0 +1,43 @@
+unit
+# tests 79
+# pass 79
+# fail 0
+edges
+home-field validation: PASS
+  schema for 39 assets + 7 characters + 3 map layers + tile connectors + terrain edge profiles
+e2e
+[1/22] tests/game/home-field-camera.spec.js:15:1 › [Req 15-B] historical cover zoom loses both entrances in portrait
+[2/22] tests/game/home-field-camera.spec.js:160:1 › [Req 15-B] [Req 15-J] [Req 15-R2] gates, labels and pointer alignment survive rotation and locale
+[3/22] tests/game/home-field-first.spec.js:38:3 › touch › [Req 15-B] [Req 15-J] first input moves to grass once per player
+[4/22] tests/game/home-field-first.spec.js:38:3 › mouse › [Req 15-B] [Req 15-J] first input moves to grass once per player
+[5/22] tests/game/home-field-first.spec.js:80:3 › [Req 15-B] [Req 15-I] blocked movement and teleport with system
+[6/22] tests/game/home-field-first.spec.js:80:3 › [Req 15-B] [Req 15-I] blocked movement and teleport with player
+[7/22] tests/game/home-field-first.spec.js:113:1 › [Req 15-G] projected walking pace across directions and long frames
+[8/22] tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] tap to arena from spawn
+[9/22] tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] hold to arena from spawn
+[10/22] tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] mouse to arena from spawn
+[11/22] tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] keys to arena from spawn
+[12/22] tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] tap to journey from spawn
+[13/22] tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] hold to journey from spawn
+[14/22] tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] mouse to journey from spawn
+[15/22] tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] keys to journey from spawn
+[16/22] tests/game/home-field-movement.spec.js:151:1 › [Req 15-H] blocked tap, redirect behind bush, replace Arena with Journey and dwell
+[17/22] tests/game/home-field-movement.spec.js:151:1 › [Req 15-H] blocked tap, redirect behind bush, replace Arena with Journey and dwell (retry #1)
+    TimeoutError: page.waitForFunction: Timeout 7000ms exceeded.
+        at /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/tests/game/home-field-movement.spec.js:155:9
+    TimeoutError: page.waitForFunction: Timeout 7000ms exceeded.
+        at /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/tests/game/home-field-movement.spec.js:155:9
+[18/22] tests/game/home-field-movement.spec.js:175:1 › [Req 15-B] [Req 15-H] phone edges, rotation and menu cancels walk before classic teardown
+[19/22] tests/game/home-field-thalla.spec.js:46:3 › [Req 15-A] [Req 15-G] lantern idle, redirect, stop and resume mobile
+[20/22] tests/game/home-field-thalla.spec.js:46:3 › [Req 15-A] [Req 15-G] lantern idle, redirect, stop and resume desktop
+[21/22] tests/game/home-field-thalla.spec.js:86:3 › [Req 15-I] still pose and one-step travel · system
+[22/22] tests/game/home-field-thalla.spec.js:86:3 › [Req 15-I] still pose and one-step travel · app
+[23/22] (retries) tests/game/home-field-thalla.spec.js:96:1 › [Req 15-A] [Req 15-K] switch during Arena walk drops draft and pending action
+  1 failed
+  21 passed (6.5m)
+estate
+[1/4] .agent/tasks/art-0/scene.spec.js:76:3 › estate combined 348
+[2/4] .agent/tasks/art-0/scene.spec.js:76:3 › estate combined 390
+[3/4] .agent/tasks/art-0/scene.spec.js:76:3 › estate combined 1440
+[4/4] .agent/tasks/art-0/scene.spec.js:146:1 › estate cutouts on four mattes
+  4 passed (36.8s)
