@@ -435,8 +435,8 @@ final CSS, product catalogs, image paths, generated art, and localization.
 
 | Mushroom file | Current status | Product-owned adapter work that remains |
 | --- | --- | --- |
-| `web/src/components/AchievementBadge.js` | Direct re-export of core `AchievementBadge`. | Badge image assets, achievement definitions, and season progress stay local. |
-| `web/src/components/SeasonRankEmblem.js` | Direct re-export of core `SeasonRankEmblem`. | Rank image assets and season scoring stay local. |
+| `web/src/home-field/FieldJournal.js`, `web/src/pages/RunCompleteScreen.js` | Both import core `AchievementBadge` directly. Journal also imports core `SeasonRankEmblem`. | Badge and rank images, achievement definitions and season scoring stay local. |
+| `web/src/composables/useBackpackInteraction.js` | Uses core `createBackpackInteraction` for pointer and touch input. | Mushroom supplies loadout persistence, purchase and sale callbacks. |
 | `web/src/components/ArtifactStatSummary.js` | Core `ArtifactStatSummary` wrapped with Mushroom stat labels and role classes. | Mushroom stat names, role colors, and bonus formatting stay local. |
 | `web/src/components/ArtifactFigure.js` | Uses core `ArtifactTile` and `shapeArtifactTileDisplay`. | Hardcoded artifact glyphs, bitmap paths, visual taxonomy, and bag-shape adapters stay local. Do not move as-is. |
 | `web/src/components/ArtifactGridBoard.js` | Delegates board layers to core `BackpackGrid` and core board DTO helpers. | Grid constants, bag watermark offsets, placement events, local `ArtifactFigure`, and product classes stay local. |
@@ -471,7 +471,6 @@ final CSS, product catalogs, image paths, generated art, and localization.
 | `web/src/composables/useGameState.js` | Uses core stat delta/loadout text helpers. | Further extraction needs a product state factory and locale/catalog adapters. |
 | `web/src/composables/useAuth.js` | Product-local. | Keep local until shared auth/client service receives injected storage, route map, Telegram adapter, bootstrap adapters, and local-app/server-mode policy. |
 | `web/src/composables/useShop.js` | Product-local orchestration delegating effective rows, placement previews, and place/move/activate/deactivate/move-bag/rotate-bag command plans through core. | Remaining extraction is sell/refresh purchase policy, ready/abandon action planning, and API-backed persistence adapters; haptics, API calls, persistence, and local error copy stay local. |
-| `web/src/composables/useTouch.js` | Product-local touch/drag state. | Candidate only after grid/drop controller contracts are core-owned. |
 | `web/src/composables/useSSE.js` | Product-local routing and event stream lifecycle. | Keep local; server/community mode will affect this boundary. |
 | `web/src/composables/useSocial.js` | Product-local friends/challenges API wrapper. | Keep local until community-client surfaces are shared. |
 | `web/src/composables/useTelegramWebApp.js` and `web/src/helpers/telegram-links.js` | Product-local Telegram integration. | Keep local; Telegram is not a core dependency. |
