@@ -40,8 +40,7 @@
   font-size: var(--woodland-action);
   line-height: 1.2;
 }
-.workshop .workshop-actions .prep-ready-btn,
-.arena .journal-duel .replay-speed-btn--active {
+.workshop .workshop-actions .prep-ready-btn {
   color: var(--woodland-ink);
   background: var(--woodland-gold);
 }
@@ -112,7 +111,6 @@
   border-color: #87ae89;
 }
 .arena .journal-duel .arena-event {
-  text-align: start;
   border-inline-start: 3px solid var(--honey);
   background: linear-gradient(90deg,#41603955,transparent);
   padding-inline: 10px;

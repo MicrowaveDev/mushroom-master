@@ -515,7 +515,6 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 }
 .arena-full .arena-stage .arena-event {
   min-height: calc(2.5rem + 9px);
-  grid-area: 3 / 1 / 4 / -1;
   margin: 4px 83px 0 5px;
   background: none;
   border-inline: none;
