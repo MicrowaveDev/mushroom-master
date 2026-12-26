@@ -1,0 +1,14 @@
+{
+  "base": "414c24d",
+  "core": "ffd5d2f",
+  "grass": "d5060dbd2ee56115bdf2724ff1cf5be1a598e4fe",
+  "contact": "0ca50a9f027cf58f2b9ff31f600940feaceb15f6",
+  "sourceAndResponseSha256": "569022950c046561fad39bed30e2fcebfab4999fd31b8892dd1f273be0d33aa8",
+  "rgbaSha256": "69d5057197d5b73e83c30db0646cbbb992ad090888108e4df67c7ba981d6d5df",
+  "referenceSha256": "031c962f8ba78c34fb4c49886a9c612ab6e8033b1a36e6971ca46a3e2c7d7cd0",
+  "AC1": {"status":"PASS","proof":["raw/audit.json","raw/after/390-start.png","raw/verify/390-proof.json"]},
+  "AC2": {"status":"PASS","proof":["raw/after/348.json","raw/after/390.json","raw/after/1440.json","raw/after/390-moving.png","raw/after/390-turn.png","raw/audit.json"]},
+  "AC3": {"status":"PASS","proof":["raw/yard.log","raw/after/348-editor.png","raw/after/390-yard.png","raw/after/1440-edge.png","raw/verify/348-preview.png"]},
+  "AC4": {"status":"PASS","proof":["raw/no-art.png","raw/before/390-start.png","raw/fallback.log","raw/regressions.log","raw/release.log","raw/audit.json"]},
+  "AC5": {"status":"PASS","proof":["raw/contact.json","raw/original/390-start.png","raw/old-shadows/390-start.png","raw/after/390-start.png","raw/after/1440-editor.png"]}
+}

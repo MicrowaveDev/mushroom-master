@@ -203,3 +203,24 @@ for (const [width,height] of [[348,620],[390,844],[1440,900]]) {
     writeFileSync(raw+'/'+width+'.json',JSON.stringify(data,null,2));
   });
 }
+
+test('[Req 15-B2/B3] estate without local art keeps the pilot tiles and editor', async ({page,request})=>{
+  const local = [];
+  page.on('request',req=>{ if (req.url().includes('/__estate__/')) local.push(req.url()); });
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  const {ui,stage,frame} = await open(page,request);
+  await expect(page.locator('.field-gate')).toHaveCount(2);
+  const start = await frame();
+  await ui('open').tap();
+  await expect(page.getByTestId(/^base-cell-/)).toHaveCount(72);
+  await ui('back').tap();
+  await expect(ui('open')).toBeFocused();
+  expect((await frame()).foot).toEqual(start.foot);
+  expect(await stage.evaluate(el=>{
+    const {children,textures} = el.fieldGame.scene.scenes[0];
+    return !textures.exists('grass-c1') && children.list.some(c=>c.depth===-1 && c.texture.key==='grass_base_01');
+  })).toBe(true);
+  await captureScreenshot(page,import.meta.dirname+'/raw','no-art.png',{description:'Forest Edge without local art'});
+  expect(local).toEqual([]);
+});
