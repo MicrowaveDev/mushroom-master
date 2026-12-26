@@ -131,6 +131,10 @@ database state; `inspect` and `analytics` are read-only diagnostics. Read
 <!-- command-family:home-field -->
 ## Produce Home Field Images
 
+### Check a local character preview
+
+Run `npm run game:home-field:validate -- --preview-thalla` for the selected local sheet or `npm run game:home-field:validate -- --preview-thalla=path/to/copy.png` for the actual sketch file. This standalone read-only check prints JSON and fails on a missing file, a different hash or invalid frame geometry. See [local preview quality](../../docs/home-field-chibi-style-reference.md#local-preview-quality). It never promotes files to the pilot.
+
 ### Chibi Proofs
 
 The production queue is the sole launcher and workflow authority:

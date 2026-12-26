@@ -4,6 +4,7 @@
  *
  * Run:
  *   npm run game:home-field:validate
+ *   npm run game:home-field:validate -- --preview-thalla[=path/to/copy.png]
  *   npm run game:home-field:validate -- --check-files
  *   npm run game:home-field:validate -- --check-connectors
  *   npm run game:home-field:validate -- --check-review
@@ -24,6 +25,7 @@
  * to assert that neighboring tile-layer edge connector tokens match.
  */
 
+import { previewThalla } from '../lib/home-field-preview-atlas.js';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -945,6 +947,22 @@ function checkReview(assetsDoc, errors, { production = false, ids = null } = {})
 
 function main() {
   const argv = process.argv.slice(2);
+  const preview = argv.find(arg => arg === '--preview-thalla' || arg.startsWith('--preview-thalla='));
+  if (preview) {
+    if (argv.length !== 1 || preview === '--preview-thalla=') {
+      console.error('Use --preview-thalla or --preview-thalla=<file> alone for a local preview.');
+      process.exit(2);
+    }
+    try {
+      const file = preview === '--preview-thalla' ? undefined : preview.slice('--preview-thalla='.length);
+      const { source, sha256, width, height, cell, frames } = previewThalla(file);
+      console.log(JSON.stringify({ source, sha256, width, height, cell, frames }));
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+    return;
+  }
   const wantStatus = hasFlag(argv, 'status');
   const wantJson = hasFlag(argv, 'json');
   const profile = argv.find((item) => item.startsWith('--profile='))?.slice('--profile='.length) || null;

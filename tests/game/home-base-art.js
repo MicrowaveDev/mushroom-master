@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { bufferSha256, decodePngBuffer } from '@microwavedev/backpack-game-core/tooling/image';
+import { previewThalla } from '../../app/scripts/lib/home-field-preview-atlas.js';
+import { bufferSha256 } from '@microwavedev/backpack-game-core/tooling/image';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { yard } from './home-base-yard.js';
 
@@ -10,7 +11,7 @@ const ground = '.agent/home-field-workspace/candidates/grass-c1/latest/d.png';
 const trees = ['birch_01', 'birch_02', 'spruce_01', 'spruce_02', 'willow_01', 'willow_02'];
 const treeList = '.agent/tasks/base-8b/trees.sha256';
 
-function verify(file, hash, b3) {
+function verify(file, hash) {
   let bytes;
   try {
     bytes = read(file);
@@ -19,14 +20,13 @@ function verify(file, hash, b3) {
   }
   const actual = bufferSha256(bytes);
   if (actual !== hash) {
-    const hint = actual === b3 ? ' (B3 instead of Thalla C)' : '';
-    throw new Error(`Unexpected SHA-256 for ${file}: expected ${hash}, got ${actual}${hint}.`);
+    throw new Error(`Unexpected SHA-256 for ${file}: expected ${hash}, got ${actual}.`);
   }
   return bytes;
 }
 
 export function verifiedArt(bench = false, forest = false, moss = false) {
-  const { root, assets } = json('art-q/evidence.json');
+  const { assets } = json('art-q/evidence.json');
   const batch = json('art-p/raw/batch.json');
   const files = new Map();
   for (const [id, item] of Object.entries(batch)) {
@@ -42,7 +42,7 @@ export function verifiedArt(bench = false, forest = false, moss = false) {
       if (stage === 4 || bench) files.set(id + '.png', bytes);
     }
   }
-  files.set('C.png', verify(root + '/C.png', assets.C.sha256, assets.A.sha256));
+  files.set('C.png', previewThalla().bytes);
   if (moss) {
     const [entry] = json('base-12/prep/candidate-evidence.manifest.json').entries;
     const id = 'velvet_spore_mat';
@@ -87,11 +87,6 @@ export function forestEdgeArt() {
   const names = ['C', 'd', ...yard.map(item => item.objectId), ...trees].map(id => id + '.png');
   if (files.size !== 12 || names.some(name => !files.has(name))) {
     throw new Error(`Expected Forest Edge files ${names.join(', ')}. Got ${[...files.keys()].join(', ')}.`);
-  }
-  const { root, assets: { C } } = json('art-q/evidence.json');
-  const { width, height } = decodePngBuffer(files.get('C.png'), { label: root + '/C.png' });
-  if (C.cell !== 128 || C.frames !== 32 || width !== 8 * C.cell || height !== 4 * C.cell) {
-    throw new Error(`Expected ${root}/C.png to contain 8×4 frames of 128×128. Got ${width}×${height}, ${C.frames} frames of size ${C.cell}.`);
   }
   return files;
 }

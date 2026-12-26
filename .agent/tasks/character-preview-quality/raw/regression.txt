@@ -1,0 +1,11 @@
+
+> telegram-mushroom-archiver@1.0.0 scripts:docs:check
+> backpack-game-core scripts:docs:check --repo-root .
+
+Script documentation OK: 80 commands in 10 families and 6 directories, 25 game:home-field: aliases.
+
+> telegram-mushroom-archiver@1.0.0 game:home-field:validate
+> node app/scripts/checks/validate-home-field-assets.js --production --closed-pilot
+
+home-field validation: PASS
+  schema for 39 assets + 7 characters + 3 map layers + file existence/dimensions + tile connectors + review manifest + alpha halo/fringe + object readability bounds + terrain edge profiles + terrain family cohesion + production approval scope=grass_base_01,grass_base_02,grass_flowers_01,arena_mushroom_arch,journey_gate_under_construction,bush_cluster_dark_01,bush_cluster_light_01,leaf_sprout_01,mushroom_cluster_small_amber,mushroom_cluster_small_violet,mushroom_cap_red_spotted,fallen_branch_mycelium,thalla

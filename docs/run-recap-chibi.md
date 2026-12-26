@@ -4,6 +4,8 @@
 
 ## Before generating
 
+Check the hero’s [game profile](../app/shared/character-styles/) for identity details and corrections. Follow the pose directions below for the recap.
+
 1. Resolve the hero ID and open the actual game portrait in [portraits](../web/public/portraits/) with view_image. Consult the [design requirements](design-requirements.md) and [character prompt template](character-image-prompt-template.md). Record visible identity anchors, including the silhouette, face, hair, ears, skin, iris colour, fungal features, costume, materials and personal accessory.
 2. Open the approved chibi design for this hero with view_image. Thalla uses [B with lantern](reference/home-field/thalla-young-concepts/B.png). When another hero has no approved chibi yet, use [neutral A](reference/home-field/thalla-young-concepts/A.png) only for proportions and brushwork. The hero’s own portrait controls identity. Never borrow Thalla’s colouring, ears, white fringe, clothing, mushrooms or lantern. Obtain missing references before generating.
 3. Record paths, SHA-256 values and actual attachment order. Supply both images to each built-in image_gen call via referenced_image_paths. Identify each reference by role in the prompt. Use the same pair for both poses. Keep generation local and use the existing authorization for built-in generation. No paid API or public upload.

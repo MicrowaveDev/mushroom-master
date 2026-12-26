@@ -5,6 +5,7 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { bufferSha256 as sha, encodeDeterministicPng } from '@microwavedev/backpack-game-core/tooling/image';
 import { repoRoot } from '../../app/shared/repo-root.js';
+import { previewThalla } from '../../app/scripts/lib/home-field-preview-atlas.js';
 import { forestEdgeArt, useForestEdgeArt, useEstateArt, verifiedArt } from './home-base-art.js';
 
 const candidates = '.agent/home-field-workspace/candidates/';
@@ -161,4 +162,20 @@ test('[Req 15-B4] BASE-12 omits C1 from its manifest and legacy pages retain opt
   assert.ok(warn.mock.calls[0].arguments[0].includes(grass));
   data.set(grass, Buffer.from('wrong ground'));
   await assert.rejects(useEstateArt(pageStub()), /Unexpected SHA-256.*grass-c1/);
+});
+
+test('[11-G] standalone sketches check the actual atlas copy independently of scenery', t => {
+  const data = fixture(t);
+  const copy = '.agent/duel/thalla.png';
+  data.set(copy, data.get(hero));
+  data.delete(hero);
+  data.delete(grass);
+  assert.throws(() => previewThalla(), /ENOENT.*Restore.*C.png.*SHA-256/);
+  const { bytes, source, width, height, cell, frames } = previewThalla(copy);
+  assert.equal(bytes, data.get(copy));
+  assert.deepEqual([source, width, height, cell, frames], [copy, 1024, 512, 128, 32]);
+  data.set(copy, b3);
+  assert.throws(() => previewThalla(copy), /pilot B3 instead of Thalla C/);
+  data.set(copy, png(1024, 512).subarray(0, -1));
+  assert.throws(() => previewThalla(copy), /Unexpected SHA-256/);
 });

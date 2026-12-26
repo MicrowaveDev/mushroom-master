@@ -30,3 +30,15 @@ export function portraitInstructions(hero, inputs = portraitInputs(hero)) {
     'Follow docs/home-field-chibi-style-reference.md. Independent review of stills and motion is required. Obtain human approval of the exact sheet before promotion.'
   ];
 }
+
+// Both the planning brief and the queue must use the same hero, including
+// corrections to details that are ambiguous in the canonical portrait.
+export function chibiIdentity(hero, root = repoRoot) {
+  if (!/^[a-z][a-z0-9_-]*$/.test(hero)) throw new Error(`Invalid hero ID: ${hero}`);
+  const file = path.join(root, 'app/shared/character-styles', hero + '.json');
+  const profile = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (profile.id !== hero || [profile.identity, profile.chibi].some(text => typeof text !== 'string' || !text.trim())) {
+    throw new Error(`Expected style for ${hero} with identity and chibi details in ${file}`);
+  }
+  return [profile.identity.trim(), profile.chibi.trim()].join(' ');
+}

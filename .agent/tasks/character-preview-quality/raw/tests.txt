@@ -1,0 +1,81 @@
+ok 1 - [Req 15-B4] Forest Edge installs all twelve verified buffers on loopback before navigation
+ok 2 - [Req 15-B4] missing C1, B3 instead of C and damaged trees fail before setup and allow a retry
+ok 3 - [Req 15-B4] every selected file is checked even when it still has the expected name
+ok 4 - [Req 15-B4] a matching hash cannot excuse a 64px sheet in the 128px slot
+ok 5 - [Req 15-B4] six rows with a duplicate tree cannot stand in for the six edge trees
+ok 6 - [Req 15-B4] BASE-12 omits C1 from its manifest and legacy pages retain optional grass and trees
+ok 7 - [11-G] standalone sketches check the actual atlas copy independently of scenery
+ok 8 - [home-field] produce supports chroma-keyed prop cutouts
+ok 9 - [home-field] produce rejects opaque checkerboard-like prop mattes
+ok 10 - [home-field] animated asset preparation delegates its state machine to core
+ok 11 - [home-field] animated strip production preserves transparent hidden RGB bytes
+ok 12 - [home-field] produce supports object-layer candidate root
+ok 13 - [home-field] alpha sheet renders transparent candidate props
+ok 14 - [home-field] mobile readability sheet renders small prop proofs
+ok 15 - [home-field] candidate evidence manifest binds candidate output hashes
+ok 16 - [home-field] chibi candidate evidence binds reference, grouped source, and split frames
+ok 17 - [home-field] candidate evidence ignores stale recovered failure notes
+ok 18 - [home-field] chibi candidate evidence fails without grouped state source
+ok 19 - [home-field] chibi palette audit writes JSON and swatch evidence
+ok 20 - [home-field] validation catches visible magenta alpha fringe
+ok 21 - [home-field] validation catches too-small visible prop bounds
+ok 22 - [home-field] runtime readiness rejects clipped edges and floating anchors
+ok 23 - [home-field] validation catches obvious terrain edge profile mismatch
+ok 24 - [home-field] production validation scopes to active shipped scene by default
+ok 25 - [home-field] full-registry production validation still blocks deferred assets
+ok 26 - [home-field] grass-family producer crops three tiles from one shared meadow source
+ok 27 - [home-field] grass-family producer supports alternate crop plans
+ok 28 - [home-field] grass-family sheet renders focused repeat and mix proof
+ok 29 - [home-field] next-tiles blocks while existing candidates still need review
+ok 30 - [home-field] rerun grass queue can re-emit approved/needs_review/needs_regen grass tiles
+ok 31 - [home-field] object candidate rerun emits candidate-root producer and evidence commands
+ok 32 - [home-field] path family rerun emits terrain candidate producer and adjacency evidence
+ok 33 - [home-field] chibi proof blocks failed local source before candidate commands
+ok 34 - [home-field] placeholder chibi prompt stays legacy-only
+ok 35 - [11-C] Thalla identity is shared by both rendered prompts
+ok 36 - [home-field] chibi proof launcher carries explicit local-source workflow
+ok 37 - [home-field] imagegen requirements keep fallback methods out of default queue output
+ok 38 - [11-C] final prompts bind each hero to the portrait and selected concept
+ok 39 - [11-C] missing, swapped and incomplete style files block the requested hero
+ok 40 - [11-C] missing portrait or missing or altered second input blocks generation
+ok 41 - [home-field] local chibi source queue sourcePath rule is persisted in agent docs
+ok 42 - [home-field] repo agent instructions distinguish sourceGate blockers from production readiness
+ok 43 - [home-field] chibi proof file verifier checks generated PNG paths
+ok 44 - [home-field] chibi proof reference verifier accepts compact sprite-box blobs
+ok 45 - [home-field] chibi proof reference verifier rejects oversized turnaround blobs
+ok 46 - [home-field] imagegen output claim copies only newer bounded files
+ok 47 - [home-field] chibi proof helper commands expose documented help
+ok 48 - [home-field] structured generation queue encodes Thalla chibi gates
+ok 49 - [home-field] generation queue printer exposes local-source defaults without fallback dirt
+ok 50 - [home-field] generation queue printer shows fallback history only on request
+ok 51 - [home-field] chibi reference api proof dry-run prints normalized serial gate plan
+ok 52 - [home-field] chibi reference api proof refuses plain OpenAI API key
+ok 53 - [home-field] chibi reference api proof refuses dedicated API key
+ok 54 - [home-field] package exposes chibi proof helper aliases
+ok 55 - [home-field] chibi local state-sheet source staging writes proof paths and provenance
+ok 56 - [home-field] produce assets --help exits before asset lookup
+ok 57 - [home-field] record chibi verdict copies hashes from candidate evidence
+ok 58 - [home-field] record chibi verdict accepts reason text from stdin
+ok 59 - [home-field] record chibi verdict rejects stale default tmp candidate evidence
+ok 60 - [home-field] chibi state sheet splitter writes canonical raw frame chunks
+ok 61 - [home-field] chibi state sheet splitter resizes odd proportional source sheets before slicing
+ok 62 - [home-field] chibi animation validator rejects static replicated walk frames
+ok 63 - [home-field] chibi quality validator rejects soft low-contrast sheets
+ok 64 - [home-field] chibi proof preflight honors exhausted queue method gate before built-in retry
+ok 65 - [home-field] chibi proof preflight ignores plain OpenAI API key for paid fallback
+ok 66 - [home-field] chibi proof preflight rejects explicit paid API fallback env file
+ok 67 - [home-field] chibi proof preflight rejects checked-in style references as local source inputs
+ok 68 - [home-field] chibi proof preflight blocks output probe when queue method gate is exhausted
+ok 69 - [home-field] chibi proof preflight blocks built-in imagegen when method gate is exhausted
+ok 70 - [home-field] chibi proof preflight blocks exhausted built-in path even with confirmed disk output and reference inputs
+ok 71 - [home-field] chibi proof preflight rejects incomplete supplied file before archive
+ok 72 - [home-field] chibi proof preflight blocks a source matching queue sourceGate hash
+ok 73 - [home-field] chibi proof preflight blocks a source matching exhausted repair hash
+ok 74 - [home-field] chibi proof preflight identifies supplied complete local state sheet
+ok 75 - [home-field] field-context grass queue asks for larger meadow context and center crop
+ok 76 - [home-field] grass-family queue emits one shared-source prompt and producer command
+ok 77 - [11-G] preview CLI rejects the real 64px pilot and refuses mixed validation modes
+# tests 77
+# pass 77
+# fail 0
+# skipped 0

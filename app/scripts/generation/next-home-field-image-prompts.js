@@ -30,7 +30,7 @@
  */
 
 import fs from 'node:fs';
-import { portraitInstructions } from '../lib/home-field-portrait.js';
+import { chibiIdentity, portraitInstructions } from '../lib/home-field-portrait.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { printGrassFamilyPrompt } from '../../shared/home-field/family-prompts/grass.js';
@@ -347,7 +347,7 @@ function chibiLocalSourceDetails(asset, identity) {
 
 function promptDetailsForOutput(asset, promptEntry, { chibiCandidate = false } = {}) {
   if (isThallaChibiLocalSourceCandidate(asset, { chibiCandidate })) {
-    return chibiLocalSourceDetails(asset, promptEntry.identity);
+    return chibiLocalSourceDetails(asset, chibiIdentity(asset.id));
   }
   return promptEntry.details;
 }
@@ -392,12 +392,12 @@ function finalApprovedPathLabel(asset, { chibiCandidate = false } = {}) {
 
 function formatAssetPrompt({ asset, promptEntry, anchor, idx, total, fieldContext = false, objectCandidate = false, chibiCandidate = false, terrainCandidate = false, showFallbacks = false }) {
   if (asset.type === 'character' && asset.id !== '_placeholder') {
-    if (!promptEntry?.identity || !anchor.style.chibiFit) throw new Error(`Missing identity or style for ${asset.id}`);
+    if (!promptEntry || !anchor.style.chibiFit) throw new Error(`Missing identity or style for ${asset.id}`);
     if (!isThallaChibiLocalSourceCandidate(asset, { chibiCandidate })) {
       return [
         `Asset id: ${asset.id}`, 'Planning only. Use the generation queue for active proof work.',
         ...portraitInstructions(asset.id), promptEntry.subject, promptEntry.details,
-        promptEntry.identity, promptEntry.constraints, styleAnchorBlock(anchor)
+        chibiIdentity(asset.id), promptEntry.constraints, styleAnchorBlock(anchor)
       ].join('\n');
     }
   }

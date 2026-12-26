@@ -2,9 +2,19 @@
 
 For victory and defeat stills, use the [run recap illustration workflow](run-recap-chibi.md) and [design §12](design-requirements.md#12-run-recap-chibi-illustrations). The field sprite rules below remain in effect for walking and idle animations.
 
+## Local preview quality
+
+For a sketch, interaction study or gallery, decide which renderer the image represents before choosing assets. Use the latest selected art for design review. Keep a reproduction of the closed pilot or a 64px proof visibly identified in the review.
+
+1. For Thalla, run `npm run game:home-field:validate -- --preview-thalla` to resolve the selected ART-Q2 C atlas from [ART-Q evidence](../.agent/tasks/art-q/evidence.json). Check the actual copy with `npm run game:home-field:validate -- --preview-thalla=path/to/copy.png`. The output gives the source path, SHA-256, dimensions and frame count. [Restore missing local art](home-base-forest-edge-art.md) before rendering. Keep draft B3 and public placeholders out of the selected preview.
+2. Use all 32 full cells of 128×128 on the 1024×512 sheet. Preserve left/right rows 2/3 and the foot pivot at 124/128. Omit the pilot’s 48px crop. For new poses keep the original and export each resolution directly from it. Avoid enlarging a reduced sheet. Use smooth image sampling, including during movement. Check the browser’s actual image source, dimensions, crop and filter.
+3. At 375×667 and 390×844, inspect idle, travel and impact at normal zoom, including a high-density capture. Compare 76, 80 and 92 CSS px visible heights, then check desktop. Look at eyes, contours, accessory edges, foot contact and detail beside the other character. Reject visible stair-steps, blur, halos and neighbouring-frame bleed. Save a same-pose comparison and the checks. A file hash alone cannot verify the rendered scene.
+
+The reference image for **generation** and the atlas for **display** have different jobs. Thalla’s B concept still governs drawing. ART-Q2 C governs local display. These preview checks grant no production approval.
+
 ## Field-only contract
 
-Thalla, Lomie, Axilin, Kirt, Morga and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected hero’s [identity](../app/shared/home-field/home-field-prompts.json). The current game portrait governs likeness. Apply [§11](design-requirements.md#11-home-field-chibi-requirements) only on the field.
+Thalla, Lomie, Axilin, Kirt, Morga and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected [hero profile](../app/shared/character-styles/). Use the game portrait for likeness and apply recorded design corrections such as [Lomie’s luminous cap openings](design-requirements.md#6-lomië-requirements). Apply [§11](design-requirements.md#11-home-field-chibi-requirements) only on the field.
 
 Soft hand-drawn elevated 2.5D field chibi with childlike features, a youthful rounded face and expressive eyes in the hero’s own portrait color. Head about half the visible height, overall width roughly 60–65% of height excluding accessories (guides only). Slim body, visible waist, readable arms and both legs, planted feet, simple masses and a warm dark outline. Target 80 CSS px visible height on mobile, check 76–92 CSS px with 64x64 frames. The temporary 52px mushroom sets no scale. Preserve age and appearance outside Home Field.
 

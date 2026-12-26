@@ -5,6 +5,8 @@
 
 **Source of truth inputs:** [`data/channel/generated/mushroom-lore.md`](../data/channel/generated/mushroom-lore.md), [`data/channel/generated/general-lore-context.md`](../data/channel/generated/general-lore-context.md), [`data/channel/characters/*/manifest.json`](../data/channel/characters), and [`data/channel/generated/character-art-pack/analysis.md`](../data/channel/generated/character-art-pack/analysis.md).
 
+For game art, consult [the six character profiles](../app/shared/character-styles/) by game ID. Each profile records the game portrait details and the adaptations used for chibi sprites. Keep lore descriptions and field-specific choices separate.
+
 Last verified against source materials: 2026-04-13.
 
 ---
@@ -79,6 +81,7 @@ Last verified against source materials: 2026-04-13.
 - **6-D.** Her silhouette and effects must support **space-cutting and portal magic**, especially through flowing layers, drifting spores, lattice mushroom forms, and void-like accents.
 - **6-E.** Her signature artifact is the **Triple Knot of the Abyss** staff with lattice-mushroom forms containing void energy.
 - **6-F.** Her environment must read as elevated, crystalline, and threshold-like: **glass cocoon, black reflective floor, portal points, floating spores**.
+- **6-G.** Give the oval openings on the green cap a milky white interior and a faint glow suggesting the release of spores. This detail supersedes the dark slots on the existing portrait. Preserve the violet underside and smaller round white spots. Keep drifting particles separate from the sprite.
 
 ---
 

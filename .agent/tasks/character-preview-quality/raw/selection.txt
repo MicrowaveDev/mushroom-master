@@ -1,0 +1,5 @@
+
+> telegram-mushroom-archiver@1.0.0 game:home-field:validate
+> node app/scripts/checks/validate-home-field-assets.js --preview-thalla
+
+{"source":".agent/home-field-workspace/candidates/art-q-v1/latest/C.png","sha256":"d40b8c7eb621da061e44d929cd3952b4843fb18e038e07f3ef37347dead45f68","width":1024,"height":512,"cell":128,"frames":32}

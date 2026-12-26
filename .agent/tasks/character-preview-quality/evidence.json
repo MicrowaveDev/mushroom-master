@@ -1,0 +1,5 @@
+{
+  "AC1": { "status": "PASS", "proof": ["raw/tests.txt"] },
+  "AC2": { "status": "PASS", "proof": ["raw/tests.txt", "raw/selection.txt"] },
+  "AC3": { "status": "PASS", "proof": ["raw/regression.txt"] }
+}

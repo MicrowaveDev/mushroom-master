@@ -4,7 +4,7 @@
  */
 
 import fs from 'node:fs';
-import { portraitInputs, portraitInstructions, thallaConcept } from '../lib/home-field-portrait.js';
+import { chibiIdentity, portraitInputs, portraitInstructions, thallaConcept } from '../lib/home-field-portrait.js';
 import path from 'node:path';
 import { repoRoot } from '../../shared/repo-root.js';
 
@@ -59,13 +59,12 @@ function parseArgs(argv) {
 function loadQueue() {
   const queue = JSON.parse(fs.readFileSync(queuePath, 'utf8'));
   const readShared = name => JSON.parse(fs.readFileSync(path.join(path.dirname(queuePath), name), 'utf8'));
-  const { prompts } = readShared('home-field-prompts.json');
   const { style } = readShared('home-field-style-anchor.json');
   for (const item of queue.items) {
     if (item.assetType !== 'character' || !item.sourceGateRecovery) continue;
     const recovery = item.sourceGateRecovery;
-    const { identity } = prompts[`character_${item.assetId}_chibi`];
-    if (!identity || !style.chibiFit) throw new Error(`Missing identity or style for ${item.id}`);
+    const identity = chibiIdentity(item.assetId);
+    if (!style.chibiFit) throw new Error(`Missing identity or style for ${item.id}`);
     Object.assign(recovery, portraitInputs(item.assetId));
     recovery.portraitPrompt = [style.chibiFit, identity, recovery.portraitPrompt].join(' ');
   }

@@ -22,6 +22,7 @@ Default bias:
 
 Tell the agent to:
 - use this file as the base
+- for game characters, read the matching [profile by game ID](../app/shared/character-styles/). Apply its `identity` and use `chibi` for field sprites. Preserve explicit visual corrections even when an older portrait differs.
 - inspect the target character's current repo canon first
 - inspect any user-provided reference image before locking the design direction
 - fill every concrete slot from source material when possible

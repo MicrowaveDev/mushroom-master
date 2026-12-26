@@ -245,48 +245,42 @@
       "details": "Stage 1 candidate only. Run npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof first. Follow SourceGate recovery and the selected B design. Never reuse a blocked source or candidate.",
       "size": "one new authored supplied complete 8x4 state sheet, or explicitly repair-approved candidate-repair sheet whose source/candidate hashes are not listed as exhausted, after preflight, archive, stage and audits pass; then split into 32 64x64 raw frames and composed into a 512x256 candidate sheet",
       "transparency": "transparent background required",
-      "constraints": "Keep the handheld lantern attached, with no loose glow or detached marks. No public writes. Follow the queue exclusions, palette and motion gates.",
-      "identity": "Match the game portrait and selected concept B. Draw Thalla with bronze skin, short white hair with asymmetric bangs, expressive golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered. Keep her personal lantern connected to the same hand. Allow restrained lantern-arm motion, with free-arm counter-swing, alternating leg contacts and no sliding in all four directions."
+      "constraints": "Keep the handheld lantern attached, with no loose glow or detached marks. No public writes. Follow the queue exclusions, palette and motion gates."
     },
     "character_lomie_chibi": {
       "subject": "transparent-background Home Field chibi spritesheet candidate for Lomie, active-roster mushroom-elf portal guide",
       "details": "STAGE 2 DEFERRED CANDIDATE: do not generate Lomie until the Stage 1 Thalla proof passes review. When Stage 2 opens, use the same grouped state-sheet proof contract from docs/home-field-chibi-candidate-contract.md unless a later contract explicitly changes it.",
       "size": "64x64 per individual frame; final candidate sheet is 512x256",
       "transparency": "transparent background required",
-      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no over-detailed staff or portal effects that hide the body. Must remain readable on green field at mobile scale.",
-      "identity": "Indigo hair, violet-blue eyes, broad green cap with a violet underside and star spores, layered indigo dress and portal staff."
+      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no over-detailed staff or portal effects that hide the body. Must remain readable on green field at mobile scale."
     },
     "character_axilin_chibi": {
       "subject": "transparent-background Home Field chibi spritesheet candidate for Axilin, active-roster mushroom-elf fermentation alchemist",
       "details": "STAGE 2 DEFERRED CANDIDATE: do not generate Axilin until the Stage 1 Thalla proof passes review. When Stage 2 opens, use the same grouped state-sheet proof contract from docs/home-field-chibi-candidate-contract.md unless a later contract explicitly changes it.",
       "size": "64x64 per individual frame; final candidate sheet is 512x256",
       "transparency": "transparent background required",
-      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no cluttered lab props, no tiny unreadable bottles. Must remain readable on green field at mobile scale.",
-      "identity": "Orange ponytail, dark brown eyes, mustard hooded cape, worn work belt and green flask."
+      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no cluttered lab props, no tiny unreadable bottles. Must remain readable on green field at mobile scale."
     },
     "character_kirt_chibi": {
       "subject": "transparent-background Home Field chibi spritesheet candidate for Kirt, active-roster mushroom-elf toxic bio-archer",
       "details": "STAGE 2 DEFERRED CANDIDATE: do not generate Kirt until the Stage 1 Thalla proof passes review. When Stage 2 opens, use the same grouped state-sheet proof contract from docs/home-field-chibi-candidate-contract.md unless a later contract explicitly changes it.",
       "size": "64x64 per individual frame; final candidate sheet is 512x256",
       "transparency": "transparent background required",
-      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No noble ranger classicism, no human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no oversized bow that breaks the 64px read. Must remain readable on green field at mobile scale.",
-      "identity": "High purple hair, violet eyes, green branching antlers, dark outfit and curved bow."
+      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No noble ranger classicism, no human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no oversized bow that breaks the 64px read. Must remain readable on green field at mobile scale."
     },
     "character_morga_chibi": {
       "subject": "transparent-background Home Field chibi spritesheet candidate for Morga, active-roster mushroom-elf flash striker",
       "details": "STAGE 3 DEFERRED CANDIDATE: do not generate Morga until the Stage 1 Thalla proof passes review and Morga has a stronger production design contract.",
       "size": "64x64 per individual frame; final candidate sheet is 512x256",
       "transparency": "transparent background required",
-      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no giant glow burst, no loose speed trails that obscure the body. Must remain readable on green field at mobile scale.",
-      "identity": "Flame-red spiked cap, yellow-green eyes, red-orange light armor and quick forward stance."
+      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no giant glow burst, no loose speed trails that obscure the body. Must remain readable on green field at mobile scale."
     },
     "character_dalamar_chibi": {
       "subject": "transparent-background Home Field chibi spritesheet candidate for Dalamar, active-roster mushroom-elf entropy emissary",
       "details": "STAGE 2 DEFERRED CANDIDATE: do not generate Dalamar until the Stage 1 Thalla proof passes review. When Stage 2 opens, use the same grouped state-sheet proof contract from docs/home-field-chibi-candidate-contract.md unless a later contract explicitly changes it.",
       "size": "64x64 per individual frame; final candidate sheet is 512x256",
       "transparency": "transparent background required",
-      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no busy ash cloud, no cute-soft palette that erases the severe silhouette. Must remain readable on green field at mobile scale.",
-      "identity": "Pale face, long black hair, yellow-green eyes, black horn-like crown, monochrome robes and staff."
+      "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no busy ash cloud, no cute-soft palette that erases the severe silhouette. Must remain readable on green field at mobile scale."
     },
     "terrain_path_h_end_w": {
       "subject": "one reusable 2D tilemap cell: west end of a horizontal packed-earth path fading into grass",

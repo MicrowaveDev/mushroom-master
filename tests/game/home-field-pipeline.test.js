@@ -1,6 +1,6 @@
 import test from 'node:test';
 import { tmpdir } from 'node:os';
-import { portraitInputs, portraitInstructions } from '../../app/scripts/lib/home-field-portrait.js';
+import { chibiIdentity, portraitInputs, portraitInstructions } from '../../app/scripts/lib/home-field-portrait.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1748,8 +1748,7 @@ test('[home-field] placeholder chibi prompt stays legacy-only', () => {
 });
 
 test('[11-C] Thalla identity is shared by both rendered prompts', () => {
-  const { prompts } = JSON.parse(fs.readFileSync(homeFieldPromptsPath, 'utf8'));
-  const { identity } = prompts.character_thalla_chibi;
+  const identity = chibiIdentity('thalla');
   assert.match(identity, /bronze skin.*short white hair.*golden eyes.*long pointed elf ears.*white fan mushrooms.*dark waist.*lantern/);
   assert.match(identity, /restrained lantern-arm motion.*alternating leg contacts.*no sliding/);
   const queue = spawnSync(process.execPath, [generationQueueScriptPath, '--json'], { encoding: 'utf8' });
@@ -1917,7 +1916,10 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
   assert.match(style.chibiFit, /hand-drawn.*2.5D.*childlike.*rounded face.*expressive eyes.*half.*60–65%.*excluding accessories.*visible waist.*arms and both legs.*warm dark outline.*80 CSS px.*76–92.*64x64/);
   const eyes = { thalla: 'golden', lomie: 'violet-blue', axilin: 'dark brown', kirt: 'violet', morga: 'yellow-green', dalamar: 'yellow-green' };
   for (const [hero, color] of Object.entries(eyes)) {
-    const entry = prompts[`character_${hero}_chibi`];
+    assert.equal(prompts[`character_${hero}_chibi`].identity, undefined);
+    const file = path.join(repoRoot, 'app/shared/character-styles', hero + '.json');
+    const entry = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(entry.id, hero);
     const args = [nextScriptPath, '--type=character', `--id=${hero}`, '--include-existing', '--ignore-review-gate'];
     if (hero === 'thalla') args.push('--chibi-candidate');
     const result = spawnSync(process.execPath, args, { encoding: 'utf8' });
@@ -1932,6 +1934,13 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
     for (const file of paths) assert.ok(output.includes(fileSha256(file)), file);
     assert.ok(output.includes(style.chibiFit), hero);
     assert.ok(output.includes(entry.identity), hero);
+    assert.ok(output.includes(entry.chibi), hero);
+    if (hero === 'lomie') {
+      assert.match(output, /oval openings.*milky white.*subtle glow.*escaping spores/);
+      assert.match(output, /separate scene layer/);
+    } else {
+      assert.doesNotMatch(output, /milky white|Triple Knot of the Abyss/);
+    }
     assert.ok(entry.identity.includes(color + ' eyes'), hero);
     assert.match(output, /Open both with view_image.*Stop if either/);
     assert.doesNotMatch(output, /adult|optional second image|previous-best|squat body|tiny body|text-only|no visible hair|cap-as-biology/i);
@@ -1941,6 +1950,19 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
       assert.doesNotMatch(output, /golden eyes|short white hair|personal lantern|thalla_chibi|write the app-facing PNG|thalla-stage1-chibi-proof/);
     }
   }
+});
+
+test('[11-C] missing, swapped and incomplete style files block the requested hero', t => {
+  const root = fs.mkdtempSync(path.join(tmpdir(), 'chibi-profile-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, 'app/shared/character-styles/lomie.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  assert.throws(() => chibiIdentity('lomie', root), /ENOENT.*lomie.json/);
+  const write = profile => fs.writeFileSync(file, JSON.stringify(profile));
+  write({ id: 'kirt', identity: 'antlers', chibi: 'bow' });
+  assert.throws(() => chibiIdentity('lomie', root), /Expected style for lomie/);
+  write({ id: 'lomie', identity: 'indigo', chibi: '  ' });
+  assert.throws(() => chibiIdentity('lomie', root), /Expected style for lomie/);
 });
 
 test('[11-C] missing portrait or missing or altered second input blocks generation', t => {
@@ -3693,4 +3715,14 @@ test('[home-field] grass-family queue emits one shared-source prompt and produce
   assert.match(result.stdout, /Do not change zoom level between crop zones/);
   assert.match(result.stdout, /game:home-field:grass-family-sheet/);
   assert.match(result.stdout, /Do not save separate per-tile raw PNGs/);
+});
+
+test('[11-G] preview CLI rejects the real 64px pilot and refuses mixed validation modes', () => {
+  const pilot = '--preview-thalla=web/src/home-field/dev/thalla-draft.png';
+  const check = (...args) => spawnSync(process.execPath, [validateScriptPath, ...args], { cwd: repoRoot, encoding: 'utf8' });
+  const result = check(pilot);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /C\.png.*pilot B3 instead of Thalla C/);
+  assert.equal(check('--preview-thalla', '--production').status, 2);
+  assert.equal(check('--preview-thalla=').status, 2);
 });
