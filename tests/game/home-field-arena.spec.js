@@ -1,3 +1,4 @@
+import { replayLongBattleSpeedBoost } from '@microwavedev/backpack-game-core/client-view-model';
 import { createHash } from 'node:crypto';
 import { simulateBattle } from '../../app/server/services/battle-engine.js';
 import path from 'node:path';
@@ -6,6 +7,8 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureElementScreenshot, assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
 
+const replayMs = Number(process.env.VITE_REPLAY_AUTOPLAY_MS || 320);
+const intervalAt8x = (count, index) => Math.max(50, Math.round(replayMs / (8 * replayLongBattleSpeedBoost(count, index))));
 const frames = path.join(repoRoot, process.env.ARENA_SHOTS || 'tmp/arena-frames');
 async function shot(page, name) {
   await assertImagesLoaded(page);
@@ -376,7 +379,7 @@ test('[Req 13-B/E/G] pause, change speeds and resume one replay interval', async
     await expect(stage).toHaveAttribute('data-replay-index','0');
   }
   await line.tap();
-  // The runner's 320ms base at 8x is clamped to 50ms by the replay model.
+  // Check the last millisecond before each tick at both production and CI speed.
   for (const [i,e] of battle.events.entries()) {
     await expect(stage).toHaveAttribute('data-replay-index',String(i));
     await expect(stage.locator('.arena-impact')).toHaveCount(Number(e.type==='action'));
@@ -385,7 +388,7 @@ test('[Req 13-B/E/G] pause, change speeds and resume one replay interval', async
       await expect(stage).toHaveAttribute('data-target',e.targetSide);
       await expect(stage.locator('.arena-impact')).toContainText('−'+e.damage+' HP');
     }
-    await page.clock.runFor(49);
+    await page.clock.runFor(intervalAt8x(battle.events.length,i)-1);
     await expect(stage).toHaveAttribute('data-replay-index',String(i));
     await page.clock.runFor(1);
   }
@@ -444,7 +447,7 @@ test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separ
       }
       await shot(page,'repeat-'+side+'-'+speed);
     }
-    await page.clock.runFor(50);
+    await page.clock.runFor(intervalAt8x(9,index));
     await expect(stage).toHaveAttribute('data-replay-index',String(index+1));
     await expect(stage.locator('.arena-stun,.fighter-status-badge:visible')).toHaveCount(0);
   }
@@ -631,7 +634,7 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   const speed=stage.locator('.replay-speed-btn');
   const delay=()=>scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
   const base=await delay();
-  expect(base).toBe(Number(process.env.VITE_REPLAY_AUTOPLAY_MS || 320)/2);
+  expect(base).toBe(replayMs/2);
   await page.clock.runFor(base*2);
   await expect(stage).toHaveAttribute('data-replay-index','2');
   await speed.nth(1).tap();
