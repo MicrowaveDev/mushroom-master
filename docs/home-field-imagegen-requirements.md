@@ -198,6 +198,18 @@ If the run is blocked by image-output capture, say that. Do not describe it as a
 
 ## Family-Specific Notes
 
+### Transparent candidates · ART-Q
+
+For new isolated Home Field cutouts (buildings, lanterns, foliage, small objects, effect layers and exploratory character sheets) request built-in Imagegen with `transparent_background: true` first. Retain the original PNG and alpha. Keep terrain opaque and repeatable. A silhouette must work without the renderer's light and ground shadow. Use the reviewed positive references and include this prompt constraint:
+
+> Genuine RGBA transparency, no white or black matte, no chroma backdrop, no checkerboard, no baked ground shadow. Keep the whole silhouette, natural partially covered edge pixels and a continuous outline. Leave clear padding on each side. Preserve proportions, scale and the ground anchor across poses.
+
+Verify actual pixel data. Report alpha 0, near-transparent 1–7, intermediate and opaque coverage. Inspect exterior, holes and feet separately. A few nearly transparent pixels far from the object should not set the crop. Do not silently threshold the whole silhouette or quantize away coverage. Keep the original art palette distinct from RGB samples created by edge antialiasing. Preserve aspect ratio, resize with premultiplied alpha, use a single scale for all poses and align feet without trimming the lantern, ears or hair. Use chroma key only for a documented fallback or an existing keyed source. Remove spill before resizing. A previous magenta-spill check alone cannot certify light fringes.
+
+Review matte black, white, dark green, light grass and the actual meadow at normal size. Inspect 2× and 4× details and repeat at DPR 1/2, recording backing-buffer size. For an animated sheet check all cells, idle and motion in four directions, varying ground contrast and matching blink overlays. Record evidence at the same visible height. Compare the same input at several resolutions before drawing conclusions about generation. See [ART-Q results](../.agent/tasks/art-q/evidence.md).
+
+These are candidate rules. The production chibi queue, locked 64px runtime frames, approved hashes and release gates still apply until a separate reviewed migration. For the next Thalla quality comparison start with candidate C at 128 and keep B128 as a control. Do not insert a 128px sheet into a 64px atlas.
+
 ### Terrain
 
 Terrain source images must be quiet, repeatable, and authored for tile assembly. Shared-source crops are preferred for families that must blend together. Do not bake props, paths, UI, text, horizon lines, or focal objects into base grass tiles.

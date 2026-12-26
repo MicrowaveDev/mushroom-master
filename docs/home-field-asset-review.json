@@ -718,5 +718,38 @@
       "sceneFitCheck": "pending",
       "familyCohesionCheck": "pending"
     }
-  ]
+  ],
+  "candidateExperiments": {
+    "art-q-v1": {
+      "evidence": ".agent/tasks/art-q/evidence.json",
+      "candidateRoot": ".agent/home-field-workspace/candidates/art-q-v1/latest",
+      "scope": "local quality comparison only",
+      "candidates": [
+        {
+          "id": "thalla",
+          "variant": "C",
+          "sha256": "d40b8c7eb621da061e44d929cd3952b4843fb18e038e07f3ef37347dead45f68",
+          "verdict": "needs_review",
+          "accepted": false,
+          "reason": "Preferred 128px transparent study. Check blink, atlas, gait and device before migration."
+        },
+        {
+          "id": "mushroom_house",
+          "variant": "house",
+          "sha256": "9f5232c96a3027d5cec84bcab5fbef2ffa45164f6cd22ffba1a0779d1e362683",
+          "verdict": "needs_review",
+          "accepted": false,
+          "reason": "Readable silhouette. Keep clear of the Journey approach."
+        },
+        {
+          "id": "mushroom_lantern",
+          "variant": "lamp",
+          "sha256": "d12f5f862a891ee806cba1e44be62a8f25ecc7a5dcdb54636083196137d6a4c5",
+          "verdict": "needs_review",
+          "accepted": false,
+          "reason": "Readable opening, separate contact shadow and light."
+        }
+      ]
+    }
+  }
 }

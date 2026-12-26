@@ -1,0 +1,18 @@
+{
+  "scope": "experiment",
+  "status": "PASS",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "PASS",
+    "AC3": "PASS",
+    "AC4": "PASS"
+  },
+  "candidate": "C",
+  "control": "B128",
+  "accepted": false,
+  "limitations": [
+    "Test-only texture substitution",
+    "No native HiDPI canvas",
+    "No physical device or gameplay integration"
+  ]
+}

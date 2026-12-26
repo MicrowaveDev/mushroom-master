@@ -18,6 +18,10 @@ Stage 2 may generate `lomie`, `axilin`, `kirt`, and `dalamar` only after Stage 1
 
 Stage 3 may add `morga` after her character-design contract is explicit enough for production chibi work. Until then, Morga is not part of the first proof batch.
 
+## Quality experiments
+
+For a separate candidate-only comparison follow the transparent source and outline checks in [ART-Q](home-field-imagegen-requirements.md#transparent-candidates--art-q). Inspect the 8×4 grid before reduction and compare full-colour 128px cells against the released scale. For Thalla use the portrait, selected B and original stride sheet 3 in that order for the ART-Q derivative. This exception is limited to the visual experiment. Preserve the reference order and source gates of the production proof. A quality experiment does not authorize promotion.
+
 ## Sheet Shape
 
 Each character still uses the locked Home Field runtime sheet shape:

@@ -1,0 +1,77 @@
+{
+  "base": "97a8d70",
+  "root": ".agent/home-field-workspace/candidates/art-q-v1/latest",
+  "assets": {
+    "A": {
+      "source": "web/src/home-field/dev/thalla-draft.png",
+      "sourceHash": "4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5",
+      "sha256": "4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5",
+      "bytes": 29297,
+      "cell": 64,
+      "frames": 32
+    },
+    "B": {
+      "source": ".agent/home-field-workspace/supplied/thalla_stride_6825060_3.png",
+      "sourceHash": "eba4c0550080ff84c7e9c3a03533c139575610bfc6369187a0eeae1622690bd9",
+      "sha256": "4852d3bddc4f6a8ac22b0bfcde44da255ec7262164697b6483b6c026b1c9dfda",
+      "bytes": 184203,
+      "cell": 64,
+      "frames": 32
+    },
+    "B128": {
+      "source": ".agent/home-field-workspace/supplied/thalla_stride_6825060_3.png",
+      "sourceHash": "eba4c0550080ff84c7e9c3a03533c139575610bfc6369187a0eeae1622690bd9",
+      "sha256": "4f57ec1683a813fb0b145bb6512180558b4945d5043575e7de15eae87af4aaa4",
+      "bytes": 616803,
+      "cell": 128,
+      "frames": 32
+    },
+    "B192": {
+      "source": ".agent/home-field-workspace/supplied/thalla_stride_6825060_3.png",
+      "sourceHash": "eba4c0550080ff84c7e9c3a03533c139575610bfc6369187a0eeae1622690bd9",
+      "sha256": "6fb3c00ed4649b623e1269c49973463526fd22eb36eeeb4b806bbe99c0ab31bf",
+      "bytes": 1257321,
+      "cell": 192,
+      "frames": 32
+    },
+    "C": {
+      "source": ".agent/home-field-workspace/raw/art-q-v1/thalla.png",
+      "sourceHash": "8f9bdc210005e254e271b08472eee7d61cd22159a06e1f72972e480df4150c4d",
+      "sha256": "d40b8c7eb621da061e44d929cd3952b4843fb18e038e07f3ef37347dead45f68",
+      "bytes": 687909,
+      "cell": 128,
+      "frames": 32
+    },
+    "D": {
+      "source": ".agent/home-field-workspace/raw/art-q-v1/thalla.png",
+      "sourceHash": "8f9bdc210005e254e271b08472eee7d61cd22159a06e1f72972e480df4150c4d",
+      "sha256": "aa6e24c2532446861ffe62abfae2dd08e2052aa4e0db3b4303cba1ee1ca599ad",
+      "bytes": 1464161,
+      "cell": 192,
+      "frames": 32
+    },
+    "house": {
+      "source": ".agent/home-field-workspace/raw/art-q-v1/mushroom_house.png",
+      "sourceHash": "d3d72b99a51aafd81e37200306095d42b4f24f051fc156b8301509737de08995",
+      "sha256": "9f5232c96a3027d5cec84bcab5fbef2ffa45164f6cd22ffba1a0779d1e362683",
+      "bytes": 382446,
+      "cell": 512,
+      "frames": 1
+    },
+    "lamp": {
+      "source": ".agent/home-field-workspace/raw/art-q-v1/mushroom_lantern.png",
+      "sourceHash": "743df27996337eee32e9904e685fe7469d6073142223ddafe7a71ee9a382efe8",
+      "sha256": "d12f5f862a891ee806cba1e44be62a8f25ecc7a5dcdb54636083196137d6a4c5",
+      "bytes": 66737,
+      "cell": 256,
+      "frames": 1
+    }
+  },
+  "proof": {
+    "comparison.png": "621cf594e5d7c3149cde53952d84f9727ff5e892d3c5de37e1db5e6a15ad3af2",
+    "390-1-C-props.png": "99fc28cbad9c8bee08cbaba2a00afce839eeabfac4c03cb755b441fd06d5d05b",
+    "1440-1-C-props.png": "3ca522760247e79c46542501dd52866ae4d93f91160fc0ead39bd0a9f5abb824",
+    "walk-C.webm": "e45284e3418ba078b6d8ed184a722fdf2a748e88d6db1f4a4869611fa1d053cf",
+    "compare.html": "d2ee0069516b6dc9380a37531ce6a04335bc4189a6317bb88a6c71da738bf073"
+  }
+}
