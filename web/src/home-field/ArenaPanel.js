@@ -38,8 +38,6 @@ export default {
     bagsLabel() { return this.ru ? 'Рюкзаки' : 'Backpacks'; },
     battle() { return this.arena.state.currentBattle; },
     round() { return this.replayView.round?.roundNumber || this.battle.roundResult?.roundNumber; },
-    current() { return this.arena.logRows[0]; },
-    step() { return this.arena.logRows.find(row => row.step)?.step; },
     details() {
       const row = this.arena.logRows.find(r => r.replayIndex === this.expanded);
       return row?.type === 'action' && breakdown(row, this.replayView.getArtifact, this.arena.state.lang);
@@ -122,7 +120,12 @@ export default {
       this.release();
       this.panel = '';
       this.closing = false;
-      this.$nextTick(() => this.origin?.focus({ preventScroll:true }));
+      this.$nextTick(() => {
+        // Seeking replaces the keyed scene, including the original hit button.
+        const target = this.origin?.isConnected ? this.origin :
+          this.arena.$el.querySelector('.arena-hit') || this.$refs.book;
+        target?.focus({ preventScroll:true });
+      });
     },
     seek(row) {
       if (this.arena.finished) return;
@@ -140,14 +143,9 @@ export default {
     }
   },
   template: `
-    <div class="arena-current">
-      <button v-if="!arena.finished" class="arena-play" :aria-label="arena.playbackLabel" :title="arena.playbackLabel"
-        @click="arena.togglePlayback"><span aria-hidden="true">{{ arena.paused ? '▶' : 'Ⅱ' }}</span></button>
-      <button class="arena-hit" :aria-label="t.journalLog + ' · ' + arena.event" aria-haspopup="dialog" @click="open('log', $event.currentTarget, current)">
-        <span>{{ arena.event }}</span><b>{{ step && current?.type !== 'step_start' ? t.step + ' ' + step : t.journalLog }} ›</b>
-      </button>
-    </div>
-    <button class="arena-log-toggle" :title="t.journalLog" :aria-label="t.journalLog" aria-haspopup="dialog"
+    <button v-if="!arena.finished" class="arena-play" :aria-label="arena.playbackLabel" :title="arena.playbackLabel"
+      @click="arena.togglePlayback"><span aria-hidden="true">{{ arena.paused ? '▶' : 'Ⅱ' }}</span></button>
+    <button ref="book" class="arena-log-toggle" :title="t.journalLog" :aria-label="t.journalLog" aria-haspopup="dialog"
       @click="open('log', $event.currentTarget)"><img :src="journal" alt=""></button>
     <button class="arena-bags-toggle" :title="bagsLabel" :aria-label="bagsLabel" aria-haspopup="dialog"
       @click="open('bags', $event.currentTarget)"><img src="/artifacts/starter_bag.png" alt=""></button>

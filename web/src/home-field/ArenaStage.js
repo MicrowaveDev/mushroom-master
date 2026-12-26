@@ -78,13 +78,6 @@ export default {
       return { left: name('left'), right: name('right') };
     },
     event() {
-      if (this.sheets) {
-        const row = this.logRows[0];
-        if (row?.type !== 'action') return this.narration(row);
-        const block = row.blockedDamage ? (this.ru ? 'Блок ' : 'Block ') + row.blockedDamage + ' · ' : '';
-        return this.names.left + (row.targetSide === 'right' ? ' → ' : ' ← ') + this.names.right +
-          '\n' + block + '−' + row.damage + ' HP';
-      }
       if (this.panel === 'log') return this.narration(this.logRows[0]);
       const last = this.logRows.find(row => !['battle_start', 'step_start'].includes(row.type));
       return this.summary(last) || (this.replayView.state.lang === 'ru' ? 'Начало боя' : 'Battle begins');
@@ -104,6 +97,10 @@ export default {
     paused() { this.animate = false; }
   },
   methods: {
+    showEvent(origin, index) {
+      const row = this.logRows.find(item => item.replayIndex === index);
+      if (row) this.$refs.controls.open('log', origin, row);
+    },
     popPanel(event) { this.$refs.controls?.pop(event); },
     nickname(side) {
       const snapshot = this.state.currentBattle.snapshots[side];
@@ -153,7 +150,7 @@ export default {
       <slot />
       <ArenaScene v-if="sheets" :key="state.currentBattle.id + '-' + state.replayIndex"
         :sheets="sheets" :names="names" :event="replayView.activeEvent" :speech="replayView.activeSpeech"
-        :motion="motion" :delay="timing.delay" :groups="groups" />
+        :index="state.replayIndex" @show-event="showEvent" :motion="motion" :delay="timing.delay" :groups="groups" />
       <template v-else>
         <div v-for="side in ['left','right']" :key="side" class="arena-feedback" :data-side="side">
           <span v-if="strike?.targetSide === side" :key="logRows[0]?.replayIndex" class="arena-impact" aria-hidden="true">

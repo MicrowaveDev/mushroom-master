@@ -30,7 +30,7 @@ export function effectLine(tag, names, getArtifact, lang) {
   const source = getArtifact(tag.sourceArtifactId)?.name;
   const trigger = tag.trigger === 'block' ? (lang === 'ru' ? 'при блоке' : 'on block') : (lang === 'ru' ? 'при ударе' : 'on hit');
   return names[tag.owner] + ' · ' + (source?.[lang] || source?.en || tag.sourceArtifactId) +
-    '\n' + tag.label + ' ' + trigger + ' → ' + names[tag.targetSide];
+    '\n' + tag.label + ' ' + trigger + ' · ' + names[tag.targetSide];
 }
 
 export function fxFor(event, side, effects) {

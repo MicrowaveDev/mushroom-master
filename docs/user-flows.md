@@ -643,16 +643,21 @@ H10 · Closed pilot Arena (#11)
   HP above the fighters. Speech points to the speaker, damage to the
   target and contributions to their owners. Otherwise both fighters use
   the portrait layout with names and HP below.
-  Choose 2×, 4× or 8×. In the full scene use Play/Pause to control
-  playback. The book opens Battle log. Tap the current event to open
-  that same dialog with its details expanded. Expand one row at a time.
+  The full scene has one row with Play/Pause, 2×, 4×, 8×, book and bag.
+  The book opens Battle log. Tap damage or Block above the target, or the
+  skipped fighter’s speech bubble, to open the same dialog with that exact
+  event expanded. No result button appears at start, step changes or end.
+  Expand one row at a time.
   The bag opens a read-only grid. Switch between the two portraits to
   compare equipment. Both dialogs pause the replay without moving the arena. Close, Escape or Back returns focus to the invoker.
+  If a seek removed the opener, focus the new result or the book without scrolling.
   Resume explicitly. Touch, Enter and Space activate the focused button.
   In the portrait fallback the current event still toggles playback.
   Seeking shows the recorded outcome immediately without repeating the hit.
   Resuming starts a full interval at the chosen speed. At 2× follow the
-  direction and actual damage above the target. At effective 8× or faster
+  wind-up, contact, guard or recoil and return. A full block has no injury
+  reaction. The counter caption identifies its source and recipient.
+  At 4× the lunge is shorter. At effective 8× or faster
   only the current hit remains. The log retains every event.
   Use the seek action in an expanded row to jump to a recorded event.
   After completion the log is read-only. Collapse the result to inspect it.

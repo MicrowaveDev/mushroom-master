@@ -4,10 +4,31 @@ import { artifactBitmapPath } from '../artifacts/render.js';
 export default {
   name: 'ArenaScene',
   inject: ['replayView'],
-  props: ['sheets', 'names', 'event', 'speech', 'motion', 'delay', 'groups'],
+  emits: ['show-event'],
+  props: ['index', 'sheets', 'names', 'event', 'speech', 'motion', 'delay', 'groups'],
   computed: {
     bonuses() { return { left: this.items('left'), right: this.items('right') }; },
     hit() { return this.event?.type === 'action' ? this.event : null; },
+    ru() { return this.replayView.state.lang === 'ru'; },
+    outcome() {
+      if (!this.hit) return '';
+      return this.hit.damage > 0 ? '−' + this.hit.damage : (this.ru ? 'Блок' : 'Block');
+    },
+    eventLabel() {
+      const { actorSide, targetSide, damage, blockedDamage, stunned, state } = this.event;
+      const actor = this.names[actorSide];
+      const details = [this.replayView.t.journalLog];
+      if (this.hit) {
+        details.push(actor + (this.ru ? ' атакует' : ' attacks'), this.names[targetSide]);
+        if (blockedDamage) details.push((this.ru ? 'Блок ' : 'Block ') + blockedDamage);
+        details.push((this.ru ? 'Урон ' : 'Damage ') + damage + ' HP');
+        if (stunned && state?.[targetSide]?.currentHealth > 0) details.push(this.replayView.t.artifactFamily_stun);
+        details.push(...this.counters);
+      } else {
+        details.push(actor + (this.ru ? ' пропускает ход из-за оглушения' : ' skips a turn due to stun'));
+      }
+      return details.join(' · ');
+    },
     effects() { return taggedEffects(this.event, this.replayView.state.lang); },
     counters() {
       const { getArtifact, state } = this.replayView;
@@ -20,6 +41,12 @@ export default {
     }
   },
   methods: {
+    action(side) {
+      if (!this.hit) return 'idle';
+      if (this.hit.actorSide === side) return 'attack';
+      if (!this.hit.damage) return 'block';
+      return this.hit.blockedDamage ? 'guard' : 'recoil';
+    },
     result(side) {
       if (this.event?.type !== 'battle_end') return null;
       if (!this.event.winnerSide) return 'draw';
@@ -39,6 +66,7 @@ export default {
       return { backgroundImage: 'url("' + sheet.src + '")' };
     },
     items(side) {
+      if (!this.hit) return [];
       return this.groups.filter(group => (group.key === 'armor' ? this.hit.targetSide : this.hit.actorSide) === side)
         .flatMap(group => group.items.map(item => ({
           icon: artifactBitmapPath(this.replayView.getArtifact(item.artifactId)),
@@ -54,19 +82,26 @@ export default {
         <strong v-for="line in counters" :key="line">{{ line }}</strong>
       </div>
       <div v-for="side in ['left','right']" :key="side" class="arena-lane" :data-side="side" :data-result="result(side)"
-        :data-action="hit ? (hit.actorSide === side ? 'attack' : hit.blockedDamage ? 'guard' : 'recoil') : 'idle'">
+        :data-action="action(side)">
         <div class="arena-tags" v-if="effectText(side)">{{ effectText(side) }}</div>
         <div class="arena-talk">
-          <span v-if="speech?.side === side" class="arena-quote">{{ quote }}</span>
+          <button v-if="event?.type === 'skip' && event.actorSide === side" type="button" class="arena-quote arena-hit"
+            :aria-label="eventLabel" aria-haspopup="dialog" @click="$emit('show-event', $event.currentTarget, index)">
+            {{ quote || (ru ? 'Пропуск хода' : 'Turn skipped') }}
+          </button>
+          <span v-else-if="speech?.side === side" class="arena-quote">{{ quote }}</span>
           <strong v-if="stunned(side)">{{ replayView.t.artifactFamily_stun }}</strong>
         </div>
         <div class="arena-bonuses">
           <span v-for="(item,i) in bonuses[side].slice(0,2)" :key="i">
             <img :src="item.icon" :alt="item.name">{{ item.text }}
+            <b v-if="i === 1 && bonuses[side].length > 2">+{{ bonuses[side].length - 2 }}</b>
           </span>
-          <b v-if="bonuses[side].length > 2">+{{ bonuses[side].length - 2 }}</b>
         </div>
-        <strong v-if="hit?.targetSide === side" class="arena-loss">{{ side === 'right' ? '→' : '←' }} −{{ hit.damage }}</strong>
+        <button v-if="hit?.targetSide === side" type="button" class="arena-loss arena-hit"
+          :aria-label="eventLabel" aria-haspopup="dialog" @click="$emit('show-event', $event.currentTarget, index)">
+          <span>{{ outcome }}</span>
+        </button>
         <div class="arena-actor">
           <div class="arena-sprite" :style="spriteStyle(sheets[side])"></div>
           <svg :data-active="active(side)" class="arena-fx" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
