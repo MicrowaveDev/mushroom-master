@@ -1,36 +1,38 @@
-import { availableObjects, catalog, grid, placementError } from '../../../../app/shared/home-base/index.js';
+import { availableObjects, footprint, grid, placementError } from '../../../../app/shared/home-base/index.js';
 import { change, saveBase } from './state.js';
 
 const cells = /* @__PURE__ */ Array.from({ length: grid.cols * grid.rows }, (_, i) =>
   ({ col: i % grid.cols, row: Math.floor(i / grid.cols) }));
 
 function covers(p, { col, row }) {
-  const { cols, rows } = catalog[p.objectId];
+  const { cols, rows } = footprint(p.objectId);
   return col >= p.col && col < p.col + cols && row >= p.row && row < p.row + rows;
 }
 
 export const BaseEditor = {
-  props: ['base', 'field', 'copy', 'sessionKey', 'bounds', 'firstLantern'],
+  props: ['base', 'field', 'copy', 'sessionKey', 'bounds', 'firstLantern', 'shop', 'fitting'],
   emits: ['close', 'sync'],
   data: () => ({
     cells, covers, cursor: 0, selected: '', moving: false, target: null, message: '',
     pending: false, uncertain: null, returning: false, depth: 0
   }),
   computed: {
+    trying() { return this.shop && !this.shop.offer.owned && this.selected === this.shop.offer.id; },
     stock() { return availableObjects(this.base); },
     placed() { return this.base.placements.find(p => p.objectId === this.selected); },
     aiming() { return this.selected && (!this.placed || this.moving); },
     remaining() { return this.base.placements.filter(p => p.objectId !== this.selected); },
     proposal() { return this.target ? [...this.remaining, this.target] : this.remaining; },
     problem() {
-      if (this.target) return placementError(this.proposal, this.field.foot());
+      if (this.target) return placementError(this.proposal, this.field.foot(), this.shop?.offer.id);
     },
     locked() { return this.pending || this.returning || !!this.uncertain || this.message === 'closed'; },
     hint() {
       if (this.pending) return this.copy.saving;
+      if (this.trying) return this.shop.hint(this.message || this.problem);
       if (this.message) return this.copy[this.message];
-      if (this.aiming && this.selected === 'mushroom_house' && this.remaining.some(p =>
-        p.objectId === 'mushroom_lantern' && p.col > 0 && p.col < grid.cols - 1)) return this.copy.clearSpace;
+      if (this.aiming && this.selected === 'mushroom_house' && ![0, grid.cols - 1].some(edge =>
+        this.remaining.every(p => p.col === edge))) return this.copy.clearSpace;
       if (this.problem) return this.copy[this.problem] || this.copy.invalid;
       if (this.aiming && !this.target) return this.copy.aim;
       return this.copy[this.selected || (this.stock.length ? 'select' : 'empty')];
@@ -44,7 +46,13 @@ export const BaseEditor = {
     this.telegram = window.Telegram?.WebApp?.BackButton;
     this.telegram?.onClick(this.back);
     this.telegram?.show();
-    if (this.firstLantern && this.stock.includes('mushroom_lantern')) this.select('mushroom_lantern');
+    if (this.fitting && this.shop) {
+      this.select(this.shop.offer.id);
+      if (!this.placed) {
+        const free = cells.findIndex((_, i) => !this.occupant(i));
+        if (free >= 0) this.choose(free);
+      }
+    } else if (this.firstLantern && this.stock.includes('mushroom_lantern')) this.select('mushroom_lantern');
     else this.focusStart();
   },
   beforeUnmount() {
@@ -127,8 +135,21 @@ export const BaseEditor = {
       this.$refs.cell[this.cursor].focus();
       if (this.aiming) this.choose(this.cursor);
     },
+    async purchase() {
+      if (this.locked || !this.trying || !this.shop.affordable || !this.target || this.problem) return;
+      this.pending = true;
+      const state = await this.shop.buy();
+      if (this.disposed) return;
+      this.pending = false;
+      if (state) this.$emit('sync', state);
+      this.message = state?.offer.owned ? 'bought' : state ? 'declined' : 'unknown';
+      this.$nextTick(() => {
+        if (this.placed || this.problem) this.back();
+        else (this.$refs.confirm?.disabled ? this.$refs.back : this.$refs.confirm)?.focus();
+      });
+    },
     async save() {
-      if (this.pending || this.returning || this.problem || (this.aiming && !this.target)) return;
+      if (this.trying || this.pending || this.returning || this.problem || (this.aiming && !this.target)) return;
       const sent = this.uncertain || change(this.base, this.proposal);
       this.pending = true;
       const { result, state } = await saveBase(this.sessionKey, sent, !!this.uncertain);
@@ -155,6 +176,8 @@ export const BaseEditor = {
         <div role="status" data-testid="base-status">{{ hint }}</div>
         <div class="base-actions">
           <button v-if="uncertain" ref="confirm" data-testid="base-check" :disabled="pending" @click="save">{{ copy.verify }}</button>
+          <button v-else-if="trying" ref="confirm" data-testid="base-buy" class="primary"
+            :disabled="locked || !target || !!problem || !shop.affordable" @click="purchase">{{ shop.buyLabel }}</button>
           <template v-else-if="aiming">
             <button ref="confirm" class="primary" data-testid="base-place" :disabled="locked || !target || !!problem" @click="save">{{ copy.place }}</button>
           </template>

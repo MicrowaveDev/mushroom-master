@@ -11,7 +11,7 @@ function fail(statusCode, message) {
   throw Object.assign(new Error(message), { statusCode });
 }
 
-export async function readHomeBase(playerId, client) {
+export async function readHomeBase(playerId, client, shop) {
   if (!homeBaseEnabled()) fail(403, 'home_base_disabled');
   const { rows: [row] } = await query(
     `SELECT h.*, (SELECT SUM(mycelium) FROM player_mushrooms WHERE player_id = p.id) AS xp
@@ -20,7 +20,8 @@ export async function readHomeBase(playerId, client) {
   );
   if (!row) fail(403, 'home_base_unavailable');
   const level = Number(row.xp) >= 1 ? 1 : 0;
-  if (row.player_id === null) return { mapVersion, revision: 0, introduced: false, placements: [], level };
+  const extras = shop && level ? { offer: await shop.offer(playerId, client) } : {};
+  if (row.player_id === null) return { mapVersion, revision: 0, introduced: false, placements: [], level, ...extras };
 
   let placements;
   try {
@@ -29,19 +30,19 @@ export async function readHomeBase(playerId, client) {
     fail(409, 'home_base_unreadable');
   }
   const state = {
-    mapVersion: row.map_version, revision: row.revision, level, placements,
+    mapVersion: row.map_version, revision: row.revision, level, placements, ...extras,
     introduced: row.introduced === 1 ? true : row.introduced === 0 ? false : row.introduced
   };
   if (!validHomeBase(state) || state.revision < 1) fail(409, 'home_base_unreadable');
   return state;
 }
 
-export async function saveHomeBase(playerId, input) {
+export async function saveHomeBase(playerId, input, shop) {
   if (!homeBaseEnabled()) fail(403, 'home_base_disabled');
   if (input?.mapVersion !== mapVersion || Object.keys(input).length !== 4 ||
       !Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0 ||
       typeof input.introduced !== 'boolean') fail(400, 'invalid_home_base');
-  const reason = placementError(input.placements);
+  const reason = placementError(input.placements, null, shop?.id);
   if (reason) fail(400, reason);
 
   const { dialect } = await getDb();
@@ -51,8 +52,11 @@ export async function saveHomeBase(playerId, input) {
     if (dialect === 'postgres') {
       await client.query('SELECT id FROM players WHERE id = $1 FOR UPDATE', [playerId]);
     }
-    const current = await readHomeBase(playerId, client);
+    const current = await readHomeBase(playerId, client, shop);
     if (!current.level) fail(403, 'home_base_locked');
+    if (shop && !current.offer?.owned && input.placements.some(p => p.objectId === shop.id)) {
+      fail(403, 'home_base_unowned');
+    }
     if (input.expectedRevision !== current.revision) fail(409, 'home_base_conflict');
 
     const revision = current.revision + 1;

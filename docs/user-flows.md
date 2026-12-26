@@ -148,6 +148,16 @@ H23 · Current closed pilot (#11)
   under .agent/tasks and the registered home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
+Playable Home · local Glade simulation (BASE-7, isolated home-field-test)
+  [Req 15-B7/B3/M] Enter Menu → Shop → Glade with Thalla, one mycelium and a furnished plot.
+  See Oyster Bench, the simulation label, test price and current balance. Preview on the plot.
+  Check occupied cells, arrows, Enter, Tab and Back. Cancel leaves stock, XP, layout and spores unchanged.
+  With four spores see the shortfall. With five buy once and check zero remaining.
+  Retry after a lost response. Back leaves the purchase in stock. Place confirms the chosen cell.
+  Reload and walk to the plot. Open the owned item through Glade to move or store it.
+  If the two small items occupy opposite edges, group them on one edge before placing the house.
+  Run and inspect the local videos and paired screenshots as described in .agent/tasks/base-7/evidence.md
+
 Playable Home · return to a furnished plot (BASE-6, isolated home-field-test)
   [Req 15-B6/C/D/F/K] Earn the unlock as Thalla, place the lantern on the left and the house on the right.
   Reload and choose Decorate. Tap the house, try moving it onto the lantern, then Back.

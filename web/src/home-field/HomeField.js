@@ -10,13 +10,16 @@ export const HomeField = !fieldBuild ? null : {
   notificationIcon: illustrations.notifications,
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
   emits: ['classic', 'picker', 'base', 'remount'],
+  provide() {
+    return { estateShop: () => this.canEdit && this.shop };
+  },
   data() {
     const player = this.state.bootstrap.player?.id;
     const key = player && 'mushroom-field-walked:' + player;
     let learned = false;
     try { learned = !!key && localStorage.getItem(key) === '1'; } catch { /* Storage may be disabled. */ }
     return {
-      firstLantern: false, skipping: false, skipResult: '',
+      shop: null, fitting: false, firstLantern: false, skipping: false, skipResult: '',
       expanded: false, editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
       field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
   },
@@ -41,7 +44,7 @@ export const HomeField = !fieldBuild ? null : {
       // Keep the dialog stack too, and recheck access when the field is idle.
       return this.needsMap && !this.busy && !this.drawer && this.state.screen === 'home';
     },
-    copy() { return baseCopy[this.state.lang] || baseCopy.ru; },
+    copy() { return this.shop?.copy || baseCopy[this.state.lang] || baseCopy.ru; },
     arena() { return arenaState(this.state.bootstrap); },
     heroId() { return this.state.bootstrap.activeCharacterId; },
     hero() { return this.arena.hero; },
@@ -90,6 +93,7 @@ export const HomeField = !fieldBuild ? null : {
       this.field.edit(false);
       this.actions.setWindowOpen(false);
       this.editing = false;
+      this.fitting = false;
       if (closed) this.$emit('base', null);
       else this.$nextTick(() => this.$refs.build?.focus({ preventScroll: true }));
     },
@@ -102,6 +106,9 @@ export const HomeField = !fieldBuild ? null : {
       this.restoreOpener = !name && this.needsMap ? this.drawer : '';
       this.drawer = name;
       if (this.ready) this.field.cover(!!name);
+      if (!name && this.fitting) {
+        this.$nextTick(() => this.edit());
+      }
     },
     visitHouse() {
       if (this.canEdit && !this.editing) this.openDrawer('profile');
@@ -190,6 +197,11 @@ export const HomeField = !fieldBuild ? null : {
       const expanded = this.expanded = this.wantsEstate;
       const assets = await scene.prepareField(this.state.bootstrap.homeField, this.heroId, signal, expanded);
       if (expired()) return;
+      if (import.meta.env.MODE === 'home-field-test' && assets.art && window.estateShop && this.state.bootstrap.homeBase?.offer) {
+        const { createShop } = await import('./base/shop.js');
+        if (expired()) return;
+        this.shop = createShop(this);
+      }
       reason = 'webgl';
       const vm = this;
       this.field = scene.mountField(host, function ready() {
@@ -301,7 +313,7 @@ export const HomeField = !fieldBuild ? null : {
           </div>
         </div>
       </div>
-      <component v-if="editing" :is="editor.BaseEditor" :first-lantern="firstLantern" ref="editor" :base="state.bootstrap.homeBase" :copy="copy" :field="field"
+      <component v-if="editing" :is="editor.BaseEditor" :first-lantern="firstLantern" ref="editor" :shop="shop" :fitting="fitting" :base="state.bootstrap.homeBase" :copy="copy" :field="field"
         :session-key="state.sessionKey" :bounds="bounds" @sync="$emit('base', $event)" @close="finish" />
       <FieldWindow ref="windows" :actions="actions" :activity-groups="activityGroups" :spores="spores"
         :get-artifact="getArtifact" :resolve-wallet-surface="resolveWalletSurface" :state="state" :t="t" :get-mushroom="getMushroom"

@@ -8,13 +8,19 @@ export const catalog = Object.freeze({
 });
 const ids = Object.keys(catalog);
 
-export function availableObjects({ level, placements }) {
-  return level === 1 ? ids.filter(id => !placements.some(p => p.objectId === id)) : [];
+// An optional single-cell decoration. Only the server supplies ownership.
+export function footprint(id) {
+  return catalog[id] ?? { cols: 1, rows: 1 };
+}
+
+export function availableObjects({ level, placements, offer }) {
+  const stock = offer?.owned ? [...ids, offer.id] : ids;
+  return level === 1 ? stock.filter(id => !placements.some(p => p.objectId === id)) : [];
 }
 
 // World coordinates. Both pilot objects block their entire footprint.
 export function placementGeometry({ objectId, col, row }) {
-  const { cols, rows } = catalog[objectId];
+  const { cols, rows } = footprint(objectId);
   const x = grid.x + col * grid.w;
   const y = grid.y + row * grid.h;
   const w = cols * grid.w;
@@ -37,15 +43,15 @@ export function blocksHero(placements, hero) {
 
 // Pass the proposed full list, replacing the moved object in place.
 // Only the client knows the current foot position.
-export function placementError(placements, hero) {
-  if (!Array.isArray(placements) || placements.length > ids.length) return 'invalid_list';
+export function placementError(placements, hero, extra) {
+  if (!Array.isArray(placements) || placements.length > ids.length + (extra ? 1 : 0)) return 'invalid_list';
   const walls = [];
   for (const p of placements) {
     if (!p || typeof p !== 'object' || Array.isArray(p) || Object.keys(p).length !== 3 ||
-        !ids.includes(p.objectId)) return 'invalid_object';
+        (!ids.includes(p.objectId) && (!extra || p.objectId !== extra))) return 'invalid_object';
     const { objectId, col, row } = p;
     if (walls.some(r => r.id === objectId)) return 'duplicate';
-    const { cols, rows } = catalog[objectId];
+    const { cols, rows } = footprint(objectId);
     if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || row < 0 ||
         col + cols > grid.cols || row + rows > grid.rows) return 'outside_grid';
     const { collision: r, door } = placementGeometry(p);
@@ -63,5 +69,5 @@ export function placementError(placements, hero) {
 export function validHomeBase(state) {
   return state?.mapVersion === mapVersion && Number.isSafeInteger(state.revision) && state.revision >= 0 &&
     typeof state.introduced === 'boolean' && (state.level === 0 || state.level === 1) &&
-    placementError(state.placements) === null && (!state.placements.length || state.introduced);
+    placementError(state.placements, null, state.offer?.owned && state.offer.id) === null && (!state.placements.length || state.introduced);
 }

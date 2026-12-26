@@ -1,0 +1,12 @@
+{
+  "base": "c1f416bd75048fe6277a7cf1e4ffef396723fe0f",
+  "control": "00fa81d",
+  "scope": "Author checks only, local SQLite and Chromium",
+  "criteria": {
+    "AC1": { "status": "PASS", "proof": ["raw/build.log", "raw/shop.log"] },
+    "AC2": { "status": "PASS", "proof": ["raw/shop.log", "raw/348-blocked.png", "raw/retry-offline.png", "raw/bootstrap-hud.png"] },
+    "AC3": { "status": "PASS", "proof": ["raw/shop.log", "raw/348-ru-fit.png", "raw/348-en-walk.png", "raw/348-ru-edges.png", "raw/348-en-edges.png", "raw/390-ru-bought.png", "raw/1440-ru-walk.png", "raw/index.html", "raw/gallery.log"] },
+    "AC4": { "status": "PASS", "proof": ["raw/demo.log", "raw/base6/unit.log", "raw/base6/regression.log", "raw/base6/acceptance.log", "raw/base6/rollback.json", "raw/base6/timings.json"] }
+  },
+  "screenshots": "source .agent/tasks/base-7/env.sh && npx playwright test --config=.agent/tasks/base-7/shop.config.js && node .agent/tasks/base-7/gallery.mjs"
+}

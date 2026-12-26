@@ -1,0 +1,8 @@
+/* Fit the fighter selector beside the third tab only when there is room. */
+.field-panel .showcase .catalog-tabs.with-plot {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.field-panel .showcase .catalog-tabs.with-plot button {
+  min-width: 44px;
+}

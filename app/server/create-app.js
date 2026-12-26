@@ -745,7 +745,8 @@ async function frameResponse(res, work) {
   }
 }
 
-export async function createApp({ testFrameCatalog } = {}) {
+export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
+  const plotShop = process.env.NODE_ENV === 'test-sqlite' && !process.env.DATABASE_URL ? testHomeShop : null;
   const profileFrames = createProfileFrames(testFrameCatalog);
   googleAuthConfig(); // Fail startup on an explicitly enabled but invalid Google configuration.
   await getDb();
@@ -897,7 +898,7 @@ export async function createApp({ testFrameCatalog } = {}) {
           const data = await profileRuntimeService.getBootstrap(req.user.id, { profileFrames });
           if (homeBaseEnabled()) {
             try {
-              data.homeBase = await readHomeBase(req.user.id);
+              data.homeBase = await readHomeBase(req.user.id, undefined, plotShop);
             } catch {
               // An unreadable plot must never block the Arena or become an empty save.
               log.warn('home_base_read_failed');
@@ -916,13 +917,15 @@ export async function createApp({ testFrameCatalog } = {}) {
     })
   ]);
 
+  if (plotShop) plotShop.mount(app, requireAuth, asyncRoute);
+
   app.get('/api/home-base', requireAuth, asyncRoute(async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json({ success: true, data: await readHomeBase(req.user.id) });
+    res.json({ success: true, data: await readHomeBase(req.user.id, undefined, plotShop) });
   }));
 
   app.put('/api/home-base', requireAuth, asyncRoute(async (req, res) => {
-    res.json({ success: true, data: await saveHomeBase(req.user.id, req.body) });
+    res.json({ success: true, data: await saveHomeBase(req.user.id, req.body, plotShop) });
   }));
 
   app.post(

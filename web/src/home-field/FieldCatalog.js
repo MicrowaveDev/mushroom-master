@@ -14,12 +14,14 @@ const copy = {
 };
 
 export const FieldCatalog = {
+  inject: { estateShop: { default: () => null } },
   components: { RecapFrame, FrameFitting },
   props: ['state', 't', 'hero', 'portraits', 'progress', 'preview', 'actions', 'spores', 'checkout', 'selectedId'],
   emits: ['select', 'fighter', 'preview', 'buy', 'review', 'topup'],
   data: () => ({ victory: new URL('./recap/thalla-cleared.png', import.meta.url).href, frames: recapFrames, category: 'skins', failed: [], pending: false, error: false }),
   watch: { category() { this.failed = []; } },
   computed: {
+    estate() { return this.estateShop(); },
     lang() { return this.state.lang; },
     labels() { return copy[this.lang]; },
     equipped() { return this.progress.activePortrait || 'default'; },
@@ -81,9 +83,11 @@ export const FieldCatalog = {
     <FrameFitting v-if="preview?.art" :preview="preview" :checkout="checkout" :state="state" :t="t"
       :actions="actions" :spores="spores" @review="(origin,entry) => $emit('review',origin,entry)" @topup="$emit('topup')" />
     <section v-else class="catalog showcase" :class="{ 'catalog-preview': preview }">
-      <div v-if="!preview" class="catalog-tabs" role="group" :aria-label="t.shop">
+      <div v-if="!preview" class="catalog-tabs" :class="{ 'with-plot': estate }" role="group" :aria-label="t.shop">
         <button v-for="key in ['skins','frames']" :key="key" :data-testid="'catalog-'+key"
           :disabled="pending" :aria-pressed="category===key" @click="category=key">{{ key==='skins' ? t.fieldSkins : labels.frames }}</button>
+        <button v-if="estate" data-testid="catalog-estate" :disabled="pending" :aria-pressed="category==='estate'"
+          @click="category='estate'">{{ estate.copy.tab }}</button>
         <label v-if="category==='skins'">
           <span class="squad-face" aria-hidden="true"><span :class="hero.id"><img :src="hero.imagePath" alt=""></span></span>
           <select :value="hero.id" :aria-label="labels.fighter" :disabled="pending" @change="error=false; $emit('fighter',$event.target.value)">
@@ -91,7 +95,8 @@ export const FieldCatalog = {
           </select>
         </label>
       </div>
-      <template v-if="category==='frames'">
+      <component v-if="category==='estate' && estate" :is="estate.product" :shop="estate" />
+      <template v-else-if="category==='frames'">
         <h3>{{ frameTitle }}</h3>
         <div class="catalog-grid">
           <article v-for="item in frames" :key="item.id">

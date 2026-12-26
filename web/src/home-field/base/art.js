@@ -1,9 +1,11 @@
 // Loaded only by the local home-field-test fixture. ART-P visible bounds
 // (alpha > 16), ART-Q2 full cells and eyelids in 64-unit coordinates.
+import { grid } from '../../../../app/shared/home-base/index.js';
 import { yardRhythm } from './rhythm.js';
 
 export const lids = [[-9.5, -36.5], [1, -38]];
 const props = {
+  oyster_bench: [36, 64, 189, 128, 47 * 128 / 189],
   mushroom_house: [15, 52, 482, 444, 100],
   mushroom_lantern: [36, 23, 184, 226, 56]
 };
@@ -18,26 +20,40 @@ export function prepare(objects, atlas) {
 
 export function preload(scene) {
   for (const id of Object.keys(props)) {
+    if (id === 'oyster_bench' && !window.estateShop) continue;
     scene.game.fieldAssets.critical.add(id);
     scene.load.image(id, '/__estate__/' + id + '.png');
   }
 }
 
-export function prop(scene, { objectId }, preview) {
+export function prop(scene, { objectId, row }, preview) {
+  const bench = objectId === 'oyster_bench';
   const house = objectId === 'mushroom_house';
   const [left, top, w, h, height] = props[objectId];
   const shape = scene.add.container().setName((preview ? 'preview-' : '') + objectId);
   const texture = scene.textures.get(objectId);
   if (!texture.has('visible')) texture.add('visible', 0, left, top, w, h);
-  const sprite = scene.add.image(0, 0, objectId, 'visible').setOrigin(0.5, 1);
+  // Keep even the faint alpha beyond the measured bench bounds.
+  const sprite = bench
+    ? scene.add.image(0, 0, objectId, '__BASE').setOrigin((left + w / 2) / 256, (top + h) / 256)
+    : scene.add.image(0, 0, objectId, 'visible').setOrigin(0.5, 1);
   const shadow = scene.add.ellipse(0, -h * 0.025, w * 0.9, h * 0.14, 0x182b1e, 0.35);
-  const glow = scene.add.image(house ? -w * 0.19 : 0, house ? -h * 0.42 : -h * 0.51, 'gold')
+  const glow = !bench && scene.add.image(house ? -w * 0.19 : 0, house ? -h * 0.42 : -h * 0.51, 'gold')
     .setDisplaySize(w * 0.21, w * 0.21).setAlpha(house ? 0.56 : 0.26);
-  if (!house) shape.add(scene.add.image(0, 0, 'gold').setDisplaySize(w * 1.65, h * 0.46).setAlpha(0.31));
-  shape.add([shadow, sprite, glow]).setSize(w, h).setAlpha(preview ? 0.64 : 1);
+  if (glow && !house) shape.add(scene.add.image(0, 0, 'gold').setDisplaySize(w * 1.65, h * 0.46).setAlpha(0.31));
+  shape.add(glow ? [shadow, sprite, glow] : [shadow, sprite]).setSize(w, h).setAlpha(preview ? 0.64 : 1);
   return {
     shape, glow,
     resize(zoom) {
+      // In the rear cell, leave the foreground lantern its full height.
+      // Move the seat and shadow together within that cell on short views.
+      if (bench && row === 0) {
+        const rear = grid.y + grid.h;
+        const pitch = (scene.view.worldY(rear + grid.h) - scene.view.worldY(rear)) * zoom;
+        const scale = zoom / (scene.game.editing ? 0.54 : Math.min(zoom, 0.54));
+        sprite.y = Math.min(0, pitch - (props.mushroom_lantern[4] + 3) * scale) * h / (height * scale);
+        shadow.y = sprite.y - h * 0.025;
+      }
       shape.setScale(height / h / (scene.game.editing ? 0.54 : Math.min(zoom, 0.54)));
     },
     contains(x, y) {
