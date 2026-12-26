@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сад у дома · Примерка ART-P2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 16px 40px;max-width:1512px;background:#faf7ed;color:#213d31;font:16px/1.45 system-ui,sans-serif}
+header,nav,#note,footer{max-width:860px;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+h1{font:700 clamp(28px,5vw,39px)/1.07 Georgia,serif;margin:4px 0}
+small{font-size:13px;font-weight:650;color:#5a6452}
+header img{width:clamp(60px,10vw,90px)}
+nav,footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+nav{border-block:1px solid #d5dac5;padding:12px 0;margin-top:12px}
+select,a{font:inherit;color:#224e39;min-height:44px}
+select{max-width:100%;border:1px solid #9fae94;background:#fffef9;padding:0 12px;border-radius:8px;font-weight:600}
+select:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid #ac4c12;outline-offset:3px}
+#note{margin-block:12px 18px;font-size:15px}
+main{display:flex;flex-wrap:wrap;align-items:start;gap:22px;justify-content:center}
+figure{margin:0;max-width:100%;width:var(--width)}
+figcaption{display:flex;justify-content:space-between;gap:6px;align-items:baseline;font-weight:700;margin-bottom:8px}
+figcaption small{font-weight:500}
+video,figure img{display:block;width:100%;border-radius:8px}
+a{display:inline-flex;align-items:center;text-underline-offset:4px}
+figure a{display:block}
+footer{margin-top:24px;border-top:1px solid #d5dac5}
+footer span{flex-basis:100%;font-size:14px;color:#565e50}
+@media(max-width:580px){body{padding:14px 10px 24px}nav{gap:6px}select{flex:1 1 152px;padding:0 6px;font-size:15px}}
+</style>
+<header><div><small>Поляна Тхаллы · ART-P2</small><h1>Сад у дома</h1></div><img src="raw/stump.png" alt="Чайный пенёк"></header>
+<nav aria-label="Сравнить">
+<select aria-label="Сюжет" id="view">
+<option value="yard">Два двора</option>
+<option value="empty">До и после</option>
+<option value="tray">Лента и HUD</option>
+<option value="native">Размер иконок</option>
+<option value="repeat">Шесть изгородей</option>
+<option value="bare">Свет и тени</option>
+<option value="motion">Движение · 60 с</option>
+<option value="basin">Блик чаши</option>
+<option value="tea">Пар из носика</option>
+<option value="lamp">Свет фонаря</option>
+<option value="door">У порога</option>
+<option value="back">За домом</option>
+<option value="moss">В клетке мха</option>
+<option value="contact">Стопы на мху</option>
+<option value="start">От обеих арок</option>
+</select>
+<select aria-label="Экран" id="size">
+<option value="348">348 × 620 · 125%</option><option value="390">390 × 844</option><option value="1440">1440 × 900</option>
+</select>
+</nav>
+<p id="note" role="status"></p>
+<main></main>
+<footer>
+<a href="prep/objects.png">На пяти фонах</a>
+<a href="prep/compare-dpr1.png">Рядом с Тхаллой</a>
+<a href="prep/dpr2-2x.png">Края при 2×</a>
+<a href="raw/measurements.json">Замеры</a>
+<a href="raw/routes.json">Маршруты</a>
+<span>Локальная примерка на карте v2 с мхом BASE-12. Панель и лента смоделированы. Нажмите на кадр, чтобы открыть его в исходном размере.</span>
+</footer>
+<script>
+const view=document.querySelector('#view'),size=document.querySelector('#size'),main=document.querySelector('main')
+const effects={basin:'star_dew_basin',tea:'amber_tea_table',lamp:'mushroom_lantern'}
+const notes={
+yard:'В плотном дворе на телефоне фонарь заслоняет ножку чаши, а касание края пенька срабатывает на доме. После перестановки слева от двери есть проход, предметы разделены.',
+empty:'Камера и Тхалла остаются на месте. Занято десять клеток из 72, пройти можно по мху и между предметами.',
+tray:'В ленте три новых предмета. Пунктир показывает проходимый покров. Положение и размер кнопок проверены в макете.',
+native:'Сравните исходный холст 40 × 40 с подгонкой по видимому контуру в область 47 × 36. Ширина кнопок сохраняется.',
+repeat:'На 348 px края соседних веток пересекаются при минимуме 48 px. Если вписать каждую в клетку шириной 44,3 px, пересечение исчезает. На остальных экранах размеры совпадают.',
+bare:'Сравнение одного и того же двора в спокойном режиме. Во втором кадре добавлены контактные тени, свет окна и фонаря.',
+motion:'Два минутных фрагмента без звука. Блик чаши, струйка пара, фонарь и светлячок делят один интервал. Воспроизведение по нажатию.',
+basin:'Короткая светлая полоска на зеркале росы. В спокойном режиме остаётся тёмная гладь.',
+tea:'Поднимается одна тонкая струйка. Носик остаётся неподвижным.',
+lamp:'Свет под фонарём постоянный. Временно меняется только яркость сердцевины.',
+door:'Касание видимой части домика вызывает событие входа. Тхалла перехватывает касание там, где заслоняет дверь.',
+back:'Тхалла проходит по верхней тропе за крышей. У правой границы часть участка выходит за край кадра.',
+moss:'Тхалла в центре занятой клетки. Мох растёт у её переднего края.',
+contact:'После касания Тхалла доходит до видимой части мха. Покров остаётся под её ногами.',
+start:'Обе арки и развилка видны с начальной позиции. В каждом дворе проверены касания обоих входов.'
+}
+function show() {
+  const mode=view.value, clip=mode==='motion', effect=effects[mode]
+  size.options[1].disabled=!!effect||clip
+  if(size.options[1].disabled && size.value==='390') size.value='348'
+  const w=size.value
+  main.replaceChildren()
+  document.querySelector('#note').textContent=notes[mode]
+  const pair={
+    empty:[['c','empty','До установки'],['c','yard','После установки']],
+    native:[['c','native','Полный холст'],['c','tray','Видимый контур']],
+    repeat:[['c','repeat','Минимум 48 px'],['c','fit','В ширину клетки']],
+    bare:[['c','bare','Без слоёв декора'],['c','yard','Со светом и тенью']]
+  }[mode]||[['b',mode,'Б · Плотная посадка'],['c',mode,'В · Свободный проход']]
+  for(const [key,pose,title] of pair) {
+    const figure=document.createElement('figure')
+    const file=key+'-'+w
+    const src=clip?'raw/motion/'+file+'.webm':effect?'raw/motion/'+file+'-'+effect+'.png':'raw/frames/'+file+'-'+pose+'.png'
+    figure.style.setProperty('--width',w+'px')
+    figure.innerHTML='<figcaption>'+title+'<small>'+w+' px</small></figcaption>'+(clip?
+      '<video controls muted playsinline preload="metadata" poster="raw/frames/'+file+'-yard.png" src="'+src+'"></video>':
+      '<a href="'+src+'"><img alt="'+title+' · '+view.selectedOptions[0].text+'" src="'+src+'"></a>')
+    main.append(figure)
+  }
+}
+view.onchange=size.onchange=show
+show()
+</script>
+</html>

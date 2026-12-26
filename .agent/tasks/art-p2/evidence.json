@@ -1,0 +1,90 @@
+{
+  "task": "ART-P2",
+  "issue": 14,
+  "source": "bee0a1d",
+  "core": "ffd5d2f",
+  "scope": "Local Phaser study, map v2, no application writes",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "evidence": [
+        "prompts/review.md",
+        "originals/star_dew_basin.json",
+        "originals/ramaria_hedge.json",
+        "originals/amber_tea_table.json"
+      ],
+      "command": "node .agent/tasks/art-p2/prep/prepare.mjs --verify"
+    },
+    "AC2": {
+      "status": "PASS",
+      "evidence": [
+        "prep/report.md",
+        "prep/metrics.json",
+        "prep/sheets.json",
+        "prep/objects.png",
+        "prep/compare-dpr1.png"
+      ],
+      "command": "node .agent/tasks/art-p2/prep/prepare.mjs"
+    },
+    "AC3": {
+      "status": "PASS",
+      "evidence": [
+        "raw/measurements.json",
+        "raw/frames/b-348-yard.png",
+        "raw/frames/c-348-yard.png",
+        "raw/frames/c-348-tray.png",
+        "raw/frames/c-390-yard.png",
+        "raw/frames/c-1440-yard.png",
+        "raw/frames/c-348-fit.png"
+      ],
+      "command": "node .agent/tasks/art-p2/render.mjs",
+      "expectedFailure": "Dense layout B, phones only. Touching the overlapping left edge of the stump triggers field-house."
+    },
+    "AC4": {
+      "status": "PASS",
+      "evidence": [
+        "raw/routes.json",
+        "raw/contact.json",
+        "raw/frames/c-348-contact.png"
+      ],
+      "commands": [
+        "node .agent/tasks/art-p2/routes.mjs",
+        "node .agent/tasks/art-p2/cover.mjs"
+      ],
+      "expectedFailure": "Two solid hedges plus lantern and bench enclose the two reserved approach cells."
+    },
+    "AC5": {
+      "status": "PASS",
+      "evidence": [
+        "raw/motion.json",
+        "raw/frames/c-348-bare.png",
+        "raw/frames/c-348-yard.png",
+        "raw/motion/c-348-star_dew_basin.png",
+        "raw/motion/c-348-amber_tea_table.png"
+      ],
+      "commands": [
+        "node .agent/tasks/art-p2/render.mjs",
+        "node .agent/tasks/art-p2/motion.mjs",
+        "node .agent/tasks/art-p2/manifest.mjs --verify"
+      ]
+    },
+    "AC6": {
+      "status": "PASS",
+      "evidence": [
+        "candidate-evidence.manifest.json",
+        "raw/gallery.json",
+        "raw/gallery-348.png",
+        "raw/gallery-1100.png",
+        "critique/verdicts.json",
+        "critique/review.md"
+      ],
+      "commands": [
+        "node .agent/tasks/art-p2/manifest.mjs --verify",
+        "node .agent/tasks/art-p2/verify.mjs --verdicts"
+      ],
+      "manifestSha256": "40bb6bc838848d3f3f57a790d0f9742c1f34573f3b35214867d520e23e5d0717",
+      "verdictsSha256": "1faa951b9410ff9a8d7e57e56eef209e9f3832411272a906d78a48b9f61f6f30",
+      "scope": "Three candidates for human review, no promotion."
+    }
+  }
+}

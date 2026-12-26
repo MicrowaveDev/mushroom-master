@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<link rel="stylesheet" href="/woodland-type.css">
+<link rel="stylesheet" href="/base/editor.css">
+<style>
+*{box-sizing:border-box}
+html{font:16px/1.35 Arial,sans-serif}
+body{margin:0;--ft:6px;--fr:6px;--fl:6px;--fb:6px;--cream:#fff3cc;--honey:#ffda84}
+.field-shell,.field-window,#mount,canvas{position:absolute;inset:0;touch-action:none}
+.field-play{pointer-events:none;position:absolute;inset:60px 14px 141px}
+.field-hud,.base-editor{pointer-events:none}
+.field-utilities{position:absolute;top:14px;right:14px}
+.field-utilities button{padding:0;font:24px/1 Arial}
+.field-gate{position:absolute;padding:0;border:0;background:none;display:flex;justify-content:center}
+.field-gate span{position:absolute;top:100%;white-space:nowrap;border:1px solid}
+.base-frame div{position:absolute;border:1px solid #fffbdc4a}
+.base-frame .wall{border:1px solid #ffdf8a96;border-radius:10px}
+.base-frame .open{border:2px dashed #e6ffff;border-radius:10px}
+.base-editor .base-actions .base-card{min-width:0;padding-inline:0}
+.base-card span{display:block;height:40px;overflow:clip}
+.base-actions img{width:40px}
+@media (width:348px){html{font-size:125%}}
+</style>
+<body class="field-shell">
+<div tabindex="-1" class="field-window"><div id="mount"></div></div>
+<div class="field-play"></div>
+<div class="field-hud" hidden>
+  <div class="field-utilities">
+    <button class="field-menu field-bell"><img width="32" height="32" src="/artifacts/opening_bell_spore.png" alt="Уведомления"></button>
+    <button class="field-menu" aria-label="Меню">☰</button>
+  </div>
+</div>
+<section class="base-editor">
+  <div class="base-frame"></div>
+  <div class="base-tray" hidden>Примерка · Сад
+    <div class="base-actions">
+      <button class="base-card"><span><img src="/__estate__/star_dew_basin.png" alt=""></span>Чаша</button>
+      <button class="base-card"><span><img src="/__estate__/ramaria_hedge.png" alt=""></span>Изгородь</button>
+      <button class="base-card"><span><img src="/__estate__/amber_tea_table.png" alt=""></span>Пенёк</button>
+      <button class="primary">Готово</button>
+    </div>
+  </div>
+</section>
+<script src="/phaser.js"></script><script src="/study.js"></script>

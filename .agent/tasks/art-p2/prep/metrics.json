@@ -1,0 +1,338 @@
+{
+  "star_dew_basin": {
+    "file": ".agent/home-field-workspace/candidates/art-p2/latest/star_dew_basin.png",
+    "sha256": "78f0cf2935b313ace0515b367c99ed0a4bdc82a9b67de58ddfab1a8fd9e43b2a",
+    "width": 256,
+    "height": 256,
+    "alpha": {
+      "zero": 50323,
+      "near": 194,
+      "intermediate": 15019,
+      "opaque": 0,
+      "solid240plus": 14133
+    },
+    "bounds": {
+      "x": 38,
+      "y": 50,
+      "width": 172,
+      "height": 141
+    },
+    "padding": [
+      38,
+      50,
+      46,
+      65
+    ],
+    "anchor": [
+      124,
+      191
+    ],
+    "contact": {
+      "pixels": 144,
+      "minX": 102,
+      "maxX": 151
+    },
+    "components": 1,
+    "detachedPixels": 0,
+    "holes": 1,
+    "largestHoles": [
+      {
+        "x": 122,
+        "y": 92,
+        "pixels": 1
+      }
+    ],
+    "edges": [
+      {
+        "threshold": 16,
+        "samples": 504,
+        "light": 0,
+        "magenta": 0
+      },
+      {
+        "threshold": 127,
+        "samples": 501,
+        "light": 0,
+        "magenta": 0
+      }
+    ],
+    "log": ".agent/tasks/art-p2/originals/star_dew_basin.json",
+    "logSha256": "0954fa7572b7d672a010b5b277bf68b3cb3be31c40d6703f6814b5c45384fb46",
+    "source": ".agent/tasks/art-p2/originals/star_dew_basin.png",
+    "sourceHash": "c791198f3d2664fff5c0351f36b6c178bcbfe5942fd25437515617d2cf78951f",
+    "raw": {
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zero": 1216677,
+        "near": 5708,
+        "intermediate": 349561,
+        "opaque": 570,
+        "solid240plus": 345601
+      },
+      "bounds": {
+        "x": 191,
+        "y": 250,
+        "width": 837,
+        "height": 683
+      },
+      "padding": [
+        191,
+        250,
+        226,
+        321
+      ],
+      "anchor": [
+        609.5,
+        933
+      ],
+      "contact": {
+        "pixels": 2588,
+        "minX": 504,
+        "maxX": 739
+      },
+      "components": 1,
+      "detachedPixels": 0,
+      "holes": 0,
+      "largestHoles": [],
+      "edges": [
+        {
+          "threshold": 16,
+          "samples": 2485,
+          "light": 0,
+          "magenta": 0
+        },
+        {
+          "threshold": 127,
+          "samples": 2482,
+          "light": 0,
+          "magenta": 0
+        }
+      ]
+    }
+  },
+  "ramaria_hedge": {
+    "file": ".agent/home-field-workspace/candidates/art-p2/latest/ramaria_hedge.png",
+    "sha256": "c30775576c841ae2a086e2f13e5a7a23d2676c0bd63af4bbbc44c27c60e9dcd6",
+    "width": 256,
+    "height": 256,
+    "alpha": {
+      "zero": 56004,
+      "near": 321,
+      "intermediate": 9211,
+      "opaque": 0,
+      "solid240plus": 7646
+    },
+    "bounds": {
+      "x": 25,
+      "y": 89,
+      "width": 206,
+      "height": 85
+    },
+    "padding": [
+      25,
+      89,
+      25,
+      82
+    ],
+    "anchor": [
+      128,
+      174
+    ],
+    "contact": {
+      "pixels": 215,
+      "minX": 44,
+      "maxX": 205
+    },
+    "components": 1,
+    "detachedPixels": 0,
+    "holes": 0,
+    "largestHoles": [],
+    "edges": [
+      {
+        "threshold": 16,
+        "samples": 883,
+        "light": 0,
+        "magenta": 0
+      },
+      {
+        "threshold": 127,
+        "samples": 884,
+        "light": 0,
+        "magenta": 0
+      }
+    ],
+    "log": ".agent/tasks/art-p2/originals/ramaria_hedge.json",
+    "logSha256": "c4be015f682a0176454e602d5c41615bc6dbb6b4c2b565a181e5f38700ef1439",
+    "source": ".agent/tasks/art-p2/originals/ramaria_hedge.png",
+    "sourceHash": "a98436add0e174dff35c1d6bc7d4d39527e8ebe49e7ad92d17af67159f363f7e",
+    "raw": {
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zero": 1358127,
+        "near": 9313,
+        "intermediate": 204542,
+        "opaque": 534,
+        "solid240plus": 196754
+      },
+      "bounds": {
+        "x": 124,
+        "y": 438,
+        "width": 1006,
+        "height": 410
+      },
+      "padding": [
+        124,
+        438,
+        124,
+        406
+      ],
+      "anchor": [
+        627,
+        848
+      ],
+      "contact": {
+        "pixels": 4665,
+        "minX": 215,
+        "maxX": 1010
+      },
+      "components": 1,
+      "detachedPixels": 0,
+      "holes": 0,
+      "largestHoles": [],
+      "edges": [
+        {
+          "threshold": 16,
+          "samples": 4375,
+          "light": 0,
+          "magenta": 0
+        },
+        {
+          "threshold": 127,
+          "samples": 4371,
+          "light": 0,
+          "magenta": 0
+        }
+      ]
+    }
+  },
+  "amber_tea_table": {
+    "file": ".agent/home-field-workspace/candidates/art-p2/latest/amber_tea_table.png",
+    "sha256": "f9850dece0e522667ee982105eb041c8e75981d576041bc589bd4584e2d2711a",
+    "width": 256,
+    "height": 256,
+    "alpha": {
+      "zero": 53416,
+      "near": 187,
+      "intermediate": 11933,
+      "opaque": 0,
+      "solid240plus": 11071
+    },
+    "bounds": {
+      "x": 59,
+      "y": 64,
+      "width": 133,
+      "height": 123
+    },
+    "padding": [
+      59,
+      64,
+      64,
+      69
+    ],
+    "anchor": [
+      125.5,
+      187
+    ],
+    "contact": {
+      "pixels": 182,
+      "minX": 83,
+      "maxX": 173
+    },
+    "components": 1,
+    "detachedPixels": 0,
+    "holes": 1,
+    "largestHoles": [
+      {
+        "x": 73,
+        "y": 99,
+        "pixels": 123
+      }
+    ],
+    "edges": [
+      {
+        "threshold": 16,
+        "samples": 501,
+        "light": 0,
+        "magenta": 0
+      },
+      {
+        "threshold": 127,
+        "samples": 502,
+        "light": 0,
+        "magenta": 0
+      }
+    ],
+    "log": ".agent/tasks/art-p2/originals/amber_tea_table.json",
+    "logSha256": "f49410704e02943a8ed1525f03d4dea424150198edef456395694298d5d03ff8",
+    "source": ".agent/tasks/art-p2/originals/amber_tea_table.png",
+    "sourceHash": "674f5121faf00c6b06c40338cd49184200912e3550c4df40010f4d7b1bff974e",
+    "raw": {
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zero": 1289554,
+        "near": 5990,
+        "intermediate": 276331,
+        "opaque": 641,
+        "solid240plus": 272396
+      },
+      "bounds": {
+        "x": 293,
+        "y": 314,
+        "width": 645,
+        "height": 597
+      },
+      "padding": [
+        293,
+        314,
+        316,
+        343
+      ],
+      "anchor": [
+        615.5,
+        911
+      ],
+      "contact": {
+        "pixels": 4662,
+        "minX": 400,
+        "maxX": 857
+      },
+      "components": 1,
+      "detachedPixels": 0,
+      "holes": 1,
+      "largestHoles": [
+        {
+          "x": 355,
+          "y": 483,
+          "pixels": 3460
+        }
+      ],
+      "edges": [
+        {
+          "threshold": 16,
+          "samples": 2482,
+          "light": 0,
+          "magenta": 0
+        },
+        {
+          "threshold": 127,
+          "samples": 2494,
+          "light": 0,
+          "magenta": 0
+        }
+      ]
+    }
+  }
+}

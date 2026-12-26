@@ -1,0 +1,156 @@
+{
+  "grass": {
+    "file": "web/public/home-field/terrain/grass_base_01.png",
+    "sha256": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0"
+  },
+  "actor": {
+    "file": ".agent/home-field-workspace/candidates/art-q-v1/latest/C.png",
+    "sha256": "d40b8c7eb621da061e44d929cd3952b4843fb18e038e07f3ef37347dead45f68"
+  },
+  "inputs": [
+    {
+      "id": "star_dew_basin",
+      "sha256": "78f0cf2935b313ace0515b367c99ed0a4bdc82a9b67de58ddfab1a8fd9e43b2a",
+      "sourceHash": "c791198f3d2664fff5c0351f36b6c178bcbfe5942fd25437515617d2cf78951f"
+    },
+    {
+      "id": "ramaria_hedge",
+      "sha256": "c30775576c841ae2a086e2f13e5a7a23d2676c0bd63af4bbbc44c27c60e9dcd6",
+      "sourceHash": "a98436add0e174dff35c1d6bc7d4d39527e8ebe49e7ad92d17af67159f363f7e"
+    },
+    {
+      "id": "amber_tea_table",
+      "sha256": "f9850dece0e522667ee982105eb041c8e75981d576041bc589bd4584e2d2711a",
+      "sourceHash": "674f5121faf00c6b06c40338cd49184200912e3550c4df40010f4d7b1bff974e"
+    }
+  ],
+  "browser": "145.0.7632.6",
+  "results": [
+    {
+      "name": "objects.png",
+      "sha256": "334b56228006afc4e7feba98a9665a6a10d6fb2b073a456530214a5ca716d988",
+      "dpr": 1,
+      "scale": "native",
+      "css": [
+        1280,
+        768
+      ],
+      "buffer": [
+        1280,
+        768
+      ]
+    },
+    {
+      "name": "dpr1-1x.png",
+      "sha256": "71ca31cc1bf55955a3d7d479e308c084ec002b0b569e5e1abeb5956784cf1b9c",
+      "dpr": 1,
+      "scale": 1,
+      "css": [
+        720,
+        216
+      ],
+      "buffer": [
+        720,
+        216
+      ]
+    },
+    {
+      "name": "dpr1-2x.png",
+      "sha256": "baeb03e89f90f345f35c24ab5675badc2dadf8cae828a7ddb6df56d14ecf682c",
+      "dpr": 1,
+      "scale": 2,
+      "css": [
+        1440,
+        432
+      ],
+      "buffer": [
+        1440,
+        432
+      ]
+    },
+    {
+      "name": "dpr1-4x.png",
+      "sha256": "1ac267a703eee65f5fbfbb6f2e4b1d9703fa39f0fc68ce502540e8a14b59a03e",
+      "dpr": 1,
+      "scale": 4,
+      "css": [
+        2880,
+        864
+      ],
+      "buffer": [
+        2880,
+        864
+      ]
+    },
+    {
+      "name": "compare-dpr1.png",
+      "sha256": "7c7ac668d38508e4f771db4f8b9b62c3a0ffc4bfe01fc275afa77f59b6e4e3d6",
+      "dpr": 1,
+      "scale": 1,
+      "css": [
+        448,
+        312
+      ],
+      "buffer": [
+        448,
+        312
+      ]
+    },
+    {
+      "name": "dpr2-1x.png",
+      "sha256": "bdb82de7ba0da16c83f13e035871bcc48759407b3018b9c6ab16aaef4a6a3df6",
+      "dpr": 2,
+      "scale": 1,
+      "css": [
+        720,
+        216
+      ],
+      "buffer": [
+        1440,
+        432
+      ]
+    },
+    {
+      "name": "dpr2-2x.png",
+      "sha256": "ebe199dee1d0062afabc029fdafedb8fa0be68136fe6ab79884ecdf1d2d2fb3f",
+      "dpr": 2,
+      "scale": 2,
+      "css": [
+        1440,
+        432
+      ],
+      "buffer": [
+        2880,
+        864
+      ]
+    },
+    {
+      "name": "dpr2-4x.png",
+      "sha256": "ab3e9bba0d11d04cfbf7261ebefa6369be283306e69be2ae20b39cf7b1c4b0b9",
+      "dpr": 2,
+      "scale": 4,
+      "css": [
+        2880,
+        864
+      ],
+      "buffer": [
+        5760,
+        1728
+      ]
+    },
+    {
+      "name": "compare-dpr2.png",
+      "sha256": "8946830893171ec03a782ee9f3ca5245249c695010cc4d693afbb6277859fdb6",
+      "dpr": 2,
+      "scale": 1,
+      "css": [
+        448,
+        312
+      ],
+      "buffer": [
+        896,
+        624
+      ]
+    }
+  ]
+}

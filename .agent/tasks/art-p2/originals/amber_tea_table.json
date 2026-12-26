@@ -1,0 +1,52 @@
+{
+  "imagegenPath": "/Users/microwavedev/.codex/generated_images/01a2b333-2911-7fb2-be46-f3d981f2b87f/exec-31e33c03-65c0-41c6-af33-950bdc0c9636.png",
+  "id": "amber_tea_table",
+  "tool": "image_gen.imagegen",
+  "transparent_background": true,
+  "source": ".agent/tasks/art-p2/originals/amber_tea_table.png",
+  "promptPath": ".agent/tasks/art-p2/prompts/amber_tea_table.txt",
+  "promptSha256": "2c05de032d49bb9bc6c2b018aee3244d2779fdcbed15c9ba32030441e350bd00",
+  "startedAt": "2026-12-26T16:35:53.458Z",
+  "referenced_image_paths": [
+    "/tmp/forest12.44XTX4FQ/art/mushroom-master/.agent/tasks/base-0/raw/390-control.png",
+    "/tmp/forest12.44XTX4FQ/art/mushroom-master/.agent/tasks/base-0/raw/390-estate-plot.png",
+    "/tmp/forest12.44XTX4FQ/art/mushroom-master/web/public/home-field/props/bush_cluster_dark_01.png",
+    "/tmp/forest12.44XTX4FQ/art/mushroom-master/web/public/home-field/props/mushroom_cluster_small_amber.png"
+  ],
+  "references": [
+    {
+      "order": 1,
+      "path": ".agent/tasks/base-0/raw/390-control.png",
+      "sha256": "4f5c40c4ffb385de192146c0973c7e733773c0e658ff3030bd1b43438bdf392f"
+    },
+    {
+      "order": 2,
+      "path": ".agent/tasks/base-0/raw/390-estate-plot.png",
+      "sha256": "a6fbe48d7b5077b675d00126515b9fe9ea5f9b2c683dff02d83200a8a2597b74"
+    },
+    {
+      "order": 3,
+      "path": "web/public/home-field/props/bush_cluster_dark_01.png",
+      "sha256": "a09d337ac88516db720b6fadefc903b4f7a4998994d6e4d20f06b7907781e07d"
+    },
+    {
+      "order": 4,
+      "path": "web/public/home-field/props/mushroom_cluster_small_amber.png",
+      "sha256": "527fec4d1e16dbca2eccaaf3428c469675cc27e6fa2e78bccf06a459c8b74951"
+    }
+  ],
+  "endedAt": "2026-12-26T16:36:33Z",
+  "transport": "image_gen.imagegen result.image_url (data:image/png;base64), decoded verbatim",
+  "sha256": "674f5121faf00c6b06c40338cd49184200912e3550c4df40010f4d7b1bff974e",
+  "returnedSha256": "674f5121faf00c6b06c40338cd49184200912e3550c4df40010f4d7b1bff974e",
+  "bytes": 519010,
+  "width": 1254,
+  "height": 1254,
+  "alpha": {
+    "zero": 1289554,
+    "near1to7": 5990,
+    "intermediate8to254": 276331,
+    "opaque": 641
+  },
+  "verifiedAt": "2026-12-26T16:36:34.356Z"
+}
