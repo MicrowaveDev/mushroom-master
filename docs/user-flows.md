@@ -148,6 +148,15 @@ H23 · Current closed pilot (#11)
   under .agent/tasks and the registered home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
+Playable Home · estate walk (BASE-1, isolated home-field-test only)
+  [Req 15-B/H/I/R2] Select Thalla and opt in with window.fieldEstate = true before loading /home?field=1.
+  Start between two gates. Walk right along the lit branch, reach the empty yard, rotate
+  and tap the path. Check the same hero scale at both ends of a walk, the one-step
+  Arena shortcut and its daily limit. Return left, dismiss Journey with Back and enter Arena once.
+  Without opt-in the original clearing and movement limits remain in use.
+  Test: PLAYWRIGHT_SPEC=home-field-estate.spec.js npm run game:test:e2e
+  Screenshots: .agent/tasks/base-1/raw/{348,390,1440}-{start,edge,yard}.png
+
 Playable Home G6 · interaction audit (disposable checkout only)
   [Req 15-B/J/K] With Thalla selected and no movement history, enter /home?field=1.
   Observe the RU hint, tap the ring at 390 or use arrows at 1440. No automatic start.

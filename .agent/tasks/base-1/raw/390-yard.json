@@ -1,0 +1,19 @@
+{
+  "screenshot": "390-yard.png",
+  "description": "Estate walk yard",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 844,
+    "clientWidth": 844,
+    "scrollHeight": 390,
+    "clientHeight": 390,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

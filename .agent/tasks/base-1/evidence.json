@@ -1,0 +1,11 @@
+{
+  "base": "942f6813b410feacca69db1902fb959c20ae4561",
+  "commands": "evidence.md",
+  "criteria": [
+    {"name":"15-B2 both entrances and quick action", "status":"PASS","proof":["raw/348-start.png","raw/390-start.png","raw/1440-start.png","raw/checks.txt"]},
+    {"name":"15-H fractional budget and bush detour", "status":"PASS","proof":["raw/redirect.json","raw/walk-probe.json","raw/checks.txt"]},
+    {"name":"15-B2/H/I/R2 round trip, frame size, coverage, light and hit tests", "status":"PASS","proof":["raw/348-walk.json","raw/390-walk.json","raw/1440-walk.json","raw/390-turned.png","raw/1440-edge.png","raw/checks.txt"]},
+    {"name":"15-D/J/M visible gate at edge and daily limit", "status":"PASS","proof":["raw/348-edge.png","raw/390-edge.png","raw/390-en.png","raw/390-crossing.png","raw/crossing.json","raw/checks.txt"]},
+    {"name":"Physical Telegram WebView","status":"UNKNOWN","reason":"Only Chromium was used, with emulated touch and Telegram BackButton."}
+  ]
+}

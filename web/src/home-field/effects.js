@@ -84,8 +84,11 @@ export function meadowEffects(scene, player, gates, sprouts) {
   }
   return {
     update, reduced, interrupt, depart, complete,
-    layout({ origin, zoom }) {
+    layout(view) {
       ripple = Infinity;
+      this.positionVeil(view);
+    },
+    positionVeil({ origin, zoom }) {
       veil.setPosition(-origin.x / zoom, -origin.y / zoom)
         .setDisplaySize(scene.scale.width / zoom, scene.scale.height / zoom);
     },

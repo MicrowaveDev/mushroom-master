@@ -1,0 +1,42 @@
+1..82
+# tests 82
+# suites 0
+# pass 82
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8541.489917
+  ✓   1 tests/game/home-field-camera.spec.js:15:1 › [Req 15-B] historical cover zoom loses both entrances in portrait (6ms)
+  ✓   2 tests/game/home-field-camera.spec.js:160:1 › [Req 15-B] [Req 15-J] [Req 15-R2] gates, labels and pointer alignment survive rotation and locale (40.4s)
+  ✓   3 tests/game/home-field-first.spec.js:38:3 › touch › [Req 15-B] [Req 15-J] first input moves to grass once per player (10.4s)
+  ✓   4 tests/game/home-field-first.spec.js:38:3 › mouse › [Req 15-B] [Req 15-J] first input moves to grass once per player (20.1s)
+  ✓   5 tests/game/home-field-first.spec.js:80:3 › [Req 15-B] [Req 15-I] blocked movement and teleport with system (5.4s)
+  ✓   6 tests/game/home-field-first.spec.js:80:3 › [Req 15-B] [Req 15-I] blocked movement and teleport with player (4.3s)
+  ✓   7 tests/game/home-field-first.spec.js:113:1 › [Req 15-G] projected walking pace across directions and long frames (3.3s)
+  ✓   8 tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] tap to arena from spawn (4.9s)
+  ✓   9 tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] hold to arena from spawn (6.2s)
+  ✓  10 tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] mouse to arena from spawn (7.9s)
+  ✓  11 tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] keys to arena from spawn (8.2s)
+  ✓  12 tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] tap to journey from spawn (6.0s)
+  ✓  13 tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] hold to journey from spawn (6.2s)
+  ✓  14 tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] mouse to journey from spawn (3.8s)
+  ✓  15 tests/game/home-field-movement.spec.js:94:5 › [Req 15-G] [Req 15-H] keys to journey from spawn (5.7s)
+  ✓  16 tests/game/home-field-movement.spec.js:151:1 › [Req 15-H] blocked tap, redirect behind bush, replace Arena with Journey and dwell (15.6s)
+  ✓  17 tests/game/home-field-movement.spec.js:175:1 › [Req 15-B] [Req 15-H] phone edges, rotation and menu cancels walk before classic teardown (11.6s)
+  ✓  18 tests/game/home-field-thalla.spec.js:46:3 › [Req 15-A] [Req 15-G] lantern idle, redirect, stop and resume mobile (13.1s)
+  ✓  19 tests/game/home-field-thalla.spec.js:46:3 › [Req 15-A] [Req 15-G] lantern idle, redirect, stop and resume desktop (26.1s)
+  ✓  20 tests/game/home-field-thalla.spec.js:86:3 › [Req 15-I] still pose and one-step travel · system (8.9s)
+  ✓  21 tests/game/home-field-thalla.spec.js:86:3 › [Req 15-I] still pose and one-step travel · app (8.0s)
+  ✓  22 tests/game/home-field-thalla.spec.js:96:1 › [Req 15-A] [Req 15-K] switch during Arena walk drops draft and pending action (6.5s)
+  22 passed (4.1m)
+  ✓  1 tests/game/home-field-audit.spec.js:26:3 › touch › [Req 15-B] [Req 15-J] [Req 15-K] first five seconds through Arena return (12.6s)
+  ✓  2 tests/game/home-field-estate.spec.js:68:3 › [Req 15-B/H/I/R2] walk to the estate and back at 348 (1.9s)
+  ✓  3 tests/game/home-field-estate.spec.js:68:3 › [Req 15-B/H/I/R2] walk to the estate and back at 390 (20.5s)
+  ✓  4 tests/game/home-field-estate.spec.js:68:3 › [Req 15-B/H/I/R2] walk to the estate and back at 1440 (22.8s)
+  ✓  5 tests/game/home-field-estate.spec.js:147:1 › [Req 15-D/J/M] locked shortcut and menu preserve yard position (1.5s)
+  ✓  6 tests/game/home-field-estate.spec.js:187:1 › [Req 15-B] compare first render and walking frames with and without the path (4.9s)
+  6 passed (1.2m)
+✓ built in 584ms
+home-field validation: PASS
+✓ built in 1.43s

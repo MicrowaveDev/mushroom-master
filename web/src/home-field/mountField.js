@@ -4,7 +4,8 @@ import { radius } from '../../../app/shared/home-field/geometry.js';
 import { createWalk } from './navigation/walk.js';
 import { bindInput } from './navigation/input.js';
 import Phaser from 'phaser';
-import map from '../../../app/shared/home-field/home-field-map.json';
+import { estateMap } from './estate.js';
+import original from '../../../app/shared/home-field/home-field-map.json';
 import registry from '../../../app/shared/home-field/home-field-assets.json';
 import { validateAll } from '../../../app/shared/home-field/home-field-validator.js';
 import { fieldCamera } from './camera.js';
@@ -34,7 +35,8 @@ function light(scene, key, stops) {
   texture.refresh();
 }
 
-export async function prepareField(config, hero, signal) {
+export async function prepareField(config, hero, signal, expanded = false) {
+  const map = expanded && hero === 'thalla' ? estateMap(original) : original;
   if (config.mapVersion !== 'home_field_v' + map.version || !config.assetVersion || !validateAll(registry, map).ok) {
     throw Object.assign(new Error('Invalid field configuration'), { reason: 'schema' });
   }
@@ -55,7 +57,7 @@ export async function prepareField(config, hero, signal) {
     atlas = JSON.parse(new TextDecoder().decode(bytes));
     atlas.textures[0].image += suffix;
   }
-  return { atlas, suffix, terrain, objects, critical, signal };
+  return { map, atlas, suffix, terrain, objects, critical, signal };
 }
 
 class Meadow extends Phaser.Scene {
@@ -90,7 +92,7 @@ class Meadow extends Phaser.Scene {
   }
 
   drawMeadow() {
-    const { terrain, objects } = this.game.fieldAssets;
+    const { map, terrain, objects } = this.game.fieldAssets;
     const missing = new Set();
     // Repeat the existing tile pattern beyond the proof map. Pool only
     // visible cells, with one CSS pixel of bleed at fractional camera zoom.
@@ -205,6 +207,13 @@ class Meadow extends Phaser.Scene {
       box({ x: x - radius, y: logicalY - radius, w: 2 * radius, h: 2 * radius });
       debug.fillStyle(0xffff00).fillCircle(x, y, 5);
     };
+    const publishGates = (cue) => {
+      const view = this.view;
+      const targets = gates.map(({ sprite, labelKey }) => ({
+        id: sprite.name, labelKey, ...view.bounds(sprite.getBounds())
+      })).filter(g => !view.travel || g.x + g.width / 2 >= view.area.x);
+      this.game.events.emit('field-layout', targets, cue);
+    };
     this.events.on('update', (_, delta) => {
       const reduced = effects.reduced();
       // Consume the finite path in one update, retaining collision and gate sweeps.
@@ -214,6 +223,12 @@ class Meadow extends Phaser.Scene {
       walk.update(reduced ? Infinity : walkDelta, this.view);
       if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
+      if (this.view.follow(walk.foot.x)) {
+        const { focus } = this.view;
+        this.cameras.main.centerOn(focus.x, focus.y);
+        effects.positionVeil(this.view);
+        publishGates();
+      }
       paint(walkDelta, !reduced && moved && !!walk.target, reduced);
       effects.update(delta, reduced, elapsed);
     });
@@ -226,29 +241,28 @@ class Meadow extends Phaser.Scene {
         return;
       }
       const view = this.view = fieldCamera(width, height, area, map);
-      this.cameras.main.setZoom(view.zoom).centerOn(view.focus.x, view.focus.y);
-      ground(width, height, view);
-      shade(width, height, view);
+      this.cameras.main.setZoom(view.zoom);
+      ground(width + view.travel, height, view);
+      shade(width + view.travel, height, view);
+      view.follow(walk.foot.x);
+      this.cameras.main.centerOn(view.focus.x, view.focus.y);
       effects.layout(view);
       for (const { prop, y } of props) prop.setY(view.worldY(y)).setDepth(view.worldY(y));
       const gap = view.project(map.spawn).y - Math.max(...gates.map(g => view.bounds(g.sprite.getBounds()))
         .map(b => b.y + b.height));
       compact = gap < 120;
-      const sideRoom = area.width - map.walkBounds.w * view.zoom;
+      const sideRoom = area.width - original.walkBounds.w * view.zoom;
       const headRoom = view.project(map.walkBounds).y - area.y;
       draftScale = Math.min(80 / 56, sideRoom / 48, headRoom / 62,
         (gap - (compact ? 4 : 26)) / 62) / view.zoom;
       paint();
       effects.update(0, effects.reduced(), elapsed);
-      const targets = gates.map(({ sprite, labelKey }) => ({
-        id: sprite.name, labelKey, ...view.bounds(sprite.getBounds())
-      }));
       // Anchor both cues to the projected spawn. In shallow landscapes use
       // the grass left of the hero instead of the strip above the action.
       const feet = view.project(map.spawn);
       const room = area.y + area.height - feet.y;
       const side = room < 78 && area.width >= 400;
-      this.game.events.emit('field-layout', targets, {
+      publishGates({
         x: side ? feet.x + 60 : feet.x,
         y: feet.y + (side ? 0 : Math.min(40, room - 54)),
         labelX: feet.x - (side ? 118 : 0),

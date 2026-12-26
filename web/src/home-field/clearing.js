@@ -46,13 +46,14 @@ export function clearing(scene, map, objects) {
       const near = tree.y > map.spawn.y;
       const image = scene.textures.get(tree.assetId).getSourceImage();
       ctx.save();
+      const extension = map.camera.followFrom && side > 0 ? (map.walkBounds.w * zoom - 2 * radius) : 0;
       ctx.translate(foot.x, near ? front.y : rear.y);
       ctx.scale(side, 1);
       for (let i = 0; i < 12; i++) {
         // Keep four samples per bush so the rest of the meadow stays fixed.
         const flank = i >= 6;
         const size = unit * (flank ? 360 + random() * 340 : 300 + random() * 400);
-        const x = flank ? radius + size * (0.29 + random() * 0.27) : radius * random();
+        const x = flank ? radius + extension + size * (0.29 + random() * 0.27) : (radius + extension) * random();
         const offset = flank ? random() * (front.y - rear.y) * 0.6 : -size * 0.29 - random() * 55;
         ctx.save();
         ctx.translate(x, near ? -offset : offset);
@@ -112,6 +113,29 @@ export function clearing(scene, map, objects) {
       }
       ctx.globalAlpha = 1;
       pool(gate.x, gate.y, radius * 0.55, 144 * unit, id === 'arena' ? '#ffbe5088' : '#94b3ce55');
+    }
+    if (map.camera.followFrom) {
+      const yard = project({ x: 1710, y: 612 });
+      pool(yard.x, yard.y, 490 * unit, 410 * unit, '#a5bf5299');
+      // Keep the way home legible even with no buildings on the plot.
+      let from = foot;
+      for (const point of [{ x: 1120, y: 706 }, { x: 1464, y: 704 }, { x: 1794, y: 704 }]) {
+        const to = project(point);
+        const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / (6 * unit));
+        for (let i = 0; i < steps; i++) {
+          const x = from.x + (to.x - from.x) * i / steps;
+          const y = from.y + (to.y - from.y) * i / steps;
+          pool(x, y, 60 * unit, 45 * unit, '#fdda8229');
+          for (let k = 0; k < 4; k++) {
+            ctx.fillStyle = k % 2 ? '#81531e40' : '#fff3ae68';
+            ctx.beginPath();
+            ctx.ellipse(x + (random() - 0.5) * 96 * unit, y + (random() - 0.5) * 60 * unit,
+              random() * 6 * unit, 2 * unit, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        from = to;
+      }
     }
     for (const obj of objects) {
       if (obj.hotspotId || !scene.textures.exists(obj.assetId)) continue;

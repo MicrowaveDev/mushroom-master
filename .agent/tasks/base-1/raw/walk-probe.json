@@ -1,0 +1,67 @@
+{
+  "area": {
+    "x": 14,
+    "y": 60,
+    "width": 362,
+    "height": 643
+  },
+  "tap": {
+    "x": 195,
+    "y": 512
+  },
+  "spawn": {
+    "x": 195,
+    "y": 471.52
+  },
+  "destination": {
+    "x": 896,
+    "y": 775.8617103845313
+  },
+  "samples": [
+    {
+      "delta": 8,
+      "stalled": false,
+      "foot": {
+        "x": 896,
+        "y": 775.8617103845313,
+        "facing": "down"
+      }
+    },
+    {
+      "delta": 8.001,
+      "stalled": false,
+      "foot": {
+        "x": 896,
+        "y": 775.8617103845313,
+        "facing": "down"
+      }
+    },
+    {
+      "delta": 8.002,
+      "stalled": false,
+      "foot": {
+        "x": 896,
+        "y": 775.8617103845313,
+        "facing": "down"
+      }
+    },
+    {
+      "delta": 8.333,
+      "stalled": false,
+      "foot": {
+        "x": 896,
+        "y": 775.8617103845313,
+        "facing": "down"
+      }
+    },
+    {
+      "delta": 16.667,
+      "stalled": false,
+      "foot": {
+        "x": 896,
+        "y": 775.8617103845313,
+        "facing": "down"
+      }
+    }
+  ]
+}

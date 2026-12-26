@@ -43,7 +43,8 @@ export function createWalk(map, hero, emit) {
       const band = dy && view ? view.walkBand(foot.y, dy) : null;
       const cost = band ? Math.hypot(dx, dy * band.scale) / distance : 1;
       const toBend = band ? (band.boundary - foot.y) * distance / dy : Infinity;
-      const step = Math.min(distance, remaining / cost, 8, toBend);
+      const budget = remaining / cost;
+      const step = Math.min(distance, budget, 8, toBend);
       const next = step === distance ? { x, y } : {
         x: foot.x + dx * step / distance,
         y: step === toBend ? band.boundary : foot.y + dy * step / distance
@@ -54,7 +55,8 @@ export function createWalk(map, hero, emit) {
       const start = { x: foot.x, y: foot.y };
       foot.x += (bounded.x - foot.x) * fraction;
       foot.y += (bounded.y - foot.y) * fraction;
-      remaining -= step * cost;
+      // A rounded remainder can underflow on the next division and stall a detour forever.
+      remaining = step === budget ? 0 : remaining - step * cost;
       if (step === distance) path.shift();
 
       // A diagonal can clip a corner between frames with both endpoints

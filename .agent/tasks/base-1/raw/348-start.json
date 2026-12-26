@@ -1,0 +1,19 @@
+{
+  "screenshot": "348-start.png",
+  "description": "Estate walk start",
+  "viewport": {
+    "width": 348,
+    "height": 620
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 348,
+    "clientWidth": 348,
+    "scrollHeight": 620,
+    "clientHeight": 620,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

@@ -114,7 +114,8 @@ export const HomeField = !fieldBuild ? null : {
       await import('./field.css');
       const { mountField, prepareField } = await import('./mountField.js');
       if (expired()) return;
-      const assets = await prepareField(this.state.bootstrap.homeField, this.heroId, signal);
+      const expanded = import.meta.env.MODE === 'home-field-test' && window.fieldEstate === true;
+      const assets = await prepareField(this.state.bootstrap.homeField, this.heroId, signal, expanded);
       if (expired()) return;
       reason = 'webgl';
       const vm = this;

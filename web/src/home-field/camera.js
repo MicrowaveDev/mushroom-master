@@ -21,16 +21,32 @@ export function fieldCamera(width, height, area, map) {
     : v <= spawn ? ground + (v - base) * slope
     : v <= front ? feet + (v - spawn) * lower : edge + (v - front) * zoom;
   const invert = p => ({
-    x: center + (p.x - left) / zoom,
+    x: (p.x - origin.x) / zoom,
     y: p.y <= ground ? base + (p.y - ground) / zoom
       : p.y <= feet ? spawn + (p.y - feet) / slope
       : p.y <= edge ? front + (p.y - edge) / lower : front + (p.y - edge) / zoom
   });
   // Phaser rounds the camera matrix origin even with roundPixels off.
   const origin = { x: left - center * zoom, y: arch - gate * zoom };
+  const focus = { x: (Math.round(width / 2) - origin.x) / zoom, y: (Math.round(height / 2) - origin.y) / zoom };
+  const initialX = origin.x;
+  // Keep the full canvas inside the map on wide displays. On phones the
+  // 56-unit verge can be narrower than half a frame. Only repeat grass
+  // under the missing half-frame margin, never shrink the walking sprite.
+  const right = origin.x + map.world.width * zoom;
+  const limit = origin.x + (map.walkBounds.x + map.walkBounds.w) * zoom;
+  const travel = map.camera.followFrom == null ? 0
+    : Math.max(0, right - width, limit + 36 - (portrait ? x + w : width));
   return {
-    zoom, area, origin, base,
-    focus: { x: (Math.round(width / 2) - origin.x) / zoom, y: (Math.round(height / 2) - origin.y) / zoom },
+    zoom, area, origin, base, focus, travel,
+    follow(footX) {
+      if (!travel) return false;
+      const shift = Math.min(travel, Math.max(0, footX - map.camera.followFrom) * zoom);
+      if (origin.x === initialX - shift) return false;
+      origin.x = initialX - shift;
+      focus.x = (Math.round(width / 2) - origin.x) / zoom;
+      return true;
+    },
     worldY: v => (screenY(v) - origin.y) / zoom,
     project: p => ({ x: origin.x + p.x * zoom, y: screenY(p.y) }),
     // A straight map segment has a constant screen scale only up to the
