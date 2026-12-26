@@ -643,15 +643,18 @@ H10 · Closed pilot Arena (#11)
   HP above the fighters. Speech points to the speaker, damage to the
   target and contributions to their owners. Otherwise both fighters use
   the portrait layout with names and HP below.
-  Choose 2×, 4× or 8×. Backpack, Battle log and scene Breakdown disclose
-  one section at a time. Breakdown pauses on the selected event. Close it
-  with its button or Escape to return focus without restarting playback.
+  Choose 2×, 4× or 8×. In the full scene use Play/Pause to control
+  playback. The book opens Battle log. Tap the current event to open
+  that same dialog with its details expanded. Expand one row at a time.
+  The bag opens a read-only grid. Switch between the two portraits to
+  compare equipment. Both dialogs pause the replay without moving the arena. Close, Escape or Back returns focus to the invoker.
+  Resume explicitly. Touch, Enter and Space activate the focused button.
+  In the portrait fallback the current event still toggles playback.
   Seeking shows the recorded outcome immediately without repeating the hit.
-  Tap the current event or press Enter or Space to pause or resume.
   Resuming starts a full interval at the chosen speed. At 2× follow the
   direction and actual damage above the target. At effective 8× or faster
   only the current hit remains. The log retains every event.
-  Select a past event during playback to continue watching from there.
+  Use the seek action in an expanded row to jump to a recorded event.
   After completion the log is read-only. Collapse the result to inspect it.
   The current run shows a collapsible reward dialog and Continue over the stopped battle.
   Standalone links offer Home. An unavailable entry offers Retry and Home.

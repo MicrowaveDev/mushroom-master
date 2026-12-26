@@ -1,0 +1,9 @@
+{
+  "task":"arena-migration",
+  "status":"PARTIAL",
+  "closedPilot":"PASS",
+  "rosterExpansion":"BLOCKED",
+  "classicRemoval":"BLOCKED",
+  "evidence":"evidence.json",
+  "limitations":"problems.md"
+}
