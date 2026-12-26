@@ -1,0 +1,2 @@
+const fs=require('fs');(async()=>{
+let b=await require('playwright').chromium.launch(),p=await b.newPage({viewport:{width:1600,height:420}});await p.setContent('<style>body{margin:0;background:#211b2c;color:#eee;font:16px sans-serif}div{height:210px;overflow:hidden}img{width:1600px;display:block}</style>'+['fix/lomie-before','lomie'].map((s,i)=>'<div>'+(i?'После':'До')+'<img src="data:image/png;base64,'+fs.readFileSync(s+'.png').toString('base64')+'"></div>').join(''));await p.screenshot({path:'fix/zoom.png'});await b.close()})();

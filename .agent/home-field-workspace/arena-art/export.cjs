@@ -3,7 +3,7 @@ const fs=require('fs'), {chromium}=require('playwright');
  const browser=await chromium.launch();
  try {
  const page=await browser.newPage();
- const files=['C','thalla-raw','lomie-128','lomie-fit','thalla-fit'].map(name=>'data:image/png;base64,'+fs.readFileSync('sources/'+name+'.png').toString('base64'));
+ const files=['C','thalla-raw','lomie-128','../fix/edited','thalla-fit'].map(name=>'data:image/png;base64,'+fs.readFileSync('sources/'+name+'.png').toString('base64'));
  const results=await page.evaluate(async files=>{
  const images=await Promise.all(files.map(async src=>{let i=new Image;i.src=src;await i.decode();return i}));
  const out={};
