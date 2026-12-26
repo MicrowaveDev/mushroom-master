@@ -846,7 +846,7 @@ for (const lang of ['ru','en']) {
     const response=scene.locator('.arena-response');
     const expected=lang==='ru'?'Ломиэ · Спора Пустотного Кокона Заморозка при блоке → Тхалла':'Lomie · Void Cocoon Spore Freeze on block → Thalla';
     await expect(response).toHaveText(expected);
-    for(const [width,height] of [[320,568],[375,667],[1280,800]]){
+    for(const [width,height] of [[320,568],[375,667],[390,844],[1280,800]]){
       await page.setViewportSize({width,height});
       await shot(page,lang+width);
       await expect(response).toBeInViewport({ratio:1});
