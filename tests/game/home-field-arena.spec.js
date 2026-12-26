@@ -649,12 +649,15 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   await expect(scene).toHaveAttribute('data-motion','still');
   await page.clock.runFor(await delay());
   await expect(stage).toHaveAttribute('data-replay-index','4');
+  await page.clock.runFor(await delay());
+  await expect(stage).toHaveAttribute('data-replay-index','5');
   await expect(scene).toHaveAttribute('data-motion','still');
+  await expect(scene.locator('.arena-hit')).toHaveText('−4');
   await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','none');
   await line.tap();
   await speed.first().tap();
   await stage.locator('.arena-log-toggle').tap();
-  await stage.locator('.arena-row').nth(2).tap();
+  await stage.locator('.arena-row[data-event=action]').last().tap();
   await stage.locator('.arena-seek').tap();
   await expect(stage).toHaveAttribute('data-replay-index','2');
   await expect(scene).toHaveAttribute('data-motion','still');
@@ -762,6 +765,10 @@ test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to w
   await expect(scene.locator('[data-result=win]')).toHaveAttribute('data-side',winner);
   await expect(scene.locator('[data-result=loss] .arena-sprite')).toHaveCSS('background-position-x','100%');
   await shot(page,'duel-final');
+  const controls=await page.locator('.arena-stage button:visible').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+  for(const [i,r] of controls.entries()){
+    for(const other of controls.slice(i+1))expect(r.right<=other.left || other.right<=r.left).toBe(true);
+  }
   await page.locator('.arena-log-toggle').tap();
   await expect(page.locator('.arena-row')).toHaveCount(battle.events.length);
   await page.locator('.arena-row[data-event=action]').first().tap();

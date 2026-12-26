@@ -605,8 +605,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   box-shadow: inset 0 -2px #ffdb91;
 }
 .arena-full .arena-stage .replay-speed-boost { top: auto; bottom: calc(100% + 10px); }
-.arena-full .arena-stage:not(:has(.arena-play)) .arena-log-toggle { grid-column: 1 / 3; }
-.arena-full .arena-stage:not(:has(.arena-play)) .arena-bags-toggle { grid-column: 3 / 5; }
+.arena-full .arena-stage:not(:has(.arena-play)) .replay-speed-controls { grid-column: 1 / 3; }
 .arena-full :is(.arena-log-toggle,.arena-bags-toggle) img, .arena-gear > img {
   width: 35px;
   height: 35px;
