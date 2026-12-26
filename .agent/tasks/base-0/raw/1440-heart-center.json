@@ -1,0 +1,60 @@
+{
+  "screenshot": "1440-heart-center.png",
+  "description": "BASE-0 concept 1440-heart-center",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "scrollHeight": 900,
+    "clientHeight": 900,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": [],
+  "zoom": 0.8144963144963145,
+  "area": {
+    "x": 32,
+    "y": 78,
+    "width": 1376,
+    "height": 663
+  },
+  "hero": {
+    "x": 685.7142857142858,
+    "y": 440.2685714285715,
+    "width": 68.57142857142861,
+    "height": 91.42857142857147
+  },
+  "texture": "thalla-draft",
+  "boxes": [],
+  "grid": [
+    {
+      "x": 1182.6339066339067,
+      "y": 302.27970515970514
+    },
+    {
+      "x": 1612.6879606879606,
+      "y": 428.3637346437347
+    }
+  ],
+  "foot": {
+    "x": 896,
+    "y": 760,
+    "facing": "up"
+  },
+  "dx": 0,
+  "action": {
+    "x": 537,
+    "y": 801,
+    "width": 366,
+    "height": 54,
+    "top": 801,
+    "right": 903,
+    "bottom": 855,
+    "left": 537
+  }
+}

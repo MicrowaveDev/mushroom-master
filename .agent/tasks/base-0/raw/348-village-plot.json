@@ -1,0 +1,72 @@
+{
+  "screenshot": "348-village-plot.png",
+  "description": "BASE-0 concept 348-village-plot",
+  "viewport": {
+    "width": 348,
+    "height": 620
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 348,
+    "clientWidth": 348,
+    "scrollHeight": 620,
+    "clientHeight": 620,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": [],
+  "zoom": 0.3076923076923077,
+  "area": {
+    "x": 14,
+    "y": 60,
+    "width": 320,
+    "height": 419
+  },
+  "hero": {
+    "x": 76.76923076923075,
+    "y": 245.49333333333334,
+    "width": 64,
+    "height": 85.33333333333331
+  },
+  "texture": "thalla-draft",
+  "boxes": [
+    {
+      "x": 165.87456687456685,
+      "y": 156.6102097902098,
+      "width": 108.55855855855856,
+      "height": 100
+    },
+    {
+      "x": 278.5881552076242,
+      "y": 200.6102097902098,
+      "width": 45.5929203539823,
+      "height": 56
+    }
+  ],
+  "grid": [
+    {
+      "x": 159.23076923076923,
+      "y": 180.98538461538462
+    },
+    {
+      "x": 321.6923076923077,
+      "y": 256.6102097902098
+    }
+  ],
+  "foot": {
+    "x": 1300,
+    "y": 760
+  },
+  "dx": 616,
+  "action": {
+    "x": 27,
+    "y": 539,
+    "width": 294,
+    "height": 54,
+    "top": 539,
+    "right": 321,
+    "bottom": 593,
+    "left": 27
+  }
+}

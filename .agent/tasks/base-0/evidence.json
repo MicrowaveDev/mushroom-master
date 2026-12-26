@@ -1,0 +1,47 @@
+{
+  "base": "aee4f2b33e6903c84607650033768a159beefb2d",
+  "issue": 11,
+  "criteria": [
+    {
+      "status": "PASS",
+      "criterion": "Three compositions, HUD, Thalla, gates at spawn, reachable Arena control, plot and geometry",
+      "proof": [
+        "raw/1440-control.png",
+        "raw/1440-estate-center.png",
+        "raw/1440-estate-plot.png",
+        "raw/1440-heart-center.png",
+        "raw/1440-heart-plot.png",
+        "raw/1440-village-center.png",
+        "raw/1440-village-plot.png",
+        "raw/348-control.png",
+        "raw/348-estate-center.png",
+        "raw/348-estate-plot.png",
+        "raw/348-heart-center.png",
+        "raw/348-heart-plot.png",
+        "raw/348-village-center.png",
+        "raw/348-village-plot.png",
+        "raw/390-control.png",
+        "raw/390-estate-center.png",
+        "raw/390-estate-plot.png",
+        "raw/390-heart-center.png",
+        "raw/390-heart-plot.png",
+        "raw/390-village-center.png",
+        "raw/390-village-plot.png"
+      ],
+      "command": "See evidence.md"
+    },
+    {
+      "status": "PASS",
+      "criterion": "Four paired layouts, continuous door and gate sweeps",
+      "proof": [
+        "geometry.js",
+        "raw/routes.json"
+      ]
+    },
+    {
+      "status": "UNKNOWN",
+      "criterion": "Independent selection",
+      "reason": "Coordinator review pending. Author recommends estate."
+    }
+  ]
+}

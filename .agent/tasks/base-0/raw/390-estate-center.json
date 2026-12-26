@@ -1,0 +1,60 @@
+{
+  "screenshot": "390-estate-center.png",
+  "description": "BASE-0 concept 390-estate-center",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "scrollHeight": 844,
+    "clientHeight": 844,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": [],
+  "zoom": 0.34807692307692306,
+  "area": {
+    "x": 14,
+    "y": 60,
+    "width": 362,
+    "height": 643
+  },
+  "hero": {
+    "x": 160.71428571428572,
+    "y": 382.94857142857137,
+    "width": 68.57142857142858,
+    "height": 91.42857142857142
+  },
+  "texture": "thalla-draft",
+  "boxes": [],
+  "grid": [
+    {
+      "x": 392.7076923076923,
+      "y": 235.73615384615385
+    },
+    {
+      "x": 576.4923076923077,
+      "y": 352.7833566433566
+    }
+  ],
+  "foot": {
+    "x": 896,
+    "y": 760,
+    "facing": "up"
+  },
+  "dx": 0,
+  "action": {
+    "x": 27,
+    "y": 763,
+    "width": 336,
+    "height": 54,
+    "top": 763,
+    "right": 363,
+    "bottom": 817,
+    "left": 27
+  }
+}
