@@ -318,6 +318,10 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
           ...state.bootstrap.activeGameRun,
           ...state.gameRun
         };
+        // The meadow resumes from the per-hero list, not the single-run shortcut.
+        const runs = state.bootstrap.activeGameRuns;
+        const index = runs?.findIndex(run => run.id === state.gameRun.id) ?? -1;
+        if (index >= 0) runs[index] = state.bootstrap.activeGameRun;
       }
     } else if (refreshBootstrap) {
       // Fallback for older server payloads.

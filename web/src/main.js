@@ -604,6 +604,10 @@ const App = {
       } else if (startParams.screen === 'game-run' && state.gameRun?.id === startParams.gameRunId) {
         gs.goTo('prep', {}, routeOptions);
       } else if (startParams.screen) {
+        // Back from the workshop bypasses the recap's full bootstrap. Keep
+        // Continue usable while the earned balances and plot access catch up.
+        if (startParams.screen === 'home' && state.screen === 'prep' && state.gameRun?.currentRound > 1 &&
+            state.bootstrap?.homeBase && presentation(state).immersive) void auth.refreshWallet();
         gs.goTo(startParams.screen, {}, routeOptions);
       }
     }

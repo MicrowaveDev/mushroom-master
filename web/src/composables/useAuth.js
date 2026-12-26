@@ -218,6 +218,11 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       const bootstrap = await gameApi().getRoute('bootstrap');
       if (!ownsSession(key) || !state.bootstrap || revision !== walletRevision) return;
       for (const name of ['player', 'wallet', 'progression', 'assetPacks', 'assetAcquisition']) state.bootstrap[name] = bootstrap[name];
+      // A balance refresh may unlock the pilot, but must never overwrite
+      // an already open plot (including a newer edit in this tab).
+      if (state.bootstrap.homeBase?.level === 0 && bootstrap.homeBase?.level === 1) {
+        state.bootstrap.homeBase = bootstrap.homeBase;
+      }
       state.walletRefreshFailed = false;
     } catch {
       if (key === state.sessionKey && revision === walletRevision) state.walletRefreshFailed = true;

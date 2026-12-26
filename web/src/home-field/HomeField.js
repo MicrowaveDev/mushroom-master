@@ -16,10 +16,20 @@ export const HomeField = !fieldBuild ? null : {
     let learned = false;
     try { learned = !!key && localStorage.getItem(key) === '1'; } catch { /* Storage may be disabled. */ }
     return {
+      firstLantern: false, skipping: false, skipResult: '',
       editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
       field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
   },
   computed: {
+    offerLantern() {
+      return this.ready && this.canEdit && this.learned && !this.arena.run &&
+        !this.state.bootstrap.homeBase.introduced && !this.editing && !this.drawer && !this.busy;
+    },
+    skipLabel() {
+      if (this.skipping) return this.copy.saving;
+      if (this.skipResult === 'check') return this.copy.checkSkip;
+      return this.skipResult ? this.copy.retrySkip : this.copy.skip;
+    },
     canEdit() { return this.editor?.unlocked(this.state.bootstrap); },
     copy() { return baseCopy[this.state.lang] || baseCopy.ru; },
     arena() { return arenaState(this.state.bootstrap); },
@@ -32,6 +42,7 @@ export const HomeField = !fieldBuild ? null : {
     action() { return this.t[this.busy ? 'homeArenaStarting' : this.arena.label]; }
   },
   watch: {
+    offerLantern(show) { this.field?.guide(!!show); },
     canEdit(value, previous) {
       // A new bootstrap can change which map the scene must load.
       if (previous !== undefined && value !== previous) this.$emit('remount');
@@ -42,8 +53,27 @@ export const HomeField = !fieldBuild ? null : {
     heroId() { this.failed = false; }
   },
   methods: {
-    edit() {
-      if (this.busy || this.drawer || !this.ready || !this.canEdit) return;
+    async skipLantern() {
+      if (!this.offerLantern || this.skipping) return;
+      const base = this.state.bootstrap.homeBase;
+      const sent = this.editor.change(base, base.placements, true);
+      this.skipping = true;
+      const { result, state } = await this.editor.saveBase(this.state.sessionKey, sent, this.skipResult === 'check');
+      if (this.controller.signal.aborted) return;
+      this.skipping = false;
+      // A newer bootstrap (including a revoked pilot) always wins.
+      if (base !== this.state.bootstrap.homeBase) return;
+      this.skipResult = result;
+      if (result === 'saved' || result === 'conflict') this.$emit('base', state);
+      if (result === 'closed') this.$emit('base', null);
+      if (this.$refs.skip === document.activeElement && state?.introduced) {
+        this.$nextTick(() => this.$refs.build?.focus({ preventScroll: true }));
+      }
+    },
+    edit(first = false) {
+      if (this.busy || this.drawer || !this.ready || !this.canEdit || this.skipping) return;
+      this.firstLantern = first;
+      this.skipResult = '';
       this.editing = true;
       this.actions.setWindowOpen(true);
     },
@@ -207,6 +237,12 @@ export const HomeField = !fieldBuild ? null : {
         <span v-if="!ready" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
       <div class="field-hud" :inert="editing" :style="{ opacity: editing ? 0 : null }">
+        <div v-if="offerLantern" class="base-invite" data-testid="base-invite" role="group" :aria-label="copy.first">
+          <button data-testid="base-first" :disabled="skipping" @click="edit(true)">{{ copy.first }}</button>
+          <button ref="skip" data-testid="base-skip" :aria-disabled="skipping" @click="skipLantern">
+            <span aria-live="polite">{{ skipLabel }}</span>
+          </button>
+        </div>
         <div class="field-utilities">
           <button ref="notifications" class="field-menu field-bell" data-testid="field-notifications"
             aria-controls="field-panel" aria-haspopup="dialog" :aria-label="t.notifications"
@@ -251,11 +287,11 @@ export const HomeField = !fieldBuild ? null : {
               <span id="field-command">{{ failed ? t.fieldRetry : action }}</span>
               <small id="field-daily">{{ t.fieldBattles }} <b>{{ arena.allowance || t.unlimited }}</b></small>
             </button>
-            <button v-if="canEdit" ref="build" class="base-open" data-testid="base-open" :disabled="!ready || busy" @click="edit">{{ copy.open }}</button>
+            <button v-if="canEdit" ref="build" class="base-open" data-testid="base-open" :disabled="!ready || busy || skipping" @click="edit()">{{ copy.open }}</button>
           </div>
         </div>
       </div>
-      <component v-if="editing" :is="editor.BaseEditor" ref="editor" :base="state.bootstrap.homeBase" :copy="copy" :field="field"
+      <component v-if="editing" :is="editor.BaseEditor" :first-lantern="firstLantern" ref="editor" :base="state.bootstrap.homeBase" :copy="copy" :field="field"
         :session-key="state.sessionKey" :bounds="bounds" @sync="$emit('base', $event)" @close="finish" />
       <FieldWindow ref="windows" :actions="actions" :activity-groups="activityGroups" :spores="spores"
         :get-artifact="getArtifact" :resolve-wallet-surface="resolveWalletSurface" :state="state" :t="t" :get-mushroom="getMushroom"

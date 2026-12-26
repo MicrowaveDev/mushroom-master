@@ -148,6 +148,19 @@ H23 · Current closed pilot (#11)
   under .agent/tasks and the registered home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
+Playable Home · first lantern (BASE-5, isolated home-field-test)
+  [Req 15-B5/C/I/J/K/M/N] Start as Thalla with zero mycelium. Walk or enter Arena directly.
+  Between rounds, Back to Home shows the credited balances and Continue returns to the same round.
+  Finish a real run and review all rewards. On Home, finish walking guidance first if needed.
+  Follow the steady trail or choose Place your first lantern. Pick a cell and confirm.
+  Escape or Back cancels the preview. Back again returns focus to Decorate.
+  Alternatively skip, or ignore the invitation and enter Arena. Continue an active run in one tap.
+  Check an uncertain skip before retrying. Keep newer placements from another tab.
+  Reload after a skip or first placement. The invitation stays gone and Decorate stays available.
+  Switch to Kirt and back. Check the shared unlock, selected hero XP and unchanged spores.
+  Test: HOME_FIELD_ENABLED=true HOME_BASE_PILOT=1 PLAYWRIGHT_SPEC=home-base-return.spec.js npm run game:test:e2e
+  Local art, isolated ports, gallery and recordings: .agent/tasks/base-5/evidence.md
+
 Playable Home · estate artwork and Journal (BASE-4, isolated home-field-test)
   [Req 15-B4] Use the local ART-P/Q files and both server flags as in BASE-3.
   Place the lantern in cell 4 and the house in cell 1 (zero-based). Exit and walk right.

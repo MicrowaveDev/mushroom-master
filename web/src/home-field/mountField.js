@@ -13,7 +13,7 @@ import { fieldCamera } from './camera.js';
 
 // Load the editor and its catalog only with the pilot scene.
 export { BaseEditor } from './base/BaseEditor.js';
-export { unlocked } from './base/state.js';
+export { unlocked, change, saveBase } from './base/state.js';
 
 // Dev, test and explicitly approved closed build only. Draft gait tracked in #12.
 const draft = 'thalla-draft';
@@ -418,6 +418,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
   return { dispose, cover,
     edit: editing => game.edit(editing),
     preview: p => game.yard.preview(p),
+    guide: visible => game.yard?.guide(visible),
     apply: placements => game.yard.apply(placements),
     foot: () => ({ ...game.scene.scenes[0].walk.foot }),
     interrupt: () => game.effects?.interrupt(), journey: () => game.effects?.journey(),

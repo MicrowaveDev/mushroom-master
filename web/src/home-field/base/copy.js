@@ -1,5 +1,6 @@
 export const baseCopy = {
   ru: {
+    first: 'Поставить первый фонарь', skip: 'Пропустить', checkSkip: 'Нет связи. Проверить', retrySkip: 'Ошибка. Повторить',
     clearSpace: 'Для домика перенесите фонарь на левый или правый край',
     open: 'Обустроить', done: 'Готово', mushroom_lantern: 'Фонарь', mushroom_house: 'Домик',
     select: 'Выберите предмет в запасе или на участке', empty: 'Выберите предмет на участке',
@@ -11,6 +12,7 @@ export const baseCopy = {
     outside_grid: 'Не хватает места до края', overlap: 'Место занято', blocked_path: 'Здесь проходит тропа'
   },
   en: {
+    first: 'Place your first lantern', skip: 'Skip', checkSkip: 'Offline. Check', retrySkip: 'Not saved. Retry skip',
     clearSpace: 'Move the lantern to the left or right edge to fit the house',
     open: 'Decorate', done: 'Done', mushroom_lantern: 'Lantern', mushroom_house: 'House',
     select: 'Choose an item below or on the plot', empty: 'Choose an item on the plot',

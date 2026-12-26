@@ -73,3 +73,34 @@
 .base-editor .base-actions button:last-child { background: transparent; }
 .base-editor .base-actions button.primary { background: #ffce68; color: #40230e; }
 .base-editor .base-actions button:disabled { opacity: .6; }
+
+/* Share the utility row without resizing the play area or shifting Arena. */
+.base-invite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(340px, 100% - 108px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(94px, 36%);
+  border-radius: 14px;
+  background: #102f29f5;
+  box-shadow: inset 0 0 0 1px #bbab69, 0 3px 6px #051d1799;
+  color: #fff3cc;
+  font: 700 clamp(13px, .8rem, 16px)/1.1 var(--hud-copy);
+}
+.field-hud .base-invite button {
+  background: none;
+  border: none;
+  border-radius: 14px;
+  font: inherit;
+  color: inherit;
+  padding: 3px;
+  box-shadow: none;
+}
+.field-hud .base-invite button:first-child { color: #ffda84; }
+.field-hud .base-invite button:hover { background: #ffffff12; }
+.field-hud .base-invite button:focus-visible { outline: 2px solid #fff1a6; outline-offset: -3px; }
+@media (max-width: 440px) {
+  .field-hud .base-invite { font-size: min(.8rem, 14px); }
+  .field-hud .base-invite button:first-child { padding-inline: 2px; }
+}

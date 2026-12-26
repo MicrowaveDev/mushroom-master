@@ -20,6 +20,13 @@ function silhouette(scene, placement, preview) {
 }
 
 export function estateLayer(scene, map, walk) {
+  // Static pools on the worn trail. Use the same projection as the ground,
+  // even where the camera stretches the band below the hero.
+  const trail = scene.add.container().setName('lantern-trail').setVisible(false);
+  for (const x of [1120, 1200, 1296, 1410, 1530, 1660, 1794]) {
+    trail.add(scene.add.image(x, 0, 'gold').setDisplaySize(132, 62).setAlpha(0.32));
+    trail.add(scene.add.image(x, 0, 'gold').setDisplaySize(16, 12).setAlpha(0.85));
+  }
   const terrain = { ...map };
   let saved = [];
   let ghost;
@@ -39,6 +46,7 @@ export function estateLayer(scene, map, walk) {
     return item;
   }
   return {
+    guide(visible) { trail.setVisible(visible); },
     reset() { details?.reset(); },
     animate(delta, blocked) { details?.animate(delta, blocked); },
     houseAt(point) {
@@ -57,6 +65,7 @@ export function estateLayer(scene, map, walk) {
       return Math.abs(point.x - house.anchor.x) <= 142 && y >= house.shape.y - 154 && y <= house.shape.y;
     },
     layout() {
+      trail.y = scene.view.worldY(704);
       details?.reset();
       saved.forEach(position);
       if (ghost) position(ghost);

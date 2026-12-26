@@ -10,7 +10,7 @@ function covers(p, { col, row }) {
 }
 
 export const BaseEditor = {
-  props: ['base', 'field', 'copy', 'sessionKey', 'bounds'],
+  props: ['base', 'field', 'copy', 'sessionKey', 'bounds', 'firstLantern'],
   emits: ['close', 'sync'],
   data: () => ({
     cells, covers, cursor: 0, selected: '', moving: false, target: null, message: '',
@@ -44,7 +44,8 @@ export const BaseEditor = {
     this.telegram = window.Telegram?.WebApp?.BackButton;
     this.telegram?.onClick(this.back);
     this.telegram?.show();
-    this.focusStart();
+    if (this.firstLantern && this.stock.includes('mushroom_lantern')) this.select('mushroom_lantern');
+    else this.focusStart();
   },
   beforeUnmount() {
     this.disposed = true;
