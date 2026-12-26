@@ -1764,6 +1764,8 @@ test('[11-C] Thalla identity is shared by both rendered prompts', () => {
   const { style } = JSON.parse(fs.readFileSync(path.join(path.dirname(homeFieldPromptsPath), 'home-field-style-anchor.json')));
   assert.ok(recovery.portraitPrompt.includes(style.chibiFit));
   assert.ok(recovery.portraitPrompt.includes(identity));
+  assert.ok(recovery.portraitPrompt.includes('docs/design-requirements.md §§10-E, 11'));
+  assert.ok(recovery.portraitPrompt.includes('docs/home-field-chibi-style-reference.md#silhouette-review'));
   assert.match(recovery.portraitPrompt, /transparent_background: true/);
   assert.doesNotMatch(queue.stdout, /#ff00ff|--chroma-key|transparent_background: false/i);
   assert.deepEqual(recovery.referenced_image_paths, [
@@ -1945,6 +1947,11 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
     assert.match(output, /surface patterns fixed to the same landmarks/, hero);
     assert.ok(output.includes(entry.identity), hero);
     assert.ok(output.includes(entry.chibi), hero);
+    assert.ok(output.includes(chibiIdentity(hero)), hero);
+    if (hero === 'thalla') {
+      assert.match(output, /concept B governs chibi proportions.*rounded head about half.*short legs.*youthful silhouette/);
+      assert.match(output, /gold sprig on each visible boot front/);
+    }
     if (hero === 'lomie') {
       assert.match(output, /oval openings.*milky white.*subtle glow.*escaping spores/);
       assert.match(output, /same asymmetric cap pattern.*fixed relative to the dome.*three elongated pale openings and four small round white spots/);
@@ -1955,7 +1962,7 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
     assert.ok(entry.identity.includes(color + ' eyes'), hero);
     assert.match(output, /Open both with view_image.*Stop if either/);
     assert.doesNotMatch(output, /adult|optional second image|previous-best|squat body|tiny body|text-only|no visible hair|cap-as-biology/i);
-    if (hero === 'thalla') assert.match(output, /B is selected.*Skip three new concepts.*A explains neutral proportions.*C expression/);
+    if (hero === 'thalla') assert.match(output, /B is selected.*Skip three new concepts.*B governs Thalla’s drawing and proportions.*C guides expression/);
     else {
       assert.match(output, /Never copy Thalla.*lantern.*three concepts/);
       assert.doesNotMatch(output, /golden eyes|short white hair|personal lantern|thalla_chibi|write the app-facing PNG|thalla-stage1-chibi-proof/);

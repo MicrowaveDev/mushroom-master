@@ -12,6 +12,31 @@ For a sketch, interaction study or gallery, decide which renderer the image repr
 
 The reference image for **generation** and the atlas for **display** have different jobs. Thalla’s B concept still governs drawing. ART-Q2 C governs local display. These preview checks grant no production approval.
 
+## Silhouette review
+
+Apply this check to each short study as well as a full sheet. Keep the field character’s apparent age and proportions when deriving battle poses.
+
+1. **Coordinator.** Give the artist and independent reviewer the same hero ID, skin, [profile](../app/shared/character-styles/), [design §§10-E and 11](design-requirements.md), selected concept and approved same-view comparison frame with paths and hashes. For Thalla use B for proportions and ART-Q2 C for the in-game silhouette (frame 24, zero-based, facing right). The expression concept C is a different file. The comparison atlas stays out of the generation attachments.
+2. **Artist.** Even for a hand-written pose study, include the field appearance text from [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json) and the hero profile before motion instructions. Preserve the elevated camera in side views. Use the portrait for identity and colors. Prefer a shorter step if a pose stretches the body. Save the exact request, ordered attachments, hashes, raw RGBA and same-scale comparison.
+3. **Reviewer.** Reopen the inputs, comparison frame and raw result. Compare crown to chin against crown to planted sole in the closest upright pose at equal visible heights of 76, 80 and 92 CSS px. Exclude ears above the crown, held items, shadow and padding. Compare cheek shape, eyes, neck, torso and leg length. Check every pose for a change in apparent age. For Thalla, B and ART-Q2 C give roughly 36–38 px of head at 80 px. This is a visual guide. Foreshortening and poses affect measurements. A convincingly older or elongated figure fails even if the ratio is close.
+4. **Report.** Give evidence for each of silhouette and face, pattern continuity, and motion. Mark untested items explicitly. A missing comparison blocks acceptance. Mark visible drift `needs_regen` before making more directions or heroes. Retain the useful motion observations. A short study never grants production approval.
+
+### Manual pose prompt
+
+For a local field study, run this from the product root with the actual hero ID. Paste the output **into the image prompt**, then append only the pose and layout instructions. Keep the references and visual rules together. The image model cannot inspect local Markdown. Production sheets still follow the queue.
+
+```sh
+node --input-type=module - thalla <<'JS'
+import fs from 'node:fs';
+import { chibiIdentity } from './app/scripts/lib/home-field-portrait.js';
+const {style} = JSON.parse(fs.readFileSync('app/shared/home-field/home-field-style-anchor.json', 'utf8'));
+if (!style.chibiFit) throw Error('Missing chibiFit');
+console.log(chibiIdentity(process.argv[2]), style.chibiFit);
+JS
+```
+
+For a combat study retain the design references, identity, silhouette and marking rules. Replace field movement, camera and export instructions with the agreed arena pose, view and 128 px export. Before calling the tool, check the exact prompt against the applicable output. Set `transparent_background: true` on the call. The reviewer compares the saved request with the output and checks the actual attachments. Missing references, abbreviated rules or conflicting pose directions require correction before proceeding.
+
 ## Pattern continuity
 
 Apply [§10-E](design-requirements.md#10-group-consistency-rules) to field and combat. Before generation, identify one reference for each skin and view. Record its path, SHA-256 and the order of distinctive spots, holes, stripes or embroidery relative to fixed landmarks. For Lomië compare the [idle cap](reference/home-field/lomie-cap.png) with each visible surface, including during recoil. Use this crop for visual QA. Preserve the required portrait and concept input order in the field pipeline.
@@ -20,7 +45,7 @@ Show the idle frame beside each pose at native resolution and enlarged. Then pla
 
 ## Field-only contract
 
-Thalla, Lomie, Axilin, Kirt, Morga and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected [hero profile](../app/shared/character-styles/). Use the game portrait for likeness and apply recorded design corrections such as [Lomie’s luminous cap openings](design-requirements.md#6-lomië-requirements). Apply [§11](design-requirements.md#11-home-field-chibi-requirements) only on the field.
+Thalla, Lomie, Axilin, Kirt, Morga and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected [hero profile](../app/shared/character-styles/). Use the game portrait for likeness and apply recorded design corrections such as [Lomie’s luminous cap openings](design-requirements.md#6-lomië-requirements). The grid and walk cycle in [§11](design-requirements.md#11-home-field-chibi-requirements) apply only to the field. Derived combat poses preserve the same apparent age, proportions and markings but use the [arena export contract](arena-plan.md#arena-2--боевые-тайлы) with 128 px cells.
 
 Soft hand-drawn elevated 2.5D field chibi with childlike features, a youthful rounded face and expressive eyes in the hero’s own portrait color. Head about half the visible height, overall width roughly 60–65% of height excluding accessories (guides only). Slim body, visible waist, readable arms and both legs, planted feet, simple masses and a warm dark outline. Target 80 CSS px visible height on mobile, check 76–92 CSS px with 64x64 frames. The temporary 52px mushroom sets no scale. Preserve age and appearance outside Home Field.
 

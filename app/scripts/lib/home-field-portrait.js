@@ -25,7 +25,7 @@ export function portraitInstructions(hero, inputs = portraitInputs(hero)) {
     `Portrait first and mandatory (SHA-256 ${inputs.sha256[0]}), mandatory second image (SHA-256 ${inputs.sha256[1]}).`,
     `referenced_image_paths = ${JSON.stringify(inputs.referenced_image_paths)}`,
     hero === 'thalla'
-      ? 'B is selected. Skip three new concepts. A explains neutral proportions and C expression only. Check the selected still on the field before the 8x4 sheet.'
+      ? 'B is selected. Skip three new concepts. B governs Thalla’s drawing and proportions. A is for other heroes. C guides expression only. Check the selected still on the field before the 8x4 sheet.'
       : 'Use image two (A) for neutral proportions and drawing style only. Never copy Thalla’s identity, hair, colors, costume or lantern. When unlocked compare three concepts on the field before selection.',
     'Follow docs/home-field-chibi-style-reference.md. Independent review of stills and motion is required. Obtain human approval of the exact sheet before promotion.'
   ];
@@ -40,5 +40,9 @@ export function chibiIdentity(hero, root = repoRoot) {
   if (profile.id !== hero || [profile.identity, profile.chibi].some(text => typeof text !== 'string' || !text.trim())) {
     throw new Error(`Expected style for ${hero} with identity and chibi details in ${file}`);
   }
-  return [profile.identity.trim(), profile.chibi.trim()].join(' ');
+  return [
+    'Design references (do not render text): docs/design-requirements.md §§10-E, 11 and docs/home-field-chibi-style-reference.md#silhouette-review.',
+    `Hero reference: app/shared/character-styles/${hero}.json.`,
+    profile.identity.trim(), profile.chibi.trim()
+  ].join(' ');
 }
