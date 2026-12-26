@@ -35,7 +35,38 @@ async function setup(page, request, overrides = {}, hero = 'thalla') {
   const urls = [];
   page.on('request', r => urls.push(r.url()));
   page.on('pageerror', error => console.error('Page error', error.message));
-  return urls;
+  return { urls, sessionKey: user.sessionKey };
+}
+
+async function setupActive(page, request, config) {
+  const session = await setup(page, request, config);
+  const run = await api(request, session.sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
+  return { ...session, runId: run.id };
+}
+
+const starts = urls => urls.filter(url => new URL(url).pathname === '/api/game-run/start');
+
+async function startRun(page, button) {
+  const started = page.waitForResponse('**/api/game-run/start');
+  await button.click();
+  const response = await started;
+  expect(response.ok()).toBe(true);
+  const { data } = await response.json();
+  await waitForPrepReady(page);
+  await expect(page).toHaveURL(`/game-run/${data.id}`);
+  return data.id;
+}
+
+async function resume(page, request, { sessionKey, urls, runId }, expectedStarts = 0) {
+  expect(runId).toBeTruthy();
+  await expect(page.getByTestId('home-start-run')).toHaveCount(0);
+  await page.getByTestId('home-resume-run').click();
+  await waitForPrepReady(page);
+  await expect(page).toHaveURL(`/game-run/${runId}`);
+  const fresh = await api(request, sessionKey, '/api/bootstrap');
+  expect(fresh.activeGameRun.id).toBe(runId);
+  expect(fresh.activeGameRuns.map(run => run.id)).toEqual([runId]);
+  expect(starts(urls)).toHaveLength(expectedStarts);
 }
 
 async function classic(page, reason) {
@@ -45,7 +76,6 @@ async function classic(page, reason) {
   await expect(page.getByTestId('home-screen')).toBeVisible({ timeout: 6800 });
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.locator('canvas')).toHaveCount(0);
-  await page.getByTestId('home-start-run').click({ trial: true, timeout: 3000 });
   const logs = await page.evaluate(() => window.logs.map(([event, data, time]) => [event, data, time - (window.start ?? time)]));
   console.log('classic', logs);
   expect(logs.map(row => row.slice(0, 2))).toEqual(reason ? [['home_field_fallback', { reason }]] : []);
@@ -57,15 +87,41 @@ for (const [name, config] of Object.entries({
   disabled: { enabled: false }, forced: { enabled: false, forceFallback: true }, unsupported: { renderer: 'other' }
 })) {
   test('[Req 15-L] pre-import ' + name, async ({ page, request }) => {
-    const urls = await setup(page, request, config);
+    const active = await setupActive(page, request, config);
     await page.goto('/home');
     await classic(page, name === 'forced' ? 'forced' : null);
-    expect(urls.some(url => engine.test(url))).toBe(false);
+    expect(active.urls.some(url => engine.test(url))).toBe(false);
+    await resume(page, request, active);
   });
 }
 
+test('[Req 15-L] forced fallback without an active run starts once from classic', async ({ page, request }) => {
+  const session = await setup(page, request, { forceFallback: true });
+  await page.goto('/home');
+  await classic(page, 'forced');
+  expect(session.urls.some(url => engine.test(url))).toBe(false);
+  const runId = await startRun(page, page.getByTestId('home-start-run'));
+  expect(starts(session.urls)).toHaveLength(1);
+  const fresh = await api(request, session.sessionKey, '/api/bootstrap');
+  expect(fresh.activeGameRun.id).toBe(runId);
+});
+
+test('[Req 15-L] forced rollback after field start resumes the same run', async ({ page, request }) => {
+  const config = { enabled: true };
+  const session = await setup(page, request, config);
+  await page.goto('/home');
+  await ready(page);
+  const runId = await startRun(page, page.getByTestId('field-action'));
+  config.forceFallback = true;
+  const before = session.urls.length;
+  await page.goto('/home');
+  await classic(page, 'forced');
+  expect(session.urls.slice(before).some(url => engine.test(url))).toBe(false);
+  await resume(page, request, { ...session, runId }, 1);
+});
+
 test('[Req 15-A] [Req 15-E] fresh empty roster and picker', async ({ page, request }) => {
-  const urls = await setup(page, request, {}, null);
+  const { urls } = await setup(page, request, {}, null);
   await page.goto('/home');
   await ready(page);
   await expect(page.locator('.field-empty')).toBeVisible();
@@ -76,7 +132,7 @@ test('[Req 15-A] [Req 15-E] fresh empty roster and picker', async ({ page, reque
 });
 
 test('[Req 15-A] [Req 15-K] only approved roster selection can reopen', async ({ page, request }) => {
-  const urls = await setup(page, request);
+  const { urls } = await setup(page, request);
   await page.goto('/home');
   await ready(page);
   await page.getByTestId('gate-arena').click();
@@ -91,6 +147,7 @@ test('[Req 15-A] [Req 15-K] only approved roster selection can reopen', async ({
   urls.length = 0;
   await page.reload();
   await classic(page);
+  await expect(page.getByTestId('home-start-run')).toBeEnabled();
   expect(urls.some(url => engine.test(url))).toBe(false);
   await page.locator('.home-mushroom-row').nth(index).click();
   await ready(page);
@@ -102,7 +159,7 @@ for (const [name, failure] of Object.entries({
   corrupt: /spritesheet\.png\?/, gate: /arena_mushroom_arch\.png\?/, hero: /spritesheet\.png\?/, grass: /grass_base_01\.png\?/, renderer: null
 })) {
   test('[Req 15-L] recover from ' + name, async ({ page, request }) => {
-    await setup(page, request, name === 'schema' ? { mapVersion: 'invalid' } : {});
+    const active = await setupActive(page, request, name === 'schema' ? { mapVersion: 'invalid' } : {});
     if (failure) await page.route(failure, route => {
       if (name === 'malformed') return route.fulfill({ json: {} });
       if (name === 'corrupt') return route.fulfill({ contentType: 'image/png', body: 'not an image' });
@@ -111,12 +168,13 @@ for (const [name, failure] of Object.entries({
     if (name === 'renderer') await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
     await page.goto('/home');
     await classic(page, name === 'renderer' ? 'webgl' : name === 'schema' ? 'schema' : 'atlas');
+    await resume(page, request, active);
   });
 }
 
 for (const late of ['import', 'image']) {
   test('[Req 15-L] single startup deadline and late ' + late, async ({ page, request }) => {
-    await setup(page, request);
+    const active = await setupActive(page, request);
     const release = Promise.withResolvers();
     let pending = false;
     const pattern = late === 'import' ? engine : /spritesheet\.png\?/;
@@ -146,6 +204,7 @@ for (const late of ['import', 'image']) {
     await expect.poll(() => host.evaluate(el => !el.querySelector('canvas') && !el.fieldGame?.loop.running)).toBe(true);
     if (late === 'import') expect(await host.evaluate(el => !!el.fieldGame)).toBe(false);
     await classic(page, 'timeout');
+    await resume(page, request, active);
   });
 }
 
@@ -170,7 +229,8 @@ test('[Req 15-L] missing decoration once on Canvas', async ({ page, request }) =
 
 for (const [size, viewport] of Object.entries(sizes)) {
   test('[Req 15-B] [Req 15-L] versioned field and working classic ' + size, async ({ page, request }) => {
-    const urls = await setup(page, request);
+    const session = await setup(page, request);
+    const { urls } = session;
     await page.setViewportSize(viewport);
     await page.goto('/home');
     await ready(page);
@@ -203,14 +263,12 @@ for (const [size, viewport] of Object.entries(sizes)) {
     await classic(page, 'atlas');
     await assertImagesLoaded(page);
     const start = page.getByTestId('home-start-run');
+    await start.scrollIntoViewIfNeeded();
     await expect(start).toBeInViewport({ ratio: 1 });
     await captureScreenshot(page, shots, size + '-classic.png', { description: 'Classic after missing gate' });
-    await start.click();
-    await waitForPrepReady(page);
+    const runId = await startRun(page, start);
     await page.goto('/home');
-    await page.waitForFunction(() => window.logs.some(([event]) => event === 'home_field_fallback'), null, { timeout: 6800 });
-    await expect(page.getByTestId('home-resume-run')).toBeVisible();
-    await page.getByTestId('home-resume-run').click();
-    await waitForPrepReady(page);
+    await classic(page, 'atlas');
+    await resume(page, request, { ...session, runId }, 1);
   });
 }
