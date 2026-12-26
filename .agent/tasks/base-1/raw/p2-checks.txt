@@ -1,0 +1,11 @@
+  ✓  1 tests/game/home-field-camera.spec.js:15:1 › [Req 15-B] historical cover zoom loses both entrances in portrait (3ms)
+  ✓  2 tests/game/home-field-camera.spec.js:160:1 › [Req 15-B] [Req 15-J] [Req 15-R2] gates, labels and pointer alignment survive rotation and locale (20.5s)
+  ✓  3 tests/game/home-field-estate.spec.js:68:3 › [Req 15-B/H/I/R2] walk to the estate and back at 348 (2.0s)
+  ✓  4 tests/game/home-field-estate.spec.js:68:3 › [Req 15-B/H/I/R2] walk to the estate and back at 390 (20.5s)
+  ✓  5 tests/game/home-field-estate.spec.js:68:3 › [Req 15-B/H/I/R2] walk to the estate and back at 1440 (22.0s)
+  ✓  6 tests/game/home-field-estate.spec.js:147:1 › [Req 15-D/J/M] locked shortcut and menu preserve yard position (1.8s)
+  ✓  7 tests/game/home-field-estate.spec.js:210:1 › [Req 15-B] compare first render and walking frames with and without the path (4.6s)
+  7 passed (1.3m)
+✓ built in 448ms
+home-field validation: PASS
+✓ built in 1.30s

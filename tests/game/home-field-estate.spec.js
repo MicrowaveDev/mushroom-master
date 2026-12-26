@@ -158,6 +158,29 @@ test('[Req 15-D/J/M] locked shortcut and menu preserve yard position', async ({ 
   for (const gate of crossing.gates) expect(gate.error).toBeLessThan(0.05);
   await captureScreenshot(page, raw, '390-crossing.png', { description: 'Both gates at the previous right boundary' });
   await fs.writeFile(path.join(raw, 'crossing.json'), JSON.stringify(crossing, null, 2));
+
+  const entry = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1464, y: 704 }));
+  await page.touchscreen.tap(entry.x, entry.y);
+  await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x)).toBeCloseTo(1464, 1);
+  await expect(journey).toHaveAccessibleName('Путешествие · Скоро');
+  await expect(journey.locator('span')).toBeInViewport({ ratio: 1 });
+  const entrance = await sample(stage);
+  const archBox = await journey.boundingBox();
+  const caption = await journey.locator('span').boundingBox();
+  expect(archBox.x).toBeLessThan(0);
+  expect(caption.x).toBeGreaterThanOrEqual(0);
+  expect(entrance.gates.find(g => g.id === 'journey').error).toBeLessThan(0.05);
+  expect(await page.evaluate(({ x, y, width, height }) =>
+    document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.field-gate')?.dataset.gate,
+  archBox)).toBe('journey');
+  await captureScreenshot(page, raw, '390-entrance.png', { description: 'Journey caption at the estate entrance' });
+  await fs.writeFile(path.join(raw, 'entrance.json'), JSON.stringify({ ...entrance, archBox, caption }, null, 2));
+  await journey.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(journey).toBeFocused();
+  expect((await sample(stage)).foot).toEqual(entrance.foot);
+
   await page.keyboard.down('ArrowRight');
   await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x)).toBe(1992);
   await page.keyboard.up('ArrowRight');

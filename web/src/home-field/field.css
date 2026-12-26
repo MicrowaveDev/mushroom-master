@@ -53,6 +53,9 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 
 .field-gate span {
+  /* The arch can still be active while its left side leaves the viewport.
+     Clamp only the caption, using its own localized width. */
+  translate: max(0px, calc(50% + var(--fl) - var(--gate-center))) 0;
   position: absolute;
   top: 100%;
   white-space: nowrap;
