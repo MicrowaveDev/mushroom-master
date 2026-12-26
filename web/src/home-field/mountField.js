@@ -65,7 +65,7 @@ export async function prepareField(config, hero, signal, expanded = false) {
   let art;
   if (import.meta.env.MODE === 'home-field-test' && expanded && hero === 'thalla' && window.estateArt === true) {
     art = await import('./base/art.js');
-    art.prepare(objects, atlas);
+    art.prepare(atlas);
   }
   return { map, art, atlas, suffix, terrain, objects, critical, signal };
 }
@@ -137,8 +137,8 @@ class Meadow extends Phaser.Scene {
         continue;
       }
       if (!obj.hotspotId) {
-        const size = obj.id.startsWith('bush') ? 330 : obj.id.startsWith('sprout') ? 110 : obj.assetId === marker ? 118 : 184;
-        const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, obj.y > 800 ? 0.68 : 0.5)
+        const size = obj.size ?? (obj.id.startsWith('bush') ? 330 : obj.id.startsWith('sprout') ? 110 : obj.assetId === marker ? 118 : 184);
+        const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, obj.size ? 1 : obj.y > 800 ? 0.68 : 0.5)
           .setDisplaySize(size, size).setDepth(obj.y).setName(obj.id);
         props.push({ prop, y: obj.y });
         if (obj.id.startsWith('sprout')) sprouts.push(prop);
@@ -223,7 +223,8 @@ class Meadow extends Phaser.Scene {
       const view = this.view;
       const targets = gates.map(({ sprite, labelKey }) => ({
         id: sprite.name, labelKey, ...view.bounds(sprite.getBounds())
-      })).filter(g => !view.travel || g.x + g.width / 2 >= view.area.x);
+      })).filter(g => !map.camera.followFrom ||
+        (g.x + g.width / 2 >= view.area.x && g.y + g.height / 2 >= view.area.y));
       this.game.events.emit('field-layout', targets, cue);
     };
     this.events.on('update', (_, delta) => {
@@ -235,7 +236,7 @@ class Meadow extends Phaser.Scene {
       walk.update(reduced ? Infinity : walkDelta, this.view);
       if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
-      if (!this.game.editing && this.view.follow(walk.foot.x)) {
+      if (!this.game.editing && this.view.follow(walk.foot.x, walk.foot.y)) {
         const { focus } = this.view;
         this.cameras.main.centerOn(focus.x, focus.y);
         effects.positionVeil(this.view);
@@ -244,6 +245,11 @@ class Meadow extends Phaser.Scene {
       paint(walkDelta, !reduced && moved && !!walk.target, reduced);
       effects.update(delta, reduced, elapsed, moved || !!walk.target);
     });
+    let editCenter;
+    function frameCenter(view) {
+      const { x, y, width, height } = view.area;
+      return view.invert({ x: x + width / 2, y: y + height / 2 });
+    }
     const layout = ({ width, height }) => {
       const rect = play.getBoundingClientRect();
       const host = field.getBoundingClientRect();
@@ -258,11 +264,8 @@ class Meadow extends Phaser.Scene {
         x: frame.x - host.x, y: frame.y - host.y, width: frame.width, height: frame.height
       }, map, plot) : normal;
       this.cameras.main.setZoom(view.zoom);
-      ground(width + view.travel, height, view);
-      shade(width + view.travel, height, view);
-      view.follow(frame ? Infinity : walk.foot.x);
-      this.cameras.main.centerOn(view.focus.x, view.focus.y);
-      effects.layout(view);
+      ground(width + view.travel, height + view.travelY, view);
+      shade(width + view.travel, height + view.travelY, view);
       for (const { prop, y } of props) prop.setY(view.worldY(y)).setDepth(view.worldY(y));
       const gap = normal.project(map.spawn).y - Math.max(...gates.map(g => normal.bounds(g.sprite.getBounds()))
         .map(b => b.y + b.height));
@@ -271,6 +274,15 @@ class Meadow extends Phaser.Scene {
       const headRoom = normal.project(map.walkBounds).y - area.y;
       draftScale = Math.min(80 / 56, sideRoom / 48, headRoom / 62,
         (gap - (compact ? 4 : 26)) / 62) / view.zoom;
+      if (frame) {
+        view.center(editCenter || { x: 1832, y: map.spawn.y });
+        editCenter = frameCenter(view);
+      } else {
+        editCenter = null;
+        view.follow(walk.foot.x, walk.foot.y);
+      }
+      this.cameras.main.centerOn(view.focus.x, view.focus.y);
+      effects.layout(view);
       if (yard) {
         const bounds = yard.layout();
         if (frame) this.game.events.emit('base-layout', bounds);
@@ -292,6 +304,14 @@ class Meadow extends Phaser.Scene {
     };
     if (yard) {
       this.game.yard = yard;
+      this.game.pan = (dx, dy) => {
+        if (!this.game.editing || !this.view.pan(dx, dy)) return;
+        editCenter = frameCenter(this.view);
+        const { focus } = this.view;
+        this.cameras.main.centerOn(focus.x, focus.y);
+        effects.positionVeil(this.view);
+        this.game.events.emit('base-layout', yard.bounds());
+      };
       this.game.edit = editing => {
         this.game.events.emit('field-covered');
         this.game.editing = editing;
@@ -417,6 +437,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
   }
   return { dispose, cover,
     edit: editing => game.edit(editing),
+    pan: (dx, dy) => game.pan(dx, dy),
     preview: p => game.yard.preview(p),
     guide: visible => game.yard?.guide(visible),
     apply: placements => game.yard.apply(placements),

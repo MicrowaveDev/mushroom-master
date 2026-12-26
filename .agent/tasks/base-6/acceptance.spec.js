@@ -8,17 +8,20 @@ import { open } from '../../../tests/game/home-base-fixture.js';
 import { useEstateArt } from '../../../tests/game/home-base-art.js';
 import { captureScreenshot } from '../../../tests/game/screenshot-capture.js';
 
-const raw = process.env.BASE6_DEMO === '1' ? 'tmp/base6-demo' : import.meta.dirname + '/raw';
+const wide = process.env.PLAYWRIGHT_TEST_BACKEND_PORT === '23818';
+const port = wide ? 23818 : 23809;
+const raw = wide ? import.meta.dirname + '/../base-8b/raw/recovery'
+  : process.env.BASE6_DEMO === '1' ? 'tmp/base6-demo' : import.meta.dirname + '/raw';
 const lamp = 'mushroom_lantern';
 const house = 'mushroom_house';
 const endpoint = '/api/home-base';
 let server;
 
 test.beforeAll(async () => {
-  if (process.env.SQLITE_STORAGE !== 'tmp/playwright-e2e-23809.sqlite' || process.env.DATABASE_URL !== '' ||
-      process.env.PLAYWRIGHT_TEST_BACKEND_PORT !== '23809') throw Error('Require isolated SQLite');
+  if (process.env.SQLITE_STORAGE !== `tmp/playwright-e2e-${port}.sqlite` || process.env.DATABASE_URL !== '' ||
+      process.env.PLAYWRIGHT_TEST_BACKEND_PORT !== String(port)) throw Error('Require isolated SQLite');
   process.env.NODE_ENV = 'test-sqlite';
-  server = (await createApp()).listen(23809, '127.0.0.1');
+  server = (await createApp()).listen(port, '127.0.0.1');
   await once(server, 'listening');
 });
 test.afterAll(async () => {
@@ -53,7 +56,7 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
     await expect(ui('status')).toHaveText('Сохранено');
   };
   await tap('open');
-  await save(lamp, 'cell-4', 'place');
+  await save(lamp, 'cell-6', 'place');
   await save(house, 'cell-1', 'place');
   await tap('back');
   await reload();
@@ -64,7 +67,7 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
   await shot('overlap', 'House would cover the lamp');
   await page.evaluate(() => window.nativeBack());
   expect((await read()).revision).toBe(2);
-  await save('cell-4', 'store');
+  await save('cell-6', 'store');
   await save('cell-2', 'move', 'cell-0', 'place');
   await save('cell-0', 'store');
   await tap('back');
@@ -73,10 +76,10 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
   await tap('open');
   await shot('stock', 'Both items available after reload');
   await save(house, 'cell-0', 'place');
-  await save(lamp, 'cell-7', 'place');
+  await save(lamp, 'cell-9', 'place');
   const saved = await read();
   expect(saved).toMatchObject({ revision: 7, introduced: true, placements: [
-    { objectId: house, col: 0, row: 0 }, { objectId: lamp, col: 3, row: 1 }
+    { objectId: house, col: 6, row: 0 }, { objectId: lamp, col: 9, row: 1 }
   ] });
   await tap('back');
 
@@ -100,7 +103,7 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
       expect(data).not.toHaveProperty('homeBase');
       for (const method of ['GET','PUT']) {
         const response = await request.fetch(endpoint, { method, headers: { 'X-Session-Key': sessionKey },
-          data: method === 'PUT' ? { mapVersion: 1, expectedRevision: 7, placements: [], introduced: true } : undefined });
+          data: method === 'PUT' ? { mapVersion: 2, expectedRevision: 7, placements: [], introduced: true } : undefined });
         expect(response.status()).toBe(status);
       }
     } else {
@@ -112,7 +115,7 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
     await expect(page.getByTestId('gate-journey')).toHaveAccessibleName('Путешествие · Скоро');
     await expect(page.getByTestId('gate-arena')).toBeVisible();
     const map = await stage.evaluate(el => el.fieldGame.fieldAssets.map.world.width);
-    expect(map).toBe(status ? 1792 : 2048);
+    expect(map).toBe(status ? 1792 : 2560);
     // The arrival animation can compress the frame by 4% for up to 1.6 s.
     await page.waitForFunction(() => performance.now() - window.renderedAt > 1600);
     await expect.poll(() => stage.evaluate(el => {
@@ -146,9 +149,9 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
   process.env.HOME_BASE_PILOT = '0';
   await check('disabled', 403);
   process.env.HOME_BASE_PILOT = '1';
-  await query('UPDATE player_home_state SET map_version=2 WHERE player_id=$1', [before.player.id]);
+  await query('UPDATE player_home_state SET map_version=3 WHERE player_id=$1', [before.player.id]);
   await check('future', 409);
-  await query('UPDATE player_home_state SET map_version=1 WHERE player_id=$1', [before.player.id]);
+  await query('UPDATE player_home_state SET map_version=2 WHERE player_id=$1', [before.player.id]);
   await check('restored', 0);
   for (const row of report) {
     expect(row.foot).toEqual(report[0].foot);

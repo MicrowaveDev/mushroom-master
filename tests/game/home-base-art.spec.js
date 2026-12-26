@@ -6,7 +6,7 @@ import { captureScreenshot } from './screenshot-capture.js';
 import { open } from './home-base-fixture.js';
 import { useEstateArt } from './home-base-art.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/base-4/raw');
+const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw/art');
 const lamp = 'mushroom_lantern';
 const house = 'mushroom_house';
 test.skip(process.env.HOME_BASE_ART !== '1', 'Local ART-P and ART-Q files required');
@@ -22,7 +22,7 @@ async function visit(page, request, width, height) {
 
 async function furnish(ui) {
   await ui('open').tap();
-  for (const [id, cell] of [[lamp, 4], [house, 1]]) {
+  for (const [id, cell] of [[lamp, 6], [house, 1]]) {
     await ui(id).tap();
     await ui('cell-' + cell).tap();
     await ui('place').tap();
@@ -63,34 +63,60 @@ for (const [width, height] of [[348,620],[390,844],[1440,900]]) {
     await shot('editor');
     await ui('back').tap();
     const results = {};
-    for (const [i, x] of [1794,1530].entries()) {
-      for (const [side, y] of [['behind', i ? 462 : 366], ['front', 624]]) {
+    for (const [i, x] of [1760,1544].entries()) {
+      for (const [side, y] of [['behind', i ? 504 : 366], ['front', 720]]) {
         const name = (i ? 'lamp-' : 'house-') + side;
         const state = results[name] = await pose(stage, x, y);
         expect(state.frame).toBe(128);
         expect(state.origin).toBe(62 / 64);
         expect(state.shadow).toBeCloseTo(state.foot);
         expect(state.depth > state.props[i].depth).toBe(side === 'front');
-        expect(state.props[i].height).toBeCloseTo((i ? 56 : 100) * Math.max(1, state.zoom / 0.54));
+        expect(state.props[i].height).toBeCloseTo(Math.max(i ? 56 : 100, (i ? 107 * 226 / 184 : 276 * 444 / 482) * state.zoom));
         expect(state.props[i].light).toBeGreaterThan(0);
         await shot(name);
         if (width === 390 && name === 'house-front') {
           const before = await frame();
-          await page.touchscreen.tap(290, 315); // Window inside transparent C padding.
+          const [window, hair] = await stage.evaluate(el => {
+            const { children, view, textures } = el.fieldGame.scene.scenes[0];
+            const hero = children.getByName('player');
+            const building = children.getByName('mushroom_house');
+            const { x, y, width, height } = view.bounds(hero.getBounds());
+            const left = Math.ceil(x);
+            const top = Math.ceil(y);
+            const samples = [[], []];
+            // Choose actual transparent padding and opaque hair over
+            // solid pixels of the house, away from antialiased edges.
+            for (let j = top + 16; j < top + height / 2; j++) {
+              for (let i = left + 4; i < left + width / 2; i++) {
+                const px = (i - view.origin.x) / view.zoom;
+                const py = (j - view.origin.y) / view.zoom;
+                const u = Math.floor((px - hero.x) / hero.scaleX + hero.displayOriginX);
+                const v = Math.floor((py - hero.y) / hero.scaleY + hero.displayOriginY);
+                const a = textures.getPixelAlpha(u, v, hero.texture.key, hero.frame.name);
+                const b = textures.getPixelAlpha(Math.floor((px - building.x) / building.scaleX + 241),
+                  Math.floor((py - building.y) / building.scaleY + 444), 'mushroom_house', 'visible');
+                if (b > 200 && (a === 0 || a > 240)) samples[Number(a > 0)].push([i, j]);
+              }
+            }
+            return samples.map(points => points[Math.floor(points.length / 2)]);
+          });
+          expect(window).toBeDefined();
+          expect(hair).toBeDefined();
+          await page.touchscreen.tap(...window);
           await expect(page.getByTestId('journal-Overview')).toBeVisible();
           await page.keyboard.press('Escape');
           await expect(page.locator('dialog')).not.toBeVisible();
           expect(await frame()).toEqual(before);
-          await page.touchscreen.tap(324, 315); // Hair over the same house.
+          await page.touchscreen.tap(...hair);
           await expect(page.getByTestId('journal-Overview')).toHaveCount(0);
           expect((await frame()).paused).toBe(false);
           await stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.cancel('test'));
         }
       }
     }
-    results.approach = await pose(stage, 1620, 704);
+    results.approach = await pose(stage, 1620, 760);
     await shot('approach');
-    const state = results.plot = await pose(stage, 1870, 754);
+    const state = results.plot = await pose(stage, 1950, 754);
     await shot('plot');
     await writeFile(path.join(raw, width + '-state.json'), JSON.stringify(results, null, 2));
     const before = await frame();
@@ -180,7 +206,7 @@ test('[Req 15-B4] 60 seconds per density on phone and desktop', async ({ browser
   const { ui, sessionKey } = await visit(page, request, 390, 844);
   await ui('open').tap();
   const recordings = [];
-  for (const [density, id, cell] of [['sparse', lamp, 4], ['dense', house, 1]]) {
+  for (const [density, id, cell] of [['sparse', lamp, 6], ['dense', house, 1]]) {
     await ui(id).tap();
     await ui('cell-' + cell).tap();
     await ui('place').tap();

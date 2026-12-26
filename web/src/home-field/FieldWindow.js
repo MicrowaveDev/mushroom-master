@@ -65,6 +65,15 @@ export const FieldWindow = {
     this.telegram?.hide();
   },
   methods: {
+    // Reduced motion can open Journey between a gate tap and its synthetic click.
+    // Only a new press on this backdrop should dismiss the sheet.
+    backdropClick(event) {
+      if (this.top === 'journey' && event.target === event.currentTarget &&
+          event.detail && this.backdropPress !== event.currentTarget) {
+        event.stopImmediatePropagation();
+      }
+      this.backdropPress = null;
+    },
     sessionChanged(event) {
       if ((!event.key || event.key === 'sessionKey') && event.newValue !== this.state.sessionKey) this.closeStore();
     },
@@ -196,6 +205,7 @@ export const FieldWindow = {
   },
   template: `
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
+      @pointerdown.capture="backdropPress = $event.target" @click.capture="backdropClick"
       :class="{ 'journal-open': pages.some(p => p.name === 'profile'), 'field-large': book, 'prep-book': prep, 'field-index': top === 'menu' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
       <template #close><svg v-if="pages.length > 1" class="field-back" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">

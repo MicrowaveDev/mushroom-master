@@ -11,7 +11,25 @@ function fail(statusCode, message) {
   throw Object.assign(new Error(message), { statusCode });
 }
 
+// Keep the old 4×2 positions in the first four columns of the north wing.
+// Verify the old bounds and the third house column before shrinking it.
+// Normal v2 validation still checks shape, ownership, counts and overlaps.
+function fromV1(placements) {
+  if (!Array.isArray(placements) || placements.length > 3 || placements.some(p =>
+    !Number.isInteger(p?.col) || !Number.isInteger(p?.row) ||
+    p.col < 0 || p.col > 3 || p.row < 0 || p.row > 1)) return null;
+  const house = placements.find(p => p.objectId === 'mushroom_house');
+  if (house && (house.col > 1 || house.row !== 0 ||
+      placements.some(p => p !== house && p.col === house.col + 2))) return null;
+  return placements.map(p => ({ ...p, col: p.col + 6 }));
+}
+
 export async function readHomeBase(playerId, client, shop) {
+  const { state } = await loadHomeBase(playerId, client, shop);
+  return state;
+}
+
+async function loadHomeBase(playerId, client, shop) {
   if (!homeBaseEnabled()) fail(403, 'home_base_disabled');
   const { rows: [row] } = await query(
     `SELECT h.*, (SELECT SUM(mycelium) FROM player_mushrooms WHERE player_id = p.id) AS xp
@@ -21,7 +39,9 @@ export async function readHomeBase(playerId, client, shop) {
   if (!row) fail(403, 'home_base_unavailable');
   const level = Number(row.xp) >= 1 ? 1 : 0;
   const extras = shop && level ? { offer: await shop.offer(playerId, client) } : {};
-  if (row.player_id === null) return { mapVersion, revision: 0, introduced: false, placements: [], level, ...extras };
+  if (row.player_id === null) {
+    return { state: { mapVersion, revision: 0, introduced: false, placements: [], level, ...extras } };
+  }
 
   let placements;
   try {
@@ -29,12 +49,19 @@ export async function readHomeBase(playerId, client, shop) {
   } catch {
     fail(409, 'home_base_unreadable');
   }
+  const legacy = row.map_version === 1;
   const state = {
-    mapVersion: row.map_version, revision: row.revision, level, placements, ...extras,
+    mapVersion: legacy ? mapVersion : row.map_version, revision: row.revision, level, ...extras,
+    placements: legacy ? fromV1(placements) : placements,
     introduced: row.introduced === 1 ? true : row.introduced === 0 ? false : row.introduced
   };
   if (!validHomeBase(state) || state.revision < 1) fail(409, 'home_base_unreadable');
-  return state;
+  // GET and bootstrap only project. Preserve the exact old JSON, revision
+  // and tutorial flag in the same transaction as the first confirmed edit.
+  const backup = legacy ? JSON.stringify({
+    revision: row.revision, introduced: state.introduced, placements_json: row.placements_json
+  }) : null;
+  return { state, backup };
 }
 
 export async function saveHomeBase(playerId, input, shop) {
@@ -52,7 +79,7 @@ export async function saveHomeBase(playerId, input, shop) {
     if (dialect === 'postgres') {
       await client.query('SELECT id FROM players WHERE id = $1 FOR UPDATE', [playerId]);
     }
-    const current = await readHomeBase(playerId, client, shop);
+    const { state: current, backup } = await loadHomeBase(playerId, client, shop);
     if (!current.level) fail(403, 'home_base_locked');
     if (shop && !current.offer?.owned && input.placements.some(p => p.objectId === shop.id)) {
       fail(403, 'home_base_unowned');
@@ -68,10 +95,13 @@ export async function saveHomeBase(playerId, input, shop) {
          VALUES ($1, $2, $3, $4, $5)`, values
       );
     } else {
-      await client.query(
-        `UPDATE player_home_state SET revision = $3, introduced = $4, placements_json = $5
-         WHERE player_id = $1 AND map_version = $2`, values
+      const { rows } = await client.query(
+        `UPDATE player_home_state SET map_version = $2, revision = $3, introduced = $4,
+         placements_json = $5, v1_backup_json = COALESCE($6, v1_backup_json)
+         WHERE player_id = $1 AND map_version = $7 AND revision = $8 RETURNING revision`,
+        [...values, backup, backup ? 1 : mapVersion, current.revision]
       );
+      if (rows[0]?.revision !== revision) fail(409, 'home_base_conflict');
     }
     return { ...current, revision, introduced, placements: input.placements };
   });

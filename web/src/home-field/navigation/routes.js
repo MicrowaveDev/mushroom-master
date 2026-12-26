@@ -1,3 +1,4 @@
+import { grid, isPlotCell } from '../../../../app/shared/home-base/index.js';
 import { contact, inside } from '../../../../app/shared/home-field/geometry.js';
 
 export function clampPoint(p, bounds) {
@@ -11,11 +12,23 @@ export function firstHit(map, a, b) {
   return Math.min(...map.collision.map(rect => contact(a, b, rect)));
 }
 
+function inGlade(p) {
+  return isPlotCell(Math.floor((p.x - grid.x) / grid.w), Math.floor((p.y - grid.y) / grid.h));
+}
+
 // Most taps have line of sight. For a detour, flood the small local grid
 // then remove intermediate points only when the full sweep is clear.
 export function route(map, start, end) {
-  const clear = (a, b) => firstHit(map, a, b) > 1;
-  if (clear(start, end) || !clear(end, end)) return [end];
+  // A diagonal tap between the plot and spawn can skim an entrance.
+  // Plan around its exact trigger, without changing collision or entry
+  // detection for steering, deliberate gate taps or leaving a gate.
+  const avoid = map.camera?.followFrom && (inGlade(start) || inGlade(end))
+    ? map.hotspots.filter(g => !inside(start, g.rect) && !inside(end, g.rect)) : [];
+  const crossesGate = (a, b) => avoid.some(g => contact(a, b, g.rect, 0) <= 1);
+  const clear = (a, b) => !crossesGate(a, b) && firstHit(map, a, b) > 1;
+  const blocked = () => crossesGate(start, end) ? [] : [end];
+  if (clear(start, end)) return [end];
+  if (!clear(end, end)) return blocked();
   const step = 32;
   const queue = [{ x: start.x, y: start.y }];
   const seen = new Set();
@@ -35,5 +48,5 @@ export function route(map, start, end) {
       queue.push(next);
     }
   }
-  return [end]; // Unreachable destination stops at first contact.
+  return blocked(); // Stop at first contact unless that would enter a gate.
 }

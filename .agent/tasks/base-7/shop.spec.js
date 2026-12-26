@@ -11,7 +11,8 @@ import { useEstateArt } from '../../../tests/game/home-base-art.js';
 import { captureScreenshot } from '../../../tests/game/screenshot-capture.js';
 import { endpoint, isolated, simulator } from './simulator.js';
 
-const raw = import.meta.dirname + '/raw';
+const port = Number(process.env.PLAYWRIGHT_TEST_BACKEND_PORT);
+const raw = import.meta.dirname + (port === 23818 ? '/../base-8b/raw/store' : '/raw');
 const id = 'oyster_bench';
 const order = { id, price: 5 };
 const demo = process.env.BASE7_DEMO === '1';
@@ -21,7 +22,7 @@ let server;
 test.beforeAll(async () => {
   process.env.NODE_ENV = 'test-sqlite';
   if (!isolated()) throw Error('Require isolated SQLite');
-  server = (await createApp({ testHomeShop: simulator })).listen(23810, '127.0.0.1');
+  server = (await createApp({ testHomeShop: simulator })).listen(port, '127.0.0.1');
   await once(server, 'listening');
 });
 test.afterAll(async () => {
@@ -42,8 +43,8 @@ async function ready(page, request, amount, width, row = 1) {
   const playerId = (await bootstrap()).player.id;
   await grantCurrencyForPlayer({ playerId, amount, reason: 'estate_seed', sourceType: 'test', sourceId: id });
   await api(request, sessionKey, '/api/home-base', 'PUT', {
-    expectedRevision: 0, introduced: true, mapVersion: 1, placements: [
-      { objectId: 'mushroom_house', col: 0, row: 0 }, { objectId: 'mushroom_lantern', col: 3, row: 1-row }
+    expectedRevision: 0, introduced: true, mapVersion: 2, placements: [
+      { objectId: 'mushroom_house', col: 6, row: 0 }, { objectId: 'mushroom_lantern', col: 8, row: 1-row }
     ]
   });
   const reload = async () => {
@@ -126,8 +127,18 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
         return;
       }
       await fit();
-      const cell = ui('cell-' + (3 + row * 4));
-      const grid = Array.from({length:8}, (_, i) => ui('cell-' + i));
+      await expect(page.getByTestId(/^base-cell-/)).toHaveCount(72);
+      const cell = ui('cell-' + (2 + row * 6));
+      const grid = [0,1,2,3,6,7,8,9].map(i => ui('cell-' + i));
+      async function pickRow() {
+        // With a lamp in the rear row the first free cell is to its right.
+        if (row) {
+          await expect(ui('cell-3')).toBeFocused();
+          await page.keyboard.press('ArrowDown');
+          await page.keyboard.press('ArrowLeft');
+        }
+      }
+      await pickRow();
       await expect(cell).toBeFocused();
       await expect(ui('buy')).toBeEnabled();
       await visible(...grid, ui('buy'), ui('back'));
@@ -157,6 +168,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
       expect(await ledger(playerId)).toEqual({ grants:0, debits:0, balance:5 });
       await shop();
       await fit();
+      await pickRow();
       await expect(cell).toBeFocused();
       if (en) {
         await page.keyboard.press('Tab');
@@ -179,7 +191,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
       await ui('back').tap();
       await reload();
       const saved = await read();
-      expect(saved.placements).toEqual([...before.placements, { objectId:id, col:3, row }]);
+      expect(saved.placements).toEqual([...before.placements, { objectId:id, col:8, row }]);
       expect((await frame()).walls.slice(-3)).toEqual(saved.placements.map(p => p.objectId));
       await button('field-action').tap({ trial: true });
       await ui('open').tap();
@@ -200,7 +212,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
       const [,lamp,bench] = props;
       expect(bench.frame).toBe('__BASE');
       expect(bench.origin).toBe(192);
-      expect(bench.w).toBeCloseTo(47 * Math.max(1,bench.zoom / .54));
+      expect(bench.w).toBeCloseTo(Math.max(47, 123 * bench.zoom));
       const gap = Math.abs(bench.y - lamp.y) * bench.zoom - (row ? bench.h : lamp.h);
       if (!check) await writeFile(raw + '/' + width + '-' + row + '.json', JSON.stringify({ saved, props, gap },null,2));
       await snap('walk');
@@ -228,7 +240,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
         await ui('mushroom_house').tap();
         await ui('cell-1').tap();
         await expect(ui('place')).toBeDisabled();
-        await expect(ui('status')).toContainText(en ? 'one edge' : 'одного края');
+        await expect(ui('status')).toContainText(en ? 'Space occupied' : 'Место занято');
         await snap('edges');
         await ui('back').tap();
         await ui('cell-0').tap();
@@ -272,7 +284,7 @@ test('[Req 15-B7] four spores, forged save and ordinary server refuse without wr
   await ui('back').tap();
   await expect(ui(id)).toHaveCount(0);
   expect((await buy()).status()).toBe(400);
-  const data = { mapVersion:1, expectedRevision:1, introduced:true, placements:[{ objectId:id, col:3, row:1 }] };
+  const data = { mapVersion:2, expectedRevision:1, introduced:true, placements:[{ objectId:id, col:8, row:1 }] };
   expect((await request.put('/api/home-base', { headers, data })).status()).toBe(403);
   const regular = supertest(await createApp());
   await regular.post(endpoint).set(headers).send(order).expect(404);
@@ -313,12 +325,12 @@ test('[Req 15-B7] price, access, transaction rollback and concurrent retries', a
   const visitorId = (await api(request, other.sessionKey, '/api/bootstrap')).player.id;
   await query("UPDATE player_mushrooms SET mycelium=1 WHERE player_id=$1 AND mushroom_id='thalla'", [visitorId]);
   expect((await api(request, other.sessionKey, '/api/home-base')).offer.owned).toBe(false);
-  const duplicate = { objectId:id,col:3,row:1 };
+  const duplicate = { objectId:id,col:8,row:1 };
   expect((await request.put('/api/home-base', { headers:visitor, data: {
-    mapVersion:1, expectedRevision:0, introduced:true, placements:[duplicate]
+    mapVersion:2, expectedRevision:0, introduced:true, placements:[duplicate]
   } })).status()).toBe(403);
   expect((await request.put('/api/home-base', { headers, data: {
-    mapVersion:1, expectedRevision:1, introduced:true, placements:[duplicate,duplicate]
+    mapVersion:2, expectedRevision:1, introduced:true, placements:[duplicate,duplicate]
   } })).status()).toBe(400);
   expect((await read()).placements).toEqual(before.placements);
 });

@@ -5,21 +5,21 @@ import { yardRhythm } from './rhythm.js';
 
 export const lids = [[-9.5, -36.5], [1, -38]];
 const props = {
-  oyster_bench: [36, 64, 189, 128, 47 * 128 / 189],
-  mushroom_house: [15, 52, 482, 444, 100],
-  mushroom_lantern: [36, 23, 184, 226, 56]
+  oyster_bench: [36, 64, 189, 128, 47 * 128 / 189, 123],
+  mushroom_house: [15, 52, 482, 444, 100, 276],
+  mushroom_lantern: [36, 23, 184, 226, 56, 107]
 };
 
-export function prepare(objects, atlas) {
+export function prepare(atlas) {
   const sheet = atlas.textures[0];
   sheet.image = '../../__estate__/C.png';
   sheet.frames.forEach(({ frame }, i) => Object.assign(frame, { x: i % 8 * 128, y: Math.floor(i / 8) * 128, w: 128, h: 128 }));
-  // A second clump on the existing blocked branch, away from the return lane.
-  objects.push({ id: 'yard-amber', assetId: 'mushroom_cluster_small_amber', x: 1320, y: 856 });
 }
 
 export function preload(scene) {
-  for (const id of Object.keys(props)) {
+  const trees = window.estateForest
+    ? ['spruce_01', 'spruce_02', 'birch_01', 'birch_02', 'willow_01', 'willow_02'] : [];
+  for (const id of [...Object.keys(props), ...trees]) {
     if (id === 'oyster_bench' && !window.estateShop) continue;
     scene.game.fieldAssets.critical.add(id);
     scene.load.image(id, '/__estate__/' + id + '.png');
@@ -29,7 +29,7 @@ export function preload(scene) {
 export function prop(scene, { objectId, row }, preview) {
   const bench = objectId === 'oyster_bench';
   const house = objectId === 'mushroom_house';
-  const [left, top, w, h, height] = props[objectId];
+  const [left, top, w, h, minHeight, width] = props[objectId];
   const shape = scene.add.container().setName((preview ? 'preview-' : '') + objectId);
   const texture = scene.textures.get(objectId);
   if (!texture.has('visible')) texture.add('visible', 0, left, top, w, h);
@@ -45,16 +45,18 @@ export function prop(scene, { objectId, row }, preview) {
   return {
     shape, glow,
     resize(zoom) {
-      // In the rear cell, leave the foreground lantern its full height.
-      // Move the seat and shadow together within that cell on short views.
-      if (bench && row === 0) {
-        const rear = grid.y + grid.h;
-        const pitch = (scene.view.worldY(rear + grid.h) - scene.view.worldY(rear)) * zoom;
-        const scale = zoom / (scene.game.editing ? 0.54 : Math.min(zoom, 0.54));
-        sprite.y = Math.min(0, pitch - (props.mushroom_lantern[4] + 3) * scale) * h / (height * scale);
+      // Fit the study silhouettes into square cells, retaining their mobile
+      // readability floors while walking. Rear benches clear the next lamp.
+      const scale = Math.max(width / w, scene.game.editing ? 0 : minHeight / (h * zoom));
+      if (bench) {
+        const rear = grid.y + (row + 1) * grid.h;
+        const pitch = scene.view.worldY(rear + grid.h) - scene.view.worldY(rear);
+        const [, , lw, lh, min, lampWidth] = props.mushroom_lantern;
+        const lampHeight = Math.max(lh * lampWidth / lw, scene.game.editing ? 0 : min / zoom);
+        sprite.y = Math.min(0, pitch - lampHeight - 3 / zoom) / scale;
         shadow.y = sprite.y - h * 0.025;
       }
-      shape.setScale(height / h / (scene.game.editing ? 0.54 : Math.min(zoom, 0.54)));
+      shape.setScale(scale);
     },
     contains(x, y) {
       const px = (x - shape.x) / shape.scaleX + w / 2;
@@ -89,9 +91,9 @@ export function details(scene, items) {
       clear();
       const { view, game } = scene;
       for (const copy of study) {
-        const y = view.worldY(496);
+        const y = view.worldY(544);
         copy.resize(view.zoom);
-        copy.shape.setPosition(1530, y).setDepth(y).setVisible(!game.editing);
+        copy.shape.setPosition(1544, y).setDepth(y).setVisible(!game.editing);
       }
       if (blocked || game.editing || game.covered || document.hidden || shell.querySelector('.field-hint')) {
         rhythm.reset();

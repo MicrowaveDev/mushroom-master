@@ -6,7 +6,8 @@ Home Field assets must feel like they were authored for the same map, camera, an
 
 ## Camera And Runtime Scale
 
-- Runtime map: `1792x1024`
+- Starting map and preview: `1792x1024`
+- Unlocked Forest Edge pilot: `2560x2560`, 10×10 terrain tiles. Its separate [building grid](home-base-migration.md) uses 144-unit squares. Walking keeps the original gate and spawn projection. Editing is isotropic.
 - Terrain tile: `256x256`
 - Initial proof map: `7 x 4` terrain tiles
 - Camera: elevated top-down 2.5D, orthographic-ish game hub view

@@ -1,12 +1,20 @@
-import { contact, radius } from '../home-field/geometry.js';
+import { contact } from '../home-field/geometry.js';
 
-export const mapVersion = 1;
-export const grid = Object.freeze({ x: 1464, y: 400, cols: 4, rows: 2, w: 132, h: 96 });
+export const mapVersion = 2;
+export const grid = Object.freeze({ x: 608, y: 400, cols: 12, rows: 10, w: 144, h: 144 });
 export const catalog = Object.freeze({
   mushroom_lantern: Object.freeze({ cols: 1, rows: 1 }),
-  mushroom_house: Object.freeze({ cols: 3, rows: 2 })
+  mushroom_house: Object.freeze({ cols: 2, rows: 2 })
 });
 const ids = Object.keys(catalog);
+
+// The two gates and spawn stay west of the upper wing. Row 2 reserves
+// a full-width return lane to the eastern and southern walking margins.
+export function isPlotCell(col, row) {
+  return Number.isInteger(col) && Number.isInteger(row) &&
+    col >= 0 && col < grid.cols && row >= 0 && row < grid.rows &&
+    row !== 2 && (col >= 6 || row >= 7);
+}
 
 // An optional single-cell decoration. Only the server supplies ownership.
 export function footprint(id) {
@@ -29,7 +37,7 @@ export function placementGeometry({ objectId, col, row }) {
   return {
     collision: { id: objectId, x, y, w, h },
     anchor,
-    door: objectId === 'mushroom_house' ? { x: anchor.x, y: anchor.y + 80 } : null
+    door: objectId === 'mushroom_house' ? { x: anchor.x, y: anchor.y + grid.h / 2 } : null
   };
 }
 
@@ -46,23 +54,29 @@ export function blocksHero(placements, hero) {
 export function placementError(placements, hero, extra) {
   if (!Array.isArray(placements) || placements.length > ids.length + (extra ? 1 : 0)) return 'invalid_list';
   const walls = [];
+  let entrance;
   for (const p of placements) {
     if (!p || typeof p !== 'object' || Array.isArray(p) || Object.keys(p).length !== 3 ||
         (!ids.includes(p.objectId) && (!extra || p.objectId !== extra))) return 'invalid_object';
     const { objectId, col, row } = p;
     if (walls.some(r => r.id === objectId)) return 'duplicate';
     const { cols, rows } = footprint(objectId);
-    if (!Number.isInteger(col) || !Number.isInteger(row) || col < 0 || row < 0 ||
-        col + cols > grid.cols || row + rows > grid.rows) return 'outside_grid';
+    if (!Number.isInteger(col) || !Number.isInteger(row)) return 'outside_grid';
+    for (let dx = 0; dx < cols; dx++) {
+      for (let dy = 0; dy < rows; dy++) {
+        if (!isPlotCell(col + dx, row + dy)) return 'outside_grid';
+      }
+    }
     const { collision: r, door } = placementGeometry(p);
     if (walls.some(a => a.x < r.x + r.w && r.x < a.x + a.w &&
         a.y < r.y + r.h && r.y < a.y + a.h)) return 'overlap';
-    // The entire return lane (y=640..800) stays clear, including the
-    // vertical approach from y=704 to either door inside that lane.
-    if (r.y + r.h + radius >= 640 || (door && (door.y < 640 || door.y > 800))) return 'blocked_path';
+    if (door) entrance = door;
     if (hero && contact(hero, hero, r) <= 1) return 'hero';
     walls.push(r);
   }
+  // The door is on the seam between two cells. Check both sides with
+  // the same swept foot radius as walking, regardless of placement order.
+  if (entrance && walls.some(wall => contact(entrance, entrance, wall) <= 1)) return 'blocked_path';
   return null;
 }
 

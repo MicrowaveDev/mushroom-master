@@ -31,12 +31,21 @@
   .field-dock .with-base button.base-open { padding-inline: 4px; font-size: 13px; }
 }
 .base-editor { position: absolute; inset: 0; touch-action: manipulation; }
-.base-frame { position: absolute; inset: var(--ft) var(--fr) calc(var(--fb) + 116px) var(--fl); }
+.base-frame {
+  position: absolute;
+  inset: var(--ft) var(--fr) calc(var(--fb) + 116px) var(--fl);
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
 .base-grid {
   display: grid;
   position: absolute;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
+  /* Projected bounds are relative to the canvas, including its safe insets. */
+  margin: calc(-1 * var(--ft)) 0 0 calc(-1 * var(--fl));
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
 }
 .field-shell .base-grid button {
   border: 1px solid #fff4c2b8;

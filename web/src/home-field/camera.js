@@ -1,65 +1,79 @@
-// Navigation stays in map coordinates across rotation. Only open grass between
-// the arch bases, spawn and foreground is expanded. Sprites stay isotropic.
+// Placement and walking share a projection. Camera travel only translates it:
+// the terrain, shadows and walking speed never depend on the current scroll.
 export function fieldCamera(width, height, area, map, plot) {
   const { x, y, width: w, height: h } = area;
   const center = map.camera.initialTarget.x;
   const gate = map.layers.find(l => l.id === 'objects').objects.find(o => o.hotspotId).y;
   const base = Math.max(...map.collision.filter(c => map.hotspots.some(g => g.id === c.id)).map(c => c.y + c.h));
   const spawn = map.spawn.y;
-  const front = map.collision.find(c => c.id === 'fallen_branch').y;
+  const expanded = map.camera.followFrom != null;
+  const limit = map.walkBounds;
   const portrait = h > w;
-  // Frame the whole plot between the safe insets and editor controls.
-  const zoom = plot ? Math.min(1, (w - 20) / plot.width, (h - 12) / plot.height) : Math.min(w / 1040, h / 814, portrait ? 0.85 : 1);
-  const left = x + w / 2;
+  const zoom = plot ? Math.max(0.4, Math.min(0.815, w / 800, h / 420))
+    : Math.min(w / 1040, h / 814, portrait ? 0.85 : 1);
   const short = height <= 500 && width >= 440 && h < 280;
-  const arch = plot ? y + h / 2 + (gate - plot.y) * zoom : y + Math.max((short ? 20 : 26) + 142 * zoom, h * (portrait ? 0.23 : 0.24));
-  const ground = arch + (base - gate) * zoom;
-  const feet = plot ? arch + (spawn - gate) * zoom : y + h * (short ? 0.79 : portrait ? 0.64 : 0.68);
-  const edge = plot ? arch + (front - gate) * zoom : y + h - (short ? 6 : 12) - (map.walkBounds.y + map.walkBounds.h - front) * zoom;
-  const slope = (feet - ground) / (spawn - base);
-  const lower = (edge - feet) / (front - spawn);
-  const screenY = v => v <= base ? arch + (v - gate) * zoom
-    : v <= spawn ? ground + (v - base) * slope
-    : v <= front ? feet + (v - spawn) * lower : edge + (v - front) * zoom;
-  const invert = p => ({
-    x: (p.x - origin.x) / zoom,
-    y: p.y <= ground ? base + (p.y - ground) / zoom
-      : p.y <= feet ? spawn + (p.y - feet) / slope
-      : p.y <= edge ? front + (p.y - edge) / lower : front + (p.y - edge) / zoom
-  });
+  const arch = y + Math.max((short ? 20 : 26) + 142 * zoom, h * (portrait ? 0.23 : 0.24));
+  const feet = y + h * (short ? 0.79 : portrait ? 0.64 : 0.68);
+  const slope = plot ? 1 : ((feet - arch) / zoom - (base - gate)) / (spawn - base);
+  const spawnY = base + (spawn - base) * slope;
+  // Only the original short clearing stretches its last strip to the HUD.
+  const front = expanded ? spawn : map.collision.find(c => c.id === 'fallen_branch').y;
+  const lower = expanded ? 1 : ((y + h - (short ? 6 : 12) - feet) / zoom -
+    (limit.y + limit.h - front)) / (front - spawn);
+  const frontY = spawnY + (front - spawn) * lower;
+  const worldY = v => v <= base ? v : v <= spawn ? base + (v - base) * slope
+    : v <= front ? spawnY + (v - spawn) * lower : frontY + v - front;
+  const logicalY = v => v <= base ? v : v <= spawnY ? base + (v - base) / slope
+    : v <= frontY ? spawn + (v - spawnY) / lower : front + v - frontY;
+
+  // Cache the union of all camera positions. At maximum pan the last
+  // cell stays wholly inside the safe frame, including its focus outline.
+  const travel = plot ? Math.max(0, plot.width * zoom - w + 32)
+    : expanded ? Math.max(0, x + w / 2 + (map.world.width - center) * zoom - width,
+      (limit.x + limit.w - center) * zoom + 36 - w / 2) : 0;
+  // Keep the first movement cue and the ground in front of the gates
+  // inside the stationary starting shot, even across a phone rotation.
+  const margin = Math.min(128 * zoom, Math.max(0, y + h - feet - 12));
+  const travelY = plot ? Math.max(0, plot.height * zoom - h + 32)
+    : expanded ? (limit.y + limit.h - spawn) * zoom - margin : 0;
+  const startX = x + w / 2 - (plot ? plot.x * zoom - travel / 2 : center * zoom);
+  const startY = plot ? y + h / 2 - plot.y * zoom + travelY / 2 : arch - gate * zoom;
+  const origin = { x: startX, y: startY };
+  const focus = {};
   // Phaser rounds the camera matrix origin even with roundPixels off.
-  const origin = { x: left - center * zoom, y: arch - gate * zoom };
-  const focus = { x: (Math.round(width / 2) - origin.x) / zoom, y: (Math.round(height / 2) - origin.y) / zoom };
-  const initialX = origin.x;
-  // Keep the full canvas inside the map on wide displays. On phones the
-  // 56-unit verge can be narrower than half a frame. Only repeat grass
-  // under the missing half-frame margin, never shrink the walking sprite.
-  const right = origin.x + map.world.width * zoom;
-  const limit = origin.x + (map.walkBounds.x + map.walkBounds.w) * zoom;
-  const travel = plot ? (plot.x - center) * zoom : map.camera.followFrom == null ? 0
-    : Math.max(0, right - width, limit + 36 - (portrait ? x + w : width));
+  function scrollTo(left, top) {
+    const nextX = Math.min(startX, Math.max(startX - travel, left));
+    const nextY = Math.min(startY, Math.max(startY - travelY, top));
+    const changed = nextX !== origin.x || nextY !== origin.y;
+    origin.x = nextX;
+    origin.y = nextY;
+    focus.x = (Math.round(width / 2) - nextX) / zoom;
+    focus.y = (Math.round(height / 2) - nextY) / zoom;
+    return changed;
+  }
+  const pan = (dx, dy) => scrollTo(origin.x + dx, origin.y + dy);
+  scrollTo(startX, startY);
+  const invert = p => ({ x: (p.x - origin.x) / zoom, y: logicalY((p.y - origin.y) / zoom) });
   return {
-    zoom, area, origin, base, focus, travel,
-    follow(footX) {
-      if (!travel) return false;
-      const shift = Math.min(travel, Math.max(0, footX - map.camera.followFrom) * zoom);
-      if (origin.x === initialX - shift) return false;
-      origin.x = initialX - shift;
-      focus.x = (Math.round(width / 2) - origin.x) / zoom;
-      return true;
+    zoom, area, origin, base, focus, travel, travelY, pan, worldY, invert,
+    center(point) {
+      return pan(x + w / 2 - point.x * zoom - origin.x, y + h / 2 - worldY(point.y) * zoom - origin.y);
     },
-    worldY: v => (screenY(v) - origin.y) / zoom,
-    project: p => ({ x: origin.x + p.x * zoom, y: screenY(p.y) }),
-    // A straight map segment has a constant screen scale only up to the
-    // next bend of screenY. Measure in projected units before camera zoom.
+    follow(footX, footY = spawn) {
+      if (!expanded || plot) return false;
+      const dx = Math.max(0, footX - map.camera.followFrom) * zoom;
+      const dy = Math.max(0, (footY - spawn) * zoom - margin);
+      return scrollTo(startX - dx, startY - dy);
+    },
+    project: p => ({ x: origin.x + p.x * zoom, y: origin.y + worldY(p.y) * zoom }),
+    // Measure walking cost only up to the next change of projection.
     walkBand(y, dy) {
       const above = boundary => y < boundary || (y === boundary && dy < 0);
       if (above(base)) return { scale: 1, boundary: dy > 0 ? base : -Infinity };
-      if (above(spawn)) return { scale: slope / zoom, boundary: dy > 0 ? spawn : base };
-      if (above(front)) return { scale: lower / zoom, boundary: dy > 0 ? front : spawn };
+      if (above(spawn)) return { scale: slope, boundary: dy > 0 ? spawn : base };
+      if (above(front)) return { scale: lower, boundary: dy > 0 ? front : spawn };
       return { scale: 1, boundary: dy > 0 ? Infinity : front };
     },
-    invert,
     bounds: b => ({
       x: origin.x + b.x * zoom, y: origin.y + b.y * zoom,
       width: b.width * zoom, height: b.height * zoom

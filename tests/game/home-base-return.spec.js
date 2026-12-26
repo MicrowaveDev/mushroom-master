@@ -6,7 +6,7 @@ import { captureScreenshot } from './screenshot-capture.js';
 import { useEstateArt } from './home-base-art.js';
 import { open } from './home-base-fixture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/base-5/raw');
+const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw/return');
 test.skip(process.env.HOME_BASE_PILOT !== '1' || process.env.HOME_FIELD_ENABLED !== 'true', 'Requires both pilot flags');
 test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
@@ -79,7 +79,7 @@ test('[Req 15-B5/C/K/N, 9-A] earn mycelium, finish rewards, place a lantern and 
   await shot('return');
   await ui('first').tap();
   await expect(ui('cell-0')).toBeFocused();
-  await ui('cell-4').tap();
+  await ui('cell-6').tap();
   await shot('preview');
   await ui('place').tap();
   await expect(ui('status')).toHaveText('Сохранено');
@@ -90,7 +90,7 @@ test('[Req 15-B5/C/K/N, 9-A] earn mycelium, finish rewards, place a lantern and 
   await page.reload();
   await expect(ui('open')).toBeEnabled();
   await expect(ui('invite')).toHaveCount(0);
-  expect(await read()).toMatchObject({ introduced: true, placements: [{ objectId: 'mushroom_lantern', col: 0, row: 1 }] });
+  expect(await read()).toMatchObject({ introduced: true, placements: [{ objectId: 'mushroom_lantern', col: 6, row: 1 }] });
   expect(await balance()).toEqual(after);
   await page.evaluate(() => { delete window.fieldMock; });
   await arena.tap();
@@ -235,14 +235,14 @@ test('[Req 15-B5/J/K] pending and retried skip preserves a concurrent placement 
   await shot('retry-ru');
   await page.unroute(endpoint);
   const save = (expectedRevision, placements) => call('/api/home-base', 'PUT',
-    { mapVersion: 1, expectedRevision, introduced: false, placements });
+    { mapVersion: 2, expectedRevision, introduced: false, placements });
   await save(0, []);
   await ui('skip').tap();
   await expect.poll(async () => (await read()).revision).toBe(1);
   await expect(ui('skip')).toHaveAttribute('aria-disabled', 'false');
   await targets(page);
   await shot('conflict');
-  const actual = await save(1, [{ objectId: 'mushroom_house', col: 1, row: 0 }]);
+  const actual = await save(1, [{ objectId: 'mushroom_house', col: 7, row: 0 }]);
   await ui('skip').tap();
   await expect(ui('invite')).toHaveCount(0);
   expect((await frame()).walls).toContain('mushroom_house');

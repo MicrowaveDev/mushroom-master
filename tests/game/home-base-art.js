@@ -6,7 +6,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 const read = file => readFileSync(path.join(repoRoot, file));
 const json = file => JSON.parse(read('.agent/tasks/' + file));
 
-export function verifiedArt(bench = false) {
+export function verifiedArt(bench = false, forest = false) {
   const { root, assets } = json('art-q/evidence.json');
   const batch = json('art-p/raw/batch.json');
   const files = new Map();
@@ -27,12 +27,22 @@ export function verifiedArt(bench = false) {
     }
   }
   files.set('C.png', verify('C', root + '/C.png', assets.C.sha256));
+  if (forest) {
+    const hashes = read('.agent/tasks/base-8b/trees.sha256').toString().trim().split('\n');
+    if (hashes.length !== 6) throw Error('Expected the six edge trees');
+    for (const line of hashes) {
+      const [hash, file] = line.split('  ');
+      files.set(path.basename(file), verify(file, file, hash));
+    }
+  }
   return files;
 }
 
 // No files in dist or public. Only serve the checked bytes in this page.
 export async function useEstateArt(page, bench = false) {
-  const files = verifiedArt(bench);
+  const forest = process.env.HOME_BASE_FOREST === '1';
+  const files = verifiedArt(bench, forest);
+  if (forest) await page.addInitScript(() => { window.estateForest = true; });
   if (bench) await page.addInitScript(() => { window.estateShop = true; });
   await page.route('**/__estate__/*', route => {
     const url = new URL(route.request().url());

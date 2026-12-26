@@ -9,13 +9,13 @@ const labels = {
     tab: 'Поляна', oyster_bench: 'Скамья', name: 'Скамья-вешенка', fit: 'Примерить на поляне',
     demo: 'Имитация покупки', owned: 'В наличии', buy: 'Купить', unit: 'спор', short: 'Не хватает спор',
     bought: 'Скамья куплена. Поставить здесь?', declined: 'Покупка не прошла. Проверьте баланс',
-    unknown: 'Нет ответа. Повтор безопасен', clearSpace: 'Соберите предметы с одного края для домика'
+    unknown: 'Нет ответа. Повтор безопасен'
   },
   en: {
     tab: 'Glade', oyster_bench: 'Bench', name: 'Oyster Bench', fit: 'Preview in glade',
     demo: 'Simulated purchase', owned: 'Owned', buy: 'Buy', unit: 'spores', short: 'Not enough spores',
     bought: 'Bench purchased. Place it here?', declined: 'Purchase failed. Check your balance',
-    unknown: 'No response. Safe to retry', clearSpace: 'Group items along one edge for the house'
+    unknown: 'No response. Safe to retry'
   }
 };
 

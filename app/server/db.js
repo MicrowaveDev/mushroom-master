@@ -87,6 +87,7 @@ async function initSchema(sequelize) {
   await ensurePostSyncIndexes(sequelize);
   await backfillLegacyWalletBalances(sequelize);
   await backfillLegacyPortraitAssets(sequelize);
+  await ensureColumnExists(sequelize, 'player_home_state', 'v1_backup_json', 'TEXT');
   await ensureColumnExists(sequelize, 'player_settings', 'replay_speed', 'INTEGER NOT NULL DEFAULT 2');
   await ensureColumnExists(sequelize, 'player_settings', 'tutorial_json', "TEXT NOT NULL DEFAULT '{}'");
   await ensureColumnExists(sequelize, 'game_run_players', 'mushroom_id', 'TEXT');

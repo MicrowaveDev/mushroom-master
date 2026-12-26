@@ -6,6 +6,7 @@ export function definePlayerHomeState(sequelize) {
     map_version: { type: DataTypes.INTEGER, allowNull: false },
     revision: { type: DataTypes.INTEGER, allowNull: false },
     introduced: { type: DataTypes.BOOLEAN, allowNull: false },
-    placements_json: { type: DataTypes.TEXT, allowNull: false }
+    placements_json: { type: DataTypes.TEXT, allowNull: false },
+    v1_backup_json: { type: DataTypes.TEXT, allowNull: true }
   }, { tableName: 'player_home_state', timestamps: false });
 }

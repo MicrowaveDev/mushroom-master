@@ -5,7 +5,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/base-1/raw');
+const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw/estate');
 test.use({ hasTouch: true });
 
 async function open(page, request, expanded, locked = false) {
@@ -51,16 +51,16 @@ async function sample(stage) {
       const b = button.getBoundingClientRect();
       return { id: button.dataset.gate, error: Math.hypot(p.x - b.x - b.width / 2, p.y - b.y - b.height / 2) };
     });
-    const entrance = view.project({ x: 1464, y: 704 });
+    const entrance = view.project({ x: 1460, y: 755 });
     const texture = children.getByName('clearing').texture;
     const [red, green] = texture.getContext().getImageData(
-      (entrance.x - shade.x) * texture.width / shade.width, entrance.y * texture.height / shade.height, 1, 1
+      (entrance.x - shade.x) * texture.width / shade.width, (entrance.y - shade.y) * texture.height / shade.height, 1, 1
     ).data;
     const arena = frame('arena');
     const light = frame('arena-light');
     return { warmth: red - green, lightOffset: light.x + light.width / 2 - arena.x - arena.width / 2,
       player: frame('player'), foot: walk.foot, gates, covered, shade, refreshes: el.refreshes,
-      worldRight: view.project({ x: 2048, y: 704 }).x, origin: view.origin, zoom: view.zoom };
+      worldRight: view.project({ x: 2560, y: 704 }).x, origin: view.origin, zoom: view.zoom };
   });
 }
 
@@ -103,11 +103,12 @@ for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
     });
     const x = () => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x);
     await page.keyboard.down('ArrowRight');
-    await expect.poll(x, { timeout: 20000 }).toBe(1992);
+    await expect.poll(x, { timeout: 20000 }).toBe(2408);
     await page.keyboard.up('ArrowRight');
     const edge = await record('edge');
     expect(edge.refreshes).toBe(0);
-    await expect(page.getByTestId('gate-arena').locator('span')).toBeInViewport({ ratio: 1 });
+    if (width === 1440) await expect(page.getByTestId('gate-arena').locator('span')).toBeInViewport({ ratio: 1 });
+    else await expect(page.getByTestId('gate-arena')).toHaveCount(0);
     expect(edge.shade.x - start.shade.x).toBeCloseTo(edge.origin.x - start.origin.x);
     expect(edge.zoom).toBe(start.zoom);
     expect(edge.player.height).toBeCloseTo(start.player.height);
@@ -120,8 +121,14 @@ for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
       await page.addStyleTag({ content: '.game-application { --tg-safe-area-inset-left: 32px }' });
       await expect.poll(() => stage.evaluate(el => el.querySelector('canvas').width)).toBe(844);
       const turned = await record('turned');
-      expect(turned.foot.x).toBe(1992);
+      expect(turned.foot.x).toBe(2408);
     }
+    // Come back through the old right edge. The gate must be actionable
+    // again when the caption re-enters the safe area.
+    const via = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1840, y: 760 }));
+    await page.touchscreen.tap(via.x, via.y);
+    await expect.poll(async () => Math.abs(await x() - 1840)).toBeLessThan(1);
+    await expect(page.getByTestId('gate-arena').locator('span')).toBeInViewport({ ratio: 1 });
     const target = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1662, y: 704 }));
     await page.touchscreen.tap(target.x, target.y);
     await expect.poll(async () => Math.abs(await x() - 1662)).toBeLessThan(1);
@@ -182,10 +189,10 @@ test('[Req 15-D/J/M] locked shortcut and menu preserve yard position', async ({ 
   expect((await sample(stage)).foot).toEqual(entrance.foot);
 
   await page.keyboard.down('ArrowRight');
-  await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x)).toBe(1992);
+  await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x)).toBe(2408);
   await page.keyboard.up('ArrowRight');
   const before = await sample(stage);
-  expect(before.foot.x).toBe(1992);
+  expect(before.foot.x).toBe(2408);
   const button = await page.getByTestId('field-action').boundingBox();
   await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
   await expect(page.getByRole('dialog')).toContainText('Сегодня нельзя');
@@ -197,6 +204,10 @@ test('[Req 15-D/J/M] locked shortcut and menu preserve yard position', async ({ 
   expect(await page.evaluate(() => window.battles)).toBe(0);
   expect((await sample(stage)).foot).toEqual(before.foot);
   await captureScreenshot(page, raw, '390-en.png', { description: 'Daily limit after closing the menu in the yard' });
+  await expect(page.getByTestId('gate-arena')).toHaveCount(0);
+  const via = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1840, y: 760 }));
+  await page.touchscreen.tap(via.x, via.y);
+  await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x)).toBeCloseTo(1840, 1);
   const arena = page.getByTestId('gate-arena');
   await expect(arena).toHaveAttribute('aria-disabled', 'true');
   const arch = await arena.boundingBox();

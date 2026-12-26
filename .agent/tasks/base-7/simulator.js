@@ -12,8 +12,9 @@ export const endpoint = '/api/local-tests/estate';
 export function isolated() {
   const env = process.env;
   return env.NODE_ENV === 'test-sqlite' && env.DATABASE_URL === '' &&
-    env.PLAYWRIGHT_TEST_BACKEND_PORT === '23810' && env.PLAYWRIGHT_TEST_FRONTEND_PORT === '23910' &&
-    env.SQLITE_STORAGE === 'tmp/playwright-e2e-23810.sqlite';
+    [['23810', '23910'], ['23818', '23918']].some(([back, front]) =>
+      env.PLAYWRIGHT_TEST_BACKEND_PORT === back && env.PLAYWRIGHT_TEST_FRONTEND_PORT === front &&
+      env.SQLITE_STORAGE === 'tmp/playwright-e2e-' + back + '.sqlite');
 }
 function refuse(statusCode) {
   throw Object.assign(new Error('estate_test_unavailable'), { statusCode });

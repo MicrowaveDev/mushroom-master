@@ -5,15 +5,40 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/base-3/raw');
+const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw');
 const lamp = 'mushroom_lantern';
 const house = 'mushroom_house';
 const endpoint = '/api/home-base';
 test.skip(process.env.HOME_BASE_PILOT !== '1' || process.env.HOME_FIELD_ENABLED !== 'true', 'Requires both pilot flags');
 test.use({ hasTouch: true });
 
-async function visibleGrid(page, ui) {
-  for (const name of [...Array.from({ length: 8 }, (_, i) => 'cell-' + i), 'place', 'back']) {
+async function visibleGrid(page, ui, target, actions = ['place']) {
+  const geometry = await page.getByTestId(/^base-cell-/).evaluateAll(buttons => {
+    const view = document.querySelector('[data-testid="home-field-stage"]').fieldGame.scene.scenes[0].view;
+    const frame = document.querySelector('[data-testid="base-frame"]').getBoundingClientRect();
+    const visible = [];
+    const errors = [];
+    for (const el of buttons) {
+      const rect = el.getBoundingClientRect();
+      const col = Number(el.style.gridColumnStart) - 1;
+      const row = Number(el.style.gridRowStart) - 1;
+      const center = view.project({ x: 608 + (col + 0.5) * 144, y: 400 + (row + 0.5) * 144 });
+      if (rect.width < 44 || rect.height < 44 || Math.abs(rect.width - rect.height) > 1 ||
+          Math.hypot(center.x - rect.x - rect.width / 2, center.y - rect.y - rect.height / 2) > 1 ||
+          !(row !== 2 && (row >= 7 || col >= 6))) errors.push(el.dataset.testid);
+      if (rect.left >= frame.left && rect.right <= frame.right && rect.top >= frame.top && rect.bottom <= frame.bottom) {
+        if (document.elementFromPoint(center.x, center.y) !== el) errors.push(el.dataset.testid);
+        visible.push(el.dataset.testid);
+      }
+    }
+    return { count: buttons.length, visible, errors };
+  });
+  expect(geometry.count).toBe(72);
+  expect(geometry.errors).toEqual([]);
+  expect(geometry.visible.length).toBeGreaterThanOrEqual(8);
+  expect(geometry.visible).toContain('base-cell-' + target);
+  expect((await ui('frame').boundingBox()).height).toBeGreaterThan(88);
+  for (const name of ['cell-' + target, ...actions, 'back']) {
     const button = ui(name);
     await expect(button).toBeInViewport({ ratio: 0.99 });
     expect(await button.evaluate(el => {
@@ -44,11 +69,11 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
     await expect(ui(lamp)).toBeFocused();
     await expect(page.getByTestId('gate-arena')).toHaveCount(0);
     await ui(lamp).tap();
-    await ui('cell-7').tap();
+    await ui('cell-9').tap();
     await expect(ui('place')).toHaveText('Поставить');
     await expect(ui('back')).toHaveText('Отмена');
-    await visibleGrid(page, ui);
-    await shot('plot', 'Lantern preview at the far corner, all eight cells, Place and Cancel');
+    await visibleGrid(page, ui, 9);
+    await shot('plot', 'Lantern preview on the northern wing, Place and Cancel');
     expect((await frame()).paused).toBe(false);
     expect((await frame()).scale).toBeCloseTo(start.scale, 1);
     expect((await frame()).foot).toEqual(start.foot);
@@ -56,8 +81,9 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
     if (width === 348) {
       await page.setViewportSize({ width: 620, height: 348 });
       await page.addStyleTag({ content: 'html{--tg-safe-area-inset-left:54px;--tg-safe-area-inset-right:20px}' });
-      await expect.poll(async () => (await ui('cell-0').boundingBox()).x).toBeGreaterThanOrEqual(69);
-      await visibleGrid(page, ui);
+      await expect.poll(async () => (await ui('frame').boundingBox()).x).toBe(60);
+      await expect(ui('cell-9')).toBeInViewport({ ratio: 0.99 });
+      await visibleGrid(page, ui, 9);
       await shot('turn', 'Rotated placement with asymmetric insets');
       await page.setViewportSize({ width, height });
       await page.addStyleTag({ content: 'html{--tg-safe-area-inset-left:0px;--tg-safe-area-inset-right:0px}' });
@@ -65,10 +91,10 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
     await ui('place').tap();
     await expect(ui('status')).toHaveText('Сохранено');
     await ui(house).tap();
-    await ui('cell-1').tap();
+    await ui('cell-2').tap();
     await expect(ui('place')).toBeDisabled();
     await expect(ui('status')).toHaveText('Место занято');
-    await ui('cell-4').tap();
+    await ui('cell-6').tap();
     await expect(ui('status')).toHaveText('Не хватает места до края');
     await ui('cell-0').tap();
     await ui('place').tap();
@@ -86,13 +112,18 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
     await page.keyboard.press('Escape');
     await expect(ui('open')).toHaveText('Decorate');
     await ui('open').click();
-    await ui('cell-7').click();
+    await ui('cell-9').click();
     await ui('move').click();
     await ui('cell-3').click();
     expect((await read()).placements[0].row).toBe(1);
     await expect(ui('place')).toHaveText('Place');
     await expect(ui('back')).toHaveText('Cancel');
-    await visibleGrid(page, ui);
+    await visibleGrid(page, ui, 3);
+    for (const [index, horizontal, vertical] of [[0, 'right', 'bottom'], [1, 'left', 'bottom'], [6, 'right', 'top'], [7, 'left', 'top']]) {
+      await expect(ui('cell-' + index)).toHaveAccessibleName(/House/);
+      await expect(ui('cell-' + index)).toHaveCSS('border-' + horizontal + '-width', '0px');
+      await expect(ui('cell-' + index)).toHaveCSS('border-' + vertical + '-width', '0px');
+    }
     await shot('move', 'Move the lantern beside the saved house in English');
     await page.goBack();
     await expect(ui('back')).toHaveText('Done');
@@ -103,8 +134,65 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
   });
 }
 
+for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
+  test('[Req 15-B3/I/M] pan to the far corner, place, move by keyboard and cancel at ' + width, async ({ page, request }) => {
+    await page.setViewportSize({ width, height });
+    const { ui, frame, read, stage } = await open(page, request);
+    if (width === 348) await page.addStyleTag({ content: 'html{font-size:125%!important}' });
+    const start = await frame();
+    await ui('open').tap();
+    await ui(lamp).tap();
+    await expect(ui('cell-0')).toBeFocused();
+    const area = await ui('frame').boundingBox();
+    const from = { x: area.x + area.width * 0.9, y: area.y + area.height * 0.9 };
+    const to = { x: area.x + area.width * 0.1, y: area.y + area.height * 0.1 };
+    if (width === 1440) {
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(to.x, to.y, { steps: 8 });
+      await page.mouse.up();
+    } else {
+      const session = await page.context().newCDPSession(page);
+      const touch = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+      await touch('touchStart', from);
+      await touch('touchMove', { x: area.x + area.width / 2, y: area.y + area.height / 2 });
+      await touch('touchMove', to);
+      await touch('touchEnd');
+      await session.detach();
+    }
+    await expect(ui('place')).toBeDisabled();
+    await visibleGrid(page, ui, 71);
+    await ui('cell-71').tap();
+    await expect(ui('place')).toBeEnabled();
+    await expect(ui('cell-71')).toHaveClass(/mark/);
+    await captureScreenshot(page, raw, width + '-corner.png', { description: 'Far southeastern cell reached by panning' });
+    await ui('place').tap();
+    await expect(ui('status')).toHaveText('Сохранено');
+    const saved = await read();
+    expect(saved.placements).toEqual([{ objectId: lamp, col: 11, row: 9 }]);
+    await ui('cell-71').tap();
+    await ui('move').tap();
+    for (let i = 0; i < 11; i++) await page.keyboard.press('ArrowLeft');
+    await expect(ui('cell-60')).toBeFocused();
+    await visibleGrid(page, ui, 60);
+    await captureScreenshot(page, raw, width + '-garden.png', { description: 'Move to the far southwestern cell with arrows' });
+    await page.keyboard.press('Escape');
+    await expect(ui('back')).toHaveText('Готово');
+    await page.keyboard.press('Escape');
+    await expect(ui('open')).toBeFocused();
+    expect((await frame()).foot).toEqual(start.foot);
+    expect((await frame()).origin).toEqual(start.origin);
+    await page.reload();
+    await expect(stage).toHaveAttribute('aria-busy', 'false');
+    expect(await read()).toEqual(saved);
+    expect((await frame()).walls).toContain(lamp);
+  });
+}
+
 test('[Req 15-B3/H/M] keyboard placement, move and return to stock', async ({ page, request }) => {
+  await page.setViewportSize({ width: 348, height: 620 });
   const { ui, frame, read } = await open(page, request);
+  await page.addStyleTag({ content: 'html{font-size:125%!important}' });
   const press = key => page.keyboard.press(key);
   await ui('open').focus();
   await press('Enter');
@@ -113,7 +201,7 @@ test('[Req 15-B3/H/M] keyboard placement, move and return to stock', async ({ pa
   await expect(ui('cell-0')).toBeFocused();
   await press('ArrowRight');
   await press('ArrowDown');
-  await expect(ui('cell-5')).toBeFocused();
+  await expect(ui('cell-7')).toBeFocused();
   await press('Enter');
   await press('Tab');
   await expect(ui('place')).toBeFocused();
@@ -121,7 +209,7 @@ test('[Req 15-B3/H/M] keyboard placement, move and return to stock', async ({ pa
   await expect(ui('status')).toHaveText('Сохранено');
   await expect(ui(house)).toBeFocused();
   await press('Shift+Tab');
-  await expect(ui('cell-5')).toBeFocused();
+  await expect(ui('cell-7')).toBeFocused();
   await press('Enter');
   await expect(ui('move')).toBeFocused();
   await press('Enter');
@@ -131,9 +219,26 @@ test('[Req 15-B3/H/M] keyboard placement, move and return to stock', async ({ pa
   await press('Tab');
   await press('Enter');
   await expect(ui('status')).toHaveText('Сохранено');
-  expect((await read()).placements).toEqual([{ objectId: lamp, col: 0, row: 0 }]);
+  expect((await read()).placements).toEqual([{ objectId: lamp, col: 6, row: 0 }]);
   await press('Shift+Tab');
   await press('Enter');
+  await expect(ui('move')).toBeFocused();
+  // Browse away from a selected item without starting a move.
+  await press('Shift+Tab');
+  await expect(ui('cell-0')).toBeFocused();
+  for (const index of [6, 12, 18, 24, 30, 42, 54, 66]) {
+    await press('ArrowDown');
+    await expect(ui('cell-' + index)).toBeFocused();
+    await expect(ui('cell-' + index)).toHaveCSS('outline-style', 'solid');
+    await visibleGrid(page, ui, index, ['move', 'store']);
+  }
+  await captureScreenshot(page, raw, '348-focus.png', { description: 'Keyboard focus on the last row with the saved lantern still selected' });
+  for (let i = 0; i < 8; i++) await press('ArrowUp');
+  await expect(ui('cell-0')).toBeFocused();
+  await visibleGrid(page, ui, 0, ['move', 'store']);
+  expect((await read()).placements).toEqual([{ objectId: lamp, col: 6, row: 0 }]);
+  await press('Tab');
+  await expect(ui('move')).toBeFocused();
   await press('Tab');
   await expect(ui('store')).toBeFocused();
   await press('Enter');
@@ -199,10 +304,10 @@ test('[Req 15-B3/H/K] stale tab, blocked foot, door and both gates', async ({ pa
     await page.touchscreen.tap(point.x, point.y);
     await expect.poll(async () => Math.hypot((await frame()).foot.x - x, (await frame()).foot.y - y)).toBeLessThan(2);
   }
-  await walk(1320, 704);
-  await walk(1450, 704);
-  await walk(1580, 704);
-  await walk(1662, 520);
+  await walk(1320, 760);
+  await walk(1450, 760);
+  await walk(1580, 760);
+  await walk(1616, 520);
   await ui('open').click();
   await ui(house).click();
   await ui('cell-0').click();
@@ -210,10 +315,10 @@ test('[Req 15-B3/H/K] stale tab, blocked foot, door and both gates', async ({ pa
   await expect(ui('place')).toBeDisabled();
   await ui('back').click();
   await ui(lamp).click();
-  await ui('cell-7').click();
-  const remote = { objectId: house, col: 0, row: 0 };
+  await ui('cell-9').click();
+  const remote = { objectId: house, col: 6, row: 0 };
   await api(request, sessionKey, endpoint, 'PUT', {
-    expectedRevision: 0, mapVersion: 1, introduced: false, placements: [remote]
+    expectedRevision: 0, mapVersion: 2, introduced: false, placements: [remote]
   });
   await ui('place').click();
   await expect(ui('status')).toContainText('Участок изменён');
@@ -222,15 +327,15 @@ test('[Req 15-B3/H/K] stale tab, blocked foot, door and both gates', async ({ pa
   expect((await read()).placements).toEqual([remote]);
   await captureScreenshot(page, raw, 'conflict.png', { description: 'Latest house after a concurrent write with an explicit instruction to reselect' });
   await ui(lamp).click();
-  await ui('cell-7').click();
+  await ui('cell-9').click();
   await ui('place').click();
   await expect(ui('status')).toHaveText('Сохранено');
   await ui('back').click();
   await expect(ui('open')).toBeFocused();
-  await walk(1320, 704);
-  await walk(1450, 704);
-  await walk(1580, 704);
-  await walk(1662, 672);
+  await walk(1320, 760);
+  await walk(1450, 760);
+  await walk(1580, 760);
+  await walk(1616, 760);
   const door = await frame();
   await captureScreenshot(page, raw, 'door.png', { description: 'Thalla at the door with the return lane and battle shortcut' });
   await ui('open').click();
@@ -239,20 +344,20 @@ test('[Req 15-B3/H/K] stale tab, blocked foot, door and both gates', async ({ pa
   expect((await frame()).origin).toEqual(door.origin);
   expect((await frame()).foot).toEqual(door.foot);
   // The facade now opens Journal. Approach the solid south edge on the
-  // strip between the visible base (592) and the foot-center limit (620).
-  const facade = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1662, y: 545 }));
+  // strip between the visible base (688) and the foot-center limit (716).
+  const facade = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1616, y: 625 }));
   await page.touchscreen.tap(facade.x, facade.y);
   await expect(page.getByTestId('journal-Overview')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect((await frame()).foot).toEqual(door.foot);
-  const inside = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1662, y: 600 }));
+  const inside = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1616, y: 700 }));
   await page.touchscreen.tap(inside.x, inside.y);
-  await expect.poll(async () => (await frame()).foot.y).toBeCloseTo(620, 1);
+  await expect.poll(async () => (await frame()).foot.y).toBeCloseTo(716, 1);
   expect((await frame()).target).toBeNull();
   // A diagonal straight line would hit the west wall. Walk around its corner.
   await walk(1420, 474);
-  await walk(1420, 704);
+  await walk(1420, 760);
   await page.keyboard.down('ArrowLeft');
   await expect.poll(async () => (await frame()).foot.x).toBe(480);
   await page.keyboard.up('ArrowLeft');
@@ -284,20 +389,20 @@ test('[Req 15-B3/K] missing or unreadable data keeps the original arena', async 
   }
 });
 
-test('[Req 15-B3/J] move a central lantern to make room for the house', async ({ page, request }) => {
+test('[Req 15-B3/J] move a lantern to free the house entrance', async ({ page, request }) => {
   await page.setViewportSize({ width: 348, height: 620 });
   const { ui, read } = await open(page, request);
   await page.addStyleTag({ content: 'html{font-size:125%!important}' });
   await ui('open').click();
   await ui(lamp).click();
-  await ui('cell-5').click();
+  await ui('cell-24').click();
   await ui('place').click();
   await ui(house).click();
-  await expect(ui('status')).toContainText('перенесите фонарь');
-  await ui('cell-0').click();
+  await expect(ui('status')).toContainText('Выберите клетку');
+  await ui('cell-12').click();
   await expect(ui('place')).toBeDisabled();
-  await expect(ui('status')).toContainText('на левый или правый край');
-  await captureScreenshot(page, raw, 'blocked.png', { description: 'Both house sites blocked by the central lantern, with a specific recovery action' });
+  await expect(ui('status')).toContainText('Оставьте вход в домик свободным');
+  await captureScreenshot(page, raw, 'blocked.png', { description: 'Lantern blocking a doorway with a specific recovery action' });
   await ui('back').click();
   await ui('back').click();
   await page.getByTestId('field-menu').click();
@@ -305,18 +410,20 @@ test('[Req 15-B3/J] move a central lantern to make room for the house', async ({
   await page.keyboard.press('Escape');
   await ui('open').click();
   await ui(house).click();
-  await expect(ui('status')).toContainText('Move the lantern');
+  await ui('cell-12').click();
+  await expect(ui('place')).toBeDisabled();
+  await expect(ui('status')).toHaveText('Keep the doorway clear');
   await ui('back').click();
-  await ui('cell-5').click();
+  await ui('cell-24').click();
   await ui('move').click();
-  await ui('cell-4').click();
+  await ui('cell-26').click();
   await ui('place').click();
   await ui(house).click();
-  await ui('cell-1').click();
+  await ui('cell-12').click();
   await ui('place').click();
   await expect(ui('status')).toHaveText('Saved');
   expect((await read()).placements).toEqual([
-    { objectId: lamp, col: 0, row: 1 }, { objectId: house, col: 1, row: 0 }
+    { objectId: lamp, col: 8, row: 5 }, { objectId: house, col: 6, row: 3 }
   ]);
 });
 

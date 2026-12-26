@@ -9,7 +9,7 @@ export const plot = {
 function silhouette(scene, placement, preview) {
   const shape = scene.add.graphics().setName((preview ? 'preview-' : '') + placement.objectId);
   const house = placement.objectId === 'mushroom_house';
-  const w = house ? 284 : 48;
+  const w = house ? 220 : 48;
   const h = house ? 154 : 94;
   shape.fillStyle(0x182b1e, 0.4).fillEllipse(0, -6, w * 1.15, 24);
   shape.fillStyle(0x643a20).fillRoundedRect(-w / 2, -h, w, h, 14);
@@ -62,13 +62,16 @@ export function estateLayer(scene, map, walk) {
           player.flipY ? player.height - 1 - py : py, player.texture.key, player.frame.name) > 16) return false;
       }
       if (house.contains) return house.contains(point.x, y);
-      return Math.abs(point.x - house.anchor.x) <= 142 && y >= house.shape.y - 154 && y <= house.shape.y;
+      return Math.abs(point.x - house.anchor.x) <= 110 && y >= house.shape.y - 154 && y <= house.shape.y;
     },
     layout() {
-      trail.y = scene.view.worldY(704);
+      trail.y = scene.view.worldY(754);
       details?.reset();
       saved.forEach(position);
       if (ghost) position(ghost);
+      return this.bounds();
+    },
+    bounds() {
       const { project } = scene.view;
       const start = project(grid);
       const end = project({ x: grid.x + plot.width, y: grid.y + plot.height });

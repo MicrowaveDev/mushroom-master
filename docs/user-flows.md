@@ -148,6 +148,20 @@ H23 · Current closed pilot (#11)
   under .agent/tasks and the registered home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
+Playable Home · Forest Edge (BASE-8B, isolated home-field-test)
+  [Req 15-B2/B3/B4/B6/G/H] Enter Home with Thalla and one mycelium. See both gates, the original
+  starting position, the way into the forest, Decorate and the quick Arena action.
+  Take the eastern path and head south. Rotate at the southeastern corner and tap the last plot cell.
+  Check the same hero scale, return through the garden and use Journey and Arena.
+  When editing, drag the plot to reach the far corner. Place the lantern, reopen, choose Move,
+  use the arrows to reach the other end of the bottom row and cancel. Check the original placement.
+  From Move, Shift+Tab returns to the cell. Arrow through the fork without moving the selected item.
+  Confirm the doorway stays clear. Check that Place is unavailable when the entrance would be blocked.
+  On an old save verify the same possessions on the northern wing. Disable and re-enable the pilot.
+  The original field still offers Arena when the plot is unavailable. Check revision and balance on return.
+  Reproduce from the game root with bash .agent/tasks/base-8b/repeat.sh
+  Current evidence and scope in .agent/tasks/base-8b/evidence.md
+
 Playable Home · local Glade simulation (BASE-7, isolated home-field-test)
   [Req 15-B7/B3/M] Enter Menu → Shop → Glade with Thalla, one mycelium and a furnished plot.
   See Oyster Bench, the simulation label, test price and current balance. Preview on the plot.
@@ -155,7 +169,7 @@ Playable Home · local Glade simulation (BASE-7, isolated home-field-test)
   With four spores see the shortfall. With five buy once and check zero remaining.
   Retry after a lost response. Back leaves the purchase in stock. Place confirms the chosen cell.
   Reload and walk to the plot. Open the owned item through Glade to move or store it.
-  If the two small items occupy opposite edges, group them on one edge before placing the house.
+  Two small items can now occupy opposite ends. Choose four free squares with a clear door for the house.
   Run and inspect the local videos and paired screenshots as described in .agent/tasks/base-7/evidence.md
 
 Playable Home · return to a furnished plot (BASE-6, isolated home-field-test)
@@ -185,24 +199,24 @@ Playable Home · first lantern (BASE-5, isolated home-field-test)
 
 Playable Home · estate artwork and Journal (BASE-4, isolated home-field-test)
   [Req 15-B4] Use the local ART-P/Q files and both server flags as in BASE-3.
-  Place the lantern in cell 4 and the house in cell 1 (zero-based). Exit and walk right.
+  Place the lantern in cell 6 and the house in cell 1 (zero-based order of available cells). Exit and walk right.
   Tap the house, close Journal with Back, then reopen from Menu. Keep position and camera.
   Try the visible window through transparent hair padding, and the head in front of the door.
   Check steady light, quiet pauses, both reduced-motion options and recovery after missing art.
   Test: HOME_FIELD_ENABLED=true HOME_BASE_PILOT=1 HOME_BASE_ART=1 PLAYWRIGHT_SPEC=home-base-art.spec.js npm run game:test:e2e
   Local review and isolated ports: .agent/tasks/base-4/evidence.md
-  Screenshots: .agent/tasks/base-4/raw/{348,390,1440}-{editor,plot,journal}.png
+  Screenshots: .agent/tasks/base-8b/raw/art/{348,390,1440}-{editor,plot,journal}.png
 
 Playable Home · estate editor (BASE-3, pilot)
   [Req 15-B3/H/I/J/K/M] With HOME_FIELD_ENABLED=true and HOME_BASE_PILOT=1, open /home
   as Thalla after earning mycelium. Start or resume directly, or choose Decorate.
-  Choose Lantern, a cell, then Place. Move a central lantern to the edge to fit the House.
+  Choose Lantern, a cell, then Place. Move a lantern away from the door to fit the House.
   Select an existing item to Move or Store it. Use arrows, Enter and Tab to confirm.
   Back or Escape cancels the draft, then returns to walking. Check the door and both gates.
   Disconnect during save, check the draft and retry only after rereading the plot.
   Reload or change language to verify the last saved placement.
   Test: HOME_FIELD_ENABLED=true HOME_BASE_PILOT=1 PLAYWRIGHT_SPEC=home-base-editor.spec.js npm run game:test:e2e
-  Screenshots: .agent/tasks/base-3/raw/{348,375,390,1280,1440}-{home,plot,move}.png
+  Screenshots: .agent/tasks/base-8b/raw/{348,375,390,1280,1440}-{home,plot,move}.png
 
 Playable Home · estate walk (BASE-1, isolated home-field-test only)
   [Req 15-B/H/I/R2] Select Thalla and opt in with window.fieldEstate = true before loading /home?field=1.
@@ -211,7 +225,7 @@ Playable Home · estate walk (BASE-1, isolated home-field-test only)
   Arena shortcut and its daily limit. Return left, dismiss Journey with Back and enter Arena once.
   Without opt-in or an unlocked pilot plot the original clearing and movement limits remain in use.
   Test: PLAYWRIGHT_SPEC=home-field-estate.spec.js npm run game:test:e2e
-  Screenshots: .agent/tasks/base-1/raw/{348,390,1440}-{start,edge,yard}.png
+  Screenshots: .agent/tasks/base-8b/raw/estate/{348,390,1440}-{start,edge,yard}.png
 
 Playable Home G6 · interaction audit (disposable checkout only)
   [Req 15-B/J/K] With Thalla selected and no movement history, enter /home?field=1.
