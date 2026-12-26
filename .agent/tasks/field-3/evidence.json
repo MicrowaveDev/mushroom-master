@@ -1,0 +1,55 @@
+{
+  "revision": "47576b41c2d21acb32caa588b17633c6d079d0e5",
+  "verificationCommand": "npm run game:home-field:preview -- --scope=forest-edge --check",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "proof": [
+        "raw/check/manifest.json",
+        "raw/check/start.png",
+        "raw/check/1440-ru.png",
+        "raw/check/yard.png"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "proof": [
+        "raw/unit.log",
+        "raw/verify.log",
+        "raw/check/return.png"
+      ]
+    },
+    "AC3": {
+      "status": "PASS",
+      "proof": [
+        "raw/verify.log",
+        "raw/check/editor.png",
+        "raw/check/daily-limit.png",
+        "raw/check/390-en.png"
+      ]
+    },
+    "AC4": {
+      "status": "PASS",
+      "proof": [
+        "raw/verify.log",
+        "raw/verify-files.log",
+        "raw/check/348-ru-125.png",
+        "raw/check/620-ru-125.png",
+        "raw/check/insets.png",
+        "raw/check/375-ru.png",
+        "raw/check/1280-ru.png"
+      ]
+    },
+    "AC5": {
+      "status": "PASS",
+      "proof": [
+        "raw/unit.log",
+        "raw/build.log",
+        "raw/docs.log",
+        "raw/interactive.log",
+        "raw/interactive/start.png",
+        "raw/listeners.log"
+      ]
+    }
+  }
+}

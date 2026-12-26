@@ -1,0 +1,14 @@
+{
+  "task": "FIELD-3",
+  "status": "PASS",
+  "scope": "Isolated Forest Edge preview, Chromium Canvas",
+  "revision": "47576b41c2d21acb32caa588b17633c6d079d0e5",
+  "evidence": "evidence.json",
+  "excluded": [
+    "release",
+    "native devices",
+    "Telegram WebView",
+    "WebGL",
+    "FIELD-4"
+  ]
+}
