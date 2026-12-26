@@ -109,6 +109,7 @@ class Meadow extends Phaser.Scene {
     // visible cells, with one CSS pixel of bleed at fractional camera zoom.
     const cells = [];
     const ground = (width, height, { origin, zoom }) => {
+      if (this.game.fieldAssets.grass) return;
       const size = Math.max(148, map.world.tileSize * zoom);
       const columns = Math.ceil(width / size);
       const rows = Math.ceil(height / size);

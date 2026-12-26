@@ -1,4 +1,4 @@
-// The wider estate uses the same grass tiles and passive light layer. All
+// The wider estate uses a single passive light layer. All
 // samples are anchored in the map, including the receding forest off its edge.
 const anchors = import.meta.env?.MODE === 'home-field-test' ? {
   // Normalized trunk contact points from the six local tree studies.
@@ -80,7 +80,9 @@ function forest(scene, ctx, pool, worldY) {
   ]) shrub(...args);
 }
 
-function tracks(map, ctx, worldY, pool) {
+function tracks(map, ctx, worldY, pool, palette = {
+  sand: '#ffd57d41', fleck: '#fff2b778', earth: '#90532259'
+}) {
   const random = sequence(590);
   // Sample by distance so sand density stays even round bends, including
   // where the portrait camera stretches the way up to the two arches.
@@ -102,13 +104,13 @@ function tracks(map, ctx, worldY, pool) {
           const u = lastX + next * dx / length;
           const v = lastY + next * dy / length;
           const r = 62 + 14 * random() + 4 * Math.sin(u / 51 + v / 64);
-          pool(u, v, r, r * 0.92, '#ffd57d41');
+          pool(u, v, r, r * 0.92, palette.sand, palette.shoulder);
           // Scatter worn earth along both shoulders instead of outlining them.
           for (let k = 0; k < 4; k++) {
             const offset = (random() - 0.5) * r * 1.53;
             const size = 1 + random() * 4;
             stones.push([u + offset * dy / length + random() * 7, v - offset * dx / length + random() * 7,
-              size, random() > 0.34 ? '#fff2b778' : '#90532259']);
+              size, random() > 0.34 ? palette.fleck : palette.earth]);
           }
         }
         next -= length;
@@ -139,18 +141,19 @@ function tracks(map, ctx, worldY, pool) {
   trail(1460, 752, [[1340, 880, 1440, 1170, 1370, 1280], [1300, 1390, 900, 1300, 605, 1330]]);
 }
 
-export function paintGlade(scene, map, objects, view, ctx, pool) {
+export function paintGlade(scene, map, objects, view, ctx, pool, grass) {
   const { zoom, origin, worldY } = view;
   const random = sequence(1709);
   ctx.save();
   ctx.translate(origin.x, origin.y);
   ctx.scale(zoom, zoom);
   const light = (x, y, rx, ry, color) => pool(x, worldY(y), rx, (worldY(y + ry) - worldY(y - ry)) / 2, color);
+  if (grass) ctx.globalAlpha = grass.wash;
   light(900, 620, 740, 750, '#c7ce62ff');
   light(1740, 870, 1060, 880, '#89a653ee');
   light(1480, 1520, 1210, 680, '#afba5efa');
   light(2180, 1510, 420, 670, '#849b44ce');
-  for (let i = 0; i < 580; i++) {
+  for (let i = 0; !grass && i < 580; i++) {
     const x = 300 + random() * 2240;
     const y = 180 + random() * 1890;
     const radius = 38 + random() * 128;
@@ -158,7 +161,7 @@ export function paintGlade(scene, map, objects, view, ctx, pool) {
   }
   light(916, 666, 500, 425, '#fff29194');
   // Uneven clumps, with a second blade tone to carry the grass into shade.
-  for (let i = 0; i < 2200; i++) {
+  for (let i = 0; !grass && i < 2200; i++) {
     const x = random() * map.world.width;
     const y = worldY(120 + random() * 2110);
     const radius = 3 + random() * 9;
@@ -172,7 +175,8 @@ export function paintGlade(scene, map, objects, view, ctx, pool) {
     }
     ctx.fill();
   }
-  tracks(map, ctx, worldY, pool);
+  ctx.globalAlpha = 1;
+  tracks(map, ctx, worldY, pool, grass);
   forest(scene, ctx, pool, worldY);
   // Map props are bottom-aligned full PNGs. Lift each contact shadow
   // through its transparent lower margin, keeping it off the footpath.

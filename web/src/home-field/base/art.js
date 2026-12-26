@@ -1,6 +1,7 @@
 // Loaded only by the local home-field-test fixture. ART-P visible bounds
 // (alpha > 16), ART-Q2 full cells and eyelids in 64-unit coordinates.
 import { grid } from '../../../../app/shared/home-base/index.js';
+import { grass } from './grass.js';
 import { yardRhythm } from './rhythm.js';
 
 export const lids = [[-9.5, -36.5], [1, -38]];
@@ -20,6 +21,11 @@ export function prepare(atlas) {
 export const icon = id => '/__estate__/' + id + '.png';
 
 export function preload(scene) {
+  if (window.estateFiles?.includes('d.png')) {
+    scene.game.fieldAssets.grass = grass;
+    scene.game.fieldAssets.critical.add(grass.key);
+    scene.load.image(grass.key, icon('d'));
+  }
   const trees = window.estateForest
     ? ['spruce_01', 'spruce_02', 'birch_01', 'birch_02', 'willow_01', 'willow_02'] : [];
   for (const id of [...Object.keys(props), ...trees]) {

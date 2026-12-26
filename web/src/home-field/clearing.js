@@ -9,12 +9,13 @@ export function clearing(scene, map, objects) {
   const layer = scene.add.image(0, 0, key).setOrigin(0).setName(key);
   const foliage = objects.filter(o => o.id.startsWith('bush_dark') && scene.textures.exists(o.assetId));
 
-  function pool(x, y, w, h, color) {
+  function pool(x, y, w, h, color, shoulder) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(w, h);
     const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     light.addColorStop(0, color);
+    if (shoulder) light.addColorStop(0.58, shoulder);
     light.addColorStop(1, color.slice(0, 7) + '00');
     ctx.fillStyle = light;
     ctx.fillRect(-1, -1, 2, 2);
@@ -33,9 +34,14 @@ export function clearing(scene, map, objects) {
     ctx.setTransform(texture.width / width, 0, 0, texture.height / height, 0, 0);
     ctx.clearRect(0, 0, width, height);
     if (map.camera.followFrom) {
-      ctx.fillStyle = '#102f34bb';
-      ctx.fillRect(0, 0, width, height);
-      paintGlade(scene, map, objects, view, ctx, pool);
+      const { grass } = scene.game.fieldAssets;
+      if (grass) {
+        grass.paint(ctx, scene.textures.get(grass.key).getSourceImage(), view, map.spawn, width, height);
+      } else {
+        ctx.fillStyle = '#102f34bb';
+        ctx.fillRect(0, 0, width, height);
+      }
+      paintGlade(scene, map, objects, view, ctx, pool, grass);
       texture.refresh();
       return;
     }

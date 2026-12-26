@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from '../../app/shared/repo-root.js';
 
@@ -49,6 +49,17 @@ export function verifiedArt(bench = false, forest = false, moss = false) {
 export async function useEstateArt(page, bench = false, moss = false) {
   const forest = process.env.HOME_BASE_FOREST === '1';
   const files = verifiedArt(bench, forest, moss);
+  // Keep the historical BASE-12 manifest stable. The optional ground is
+  // verified independently and served only to the actual local game.
+  const source = '.agent/home-field-workspace/candidates/grass-c1/latest/d.png';
+  const sha = '569022950c046561fad39bed30e2fcebfab4999fd31b8892dd1f273be0d33aa8';
+  if (existsSync(path.join(repoRoot, source))) {
+    const bytes = read(source);
+    if (createHash('sha256').update(bytes).digest('hex') !== sha) throw Error('Unexpected SHA-256 for ' + source);
+    files.set('d.png', bytes);
+  } else {
+    console.warn('Using the original grass tiles. Copy the selected C1 raw/d.png to ' + source + ' (SHA-256 ' + sha + ') and rerun.');
+  }
   if (moss) await page.addInitScript(() => { window.estateMoss = true; });
   if (forest) await page.addInitScript(() => { window.estateForest = true; });
   if (bench) await page.addInitScript(() => { window.estateShop = true; });
@@ -57,5 +68,8 @@ export async function useEstateArt(page, bench = false, moss = false) {
     const body = files.get(url.pathname.split('/').pop());
     return body && url.hostname === '127.0.0.1' ? route.fulfill({ contentType: 'image/png', body }) : route.abort();
   });
-  await page.addInitScript(() => { window.estateArt = true; });
+  await page.addInitScript(names => {
+    window.estateArt = true;
+    window.estateFiles = names;
+  }, [...files.keys()]);
 }
