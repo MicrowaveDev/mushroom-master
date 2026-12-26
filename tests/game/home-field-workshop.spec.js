@@ -71,7 +71,7 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
     expect(nav.y).toBeGreaterThanOrEqual(30);
     expect(nav.y+nav.height).toBeLessThan(board.y);
     await expect(page.locator('.prep-ready-btn')).toContainText(/Начать бой|Start battle/);
-    await expect(page.locator('.run-round-heading')).toHaveText(/Подготовка к раунду 1|Prepare for round 1/);
+    await expect(page.locator('.run-round-heading')).toHaveText(/(Подготовка к раунду|Prepare for round)\s1/);
     const ready = await page.locator('.prep-ready-btn').boundingBox();
     expect(ready.y + ready.height).toBeLessThanOrEqual(height-18);
     for (const s of ['.prep-ready-btn','.recipe-trigger','.workshop-menu-trigger','.offer-toggle','.artifact-shop-header button']) await reachable(page,s);

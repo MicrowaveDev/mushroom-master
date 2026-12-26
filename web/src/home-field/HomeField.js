@@ -359,7 +359,7 @@ export const HomeField = !fieldBuild ? null : {
         :session-key="state.sessionKey" :bounds="bounds" @sync="$emit('base', $event)" @close="finish" />
       <FieldWindow ref="windows" :actions="actions" :activity-groups="activityGroups" :spores="spores"
         :get-artifact="getArtifact" :resolve-wallet-surface="resolveWalletSurface" :state="state" :t="t" :get-mushroom="getMushroom"
-        :portrait-position="portraitPosition" :stats="stats" :journey="journey"
+        :portrait-position="portraitPosition" :stats="stats"
         :status="hero ? (arena.run ? t.round + ' ' + (arena.run.currentRound || 1) : t.fieldNew) : t.homeArenaPickMushroom"
         @cover="cover" @rustle="field?.journey()" @classic="$emit('classic')" />
     </section>

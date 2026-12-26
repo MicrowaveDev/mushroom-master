@@ -14,7 +14,7 @@ if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || impor
 
 export const FieldJournal = {
   components: { ProfileScreen, AchievementBadge, SeasonRankEmblem },
-  props: ['state', 't', 'getMushroom', 'portraitPosition', 'describeRun', 'stats', 'status', 'journey'],
+  props: ['state', 't', 'getMushroom', 'portraitPosition', 'describeRun', 'stats', 'status'],
   emits: ['journey', 'record'],
   data() {
     return { icon: new URL('./woodland/journal.png', import.meta.url).href, tab: 'Overview', mode: '', opened: { Overview: true } };

@@ -57,7 +57,7 @@ async function capture(page, name, description) {
   expect(metrics.blocked).toEqual([]);
 }
 
-for (const [width, height] of [[390,844], [1440,900], [375,667]]) {
+for (const [width, height] of [[390,844], [1440,900], [375,667], [430,932]]) {
   test.describe(String(width), () => {
     const touch = width < 720;
     test.use({ viewport: { width, height }, hasTouch: touch });

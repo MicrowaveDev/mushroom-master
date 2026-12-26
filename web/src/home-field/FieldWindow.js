@@ -20,7 +20,7 @@ export const illustrations = Object.freeze({
 export const FieldWindow = {
   name: 'FieldWindow',
   components: { FieldBook, GameDialog, FieldJournal, JournalDetail, FieldPage },
-  props: ['prep', 'state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats', 'journey',
+  props: ['prep', 'state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats',
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
   emits: ['cover', 'classic', 'rustle'],
   data() {
@@ -54,7 +54,9 @@ export const FieldWindow = {
   watch: {
     'pages.length'(depth, previous) {
       this.slide?.cancel();
-      if (!depth || !this.visible || this.portrait || document.documentElement.classList.contains('reduced-motion') ||
+      // Book details fade in place. Keep the catalog and its back button still.
+      if (this.book && previous >= this.panels.length) return;
+      if (!depth || !this.visible || document.documentElement.classList.contains('reduced-motion') ||
           matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       this.$nextTick(() => {
         const sheet = this.$refs.sheet?.$el;
@@ -276,7 +278,7 @@ export const FieldWindow = {
           @skins="(id, origin) => open('skins', origin, id)"
           @back="back" />
         <FieldJournal v-if="page.name === 'profile'" :state="state" :t="t" :get-mushroom="getMushroom"
-          :portrait-position="portraitPosition" :describe-run="actions.describeRun" :journey="journey"
+          :portrait-position="portraitPosition" :describe-run="actions.describeRun"
           :status="status" :stats="stats" @journey="origin => { $emit('rustle'); open('journey', origin) }"
           @record="(id, origin) => open('record', origin, id)" />
         <JournalDetail v-if="['record','playback'].includes(page.name)" :page="page" :state="state" :t="t"
