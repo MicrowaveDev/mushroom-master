@@ -750,7 +750,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await page.clock.runFor(ms*2);
   expect(battle.events[2]).toMatchObject({damage:6,blockedDamage:13,actorSide:'left',targetSide:'right'});
   const lane=side=>scene.locator('.arena-lane[data-side='+side+']');
-  await expect(lane('left').locator('.arena-tags')).toHaveText('Заморозка');
+  await expect(scene.locator('.arena-response')).toHaveText('Ломиэ · Спора Пустотного Кокона Заморозка при блоке → Тхалла');
   await expect(lane('right').locator('.arena-tags')).toHaveText('Ожог · Биостаз');
   await expect(scene.locator('.arena-bonuses img')).toHaveCount(4);
   if(ms>=450){
@@ -822,3 +822,57 @@ test('[Req 6-H, 13-B] ARENA-4 use recorded step-cap winner and draw on reload',a
     else await expect(scene.locator('[data-result=draw]')).toHaveCount(2);
   }
 });
+
+for (const lang of ['ru','en']) {
+  test('[Req 6-L, 13-G] ARENA-3 visible block source in scene and first log row · '+lang,async({page,request})=>{
+    await page.addInitScript(locale=>localStorage.setItem('mushroomPreferredLang',locale),lang);
+    await duel(page,request,true);
+    const scene=page.locator('.arena-scene');
+    const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
+    await page.clock.runFor(ms*2);
+    await page.locator('.arena-event').tap();
+    await page.addStyleTag({content:':root{--tg-content-safe-area-inset-top:24px;--tg-safe-area-inset-bottom:12px;--tg-content-safe-area-inset-left:4px;--tg-safe-area-inset-right:4px}'});
+    const response=scene.locator('.arena-response');
+    const expected=lang==='ru'?'Ломиэ · Спора Пустотного Кокона Заморозка при блоке → Тхалла':'Lomie · Void Cocoon Spore Freeze on block → Thalla';
+    await expect(response).toHaveText(expected);
+    for(const [width,height] of [[320,568],[375,667],[1280,800]]){
+      await page.setViewportSize({width,height});
+      await shot(page,lang+width);
+      await expect(response).toBeInViewport({ratio:1});
+      const boxes=await page.locator('.arena-hud,.arena-response,.arena-tags,.arena-quote,.arena-bonuses,.arena-loss,.arena-actor,.arena-stage button:visible').evaluateAll(nodes=>nodes.map(el=>{
+        const {left,right,top,bottom}=el.getBoundingClientRect();
+        return {name:el.className,left,right,top,bottom};
+      }));
+      for(const [i,box] of boxes.entries()){
+        expect(box.top,box.name).toBeGreaterThanOrEqual(24);
+        expect(box.bottom,box.name).toBeLessThanOrEqual(height-12);
+        for(const other of boxes.slice(i+1)){
+          expect(box.right<=other.left || box.left>=other.right || box.bottom<=other.top || box.top>=other.bottom,
+            box.name+' vs '+other.name).toBe(true);
+        }
+      }
+    }
+    await page.setViewportSize({width:320,height:568});
+    for(const panel of ['log','details']){
+      await page.locator('.arena-'+panel+'-toggle').tap();
+      const container=page.locator('.arena-'+panel);
+      await shot(page,lang+panel);
+      const text=await container.innerText();
+      expect(text).not.toMatch(/ЖАР|УЗЫ|ИНЕЙ|BIND|FROST/);
+      expect(text.replace(/\s+/g,' ')).toContain(expected);
+      const visible=await container.evaluate(el=>{
+        const lines=el.querySelector('.arena-log-details, :scope > div');
+        const range=document.createRange();
+        range.setStart(lines.firstChild,0);
+        range.setEnd(lines.firstChild,lines.textContent.split('\n').slice(0,2).join('\n').length);
+        const panel=el.getBoundingClientRect();
+        const source=range.getBoundingClientRect();
+        return source.top>=Math.max(0,panel.top) && source.bottom<=Math.min(innerHeight-12,panel.bottom) &&
+          source.left>=panel.left && source.right<=panel.right && el.scrollTop===0;
+      });
+      expect(visible,panel+' must show owner, source and target before scrolling').toBe(true);
+      expect(text.indexOf(lang==='ru'?'Заморозка':'Freeze')).toBeLessThan(text.indexOf(lang==='ru'?'Урон +8':'Damage +8'));
+      await page.locator('.arena-'+panel+'-toggle').tap();
+    }
+  });
+}

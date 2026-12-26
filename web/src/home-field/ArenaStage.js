@@ -1,4 +1,4 @@
-import { breakdown } from './duel/feedback.js';
+import { breakdown, remainingTags } from './duel/feedback.js';
 import ArenaScene from './ArenaScene.js';
 import { replayContributions } from '../replay/contributions.js';
 import { useReplay } from '../composables/useReplay.js';
@@ -131,9 +131,14 @@ export default {
     },
     narration(row) {
       // The roll can succeed on a knockout, but there is no turn to skip.
-      if (!row?.stunned || row.state?.[row.targetSide]?.currentHealth !== 0) return row?.text;
+      const lethal = row?.stunned && row.state?.[row.targetSide]?.currentHealth === 0;
+      const localEffects = this.sheets && row?.type === 'action' && row.effectTags?.length;
+      if (!lethal && !localEffects) return row?.text;
       const { state, getMushroom } = this.replayView;
-      return formatReplayEvent({ ...row, stunned: false }, state.currentBattle,
+      return formatReplayEvent({
+        ...row, stunned: lethal ? false : row.stunned,
+        effectTags: localEffects ? remainingTags(row) : row.effectTags
+      }, state.currentBattle,
         id => getMushroom(id)?.name?.[state.lang] || getMushroom(id)?.name?.en,
         id => getMushroom(id)?.active?.name?.[state.lang], state.lang).logText;
     },
@@ -160,7 +165,7 @@ export default {
       :data-lethal="replayView.activeReplayState?.[replayView.activeEvent?.targetSide]?.currentHealth === 0">
       <slot />
       <ArenaScene v-if="sheets" :key="state.currentBattle.id + '-' + state.replayIndex"
-        :sheets="sheets" :event="replayView.activeEvent" :speech="replayView.activeSpeech"
+        :sheets="sheets" :names="names" :event="replayView.activeEvent" :speech="replayView.activeSpeech"
         :motion="motion" :delay="timing.delay" :groups="groups" />
       <template v-else>
         <div v-for="side in ['left','right']" :key="side" class="arena-feedback" :data-side="side">

@@ -1,14 +1,20 @@
-import { fxFor, taggedEffects } from './duel/feedback.js';
+import { effectLine, fxFor, taggedEffects } from './duel/feedback.js';
 import { artifactBitmapPath } from '../artifacts/render.js';
 
 export default {
   name: 'ArenaScene',
   inject: ['replayView'],
-  props: ['sheets', 'event', 'speech', 'motion', 'delay', 'groups'],
+  props: ['sheets', 'names', 'event', 'speech', 'motion', 'delay', 'groups'],
   computed: {
     bonuses() { return { left: this.items('left'), right: this.items('right') }; },
     hit() { return this.event?.type === 'action' ? this.event : null; },
     effects() { return taggedEffects(this.event, this.replayView.state.lang); },
+    counters() {
+      const { getArtifact, state } = this.replayView;
+      const lines = this.effects.filter(tag => tag.trigger === 'block')
+        .map(tag => effectLine(tag, this.names, getArtifact, state.lang));
+      return [...new Set(lines)];
+    },
     quote() {
       return this.speech?.parts?.find(part => part.kind === 'action')?.text || this.speech?.narration;
     }
@@ -23,7 +29,7 @@ export default {
       return this.motion === 'full' ? fxFor(this.event, side, this.effects).join(' ') : '';
     },
     effectText(side) {
-      return [...new Set(this.effects.filter(tag => tag.targetSide === side).map(tag => tag.label))].join(' · ');
+      return [...new Set(this.effects.filter(tag => tag.trigger === 'hit' && tag.targetSide === side).map(tag => tag.label))].join(' · ');
     },
     stunned(side) {
       const state = this.event?.state?.[side];
@@ -44,6 +50,9 @@ export default {
   },
   template: `
     <div class="arena-scene" :data-intro="event?.type === 'battle_start' && motion !== 'still'" :data-motion="motion" :style="{ '--duration': delay + 'ms' }">
+      <div v-if="counters.length" class="arena-response">
+        <strong v-for="line in counters" :key="line">{{ line }}</strong>
+      </div>
       <div v-for="side in ['left','right']" :key="side" class="arena-lane" :data-side="side" :data-result="result(side)"
         :data-action="hit ? (hit.actorSide === side ? 'attack' : hit.blockedDamage ? 'guard' : 'recoil') : 'idle'">
         <div class="arena-tags" v-if="effectText(side)">{{ effectText(side) }}</div>
