@@ -201,6 +201,12 @@
   .workshop:not(.show-offers) .short-hint {grid-area:3/1;margin:0}
   @media (max-height:650px) {
     /* Keep the first row visible after automatic placement at 125% type. */
+    .workshop:has(.short-hint):not(.learning-loadout) {
+      .run-round-heading {line-height:1.15}
+      .prep-topbar {padding-bottom:2px}
+      .artifact-inventory-footer {margin-top:0}
+      .tutorial-popup {margin-top:0}
+    }
     .workshop:has(.short-hint):not(.learning-loadout) .prep-loadout-column {padding-block:4px}
     .workshop:has(.short-hint):not(.learning-loadout) .workshop-actions {margin-top:0;padding-block:5px}
   }
