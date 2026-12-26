@@ -545,7 +545,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
   await expect(toggle).toBeFocused();
   await stage.locator('.arena-bags-toggle').tap();
   await expect(details).toBeHidden();
-  await expect(stage.locator('.arena-backpacks .artifact-inventory-grid')).toHaveCount(2);
+  await expect(stage.locator('.arena-backpacks .artifact-inventory-grid')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await stage.locator('.arena-log-toggle').tap();
   await stage.locator('.arena-row').last().press('Enter');
@@ -888,9 +888,11 @@ for (const lang of ['ru','en']) {
         }else if(panel==='log'){
           await expect(dialog.locator('.arena-expanded')).toHaveCount(0);
         }else{
-          await expect(dialog.locator('.artifact-inventory-grid')).toHaveCount(2);
-          await expect(dialog.locator('.artifact-piece-wrap')).toHaveCount(4);
-          await expect(dialog.locator('article button, [draggable=true]')).toHaveCount(0);
+          await expect(dialog.locator('.artifact-inventory-grid')).toHaveCount(1);
+          await expect(dialog.locator('.bag-switch button')).toHaveCount(2);
+          await expect(dialog.locator('.artifact-piece-wrap')).toHaveCount(2);
+          await expect(dialog.locator('.bag-view button, [draggable=true]')).toHaveCount(0);
+          expect(await dialog.locator('article').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
         }
         expect(await page.evaluate(()=>scrollY)).toBe(before);
         await dialog.locator('header button').tap();
@@ -907,6 +909,9 @@ test('[Req 13-E/G] ARENA-3 read-only inventory masks, rotation and modal Back co
     const items=snapshot.loadout.items;
     items.unshift({id:side+'-starter',artifactId:'starter_bag',active:true,x:0,y:0,width:3,height:3});
     items.push({id:side+'-extra',artifactId:'trefoil_sack',active:true,x:3,y:0,width:2,height:3,rotated:1});
+    for (const [artifactId,x,y] of [['moss_ring',4,0],['spore_needle',3,1],['bark_plate',4,2]]) {
+      items.push({id:side+'-extra-'+y,artifactId,x,y,width:1,height:1});
+    }
   }
   Object.assign(battle.snapshots.right.loadout.items[1],{x:1,y:2,width:2,height:1,rotated:1});
   battle.events=simulateBattle(battle.snapshots,'seed-0').events;
@@ -933,13 +938,22 @@ test('[Req 13-E/G] ARENA-3 read-only inventory masks, rotation and modal Back co
     await expect(stage.locator('.replay-speed-btn--active')).toHaveText('4×');
     await shot(page,'inventory-'+width);
     for(const side of ['left','right']){
+      const tab=dialog.locator('.bag-switch button').nth(side==='left'?0:1);
+      await tab.tap();
+      await expect(tab).toHaveAttribute('aria-pressed','true');
+      await expect(dialog.locator('.bag-switch [aria-pressed=true]')).toHaveCount(1);
+      await expect(dialog.locator('p')).toHaveText(side==='left' ? '5 предметов · Занято 8 из 13' : '5 предметов · Занято 6 из 13');
+      await expect(dialog).toHaveCSS('border-radius','22px');
+      await expect(dialog).toHaveCSS('border-style','solid');
+      await expect(dialog).toHaveCSS('overflow','hidden');
+      await shot(page,'inventory-'+side+'-'+width);
       const grid=dialog.locator('[data-side='+side+'] .artifact-grid-board--inventory');
       await expect(grid).toBeInViewport({ratio:1});
       const box=await grid.locator('.artifact-grid-background').boundingBox();
-      const heading=await dialog.locator('[data-side='+side+'] h3').boundingBox();
-      expect(Math.abs(box.x+box.width/2-heading.x-heading.width/2)).toBeLessThan(1);
-      expect(box.width).toBeGreaterThanOrEqual(width===320?156:260);
-      if(width===320)expect(box.width).toBeLessThanOrEqual(174);
+      const panel=await dialog.boundingBox();
+      expect(Math.abs(box.x+box.width/2-panel.x-panel.width/2)).toBeLessThan(2);
+      expect(box.width).toBeGreaterThanOrEqual(width===320?240:300);
+      expect(box.width).toBeLessThan(panel.width);
       // The same inventory uses the workshop palette even outside .prep-screen.
       const base=grid.locator('.artifact-grid-cell--base-inv');
       await expect(base.first()).toHaveCSS('border-radius','8px');
@@ -948,7 +962,7 @@ test('[Req 13-E/G] ARENA-3 read-only inventory masks, rotation and modal Back co
       await expect(grid.locator('.artifact-grid-cell--bag').first()).toHaveCSS('border-style','solid');
       await expect(grid.locator('.artifact-grid-cell--base-inv')).toHaveCount(9);
       await expect(grid.locator('.artifact-grid-cell--bag')).toHaveCount(4);
-      await expect(grid.locator('.artifact-piece-wrap')).toHaveCount(2);
+      await expect(grid.locator('.artifact-piece-wrap')).toHaveCount(5);
       await expect(grid.locator('button,[draggable=true]')).toHaveCount(0);
     }
     const piece=dialog.locator('.artifact-piece-wrap[data-artifact-id=void_cocoon_spore]');

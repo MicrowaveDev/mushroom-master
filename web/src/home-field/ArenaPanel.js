@@ -1,4 +1,6 @@
 import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
+import { shapeGridBoardCells } from '@microwavedev/backpack-game-core/client-view-model';
+import { BAG_COLUMNS, INVENTORY_COLUMNS, INVENTORY_ROWS } from '../constants.js';
 import { ArtifactGridBoard } from '../components/ArtifactGridBoard.js';
 import { prepareGridProps, projectLoadoutItems } from '../composables/loadout-projection.js';
 import { artifactBitmapPath } from '../artifacts/render.js';
@@ -28,7 +30,7 @@ export default {
   components: { GameDialog, Face, ArtifactGridBoard },
   inject: ['arena', 'replayView'],
   data() {
-    return { panel: '', expanded: null, journal: new URL('./woodland/journal.png', import.meta.url).href };
+    return { panel: '', bagSide: 'left', expanded: null, journal: new URL('./woodland/journal.png', import.meta.url).href };
   },
   computed: {
     t() { return this.replayView.t; },
@@ -42,17 +44,31 @@ export default {
       const row = this.arena.logRows.find(r => r.replayIndex === this.expanded);
       return row?.type === 'action' && breakdown(row, this.replayView.getArtifact, this.arena.state.lang);
     },
-    bags() {
+    bag() {
       const { getArtifact } = this.replayView;
-      const grid = side => {
-        const items = this.battle.snapshots[side].loadout?.items || [];
-        const ids = new Set(items.filter(item => getArtifact(item.artifactId)?.family === 'bag').map(item => item.artifactId));
-        // Core prepares bag masks and anchors but drops piece rotations.
-        // The workshop projection keeps the saved orientation of each piece.
-        const props = prepareGridProps(items, ids, getArtifact);
-        return { ...props, items: projectLoadoutItems(items, ids, getArtifact).builderItems };
+      const items = this.battle.snapshots[this.bagSide].loadout?.items || [];
+      const ids = new Set(items.filter(item => getArtifact(item.artifactId)?.family === 'bag').map(item => item.artifactId));
+      const { bagRows, totalRows } = prepareGridProps(items, ids, getArtifact);
+      // The workshop projection retains the saved orientation of each piece.
+      const { builderItems } = projectLoadoutItems(items, ids, getArtifact);
+      const baseRect = { cols: INVENTORY_COLUMNS, rows: INVENTORY_ROWS };
+      const cells = shapeGridBoardCells({
+        columns: BAG_COLUMNS, rows: totalRows, bagRows, items: builderItems, baseRect
+      });
+      // Omit unused outer space only. Never repack items or close holes in a bag.
+      const visible = cells.filter(c => c.baseInventory || c.bagSlot || c.occupied);
+      const columns = Math.max(...visible.map(c => c.x)) + 1;
+      const rows = Math.max(...visible.map(c => c.y)) + 1;
+      const slots = visible.filter(c => c.baseInventory || c.bagSlot);
+      return {
+        grid: { items: builderItems, bagRows, inventoryColumns: columns, inventoryRows: rows, totalRows: rows },
+        used: slots.filter(c => c.occupied).length, slots: slots.length
       };
-      return { left: grid('left'), right: grid('right') };
+    },
+    countLabel() {
+      const n = this.bag.grid.items.length;
+      const forms = this.ru ? { one:'предмет', few:'предмета', many:'предметов' } : { one:'item', other:'items' };
+      return n + ' ' + forms[new Intl.PluralRules(this.ru ? 'ru' : 'en').select(n)];
     }
   },
   beforeUnmount() { this.release(); },
@@ -74,6 +90,7 @@ export default {
       if (this.panel) return;
       this.arena.playback.stopReplay();
       this.origin = origin;
+      if (panel === 'bags') this.bagSide = 'left';
       this.expanded = row?.replayIndex ?? null;
       this.panel = panel;
       this.source = location.href;
@@ -170,12 +187,18 @@ export default {
           </div>
         </div>
       </article>
-      <article v-else class="arena-backpacks" tabindex="0">
-        <div v-for="side in ['left','right']" :key="side" :data-side="side">
-          <h3>{{ arena.names[side] }}</h3>
-          <ArtifactGridBoard variant="inventory" class="artifact-inventory-grid" v-bind="bags[side]"
-            :get-artifact="replayView.getArtifact" :render-artifact-figure="replayView.renderArtifactFigure" />
+      <article v-else class="arena-backpacks">
+        <div class="bag-switch" role="group" :aria-label="bagsLabel">
+          <button v-for="side in ['left','right']" :key="side" :aria-pressed="bagSide === side"
+            :aria-label="arena.names[side]" @click="bagSide = side">
+            <Face :side="side" />{{ arena.names[side] }}
+          </button>
         </div>
+        <div :data-side="bagSide" class="bag-view" :style="{ '--cols': bag.grid.inventoryColumns, '--rows': bag.grid.inventoryRows }">
+          <ArtifactGridBoard :key="bagSide" variant="inventory" class="artifact-inventory-grid" v-bind="bag.grid"
+            :get-artifact="replayView.getArtifact" />
+        </div>
+        <p aria-live="polite"><b>{{ countLabel }}</b> · {{ ru ? 'Занято' : 'Used' }} {{ bag.used }} {{ ru ? 'из' : 'of' }} {{ bag.slots }}</p>
       </article>
     </GameDialog>
   `
