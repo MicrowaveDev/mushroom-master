@@ -1,0 +1,11 @@
+{
+  "base": "7163ebc838a4af223a95b5c6221f045b699320a3",
+  "root": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0",
+  "candidateRoot": ".agent/home-field-workspace/candidates/home-base/latest",
+  "criteria": [
+    {"status":"PASS","criterion":"ART-Q reuse, generator log, IG-8 and input/output SHA-256","proof":["prepare.mjs","raw/oyster_bench.json","raw/estate-props.json","raw/batch.json","raw/checks.json"]},
+    {"status":"PASS","criterion":"BASE-4 pair and BASE-7 substitution on control terrain, bounds, HUD trial and hash rejection","command":"npm run game:home-field:preview -- --scope=combined --estate","proof":["raw/base-4.json","raw/base-7.json","raw/348-pair.png","raw/348-bench.png","raw/390-pair.png","raw/390-bench.png","raw/1440-pair.png","raw/1440-bench.png","raw/cutouts.png","raw/checks.json"]},
+    {"status":"PASS","criterion":"Canvas mattes, repeats, both sides, DPR 1/2, 1x/2x/4x","command":"node .agent/tasks/art-p/sheets.mjs","proof":["raw/dpr1-1x.png","raw/dpr1-2x.png","raw/dpr1-4x.png","raw/dpr2-1x.png","raw/dpr2-2x.png","raw/dpr2-4x.png"]},
+    {"status":"UNKNOWN","criterion":"Independent review and integrated play","reason":"Separate critic and BASE-4/7. No editor ribbon, live motion or reward flow in fixture."}
+  ]
+}

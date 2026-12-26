@@ -1,0 +1,88 @@
+{
+  "stage": "ART-P-GEN",
+  "tool": "image_gen",
+  "calls": 1,
+  "startedUTC": "2026-12-26T03:24:17.506Z",
+  "original": "/Users/microwavedev/.codex/generated_images/01a2b060-3642-7fe1-ade4-dabc06ca4a64/exec-54874560-f4e5-4a32-8d37-1411541531ee.png",
+  "originalModifiedUTC": "2026-12-26T03:24:52.985207+00:00",
+  "savedUTC": "2026-12-26T03:25:14.001618+00:00",
+  "raw": ".agent/home-field-workspace/raw/home-base/oyster_bench.png",
+  "sha256": "d2dc04b01ebe1099f886a6ecf01624d7a49e2458a9fc5a32b6b8fd8d4fbadc1b",
+  "bytes": 645503,
+  "width": 1254,
+  "height": 1254,
+  "format": "PNG RGBA",
+  "promptPath": ".agent/tasks/art-0/oyster_bench.txt",
+  "promptSha256": "62c9898756c15fcbdbfe8111029e5732cf9550f9060ee292bcb675d7579f324d",
+  "request": {
+    "prompt": "## Style anchor\nWorld: Mycelium fungal forest meadow with a cute dark occult storybook mood: cozy, eerie, ritual-woodland, playful danger, organic and bioluminescent. Inspired by modern cute-goth roguelite hub worlds without copying any specific game, character, logo, symbol set, or composition.\nPalette: primary=deep moss green and muted fungal teal grass with chunky readable patches (#315f38, #456f3f, #244b35); accents=warm candle-amber bioluminescence (#d9902f, #f0bc54), muted violet ritual glow (#6e4aa5, #9d73c9), bone parchment neutrals (#e6dcc3), small blood-red/toadstool accents only as rare focal marks (#8f2f2a); shadows=soft warm umber and plum-brown shadows, never pure black (#2b201d, #332536)\nLighting: Moody dusk with a warm candlelit top-left key and soft violet fill. High readability over realism. Simple graphic light shapes, gentle vignette feeling, no harsh sun, no realistic hard cast shadows.\nOutline: Bold clean storybook outline on props, exits, effects, and chibi: dark plum/umber linework, rounded and slightly irregular, close to black but warmer. Terrain usually has no hard outline; it uses broad flat color fields, soft edge transitions, and a few simple hand-drawn grass strokes.\nShape language: Cute-goth storybook shapes: chunky silhouettes, squat mushrooms, carved organic arches, rounded-but-sinister curves, simplified graphic clusters, clear negative space, sticker-like readability at small size. Prefer simple iconic shapes over delicate high-detail painting.\nTexture/rendering: Flat-to-soft shaded 2D game art with cut-paper/storybook layering, minimal micro-detail, and visible hand-drawn strokes. Surfaces should feel graphic and intentionally simple, not photoreal, over-rendered, or noisy.\nTerrain reference: For the home field floor, target a simple top-down cartoon forest meadow like a modern cute-goth roguelite hub: broad muted green ground, low-detail moss shadows, a few dark grass strokes, occasional small yellow-green marks, and lots of open readable space. Bushes, flowers, mushrooms, vines, gates, and decorative objects belong on separate transparent object layers, not baked into repeatable terrain tiles.\nProduction bar: Production assets must look like hand-authored game art, not script-generated placeholders. Terrain should be simple and quiet, but with tasteful color harmony, organic asymmetry, and no visible seams or wallpaper rhythm. Props carry most of the visual personality through bold silhouettes, transparent alpha, dark storybook outlines, compact blob shadows, and consistent scale against the chibi.\nScene fit: The composed screen should read like a real in-game hub screenshot: chibi mushroom-elf characters standing on a soft green meadow, with chunky dark-ink foliage and props around them. Grass is the readable stage, not the star. Object-layer bushes, vines, mushrooms, exits, and flowers frame the scene and create charm without making the walkable center noisy.\nChibi fit: Soft hand-drawn elevated 2.5D field chibi with childlike features, a youthful rounded face and expressive eyes in the hero’s own portrait color. Head about half the visible height, overall width roughly 60–65% of height excluding accessories (guides only). Slim body, visible waist, readable arms and both legs, planted feet, simple masses and a warm dark outline. Target 80 CSS px visible height on mobile, check 76–92 CSS px with 64x64 frames. The temporary 52px mushroom sets no scale. Preserve age and appearance outside Home Field.\nShadow style: Soft compact blob shadows under ground entities using semi-transparent warm umber/plum. Shadows are graphic and readable, not long or physically realistic.\nAmbient: Sparse drifting spores, candle-amber motes, muted violet ritual glow, tiny fungal runes or abstract marks only when they are not readable text. Tone is cozy, eerie, magical, and playful — cute dark fairytale rather than horror.\nScale and camera: 2.5D top-down RPG hub camera, slightly elevated and orthographic-ish. Big readable objects, exaggerated proportions, mushrooms taller than the chibi, chibi feet clearly grounded.\n\nHard rejections:\n- No medieval stone, no sci-fi, no urban props\n- No bright cartoon colors, no neon, no rainbow palettes\n- No high-contrast pure-black outlines or pure-white highlights\n- No realistic photography or photoreal textures\n- No realistic grass-blade detail, no soft generic fantasy painting, no over-detailed concept-art rendering\n- No visible procedural/math pattern, repeated brush stamp, checkerboard-like distribution, or developer-placeholder geometry in production assets\n- No direct copying of Cult of the Lamb characters, icons, cult symbols, UI, logo shapes, or exact art compositions\n- No text in the images themselves — signposts are art-only; text is rendered at runtime\n- No human-only figures with mushroom hats; chibis are mushroom-elf heroines with visible elf ears when ears are shown\n\noyster_bench — Скамья-вешенка / Oyster Bench — Thalla’s Golden Courtyard. A static garden seat. Curved warm bark stump with one wide pale yellow oyster cap seat and two slim upright golden oyster shelves as a backrest on just one end. White mycelium hugging the base. Compact silhouette with visible width to height ratio 1.25–1.35:1. No arms, cushions or furniture hardware.\nOne static isolated prop. Elevated orthographic 2.5D like reference 1 (camera) and 2 (estate scale only), showing top and front. Use 3 for broad shadow masses and 4 for amber shading. Do not copy adjacent objects. Warm dark outline. Bottom center ground contact. No lettering, plaques, terrain, other objects, characters, light effects or ambient particles.\nGenuine RGBA transparency, no white or black matte, no chroma backdrop, no checkerboard, no baked ground shadow. Keep the whole silhouette, natural partially covered edge pixels and a continuous outline. Leave clear padding on each side. Preserve proportions, scale and the ground anchor across poses.\nOne 1024x1024 RGBA source PNG with 12% padding. For later premultiplied resize and alignment on a 256x256 transparent canvas. Check on dark and light grass within 47×34 CSS px of visible alpha on a 348px phone, preserve proportions and keep more than 3 CSS px clearance from the house beside an 80 CSS px hero. The Arena must remain brighter.\n",
+    "referenced_image_paths": [
+      "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/.agent/tasks/base-0/raw/390-control.png",
+      "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/.agent/tasks/base-0/raw/390-estate-plot.png",
+      "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/web/public/home-field/props/bush_cluster_dark_01.png",
+      "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/web/public/home-field/props/mushroom_cluster_small_amber.png"
+    ],
+    "transparent_background": true
+  },
+  "viewed": [
+    {
+      "path": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/.agent/tasks/base-0/raw/390-control.png",
+      "sha256": "4f5c40c4ffb385de192146c0973c7e733773c0e658ff3030bd1b43438bdf392f",
+      "attached": true,
+      "role": "camera"
+    },
+    {
+      "path": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/.agent/tasks/base-0/raw/390-estate-plot.png",
+      "sha256": "a6fbe48d7b5077b675d00126515b9fe9ea5f9b2c683dff02d83200a8a2597b74",
+      "attached": true,
+      "role": "estate scale"
+    },
+    {
+      "path": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/web/public/home-field/props/bush_cluster_dark_01.png",
+      "sha256": "a09d337ac88516db720b6fadefc903b4f7a4998994d6e4d20f06b7907781e07d",
+      "attached": true,
+      "role": "shadow masses"
+    },
+    {
+      "path": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/web/public/home-field/props/mushroom_cluster_small_amber.png",
+      "sha256": "527fec4d1e16dbca2eccaaf3428c469675cc27e6fa2e78bccf06a459c8b74951",
+      "attached": true,
+      "role": "amber shading"
+    },
+    {
+      "path": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/web/public/home-field/terrain/grass_base_01.png",
+      "sha256": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+      "attached": false,
+      "role": "tone only"
+    },
+    {
+      "path": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0/web/public/home-field/exits/arena_mushroom_arch.png",
+      "sha256": "9c82bf51cb70182b2ce74e344318b9890c6216b743b9ff014b8ad086e0bee25d",
+      "attached": false,
+      "role": "brightness ceiling only, exclude portal and checkerboard"
+    }
+  ],
+  "checks": {
+    "byteIdentical": true,
+    "alphaRange": [
+      0,
+      255
+    ],
+    "bboxAlphaOver16": [
+      180,
+      316,
+      1103,
+      939
+    ],
+    "visibleRatio": 1.4815409309791332,
+    "ratioInRange": false,
+    "requestedSizeMatched": false,
+    "paddingPx": [
+      180,
+      316,
+      151,
+      315
+    ]
+  },
+  "next": "Processor and independent review. Preserve proportions. Source size and visible ratio outside request. No regeneration or acceptance."
+}

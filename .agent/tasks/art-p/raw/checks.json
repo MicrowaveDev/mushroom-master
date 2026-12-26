@@ -1,0 +1,90 @@
+{
+  "results": {
+    "base-4": {
+      "file": ".agent/tasks/art-p/raw/base-4.json",
+      "sha256": "ff81f67b7fc9730b61a2503946744f7ae9a20d599b24add5bc63f68ca43adc95",
+      "key": "ed7b8b54fec747e50918a8f685bb6f45aa258e4dfbc342fb511a39a2cc44e174",
+      "frames": [
+        {
+          "frame": ".agent/tasks/art-p/raw/348-pair.png",
+          "width": 45.5929203539823,
+          "height": 56,
+          "clearance": 4.155029774498807
+        },
+        {
+          "frame": ".agent/tasks/art-p/raw/390-pair.png",
+          "width": 45.5929203539823,
+          "height": 56,
+          "clearance": 14.816568236037249
+        },
+        {
+          "frame": ".agent/tasks/art-p/raw/1440-pair.png",
+          "width": 68.76901036193071,
+          "height": 84.46628446628446,
+          "clearance": 98.7716460562669
+        }
+      ]
+    },
+    "base-7": {
+      "file": ".agent/tasks/art-p/raw/base-7.json",
+      "sha256": "513b8354cb6edb1dada659ad93296c884df9e653b5ed50f578b51e67b054b083",
+      "key": "db9f0b794edcc7259b07646ed4d5cd4ef63c22b3a56727c97d4f8e62ec265b3b",
+      "frames": [
+        {
+          "frame": ".agent/tasks/art-p/raw/348-bench.png",
+          "width": 47,
+          "height": 31.83068783068783,
+          "clearance": 3.451489951489947
+        },
+        {
+          "frame": ".agent/tasks/art-p/raw/390-bench.png",
+          "width": 47,
+          "height": 31.83068783068783,
+          "clearance": 14.113028413028388
+        },
+        {
+          "frame": ".agent/tasks/art-p/raw/1440-bench.png",
+          "width": 70.89134589134588,
+          "height": 48.01107023329245,
+          "clearance": 97.71047829155938
+        }
+      ]
+    }
+  },
+  "alpha": {
+    "mushroom_house": {
+      "width": 1254,
+      "height": 1254,
+      "zero": 1050996,
+      "near": 10961,
+      "intermediate": 510122,
+      "opaque": 437
+    },
+    "mushroom_lantern": {
+      "width": 1254,
+      "height": 1254,
+      "zero": 1135274,
+      "near": 56193,
+      "intermediate": 380042,
+      "opaque": 1007
+    },
+    "oyster_bench": {
+      "width": 1254,
+      "height": 1254,
+      "zero": 1243585,
+      "near": 7509,
+      "intermediate": 320520,
+      "opaque": 902
+    }
+  },
+  "notchAtX107Y184to191": [
+    207,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

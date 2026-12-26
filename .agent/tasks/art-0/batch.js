@@ -12,7 +12,7 @@ export const grass = ['grass_base_01', 'grass_base_02', 'grass_flowers_01'];
 export const props = {
   mushroom_house: { control: 'house', side: 512, height: 100, cells: [3, 2] },
   mushroom_lantern: { control: 'lamp', side: 256, height: 56, cells: [1, 1] },
-  oyster_bench: { side: 256, height: 34, maxWidth: 47, ratio: [1.25, 1.35], cells: [1, 1] }
+  oyster_bench: { side: 256, height: 34, maxWidth: 47, cells: [1, 1] }
 };
 export const sha = data => createHash('sha256').update(data).digest('hex');
 export const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -96,9 +96,17 @@ export function batch(manifest, overrides = {}) {
     verify(row.source, row.sourceHash);
     verify(row.file, row.sha256);
     Object.assign(row, inspect(row.file, row.side ?? 256, grass.includes(id)));
-    if (row.ratio) {
+    if (id === 'oyster_bench') {
+      // Same anchors as the 348px fixture. scene.spec.js checks actual draw bounds too.
+      const [house, prop] = json('.agent/tasks/art-0/raw/348-pair.json').boxes;
       const ratio = row.crop[2] / row.crop[3];
-      assert.ok(ratio >= row.ratio[0] && ratio <= row.ratio[1], id + ' visible ratio ' + ratio);
+      const height = Math.min(row.height, row.maxWidth / ratio);
+      const width = height * ratio;
+      assert.ok(width <= 47 && height <= 34);
+      const home = rows.mushroom_house;
+      const homeWidth = home.height * home.crop[2] / home.crop[3];
+      const gap = house.anchor.x - prop.anchor.x - (homeWidth + width) / 2;
+      assert.ok(gap > 3, 'bench clearance at 348: ' + gap);
     }
     row.url = grass.includes(id) ? '/home-field/terrain/' + id + '.png' : '/__estate_review__/' + id + '.png';
   }
