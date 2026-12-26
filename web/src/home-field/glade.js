@@ -1,3 +1,5 @@
+import { contactShadow } from './base/contact.js';
+
 // The wider estate uses a single passive light layer. All
 // samples are anchored in the map, including the receding forest off its edge.
 const anchors = import.meta.env?.MODE === 'home-field-test' ? {
@@ -17,13 +19,14 @@ function sequence(seed) {
 function forest(scene, ctx, pool, worldY) {
   const random = sequence(809);
   const image = key => scene.textures.exists(key) && scene.textures.get(key).getSourceImage();
-  const bushes = [image('bush_cluster_dark_01'), image('bush_cluster_light_01')];
+  const bushes = ['bush_cluster_dark_01', 'bush_cluster_light_01'];
+  const images = bushes.map(image);
   function shrub(light, x, y, width, opacity = 1) {
-    const bush = bushes[light];
+    const bush = images[light];
     if (!bush) return;
     const foot = worldY(y);
     ctx.globalAlpha = opacity;
-    pool(x, foot - width * (light ? 0.17 : 0.12), width * 0.53, width * 0.096, '#061b1b9a');
+    contactShadow(pool, bushes[light], x, foot, width);
     ctx.drawImage(bush, x - width / 2, foot - width, width, width);
     ctx.globalAlpha = 1;
   }
@@ -178,16 +181,9 @@ export function paintGlade(scene, map, objects, view, ctx, pool, grass) {
   ctx.globalAlpha = 1;
   tracks(map, ctx, worldY, pool, grass);
   forest(scene, ctx, pool, worldY);
-  // Map props are bottom-aligned full PNGs. Lift each contact shadow
-  // through its transparent lower margin, keeping it off the footpath.
-  const margin = {
-    bush_cluster_dark_01: 0.12, bush_cluster_light_01: 0.17, fallen_branch_mycelium: 0.25,
-    mushroom_cluster_small_amber: 0.19, mushroom_cluster_small_violet: 0.18,
-    mushroom_cap_red_spotted: 0.14, leaf_sprout_01: 0.24
-  };
   for (const { x, y, assetId, size } of objects) {
     if (!size || !scene.textures.exists(assetId)) continue;
-    pool(x, worldY(y) - size * (margin[assetId] ?? 0), size * 0.53, size * 0.096, '#10241bb0');
+    contactShadow(pool, assetId, x, worldY(y), size);
   }
   ctx.restore();
 }
