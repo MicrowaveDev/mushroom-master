@@ -134,7 +134,12 @@
 | Этап / n | Статус | Сессия | Копия | База → результат | Проверки, ревью, передача |
 |---|---|---|---|---|---|
 | BASE-0 / 1 | verified | 01a2b045-a1d3-7c92-bd88-96d81170f33f | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-0 | aee4f2b → 7e69471 | PASS review_base0, [эскизы](../.agent/tasks/base-0/evidence.md), 4/4, повтор геометрии +51. Передано BASE-1, BASE-2, ART-0 |
-| ART-Q2 / 2 | active | 01a2b045-b55f-75b2-9f24-1757a7ac2f21 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-q2 | aee4f2b → … | Независимое ревью ожидается |
+| ART-Q2 / 2 | verified | 01a2b045-b55f-75b2-9f24-1757a7ac2f21 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-q2 | aee4f2b → 6db191b → 39907e6 | PASS review_q2, [12 трасс](../.agent/tasks/art-q2/evidence.md), C для BASE-4, полный кадр 128, опора 62/64, веки ×2. Зависание передано BASE-1 |
+| BASE-1 / 3 | verified | 01a2b04e-affb-7d22-9b11-11045ea68f3e | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-1 | 942f681 → 66e7a4e + b729a5f → 20323ec | PASS review_base1 после исправлений арены и подписи Journey. [Прогулка](../.agent/tasks/base-1/evidence.md), совместно 87/87, 4 пути и 3/3 E2E включая прежнее зависание. Далее BASE-3 |
+| BASE-2 / 4 | verified | 01a2b04e-c819-7fa1-9712-76b3475d14f6 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-2 | 942f681 → 0e5587e → cfddff1 | PASS review_base2, [84/84](../.agent/tasks/base-2/evidence.md), повтор API и правил 5/5, SQLite. PostgreSQL по коду. Далее BASE-3 |
+| ART-0 / 5 | verified | 01a2b04e-bd27-7f93-aea6-724a8bda1f03 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | 942f681 → aa7ea6a → cfdc9ad | PASS review_art0, [4/4](../.agent/tasks/art-0/evidence.md), хеши и подмена проверены повторно. Скамья исправлена до 47×34, оба промпта PASS |
+| ART-T-GEN / 5 | verified | 01a2b058-c0f8-7900-8ffb-23ac05431530 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | aa7ea6a → raw c66a9fc1 | 1536×1024, один вызов, проверка SHA. Передан ART-T |
+| ART-T / 5 | active | 01a2b05a-1c8b-71c1-8129-fbd5ee88fe10 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | aa7ea6a → … | Независимое ревью ожидается |
 | BASE-1–7, ART-0, ART-T, ART-P | pending | — | — | — | По зависимостям выше |
 
 ### Принятая передача BASE-0
