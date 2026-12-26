@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<style>
+* { box-sizing:border-box }
+html { font:16px/1.35 Arial,sans-serif; color:#fff9dd }
+@media (width:348px) { html { font-size:125% } }
+body { margin:0 }
+.field-shell,.field-window,#mount,canvas { position:absolute; inset:0; touch-action:none }
+.field-play { pointer-events:none; position:absolute; inset:60px 14px 141px }
+.base-frame { position:absolute; inset:6px 6px 122px; pointer-events:none; overflow:hidden }
+.field-hud { pointer-events:none }
+header,footer { position:absolute; background:#123b32; border-radius:12px; padding:10px 14px; left:14px; right:14px }
+header[hidden] { display:none } header { top:12px; font-size:.8rem; display:flex; justify-content:space-between }
+footer { bottom:14px; font-size:.875rem; padding-block:14px }
+footer b { display:block; font-size:1rem; color:#ffe6a0; margin-bottom:4px }
+.field-gate { position:absolute; padding:0; border:0; background:none; display:flex; justify-content:center }
+.field-gate span { position:absolute; top:100%; white-space:nowrap; border-radius:5px; background:#17352c; color:white; font:bold .75rem/1.4 Arial; padding:1px 5px }
+[data-gate=arena] span { background:#65341c }
+.cell { position:absolute; border:1px solid #fffbdc88; border-radius:5px }
+.wall { border:2px solid #ffe193; background:#ffc57121 }
+.open { border:2px dashed #e6ffff; background:#62fff32b }
+</style>
+<body class="field-shell">
+<div tabindex="-1" class="field-window"><div id="mount"></div></div>
+<div class="field-play"></div><div class="base-frame"></div>
+<div class="field-hud"><header><b></b><span></span></header><footer></footer></div>
+<script src="/phaser.js"></script><script src="/study.js"></script>

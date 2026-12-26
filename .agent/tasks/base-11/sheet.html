@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<title>Лесная опушка · Сравнение</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; width:1600px; padding:32px 38px; background:#f6f5eb; color:#193e31; font:22px/1.35 Arial,sans-serif }
+header { display:flex; align-items:baseline; justify-content:space-between }
+h1,h2,p { margin:0 }
+h1,h2 { font-family:Georgia,serif }
+h1 { font-size:48px }
+h2 { font-size:29px; margin-bottom:8px }
+header b { color:#52695f; letter-spacing:1px; font-size:17px }
+p { margin:6px 0 22px }
+main { display:grid; grid-template-columns:708px 792px; gap:24px }
+.group { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+div { overflow:hidden }
+img { display:block }
+strong { display:block; font-size:21px }
+.grid { height:382px }
+.grid img { margin-top:-103px }
+.large .grid img { margin-top:-213px }
+.yard { height:368px }
+.yard img { margin-top:-66px }
+.large .yard img { margin-top:-186px }
+section { margin-top:21px; padding-top:16px; border-top:1px solid #97a797 }
+footer { margin-top:18px; color:#486253; font-size:19px }
+</style>
+<body>
+<header><h1>Лесная опушка · Проход к дому</h1><b>КАРТА V2 &nbsp; / &nbsp; BASE-11 &nbsp; / &nbsp; ЛОКАЛЬНЫЙ МАКЕТ</b></header>
+<p><b>Выбор А — скамья и бархатный мох.</b> В плотном дворе Б к двери можно пройти только по мху.</p>
+<main></main>
+<section>
+<b>Сплошной контур — препятствие. Пунктир — две клетки у двери и проходимый мох.</b><br>
+В Б фонарь перекрывает чашу. Касание у края пенька попадает в дом. Изгородь сужает подход до одной клетки.
+</section>
+<footer>Буквы обозначают условные габариты предметов без рисунков. М — мох, Ч — чаша, П — чайный пенёк, И — изгородь.<br>Фрагменты кадров Phaser в масштабе 1:1. Увеличен только шрифт на 348 px. Касания и ходьба проверены на макете.</footer>
+<script>
+for(const w of [348,390]){
+  const block = document.createElement('div')
+  block.className = w===390 ? 'large':''
+  block.innerHTML = '<h2>'+(w===390?'390 × 844 · 100%':'348 × 620 · 125%')+'</h2><div class="group">'+
+    ['А · Занято 7 из 72 клеток','Б · Занято 10 из 72 клеток'].map(s=>'<strong>'+s+'</strong>').join('')+
+    ['yard','grid'].flatMap(m=>['a','b'].map(k=>'<div class="'+m+'"><img src="raw/frames/'+k+'-'+w+'-'+m+'.png"></div>')).join('')+'</div>'
+  document.querySelector('main').append(block)
+}
+</script>
+</body></html>

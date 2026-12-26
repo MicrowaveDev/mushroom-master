@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лесная опушка · Два двора</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#173d32; background:#f6f5eb; font:17px/1.45 Arial,sans-serif }
+main { width:min(100%,1080px); margin:auto; padding:28px 24px 54px }
+h1,h2,h3,p,figure { margin:0 }
+h1,h2,h3 { font-family:Georgia,serif; line-height:1.13 }
+h1 { font-size:clamp(34px,5vw,56px); margin:8px 0 12px }
+h2 { font-size:28px; margin-bottom:12px }
+h3 { font-size:23px; margin-bottom:8px }
+small { font:700 14px/1.4 Arial,sans-serif; text-transform:uppercase; letter-spacing:.09em; color:#50685c }
+a { color:#156150; text-underline-offset:4px }
+nav,section { margin-top:26px }
+nav { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+button,select,nav a { font:700 16px/1.25 Arial,sans-serif; min-height:46px; padding:11px 12px }
+button,select { color:inherit; border:1px solid #799589; border-radius:8px; background:transparent; cursor:pointer }
+button[aria-pressed=true] { color:white; background:#215a48; border-color:#215a48 }
+:focus-visible { outline:3px solid #ac5a11; outline-offset:3px }
+nav a { margin-left:auto }
+nav div { display:flex; flex-wrap:wrap; gap:6px }
+#caption { margin-top:12px; color:#375847 }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px; max-width:806px; margin:18px auto 0 }
+figure { text-align:center }
+img { display:block; max-width:100%; height:auto; margin:0 auto }
+figcaption { margin-bottom:9px; font-weight:bold }
+section { padding-top:24px; border-top:1px solid #b0c1b6 }
+#recommend { font-size:20px; max-width:900px }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:26px }
+.choices h3 { color:#265640 }
+.choices p+p { margin-top:10px }
+.diagram { display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(4,45px); max-width:380px; gap:3px; margin-top:12px; font-size:15px }
+.diagram span { display:grid; place-items:center; background:#dfebd7; font-weight:bold }
+.diagram .block { color:#5f3927; background:#ecd1b0 }
+.diagram .house { grid-area:1/2/3/4 }
+.diagram .entry { grid-area:3/2/4/4 }
+.diagram .path { background:#235944; color:white }
+.diagram .closed { background:#833f36; color:white }
+#test { margin:18px 0 10px }
+#note { font-size:15px; color:#476256 }
+@media(max-width:760px) {
+ main { padding:18px 12px 40px }
+ .pair,.choices { grid-template-columns:1fr; gap:20px }
+ nav a { margin:0; padding-left:0 }
+ button,select { font-size:15px; padding:9px }
+ #recommend { font-size:18px }
+}
+</style>
+<main>
+<small>Лесная опушка · BASE-11 · Макет карты v2</small>
+<h1>Сколько места у двери?</h1>
+<p id="recommend"><b>Выбор А — скамья и бархатный мох.</b> Между домом и фонарём остаётся полоса травы. По мху Тхалла может пройти к двери.</p>
+<nav aria-label="Сравнение">
+<div><button aria-pressed="true" data-size="348">348 × 620 · 125%</button><button aria-pressed="false" data-size="390">390 × 844</button></div>
+<select aria-label="Ракурс">
+<option value="yard">Из сада</option><option value="empty">До расстановки</option>
+<option value="grid">Основания</option><option value="moss">На мху</option>
+<option value="door">У двери</option><option value="back">За домом</option>
+<option value="start">У порталов</option><option value="edge">Дальний угол</option>
+</select>
+<a href="comparison.png">Сравнение в PNG</a>
+</nav>
+<p id="caption" aria-live="polite"></p>
+<div class="pair">
+<figure><figcaption>А · 7 клеток занято, 6 непроходимы</figcaption><a><img alt="Свободный двор"></a></figure>
+<figure><figcaption>Б · 10 клеток занято, 9 непроходимы</figcaption><a><img alt="Плотный двор"></a></figure>
+</div>
+<section>
+<h2>Что добавить первым</h2>
+<div class="choices">
+<div>
+<h3>Оставить в подборке</h3>
+<p><b>Скамья-вешенка</b> занимает одну клетку и преграждает путь. В обоих дворах при касании скамьи Тхалла останавливается перед ней.</p>
+<p><b>Бархатный мох</b> занимает одну клетку. В макете он лежит под ногами, касание ведёт в его центр. Перед интеграцией нужно отделить занятую клетку от препятствия.</p>
+</div>
+<div>
+<h3>Отложить три предмета</h3>
+<p><b>Чаша</b> попадает под шляпку фонаря. У <b>чайного пенька</b> край совпадает с областью касания дома. Нужна повторная примерка с рисунками.</p>
+<p><b>Рогатая изгородь</b> оставляет единственный проход через мох. Риск виден на схеме ниже.</p>
+</div>
+</div>
+</section>
+<section>
+<h2>Две свободные клетки ещё не гарантируют вход</h2>
+<p>Контроль из плана. Дом начинается в (8, 3). На схеме показаны столбцы 7–10 и ряды 3–6. Каждая преграда занимает одну клетку.</p>
+<div class="choices" id="test">
+<div><b>Б · Вход через мох</b>
+<div class="diagram">
+<span class="block house">Дом</span><span class="entry">К двери ↑</span>
+<span></span><span></span><span class="block">Чаша</span><span class="block">Пенёк</span>
+<span class="block">Фонарь</span><span class="block">Скамья</span><span></span>
+<span class="block">Ограда</span><span class="path">Мох ↑</span><span></span>
+</div></div>
+<div><b>Контроль · Четыре препятствия</b>
+<div class="diagram">
+<span class="block house">Дом</span><span class="entry">Вход закрыт</span>
+<span></span><span></span><span></span><span></span>
+<span class="closed">7, 5</span><span class="closed">10, 5</span><span></span><span class="closed">8, 6</span><span class="closed">9, 6</span><span></span>
+</div></div>
+</div>
+<p>С четырьмя препятствиями Тхалла не достигает двери. Если убрать любое одно, путь снова открыт. В обоих дворах А и Б Тхалла достигает двери, юго-восточного края и обоих порталов.</p>
+</section>
+<section id="note">Локальная примерка в Chromium. Прямоугольники с буквами показывают условные габариты четырёх отсутствующих рисунков. Подписи и контуры добавлены для сравнения. Проверены сцена и модель ходьбы без сохранения и покупок. Нажмите на кадр, чтобы открыть его в исходном размере.</section>
+</main>
+<script>
+const notes = {
+ yard:'В Б фонарь перекрывает часть чаши. Буквами отмечены геометрические макеты.',
+ empty:'Одинаковый ракурс без предметов. Сравните с видом из сада.',
+ grid:'Одна клетка в редакторе занимает SIZE CSS px. У дома одно основание 2 × 2.',
+ moss:'Тхалла стоит в центре мха. В Б по сторонам прохода остаются изгородь и скамья.',
+ door:'На пороге Тхалла закрывает SHARE силуэта дома. Касание открытой части попадает в дом.',
+ back:'Верхняя тропа. Между стопами и крышей остаётся просвет, особенно узкий на 348 px.',
+ start:'Стартовый кадр одинаков. Обе арки и подписи видны, касания ведут к соответствующим воротам.',
+ edge:'В правом нижнем углу Тхалла видна на фоне леса. При возврате оба портала доступны.'
+}
+function show() {
+  const size = document.querySelector('[aria-pressed=true]').dataset.size
+  const pose = document.querySelector('select').value
+  document.querySelector('#caption').textContent = notes[pose].replace('SIZE',size==='348'?'60,48':'68,04').replace('SHARE',size==='348'?'23,6%':'26,6%')
+  document.querySelectorAll('figcaption').forEach((e,i)=>{
+    const label = i?'Б':'А'
+    e.textContent = pose==='empty' ? label+' · Пустой участок' : label+(i?' · 10 клеток занято, 9 непроходимы':' · 7 клеток занято, 6 непроходимы')
+  })
+  document.querySelectorAll('figure img').forEach((img,i)=>{
+    img.parentNode.href = img.src = 'raw/frames/'+(i?'b':'a')+'-'+size+'-'+pose+'.png'
+    img.alt = (i?'Б · Плотный':'А · Свободный')+' двор, '+document.querySelector('option:checked').textContent+', '+size+' px'
+  })
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',String(b===e)))
+  show()
+})
+document.querySelector('select').onchange=show
+show()
+</script>
+</html>
