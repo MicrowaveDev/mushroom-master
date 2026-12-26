@@ -1,4 +1,8 @@
 import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync } from 'node:fs';
+import { devNull } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { repoRoot } from '../../shared/repo-root.js';
 
 export const HOME_FIELD_PREVIEW_SCOPES = Object.freeze({
@@ -29,23 +33,54 @@ export const HOME_FIELD_PREVIEW_SCOPES = Object.freeze({
   }
 });
 
-export const HOME_FIELD_PREVIEW_USAGE = `Usage: node app/scripts/runners/run-home-field-preview.js [options]
+export const HOME_FIELD_PREVIEW_USAGE = `Usage: npm run game:home-field:preview -- [options]
 
-Options:
-  --scope=grass|terrain|objects|chibi|combined  Select candidate assets (default: grass)
-  --estate                                      Combined BASE-0 fixture (isolated test ports only)
-  --help, -h                                    Show this help`;
+  --scope=grass|terrain|objects|chibi|combined
+      Review candidate assets in the layout lab (default: grass).
+  --estate
+      Combined BASE-0 fixture (isolated test ports only).
+  --scope=forest-edge
+      Open playable /home with local Thalla C, C1 and yard A.
+      Walk with arrows or clicks. Close the tab to finish.
+  --check
+      Forest Edge only. Verify the walk headlessly and exit.
+      PNGs and manifest: .agent/tasks/field-2/raw/<run>/
+  --help, -h
+      Show this help.`;
 
 export function previewConfig(argv, env = process.env) {
-  const scope = argv.find((arg) => arg.startsWith('--scope='))?.slice('--scope='.length) || 'grass';
-  const defaults = HOME_FIELD_PREVIEW_SCOPES[scope];
-  if (!defaults) throw new Error(`Unknown preview scope "${scope}". Expected: ${Object.keys(HOME_FIELD_PREVIEW_SCOPES).join(', ')}`);
+  const scopes = argv.filter(arg => arg.startsWith('--scope='));
+  if (scopes.length > 1) throw new Error('Choose a single --scope');
+  const scope = scopes[0]?.slice('--scope='.length) ?? 'grass';
   const estate = argv.includes('--estate');
+  const check = argv.includes('--check');
+  const help = argv.includes('--help') || argv.includes('-h');
+  const unknown = argv.find(arg => ![scopes[0], '--estate', '--check', '--help', '-h'].includes(arg));
+  if (unknown) throw new Error(`Unknown preview option "${unknown}". See --help`);
   if (estate && scope !== 'combined') throw new Error('--estate requires --scope=combined');
+  if (check && scope !== 'forest-edge') throw new Error('--check requires --scope=forest-edge');
+  if (scope === 'forest-edge') {
+    // Don't inherit deployment credentials, database URLs, ports or lab overrides.
+    const host = ['PATH', 'HOME', 'USER', 'LANG', 'DISPLAY', 'XAUTHORITY', 'PUPPETEER_EXECUTABLE_PATH', 'PUPPETEER_CACHE_DIR'];
+    return {
+      scope, help, estate, check,
+      env: {
+        ...Object.fromEntries(host.filter(k => env[k]).map(k => [k, env[k]])),
+        DOTENV_CONFIG_PATH: devNull, DATABASE_URL: '', MUSHROOM_MASTER_ASSET_OFFLINE: 'true',
+        HOME_FIELD_ENABLED: 'true', HOME_BASE_PILOT: '1', FOREST_EDGE_MODE: check ? 'check' : 'interactive',
+        PLAYWRIGHT_TEST_BACKEND_PORT: '23814', PLAYWRIGHT_TEST_FRONTEND_PORT: '23914',
+        LOG_SILENT: '1', npm_config_offline: 'true', npm_config_update_notifier: 'false'
+      }
+    };
+  }
+  if (!Object.hasOwn(HOME_FIELD_PREVIEW_SCOPES, scope)) {
+    throw new Error(`Unknown preview scope "${scope}". Expected: ${Object.keys(HOME_FIELD_PREVIEW_SCOPES).join(', ')}, forest-edge`);
+  }
+  const defaults = HOME_FIELD_PREVIEW_SCOPES[scope];
   return {
     estate,
     scope,
-    help: argv.includes('--help') || argv.includes('-h'),
+    help,
     env: {
       ...env,
       HOME_FIELD_CANDIDATE_PREVIEW: '1',
@@ -57,13 +92,33 @@ export function previewConfig(argv, env = process.env) {
   };
 }
 
-export function runHomeFieldPreview(argv = process.argv.slice(2)) {
+export async function runHomeFieldPreview(argv = process.argv.slice(2)) {
   const config = previewConfig(argv);
   if (config.help) {
     console.log(HOME_FIELD_PREVIEW_USAGE);
     return;
   }
   console.log(`[game:home-field:preview] scope=${config.scope}`);
+  if (config.scope === 'forest-edge') {
+    const { forestEdgeArt } = await import('../../../tests/game/home-base-art.js');
+    forestEdgeArt(); // Fail before launching Chromium, Vite or SQLite.
+    const raw = path.join(repoRoot, '.agent/tasks/field-2/raw');
+    mkdirSync(raw, { recursive: true });
+    const output = mkdtempSync(path.join(raw, 'run-'));
+    console.log(`Forest Edge · ${config.env.FOREST_EDGE_MODE} · ${output}`);
+    const cli = fileURLToPath(import.meta.resolve('@playwright/test/cli'));
+    const child = spawn(process.execPath, [cli, 'test', '--config=tests/game/forest-edge.config.js'], {
+      // Let Playwright handle one interrupt and tear down its Vite process group.
+      detached: process.platform !== 'win32', cwd: repoRoot, stdio: 'inherit',
+      env: {
+        ...config.env, FOREST_EDGE_OUTPUT: output, SQLITE_STORAGE: path.join(output, 'field.sqlite'),
+        TMPDIR: output, npm_config_cache: path.join(output, 'npm')
+      }
+    });
+    for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill('SIGINT'));
+    child.on('exit', code => { process.exitCode = code ?? 1; });
+    return;
+  }
   const child = spawn('npx', [
     'playwright',
     'test',
@@ -80,7 +135,7 @@ export function runHomeFieldPreview(argv = process.argv.slice(2)) {
 
 if (process.argv[1]?.endsWith('run-home-field-preview.js')) {
   try {
-    runHomeFieldPreview();
+    await runHomeFieldPreview();
   } catch (error) {
     console.error(error.message);
     process.exit(2);

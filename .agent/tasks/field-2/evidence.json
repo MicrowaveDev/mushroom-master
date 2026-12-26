@@ -1,0 +1,7 @@
+{
+  "base": "7d594e2a6e555e15060f05f8105bc4af0ce63c20",
+  "AC1": {"status":"PASS","proof":["raw/unit.log","raw/docs.log","raw/legacy-dispatch.log","raw/no-c1.log"]},
+  "AC2": {"status":"PASS","proof":["raw/bypass.log","raw/interactive.log","raw/listeners.log","raw/run-LwUQgC/manifest.json","raw/run-LwUQgC/start.png"]},
+  "AC3": {"status":"PASS","proof":["raw/check.log","raw/run-mDL2Mu/manifest.json"]},
+  "AC4": {"status":"PASS","proof":["raw/confirm.log","raw/run-mDL2Mu/start.png","raw/run-mDL2Mu/yard.png","raw/run-mDL2Mu/editor.png"]}
+}
