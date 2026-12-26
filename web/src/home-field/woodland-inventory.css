@@ -1,0 +1,25 @@
+/* Shared inventory cells. Placement previews belong to the workshop. */
+:is(.workshop, .arena-backpacks) .artifact-grid-cell:not(.artifact-grid-cell--preview) {border-radius:8px}
+:is(.workshop, .arena-backpacks) .artifact-grid-cell.artifact-grid-cell--base-inv:not(.artifact-grid-cell--preview) {
+  background:linear-gradient(145deg,#46636a,#30474f);
+  border:1px solid #90abac;
+  box-shadow:inset 0 2px 6px #051c2099;
+}
+:is(.workshop, .arena-backpacks) .artifact-grid-cell--base-inv.artifact-grid-cell--occupied:not(.artifact-grid-cell--preview) {
+  background:linear-gradient(145deg,#ecc688,#a37340);
+  border-color:#ffe0a2;
+}
+:is(.workshop, .arena-backpacks) .artifact-grid-cell:is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled):not(.artifact-grid-cell--preview) {
+  border:1px solid #91ada826;
+  background:#071b1c66;
+  opacity:.65;
+}
+:is(.workshop, .arena-backpacks) .artifact-grid-cell--bag:not(.artifact-grid-cell--preview) {
+  background: rgba(57, 86, 96, .34) !important;
+  border-color: #bda979 !important;
+  border-style: solid !important;
+}
+:is(.workshop, .arena-backpacks) .artifact-grid-cell--bag:not(.artifact-grid-cell--preview,.artifact-grid-cell--occupied) {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+}
+:is(.workshop, .arena-backpacks) .artifact-grid-bag-watermark { opacity: .82; }

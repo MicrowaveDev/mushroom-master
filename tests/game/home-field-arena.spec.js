@@ -782,7 +782,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
   const details=page.locator('.arena-history');
   await expect(details).toContainText('125 → 119 HP');
-  await expect(details).toContainText('Заморозка при блоке → Тхалла');
+  await expect(details.locator('[data-trigger=block]')).toContainText('Заморозка при блоке');
   await expect(details).toContainText('Шанс оглушения +9%');
   await page.keyboard.press('Escape');
   await page.locator('.arena-log-toggle').tap();
@@ -790,7 +790,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await expect(log).toHaveCount(3);
   await expect(page.locator('.arena-expanded')).toHaveCount(0);
   await log.first().tap();
-  await expect(details).toContainText('Заморозка при блоке → Тхалла');
+  await expect(details.locator('[data-trigger=block]')).toContainText('Заморозка при блоке');
   await log.last().tap();
   await expect(page.locator('.arena-expanded')).toHaveCount(1);
   await expect(log.first()).toHaveAttribute('aria-expanded','false');
@@ -814,7 +814,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await page.clock.runFor(ms*2);
   await expect(lane('right').locator('.arena-bonuses b')).toHaveText('+1');
   await page.locator('.arena-hit').tap();
-  expect((await details.innerText()).match(/Кора-Пластина/g)).toHaveLength(2);
+  await expect(details.getByAltText('Кора-Пластина')).toHaveCount(2);
 });
 
 test('[Req 6-H, 13-B] ARENA-4 use recorded step-cap winner and draw on reload',async({page,request})=>{
@@ -873,9 +873,17 @@ for (const lang of ['ru','en']) {
         if(panel==='hit'){
           const text=await dialog.innerText();
           expect(text).not.toMatch(/ЖАР|УЗЫ|ИНЕЙ|BIND|FROST/);
-          expect(text.replace(/\s+/g,' ')).toContain(expected);
+          const counter=dialog.locator('[data-trigger=block]');
+          await expect(counter).toContainText(lang==='ru'?'Заморозка при блоке':'Freeze on block');
+          await expect(counter.locator('img')).toHaveCount(3);
+          expect(await counter.locator('img').evaluateAll(imgs=>imgs.map(img=>img.alt))).toEqual(
+            lang==='ru'?['Ломиэ','Спора Пустотного Кокона','Тхалла']:['Lomie','Void Cocoon Spore','Thalla']);
+          await expect(dialog.locator('.arena-gear')).toHaveCount(4);
+          await expect(dialog.locator('.arena-row[data-event=action] .log-face')).toHaveCount(2);
+          expect(await dialog.locator('img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth>0))).toBe(true);
+          expect(await dialog.locator('article').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
           expect(text.match(/−6 HP/g)).toHaveLength(1);
-          await expect(dialog.locator('aside')).toBeInViewport({ratio:1});
+          await expect(counter).toBeInViewport({ratio:1});
           expect(text.indexOf(lang==='ru'?'Заморозка':'Freeze')).toBeLessThan(text.indexOf(lang==='ru'?'Урон +8':'Damage +8'));
         }else if(panel==='log'){
           await expect(dialog.locator('.arena-expanded')).toHaveCount(0);
@@ -932,6 +940,12 @@ test('[Req 13-E/G] ARENA-3 read-only inventory masks, rotation and modal Back co
       expect(Math.abs(box.x+box.width/2-heading.x-heading.width/2)).toBeLessThan(1);
       expect(box.width).toBeGreaterThanOrEqual(width===320?156:260);
       if(width===320)expect(box.width).toBeLessThanOrEqual(174);
+      // The same inventory uses the workshop palette even outside .prep-screen.
+      const base=grid.locator('.artifact-grid-cell--base-inv');
+      await expect(base.first()).toHaveCSS('border-radius','8px');
+      await expect(base.and(grid.locator('.artifact-grid-cell--occupied')).first()).toHaveCSS('background-image',/rgb\(236, 198, 136\)/);
+      await expect(grid.locator('.artifact-grid-cell--base-inv:not(.artifact-grid-cell--occupied)').first()).toHaveCSS('background-image',/rgb\(70, 99, 106\)/);
+      await expect(grid.locator('.artifact-grid-cell--bag').first()).toHaveCSS('border-style','solid');
       await expect(grid.locator('.artifact-grid-cell--base-inv')).toHaveCount(9);
       await expect(grid.locator('.artifact-grid-cell--bag')).toHaveCount(4);
       await expect(grid.locator('.artifact-piece-wrap')).toHaveCount(2);

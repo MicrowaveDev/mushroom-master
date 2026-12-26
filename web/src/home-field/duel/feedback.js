@@ -44,20 +44,30 @@ export function fxFor(event, side, effects) {
   return [...active];
 }
 
-export function breakdown(row, names, getArtifact, lang) {
+export function breakdown(row, getArtifact, lang) {
   const effects = taggedEffects(row, lang);
-  const counters = effects.filter(tag => tag.trigger === 'block').map(tag => effectLine(tag, names, getArtifact, lang));
-  const hits = effects.filter(tag => tag.trigger === 'hit').map(tag => effectLine(tag, names, getArtifact, lang));
   const other = (row.effectTags || []).filter(tag => tag?.id && !supported(tag)).map(tag => effectLabel(tag.id, lang));
   if (row.stunned && row.state?.[row.targetSide]?.currentHealth !== 0) other.push(lang === 'ru' ? 'Оглушение' : 'Stun');
-  const gear = { left: [], right: [] };
+  // Pair each trigger with a single contribution. Repeated copies stay distinct.
+  const items = [];
   for (const group of replayContributions(row, getArtifact, lang)) {
     const owner = group.key === 'armor' ? row.targetSide : row.actorSide;
     const chance = group.key === 'stunChance';
     const stat = chance ? (lang === 'ru' ? 'Шанс оглушения' : 'Stun chance') : group.label;
     for (const item of group.items) {
-      gear[owner].push({ ...item, stat: stat + ' +' + item.value + (chance ? '%' : '') });
+      items.push({ ...item, owner, stat: stat + ' +' + item.value + (chance ? '%' : '') });
     }
   }
-  return { counters, hits, other: [...new Set(other)].join(' · '), gear };
+  for (const tag of effects) {
+    const { owner, sourceArtifactId: artifactId } = tag;
+    const match = items.find(item => !item.tag && item.owner === owner && item.artifactId === artifactId);
+    if (match) match.tag = tag;
+    else {
+      const name = getArtifact(artifactId)?.name;
+      items.push({ owner, artifactId, name: name?.[lang] || name?.en || artifactId, tag });
+    }
+  }
+  const priority = item => item.tag?.trigger === 'block' ? 0 : item.tag ? 1 : 2;
+  items.sort((a, b) => priority(a) - priority(b));
+  return { items, other: [...new Set(other)].join(' · ') };
 }

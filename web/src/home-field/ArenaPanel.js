@@ -4,28 +4,28 @@ import { prepareGridProps, projectLoadoutItems } from '../composables/loadout-pr
 import { artifactBitmapPath } from '../artifacts/render.js';
 import { breakdown } from './duel/feedback.js';
 
-const Gear = {
+const Face = {
   inject: ['arena', 'replayView'],
-  props: ['items'],
-  methods: {
-    icon(item) { return artifactBitmapPath(this.replayView.getArtifact(item.artifactId)); }
+  props: ['side'],
+  computed: {
+    portrait() {
+      const snapshot = this.arena.state.currentBattle.snapshots[this.side];
+      return this.replayView.buildReplayFighter(snapshot.characterId || snapshot.mushroomId, {
+        portraitId: snapshot.portraitId || snapshot.activePortrait,
+        imagePath: snapshot.imagePath
+      });
+    }
   },
   template: `
-    <template v-for="side in ['left','right']" :key="side">
-      <div v-if="items[side].length" class="arena-gear">
-        <h3>{{ arena.names[side] }}</h3>
-        <div v-for="(item,i) in items[side]" :key="i">
-          <img v-if="icon(item)" :src="icon(item)" alt="">
-          <span>{{ item.name }}<br><b>{{ item.stat }}</b></span>
-        </div>
-      </div>
-    </template>
+    <span class="log-face" :data-side="side" :title="arena.names[side]">
+      <img :src="portrait.imagePath" :alt="arena.names[side]" :style="portrait.bubbleStyle">
+    </span>
   `
 };
 
 export default {
   name: 'ArenaPanel',
-  components: { GameDialog, Gear, ArtifactGridBoard },
+  components: { GameDialog, Face, ArtifactGridBoard },
   inject: ['arena', 'replayView'],
   data() {
     return { panel: '', expanded: null, journal: new URL('./woodland/journal.png', import.meta.url).href };
@@ -40,7 +40,7 @@ export default {
     step() { return this.arena.logRows.find(row => row.step)?.step; },
     details() {
       const row = this.arena.logRows.find(r => r.replayIndex === this.expanded);
-      return row?.type === 'action' && breakdown(row, this.arena.names, this.replayView.getArtifact, this.arena.state.lang);
+      return row?.type === 'action' && breakdown(row, this.replayView.getArtifact, this.arena.state.lang);
     },
     bags() {
       const { getArtifact } = this.replayView;
@@ -57,11 +57,10 @@ export default {
   },
   beforeUnmount() { this.release(); },
   methods: {
+    icon(item) { return artifactBitmapPath(this.replayView.getArtifact(item.artifactId)); },
     title(row) {
       if (row.type === 'battle_start') return this.ru ? 'Начало боя' : 'Battle begins';
-      if (row.type !== 'action') return this.arena.narration(row);
-      const names = this.arena.names;
-      return [row.step, names[row.actorSide] + ' → ' + names[row.targetSide]].filter(Boolean).join(' · ');
+      return this.arena.narration(row);
     },
     stats(row) {
       const hp = side => row.state?.[side]?.currentHealth;
@@ -69,8 +68,7 @@ export default {
       if (row.type !== 'action') return '';
       const before = this.battle.events[row.replayIndex - 1]?.state?.[row.targetSide]?.currentHealth;
       const after = hp(row.targetSide);
-      return [after != null && (before == null ? '' : before + ' → ') + after + ' HP',
-        row.blockedDamage > 0 && (this.ru ? 'Блок ' : 'Block ') + row.blockedDamage].filter(Boolean).join(' · ');
+      return after == null ? '' : (before == null ? '' : before + ' → ') + after + ' HP';
     },
     open(panel, origin, row) {
       if (this.panel) return;
@@ -142,19 +140,30 @@ export default {
         <div v-for="row in arena.logRows" :key="row.replayIndex">
           <button class="arena-row" :data-event="row.type" :aria-current="row.active" :aria-expanded="expanded === row.replayIndex"
             @click="expand(row, $event.currentTarget)">
-            <span>{{ title(row) }}<small>{{ stats(row) }}</small></span>
+            <template v-if="row.type === 'action'">
+              <span class="arena-duo"><Face :side="row.actorSide" />→<Face :side="row.targetSide" /></span>
+              <span class="arena-hp-change">{{ stats(row) }}<small v-if="row.blockedDamage">{{ ru ? 'Блок' : 'Block' }} {{ row.blockedDamage }}</small></span>
+            </template>
+            <span v-else>{{ title(row) }}<small>{{ stats(row) }}</small></span>
             <b><template v-if="row.type === 'action'">−{{ row.damage }} HP </template>{{ expanded === row.replayIndex ? '▴' : '▾' }}</b>
           </button>
           <div v-if="expanded === row.replayIndex" class="arena-expanded">
             <template v-if="details">
-              <aside v-for="(line,i) in details.counters" :key="i">{{ line }}</aside>
-              <p v-for="(line,i) in details.hits" :key="'hit'+i">{{ line }}</p>
+              <div v-for="(item,i) in details.items" :key="i" class="arena-gear" :data-trigger="item.tag?.trigger">
+                <Face :side="item.owner" />
+                <img v-if="icon(item)" :src="icon(item)" :alt="item.name" :title="item.name">
+                <span v-else>{{ item.name }}</span>
+                <span>
+                  <b v-if="item.tag">{{ item.tag.label }}<template v-if="item.tag.trigger === 'block'">{{ ru ? ' при блоке' : ' on block' }}</template></b>
+                  <small v-if="item.stat">{{ item.stat }}</small>
+                </span>
+                <span v-if="item.tag" class="arena-duo">→<Face :side="item.tag.targetSide" /></span>
+              </div>
               <p v-if="details.other">{{ details.other }}</p>
-              <Gear :items="details.gear" />
             </template>
             <p v-else-if="row.state">
               <template v-for="side in ['left','right']" :key="side">
-                {{ arena.names[side] }} · {{ row.state[side]?.currentHealth }} HP<br>
+                <Face :side="side" /> {{ row.state[side]?.currentHealth }} HP
               </template>
             </p>
             <button v-if="!arena.finished" class="arena-seek" @click="seek(row)">{{ ru ? 'Перейти к событию' : 'Jump to event' }}</button>

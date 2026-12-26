@@ -9,20 +9,6 @@
 }
 .workshop .life-label,.workshop .short-skip {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .workshop .life-hearts {display:inline;color:#ff9986;letter-spacing:1px;font:17px Arial}
-.workshop .artifact-grid-cell:not(.artifact-grid-cell--preview) {border-radius:8px}
-.workshop .artifact-grid-cell.artifact-grid-cell--base-inv:not(.artifact-grid-cell--preview) {
-  background:linear-gradient(145deg,#46636a,#30474f);
-  border:1px solid #90abac;
-  box-shadow:inset 0 2px 6px #051c2099;
-}
-.workshop .artifact-grid-cell--base-inv.artifact-grid-cell--occupied:not(.artifact-grid-cell--preview) {
-  background:linear-gradient(145deg,#ecc688,#a37340);
-  border-color:#ffe0a2;
-}
-.workshop .artifact-grid-cell:is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled):not(.artifact-grid-cell--preview) {
-  border:1px solid #91ada826;
-  background:#071b1c66;
-}
 .workshop .run-hud-coins::before {
   content:'';
   display:inline-block;

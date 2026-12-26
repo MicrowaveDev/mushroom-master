@@ -482,11 +482,6 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 
 .workshop .prep-topbar .backpack-sale-action { color: #ffd0bd; min-height: 46px; }
 .workshop .fusion-reveal { background: #052c28ce; }
-.workshop .artifact-grid-cell--bag:not(.artifact-grid-cell--preview) {
-  background: rgba(57, 86, 96, .34) !important;
-  border-color: #bda979 !important;
-}
-.workshop .artifact-grid-bag-watermark { opacity: .82; }
 .workshop .container-item-visual .artifact-figure-role-glyph { display: none; }
 .workshop button:active:not(:disabled,.primary,.backpack-interaction-action,.cell) { background: #021f20; color: var(--cream); }
 .workshop .prep-reconnecting { background: #faf4df; color: #382819; }
