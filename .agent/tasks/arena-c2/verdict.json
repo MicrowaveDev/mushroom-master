@@ -1,0 +1,6 @@
+{
+  "task": "arena-c2",
+  "status": "PASS",
+  "scope": "C2 background in the pilot and a local comparison of three battle layouts",
+  "evidence": "evidence.json"
+}

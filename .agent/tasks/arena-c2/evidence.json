@@ -1,0 +1,46 @@
+{
+  "task": "arena-c2",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "command": "npm run game:build -- --mode closed-pilot && node_modules/.bin/playwright test --config=.agent/tasks/arena-c2/config.mjs",
+      "proof": [
+        "raw/build.log",
+        "raw/route.log",
+        "raw/route/field.png",
+        "raw/route/workshop.png",
+        "raw/route/duel.png",
+        "raw/graphics.json"
+      ]
+    },
+    "AC2": {
+      "status": "PASS",
+      "command": "PLAYWRIGHT_SPEC='home-field-{arena,workshop,entry,rewards,frame}.spec.js' ARENA_SHOTS=.agent/tasks/arena-c2/raw/arena WORKSHOP_OUTPUT=$PWD/.agent/tasks/arena-c2/raw/workshop RECAP_OUTPUT=$PWD/.agent/tasks/arena-c2/raw/recap FRAME_OUTPUT=$PWD/.agent/tasks/arena-c2/raw/frame npm run game:test:e2e && ARENA_SHOTS=.agent/tasks/arena-c2/raw/arena-final node_modules/.bin/playwright test --config=tests/game/playwright.config.js tests/game/home-field-arena.spec.js --retries=0",
+      "proof": [
+        "raw/e2e.log",
+        "raw/arena-final.log",
+        "raw/arena-final/insets-375.png",
+        "raw/arena-final/insets-1440.png",
+        "raw/entry/intro-insets.png",
+        "raw/recap/recap-375.png"
+      ],
+      "note": "Entry captures copied from .agent/tasks/home-field-h12/raw/frames. One retry before stabilizing the cast geometry test."
+    },
+    "AC3": {
+      "status": "PASS",
+      "command": "cd .agent/home-field-workspace/arena-c2-battle && node verify.mjs",
+      "proof": [
+        "raw/browser.json",
+        "raw/checks-chromium.json",
+        "raw/checks-webkit.json",
+        "raw/graphics.json",
+        "../../home-field-workspace/arena-c2-battle/review/compare.png",
+        "../../home-field-workspace/arena-c2-battle/review/A-390.png",
+        "../../home-field-workspace/arena-c2-battle/review/C-1440.png",
+        "../../home-field-workspace/arena-c2-battle/variants/lomie/request.json",
+        "../../home-field-workspace/arena-c2-battle/variants/lomie/edit-request.json"
+      ],
+      "note": "Local art and interaction prototype, no roster changes."
+    }
+  }
+}
