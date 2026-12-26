@@ -184,6 +184,7 @@ export function useGameState(state, options = {}) {
   }
 
   function goTo(screen, extra = {}, options = {}) {
+    if (screen !== 'runSummary') state.summaryRequest = null;
     const applyScreenChange = () => {
       state.screen = screen;
       state.profilePlayerId = screen === 'profile' ? extra.profilePlayerId || null : null;

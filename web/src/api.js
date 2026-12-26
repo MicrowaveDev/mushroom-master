@@ -99,7 +99,13 @@ export function parseStartParams() {
   };
 
   if (screen && ROUTE_PARAMS[screen] && parts[1]) {
-    result[ROUTE_PARAMS[screen]] = decodeURIComponent(parts[1]);
+    try {
+      result[ROUTE_PARAMS[screen]] = decodeURIComponent(parts[1]);
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+      // Dropping just the ID would turn a broken profile link into the viewer's own.
+      return { ...result, screen: 'home', invalidRoute: true };
+    }
   }
 
   return result;

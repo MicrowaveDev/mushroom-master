@@ -111,6 +111,102 @@ for (const pilot of [false, true]) {
       expect(writes).toEqual(Array(2).fill('/api' + path + '/refresh-shop'));
     });
 
+    test('[Req 13-B, 15-C] retry a summary, reject another player’s run and leave during loading', async ({ page, request }) => {
+      const me = await player(request, 9708, 'fir');
+      const other = await player(request, 9709, 'spruce');
+      const finished = await me.call('/api/game-run/start', 'POST', { mode: 'solo' });
+      const endpoint = '/api/game-run/' + finished.id;
+      await me.call(endpoint + '/ready', 'POST', {});
+      await me.call(endpoint + '/abandon', 'POST', {});
+      const active = await me.call('/api/game-run/start', 'POST', { mode: 'solo' });
+      const foreign = await other.call('/api/game-run/start', 'POST', { mode: 'solo' });
+      if (pilot) await me.call('/api/settings', 'POST', { lang: 'en' });
+      await login(page, me, pilot);
+      const link = '/run-summary/' + finished.id;
+      const summary = page.getByTestId('run-summary');
+      const failure = page.getByTestId('run-summary-error');
+      const retry = page.getByTestId('summary-retry');
+      const exit = page.getByTestId('summary-home');
+      // Keep the Vue instance alive across deep links to expose stale state and late writes.
+      const navigate = url => page.evaluate(path => {
+        history.pushState({}, '', path);
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }, url);
+      for (const [size, width, height] of [['mobile', 375, 667], ['desktop', 1280, 800]]) {
+        await page.setViewportSize({ width, height });
+        await page.route('**' + endpoint, route => route.abort(), { times: 1 });
+        if (size === 'mobile') await page.goto(link);
+        else await page.reload();
+        await expect(failure.getByRole('alert')).toHaveText(pilot
+          ? 'Could not load the game summary.' : 'Не удалось загрузить итог игры.');
+        await expect(page).toHaveURL(link);
+        await expect(retry).toHaveText(pilot ? 'Retry' : 'Повторить');
+        await expect(exit).toHaveText(pilot ? 'Home' : 'Домой');
+        await expect(retry).toBeInViewport({ ratio: 1 });
+        await expect(exit).toBeInViewport({ ratio: 1 });
+        await assertNoHorizontalOverflow(page);
+        await captureScreenshot(page, 'tmp/port-summary', mode + '-' + size + '.png', {
+          fullPage: false, description: mode + ' failed summary with Retry and Home'
+        });
+      }
+      await retry.press('Enter');
+      await expect(summary.locator('.run-summary-round-item')).toHaveCount(1);
+      await expect(page).toHaveURL(link);
+      const denied = '/run-summary/' + foreign.id;
+      const response = page.waitForResponse('**/api/game-run/' + foreign.id);
+      await navigate(denied);
+      expect((await response).ok()).toBe(false);
+      await expect(failure).toBeVisible();
+      await expect(summary).toHaveCount(0);
+      await expect(page.getByTestId('error-notification')).toHaveCount(0);
+      await expect(page).toHaveURL(denied);
+      await exit.tap();
+      await expect(homeView(page)).toBeVisible();
+
+      let release;
+      const gate = new Promise(resolve => { release = resolve; });
+      await page.route('**' + endpoint, async route => {
+        const response = await route.fetch();
+        await gate;
+        await route.fulfill({ response });
+      }, { times: 1 });
+      const received = page.waitForResponse('**' + endpoint);
+      await navigate(link);
+      await expect(page.getByTestId('run-summary-loading')).toBeVisible();
+      await page.goBack();
+      await expect(homeView(page)).toBeVisible();
+      release();
+      await (await received).finished();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await expect(page).toHaveURL(home);
+      await expect(homeView(page)).toBeVisible();
+      await expect(summary).toHaveCount(0);
+      expect((await me.call('/api/bootstrap')).activeGameRun.id).toBe(active.id);
+    });
+
+    test('[Req 8-A, 13-B, 15-C] malformed links return Home without starting a run', async ({ page, request }) => {
+      const me = await player(request, 9710, 'ash');
+      await login(page, me, pilot);
+      const errors = [];
+      const runs = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('request', r => { if (r.url().includes('/api/game-run/')) runs.push(r.url()); });
+      // Vite preview returns 404 before the SPA runs for malformed escapes.
+      // Serve its real index at the original address to exercise cold-start parsing.
+      const shell = await request.get('/index.html');
+      expect(shell.ok()).toBe(true);
+      for (const link of ['/profile/%E0%A4%A', '/run-summary/%', '/game-run/%ZZ']) {
+        await page.route(url => url.pathname === link, route => route.fulfill({ response: shell }), { times: 1 });
+        await page.goto(link);
+        await expect(homeView(page)).toBeVisible();
+        await expect(page).toHaveURL(home);
+        await expect(page.locator('.profile-header, [data-testid="run-summary"]')).toHaveCount(0);
+      }
+      expect(errors).toEqual([]);
+      expect(runs).toEqual([]);
+      expect((await me.call('/api/bootstrap')).activeGameRun).toBeFalsy();
+    });
+
     test('[Req 8-A, 15-B] unavailable shared profile preserves the recipient’s active run', async ({ page, request }) => {
       const sender = await player(request, 9706, 'pine');
       const receiver = await player(request, 9707, 'birch');

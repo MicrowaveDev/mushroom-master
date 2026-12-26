@@ -347,14 +347,24 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
   }
 
   async function loadRunSummary(runId, options = {}) {
-    if (!runId) return;
+    if (!runId || !state.sessionKey) return;
+    const session = state.sessionKey;
+    const request = Symbol('summary');
+    state.summaryRequest = request;
+    state.gameRunSummary = null;
+    state.failedSummary = '';
+    state.error = '';
+    // Enter once, before fetching. Back and retries must never be undone by a response.
+    goTo('runSummary', { gameRunId: runId }, { ...options.routeOptions, skipTransition: true });
+    const current = () => state.summaryRequest === request && state.sessionKey === session
+      && state.screen === 'runSummary';
     try {
-      state.error = '';
       const data = await gameApi().getRoute('gameRun', { gameRunId: runId });
-      state.gameRunSummary = data;
-      goTo('runSummary', { gameRunId: runId }, options.routeOptions || {});
-    } catch (error) {
-      state.error = error.message || 'Could not load game summary';
+      if (!current()) return;
+      if (data?.id === runId) state.gameRunSummary = data;
+      else state.failedSummary = runId;
+    } catch {
+      if (current()) state.failedSummary = runId;
     }
   }
 

@@ -181,6 +181,8 @@ const App = {
       failedRecap: '',
       gameRunRounds: [],
       gameRunSummary: null,
+      summaryRequest: null,
+      failedSummary: '',
       gameRunShopOffer: [],
       gameRunRefreshCount: 0,
       fusionRevealQueue: [],
@@ -588,6 +590,10 @@ const App = {
     }
 
     async function openRoute(startParams, routeOptions = {}) {
+      if (startParams.invalidRoute) {
+        gs.goTo(state.sessionKey ? 'home' : 'auth', {}, { replaceHistory: true, skipTransition: true });
+        return;
+      }
       const options = { routeOptions };
       if (startParams.screen === 'runComplete' && startParams.gameRunId && state.sessionKey) {
         if (presentation(state).immersive) await import('./home-field/field.css');
@@ -816,6 +822,8 @@ const App = {
       window.addEventListener('storage', onSessionChange);
       const onPopstate = () => {
         if (state.bootstrapFailed || (state.sessionKey && !state.bootstrap)) return;
+        // Some destinations fetch before changing screens.
+        state.summaryRequest = null;
         const target = parseStartParams();
         if (state.sessionKey && target.screen === 'auth') {
           gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true });
@@ -1182,10 +1190,20 @@ const App = {
           @go-home="handleRunSummaryClose" @load-replay="loadReplay($event)"
         />
 
+        <section v-else-if="state.screen === 'runSummary' && state.failedSummary"
+          class="route-loading-screen" data-testid="run-summary-error">
+          <div class="route-loading-card panel">
+            <h2 role="alert">{{ t.summaryUnavailable }}</h2>
+            <button class="primary" data-testid="summary-retry"
+              @click="loadRunSummary(state.failedSummary, { routeOptions: { skipHistory: true } })">{{ t.journalRetry }}</button>
+            <button class="secondary" data-testid="summary-home" @click="handleRunSummaryClose">{{ t.home }}</button>
+          </div>
+        </section>
+
         <section v-else-if="state.screen === 'runSummary'" class="route-loading-screen" data-testid="run-summary-loading">
           <div class="route-loading-card panel">
             <span class="route-loading-spinner" aria-hidden="true"></span>
-            <h2>{{ t.runComplete }}</h2>
+            <h2 role="status">{{ t.loading }}</h2>
           </div>
         </section>
 

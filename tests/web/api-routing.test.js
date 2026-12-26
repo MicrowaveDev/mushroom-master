@@ -54,6 +54,26 @@ test('run result routes carry the completed game run id and push browser history
   }
 });
 
+test('broken link IDs return Home while valid Cyrillic IDs round-trip', () => {
+  const oldWindow = globalThis.window;
+  try {
+    for (const pathname of ['/profile/%E0%A4%A', '/run-summary/%', '/game-run/%ZZ']) {
+      globalThis.window = { location: { pathname } };
+      const target = parseStartParams();
+      assert.equal(target.screen, 'home');
+      assert.equal(target.invalidRoute, true);
+      assert.equal(target.profilePlayerId, null);
+      assert.equal(target.gameRunId, null);
+    }
+    for (const [path, key] of [['profile', 'profilePlayerId'], ['run-summary', 'gameRunId'], ['game-run', 'gameRunId']]) {
+      globalThis.window.location.pathname = '/' + path + '/' + encodeURIComponent('Тхалла');
+      assert.equal(parseStartParams()[key], 'Тхалла');
+    }
+  } finally {
+    globalThis.window = oldWindow;
+  }
+});
+
 test('telegram game launch context is parsed from callback URL params', () => {
   const params = new URLSearchParams(
     'tgGame=mushroom_master&tgChatInstance=chat-abc&tgGameChatId=-100123&tgGameMessageId=42'
