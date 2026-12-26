@@ -1,0 +1,43 @@
+.field-shell .field-window .field-gate span.forest-board {
+  top: auto;
+  bottom: calc(100% - 5px);
+  box-sizing: border-box;
+  min-width: 65%;
+  padding: 4px 11px 5px;
+  font: 750 clamp(1rem, 1.75cqw, 1.5rem)/1 var(--hud-heading);
+  color: #fff4d0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: 0 1px 1px #250e05;
+  filter: drop-shadow(0 2px 1px #12170e91);
+  isolation: isolate;
+}
+.forest-board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(175deg, transparent 58%, #301a0f35 60% 65%, transparent 67%),
+    linear-gradient(5deg, #59331d, #81522c);
+  border: 2px solid #322219;
+  box-shadow: inset 0 2px #c38a49, inset 0 -2px #462515;
+  clip-path: polygon(0 9%, 13% 2%, 72% 4%, 96% 0, 100% 14%, 98% 56%, 100% 84%, 95% 100%, 15% 96%, 2% 100%, 0 69%, 3% 60%);
+}
+.field-gate--journey .forest-board::before {
+  background: linear-gradient(4deg, #382c23, #5c513b);
+  box-shadow: inset 0 2px #907449, inset 0 -2px #241d18;
+}
+.forest-board small {
+  display: block;
+  margin-top: 1px;
+  color: #e4cf98;
+  font: 700 .8125em/1 var(--hud-heading);
+}
+.field-shell .field-gate:has(.forest-board):focus-visible { outline-color: #fff4bc; }
+.field-gate:is(:hover, :focus-visible) .forest-board { color: white; }
+@media (max-height: 500px) {
+  .field-shell .field-window .field-gate span.forest-board { font-size: .875rem; padding-inline: 7px; }
+  .forest-board small { font-size: .75rem; }
+}

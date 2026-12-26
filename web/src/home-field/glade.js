@@ -1,4 +1,4 @@
-import { contactShadow } from './base/contact.js';
+import { contactShadow, plantedOrigin } from './base/contact.js';
 
 // The wider estate uses a single passive light layer. All
 // samples are anchored in the map, including the receding forest off its edge.
@@ -16,7 +16,7 @@ function sequence(seed) {
   };
 }
 
-function forest(scene, ctx, pool, worldY) {
+function forest(scene, ctx, pool, worldY, trails) {
   const random = sequence(809);
   const image = key => scene.textures.exists(key) && scene.textures.get(key).getSourceImage();
   const bushes = ['bush_cluster_dark_01', 'bush_cluster_light_01'];
@@ -73,6 +73,7 @@ function forest(scene, ctx, pool, worldY) {
     ['spruce', 1162, 2360, 246], ['birch', 1450, 2500, 297], ['willow', 1780, 2270, 361],
     ['spruce', 2140, 2290, 258], ['birch', 2370, 2260, 224], ['spruce', 2535, 2500, 321]
   ]) tree(...args);
+  if (trails) tree('spruce', 393, 441, 264);
   for (const args of [
     [0, 345, 420, 210], [1, 814, 282, 181], [0, 1520, 290, 295], [0, 1645, 316, 177],
     [1, 1990, 260, 204], [0, 304, 798, 218], [0, 219, 875, 302], [1, 311, 1320, 204],
@@ -179,11 +180,12 @@ export function paintGlade(scene, map, objects, view, ctx, pool, grass) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
-  tracks(map, ctx, worldY, pool, grass);
-  forest(scene, ctx, pool, worldY);
-  for (const { x, y, assetId, size } of objects) {
+  if (map.trails) scene.game.fieldAssets.landscape.paint(map, ctx, worldY, pool, sequence);
+  else tracks(map, ctx, worldY, pool, grass);
+  forest(scene, ctx, pool, worldY, map.trails);
+  for (const { x, y, assetId, size, planted } of objects) {
     if (!size || !scene.textures.exists(assetId)) continue;
-    contactShadow(pool, assetId, x, worldY(y), size);
+    contactShadow(pool, assetId, x, worldY(y) + (planted ? size * (1 - plantedOrigin(assetId)) : 0), size);
   }
   ctx.restore();
 }

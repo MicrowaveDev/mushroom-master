@@ -5,6 +5,7 @@ import { createWalk } from './navigation/walk.js';
 import { bindInput } from './navigation/input.js';
 import Phaser from 'phaser';
 import { estateLayer, plot } from './base/scene.js';
+import { plantedOrigin } from './base/contact.js';
 import { estateMap } from './estate.js';
 import original from '../../../app/shared/home-field/home-field-map.json';
 import registry from '../../../app/shared/home-field/home-field-assets.json';
@@ -42,6 +43,12 @@ function light(scene, key, stops) {
 
 export async function prepareField(config, hero, signal, expanded = false) {
   const map = expanded && hero === 'thalla' ? estateMap(original) : original;
+  let landscape;
+  if (import.meta.env.MODE === 'home-field-test' && expanded && hero === 'thalla' &&
+      window.estateArt === true && window.estateLayout === 'forest-edge') {
+    landscape = await import('./forest-trails.js');
+    landscape.forestEdge(map);
+  }
   if (config.mapVersion !== 'home_field_v' + map.version || !config.assetVersion || !validateAll(registry, map).ok) {
     throw Object.assign(new Error('Invalid field configuration'), { reason: 'schema' });
   }
@@ -67,7 +74,7 @@ export async function prepareField(config, hero, signal, expanded = false) {
     art = await import('./base/art.js');
     art.prepare(atlas);
   }
-  return { map, art, atlas, suffix, terrain, objects, critical, signal };
+  return { map, landscape, art, atlas, suffix, terrain, objects, critical, signal };
 }
 
 class Meadow extends Phaser.Scene {
@@ -139,7 +146,8 @@ class Meadow extends Phaser.Scene {
       }
       if (!obj.hotspotId) {
         const size = obj.size ?? (obj.id.startsWith('bush') ? 330 : obj.id.startsWith('sprout') ? 110 : obj.assetId === marker ? 118 : 184);
-        const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, obj.size ? 1 : obj.y > 800 ? 0.68 : 0.5)
+        const originY = obj.planted ? plantedOrigin(obj.assetId) : obj.size ? 1 : obj.y > 800 ? 0.68 : 0.5;
+        const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, originY)
           .setDisplaySize(size, size).setDepth(obj.y).setName(obj.id);
         props.push({ prop, y: obj.y });
         if (obj.id.startsWith('sprout')) sprouts.push(prop);
@@ -147,13 +155,14 @@ class Meadow extends Phaser.Scene {
       }
       const { id, assetId, x, y } = obj;
       this.textures.get(assetId).add(id, 0, ...frames[id]);
-      this.add.ellipse(x, y + 124, 312, 54, 0x243524, 0.24).setDepth(y);
-      const sprite = this.add.image(x, y, assetId, id).setName(id).setScale(0.86).setDepth(y + 140);
+      if (!obj.base) this.add.ellipse(x, y + 124, 312, 54, 0x243524, 0.24).setDepth(y);
+      const sprite = this.add.image(x, y, assetId, id).setName(id).setScale(obj.scale ?? 0.86).setDepth(y + 140);
       const light = id === 'arena'
         ? this.add.image(x, y + 14, 'gold').setDisplaySize(164, 250)
         : this.add.image(x, y - 18, 'mist').setDisplaySize(66, 116);
       light.setDepth(y + 141).setName(id + '-light');
-      gates.push({ sprite, light, labelKey: map.hotspots.find(h => h.id === obj.hotspotId).labelKey });
+      gates.push({ sprite, light, base: obj.base, board: obj.board,
+        labelKey: map.hotspots.find(h => h.id === obj.hotspotId).labelKey });
     }
 
     if (this.textures.exists(marker)) this.textures.get(marker).add('player', 0, ...frames.player);
@@ -222,8 +231,8 @@ class Meadow extends Phaser.Scene {
     };
     const publishGates = (cue) => {
       const view = this.view;
-      const targets = gates.map(({ sprite, labelKey }) => ({
-        id: sprite.name, labelKey, ...view.bounds(sprite.getBounds())
+      const targets = gates.map(({ sprite, labelKey, board }) => ({
+        id: sprite.name, labelKey, board, ...view.bounds(sprite.getBounds())
       })).filter(g => !map.camera.followFrom ||
         (g.x + g.width / 2 >= view.area.x && g.y + g.height / 2 >= view.area.y));
       this.game.events.emit('field-layout', targets, cue);
@@ -268,13 +277,23 @@ class Meadow extends Phaser.Scene {
       ground(width + view.travel, height + view.travelY, view);
       shade(width + view.travel, height + view.travelY, view);
       for (const { prop, y } of props) prop.setY(view.worldY(y)).setDepth(view.worldY(y));
-      const gap = normal.project(map.spawn).y - Math.max(...gates.map(g => normal.bounds(g.sprite.getBounds()))
-        .map(b => b.y + b.height));
+      for (const { sprite, light, base } of gates) {
+        if (!base) continue;
+        const foot = view.worldY(base);
+        sprite.setY(foot - sprite.displayHeight / 2).setDepth(foot);
+        light.setY(sprite.y + (sprite.name === 'arena' ? 14 : -12)).setDepth(foot + 1);
+      }
+      const threshold = map.trails ? normal.project({ x: 0, y: normal.base }).y
+        : Math.max(...gates.map(g => normal.bounds(g.sprite.getBounds())).map(b => b.y + b.height));
+      const gap = normal.project(map.spawn).y - threshold;
       compact = gap < 120;
       const sideRoom = area.width - original.walkBounds.w * normal.zoom;
       const headRoom = normal.project(map.walkBounds).y - area.y;
-      draftScale = Math.min(80 / 56, sideRoom / 48, headRoom / 62,
-        (gap - (compact ? 4 : 26)) / 62) / view.zoom;
+      // On short phones the hero can stand between the arches. Keep
+      // the opaque half-width (about 22 frame units) in the 92-unit gap.
+      const centreRoom = map.trails ? Math.max((gap - 2) / 62, 3.9 * normal.zoom)
+        : (gap - (compact ? 4 : 26)) / 62;
+      draftScale = Math.min(80 / 56, sideRoom / 48, headRoom / 62, centreRoom) / view.zoom;
       if (frame) {
         view.center(editCenter || { x: 1832, y: map.spawn.y });
         editCenter = frameCenter(view);

@@ -22,6 +22,15 @@ export function createWalk(map, hero, emit) {
     cancel('redirect');
     sequence = requestId;
     pending = { requestId, gate, heroId: hero() };
+    // A deliberate repeat after dismissing Soon or the limit dialog may
+    // start inside the trigger, even exactly on its zero-distance target.
+    if (map.trails && gate && map.hotspots.some(h => h.id === gate && inside(foot, h.rect))) {
+      occupied = gate;
+      const entry = pending;
+      pending = null;
+      emit('field-entry', entry);
+      return;
+    }
     steering = direct;
     path = direct ? [destination] : route(map, foot, clampPoint(destination, map.walkBounds));
   }

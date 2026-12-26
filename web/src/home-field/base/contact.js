@@ -18,3 +18,7 @@ export function contactShadow(pool, id, x, bottom, size) {
     pool(x + (cx - 128) * scale, bottom + (cy - 256) * scale, rx * scale, ry * scale, tint);
   }
 }
+
+export function plantedOrigin(id) {
+  return (feet[id]?.[0][1] ?? 256) / 256;
+}

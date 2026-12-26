@@ -96,7 +96,7 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-F] [Req 15-G] Fores
   await page.context().route('**/*', route =>
     new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
   const files = await useForestEdgeArt(page);
-  await page.addInitScript(key => { localStorage.sessionKey = key; }, sessionKey);
+  await page.addInitScript(key => { window.estateLayout = 'forest-edge'; localStorage.sessionKey = key; }, sessionKey);
   const responses = [];
   const collect = r => {
     const url = new URL(r.url());
@@ -129,7 +129,7 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-F] [Req 15-G] Fores
     await expect(ui(id)).toBeInViewport({ ratio: 0.99 });
     await ui(id).click({ trial: true });
   }
-  await expect(ui('gate-journey')).toHaveText('Путешествие · Скоро');
+  await expect(ui('gate-journey')).toHaveAccessibleName('Путешествие · Скоро');
   await expect(ui('gate-arena')).toHaveText('Арена');
   const screenshots = {};
   async function shot(name) {

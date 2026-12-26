@@ -254,7 +254,11 @@ export const HomeField = !fieldBuild ? null : {
           :aria-disabled="busy || (gate.id === 'arena' && arena.locked)"
           @keydown.enter="$event.repeat && $event.preventDefault()" @click="!$event.detail && activate(gate.id)"
           :style="{ left: gate.x + 'px', top: gate.y + 'px', width: gate.width + 'px', height: gate.height + 'px' }">
-          <span :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">{{ gate.id === 'journey' ? journey : t.fieldArena }}</span>
+          <span v-if="gate.board" :class="gate.board" :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">
+            {{ gate.id === 'journey' ? t.homeJourneyExit : t.fieldArena }}
+            <small v-if="gate.id === 'journey'">{{ t.fieldSoon }}</small>
+          </span>
+          <span v-else :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">{{ gate.id === 'journey' ? journey : t.fieldArena }}</span>
         </button>
         <span v-if="!ready" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
