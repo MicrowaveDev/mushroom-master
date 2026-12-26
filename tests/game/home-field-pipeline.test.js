@@ -1938,7 +1938,7 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
     assert.ok(output.includes(entry.chibi), hero);
     if (hero === 'lomie') {
       assert.match(output, /oval openings.*milky white.*subtle glow.*escaping spores/);
-      assert.match(output, /same asymmetric cap pattern.*fixed relative to the dome/);
+      assert.match(output, /same asymmetric cap pattern.*fixed relative to the dome.*three elongated pale openings and four small round white spots/);
       assert.match(output, /separate scene layer/);
     } else {
       assert.doesNotMatch(output, /milky white|Triple Knot of the Abyss/);

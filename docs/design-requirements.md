@@ -82,7 +82,7 @@ Last verified against source materials: 2026-04-13.
 - **6-E.** Her signature artifact is the **Triple Knot of the Abyss** staff with lattice-mushroom forms containing void energy.
 - **6-F.** Her environment must read as elevated, crystalline, and threshold-like: **glass cocoon, black reflective floor, portal points, floating spores**.
 - **6-G.** Give the oval openings on the green cap a milky white interior and a faint glow suggesting the release of spores. This detail supersedes the dark slots on the existing portrait. Preserve the violet underside and smaller round white spots. Keep drifting particles separate from the sprite.
-- **6-H.** For Lomië’s default chibi, use the [left-facing idle cap](reference/home-field/lomie-cap.png) as the pattern reference. Keep the elongated pale openings, the asymmetric cluster of small white spots and the turquoise rim aligned to the same parts of the dome. The pattern turns with the head. Moving highlights and drifting spores are separate from these markings.
+- **6-H.** For Lomië’s default chibi, use the [left-facing idle cap](reference/home-field/lomie-cap.png) as the pattern reference. In this view keep the three elongated pale openings, the asymmetric cluster of four small white spots between the middle and rear openings and the turquoise rim aligned to the same parts of the dome. The pattern turns with the head. Moving highlights and drifting spores are separate from these markings.
 
 ---
 
