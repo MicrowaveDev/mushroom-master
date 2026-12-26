@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { bufferSha256 } from '@microwavedev/backpack-game-core/tooling/image';
+import { checkLayout, tapBoard, tapGround } from './forest-edge-checks.js';
 import { forestEdgeEnv } from './forest-edge-env.js';
 import { createApp } from '../../app/server/create-app.js';
 import { getDb, query } from '../../app/server/db.js';
@@ -88,7 +89,7 @@ async function inspectScene(stage) {
   return state;
 }
 
-test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-F] [Req 15-G] Forest Edge · visit yard A, edit and enter Arena', async ({ page, request, baseURL }) => {
+test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 15-F] [Req 15-G] [Req 15-I] [Req 15-J] [Req 15-K] Forest Edge · visit yard A, edit and enter Arena', async ({ page, request, baseURL }) => {
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const { sessionKey, home } = await seedYard(request);
   const errors = [];
@@ -106,10 +107,11 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-F] [Req 15-G] Fores
 
   const ui = id => page.getByTestId(id);
   const stage = ui('home-field-stage');
-  const ready = async () => {
+  const ready = async (locked = false) => {
     await expect(stage).toHaveAttribute('aria-busy', 'false', { timeout: 15000 });
     await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].children.getByName('veil').alpha)).toBe(0);
-    await expect(ui('field-action')).toBeEnabled();
+    if (locked) await expect(ui('field-action')).toBeDisabled();
+    else await expect(ui('field-action')).toBeEnabled();
   };
   await page.goto('/home');
   await ready();
@@ -134,7 +136,15 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-F] [Req 15-G] Fores
   const screenshots = {};
   async function shot(name) {
     await page.mouse.move(0, 0);
-    await captureScreenshot(page, output, name + '.png', { description: 'Forest Edge A · ' + name });
+    const description = {
+      start: 'First visit with both wooden signs, movement hint, ring and Arena shortcut',
+      insets: 'First visit with 54px top and 20px bottom insets',
+      yard: 'After walking east and south, the trail ends at the lantern beside the house',
+      editor: 'Yard A editor with the installed house, lantern, bench and moss',
+      return: 'Back at the fork after visiting the yard, first movement hint dismissed',
+      'daily-limit': 'Simulated daily limit, locked Arena and 10/10 battles'
+    }[name] || 'First visit, both signs and movement hint at ' + name;
+    await captureScreenshot(page, output, name + '.png', { description });
     expect(JSON.parse(await readFile(path.join(output, name + '.json')))).toMatchObject({
       brokenImages: [], overflowX: false, rawStatusTokens: [], document: { scrollY: 0 }
     });
@@ -143,10 +153,90 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-F] [Req 15-G] Fores
   await shot('start');
 
   if (mode === 'check') {
+    const starts = [];
+    page.on('request', req => {
+      if (new URL(req.url()).pathname === '/api/game-run/start') starts.push(req.postDataJSON().mode);
+    });
+    const hero = () => stage.evaluate(el => {
+      const { view, walk } = el.fieldGame.scene.scenes[0];
+      return { foot: { ...walk.foot }, origin: { ...view.origin } };
+    });
+    const lang = async name => {
+      const before = await hero();
+      const canvas = await stage.locator('canvas').elementHandle();
+      await ui('field-menu').tap();
+      const language = page.getByRole('button', { name, exact: true });
+      await language.tap();
+      await expect(language).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Escape');
+      await expect(ui('field-menu')).toBeFocused();
+      expect(await canvas.evaluate(node => node.isConnected)).toBe(true);
+      expect(await hero()).toEqual(before);
+    };
+    const closeJourney = async (english = false) => {
+      await expect(page.locator('#field-message')).toContainText(
+        english ? 'Journey is under construction' : 'Путешествие в разработке');
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toBeHidden();
+      expect(starts).toEqual([]);
+    };
+    await expect(ui('field-hint')).toHaveText('Коснись травы, чтобы идти');
+    await expect(ui('field-action')).toContainText('0 / 10');
+    const initial = await hero();
+    const style = await page.addStyleTag({ content: 'html { font-size: 125% !important }' });
+    const enlargedSizes = [[348, 620], [620, 348], [480, 320], [320, 480]];
+    for (const [width, height] of enlargedSizes) {
+      await page.setViewportSize({ width, height });
+      await checkLayout(page, shot, width + '-ru-125');
+    }
+    await style.evaluate(el => el.remove());
+    for (const [width, height] of [[568, 320], [844, 390], [375, 667], [1280, 800], [1440, 900], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await checkLayout(page, shot, width + '-ru');
+      if (width === 568) {
+        const inset = await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 54px; --tg-safe-area-inset-bottom: 20px; }' });
+        await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].view.area.y)).toBeGreaterThan(95);
+        await checkLayout(page, shot, 'insets');
+        await inset.evaluate(el => el.remove());
+      }
+    }
     await ui('gate-journey').press('Enter');
-    await expect(page.locator('#field-message')).toContainText('Путешествие в разработке');
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await closeJourney();
+    expect(await hero()).toEqual(initial);
+    await lang('EN');
+    await expect(ui('gate-journey')).toHaveAccessibleName('Journey · Soon');
+    await expect(ui('gate-arena')).toHaveText('Arena');
+    await expect(ui('field-hint')).toHaveText('Tap the grass to move');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(ui('field-ring')).toHaveCSS('animation-name', 'none');
+    await checkLayout(page, shot, '390-en');
+    const ring = await ui('field-ring').boundingBox();
+    await page.touchscreen.tap(ring.x + ring.width / 2, ring.y + ring.height / 2);
+    await expect(ui('field-hint')).toHaveCount(0);
+    expect((await hero()).foot.y).toBeGreaterThan(initial.foot.y + 100);
+    const enlarged = await page.addStyleTag({ content: 'html { font-size: 125% !important }' });
+    await page.setViewportSize({ width: 348, height: 620 });
+    await expect.poll(() => stage.evaluate(el => el.querySelector('canvas').width)).toBe(348);
+    console.log('Journey left sign edge, arch after rotation, right sign edge');
+    await tapBoard(ui('gate-journey'), false);
+    await closeJourney(true);
+    const threshold = (await hero()).foot;
+    await page.setViewportSize({ width: 620, height: 348 });
+    await expect.poll(() => stage.evaluate(el => el.querySelector('canvas').width)).toBe(620);
+    expect((await hero()).foot).toEqual(threshold);
+    await ui('gate-journey').tap();
+    await closeJourney(true);
+    await enlarged.evaluate(el => el.remove());
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => stage.evaluate(el => el.querySelector('canvas').width)).toBe(390);
+    await lang('RU');
+    await tapBoard(ui('gate-journey'), true);
+    await closeJourney();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await ready();
+    await expect(ui('field-ring')).toHaveCount(0);
+    expect(await hero()).toEqual(initial);
 
     // Follow the open lane past the bushes, then approach the house from below.
     async function walk(key, axis, destination) {
@@ -174,10 +264,16 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-F] [Req 15-G] Fores
     expect(house.y).toBeGreaterThan(0);
     expect(house.x + house.width).toBeLessThan(page.viewportSize().width);
     expect(house.y + house.height).toBeLessThan(page.viewportSize().height);
+    const inYard = await hero();
+    console.log('Yard A', inYard);
+    await expect(ui('gate-journey')).toHaveCount(0);
+    await expect(ui('gate-arena')).toHaveCount(0);
     await shot('yard');
     await page.touchscreen.tap(house.x + house.width / 2, house.y + house.height * 0.65);
     await expect(ui('journal-Overview')).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(ui('journal-Overview')).toBeHidden();
+    expect(await hero()).toEqual(inYard);
     await ui('base-open').tap();
     await expect(ui('base-editor')).toBeVisible();
     await expect(ui(/^base-cell-/)).toHaveCount(72);
@@ -188,18 +284,55 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-F] [Req 15-G] Fores
     await expect(ui('base-open')).toBeFocused();
     expect(await api(request, sessionKey, '/api/home-base')).toEqual(home);
 
+    expect(await hero()).toEqual(inYard);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await tapGround(page, stage, 1350, 1260);
+    await tapGround(page, stage, 1350, 760);
+    await tapGround(page, stage, 896, 760);
+    await shot('return');
+    await tapGround(page, stage, 810, 673);
+    await tapGround(page, stage, 1300, 760);
+    await tapGround(page, stage, 896, 760);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.reload();
     await ready();
+    console.log('Arena right sign edge, arch on resume, left sign edge at daily limit');
     const started = page.waitForResponse('**/api/game-run/start');
-    await ui('gate-arena').tap();
+    await tapBoard(ui('gate-arena'), true);
     const response = await started;
     expect(response.ok()).toBe(true);
     expect((await response.json()).data.mushroomId).toBe('thalla');
     await waitForPrepReady(page);
+    await page.goBack();
+    await ready();
+    await expect(ui('gate-arena')).toHaveAccessibleName('Продолжить');
+    await ui('gate-arena').tap();
+    await waitForPrepReady(page);
+    // A one-response daily-limit fixture exercises the locked label and
+    // left edge without starting or charging for a second run.
+    await page.route('**/api/bootstrap', async route => {
+      const response = await route.fetch();
+      const json = await response.json();
+      json.data.battleLimit = { used: 10, limit: 10 };
+      json.data.settings.reducedMotion = true;
+      await route.fulfill({ response, json });
+    }, { times: 1 });
+    await page.goto('/home');
+    await ready(true);
+    await expect(ui('gate-arena')).toHaveAccessibleName('Дневной лимит исчерпан');
+    await expect(ui('field-action')).toContainText('10 / 10');
+    await expect(page.locator('html')).toHaveClass(/reduced-motion/);
+    await shot('daily-limit');
+    // Browser touch on aria-disabled explains the limit. Playwright's
+    // locator.tap would wait for the control to become enabled.
+    const board = await ui('gate-arena').locator('.forest-board').boundingBox();
+    await page.touchscreen.tap(board.x + 4, board.y + board.height / 2);
+    await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
+    expect(starts).toEqual(['solo']);
   }
   expect(errors).toEqual([]);
   await writeFile(path.join(output, 'manifest.json'), JSON.stringify({
-    revision, mode, chromium: page.context().browser().version(), viewport: page.viewportSize(),
+    revision, mode, landscape: '1B + 1V', chromium: page.context().browser().version(), viewport: page.viewportSize(),
     home, scene, loaded, screenshots
   }, null, 2) + '\n');
 

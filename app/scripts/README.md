@@ -155,17 +155,21 @@ npm run game:home-field:preview -- --scope=forest-edge --check
 Open the first command in a graphical session with Puppeteer's installed
 Chromium. It opens the game's `/home` in a dedicated Playwright tab at 390 × 844,
 using Phaser Canvas with WebGL disabled. The tab supplies the local art and
-session. Opening the URL separately will lose both. Walk right with the arrow
-keys, then down around the bushes and right again to the house. Click the
-house to open Journal, or use Decorate to edit yard A. Journey shows “Soon”.
-Arena enters real solo preparation on the test database. Close the tab to exit.
+session. Opening the URL separately will lose both. Tap either wooden sign
+or its arch. Journey shows “Soon” and Arena enters solo preparation. Tap grass
+or use arrows to walk freely. The eastern trail bends down to the original
+lantern site in yard A. Moving a furnishing leaves the trail in place. Tap
+the house to open Journal or use Decorate to edit. Close the tab to exit.
 
-`--check` runs headlessly, walks the same field, opens Journal and the editor,
-then reloads and enters Arena. Each run prints a fresh directory under
+`--check` runs headlessly. It checks RU/EN, rotation, 125% text, motion
+preferences, both entrances, Journal, the editor, the walk back and solo
+start/resume. A final simulated daily limit checks the locked entrance.
+Each run prints a fresh directory under
 `.agent/tasks/field-2/raw/`. It contains `start.png`, screenshot diagnostics
 and `manifest.json` with the Git revision, placements, Phaser frame geometry
-and hashes of all 12 local PNG responses. Checks also save `yard.png` and
-`editor.png`. Missing or changed local art stops the command before launch.
+and hashes of all 12 local PNG responses. Checks also save viewport captures,
+`yard.png`, `editor.png`, `return.png` and `daily-limit.png`. Missing or
+changed local art stops the command before launch.
 Restore the file named in the error with its recorded SHA-256 and retry.
 The [FIELD plan](../../docs/home-base-plan.md#field--единая-примерка-поляны)
 identifies Thalla C, grass C1, the six trees and the four yard objects.
