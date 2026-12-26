@@ -41,6 +41,11 @@ export function bindInput(scene, walk, effects) {
   field.addEventListener('pointerdown', event => {
     if (scene.game.covered || scene.game.editing || !event.isPrimary || event.button !== 0) return;
     field.focus({ preventScroll: true });
+    if (!event.target.closest('.field-gate') && scene.game.yard?.houseAt(point(event))) {
+      stopForControls();
+      events.emit('field-house');
+      return;
+    }
     keys.clear();
     pointer = event.pointerId;
     field.setPointerCapture(pointer);

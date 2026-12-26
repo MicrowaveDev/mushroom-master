@@ -148,6 +148,16 @@ H23 · Current closed pilot (#11)
   under .agent/tasks and the registered home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
+Playable Home · estate artwork and Journal (BASE-4, isolated home-field-test)
+  [Req 15-B4] Use the local ART-P/Q files and both server flags as in BASE-3.
+  Place the lantern in cell 4 and the house in cell 1 (zero-based). Exit and walk right.
+  Tap the house, close Journal with Back, then reopen from Menu. Keep position and camera.
+  Try the visible window through transparent hair padding, and the head in front of the door.
+  Check steady light, quiet pauses, both reduced-motion options and recovery after missing art.
+  Test: HOME_FIELD_ENABLED=true HOME_BASE_PILOT=1 HOME_BASE_ART=1 PLAYWRIGHT_SPEC=home-base-art.spec.js npm run game:test:e2e
+  Local review and isolated ports: .agent/tasks/base-4/evidence.md
+  Screenshots: .agent/tasks/base-4/raw/{348,390,1440}-{editor,plot,journal}.png
+
 Playable Home · estate editor (BASE-3, pilot)
   [Req 15-B3/H/I/J/K/M] With HOME_FIELD_ENABLED=true and HOME_BASE_PILOT=1, open /home
   as Thalla after earning mycelium. Start or resume directly, or choose Decorate.

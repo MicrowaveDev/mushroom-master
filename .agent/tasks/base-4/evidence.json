@@ -1,0 +1,11 @@
+{
+  "base": "5a795730e558e1ec98fd84e4ac251df14518ee64",
+  "scope": "Local Chromium, Playwright SQLite 23807, no publication",
+  "criteria": {
+    "AC1": {"status":"PASS", "proof":["raw/build-final.log","raw/regression.log","raw/timing.json","raw/without-art.log"]},
+    "AC2": {"status":"PASS", "proof":["raw/index.html","raw/348-state.json","raw/390-state.json","raw/1440-state.json","raw/348-editor.png","raw/1440-plot.png","raw/recheck.log"]},
+    "AC3": {"status":"PASS", "proof":["raw/390-house-front.png","raw/390-journal.png","raw/regression.log","raw/recheck.log","raw/without-art.log"]},
+    "AC4": {"status":"PASS", "proof":["raw/units.log","raw/art.log","raw/recheck.log","raw/fly.png","raw/firefly.png","raw/390-sparse.webm","raw/390-dense.webm","raw/1440-sparse.webm","raw/1440-dense.webm"]}
+  },
+  "review": "Fly rejected after first trial. Independent real-time review of recordings pending with coordinator."
+}

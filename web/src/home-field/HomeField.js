@@ -63,6 +63,9 @@ export const HomeField = !fieldBuild ? null : {
       this.drawer = name;
       if (this.ready) this.field.cover(!!name);
     },
+    visitHouse() {
+      if (this.canEdit && !this.editing) this.openDrawer('profile');
+    },
     openDrawer(name) {
       if (!this.busy && !this.drawer) this.$refs.windows.open(name, this.$refs[name]);
     },
@@ -153,9 +156,11 @@ export const HomeField = !fieldBuild ? null : {
         if (expired()) return;
         clearTimeout(vm.timer);
         this.on('field-entry', vm.entry);
+        this.on('field-house', vm.visitHouse);
         this.on('field-walked', vm.walked);
         vm.unsubscribe = () => {
           this.off('field-entry', vm.entry);
+          this.off('field-house', vm.visitHouse);
           this.off('field-walked', vm.walked);
         };
         if (vm.canEdit) vm.field.apply(vm.state.bootstrap.homeBase.placements);

@@ -62,13 +62,19 @@ export async function prepareField(config, hero, signal, expanded = false) {
     atlas = JSON.parse(new TextDecoder().decode(bytes));
     atlas.textures[0].image += suffix;
   }
-  return { map, atlas, suffix, terrain, objects, critical, signal };
+  let art;
+  if (import.meta.env.MODE === 'home-field-test' && expanded && hero === 'thalla' && window.estateArt === true) {
+    art = await import('./base/art.js');
+    art.prepare(objects, atlas);
+  }
+  return { map, art, atlas, suffix, terrain, objects, critical, signal };
 }
 
 class Meadow extends Phaser.Scene {
   preload() {
     const { atlas, suffix, terrain, objects, critical, signal } = this.game.fieldAssets;
     if (signal.aborted) return;
+    this.game.fieldAssets.art?.preload(this);
     const ids = new Set([...terrain, ...objects].map(item => item.assetId));
     ids.add(marker);
     const assets = registry.assets.filter(asset => ids.has(asset.id) && asset.status === 'approved');
@@ -186,7 +192,7 @@ class Meadow extends Phaser.Scene {
       if (thalla) {
         // Sheet 3 has 56 visible pixels and two transparent rows below the feet.
         if (player.texture.key !== draft || player.frame.name !== frame) player.setTexture(draft, frame);
-        player.setOrigin(0.5, 62 / 64).setScale(draftScale);
+        player.setOrigin(0.5, 62 / 64).setScale(draftScale * 64 / player.frame.height);
       } else {
         if (player.texture.key !== marker) player.setTexture(marker, 'player');
         player.setOrigin(0.5, 1).setScale(scale);
@@ -236,7 +242,7 @@ class Meadow extends Phaser.Scene {
         publishGates();
       }
       paint(walkDelta, !reduced && moved && !!walk.target, reduced);
-      effects.update(delta, reduced, elapsed);
+      effects.update(delta, reduced, elapsed, moved || !!walk.target);
     });
     const layout = ({ width, height }) => {
       const rect = play.getBoundingClientRect();
@@ -321,7 +327,10 @@ class FieldGame extends Phaser.Game {
     const options = { signal: controller.signal };
     const syncVisibility = () => {
       const hidden = document.hidden;
-      if (hidden) this.effects?.complete();
+      if (hidden) {
+        this.effects?.complete();
+        this.yard?.reset();
+      }
       // onHidden/onVisible reset loop timing and emit pause/resume. Gate
       // Game.step too, including frames a WebView may deliver while hidden.
       this.isPaused = hidden || !!this.covered;

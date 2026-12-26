@@ -14,7 +14,8 @@ export function meadowEffects(scene, player, gates, sprouts) {
     scene.add.image(0, 0, 'gold').setDepth(12000).setName('spore-' + i));
   // Sheet 3 front idle, coordinates relative to the foot at (32,62).
   const lids = scene.add.graphics().setName('blink').setVisible(false);
-  for (const [x, y] of [[-6, -36], [5, -38]]) {
+  const art = scene.game.fieldAssets.art;
+  for (const [x, y] of art?.lids || [[-6, -36], [5, -38]]) {
     lids.fillStyle(0xe79a5b).fillRect(x, y, 6, 5);
     lids.fillStyle(0x49271e).fillRect(x + 1, y + 3, 4, 1)
       .fillRect(x, y + 2, 1, 1).fillRect(x + 5, y + 2, 1, 1);
@@ -38,7 +39,7 @@ export function meadowEffects(scene, player, gates, sprouts) {
     leaving = 0;
     return new Promise(resolve => { finish = resolve; });
   }
-  function update(delta, still, idleTime) {
+  function update(delta, still, idleTime, moving) {
     if (still) {
       interrupt();
       ripple = rustle = Infinity;
@@ -57,7 +58,8 @@ export function meadowEffects(scene, player, gates, sprouts) {
     player.setAlpha(Math.min(1, 4 * t));
     player.scaleY = player.scaleX * (1 - 0.04 * wave((t - 0.32) / 0.25));
     const blink = !still && player.frame.name === 0 && idleTime % 3600 >= 260 && idleTime % 3600 < 395;
-    lids.setVisible(blink).setPosition(player.x, player.y).setScale(player.scaleX, player.scaleY)
+    const ratio = art ? player.frame.height / 64 : 1;
+    lids.setVisible(blink).setPosition(player.x, player.y).setScale(player.scaleX * ratio, player.scaleY * ratio)
       .setDepth(player.depth + 0.01).setAlpha(player.alpha);
     ring.setVisible(ripple < 300);
     if (ring.visible) ring.setScale(1 + ripple / 150).setAlpha(1 - ripple / 300);
@@ -80,6 +82,7 @@ export function meadowEffects(scene, player, gates, sprouts) {
         .setDisplaySize(gather ? 15 : 10, gather ? 15 : 10)
         .setAlpha(u === 1 ? 0 : wave(u) * (gather ? 1 : 0.76));
     });
+    scene.game.yard?.animate(delta, still || moving || t < 1 || !!finish || ripple < 300 || rustle < 480);
     if (exit === 1) complete();
   }
   return {

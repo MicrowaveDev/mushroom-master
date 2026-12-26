@@ -23,18 +23,41 @@ export function estateLayer(scene, map, walk) {
   const terrain = { ...map };
   let saved = [];
   let ghost;
-  function position({ shape, anchor, preview }) {
+  const { art } = scene.game.fieldAssets;
+  const details = art?.details(scene, () => saved);
+  if (details) scene.game.events.on('field-covered', details.reset);
+  function position({ shape, anchor, preview, resize }) {
+    resize?.(scene.view.zoom);
     const y = scene.view.worldY(anchor.y);
     // A blocked preview must not hide the object or hero explaining the refusal.
     shape.setPosition(anchor.x, y).setDepth(preview ? 1 : y);
   }
   function draw(placement, preview) {
-    const item = { preview, shape: silhouette(scene, placement, preview), anchor: placementGeometry(placement).anchor };
+    const visual = art?.prop(scene, placement, preview) || { shape: silhouette(scene, placement, preview) };
+    const item = { preview, ...visual, anchor: placementGeometry(placement).anchor };
     position(item);
     return item;
   }
   return {
+    reset() { details?.reset(); },
+    animate(delta, blocked) { details?.animate(delta, blocked); },
+    houseAt(point) {
+      const house = saved.find(item => item.shape.name === 'mushroom_house');
+      if (!house) return false;
+      const y = scene.view.worldY(point.y);
+      const player = scene.children.getByName('player');
+      if (player.depth >= house.shape.depth && player.getBounds().contains(point.x, y)) {
+        // Full C frames include transparent margins through which the window is visible.
+        const px = Math.floor((point.x - player.x) / player.scaleX + player.displayOriginX);
+        const py = Math.floor((y - player.y) / player.scaleY + player.displayOriginY);
+        if (scene.textures.getPixelAlpha(player.flipX ? player.width - 1 - px : px,
+          player.flipY ? player.height - 1 - py : py, player.texture.key, player.frame.name) > 16) return false;
+      }
+      if (house.contains) return house.contains(point.x, y);
+      return Math.abs(point.x - house.anchor.x) <= 142 && y >= house.shape.y - 154 && y <= house.shape.y;
+    },
     layout() {
+      details?.reset();
       saved.forEach(position);
       if (ghost) position(ghost);
       const { project } = scene.view;
