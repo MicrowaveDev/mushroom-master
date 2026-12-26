@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { test, expect } from '@playwright/test';
 import { createApp } from '../../../app/server/create-app.js';
 import { getDb, query } from '../../../app/server/db.js';
-import { grantCurrencyForPlayer } from '../../../app/server/services/wallet-service.js';
+import { grantCurrencyForPlayer, spendCurrencyForPlayer } from '../../../app/server/services/wallet-service.js';
 import { api, createSession, waitForPrepReady } from '../../../tests/game/e2e-helpers.js';
 import { open } from '../../../tests/game/home-base-fixture.js';
 import { useEstateArt } from '../../../tests/game/home-base-art.js';
@@ -82,13 +82,30 @@ async function ready(page, request, amount, width, row = 1) {
 async function visible(...buttons) {
   for (const button of buttons) {
     await expect(button).toBeInViewport({ ratio: 0.99 });
-    expect(await button.evaluate(el => {
+    await expect.poll(() => button.evaluate(el => {
       const b = el.getBoundingClientRect();
       return b.width >= 44 && b.height >= 44 && el.scrollWidth <= el.clientWidth &&
         el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
-    }), String(button)).toBe(true);
+    }), { message:String(button) }).toBe(true);
   }
 }
+
+function trackOrders(page) {
+  const traffic = [];
+  page.on('request', req => {
+    if ([endpoint, '/api/home-base'].includes(new URL(req.url()).pathname)) traffic.push(req.method());
+  });
+  return traffic;
+}
+
+async function losePurchase(page) {
+  await page.route('**' + endpoint, async route => {
+    expect((await route.fetch()).status()).toBe(200);
+    await route.abort();
+  }, { times:1 });
+  await page.route('**/api/home-base', route => route.abort(), { times:1 });
+}
+
 async function ledger(playerId) {
   const { rows } = await query(
     `SELECT (SELECT COUNT(*) FROM player_asset_instances WHERE player_id=$1 AND asset_id=$2) AS grants,
@@ -177,7 +194,10 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
       } else await ui('buy').tap();
       await expect(ui('place')).toBeEnabled();
       await expect(ui('status')).toContainText(en ? 'Bench purchased' : 'Скамья куплена');
+      await expect(ui('back')).toHaveAccessibleName(en ? 'Keep in stock' : 'Оставить в запасе');
       await visible(...grid, ui('place'), ui('back'));
+      expect((await ui('place').boundingBox()).y).toBeGreaterThanOrEqual(
+        await ui('frame').evaluate(el => el.getBoundingClientRect().bottom));
       await snap('bought');
       const purchased = await bootstrap();
       expect(purchased.wallet.balance).toBe(0);
@@ -271,18 +291,26 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
 
 test('[Req 15-B7] four spores, forged save and ordinary server refuse without writes', async ({ page, request }) => {
   await page.setViewportSize({ width:348, height:620 });
-  const { shop, fit, ui, button, shot, playerId, read, buy, headers } = await ready(page, request, 4, 348);
+  const { shop, fit, ui, button, shot, playerId, read, buy, headers, bootstrap, frame } = await ready(page, request, 4, 348);
   const before = await read();
+  const walls = (await frame()).walls;
+  const xp = (await bootstrap()).progression.thalla.mycelium;
+  const traffic = trackOrders(page);
   await shop();
   await expect(button('catalog-balance')).toHaveText('4');
+  await expect(page.locator('.catalog [role=status]')).toHaveText('Не хватает 1 споры');
   await visible(button('estate-fit'));
   await shot('short-shop');
   await fit();
-  await expect(ui('status')).toContainText('Не хватает спор');
+  await expect(ui('status')).toContainText('Не хватает 1 споры');
   await expect(ui('buy')).toBeDisabled();
   await shot('blocked');
   await ui('back').tap();
+  await expect(ui('buy')).toHaveCount(0);
   await expect(ui(id)).toHaveCount(0);
+  expect(traffic).toEqual([]);
+  expect((await frame()).walls).toEqual(walls);
+  expect((await bootstrap()).progression.thalla.mycelium).toBe(xp);
   expect((await buy()).status()).toBe(400);
   const data = { mapVersion:2, expectedRevision:1, introduced:true, placements:[{ objectId:id, col:8, row:1 }] };
   expect((await request.put('/api/home-base', { headers, data })).status()).toBe(403);
@@ -335,36 +363,86 @@ test('[Req 15-B7] price, access, transaction rollback and concurrent retries', a
   expect((await read()).placements).toEqual(before.placements);
 });
 
-test('[Req 15-B7] lost response and failed read allow a safe retry', async ({ page, request }) => {
-  const { shop, fit, ui, playerId, shot, read } = await ready(page, request, 5, 'retry');
+test('[Req 15-B7] lost response and failed read allow only a check after Back', async ({ page, request }) => {
+  await page.setViewportSize({ width:348, height:620 });
+  const { shop, fit, ui, button, playerId, shot, read, reload } = await ready(page, request, 8, 348);
+  const before = await read();
   await shop();
   await fit();
-  await page.route('**' + endpoint, route => route.fulfill({ status:503 }), { times:1 });
-  await ui('buy').tap();
-  await expect(ui('status')).toContainText('Покупка не прошла');
-  expect(await ledger(playerId)).toEqual({ grants:0, debits:0, balance:5 });
-  await shot('failure');
-  await page.route('**' + endpoint, async route => {
-    expect((await route.fetch()).status()).toBe(200);
-    await route.abort();
-  }, { times:1 });
-  await page.route('**/api/home-base', route => route.abort(), { times:1 });
+  const traffic = trackOrders(page);
+  await losePurchase(page);
   await ui('buy').tap();
   await expect(ui('status')).toContainText('Нет ответа');
+  await expect(ui('buy')).toHaveCount(0);
+  await expect(ui('verify')).toHaveAccessibleName('Проверить покупку');
+  await expect(ui('verify')).toBeFocused();
+  await visible(ui('verify'), ui('back'));
   await shot('offline');
-  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:0 });
-  await ui('buy').tap();
-  await expect(ui('place')).toBeEnabled();
+  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:3 });
+  await page.evaluate(() => window.nativeBack());
+  await expect(ui('buy')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(ui('open')).toBeFocused();
+  await button('field-action').tap({ trial:true });
+  await shop();
+  await expect(page.locator('.catalog [role=status]')).toContainText('Нет ответа');
+  await visible(button('estate-fit'));
+  await shot('review');
+  await fit();
+  await expect(ui('buy')).toHaveCount(0);
+  await expect(ui('verify')).toHaveAccessibleName('Проверить покупку');
+  await page.route('**/api/home-base', route => route.abort(), { times:1 });
+  await ui('verify').tap();
+  await expect(ui('verify')).toBeFocused();
+  await expect(ui('status')).toContainText('Нет ответа');
+  // A network stall should not trap the player until the timeout.
+  const gate = Promise.withResolvers();
+  await page.route('**/api/home-base', async route => {
+    await gate.promise;
+    await route.abort();
+  }, { times:1 });
+  await ui('verify').tap();
+  await expect(ui('status')).toHaveText('Проверяем покупку…');
+  await expect(ui('verify')).toBeDisabled();
+  await page.goBack();
+  await expect(ui('verify')).toHaveCount(0);
+  gate.resolve();
+  await ui('back').tap();
+  await expect(ui('open')).toBeFocused();
+  await button('field-menu').tap();
+  await page.getByRole('button', { name:'EN', exact:true }).tap();
+  await page.keyboard.press('Escape');
+  await shop();
+  await expect(page.locator('.catalog [role=status]')).toContainText('Purchase unconfirmed');
+  await fit();
+  await expect(ui('verify')).toHaveAccessibleName('Check purchase');
+  await page.keyboard.press('Tab');
+  await expect(ui('verify')).toBeFocused();
+  await shot('en-check');
+  await page.keyboard.press('Enter');
+  await expect(ui('place')).toBeFocused();
+  expect(traffic).toEqual(['POST','GET','GET','GET','GET']);
   await ui('place').tap();
-  await expect(ui('status')).toHaveText('Сохранено');
-  expect((await read()).placements).toHaveLength(3);
-  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:0 });
+  await expect(ui('status')).toHaveText('Saved');
+  expect(traffic).toEqual(['POST','GET','GET','GET','GET','PUT']);
+  await ui('back').tap();
+  await expect(button('field-wallet').locator('b').last()).toHaveText('3');
+  await shop();
+  await expect(button('catalog-balance')).toHaveText('3');
+  await expect(button('estate-fit')).toHaveText('Decorate');
+  await reload();
+  expect((await read()).placements).toEqual([...before.placements, { objectId:id, col:9, row:0 }]);
+  await ui('open').tap();
+  await expect(ui('installed-' + id)).toHaveCount(1);
+  await expect(ui(id)).toHaveCount(0);
+  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:3 });
 });
 
 test('[Req 15-B7] purchase and Back are independent of failed bootstrap', async ({ page, request }) => {
   const { shop, fit, ui, button, shot, reload, playerId } = await ready(page, request, 5, 'bootstrap');
   await shop();
   await fit();
+  const traffic = trackOrders(page);
   let requests = 0;
   await page.route('**/api/bootstrap', route => { requests++; return route.fulfill({ status:500 }); });
   await ui('buy').tap();
@@ -376,6 +454,10 @@ test('[Req 15-B7] purchase and Back are independent of failed bootstrap', async 
   const hud = button('field-wallet').locator('b').last();
   await expect(hud).toHaveText('0');
   await shot('hud');
+  await shop();
+  await expect(button('catalog-balance')).toHaveText('0');
+  await expect(button('estate-fit')).toHaveText('Обустроить');
+  expect(traffic).toEqual(['POST']);
   expect(requests).toBe(0);
   await page.unroute('**/api/bootstrap');
   await reload();
@@ -406,4 +488,210 @@ test('[Req 15-B7] read committed purchase after losing its response, without rep
   await expect(ui(id)).toBeVisible();
   expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:0 });
   expect(posts).toBe(1);
+});
+
+test('[Req 15-B7] check absence and funds before a new explicit order, then keep in stock', async ({ page, request }) => {
+  const { shop, fit, ui, playerId, read, shot, button, reload, stage, frame } = await ready(page, request, 8, 390);
+  const refreshes = [];
+  page.on('request', req => {
+    if (new URL(req.url()).pathname === '/api/bootstrap') refreshes.push(req.method());
+  });
+  const before = await read();
+  await shop();
+  await expect(button('catalog-balance')).toHaveText('8');
+  await fit();
+  const traffic = trackOrders(page);
+  await page.route('**' + endpoint, route => route.fulfill({ status:503 }), { times:1 });
+  await page.route('**/api/home-base', route => route.abort(), { times:1 });
+  await ui('buy').tap();
+  await expect(ui('verify')).toBeEnabled();
+  await ui('verify').tap();
+  await expect(ui('status')).toContainText('Покупка не прошла');
+  await expect(ui('buy')).toHaveAccessibleName('Купить · 5 спор');
+  await expect(ui('buy')).toBeFocused();
+  expect(traffic).toEqual(['POST','GET','GET']);
+  expect(await ledger(playerId)).toEqual({ grants:0, debits:0, balance:8 });
+  await shot('failure');
+  await ui('buy').tap();
+  await expect(ui('place')).toBeEnabled();
+  await expect(ui('back')).toHaveAccessibleName('Оставить в запасе');
+  await ui('back').tap();
+  await expect(ui(id)).toBeFocused();
+  await expect(ui('installed-' + id)).toHaveCount(0);
+  expect(await stage.evaluate(el => !!el.fieldGame.scene.scenes[0].children.getByName('preview-oyster_bench'))).toBe(false);
+  expect((await frame()).walls).not.toContain(id);
+  expect(traffic).toEqual(['POST','GET','GET','POST']);
+  await ui('back').tap();
+  await expect(button('field-wallet').locator('b').last()).toHaveText('3');
+  await shop();
+  await expect(button('catalog-balance')).toHaveText('3');
+  await expect(button('estate-fit')).toHaveText('Обустроить');
+  await shot('owned');
+  expect(refreshes).toEqual([]);
+  await reload();
+  await ui('open').tap();
+  await expect(ui(id)).toHaveCount(1);
+  expect(await read()).toEqual({ ...before, offer: { ...order, owned:true, balance:3 } });
+  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:3 });
+});
+
+test('[Req 15-B7] reconciliation uses the current wallet when another action spent spores', async ({ page, request }) => {
+  const { shop, fit, ui, playerId, button } = await ready(page, request, 5, 390);
+  await shop();
+  await fit();
+  const traffic = trackOrders(page);
+  await page.route('**' + endpoint, route => route.abort(), { times:1 });
+  await page.route('**/api/home-base', route => route.abort(), { times:1 });
+  await ui('buy').tap();
+  await expect(ui('verify')).toBeEnabled();
+  await spendCurrencyForPlayer({
+    playerId, amount:1, reason:'test_wallet_spend', sourceType:'test', sourceId:'other', idempotencyKey:'other'
+  });
+  await ui('verify').tap();
+  await expect(ui('buy')).toBeDisabled();
+  await expect(ui('status')).toContainText('Не хватает 1 споры');
+  await expect(ui('back')).toBeFocused();
+  await ui('back').tap();
+  await expect(ui('buy')).toHaveCount(0);
+  await ui('back').tap();
+  await expect(button('field-wallet').locator('b').last()).toHaveText('4');
+  await shop();
+  await expect(page.locator('.catalog [role=status]')).toHaveText('Не хватает 1 споры');
+  expect(traffic).toEqual(['POST','GET','GET']);
+  expect(await ledger(playerId)).toEqual({ grants:0, debits:0, balance:4 });
+});
+
+test('[Req 15-B7/B3] another tab occupies the preview, then places the bench before confirmation', async ({ page, request }) => {
+  const { shop, fit, ui, playerId, read, shot, frame } = await ready(page, request, 5, 390);
+  await shop();
+  await fit();
+  const traffic = trackOrders(page);
+  await losePurchase(page);
+  await ui('buy').tap();
+  await expect(ui('verify')).toBeEnabled();
+  const other = await page.context().newPage();
+  await useEstateArt(other, true);
+  await other.goto('/home');
+  const second = name => other.getByTestId('base-' + name);
+  await second('open').tap();
+  await second('cell-2').tap();
+  await second('move').tap();
+  await second('cell-3').tap();
+  await second('place').tap();
+  await expect(second('status')).toHaveText('Сохранено');
+  await ui('verify').tap();
+  await expect(ui('status')).toContainText('Участок изменён. Скамья в запасе');
+  await expect(ui(id)).toBeFocused();
+  await expect(ui('cell-3')).toHaveAccessibleName(/Фонарь/);
+  expect((await frame()).walls).not.toContain(id);
+  expect(traffic).toEqual(['POST','GET','GET']);
+  await shot('taken');
+  await ui(id).tap();
+  await ui('cell-2').tap();
+  await second(id).tap();
+  await second('cell-8').tap();
+  await second('place').tap();
+  await expect(second('status')).toHaveText('Сохранено');
+  const saved = await read();
+  expect(saved.placements.at(-1)).toEqual({ objectId:id, col:8, row:1 });
+  const conflict = page.waitForResponse(r => r.url().endsWith('/api/home-base') && r.status() === 409);
+  await ui('place').tap();
+  await conflict;
+  await expect(ui('status')).toContainText('Участок изменён. Скамья на поляне');
+  await expect(ui('cell-8')).toHaveAccessibleName(/Скамья/);
+  await expect(ui('installed-' + id)).toHaveCount(1);
+  await expect(ui(id)).toHaveCount(0);
+  expect((await frame()).walls.filter(key => key === id)).toHaveLength(1);
+  await shot('conflict');
+  expect(await read()).toEqual(saved);
+  expect(traffic).toEqual(['POST','GET','GET','PUT','GET']);
+  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:0 });
+  await other.close();
+});
+
+test('[Req 15-B7] ignore a late purchase check after switching sessions', async ({ page, request }) => {
+  const { shop, fit, ui, playerId, button } = await ready(page, request, 5, 390);
+  await shop();
+  await fit();
+  const traffic = trackOrders(page);
+  await losePurchase(page);
+  await ui('buy').tap();
+  await expect(ui('verify')).toBeEnabled();
+  const visitor = await createSession(request, { telegramId:63808, username:'guest', name:'Guest' });
+  await page.route('**/api/home-base', async route => {
+    const response = await route.fetch();
+    expect((await response.json()).data.offer.owned).toBe(true);
+    // Rotate only the live session key while keeping the component mounted.
+    await page.evaluate(key => { document.querySelector('#app')._vnode.component.proxy.state.sessionKey = key; },
+      visitor.sessionKey);
+    await route.fulfill({ response });
+  }, { times:1 });
+  await ui('verify').tap();
+  await expect(ui('buy')).toBeEnabled();
+  await expect(ui('status')).not.toContainText(/куплена|не прошла|Нет ответа/);
+  await ui('back').tap();
+  await expect(ui('buy')).toHaveCount(0);
+  await expect(ui(id)).toHaveCount(0);
+  await ui('back').tap();
+  await expect(button('field-wallet').locator('b').last()).toHaveText('5');
+  expect(traffic).toEqual(['POST','GET','GET']);
+  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:0 });
+});
+
+test('[Req 15-B7] after Back a confirmed lantern move also refreshes the newly owned bench and balance', async ({ page, request }) => {
+  const { shop, fit, ui, button, playerId, read } = await ready(page, request, 8, 390);
+  await shop();
+  await fit();
+  const traffic = trackOrders(page);
+  await losePurchase(page);
+  await ui('buy').tap();
+  await expect(ui('verify')).toBeEnabled();
+  await ui('back').tap();
+  await expect(ui('verify')).toHaveCount(0);
+  await ui('cell-2').tap();
+  await ui('move').tap();
+  await ui('cell-3').tap();
+  await ui('place').tap();
+  await expect(ui('status')).toHaveText('Сохранено');
+  await expect(ui(id)).toBeVisible();
+  await ui('back').tap();
+  await expect(button('field-wallet').locator('b').last()).toHaveText('3');
+  await shop();
+  await expect(button('catalog-balance')).toHaveText('3');
+  await expect(button('estate-fit')).toHaveText('Обустроить');
+  expect(traffic).toEqual(['POST','GET','PUT']);
+  expect((await read()).placements.map(p => p.objectId)).toEqual(['mushroom_house','mushroom_lantern']);
+  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:3 });
+});
+
+test('[Req 15-B7] Classic and reopen preserve the pending purchase until a read confirms it', async ({ page, request }) => {
+  const { shop, fit, ui, button, stage, playerId } = await ready(page, request, 8, 390);
+  await shop();
+  await fit();
+  const traffic = trackOrders(page);
+  await losePurchase(page);
+  await ui('buy').tap();
+  await expect(ui('verify')).toBeEnabled();
+  await ui('back').tap();
+  await expect(ui('verify')).toHaveCount(0);
+  await ui('back').tap();
+  await expect(ui('open')).toBeFocused();
+  await button('field-menu').tap();
+  await button('home-field-classic').tap();
+  await expect(stage).toHaveCount(0);
+  await button('home-field-reopen').tap();
+  await expect(stage).toHaveAttribute('aria-busy', 'false');
+  await shop();
+  await fit();
+  expect(traffic).toEqual(['POST','GET']);
+  await expect(ui('buy')).toHaveCount(0);
+  await expect(ui('verify')).toHaveAccessibleName('Проверить покупку');
+  await ui('verify').tap();
+  await expect(ui('place')).toBeFocused();
+  await ui('back').tap();
+  await expect(ui(id)).toBeFocused();
+  await ui('back').tap();
+  await expect(button('field-wallet').locator('b').last()).toHaveText('3');
+  expect(traffic).toEqual(['POST','GET','GET']);
+  expect(await ledger(playerId)).toEqual({ grants:1, debits:1, balance:3 });
 });

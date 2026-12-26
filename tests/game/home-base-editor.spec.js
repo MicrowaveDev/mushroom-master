@@ -566,3 +566,44 @@ for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
     await cdp.detach();
   });
 }
+
+test('[Req 15-B3] reveal the draft after late rotation bounds, then allow free panning', async ({ page, request }) => {
+  await page.setViewportSize({ width:348, height:620 });
+  const { ui, stage, read } = await open(page, request);
+  await page.addStyleTag({ content:'html{font-size:125%!important}' });
+  await ui('open').tap();
+  await ui(lamp).tap();
+  await ui('cell-9').tap();
+  await visibleGrid(page, ui, 9);
+  // Deliver the final projection after the editor has already observed its
+  // new frame. This ordering is intermittent on a real viewport change.
+  await stage.evaluate(el => {
+    const events = el.fieldGame.events;
+    const emit = events.emit;
+    events.emit = function(event, ...args) {
+      if (event !== 'base-layout') return emit.call(this, event, ...args);
+      el.releaseLayout = () => {
+        events.emit = emit;
+        events.emit(event, ...args);
+      };
+      return true;
+    };
+  });
+  await page.setViewportSize({ width:620, height:348 });
+  await page.addStyleTag({ content:'html{--tg-safe-area-inset-left:54px;--tg-safe-area-inset-right:20px}' });
+  await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].view.area.x)).toBe(60);
+  await stage.evaluate(el => new Promise(resolve => requestAnimationFrame(() => {
+    el.releaseLayout();
+    resolve();
+  })));
+  await expect(ui('cell-9')).toBeInViewport({ ratio:0.99 });
+  await visibleGrid(page, ui, 9);
+  const area = await ui('frame').boundingBox();
+  await page.mouse.move(area.x + 30, area.y + area.height - 10);
+  await page.mouse.down();
+  await page.mouse.move(area.x + 30, area.y + 10, { steps:8 });
+  await page.mouse.up();
+  await expect(ui('cell-9')).not.toBeInViewport();
+  await expect(ui('place')).toBeEnabled();
+  expect((await read()).revision).toBe(0);
+});

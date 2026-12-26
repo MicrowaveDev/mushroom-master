@@ -40,10 +40,15 @@ export const BaseEditor = {
   emits: ['close', 'sync'],
   data: () => ({
     cells, covers, grid, cursor: 0, selected: '', moving: false, target: null, message: '',
-    flash: null, pending: false, uncertain: null, returning: false, depth: 0
+    conflictItem: '', flash: null, pending: false, uncertain: null, returning: false, depth: 0
   }),
   computed: {
     trying() { return this.shop && !this.shop.offer.owned && this.selected === this.shop.offer.id; },
+    verifying() { return this.trying && this.shop.unresolved; },
+    backLocked() { return this.returning || (this.pending && !this.verifying); },
+    keepInStock() {
+      return this.fitting && this.shop?.offer.owned && this.selected === this.shop.offer.id && !this.placed && !this.uncertain;
+    },
     stock() { return availableObjects(this.base); },
     outlines() {
       if (!this.target) return this.base.placements;
@@ -57,7 +62,7 @@ export const BaseEditor = {
         foot, this.shop?.offer.id));
     },
     warning() {
-      return !!this.problem || ['conflict', 'retry', 'check', 'closed', 'declined', 'unknown'].includes(this.message);
+      return this.verifying || !!this.problem || ['conflict', 'retry', 'check', 'closed', 'declined'].includes(this.message);
     },
     placed() { return this.base.placements.find(p => p.objectId === this.selected); },
     aiming() { return this.selected && (!this.placed || this.moving); },
@@ -68,8 +73,12 @@ export const BaseEditor = {
     },
     locked() { return this.pending || this.returning || !!this.uncertain || this.message === 'closed'; },
     hint() {
+      if (this.pending && this.trying) return this.verifying ? this.copy.checking : this.copy.buying;
       if (this.pending) return this.copy.saving;
       if (this.trying) return this.shop.hint(this.message || this.problem);
+      if (this.message === 'conflict' && this.shop?.offer.owned && this.conflictItem === this.shop.offer.id) {
+        return this.stock.includes(this.shop.offer.id) ? this.copy.benchStock : this.copy.benchPlaced;
+      }
       if (this.message) return this.copy[this.message];
       if (this.problem) return this.copy[this.problem] || this.copy.invalid;
       if (this.aiming && !this.target) return this.copy.aim;
@@ -85,6 +94,9 @@ export const BaseEditor = {
       });
     });
     this.resize.observe(this.$refs.frame);
+    // Phaser may publish the new zoom after the safe frame has resized.
+    // Observe the projected size too. Panning only changes left/top.
+    this.resize.observe(this.$refs.grid);
     this.token = performance.now();
     this.push();
     window.addEventListener('popstate', this.pop, true);
@@ -106,6 +118,7 @@ export const BaseEditor = {
   },
   beforeUnmount() {
     this.disposed = true;
+    this.purchaseController?.abort();
     clearTimeout(this.flashTimer);
     this.resize.disconnect();
     window.removeEventListener('popstate', this.pop, true);
@@ -121,7 +134,7 @@ export const BaseEditor = {
       } catch { /* Escape and native controls still work in restricted WebViews. */ }
     },
     back() {
-      if (this.pending || this.returning) return;
+      if (this.backLocked) return;
       if (this.pointer?.object && this.dragged) return this.cancelDrag();
       if (this.depth && history.state?.plot === this.token) {
         this.returning = true;
@@ -135,12 +148,17 @@ export const BaseEditor = {
         this.push();
         return this.cancelDrag();
       }
-      if (this.pending) return this.push();
+      if (this.pending && !this.verifying) return this.push();
       this.returning = false;
       this.restore();
     },
     restore() {
       if (!this.selected) return this.$emit('close', this.message === 'closed');
+      // A slow read may be dismissed. The shop still requires a check on return.
+      if (this.pending && this.verifying) {
+        this.purchaseController.abort();
+        this.pending = false;
+      }
       this.pointer = null;
       this.selected = '';
       this.moving = false;
@@ -304,26 +322,40 @@ export const BaseEditor = {
       if (this.aiming) this.choose(this.cursor);
       this.focusCell();
     },
-    async purchase() {
-      if (this.locked || !this.trying || !this.shop.affordable || !this.target || this.problem) return;
+    sync(state) {
+      this.shop?.syncWallet(state);
+      this.$emit('sync', state);
+    },
+    async purchase(verifyOnly) {
+      if (this.locked || !this.trying || verifyOnly !== this.verifying) return;
+      if (!verifyOnly && (!this.shop.affordable || !this.target || this.problem)) return;
       this.pending = true;
-      const state = await this.shop.buy();
-      if (this.disposed) return;
+      const controller = this.purchaseController = new AbortController();
+      const state = await this.shop.purchase(verifyOnly, controller.signal);
+      if (this.disposed || controller.signal.aborted) return;
       this.pending = false;
-      if (state) this.$emit('sync', state);
-      this.message = state?.offer.owned ? 'bought' : state ? 'declined' : 'unknown';
+      if (state) {
+        this.sync(state);
+        this.message = state.offer.owned ? 'bought' : 'declined';
+      }
       this.$nextTick(() => {
-        if (this.placed || this.problem) this.back();
-        else (this.$refs.confirm?.disabled ? this.$refs.back : this.$refs.confirm)?.focus();
+        // Re-evaluate the preview against the returned plot before offering Place.
+        if (state && (this.placed || this.problem)) {
+          this.conflictItem = this.selected;
+          this.message = 'conflict';
+          this.back();
+        } else (this.$refs.confirm?.disabled ? this.$refs.back : this.$refs.confirm)?.focus();
       });
     },
     async save() {
       if (this.trying || this.pending || this.returning || this.problem || (this.aiming && !this.target)) return;
       const sent = this.uncertain || change(this.base, this.proposal);
       this.pending = true;
-      const { result, state } = await saveBase(this.sessionKey, sent, !!this.uncertain);
+      const session = this.sessionKey;
+      const { result, state } = await saveBase(session, sent, !!this.uncertain);
       if (this.disposed) return;
       this.pending = false;
+      if (session !== this.sessionKey) return;
       this.uncertain = result === 'check' ? sent : null;
       this.message = result;
       if (result === 'saved' && this.target) {
@@ -331,7 +363,8 @@ export const BaseEditor = {
         this.flash = this.target;
         this.flashTimer = setTimeout(() => { this.flash = null; }, 850);
       }
-      if (result === 'saved' || result === 'conflict') this.$emit('sync', state);
+      if (result === 'conflict') this.conflictItem = this.selected;
+      if (result === 'saved' || result === 'conflict') this.sync(state);
       if (['saved', 'conflict', 'closed'].includes(result)) this.back();
       else this.$nextTick(() => this.$refs.confirm?.focus());
     }
@@ -340,7 +373,7 @@ export const BaseEditor = {
     <section class="base-editor" data-testid="base-editor" @pointermove="pan" @pointerup="endPan" @pointercancel="endPan"
       @lostpointercapture.self="cancelDrag" :aria-label="copy.open" @keydown.enter="$event.repeat && $event.preventDefault()">
       <div class="base-frame" data-testid="base-frame" ref="frame" @pointerdown="startPan($event)">
-        <div class="base-grid" :style="[bounds, { '--cols': grid.cols, '--rows': grid.rows }]" @keydown="arrow">
+        <div class="base-grid" ref="grid" :style="[bounds, { '--cols': grid.cols, '--rows': grid.rows }]" @keydown="arrow">
           <button v-for="(c,i) in cells" :key="i" ref="cell" :tabindex="cursor === i ? 0 : -1"
             :data-cell="i" :style="cellStyle(i)" :data-testid="'base-cell-' + i" :aria-disabled="locked"
             :aria-label="copy.cell + ' ' + (c.col+1) + ', ' + (c.row+1) + ' · ' + (copy[occupant(i)?.objectId] || copy.free)"
@@ -359,8 +392,10 @@ export const BaseEditor = {
             <img :src="icon(selected)" :alt="copy[selected]" draggable="false">
           </div>
           <button v-if="uncertain" ref="confirm" data-testid="base-check" :disabled="pending" @click="save">{{ copy.verify }}</button>
+          <button v-else-if="verifying" ref="confirm" data-testid="base-verify" class="primary"
+            :disabled="locked" @click="purchase(true)">{{ copy.verifyBuy }}</button>
           <button v-else-if="trying" ref="confirm" data-testid="base-buy" class="primary"
-            :disabled="locked || !target || !!problem || !shop.affordable" @click="purchase">{{ shop.buyLabel }}</button>
+            :disabled="locked || !target || !!problem || !shop.affordable" @click="purchase(false)">{{ shop.buyLabel }}</button>
           <template v-else-if="aiming">
             <button ref="confirm" class="primary" data-testid="base-place" :disabled="locked || !target || !!problem" @click="save">{{ copy.place }}</button>
           </template>
@@ -376,7 +411,7 @@ export const BaseEditor = {
               <img :src="icon(id)" alt="" draggable="false">{{ copy[id] }}
             </button>
           </template>
-          <button ref="back" :class="{ primary: !selected }" data-testid="base-back" :disabled="pending || returning" @click="back">{{ selected ? copy.cancel : copy.done }}</button>
+          <button ref="back" :class="{ primary: !selected }" data-testid="base-back" :disabled="backLocked" @click="back">{{ keepInStock ? copy.keep : selected ? copy.cancel : copy.done }}</button>
         </div>
       </div>
     </section>

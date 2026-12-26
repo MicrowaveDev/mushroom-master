@@ -1,0 +1,16 @@
+{
+  "task": "BASE-10",
+  "issue": 13,
+  "base": "1ab2cf42b7b4a52c36c66a989185ad3182392c33",
+  "runtime": "Chromium 1208, local SQLite, Forest Edge v2",
+  "reproduce": "evidence.md",
+  "checks": {
+    "AC1": { "status": "PASS", "test": "four spores", "proof": ["raw/store-turn.log", "raw/store/348-short-shop.png", "raw/store/348-blocked.png"] },
+    "AC2": { "status": "PASS", "test": "purchase and Back, check absence and funds, fit and furnish", "proof": ["raw/store.log", "raw/store/bootstrap-hud.png", "raw/store/390-owned.png", "raw/store/348-1.json"] },
+    "AC3": { "status": "PASS", "test": "lost response and failed read, Classic and reopen", "proof": ["raw/classic-red.log", "raw/store-recovery.log", "raw/red.log", "raw/store-turn.log", "raw/store/348-offline.png", "raw/store/348-review.png", "raw/store/348-en-check.png"] },
+    "AC4": { "status": "PASS", "test": "reconciliation uses the current wallet, ignore a late purchase check, after Back a confirmed lantern move", "proof": ["raw/store.log", "raw/store/390-failure.png"] },
+    "AC5": { "status": "PASS", "test": "another tab occupies the preview, transaction rollback and concurrent retries", "proof": ["raw/store.log", "raw/store/390-taken.png", "raw/store/390-conflict.png"] },
+    "AC6": { "status": "PASS", "test": "fit and furnish in RU and EN across five sizes, build exclusions", "proof": ["raw/unit.log", "raw/build.log", "raw/gallery.log", "raw/index.html", "raw/store/348-ru-bought.png", "raw/store/1440-en-bought.png"] },
+    "AC7": { "status": "PASS", "test": "edit and restore at 348, late rotation bounds, free panning", "proof": ["raw/turn-red.log", "raw/turn-series.log", "raw/editor-full.log", "raw/348-turn.png", "raw/store-turn.log", "raw/store/348-ru-rotate.png", "raw/store/348-en-rotate.png"] }
+  }
+}

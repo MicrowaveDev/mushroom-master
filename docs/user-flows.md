@@ -162,15 +162,24 @@ Playable Home · Forest Edge (BASE-8B, isolated home-field-test)
   Reproduce from the game root with bash .agent/tasks/base-8b/repeat.sh
   Current evidence and scope in .agent/tasks/base-8b/evidence.md
 
-Playable Home · local Glade simulation (BASE-7, isolated home-field-test)
+Playable Home · local Glade simulation (BASE-10, isolated home-field-test)
   [Req 15-B7/B3/M] Enter Menu → Shop → Glade with Thalla, one mycelium and a furnished plot.
   See Oyster Bench, the simulation label, test price and current balance. Preview on the plot.
   Check occupied cells, arrows, Enter, Tab and Back. Cancel leaves stock, XP, layout and spores unchanged.
-  With four spores see the shortfall. With five buy once and check zero remaining.
-  Retry after a lost response. Back leaves the purchase in stock. Place confirms the chosen cell.
+  With four spores see that one more is needed. Preview remains available and Buy is disabled.
+  With five or eight, buy once. Check zero or three in the shop and Home wallet without a bootstrap refresh.
+  Keep in stock or Back removes the preview without saving a position. Place alone confirms the cell.
+  Lose the purchase response and the first check. Leave with Back. Arena remains reachable.
+  Return through Shop → Glade → Review purchase, even after switching languages. Check purchase
+  reads the plot without another charge. A slow check can be dismissed. Check again on return.
+  Switching to Classic and reopening the field in the same session also preserves the pending check.
+  Only after confirmed absence can the player explicitly buy again at the displayed price if affordable.
+  Ignore late responses from the previous session. If another tab takes the cell or places the bench,
+  show the current plot and the bench in stock or at its confirmed location. Never move it automatically.
   Reload and walk to the plot. Open the owned item through Glade to move or store it.
-  Two small items can now occupy opposite ends. Choose four free squares with a clear door for the house.
-  Run and inspect the local videos and paired screenshots as described in .agent/tasks/base-7/evidence.md
+  Two small items can occupy opposite ends. Choose four free squares with a clear door for the house.
+  Test with local art and isolated SQLite via bash .agent/tasks/base-9/store.sh
+  Recovery checks and screenshots in .agent/tasks/base-10/evidence.md
 
 Playable Home · return to a furnished plot (BASE-6, isolated home-field-test)
   [Req 15-B6/C/D/F/K] Earn the unlock as Thalla, place the lantern on the left and the house on the right.

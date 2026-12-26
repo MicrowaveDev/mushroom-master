@@ -6,3 +6,7 @@
 .field-panel .showcase .catalog-tabs.with-plot button {
   min-width: 44px;
 }
+.field-panel .showcase .catalog-tabs.with-plot ~ [role="status"] {
+  text-align: center;
+  text-wrap: balance;
+}
