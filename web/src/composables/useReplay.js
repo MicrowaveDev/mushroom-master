@@ -126,6 +126,9 @@ export function useReplay(state, goTo, getMushroom) {
       const viewState = replayLoadResultViewState(battle, {
         settings: state.bootstrap?.settings || null
       });
+      // A fresh Ready transition may animate battle_start. Reconnect, history,
+      // URL restores and the detached Journal start on the recorded frame.
+      state.replayEntrance = state.screen === 'prep' && !options.routeOptions && options.navigate !== false;
       state.currentBattle = viewState.currentBattle;
       state.replayIndex = viewState.replayIndex;
       state.replaySpeed = viewState.replaySpeed;

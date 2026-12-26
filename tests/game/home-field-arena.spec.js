@@ -594,6 +594,15 @@ test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portrait
     await expect(page.locator('.arena-scene')).toHaveCount(0);
     expect(misses).toBe(1);
   }
+  for(const [left,right] of [['lomie','thalla'],['thalla','thalla'],['lomie','lomie']]){
+    for(const [side,mushroomId] of [['left',left],['right',right]]){
+      Object.assign(battle.snapshots[side],{mushroomId,portraitId:'default',activePortrait:'default'});
+    }
+    await page.reload();
+    await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
+    await expect(page.locator('.arena-scene')).toHaveCount(0);
+    expect(misses).toBe(1);
+  }
 });
 
 test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,request})=>{
@@ -671,13 +680,66 @@ test('[Req 12-B, 13-E] ARENA-2 actual challenge uses equipped default portraits'
   await api(request,a.sessionKey,ready,'POST',{});
   const result=await api(request,b.sessionKey,ready,'POST',{});
   const battle=await api(request,a.sessionKey,'/api/battles/'+result.lastRound.battleId);
-  expect(battle.snapshots.left).toMatchObject({mushroomId:'thalla',portraitId:'default'});
-  expect(battle.snapshots.right).toMatchObject({mushroomId:'lomie',portraitId:'default'});
+  const {left,right}=battle.snapshots;
+  expect([left.mushroomId,right.mushroomId].sort()).toEqual(['lomie','thalla']);
+  expect([left.portraitId,right.portraitId]).toEqual(['default','default']);
   await page.addInitScript(key=>localStorage.setItem('sessionKey',key),a.sessionKey);
   await page.goto('/game-run/'+run.id);
-  await expect(page.locator('.arena-scene')).toBeVisible();
+  // Challenge order follows generated participant IDs, not invite order.
+  if(left.mushroomId==='thalla') await expect(page.locator('.arena-scene')).toBeVisible();
+  else await expect(page.locator('.arena-stage .fighter')).toHaveCount(2);
   await page.locator('.arena-event').tap();
+  await shot(page,'duel-live-'+left.mushroomId);
+});
+
+test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to workshop',async({page,request})=>{
+  await solo(page,request);
+  let battle;
+  await page.route('**/ready',async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    battle=json.data.battle;
+    const {left,right}=battle.snapshots;
+    Object.assign(right,{mushroomId:'lomie',characterId:'lomie',portraitId:'default',activePortrait:'default',
+      imagePath:'/portraits/lomie/default.png'});
+    battle.events=simulateBattle({left,right},'seed-0').events;
+    await route.fulfill({response,json});
+  });
+  await page.route('**/api/battles/*', r=>r.fulfill({json:{success:true,data:battle}}));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/prep');
+  await waitForPrepReady(page);
+  const start=Date.now();
+  await page.clock.install({time:new Date(start-60000)});
+  await page.clock.pauseAt(new Date(start));
+  await page.locator('.prep-ready-btn').tap();
+  const scene=page.locator('.arena-scene');
+  await expect(scene).toBeVisible();
+  const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
+  await expect(scene).toHaveAttribute('data-intro',String(ms>=220));
+  if(ms>=220) await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','arena-arrive');
+  await page.locator('.arena-event').tap();
+  await expect(scene).toHaveAttribute('data-intro','false');
   await shot(page,'duel-live');
+  await page.locator('.arena-event').tap();
+  await expect(scene).toHaveAttribute('data-intro','false');
+  await page.reload();
+  await expect(scene).toHaveAttribute('data-intro','false');
+  await page.locator('.replay-speed-btn').last().tap();
+  await page.clock.runFor(30000);
+  await expect(page.getByTestId('replay-rewards')).toBeVisible();
+  await expect(page.locator('.round-sheet header button')).toBeFocused();
+  await page.locator('.round-sheet header button').tap();
+  const winner=battle.events.at(-1).winnerSide;
+  await expect(scene.locator('[data-result=win]')).toHaveAttribute('data-side',winner);
+  await expect(scene.locator('[data-result=loss] .arena-sprite')).toHaveCSS('background-position-x','100%');
+  await shot(page,'duel-final');
+  await page.locator('.arena-log-toggle').tap();
+  await expect(page.locator('.arena-log li')).toHaveCount(battle.events.length);
+  await expect(page.locator('.arena-log button')).toHaveCount(0);
+  await page.getByTestId('restore-result').tap();
+  await page.locator('.replay-result-button-full').tap();
+  await waitForPrepReady(page);
 });
 
 test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacker',async({page,request})=>{
@@ -742,4 +804,21 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await expect(lane('right').locator('.arena-bonuses b')).toHaveText('+1');
   await page.locator('.arena-details-toggle').tap();
   expect((await details.innerText()).match(/Кора-Пластина/g)).toHaveLength(2);
+});
+
+test('[Req 6-H, 13-B] ARENA-4 use recorded step-cap winner and draw on reload',async({page,request})=>{
+  const battle=await duel(page,request);
+  const scene=page.locator('.arena-scene');
+  const end=battle.events.at(-1);
+  const start=battle.events[0];
+  for(const winnerSide of ['right',null]){
+    battle.events=[start,{...end,winnerSide,endReason:'step_cap',step:150,state:start.state}];
+    await page.reload();
+    await expect(scene).toBeVisible();
+    await page.clock.runFor(1000);
+    await expect(page.getByTestId('replay-rewards')).toBeVisible();
+    await page.locator('.round-sheet header button').tap();
+    if(winnerSide) await expect(scene.locator('[data-result=win]')).toHaveAttribute('data-side',winnerSide);
+    else await expect(scene.locator('[data-result=draw]')).toHaveCount(2);
+  }
 });

@@ -28,7 +28,10 @@ export default {
   provide() { return { arena: this }; },
   props: ['logRows','finished','sheets'],
   emits: ['select-log-row'],
-  data() { return { panel: '', animate: false }; },
+  data() {
+    const { state } = this.replayView;
+    return { panel: '', animate: !!state.replayEntrance && state.replayIndex === 0, seeking: false };
+  },
   created() {
     // Both routes own a single interval on their respective replay state.
     const { state, getMushroom } = this.replayView;
@@ -119,7 +122,7 @@ export default {
     closeDetails() {
       if (this.panel !== 'details') return;
       this.panel = '';
-      this.$refs.detailsButton.focus({ preventScroll: true });
+      this.$refs.detailsButton.focus();
     },
     togglePlayback() {
       if (this.panel === 'details') this.panel = '';

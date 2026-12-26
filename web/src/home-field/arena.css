@@ -351,7 +351,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   max-width: none;
   width: 100%;
   grid-template-rows: auto minmax(max-content,1fr) auto auto;
-  min-height: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - 62px);
+  min-height: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - 62px - var(--result-space, 0px));
   column-gap: 0;
 }
 .arena-full .journal-duel .duel-fighters {
@@ -675,3 +675,28 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   69% {opacity:.94;transform:translateY(-4px)}
   84%,100% {opacity:0;transform:translateY(-11px) scaleX(.78)}
 }
+
+/* The first and last poses occupy existing timeline rows. Never gate H11 on animation. */
+.arena-scene [data-result=loss] .arena-sprite {
+  background-position: var(--recoil);
+  filter: saturate(.55);
+}
+.arena-scene [data-result=win] .arena-actor::before { --glow: var(--honey); }
+.arena-scene [data-result=win] .arena-sprite { filter: drop-shadow(0 0 5px #ffdf91); }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduced-motion) .arena-full:has(.arena-scene[data-intro=true]) > div > header {
+    animation: arena-round 180ms ease-out;
+  }
+  html:not(.reduced-motion) .arena-full .arena-scene[data-intro=true] [data-action=idle] .arena-actor {
+    animation: arena-arrive var(--duration) ease-out both;
+  }
+}
+@keyframes arena-round {
+  from { opacity: .4; transform: translateY(-4px); }
+}
+@keyframes arena-arrive {
+  0% { opacity: .4; transform: translateX(calc(var(--dir) * -30%)); }
+  65%, 100% { opacity: 1; transform: none; }
+}
+.arena-full:has(.restore-result, .replay-result-button-full) { --result-space: 54px; }
+.arena-full .restore-result { position: static; }

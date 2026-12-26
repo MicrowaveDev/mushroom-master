@@ -14,6 +14,11 @@ export default {
     }
   },
   methods: {
+    result(side) {
+      if (this.event?.type !== 'battle_end') return null;
+      if (!this.event.winnerSide) return 'draw';
+      return this.event.winnerSide === side ? 'win' : 'loss';
+    },
     active(side) {
       return this.motion === 'full' ? fxFor(this.event, side, this.effects).join(' ') : '';
     },
@@ -22,7 +27,7 @@ export default {
     },
     stunned(side) {
       const state = this.event?.state?.[side];
-      return state?.currentHealth > 0 && state.stunned === true;
+      return this.event?.type !== 'battle_end' && state?.currentHealth > 0 && state.stunned === true;
     },
     spriteStyle(sheet) {
       return { backgroundImage: 'url("' + sheet.src + '")' };
@@ -38,8 +43,8 @@ export default {
     }
   },
   template: `
-    <div class="arena-scene" :data-motion="motion" :style="{ '--duration': delay + 'ms' }">
-      <div v-for="side in ['left','right']" :key="side" class="arena-lane" :data-side="side"
+    <div class="arena-scene" :data-intro="event?.type === 'battle_start' && motion !== 'still'" :data-motion="motion" :style="{ '--duration': delay + 'ms' }">
+      <div v-for="side in ['left','right']" :key="side" class="arena-lane" :data-side="side" :data-result="result(side)"
         :data-action="hit ? (hit.actorSide === side ? 'attack' : hit.blockedDamage ? 'guard' : 'recoil') : 'idle'">
         <div class="arena-tags" v-if="effectText(side)">{{ effectText(side) }}</div>
         <div class="arena-talk">
