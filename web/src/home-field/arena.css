@@ -323,3 +323,305 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   right: 0;
 }
 .journal-duel.arena-stage button.arena-event:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; }
+
+/* H10 only. Keep the compact Journal and paired portrait fallback intact. */
+.arena.replay-layout.arena-full {
+  width: min(100%, 560px);
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  --panel: rgb(5 26 33 / 35%);
+  --outline: 0 1px 3px #210e18, 0 0 4px #210e18;
+}
+.arena.arena-full::before { content: none; }
+.arena-full > div > header {
+  justify-content: center;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 0 6px;
+  padding: 0;
+  border: none;
+  text-shadow: var(--outline);
+}
+.arena-full > div > header h1 { display: none; }
+.arena-full > div > header strong { color: var(--honey); font: bold 1.35rem/1.1 var(--woodland-heading); }
+.arena-full .journal-duel.arena-stage {
+  --tile: clamp(80px, 14dvh, 104px);
+  max-width: none;
+  width: 100%;
+  grid-template-rows: auto minmax(max-content,1fr) auto auto;
+  min-height: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - 62px);
+  column-gap: 0;
+}
+.arena-full .journal-duel .duel-fighters {
+  --portrait: clamp(44px, 8.5dvh, 60px);
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: repeat(2, auto);
+  gap: 6px;
+  text-shadow: var(--outline);
+}
+.arena-full .duel-fighters .arena-hud {
+  --team: #87f4d0;
+  display: grid;
+  grid-template-columns: var(--portrait) 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 5px 8px;
+  border-radius: 18px;
+  position: relative;
+  isolation: isolate;
+}
+.arena-hud::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: var(--panel);
+  backdrop-filter: blur(5px);
+}
+.arena-full .duel-fighters .arena-hud.fighter--right {
+  --team: #ffb387;
+  grid-template-columns: auto 1fr var(--portrait);
+  --panel: rgb(62 23 23 / 35%);
+  text-align: right;
+}
+.arena-face {
+  grid-area: 1 / 1 / 4 / 2;
+  width: var(--portrait);
+  height: var(--portrait);
+  overflow: hidden;
+  border-radius: 50%;
+  outline: 2px solid var(--team);
+}
+.fighter--right .arena-face { grid-column: 3; }
+.arena-full .duel-fighters .arena-face .fighter-portrait {
+  width: 290%;
+  height: 290%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--fighter-object-position, center top);
+  margin: -9% 0 0 -95%;
+  /* Smooth fine portrait hatching at phone scale. */
+  filter: blur(.5px);
+  border-radius: 0;
+}
+.arena-full .arena-hud .fighter-name {
+  grid-column: 2 / 4;
+  text-align: inherit;
+  font-size: 1.05rem;
+  line-height: 1.05;
+}
+.arena-full .arena-hud .fighter-hp-meter { position: static; grid-column: 2 / 4; height: 8px; max-width: none; }
+.arena-full .arena-hud.fighter--right :is(.fighter-name,.fighter-hp-meter) { grid-column: 1 / 3; }
+.arena-full .duel-fighters .arena-hud .fighter-hp-meter span { background: var(--team); }
+.arena-full .duel-fighters .arena-hud .fighter-hp::after { content: none; }
+.arena-full .arena-hud .fighter-hp { white-space: nowrap; font-size: .875rem; }
+.arena-full .arena-role { font: 800 .875rem/1.2 var(--woodland-copy); color: var(--team); }
+.arena-full .arena-role[data-side=right] { grid-area: 2 / 2; }
+.arena-scene {
+  display: grid;
+  grid-area: 2 / 1 / 3 / -1;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-content: end;
+  padding: 6px 0 clamp(10px,4dvh,40px);
+  font: 800 .875rem/1.1 var(--woodland-copy);
+}
+.arena-lane {
+  --dir: 1;
+  display: grid;
+  grid-template-rows: 1fr auto var(--tile);
+  align-items: end;
+  justify-items: center;
+  position: relative;
+}
+.arena-lane[data-side=right] { --dir: -1; }
+.arena-talk { text-align: center; padding: 0 4px 12px; overflow-wrap: anywhere; }
+.arena-talk strong { display: block; color: #ffdcff; text-shadow: var(--outline); }
+.arena-quote {
+  display: inline-block;
+  position: relative;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--woodland-paper);
+  color: var(--woodland-ink);
+}
+.arena-quote::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 7px);
+  border: 7px solid transparent;
+  border-top-color: var(--woodland-paper);
+}
+.arena-bonuses, .arena-loss {
+  grid-area: 2 / 1;
+  align-self: center;
+  text-shadow: var(--outline);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px #32141d;
+}
+.arena-bonuses {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  width: 100%;
+  gap: 3px;
+  font-size: .78rem;
+  color: #fff2aa;
+}
+.arena-lane:has(.arena-loss) .arena-bonuses { justify-content: start; padding-inline: 5%; color: #acfff2; }
+.arena-lane[data-side=right]:has(.arena-loss) .arena-bonuses { justify-content: end; }
+.arena-bonuses img { display: block; width: 34px; height: 34px; object-fit: contain; margin: auto; filter: drop-shadow(0 2px 2px #18081c); }
+.arena-loss { justify-self: end; color: #ffe3ce; font-size: 1.55rem; }
+.arena-lane[data-side=right] .arena-loss { justify-self: start; }
+.arena-actor { width: var(--tile); height: var(--tile); position: relative; }
+.arena-actor::before {
+  content: '';
+  position: absolute;
+  inset: 89% 10% -3%;
+  border-radius: 50%;
+  background: #29141c85;
+  --glow: #63ffd8;
+  border: 2px solid var(--glow);
+  box-shadow: 0 0 9px var(--glow), inset 0 0 5px var(--glow);
+}
+.arena-lane[data-side=right] .arena-actor::before { --glow: #ffa176; }
+.arena-sprite {
+  --idle: 0% 0;
+  --wind: 25% 0;
+  --contact: 50% 0;
+  --guard: 75% 0;
+  --recoil: 100% 0;
+  position: relative;
+  height: 100%;
+  background-size: 500% 100%;
+  background-position: var(--idle);
+  background-repeat: no-repeat;
+}
+[data-action=attack] .arena-sprite { background-position: var(--contact); }
+[data-action=guard] .arena-sprite { background-position: var(--guard); }
+[data-action=recoil] .arena-sprite { background-position: var(--recoil); }
+.arena-full .arena-stage::before {
+  content: '';
+  grid-area: 3 / 1 / 5 / -1;
+  border-radius: 18px;
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+  outline: 1px solid var(--line);
+}
+.arena-full .arena-stage .arena-event {
+  min-height: calc(2.5rem + 9px);
+  grid-area: 3 / 1 / 4 / -1;
+  margin: 4px 83px 0 5px;
+  background: none;
+  border-inline: none;
+  text-shadow: var(--outline);
+  position: relative;
+}
+.arena-full .arena-stage button.arena-event {
+  margin: 4px 76px 0 5px;
+  background: none;
+  border-inline: none;
+  padding: 6px 0 6px 54px;
+  font-size: .925rem;
+}
+.arena-full .arena-stage button.arena-event::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 23px);
+  left: 2px;
+  width: 46px;
+  height: 46px;
+  background: var(--woodland-gold);
+  border-radius: 50%;
+  box-shadow: 0 2px 4px #1e0a1c;
+}
+.arena-full .arena-stage button.arena-event::after {
+  left: 19px;
+  right: auto;
+  border-color: var(--woodland-ink);
+}
+.arena-full .arena-stage[data-paused=true] button.arena-event::after {
+  left: 21px;
+  border-color: transparent transparent transparent var(--woodland-ink);
+}
+.arena-full .arena-stage > .arena-details-toggle {
+  grid-area: 3 / 1 / 4 / -1;
+  justify-self: end;
+  align-self: center;
+  max-width: 78px;
+  padding-inline: 6px;
+  margin: 4px 4px 0 0;
+  z-index: 1;
+}
+.arena-full .arena-stage > :is(.arena-bags-toggle,.arena-log-toggle) {
+  margin: 5px 3px;
+  z-index: 1;
+  max-width: calc(100% - 76px);
+}
+.arena-full .arena-stage .replay-speed-controls {
+  align-self: center;
+  margin-top: 0;
+  gap: 0;
+  background: #082823;
+  border-radius: 14px;
+}
+.arena-full .arena-stage .replay-speed-btn { margin: 0; background: none; border: 0; }
+.arena-full .arena-stage .replay-speed-btn--active { color: var(--woodland-ink); background: var(--honey); }
+.arena-full .arena-stage :is(.arena-details,.arena-log,.duel-loadout-side) {
+  grid-row: 6;
+  background: var(--pine);
+  padding: 8px;
+}
+.arena-details { white-space: pre-line; }
+.arena-details p { margin: 6px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .arena-scene:not([data-motion=still]) .arena-actor { animation: arena-react var(--duration) both; }
+  html:not(.reduced-motion) .arena-scene:not([data-motion=still]) [data-action=idle] .arena-actor { animation: none; }
+  html:not(.reduced-motion) .arena-scene:not([data-motion=still]) [data-action=attack] .arena-actor { animation-name: arena-lunge; }
+  .arena-scene[data-motion=full] [data-action=attack] .arena-sprite { animation: arena-poses var(--duration) steps(1) both; }
+  .arena-scene[data-motion=full] [data-action=guard] .arena-sprite { animation: arena-defend var(--duration) steps(1) both; }
+  .arena-scene[data-motion=full] { --windup: -9%; }
+  html:not(.reduced-motion) .arena-scene:not([data-motion=still]) .arena-loss + .arena-actor::after {
+    content: '';
+    position: absolute;
+    top: 29%;
+    left: calc(50% + var(--dir) * 40% - 20px);
+    width: 40px;
+    height: 40px;
+    background: #fff2aa;
+    clip-path: polygon(50% 0,58% 40%,95% 22%,64% 51%,100% 70%,56% 60%,45% 100%,42% 60%,0 75%,33% 48%,5% 22%,43% 38%);
+    animation: arena-contact var(--duration) both;
+  }
+}
+@keyframes arena-poses {
+  0% { background-position: var(--wind); }
+  30% { background-position: var(--contact); }
+  80%, 100% { background-position: var(--idle); }
+}
+@keyframes arena-defend {
+  0% { background-position: var(--idle); }
+  25% { background-position: var(--guard); }
+  50% { background-position: var(--recoil); }
+  80%, 100% { background-position: var(--idle); }
+}
+@keyframes arena-lunge {
+  15% { transform: translateX(calc(var(--dir) * var(--windup, 0%))); }
+  40%, 53% { transform: translateX(calc(var(--dir) * (min(50vw, 280px) - var(--tile) * .85))); }
+}
+@keyframes arena-react {
+  0%, 40%, 80%, 100% { transform: none; }
+  55% { transform: translateX(calc(var(--dir) * -10%)); filter: brightness(1.3); }
+}
+
+@keyframes arena-contact {
+  0%, 39%, 65%, 100% { opacity: 0; transform: scale(.2); }
+  45%, 52% { opacity: 1; transform: scale(1); }
+}
+@media (max-width: 360px), (max-height: 610px) {
+  .arena-full .arena-stage button.arena-event { font-size: .84rem; line-height: 1.15; }
+  .arena-scene { padding-bottom: 10px; }
+}

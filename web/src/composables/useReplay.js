@@ -64,16 +64,18 @@ export function useReplay(state, goTo, getMushroom) {
     return corePreferredReplaySpeed(state.bootstrap?.settings);
   }
 
+  const timing = () => replayAutoplayDelayViewState({
+    eventCount: state.currentBattle?.events?.length || 0,
+    replayIndex: state.replayIndex,
+    replaySpeed: state.replaySpeed || preferredReplaySpeed(),
+    settings: state.bootstrap?.settings || null,
+    defaultDelayMs: DEFAULT_REPLAY_AUTOPLAY_MS,
+    fastDelayMs: DEFAULT_REPLAY_AUTOPLAY_FAST_MS
+  });
+
   function autoplayReplay() {
     stopReplay();
-    const { delay } = replayAutoplayDelayViewState({
-      eventCount: state.currentBattle?.events?.length || 0,
-      replayIndex: state.replayIndex,
-      replaySpeed: state.replaySpeed || preferredReplaySpeed(),
-      settings: state.bootstrap?.settings || null,
-      defaultDelayMs: DEFAULT_REPLAY_AUTOPLAY_MS,
-      fastDelayMs: DEFAULT_REPLAY_AUTOPLAY_FAST_MS
-    });
+    const { delay } = timing();
     state.replayTimer = window.setInterval(() => {
       const tick = replayAdvanceTickViewState({
         battle: state.currentBattle,
@@ -142,7 +144,7 @@ export function useReplay(state, goTo, getMushroom) {
   return {
     activeEvent, activeSpeech, battleStatusText, replayFinished,
     activeReplayState, visibleReplayEvents, longBattleSpeedBoost,
-    stopReplay, autoplayReplay, loadReplay,
+    timing, stopReplay, autoplayReplay, loadReplay,
     setReplaySpeed
   };
 }

@@ -638,10 +638,15 @@ Step 2: Prep Screen (Round N)
 
 H10 · Closed pilot Arena (#11)
   [Req 12-B, 13-B–G] Ready or a missed challenge opens the full arena.
-  On both phone and desktop the two fighters share a row. Read round and
-  step above them, names and HP below. The speaker names the action.
-  Full event text and available artifact contributions stay in view.
-  Choose 2×, 4× or 8×. Backpack and Battle log disclose one section at a time.
+  Read round and step above the duel. With both battle sheets available,
+  two rows show portraits, nicknames (hero names when absent), roles and
+  HP above the fighters. Speech points to the speaker, damage to the
+  target and contributions to their owners. Otherwise both fighters use
+  the portrait layout with names and HP below.
+  Choose 2×, 4× or 8×. Backpack, Battle log and scene Breakdown disclose
+  one section at a time. Breakdown pauses on the selected event. Close it
+  with its button or Escape to return focus without restarting playback.
+  Seeking shows the recorded outcome immediately without repeating the hit.
   Tap the current event or press Enter or Space to pause or resume.
   Resuming starts a full interval at the chosen speed. At 2× follow the
   direction and actual damage above the target. At effective 8× or faster

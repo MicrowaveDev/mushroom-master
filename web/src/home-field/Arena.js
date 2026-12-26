@@ -1,5 +1,6 @@
 import RoundRewards from './RoundRewards.js';
 import './field.css';
+import { loadArenaSheets } from './arena-sheets.js';
 import ArenaStage from './ArenaStage.js';
 
 export default {
@@ -9,6 +10,7 @@ export default {
   inject: ['replayView'],
   props: ['finished', 'logRows', 'resultCollapsed'],
   emits: ['go-results', 'toggle-result', 'select-log-row'],
+  data() { return { sheets: null }; },
   computed: {
     t() { return this.replayView.t; },
     round() { return this.replayView.round?.roundNumber || this.replayView.state.currentBattle.roundResult?.roundNumber; },
@@ -16,19 +18,28 @@ export default {
     result() { return this.finished && this.replayView.round; }
   },
   watch: {
+    'replayView.state.currentBattle': {
+      immediate: true,
+      async handler(battle) {
+        this.sheets = null;
+        if (!battle?.snapshots) return;
+        const sheets = await loadArenaSheets(battle.snapshots);
+        if (battle === this.replayView.state.currentBattle) this.sheets = sheets;
+      }
+    },
     finished(done) {
       if (done && !this.result) this.$nextTick(() => this.$el?.querySelector('.replay-result-button-full')?.focus({ preventScroll: true }));
     }
   },
   template: `
-    <section class="arena replay-layout">
+    <section class="arena replay-layout" :class="{ 'arena-full': sheets }">
       <div :inert="!!result && !resultCollapsed">
         <header>
           <h1>{{ t.fieldArena }}</h1>
           <strong v-if="round">{{ t.round }} {{ round }}</strong>
           <span v-if="step">{{ t.step }} {{ step }}</span>
         </header>
-        <ArenaStage :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">
+        <ArenaStage :key="replayView.state.currentBattle.id" :sheets="sheets" :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">
           <slot name="battle-stage" />
         </ArenaStage>
         <button v-if="finished && !result" class="primary replay-result-button-full" @click="$emit('go-results')">{{ t.home }}</button>

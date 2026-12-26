@@ -1,3 +1,4 @@
+import { simulateBattle } from '../../app/server/services/battle-engine.js';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
@@ -444,4 +445,176 @@ test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separ
     await expect(stage).toHaveAttribute('data-replay-index',String(index+1));
     await expect(stage.locator('.arena-stun,.fighter-status-badge:visible')).toHaveCount(0);
   }
+});
+
+// Use the normal H10 route and unfiltered simulator timeline. In CI empty
+// cells exercise geometry and timing without distributing candidate artwork.
+async function duel(page, request) {
+  const {call, route} = await solo(page,request);
+  const {lastRound} = await call(route+'/ready','POST',{});
+  const battle = await call('/api/battles/'+lastRound.battleId);
+  const fighter = (side, mushroomId, displayName, artifactId) => ({
+    playerId:battle.snapshots[side].playerId, mushroomId, displayName,
+    loadout:{items:[{artifactId,x:0,y:0,width:1,height:1}]}
+  });
+  const snapshots = {
+    left:fighter('left','thalla','Хранитель туманной чащи','spore_needle'),
+    right:fighter('right','lomie','Собиратель звёздной росы','bark_plate')
+  };
+  const {events} = simulateBattle(snapshots,'seed-0');
+  Object.assign(battle,{snapshots,events});
+  await page.route('**/api/battles/*', r=>r.fulfill({json:{success:true,data:battle}}));
+  const assets = process.env.ARENA_ART;
+  const pair = {};
+  for(const [id,side] of [['thalla','left'],['lomie','right']]) {
+    const src='/arena-test/'+id+'.png';
+    pair[id]={default:{[side]:{src}}};
+    await page.route('**'+src, r=>r.fulfill(assets ? {path:path.join(assets,id+'.png')} : {
+      contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="128"/>'
+    }));
+  }
+  await page.addInitScript(sheets=>{window.__arenaTestSheets=sheets;},pair);
+  const start = Date.now();
+  await page.clock.install({time:new Date(start-60000)});
+  await page.clock.pauseAt(new Date(start));
+  await page.goto('/replay/'+lastRound.battleId);
+  await expect(page.locator('.arena-scene')).toBeVisible();
+  return battle;
+}
+
+test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,request})=>{
+  const battle = await duel(page,request);
+  const stage=page.locator('.arena-stage');
+  const line=stage.locator('.arena-event');
+  const scene=stage.locator('.arena-scene');
+  const delay=()=>scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
+  const advance=async()=>page.clock.runFor(await delay());
+  await advance();
+  await advance();
+  await expect(stage).toHaveAttribute('data-replay-index','2');
+  expect(battle.events[2]).toMatchObject({damage:3,blockedDamage:10,targetSide:'right'});
+  await expect(stage.locator('.fighter--right .fighter-hp')).toHaveText('122/125 HP');
+  await expect(scene.locator('[data-side=right] .arena-loss')).toHaveText('→ −3');
+  await expect(scene.locator('.arena-bonuses img')).toHaveCount(2);
+  await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','none');
+  for(const [width,height] of [[375,667],[320,568],[390,844],[1440,900]]) {
+    await page.setViewportSize({width,height});
+    await shot(page,'duel-'+width);
+    const layout = await stage.evaluate(el=>{
+      const rect = selector => el.querySelector(selector).getBoundingClientRect();
+      const quote = rect('.arena-quote');
+      const speaker = rect('[data-side=left] .arena-actor');
+      const bounds = rect('.duel-fighters');
+      return {
+        aligned: Math.abs(quote.left+quote.width/2-speaker.left-speaker.width/2)<3,
+        clear: quote.top>=bounds.bottom && quote.bottom+7<speaker.top,
+        hud: [...el.querySelectorAll('.arena-role')].every(role=>{
+          const box = role.getBoundingClientRect();
+          const side = '.fighter--'+role.dataset.side;
+          return box.bottom<=rect(side+' .fighter-hp-meter').top+1 &&
+            box.top>=rect(side+' .fighter-name').bottom-1;
+        })
+      };
+    });
+    expect(layout).toEqual({aligned:true,clear:true,hud:true});
+    await expect(stage.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
+  }
+  await page.setViewportSize({width:375,height:667});
+  const toggle=stage.locator('.arena-details-toggle');
+  const details=stage.locator('.arena-details');
+  await toggle.press('Enter');
+  await expect(details).toBeFocused();
+  await expect(details).toContainText('122');
+  await expect(details).toContainText('10');
+  await page.clock.runFor(3000);
+  await expect(stage).toHaveAttribute('data-replay-index','2');
+  await shot(page,'duel-breakdown');
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await toggle.tap();
+  await stage.locator('.arena-bags-toggle').tap();
+  await expect(details).toBeHidden();
+  await expect(stage.locator('.duel-loadout-side:visible')).toHaveCount(2);
+  await stage.locator('.arena-log-toggle').tap();
+  await expect(stage.locator('.duel-loadout-side:visible')).toHaveCount(0);
+  await stage.locator('.arena-log button').last().press('Enter');
+  await expect(stage).toHaveAttribute('data-replay-index','0');
+  await stage.locator('.arena-log-toggle').tap();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await line.press('Space');
+  for(let i=0;i<46;i++){
+    const ms=await delay();
+    await page.clock.runFor(ms-1);
+    await expect(stage).toHaveAttribute('data-replay-index',String(i));
+    await page.clock.runFor(1);
+    if(i===1 && ms>=450) {
+      await expect(scene).toHaveAttribute('data-motion','full');
+      const actor=scene.locator('[data-action=attack] .arena-actor');
+      await expect(actor).toHaveCSS('animation-name','arena-lunge');
+      await scene.evaluate((el,ms)=>{
+        for(const animation of el.getAnimations({subtree:true})) {
+          animation.pause();
+          animation.currentTime=ms*.46;
+        }
+      },ms);
+      await line.evaluate(el=>el.blur());
+      await shot(page,'duel-contact');
+      await line.press('Enter');
+      await expect(actor).toHaveCSS('animation-name','none');
+      await line.press('Space');
+      await expect(actor).toHaveCSS('animation-name','none');
+    }
+    if(i===44) expect(await delay()).toBe(Math.max(50,Math.round(ms/2)));
+  }
+  await expect(page.getByTestId('replay-rewards')).toBeVisible();
+});
+
+test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portraits',async({page,request})=>{
+  const battle=await duel(page,request);
+  await page.route('**/arena-test/lomie.png',r=>r.abort());
+  for(const portraitId of ['default','unknown']){
+    battle.snapshots.right.portraitId=portraitId;
+    await page.reload();
+    await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
+    await expect(page.locator('.arena-scene')).toHaveCount(0);
+  }
+});
+
+test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,request})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await duel(page,request);
+  const stage=page.locator('.arena-stage');
+  const scene=stage.locator('.arena-scene');
+  const line=stage.locator('.arena-event');
+  const speed=stage.locator('.replay-speed-btn');
+  const delay=()=>scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
+  const base=await delay();
+  await page.clock.runFor(base*2);
+  await expect(stage).toHaveAttribute('data-replay-index','2');
+  await speed.nth(1).tap();
+  await expect(scene).toHaveAttribute('data-motion','still');
+  const short=await delay();
+  expect(short).toBe(Math.max(50,Math.round(base/2)));
+  await page.clock.runFor(short);
+  await expect(stage).toHaveAttribute('data-replay-index','3');
+  await expect(scene).toHaveAttribute('data-motion',short<220?'still':'short');
+  await speed.last().tap();
+  await expect(scene).toHaveAttribute('data-motion','still');
+  await line.tap();
+  await speed.first().tap();
+  await stage.locator('.arena-log-toggle').tap();
+  await stage.locator('.arena-log button').nth(1).tap();
+  await expect(stage).toHaveAttribute('data-replay-index','2');
+  await expect(scene).toHaveAttribute('data-motion','still');
+  await stage.locator('.arena-details-toggle').tap();
+  await expect(stage.locator('.arena-details')).toContainText('122');
+  await expect(stage.locator('.arena-log')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await line.press('Enter');
+  await page.clock.runFor(base-1);
+  await expect(stage).toHaveAttribute('data-replay-index','2');
+  await page.clock.runFor(1);
+  await expect(stage).toHaveAttribute('data-replay-index','3');
+  await page.goto('/home');
+  await expect(page.locator('.arena')).toHaveCount(0);
 });

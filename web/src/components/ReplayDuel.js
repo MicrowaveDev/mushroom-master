@@ -3,7 +3,8 @@ import { FighterCard } from './FighterCard.js';
 import { ArtifactGridBoard } from './ArtifactGridBoard.js';
 import { prepareGridProps } from '../composables/loadout-projection.js';
 import { replayFighterEffects } from '../replay/effects.js';
-import { ARTIFACT_ROLE_CLASSES, artifactVisualClassification } from '../../../app/shared/artifact-visual-classification.js';
+import { replayContributions } from '../replay/contributions.js';
+import { artifactVisualClassification } from '../../../app/shared/artifact-visual-classification.js';
 
 export const ReplayDuel = {
   components: { CoreReplayDuel, FighterCard, ArtifactGridBoard },
@@ -48,33 +49,7 @@ export const ReplayDuel = {
       return this.visualEffectsFor('right');
     },
     activeAttributionGroups() {
-      const event = this.activeEvent;
-      const attribution = event?.artifactAttribution;
-      if (!attribution || event.type !== 'action' || !this.getArtifact) return [];
-      const labels = this.lang === 'ru'
-        ? { damage: 'Урон', stunChance: 'Оглушение', armor: 'Броня' }
-        : { damage: 'Damage', stunChance: 'Stun', armor: 'Armor' };
-      return [
-        { key: 'damage', label: labels.damage, role: 'damage', items: attribution.damage || [] },
-        { key: 'stunChance', label: labels.stunChance, role: 'stun', items: attribution.stunChance || [] },
-        { key: 'armor', label: labels.armor, role: 'armor', items: attribution.armor || [] }
-      ]
-        .map((group) => ({
-          ...group,
-          roleClass: ARTIFACT_ROLE_CLASSES[group.role],
-          total: group.items.reduce((sum, item) => sum + (Number(item.value) || 0), 0),
-          items: group.items
-            .map((entry) => {
-              const artifact = this.getArtifact(entry.artifactId);
-              if (!artifact) return null;
-              return {
-                ...entry,
-                name: artifact.name?.en || entry.artifactId
-              };
-            })
-            .filter(Boolean)
-        }))
-        .filter((group) => group.items.length && group.total);
+      return this.arena?.sheets ? [] : replayContributions(this.activeEvent, this.getArtifact, this.lang);
     },
     replayLabels() {
       return {
@@ -146,7 +121,16 @@ export const ReplayDuel = {
     >
       <template v-if="arena" #speed-icon="{ item }">{{ item.speed }}×</template>
       <template #fighter="{ fighter, side, acting, visualEffects }">
-        <fighter-card
+        <article v-if="arena?.sheets" class="arena-hud" :class="'fighter--' + side" :style="fighter.bubbleStyle">
+          <div class="arena-face"><img class="fighter-portrait" :src="fighter.imagePath" :alt="fighter.nameText"></div>
+          <strong class="fighter-name">{{ arena.nickname(side) }}</strong>
+          <span class="arena-role" :data-side="side">{{ arena.role(side) }}</span>
+          <span v-if="activeReplayState?.[side]" class="fighter-hp">{{ activeReplayState[side].currentHealth }}/{{ activeReplayState[side].maxHealth }} HP</span>
+          <span v-if="activeReplayState?.[side]?.maxHealth" class="fighter-hp-meter" aria-hidden="true">
+            <span :style="{ width: 100 * activeReplayState[side].currentHealth / activeReplayState[side].maxHealth + '%' }"></span>
+          </span>
+        </article>
+        <fighter-card v-else
           :mushroom="fighter.mushroom"
           :image-path="fighter.imagePath"
           :name-text="fighter.nameText"
