@@ -208,6 +208,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667], [430,932]]) {
       await expect(stage).toHaveCount(0);
       await expect(page.locator('.home-roster-action-buttons .primary')).toHaveText(/Продолжить игру|Resume Game/);
       await expect(page.locator('.home-character-style').first()).not.toHaveText(/^(defensive|control|aggressive|balanced)$/);
+      await assertImagesLoaded(page);
       await captureScreenshot(page, folder, width + '-classic.png', { description: 'First round in Classic', fullPage: false });
       await activate(page.getByTestId('home-field-reopen'));
       await expect(stage).toHaveAttribute('aria-busy', 'false');

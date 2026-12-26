@@ -1,0 +1,13 @@
+{
+  "task": "home-menu-a",
+  "status": "PASS",
+  "scope": "Woodland A, H2/H3/H5/H7/H9, local client, targeted regression checks",
+  "evidence": "evidence.json",
+  "excluded": [
+    "live payments",
+    "Telegram on device",
+    "player testing",
+    "full E2E suite",
+    "release"
+  ]
+}

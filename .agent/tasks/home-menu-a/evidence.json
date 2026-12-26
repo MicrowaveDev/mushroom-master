@@ -1,0 +1,120 @@
+{
+  "task": "home-menu-a",
+  "client": "669442c658aa5aa79a4f45ce847f0b2f709c3138",
+  "criteria": {
+    "AC1": {
+      "status": "PASS",
+      "criterion": "M05, M06, M09, M11, M18. Панель A, вкладки Журнала без сдвига, статус, награды, возврат из повтора к фильтру.",
+      "proof": [
+        "raw/logs/integrated.log",
+        "raw/logs/verified.log",
+        "raw/journal/375-ru-overview.png",
+        "raw/journal/375-ru-awards.png",
+        "raw/journal/375-ru-history.png",
+        "raw/journal/375-ru-replay.png",
+        "raw/journal/1280-ru-overview.png"
+      ],
+      "command": "JOURNAL_SHOTS=.agent/tasks/home-menu-a/raw/journal PLAYWRIGHT_SPEC='home-field-{journal,windows}.spec.js' npm run game:test:e2e"
+    },
+    "AC2": {
+      "status": "PASS",
+      "criterion": "M13. Тёмная статья, круглый портрет по центру, оригинал целиком по нажатию. Возврат в статью, переходы по рецептам.",
+      "proof": [
+        "raw/logs/bookFinal.log",
+        "raw/logs/verified.log",
+        "raw/book/375-ru-article.png",
+        "raw/book/375-ru-portrait.png",
+        "raw/book/375-ru-recipe.png"
+      ],
+      "command": "PLAYWRIGHT_SPEC='home-field-book.spec.js' npm run game:test:e2e && cp .agent/tasks/ux-book/raw/*.{png,json} .agent/tasks/home-menu-a/raw/book/"
+    },
+    "AC3": {
+      "status": "PASS",
+      "criterion": "M02, M03, M10. Сохранение настроек, повтор выбора бойца в окне, входящий вызов, друзья и рейтинг.",
+      "proof": [
+        "raw/logs/panels.log",
+        "raw/logs/bridge.log",
+        "raw/panels/community/375-ru-settings.png",
+        "raw/panels/community/375-bell.png",
+        "raw/squad/375-retry.png"
+      ],
+      "command": "COMMUNITY_CAPTURE_DIR=$PWD/.agent/tasks/home-menu-a/raw/panels/community SQUAD_CAPTURE_DIR=$PWD/.agent/tasks/home-menu-a/raw/squad PLAYWRIGHT_SPEC='home-field-{community,squad}.spec.js' npm run game:test:e2e"
+    },
+    "AC4": {
+      "status": "PASS",
+      "criterion": "M12. Выбранные боец и облик сохраняются при переходе из примерки в магазин и к пополнению.",
+      "proof": [
+        "raw/logs/bridge.log",
+        "raw/squad/430-skins.png",
+        "raw/squad/430-shop.png",
+        "raw/squad/430-topup.png"
+      ],
+      "command": "SQUAD_CAPTURE_DIR=$PWD/.agent/tasks/home-menu-a/raw/squad PLAYWRIGHT_SPEC='home-field-squad.spec.js' npm run game:test:e2e"
+    },
+    "AC5": {
+      "status": "PASS",
+      "criterion": "M01, M04. Товар, стоимость и остаток, подтверждение пакета, владение и примерка рамок, восстановление после потери ответа.",
+      "proof": [
+        "raw/logs/shop.log",
+        "raw/logs/bridge.log",
+        "raw/shop/375-ru-low.png",
+        "raw/shop/375-ru-topup-menu.png",
+        "raw/shop/375-ru-bundle-menu.png",
+        "raw/shop/375-ru-frame-topup.png"
+      ],
+      "command": "FIELD_WALLET_OUTPUT=$PWD/.agent/tasks/home-menu-a/raw/shop PLAYWRIGHT_SPEC='home-field-wallet.spec.js' npm run game:test:e2e"
+    },
+    "AC6": {
+      "status": "PASS",
+      "criterion": "M07, M08, M17. Действия на поляне, Журнал у дома и отдельный жест для закрытия подсказки у ворот.",
+      "proof": [
+        "raw/logs/forest2.log",
+        "raw/logs/verified.log",
+        "raw/forest/375-ru.png",
+        "raw/forest/yard.png",
+        "raw/forest/arena-message.png",
+        "raw/forest/journey-message.png"
+      ],
+      "command": "npm run game:home-field:preview -- --scope=forest-edge --check"
+    },
+    "AC7": {
+      "status": "PASS",
+      "criterion": "M14. Доступный запас, перенос предметов и возврат из двора.",
+      "proof": [
+        "raw/logs/yard.log",
+        "raw/editor/1280-move.png",
+        "raw/return/continue.png"
+      ],
+      "command": "HOME_FIELD_ENABLED=true HOME_BASE_PILOT=1 PLAYWRIGHT_SPEC='home-base-{editor,return}.spec.js' npm run game:test:e2e"
+    },
+    "AC8": {
+      "status": "PASS",
+      "criterion": "M15. Отмена выхода со штрафом в Мастерской при увеличенном тексте, восстановление старта при сбое связи.",
+      "proof": [
+        "raw/logs/verified.log",
+        "raw/workshop/insets-348.png",
+        "raw/workshop/penalty.png"
+      ],
+      "command": "WORKSHOP_OUTPUT=$PWD/.agent/tasks/home-menu-a/raw/workshop PLAYWRIGHT_SPEC='home-field-{workshop,start-recovery}.spec.js' npm run game:test:e2e"
+    },
+    "AC9": {
+      "status": "PASS",
+      "criterion": "M16 и H3. Переход через Классику и возврат в тот же первый раунд без повторного старта.",
+      "proof": [
+        "raw/logs/navFinal.log",
+        "raw/navigation/375-classic.png",
+        "raw/navigation/1440-classic.png"
+      ],
+      "command": "FIELD_NAV_OUTPUT=$PWD/.agent/tasks/home-menu-a/raw/navigation PLAYWRIGHT_SPEC='home-field-navigation.spec.js' npm run game:test:e2e"
+    },
+    "AC10": {
+      "status": "PASS",
+      "criterion": "Регрессии логики клиента и игры.",
+      "proof": [
+        "raw/logs/unit2.log"
+      ],
+      "command": "npm run game:test"
+    }
+  },
+  "gallery": "../../home-field-workspace/home-base-review/menus-a/manifest.json"
+}
