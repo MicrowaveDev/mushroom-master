@@ -1,0 +1,7 @@
+{
+  "api": "7d594e2a6e555e15060f05f8105bc4af0ce63c20",
+  "AC1": {"status":"PASS","proof":["raw/api.log","raw/forest.log","../../../tests/game/home-base-forest-edge-art.test.js"]},
+  "AC2": {"status":"PASS","proof":["raw/recovery.log","raw/tests.log"]},
+  "AC3": {"status":"PASS","proof":["raw/no-local-files.log","raw/tests.log"]},
+  "AC4": {"status":"PASS","proof":["../../../docs/home-base-forest-edge-art.md","raw/recovery.log"]}
+}
