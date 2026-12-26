@@ -24,7 +24,7 @@ export const FieldWindow = {
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
   emits: ['cover', 'classic', 'rustle'],
   data() {
-    return { illustrations, pages: [], parked: [], folded: false, returning: false };
+    return { illustrations, slide: null, pages: [], parked: [], folded: false, returning: false };
   },
   computed: {
     visible() { return !!this.top && !this.folded; },
@@ -41,11 +41,24 @@ export const FieldWindow = {
       return {
         ...this.entries, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         preview: this.state.lang === 'ru' ? 'Примерка' : 'Preview', wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
-        record: this.t.gameSummaryTitle, playback: this.t.journalReplay, journey: this.journey, limit: this.t.homeArenaDailyLimit
+        record: this.t.gameSummaryTitle, playback: [this.t.journalReplay, this.pages.at(-1)?.entry?.numberLabel].filter(Boolean).join(' · '),
+        journey: this.t.homeJourneyExit, limit: this.t.homeArenaDailyLimit
       }[this.pages.at(-1)?.tab || this.top];
     }
   },
   watch: {
+    'pages.length'(depth, previous) {
+      this.slide?.cancel();
+      if (!depth || !this.visible || document.documentElement.classList.contains('reduced-motion') ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.$nextTick(() => {
+        const sheet = this.$refs.sheet?.$el;
+        const start = previous ? 'translateX(' + (depth > previous ? 18 : -18) + 'px)'
+          : matchMedia('(max-width: 720px)').matches ? 'translateY(22px)' : 'translateX(22px)';
+        this.slide = sheet?.animate([{ transform: start }, { transform: 'none' }],
+          { duration: previous ? 150 : 180, easing: 'ease-out' });
+      });
+    },
     'state.sessionKey'() { this.closeStore(); },
     // Keep the current step in the tutorial controller across nested pages.
     visible(open) { this.actions.setWindowOpen(open); }
@@ -58,6 +71,7 @@ export const FieldWindow = {
     window.addEventListener('popstate', this.pop, true);
   },
   beforeUnmount() {
+    this.slide?.cancel();
     if (this.visible) this.actions.setWindowOpen(false);
     window.removeEventListener('storage', this.sessionChanged);
     window.removeEventListener('popstate', this.pop, true);
@@ -65,10 +79,10 @@ export const FieldWindow = {
     this.telegram?.hide();
   },
   methods: {
-    // Reduced motion can open Journey between a gate tap and its synthetic click.
+    // Reduced motion can open either gate sheet between a gate tap and its synthetic click.
     // Only a new press on this backdrop should dismiss the sheet.
     backdropClick(event) {
-      if (this.top === 'journey' && event.target === event.currentTarget &&
+      if (['journey', 'limit'].includes(this.top) && event.target === event.currentTarget &&
           event.detail && this.backdropPress !== event.currentTarget) {
         event.stopImmediatePropagation();
       }
@@ -205,7 +219,7 @@ export const FieldWindow = {
   },
   template: `
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
-      @pointerdown.capture="backdropPress = $event.target" @click.capture="backdropClick"
+      @keydown.capture="slide?.cancel()" @pointerdown.capture="slide?.cancel(); backdropPress = $event.target" @click.capture="backdropClick"
       :class="{ 'journal-open': pages.some(p => p.name === 'profile'), 'field-large': book, 'prep-book': prep, 'field-index': top === 'menu' }"
       :title="title" :close-label="pages.length > 1 ? t.fieldBack : t.close" @back="back">
       <template #close><svg v-if="pages.length > 1" class="field-back" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
@@ -257,9 +271,14 @@ export const FieldWindow = {
           :get-mushroom="getMushroom" :portrait-position="portraitPosition" :get-artifact="getArtifact"
           :actions="actions" @play="(id, origin) => open('playback', origin, id)" @home="home"
           @focus-start="$refs.sheet?.focusStart()" />
-        <p v-if="page.name === 'journey' || page.name === 'limit'" id="field-message">
-          {{ page.name === 'journey' ? t.homeJourneyUnderConstruction : t.fieldLimit }}
-        </p>
+        <template v-if="page.name === 'journey' || page.name === 'limit'">
+          <div class="field-route">
+            <img :src="page.name === 'journey' ? '/artifacts/ginger_star_compass.png' : illustrations.profile" alt="">
+            <h3 v-if="page.name === 'journey'">{{ t.fieldClosed }}</h3>
+            <p id="field-message">{{ page.name === 'journey' ? t.homeJourneyUnderConstruction : t.fieldLimit }}</p>
+          </div>
+          <button class="squad-gold" @click="back">{{ pages.length > 1 ? t.fieldToJournal : t.fieldMeadow }}</button>
+        </template>
       </div>
     </GameDialog>
   `

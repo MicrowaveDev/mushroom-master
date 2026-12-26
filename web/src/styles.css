@@ -69,3 +69,10 @@
 [data-testid="bootstrap-failure"] .route-loading-card { padding: 24px; gap: 12px; }
 [data-testid="bootstrap-failure"] button { width: 100%; min-height: 46px; }
 [data-testid="bootstrap-failure"]:not(.entry) button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }
+
+/* Classic shows a single start/resume command alongside the fighter name. */
+.home-roster-action-panel > div:first-child strong { display: none; }
+.home-roster-action-panel span { font-weight: 800; font-size: 1rem; }
+.home-roster-action-buttons button, [data-testid=home-field-reopen] { min-height: 44px; }
+.home-roster-action-panel { scroll-margin-block-end: 88px; }
+.home-character-style { text-transform: none; }

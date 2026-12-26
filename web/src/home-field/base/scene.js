@@ -51,6 +51,17 @@ export function estateLayer(scene, map, walk) {
     guide(visible) { trail.setVisible(visible); },
     reset() { details?.reset(); },
     animate(delta, blocked) { details?.animate(delta, blocked); },
+    journalCue() {
+      const house = saved.find(item => item.shape.name === 'mushroom_house');
+      if (!house || Math.hypot(walk.foot.x - house.anchor.x, walk.foot.y - house.anchor.y) > 3 * grid.w) return;
+      const { shape } = house;
+      const { x, y } = scene.view.project(house.anchor);
+      const top = y - (shape.displayHeight || 180) * scene.view.zoom;
+      const area = scene.view.area;
+      if (x > area.x + 18 && x < area.x + area.width - 18 && top > area.y && top < area.y + area.height - 44) {
+        return { x, y: Math.max(area.y + 20, top) };
+      }
+    },
     houseAt(point) {
       const house = saved.find(item => item.shape.name === 'mushroom_house');
       if (!house) return false;

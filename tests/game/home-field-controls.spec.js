@@ -51,7 +51,11 @@ async function open(page, request, { size = 'mobile', active, locked, empty } = 
   const stage = page.getByTestId('home-field-stage');
   await expect(stage).toHaveAttribute('aria-busy', 'false', { timeout: 12000 });
   const requests = [];
-  page.on('request', r => { if (r.url().includes('/api/')) requests.push(new URL(r.url()).pathname); });
+  page.on('request', r => {
+    const path = new URL(r.url()).pathname;
+    if (r.method() === 'GET' && path === '/api/friends/challenges') return; // Bell refresh.
+    if (path.startsWith('/api/')) requests.push(path);
+  });
   return {
     stage, requests, action: page.getByTestId('field-action'), gate: page.getByTestId('gate-arena'),
     calls: () => page.evaluate(() => window.calls),
@@ -151,9 +155,9 @@ for (const size of Object.keys(sizes)) {
     }
     await openStats();
     await expect(page.locator('#field-stats b')).toHaveText(['6','0','0']);
-    await expect(page.locator('#field-stats button')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#field-stats .journal-path')).toBeInViewport({ ratio: 1 });
     await capture(page, 'stats-' + size, 'Expanded statistics drawer above the action buttons.');
-    await expect(page.locator('#field-stats')).toContainText('Новый забег');
+    await expect(page.locator('#field-stats')).toContainText('Нет активного забега');
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('field-profile')).toBeFocused();
     await page.keyboard.press('Escape');
@@ -177,10 +181,10 @@ for (const size of Object.keys(sizes)) {
     requests.length = 0;
     await openStats();
     await expect(page.locator('#field-stats')).toContainText('Stats');
-    await page.locator('#field-stats button').click();
+    await page.locator('#field-stats .journal-path').click();
     const modal = page.locator('dialog:has(#field-message)');
     await expect(modal).toContainText('Journey is under construction');
-    await modal.getByRole('button').click({ trial: true });
+    await modal.getByRole('button', { name: 'Back to journal' }).click({ trial: true });
     await capture(page, 'journey-' + size, 'Journey detail inside the statistics window.');
     await page.evaluate(() => window.back());
     await expect(modal).toBeHidden();

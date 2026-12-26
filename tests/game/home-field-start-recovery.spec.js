@@ -80,7 +80,7 @@ for (const lang of ['ru', 'en']) {
         release.resolve();
       }
       if (fault !== 'lost') {
-        await expect(action).toHaveAccessibleName(/Попробовать снова|Retry/);
+        await expect(action).toHaveAccessibleName(fault === 'rejected' ? /Попробовать снова|Retry/ : /Проверить забег|Check run/);
         expect(starts).toEqual(['POST']);
         expect(visits).toEqual([]);
         await action.press('Enter');

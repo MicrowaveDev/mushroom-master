@@ -112,8 +112,15 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         await page.keyboard.press('Tab');
         await expect(id('journal-Overview')).toBeFocused();
         await expect(page.locator('#field-stats b')).toHaveCount(3);
-        await expect(page.locator('.profile-character-name')).toContainText(lang === 'ru' ? 'Тхалла' : 'Thalla');
         await shot('overview');
+        await press(page.locator('.field-record summary:visible'));
+        await expect(page.locator('.profile-character-name')).toContainText(lang === 'ru' ? 'Тхалла' : 'Thalla');
+        const tabY = () => id('journal-Overview').evaluate(el => el.getBoundingClientRect().top);
+        const initialY = await tabY();
+        for (const key of ['Season','Awards','History','Overview','Awards','History','Overview']) {
+          await tab(key);
+          expect(Math.abs(await tabY() - initialY)).toBeLessThanOrEqual(2);
+        }
         await tab('Season');
         await expect(page.locator('dialog progress')).toBeVisible();
         await expect(page.locator('.journal-rank')).toContainText(lang === 'ru' ? /\d+ очк/ : /\d+ point/);
@@ -124,12 +131,14 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         await tab('Awards');
         await expect(page.locator('[data-earned=true]').first()).toBeVisible();
         await expect(page.locator('[data-earned=false]').first()).toBeVisible();
+        await expect(page.locator('.award-rule:visible').first()).toHaveText(/.+/);
         await shot('awards');
         await tab('History');
         await expect(list.locator('button')).toHaveCount(10);
         const filter = page.locator('dialog select');
         await filter.selectOption('challenge');
         await expect(list.locator('button')).toHaveCount(0);
+        await expect(list.locator('h3')).toHaveText(/Нет игр в этом режиме|No runs in this mode/);
         await filter.selectOption('solo');
         const record = list.locator('[data-run="'+run.id+'"]');
         await record.scrollIntoViewIfNeeded();
@@ -145,6 +154,7 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
           await press(record);
           try {
             await expect(page.locator('dialog [role=status]')).toBeVisible();
+            await expect(page.locator('.journal-context')).toContainText('Тхалла');
             await shot('loading');
           }
           finally { release.resolve(); }
@@ -170,6 +180,7 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
           await press(page.locator('[data-page=playback] button'));
         } else await press(round);
         await expect(close).toBeFocused();
+        await expect(page.locator('dialog > header h2')).toHaveText(/Повтор · Раунд 3|Replay · Round 3/);
         await expect(page.locator('.fighter-hp')).toHaveText([/\d+ \/ \d+/,/\d+ \/ \d+/]);
         await page.evaluate(()=>document.fonts.ready);
         // A step marker can replace the speech between two Playwright calls.

@@ -235,7 +235,7 @@ class Meadow extends Phaser.Scene {
         id: sprite.name, labelKey, board, ...view.bounds(sprite.getBounds())
       })).filter(g => !map.camera.followFrom ||
         (g.x + g.width / 2 >= view.area.x && g.y + g.height / 2 >= view.area.y));
-      this.game.events.emit('field-layout', targets, cue);
+      this.game.events.emit('field-layout', targets, cue, yard && yard.journalCue());
     };
     this.events.on('update', (_, delta) => {
       const reduced = effects.reduced();
@@ -250,6 +250,8 @@ class Meadow extends Phaser.Scene {
         const { focus } = this.view;
         this.cameras.main.centerOn(focus.x, focus.y);
         effects.positionVeil(this.view);
+        publishGates();
+      } else if (yard && moved && !this.game.editing) {
         publishGates();
       }
       paint(walkDelta, !reduced && moved && !!walk.target, reduced);

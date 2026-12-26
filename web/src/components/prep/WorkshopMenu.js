@@ -72,7 +72,7 @@ export const WorkshopMenu = {
           :data-testid="'workshop-'+name" @click="choose(name)">
           <img :src="illustrations[name]" alt="">{{ t[name] }}
         </button>
-        <button data-testid="workshop-abandon" :disabled="busy" @click="choose('abandon')">{{ t.abandonRun }}</button>
+        <button data-testid="workshop-abandon" :disabled="busy" @click="choose('abandon')">{{ t.endWithPenalty }}</button>
       </GameDialog>
     </nav>
   `

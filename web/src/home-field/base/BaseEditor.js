@@ -378,10 +378,10 @@ export const BaseEditor = {
             :aria-label="copy.cell + ' ' + (c.col+1) + ', ' + (c.row+1) + ' · ' + (copy[occupant(i)?.objectId] || copy.free)"
             :class="{ mark: target && covers(target,c), occupied: occupant(i), available: available[i] }"
             @focus="cursor === i && reveal()" @click="choose(i, $event)"></button>
-          <span v-for="item in outlines" :key="item.objectId" class="base-outline"
+          <span v-for="item in outlines" :key="item.objectId" class="base-outline" :data-object="item.objectId"
             :class="{ chosen: item === placed && !moving, flash: flash?.objectId === item.objectId }"
             :style="outline(item)"></span>
-          <span v-if="target" class="base-outline draft" :class="{ invalid: problem }" :style="outline(target)"></span>
+          <span v-if="target" class="base-outline draft" :data-object="target.objectId" :class="{ invalid: problem }" :style="outline(target)"></span>
         </div>
       </div>
       <div class="base-tray" :class="{ warning }">
@@ -399,7 +399,7 @@ export const BaseEditor = {
             <button ref="confirm" class="primary" data-testid="base-place" :disabled="locked || !target || !!problem" @click="save">{{ copy.place }}</button>
           </template>
           <template v-else-if="placed">
-            <button ref="move" data-testid="base-move" :disabled="locked" @click="move">{{ copy.move }}</button>
+            <button ref="move" class="primary" data-testid="base-move" :disabled="locked" @click="move">{{ copy.move }}</button>
             <button ref="confirm" data-testid="base-store" :disabled="locked" @click="save">{{ copy.store }}</button>
           </template>
           <template v-else>

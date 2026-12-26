@@ -268,6 +268,7 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
     console.log('Yard A', inYard);
     await expect(ui('gate-journey')).toHaveCount(0);
     await expect(ui('gate-arena')).toHaveCount(0);
+    await expect(page.locator('.house-journal')).toBeInViewport();
     await shot('yard');
     await page.touchscreen.tap(house.x + house.width / 2, house.y + house.height * 0.65);
     await expect(ui('journal-Overview')).toBeVisible();
@@ -328,6 +329,24 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
     const board = await ui('gate-arena').locator('.forest-board').boundingBox();
     await page.touchscreen.tap(board.x + 4, board.y + board.height / 2);
     await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
+    await page.keyboard.press('Escape');
+    await expect(ui('gate-arena')).toBeFocused();
+    for (const id of ['arena', 'journey']) {
+      const gate = ui('gate-' + id);
+      for (let i = 0; i < 4; i++) {
+        const rect = await (i % 2 ? gate : gate.locator('.forest-board')).boundingBox();
+        await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        await expect(page.locator('#field-message')).toContainText(id === 'arena' ? 'Сегодня нельзя' : 'в разработке');
+        if (i === 0) await page.touchscreen.tap(4, 4);
+        else if (i === 1) await page.goBack();
+        else await page.keyboard.press('Escape');
+        await expect(gate).toBeFocused();
+      }
+    }
+    await ui('field-action').press('Enter');
+    await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
+    await page.keyboard.press('Escape');
+    await expect(ui('field-action')).toBeFocused();
     expect(starts).toEqual(['solo']);
   }
   expect(errors).toEqual([]);

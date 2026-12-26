@@ -1,11 +1,22 @@
-import { HomeScreen as CoreHomeScreen } from '@microwavedev/backpack-game-core/vue/pages';
+import { HomeScreen as BaseHomeScreen } from '@microwavedev/backpack-game-core/vue/pages';
 import { getNextRunAchievementHint, getRunAchievementsByIds } from '../../../app/shared/run-achievements.js';
 import { getSeasonProgressSummary } from '../../../app/shared/season-levels.js';
 import { artifactFusionRecipes } from '../../../app/shared/artifact-fusions.js';
 import { buildFriendInviteLink, shareTelegramText } from '../helpers/telegram-links.js';
 import { arenaState } from '../home-field/ui/arena.js';
 import { presentation, fallback } from '../home-field/eligibility.js';
+import { squadCopy } from '../home-field/squad-copy.js';
 import { HomeField } from '../home-field/HomeField.js';
+
+// A first-round run already exists even before its first completed battle.
+const CoreHomeScreen = {
+  extends: BaseHomeScreen,
+  methods: {
+    activeRunActionLabel(hero) {
+      return hero?.activeRun ? this.t.resumeRun : this.t.startRun;
+    }
+  }
+};
 
 function normalizeProgression(progression = {}) {
   return Object.fromEntries(Object.entries(progression).map(([id, entry]) => [
@@ -78,6 +89,12 @@ export const HomeScreen = {
           characterId: run.characterId || run.mushroomId
         }))
       };
+      if (!this.policy.immersive) {
+        const { roles } = squadCopy[source.lang] || squadCopy.en;
+        normalizedBootstrap.characters = normalizedBootstrap.characters.map(hero => ({
+          ...hero, styleTag: roles[hero.styleTag] || hero.styleTag
+        }));
+      }
       return new Proxy(source, {
         get(target, key) {
           return key === 'bootstrap' ? normalizedBootstrap : target[key];

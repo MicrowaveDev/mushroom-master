@@ -402,7 +402,7 @@ test('[Req 15-B3/J] move a lantern to free the house entrance', async ({ page, r
   await ui('cell-24').click();
   await ui('place').click();
   await ui(house).click();
-  await expect(ui('status')).toContainText('Выберите клетку');
+  await expect(ui('status')).toContainText('Точка — свободное место');
   await ui('cell-12').click();
   await expect(ui('place')).toBeDisabled();
   await expect(ui('status')).toContainText('Оставьте вход в домик свободным');

@@ -1,6 +1,6 @@
 /* Keep the standalone playback window outside the reading layout. */
 .field-dialog.journal-open:not(:has([data-page=playback])) {
-  width: min(548px, var(--span));
+  width: min(520px, var(--span));
 }
 .journal-open .field-panel:is([data-page=profile],[data-page=record]) {
   font: 500 1rem/1.4 'Woodland Nunito', Arial, sans-serif;
@@ -16,13 +16,11 @@
   display: grid;
   grid-template-columns: repeat(4,minmax(0,1fr));
   align-items: stretch;
-  gap: 4px;
+  gap: 0;
+  flex: none;
+  border-bottom: 1px solid var(--line);
 }
 .journal-open .field-panel .field-record [role=group] button { min-width: 0; font: var(--reading-action); }
-.journal-open .field-record [role=group] button[aria-pressed=true] {
-  background: linear-gradient(#ffe6a0,#ffba53);
-  color: #452710;
-}
 .journal-open .field-panel .journal-row :is(h3,.profile-character-name),
 .journal-open .field-record .field-scroll h4 {
   font: 700 1.25rem/1.15 'Woodland Alegreya', Georgia, serif;
@@ -88,3 +86,35 @@
 .journal-open .field-record summary > strong + span { flex: none; white-space: nowrap; }
 .journal-open .field-record summary > strong { flex: 1; }
 .journal-open .field-panel summary.journal-row { padding-right: 10px; }
+
+/* The four scroll containers stay mounted while their tab is hidden. */
+.field-dialog.journal-open:has([data-page=profile]):not(:has([data-page=journey],[data-page=record])) {
+  height: min(var(--room), 89dvh, 760px);
+}
+.journal-open .field-panel[data-page=profile], .journal-open .field-record { flex: 1; min-height: 0; }
+.journal-open .field-panel[data-page=profile] { padding-top: 0; }
+.journal-open .field-panel .field-record [role=group] button {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--mist);
+}
+.journal-open .field-panel .field-record [role=group] button[aria-pressed=true] {
+  color: var(--honey);
+  box-shadow: inset 0 -3px var(--honey);
+}
+.journal-open .field-panel #field-stats .journal-fighter { border: none; }
+.journal-open .journal-row.journal-fighter img { width: 64px; height: 80px; object-position: center top; }
+.journal-open .field-panel #field-stats h4 { margin-top: 4px; }
+.journal-open #field-stats .field-values div + div { border-left: 1px solid var(--line); }
+.journal-open .field-record #field-stats .profile-header { border-top: 1px solid var(--line); margin-bottom: 0; }
+.journal-open #field-stats .profile-header button { border-color: var(--line); color: var(--cream); }
+.journal-open #field-stats .journal-path { color: var(--cream); }
+.journal-path small { margin-left: auto; }
+.journal-empty { padding: 18px; text-align: center; }
+.journal-empty img { width: 85px; }
+.journal-empty p, .award-rule { display: block; margin-top: 6px; color: var(--mist); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .journal-open .field-record .field-scroll { animation: journal-fade 100ms ease-out; }
+}
+@keyframes journal-fade { from { opacity: .65; } }

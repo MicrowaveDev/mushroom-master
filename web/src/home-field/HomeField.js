@@ -20,7 +20,7 @@ export const HomeField = !fieldBuild ? null : {
     try { learned = !!key && localStorage.getItem(key) === '1'; } catch { /* Storage may be disabled. */ }
     return {
       shop: null, fitting: false, firstLantern: false, skipping: false, skipResult: '',
-      expanded: false, editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
+      houseCue: null, bookIcon: illustrations.profile, expanded: false, editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
       field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
   },
   computed: {
@@ -106,6 +106,10 @@ export const HomeField = !fieldBuild ? null : {
       this.restoreOpener = !name && this.needsMap ? this.drawer : '';
       this.drawer = name;
       if (this.ready) this.field.cover(!!name);
+      if (!name && !this.fitting && !document.documentElement.classList.contains('reduced-motion') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.$el.querySelector('.field-hud')?.animate([{ opacity: 0 }, { opacity: 1 }], 120);
+      }
       if (!name && this.fitting) {
         this.$nextTick(() => this.edit());
       }
@@ -113,8 +117,8 @@ export const HomeField = !fieldBuild ? null : {
     visitHouse() {
       if (this.canEdit && !this.editing) this.openDrawer('profile');
     },
-    openDrawer(name) {
-      if (!this.busy && !this.drawer) this.$refs.windows.open(name, this.$refs[name]);
+    openDrawer(name, origin = this.$refs[name]) {
+      if (!this.busy && !this.drawer) this.$refs.windows.open(name, origin);
     },
     keyboard(event) {
       if (this.editing) {
@@ -134,15 +138,15 @@ export const HomeField = !fieldBuild ? null : {
     entry({ heroId, gate }) {
       if (!this.drawer && heroId === this.heroId) this.activate(gate);
     },
-    async activate(gate) {
+    async activate(gate, origin = this.$el.querySelector('[data-gate="' + gate + '"]')) {
       if (this.busy || this.drawer || this.editing) return;
       this.field?.interrupt();
       if (gate === 'journey') {
         this.field?.journey();
-        return this.openDrawer('journey');
+        return this.openDrawer('journey', origin);
       }
       if (gate !== 'arena') return;
-      if (this.arena.locked) return this.openDrawer('limit');
+      if (this.arena.locked) return this.openDrawer('limit', origin);
       if (!this.hero) return this.$emit('picker');
       const heroId = this.heroId;
       // Take the lock before invoking an injected action, including synchronous mocks.
@@ -157,8 +161,8 @@ export const HomeField = !fieldBuild ? null : {
           return this.$refs.stage === host && this.heroId === heroId;
         };
         await perform(arenaIntent(this.arena), depart);
-      } catch {
-        if (this.heroId === heroId) this.failed = true;
+      } catch (error) {
+        if (this.heroId === heroId) this.failed = error?.unconfirmedStart ? 'fieldCheckRun' : 'fieldRetry';
       } finally {
         // Keep both input paths locked through the current frame.
         await new Promise(resolve => requestAnimationFrame(resolve));
@@ -218,7 +222,8 @@ export const HomeField = !fieldBuild ? null : {
         if (vm.canEdit) vm.field.apply(vm.state.bootstrap.homeBase.placements);
         vm.ready = true;
         if (vm.drawer) vm.field.cover(true);
-      }, (targets, cue) => {
+      }, (targets, cue, houseCue) => {
+        this.houseCue = houseCue;
         this.targets = targets;
         this.cue = cue;
       }, () => this.heroId, assets, fail, bounds => { this.bounds = bounds; });
@@ -242,6 +247,8 @@ export const HomeField = !fieldBuild ? null : {
     <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
       <div class="field-window" :inert="editing" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
+        <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
+          :style="{ left: houseCue.x + 'px', top: houseCue.y + 'px' }">
         <template v-if="!editing && ready && hero && cue && !learned && !busy && !drawer">
           <span class="field-ring" aria-hidden="true" data-testid="field-ring"
             :style="{ left: cue.x + 'px', top: cue.y + 'px' }"></span>
@@ -309,9 +316,9 @@ export const HomeField = !fieldBuild ? null : {
           <div class="field-actions" :class="{ 'with-base': canEdit }">
             <div data-tutorial-host="home"></div>
             <button class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
-              :aria-disabled="arena.locked" aria-labelledby="field-command" aria-describedby="field-daily" @click="activate('arena')">
-              <span id="field-command">{{ failed ? t.fieldRetry : action }}</span>
-              <small id="field-daily">{{ t.fieldBattles }} <b>{{ arena.allowance || t.unlimited }}</b></small>
+              :aria-disabled="arena.locked" aria-labelledby="field-command" aria-describedby="field-daily" @click="activate('arena', $event.currentTarget)">
+              <span id="field-command">{{ failed ? t[failed] : action }}</span>
+              <small id="field-daily"><span class="daily-label">{{ t.fieldBattles }}</span><span class="daily-short">{{ t.fieldUsedShort }}</span> <b>{{ arena.allowance || t.unlimited }}</b></small>
             </button>
             <button v-if="canEdit" ref="build" class="base-open" data-testid="base-open" :disabled="!ready || busy || skipping" @click="edit()">{{ copy.open }}</button>
           </div>
@@ -322,7 +329,7 @@ export const HomeField = !fieldBuild ? null : {
       <FieldWindow ref="windows" :actions="actions" :activity-groups="activityGroups" :spores="spores"
         :get-artifact="getArtifact" :resolve-wallet-surface="resolveWalletSurface" :state="state" :t="t" :get-mushroom="getMushroom"
         :portrait-position="portraitPosition" :stats="stats" :journey="journey"
-        :status="hero ? (arena.run ? t.fieldActive : t.fieldNew) : t.homeArenaPickMushroom"
+        :status="hero ? (arena.run ? t.round + ' ' + (arena.run.currentRound || 1) : t.fieldNew) : t.homeArenaPickMushroom"
         @cover="cover" @rustle="field?.journey()" @classic="$emit('classic')" />
     </section>
   `

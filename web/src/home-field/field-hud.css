@@ -292,3 +292,34 @@
   font-variant-numeric: tabular-nums;
 }
 .catalog-balance img { width: 22px; height: 22px; }
+
+.field-dock .field-info button::after {
+  content: '';
+  border: solid var(--honey);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-right: 4px;
+}
+.field-dock .field-long-values::after { display: none; }
+.daily-short { display: none; }
+@media (max-height: 500px) {
+  .field-dock .daily-short { display: inline; }
+  .field-dock .daily-label, .field-dock .field-info button::after { display: none; }
+  .field-dock .field-actions .field-main small { min-width: max-content; padding: 2px 4px; }
+}
+@container (max-width: 20rem) {
+  .field-dock .field-info button::after { display: none; }
+}
+.house-journal {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  width: 36px;
+  padding: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--honey);
+  background: #07322cea;
+}

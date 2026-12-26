@@ -49,7 +49,7 @@ async function shot(page, name) {
   expect(metrics.edges[0]).toBeGreaterThanOrEqual(34);
   expect(Math.min(...metrics.edges.slice(1))).toBeGreaterThanOrEqual(14);
   const width = page.viewportSize().width;
-  expect(metrics.width).toBe(Math.min(width - 28, name.includes('menu') ? 460 : 548));
+  expect(metrics.width).toBe(Math.min(width - 28, name.includes('menu') ? 460 : 520));
   await captureScreenshot(page, shots, name + '.png', { description: 'H2 ' + name, fullPage: false });
 }
 
@@ -98,7 +98,7 @@ for (const touch of [true, false]) {
         expect(y).toBeGreaterThan(100);
         const tabs = dialog.locator('.field-record button[aria-pressed]');
         await activate(tabs.first());
-        const journey = dialog.locator('#field-stats button');
+        const journey = dialog.locator('#field-stats .journal-path');
         await captureScreenshot(page, shots, prefix + '-' + lang + '-stats.png', { fullPage: false, description: 'Profile Stats tab' });
         await activate(journey);
         await expect(dialog.locator('#field-message')).toBeVisible();

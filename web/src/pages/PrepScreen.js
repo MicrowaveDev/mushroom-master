@@ -180,7 +180,7 @@ export const PrepScreen = {
           <workshop-menu @visibility="menuOpen = $event" :t="t" :window-ready="windowReady" :busy="state.actionInFlight"
             @panel="(name, origin) => $emit('panel', name, origin)" @abandon="$emit('abandon')" />
         </div>
-        <strong class="run-round-heading">{{ t.round }} {{ state.gameRun.currentRound }}</strong>
+        <strong class="run-round-heading">{{ t.prepareRound }} {{ state.gameRun.currentRound }}</strong>
       </template>
       <template #hud>
         <run-hud :workshop="workshop" :state="state" :t="t" :interaction="interaction" />
@@ -274,7 +274,7 @@ export const PrepScreen = {
           </button>
           <prep-actions
             :state="state"
-            :t="t"
+            :t="state.gameRun.mode === 'solo' ? { ...t, ready: t.startBattle } : t"
             @signal-ready="$emit('signal-ready')"
             @abandon="$emit('abandon')"
           />

@@ -216,7 +216,12 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       if (!current()) return;
       goTo('prep', {}, { skipTransition: !!options.skipTransition });
     } catch (error) {
-      if (options.throwOnError) throw error;
+      if (options.throwOnError) {
+        if (unconfirmedStart && unconfirmedStart.playerId === state.bootstrap?.player?.id && unconfirmedStart.heroId === options.fieldHeroId) {
+          throw Object.assign(new Error('Unconfirmed start', { cause: error }), { unconfirmedStart: true });
+        }
+        throw error;
+      }
       state.error = error.message || 'Could not start game run';
     } finally {
       state.startingRun = false;
