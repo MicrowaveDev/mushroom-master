@@ -1,4 +1,1 @@
-export {
-  formatReplayEvent,
-  getReplayCombatantName
-} from '@microwavedev/backpack-game-core/client';
+export { formatReplayEvent } from '@microwavedev/backpack-game-core/client';
