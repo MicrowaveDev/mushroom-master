@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "status": "preview",
+  "sourceRoot": ".agent/home-field-workspace/archive/art-t-20261226T031958Z-upper-band/full",
+  "tileSize": 96,
+  "proofs": {
+    "pathRun": [
+      "grass_base_01",
+      "path_h_end_w",
+      "path_dirt_straight",
+      "path_spore_glow",
+      "path_h_end_e",
+      "grass_base_02"
+    ],
+    "leftEdgeStack": [
+      "edge_left_forest_01",
+      "edge_left_forest_01",
+      "edge_left_forest_01",
+      "edge_left_forest_01"
+    ],
+    "rightEdgeStack": [
+      "edge_right_forest_01",
+      "edge_right_forest_01",
+      "edge_right_forest_01",
+      "edge_right_forest_01"
+    ],
+    "mapRows": [
+      {
+        "row": 0,
+        "assets": [
+          "grass_base_01",
+          "grass_base_02",
+          "grass_base_01",
+          "grass_base_02",
+          "grass_base_01",
+          "grass_base_02",
+          "grass_base_01"
+        ]
+      },
+      {
+        "row": 1,
+        "assets": [
+          "grass_base_02",
+          "grass_flowers_01",
+          "grass_base_02",
+          "grass_base_01",
+          "grass_base_02",
+          "grass_flowers_01",
+          "grass_base_02"
+        ]
+      },
+      {
+        "row": 2,
+        "assets": [
+          "grass_base_01",
+          "grass_base_02",
+          "grass_base_01",
+          "grass_flowers_01",
+          "grass_base_01",
+          "grass_base_02",
+          "grass_base_01"
+        ]
+      },
+      {
+        "row": 3,
+        "assets": [
+          "grass_base_02",
+          "grass_flowers_01",
+          "grass_base_02",
+          "grass_base_01",
+          "grass_base_02",
+          "grass_flowers_01",
+          "grass_base_02"
+        ]
+      }
+    ],
+    "uniquePairs": [
+      {
+        "dir": "horizontal",
+        "assets": [
+          "grass_base_01",
+          "grass_base_02"
+        ]
+      },
+      {
+        "dir": "horizontal",
+        "assets": [
+          "grass_base_01",
+          "grass_flowers_01"
+        ]
+      },
+      {
+        "dir": "horizontal",
+        "assets": [
+          "grass_base_02",
+          "grass_base_01"
+        ]
+      },
+      {
+        "dir": "horizontal",
+        "assets": [
+          "grass_base_02",
+          "grass_flowers_01"
+        ]
+      },
+      {
+        "dir": "horizontal",
+        "assets": [
+          "grass_flowers_01",
+          "grass_base_01"
+        ]
+      },
+      {
+        "dir": "horizontal",
+        "assets": [
+          "grass_flowers_01",
+          "grass_base_02"
+        ]
+      },
+      {
+        "dir": "vertical",
+        "assets": [
+          "grass_base_01",
+          "grass_base_02"
+        ]
+      },
+      {
+        "dir": "vertical",
+        "assets": [
+          "grass_base_01",
+          "grass_flowers_01"
+        ]
+      },
+      {
+        "dir": "vertical",
+        "assets": [
+          "grass_base_02",
+          "grass_base_01"
+        ]
+      },
+      {
+        "dir": "vertical",
+        "assets": [
+          "grass_base_02",
+          "grass_flowers_01"
+        ]
+      },
+      {
+        "dir": "vertical",
+        "assets": [
+          "grass_flowers_01",
+          "grass_base_01"
+        ]
+      },
+      {
+        "dir": "vertical",
+        "assets": [
+          "grass_flowers_01",
+          "grass_base_02"
+        ]
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "edge_left_forest_01",
+      "outputPath": "web/public/home-field/terrain/edge_left_forest_01.png",
+      "sha256": "fb525950a95af7b8324447317fa8b0e0cf23f2a2fe640bff1d159ad7bb005ea4"
+    },
+    {
+      "id": "edge_right_forest_01",
+      "outputPath": "web/public/home-field/terrain/edge_right_forest_01.png",
+      "sha256": "8159ab9d036fa8c32d4cec10dc4c4aaa6106738eccfd4de64e8c72b36585b076"
+    },
+    {
+      "id": "grass_base_01",
+      "outputPath": "web/public/home-field/terrain/grass_base_01.png",
+      "sha256": "4978fb01a36dc9291a3e44bd6431481e57256ec5c8729fbc1688a3e77ea159dd"
+    },
+    {
+      "id": "grass_base_02",
+      "outputPath": "web/public/home-field/terrain/grass_base_02.png",
+      "sha256": "ade1a53a141bd0a0d606699b5d622b6fa67c7b1413164802e8ab8a50dbdf55ab"
+    },
+    {
+      "id": "grass_flowers_01",
+      "outputPath": "web/public/home-field/terrain/grass_flowers_01.png",
+      "sha256": "2d95e1634f24e84f270f5cb8b82bd4e008f867255c84185f594f5dd721aa6047"
+    },
+    {
+      "id": "path_dirt_straight",
+      "outputPath": "web/public/home-field/terrain/path_dirt_straight.png",
+      "sha256": "8c9830045e6bb767efcd555757b6ed72992480a027bc9c6b257d19a8132d055a"
+    },
+    {
+      "id": "path_h_end_e",
+      "outputPath": "web/public/home-field/terrain/path_h_end_e.png",
+      "sha256": "b8dce5753135e978c36b22179ecb49b68711f40bee582cd86a31d61f93c5a17e"
+    },
+    {
+      "id": "path_h_end_w",
+      "outputPath": "web/public/home-field/terrain/path_h_end_w.png",
+      "sha256": "59cb989589f7c93fc1dc3e0652d7926908c70bfe09cfba8304d10ef08cf662c7"
+    },
+    {
+      "id": "path_spore_glow",
+      "outputPath": "web/public/home-field/terrain/path_spore_glow.png",
+      "sha256": "1451ae157bcf59220274df12b25aac94dd3d508ffb6eb36574353d8490343c94"
+    }
+  ],
+  "generatedAt": "2026-12-26T03:20:01.610Z",
+  "outputHash": "e77eddbd28fb587b263a7d1212dd463a3e2cfaecde09dc5e2fd4a372820c77ee",
+  "output": ".agent/home-field-workspace/review/adjacency-sheet.png",
+  "manifestSha256": "1f6941b09fed03e6e37c5509ca84d356d99910d46adf680f0e03312d61fc8b84"
+}

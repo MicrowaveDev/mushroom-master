@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "preview",
+  "sourceRoot": ".agent/home-field-workspace/candidates/grass-family/latest",
+  "proof": {
+    "repeatBlocks": [
+      "grass_base_01",
+      "grass_base_02",
+      "grass_flowers_01"
+    ],
+    "mixedPatterns": [
+      [
+        "grass_base_01",
+        "grass_base_02",
+        "grass_base_01",
+        "grass_base_02",
+        "grass_base_01"
+      ],
+      [
+        "grass_base_02",
+        "grass_flowers_01",
+        "grass_base_01",
+        "grass_flowers_01",
+        "grass_base_02"
+      ],
+      [
+        "grass_base_01",
+        "grass_base_02",
+        "grass_flowers_01",
+        "grass_base_02",
+        "grass_base_01"
+      ]
+    ]
+  },
+  "entries": [
+    {
+      "id": "grass_base_01",
+      "outputPath": "web/public/home-field/terrain/grass_base_01.png",
+      "sha256": "094cbb498aaf78ddaa22b3aa1d87a7c052a76cf771412643cacac55127c76b8f"
+    },
+    {
+      "id": "grass_base_02",
+      "outputPath": "web/public/home-field/terrain/grass_base_02.png",
+      "sha256": "729bdf206974afbe596be6c802d242d96aedb5baa3027026a8a4debb669e7d3b"
+    },
+    {
+      "id": "grass_flowers_01",
+      "outputPath": "web/public/home-field/terrain/grass_flowers_01.png",
+      "sha256": "07c836b2236f990a432cf48afed3165173d7e3fd6f28c8e29ced91c1034b8b93"
+    }
+  ],
+  "generatedAt": "2026-12-26T03:18:01.580Z",
+  "outputHash": "4efd6c686870a1194c781bc12f7a08012ed6f306186ebb6b670b9349315dff61",
+  "output": ".agent/home-field-workspace/review/grass-family-sheet.png",
+  "manifestSha256": "438cdbb7cfe1728cb92422d0ba282c1bf74cda8fd5369f9787f7657d5a59c0c8"
+}

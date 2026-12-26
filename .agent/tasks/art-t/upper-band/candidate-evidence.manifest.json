@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T03:20:09.396Z",
+  "candidateRoot": ".agent/home-field-workspace/candidates/grass-family/latest",
+  "ids": [
+    "grass_base_01",
+    "grass_base_02",
+    "grass_flowers_01"
+  ],
+  "entries": [
+    {
+      "id": "grass_base_01",
+      "type": "terrain",
+      "candidateOutput": {
+        "path": ".agent/home-field-workspace/candidates/grass-family/latest/web/public/home-field/terrain/grass_base_01.png",
+        "sha256": "4978fb01a36dc9291a3e44bd6431481e57256ec5c8729fbc1688a3e77ea159dd"
+      },
+      "rawSource": {
+        "path": ".agent/home-field-workspace/raw/grass_family_meadow.source.png",
+        "sha256": "c66a9fc1211d9a8fe04ce62093df228673382eac5dbdb013060a965bd83c01ed",
+        "producerManifest": ".agent/home-field-workspace/manifests/produce-grass-family-2026-12-26T03-19-58-826Z.json"
+      }
+    },
+    {
+      "id": "grass_base_02",
+      "type": "terrain",
+      "candidateOutput": {
+        "path": ".agent/home-field-workspace/candidates/grass-family/latest/web/public/home-field/terrain/grass_base_02.png",
+        "sha256": "ade1a53a141bd0a0d606699b5d622b6fa67c7b1413164802e8ab8a50dbdf55ab"
+      },
+      "rawSource": {
+        "path": ".agent/home-field-workspace/raw/grass_family_meadow.source.png",
+        "sha256": "c66a9fc1211d9a8fe04ce62093df228673382eac5dbdb013060a965bd83c01ed",
+        "producerManifest": ".agent/home-field-workspace/manifests/produce-grass-family-2026-12-26T03-19-58-826Z.json"
+      }
+    },
+    {
+      "id": "grass_flowers_01",
+      "type": "terrain",
+      "candidateOutput": {
+        "path": ".agent/home-field-workspace/candidates/grass-family/latest/web/public/home-field/terrain/grass_flowers_01.png",
+        "sha256": "2d95e1634f24e84f270f5cb8b82bd4e008f867255c84185f594f5dd721aa6047"
+      },
+      "rawSource": {
+        "path": ".agent/home-field-workspace/raw/grass_family_meadow.source.png",
+        "sha256": "c66a9fc1211d9a8fe04ce62093df228673382eac5dbdb013060a965bd83c01ed",
+        "producerManifest": ".agent/home-field-workspace/manifests/produce-grass-family-2026-12-26T03-19-58-826Z.json"
+      }
+    }
+  ],
+  "candidateEvidenceKey": "c9a862f764733249877bad79cc7fb7be06c806d7a7f0b0fc864606db376e9d3f",
+  "previews": [
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-mobile-clean.png",
+      "sha256": "21dd73033cbd023e8c84073f40fa9817a4d619e18ea04fa33ae885dc97de85fc"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-mobile-clean.json",
+      "sha256": "342a58860852673238e314eb48d46e2a16fb6876148cb65a2d0dfd7f39876581"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-desktop-clean.png",
+      "sha256": "cbc0b7c8faa54169e2292029ee09bb54b89ac2c52d7e9051ecf1b1b4f00ac595"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-desktop-clean.json",
+      "sha256": "e3b473d756a01abc068c48ed5e5090212bf641a3e8afa43cead0b6d42b8ca784"
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-mobile-clean.png",
+      "sha256": "21dd73033cbd023e8c84073f40fa9817a4d619e18ea04fa33ae885dc97de85fc"
+    },
+    {
+      "path": ".agent/home-field-workspace/review/home-field-candidate-desktop-clean.png",
+      "sha256": "cbc0b7c8faa54169e2292029ee09bb54b89ac2c52d7e9051ecf1b1b4f00ac595"
+    }
+  ],
+  "separateShadowTile": {
+    "id": "chibi_shadow",
+    "role": "shared_chibi_ground_shadow",
+    "policy": "separate renderer/asset layer; not baked into chibi frames",
+    "rawSource": null,
+    "candidateOutput": null
+  },
+  "sharedRawSource": {
+    "path": ".agent/home-field-workspace/raw/grass_family_meadow.source.png",
+    "sha256": "c66a9fc1211d9a8fe04ce62093df228673382eac5dbdb013060a965bd83c01ed",
+    "producerManifest": ".agent/home-field-workspace/manifests/produce-grass-family-2026-12-26T03-19-58-826Z.json"
+  },
+  "recoveredFailureNotes": {
+    "status": "none",
+    "notes": []
+  },
+  "manifestSha256": "1daf0fc01cbbb69f4c1a858cbb6fa8b8c1ffdfca65ca6b23de9056d538ec2a10"
+}

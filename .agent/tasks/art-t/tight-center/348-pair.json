@@ -1,0 +1,67 @@
+{
+  "screenshot": "348-pair.png",
+  "description": "Estate artwork fixture",
+  "viewport": {
+    "width": 348,
+    "height": 620
+  },
+  "headings": [],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 348,
+    "clientWidth": 348,
+    "scrollHeight": 620,
+    "clientHeight": 620,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": [],
+  "dx": 586.5,
+  "zoom": 0.3076923076923077,
+  "boxes": [
+    {
+      "objectId": "mushroom_house",
+      "digest": "9f5232c96a3027d5cec84bcab5fbef2ffa45164f6cd22ffba1a0779d1e362683",
+      "anchor": {
+        "x": 269.8461538461538,
+        "y": 256.6102097902098
+      },
+      "left": 215.56687456687453,
+      "top": 156.6102097902098,
+      "width": 108.55855855855856,
+      "height": 100
+    },
+    {
+      "objectId": "mushroom_lantern",
+      "digest": "d12f5f862a891ee806cba1e44be62a8f25ecc7a5dcdb54636083196137d6a4c5",
+      "anchor": {
+        "x": 188.61538461538458,
+        "y": 256.6102097902098
+      },
+      "left": 165.81892443839342,
+      "top": 200.6102097902098,
+      "width": 45.5929203539823,
+      "height": 56
+    }
+  ],
+  "hero": {
+    "x": 85.84615384615381,
+    "y": 245.49333333333334,
+    "width": 64,
+    "height": 85.33333333333331
+  },
+  "texture": "thalla-draft",
+  "terrain": [
+    "grass_base_01",
+    "grass_base_02",
+    "grass_flowers_01"
+  ],
+  "loaded": {
+    "grass_base_01": "094cbb498aaf78ddaa22b3aa1d87a7c052a76cf771412643cacac55127c76b8f",
+    "grass_base_02": "729bdf206974afbe596be6c802d242d96aedb5baa3027026a8a4debb669e7d3b",
+    "grass_flowers_01": "07c836b2236f990a432cf48afed3165173d7e3fd6f28c8e29ced91c1034b8b93",
+    "mushroom_house": "9f5232c96a3027d5cec84bcab5fbef2ffa45164f6cd22ffba1a0779d1e362683",
+    "mushroom_lantern": "d12f5f862a891ee806cba1e44be62a8f25ecc7a5dcdb54636083196137d6a4c5"
+  },
+  "screenshotHash": "d42eed4434175055d718c8a7f7fad0809a57e7a3a3bc194b5d3566b4f895eaea"
+}

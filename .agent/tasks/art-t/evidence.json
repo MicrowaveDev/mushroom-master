@@ -1,0 +1,360 @@
+{
+  "root": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0",
+  "source": ".agent/home-field-workspace/raw/grass_family_meadow.source.png",
+  "sha256": "c66a9fc1211d9a8fe04ce62093df228673382eac5dbdb013060a965bd83c01ed",
+  "journal": ".agent/home-field-workspace/raw/grass_family_meadow.source.json",
+  "journalHash": "cbc3852cb993060cd393a8e4a7c22132d2d383f3c93e97b533a108f98ca49517",
+  "control": {
+    "grass_base_01": {
+      "sha256": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+      "luma": [
+        85.009,
+        0.16
+      ]
+    },
+    "grass_base_02": {
+      "sha256": "3758cc4aee31552f0712c74dd631dc7fc9c59dc5ead1e225e3457c422d6bd5f0",
+      "luma": [
+        85.009,
+        0.16
+      ]
+    },
+    "grass_flowers_01": {
+      "sha256": "49f99c0eda0db656016602f3af02984815642d61117b164af120bde1dfc4e7a5",
+      "luma": [
+        85.011,
+        0.196
+      ]
+    }
+  },
+  "runs": [
+    {
+      "plan": "tight-center",
+      "archive": ".agent/home-field-workspace/archive/art-t-20261226T031752Z",
+      "estate": ".agent/home-field-workspace/archive/art-t-20261226T031752Z/estate-8352907d7f94e2bc",
+      "manifest": ".agent/home-field-workspace/manifests/produce-grass-family-2026-12-26T03-17-52-500Z.json",
+      "manifestHash": "2622da17b6a440da0ea20edf7a7e70d55ba9ffa6fa630cb4bd7e6cc5ad56b4d3",
+      "tiles": {
+        "grass_base_01": {
+          "sha256": "094cbb498aaf78ddaa22b3aa1d87a7c052a76cf771412643cacac55127c76b8f",
+          "crop": {
+            "x": 585,
+            "y": 390,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            79.845,
+            0.881
+          ]
+        },
+        "grass_base_02": {
+          "sha256": "729bdf206974afbe596be6c802d242d96aedb5baa3027026a8a4debb669e7d3b",
+          "crop": {
+            "x": 707,
+            "y": 390,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            80.008,
+            0.687
+          ]
+        },
+        "grass_flowers_01": {
+          "sha256": "07c836b2236f990a432cf48afed3165173d7e3fd6f28c8e29ced91c1034b8b93",
+          "crop": {
+            "x": 646,
+            "y": 472,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            79.954,
+            0.816
+          ]
+        }
+      },
+      "screens": {
+        "348": {
+          "control": "70c24764a1246069fd2c3e36f59f247bd7955b35d077f8850bd45e7822731138",
+          "candidate": "d42eed4434175055d718c8a7f7fad0809a57e7a3a3bc194b5d3566b4f895eaea",
+          "meanAbsoluteRGB": [
+            0.2759,
+            0.0867,
+            0.439
+          ]
+        },
+        "390": {
+          "control": "a35f9456eecd998c1df4971509ff5abb4465980f517873feb522f512e4ff5d41",
+          "candidate": "10ce34bed147cf95bce735f593dd7574ad3efcae52915aefdd25f0cb9d5e7ff5",
+          "meanAbsoluteRGB": [
+            0.4485,
+            0.1342,
+            0.7058
+          ]
+        },
+        "1440": {
+          "control": "3932fa6466cfd87c24af1b5063b4932d97af81b182f1049e84d5c7bbeef4965a",
+          "candidate": "33ba758763206c9ab96092d9caf4c663fd5174141078fbb52c8c0b09fa6650f4",
+          "meanAbsoluteRGB": [
+            0.7281,
+            0.1803,
+            1.1512
+          ]
+        }
+      },
+      "hashes": {
+        "produce-grass-family-2026-12-26T03-17-52-500Z.json": "2622da17b6a440da0ea20edf7a7e70d55ba9ffa6fa630cb4bd7e6cc5ad56b4d3",
+        "isolated/adjacency-sheet.png": "aa31beff465093a0509bbda9ee95a43d6561e6605e3f7a4681700cfaf60d21d3",
+        "isolated/grass-family-sheet.manifest.json": "bfc8446429d776b64e9cca00540c30d01c0b19c42a00e6e3b6b189c309026edb",
+        "isolated/contact-sheet.manifest.json": "da1766e44ec2f7bb5bae30102a435c217871ca7719068bbecf678978fb5c9d8b",
+        "isolated/grass-family-sheet.png": "4efd6c686870a1194c781bc12f7a08012ed6f306186ebb6b670b9349315dff61",
+        "isolated/adjacency-sheet.manifest.json": "fbd6c6649f206b5e8b6f3076c0e8e4122f2d4fc0f8ba92a190cc2ca2fd6d672f",
+        "isolated/contact-sheet.png": "556b2c1e65a1068fe3e205c4299b5793059b9f018c793a95f0b354aa2ee5ef9b",
+        "full/adjacency-sheet.png": "daf3d3241831ed48e75e168ea61ec66a1ef9881b8520f3a2c390a476b0e9fb0d",
+        "full/adjacency-sheet.manifest.json": "b7a9914f91e5f30b45e685586ed1170d0b5073e1e1d0c8166bacada40a9b3c8e",
+        "preview/home-field-candidate-mobile-clean.json": "342a58860852673238e314eb48d46e2a16fb6876148cb65a2d0dfd7f39876581",
+        "preview/home-field-candidate-desktop-clean.json": "e3b473d756a01abc068c48ed5e5090212bf641a3e8afa43cead0b6d42b8ca784",
+        "preview/home-field-candidate-mobile-clean.png": "f8ba66dc421d8a0e689976161bcd7ca304e82237602cd61ef0c8862f374f331b",
+        "preview/candidate-evidence.manifest.json": "44cb84c1b92e99c2270948d69be01d857b94f4dcb2e6b45de16cf00256f4bd32",
+        "preview/home-field-candidate-desktop-clean.png": "f864dc8a3d43b9865074005dd70d8a3c4ef62b3aeb1fc815d39a4492e4fc2e3d",
+        "estate-8352907d7f94e2bc/1440-pair.json": "3d13376956b08a048c8bbf78e954272bc86240f5231db48c13b1d1f685360dc0",
+        "estate-8352907d7f94e2bc/390-pair.png": "10ce34bed147cf95bce735f593dd7574ad3efcae52915aefdd25f0cb9d5e7ff5",
+        "estate-8352907d7f94e2bc/390-pair.json": "f3cea3f25e7a4bd7fd4e93f8b802fe8f8c7f843227ce4bda0960193ed0a7e8fb",
+        "estate-8352907d7f94e2bc/348-pair.png": "d42eed4434175055d718c8a7f7fad0809a57e7a3a3bc194b5d3566b4f895eaea",
+        "estate-8352907d7f94e2bc/348-pair.json": "9eae1b606ae3a39cfdc33bfba75262d3f0f5add406be44a45f679a72cd4c6d00",
+        "estate-8352907d7f94e2bc/1440-pair.png": "33ba758763206c9ab96092d9caf4c663fd5174141078fbb52c8c0b09fa6650f4",
+        "estate-8352907d7f94e2bc/batch.json": "52693fad7a49254f1f0273efaa6122f81f9a8960b96cdcc89870f2537378af19",
+        "estate-8352907d7f94e2bc/candidate-evidence.manifest.json": "8cd864fab583bff82fefeddb8b4bd9d5cc2dc35582a9f1b92942cc2c3e6370d9",
+        "estate.log": "013e1883439144233ef1a83b3d8aaadfb4f4dfccc3252613fb6d33c8c178c54b",
+        "full.log": "46da4c20db4423521af1e4047b322ae1d628c0e585f9b4de7711cd109f4fc7a6",
+        "grass.log": "4c710b25bb9825cd68dff56ff075f7f8728e1b80a593fbd5302b61d3929a89ea",
+        "validate.log": "5426cd51e39efafaf6269ca642bbaf859e3b6cb3024cf736d8a8ac4a8d7ca76d"
+      }
+    },
+    {
+      "plan": "lower-band",
+      "archive": ".agent/home-field-workspace/archive/art-t-20261226T031920Z-lower-band",
+      "estate": ".agent/home-field-workspace/archive/art-t-20261226T031920Z-lower-band/estate-9b5807d95cd668e6",
+      "manifest": ".agent/home-field-workspace/manifests/produce-grass-family-2026-12-26T03-19-20-761Z.json",
+      "manifestHash": "3f259b5746fbca1011d8e80528619f90e42ad59076f7d5dd9d93f6e349a951f3",
+      "tiles": {
+        "grass_base_01": {
+          "sha256": "7eeb4008ea469bc21eae41dcba33ba98a3000042cbf72be34a7833aa26b869d7",
+          "crop": {
+            "x": 554,
+            "y": 513,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            79.269,
+            0.816
+          ]
+        },
+        "grass_base_02": {
+          "sha256": "2da6f7ce3f01c64dea99e40313ad024d67cc7d23386d0c1d56cac2c27d8b5c40",
+          "crop": {
+            "x": 738,
+            "y": 513,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            79.337,
+            1.025
+          ]
+        },
+        "grass_flowers_01": {
+          "sha256": "a3a025375a379d2de936eb09be699d14c5aa20b147f2627d15f11c4a24acb315",
+          "crop": {
+            "x": 646,
+            "y": 595,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            79.195,
+            1.269
+          ]
+        }
+      },
+      "screens": {
+        "348": {
+          "control": "70c24764a1246069fd2c3e36f59f247bd7955b35d077f8850bd45e7822731138",
+          "candidate": "db2e1eea4a009a473ca974eb3267aeeae370682823a490591d19e75b0e9ed152",
+          "meanAbsoluteRGB": [
+            0.3095,
+            0.116,
+            0.4329
+          ]
+        },
+        "390": {
+          "control": "a35f9456eecd998c1df4971509ff5abb4465980f517873feb522f512e4ff5d41",
+          "candidate": "cafd972a40136ca291b8f17cfce8fbf3b5f3f89f9b6d0a723276d271a6ef51b0",
+          "meanAbsoluteRGB": [
+            0.4954,
+            0.1671,
+            0.6865
+          ]
+        },
+        "1440": {
+          "control": "3932fa6466cfd87c24af1b5063b4932d97af81b182f1049e84d5c7bbeef4965a",
+          "candidate": "81365843eba4ead157afee35cce48e1f4ee27d8cc66aca7ec796e6f75a5d3ecf",
+          "meanAbsoluteRGB": [
+            0.8284,
+            0.2525,
+            1.1297
+          ]
+        }
+      },
+      "hashes": {
+        "produce-grass-family-2026-12-26T03-19-20-761Z.json": "3f259b5746fbca1011d8e80528619f90e42ad59076f7d5dd9d93f6e349a951f3",
+        "isolated/adjacency-sheet.png": "dbfd8434e265dcc90a70ca3baf7b1baedf2f1333a054949331abc0b0a805f1d7",
+        "isolated/grass-family-sheet.manifest.json": "774b3ca6ecd5e0baf028c6190e12df94ff2506ecc11bcda866de0fed38009204",
+        "isolated/contact-sheet.manifest.json": "8a6aee035a86ad6586ca1fc497c49a54b3a0c0f94f9cd0e01256c73078740080",
+        "isolated/grass-family-sheet.png": "be901b9b531e39dd0bf4ffabd77dd5b038ecec8d1de17eb141e84e3ecc9e8bef",
+        "isolated/adjacency-sheet.manifest.json": "a43755b6bdcd013394576b76d3ad0c7d7577bee1df2ffecbde33caeeb6b92858",
+        "isolated/contact-sheet.png": "3b73fb482575f5f29bb1372c55577003707b760962a3eb8ef44e52b97f1e979d",
+        "full/adjacency-sheet.png": "e53e1f93b9df2a976cf80eee6c5bdb27c111eb48e671f48be9692ee3e96dd036",
+        "full/adjacency-sheet.manifest.json": "bdf11caa85acd43f582f63f7f168973224819174f60966bd1a78bfc3e5713cd2",
+        "preview/home-field-candidate-mobile-clean.json": "342a58860852673238e314eb48d46e2a16fb6876148cb65a2d0dfd7f39876581",
+        "preview/home-field-candidate-desktop-clean.json": "e3b473d756a01abc068c48ed5e5090212bf641a3e8afa43cead0b6d42b8ca784",
+        "preview/home-field-candidate-mobile-clean.png": "7cc521273bd43ac6e28c9c5f5f5d21f06250327c208b498b984e0205ee4602d7",
+        "preview/candidate-evidence.manifest.json": "62126d2af079fbbe4f5fa5e5a2505d5a5056b5e1b9b64d6d6de1520e27f91952",
+        "preview/home-field-candidate-desktop-clean.png": "746b3ee954c901c5a5309aaf12bf94a5fe661d96966e322b3897957f5d973d06",
+        "estate-9b5807d95cd668e6/1440-pair.json": "ccbd9d114e0217272409f780ec108548107eac7812ab39122b60815e16beddb7",
+        "estate-9b5807d95cd668e6/390-pair.png": "cafd972a40136ca291b8f17cfce8fbf3b5f3f89f9b6d0a723276d271a6ef51b0",
+        "estate-9b5807d95cd668e6/390-pair.json": "0d550ded2266e889f34540e006c5e5cdb98e6e77ecf0af3c169b3b434195719c",
+        "estate-9b5807d95cd668e6/348-pair.png": "db2e1eea4a009a473ca974eb3267aeeae370682823a490591d19e75b0e9ed152",
+        "estate-9b5807d95cd668e6/348-pair.json": "6955ed655a628e320b85d9c9dd678427fe541246bad4bb688e0cecfb16d53430",
+        "estate-9b5807d95cd668e6/1440-pair.png": "81365843eba4ead157afee35cce48e1f4ee27d8cc66aca7ec796e6f75a5d3ecf",
+        "estate-9b5807d95cd668e6/batch.json": "fbc9d08c7471bcb7e66a4de5096ad4d53dbb18ab3a5629fff7a4a09e5426a634",
+        "estate-9b5807d95cd668e6/candidate-evidence.manifest.json": "f9970d87ec6c14da33b341f760fbb3f42410a7ffaeedc451c0fc56ecf950a994",
+        "estate.log": "0873f2f8a0a6f3ec86c7f1ecd120f89b775fa92cbe3bee26dc56df8088be6a09",
+        "full.log": "46da4c20db4423521af1e4047b322ae1d628c0e585f9b4de7711cd109f4fc7a6",
+        "grass.log": "df0de2f89d43e8476d2b41db6af9c5b677bb3ee9bb0e0bfe45fc418d7d5ad480",
+        "validate.log": "5426cd51e39efafaf6269ca642bbaf859e3b6cb3024cf736d8a8ac4a8d7ca76d",
+        "producer.log": "591e3af49d1ebcf8a3153473beedfa2b65c50c634e4c8881f061a76241d519a4"
+      }
+    },
+    {
+      "plan": "upper-band",
+      "archive": ".agent/home-field-workspace/archive/art-t-20261226T031958Z-upper-band",
+      "estate": ".agent/home-field-workspace/archive/art-t-20261226T031958Z-upper-band/estate-00b2c1c7b4871c14",
+      "manifest": ".agent/home-field-workspace/manifests/produce-grass-family-2026-12-26T03-19-58-826Z.json",
+      "manifestHash": "976fc4ca7005ca72e75808678ab23b64cfdaf6e8f5256c013f2a9ba59f605401",
+      "tiles": {
+        "grass_base_01": {
+          "sha256": "4978fb01a36dc9291a3e44bd6431481e57256ec5c8729fbc1688a3e77ea159dd",
+          "crop": {
+            "x": 554,
+            "y": 267,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            80.334,
+            0.924
+          ]
+        },
+        "grass_base_02": {
+          "sha256": "ade1a53a141bd0a0d606699b5d622b6fa67c7b1413164802e8ab8a50dbdf55ab",
+          "crop": {
+            "x": 738,
+            "y": 267,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            79.961,
+            0.612
+          ]
+        },
+        "grass_flowers_01": {
+          "sha256": "2d95e1634f24e84f270f5cb8b82bd4e008f867255c84185f594f5dd721aa6047",
+          "crop": {
+            "x": 646,
+            "y": 349,
+            "width": 245,
+            "height": 245
+          },
+          "luma": [
+            79.783,
+            0.885
+          ]
+        }
+      },
+      "screens": {
+        "348": {
+          "control": "70c24764a1246069fd2c3e36f59f247bd7955b35d077f8850bd45e7822731138",
+          "candidate": "68a276e8be12828da4648a606014577a90872b1baca6f9d4f10a8ee7d3ffed0e",
+          "meanAbsoluteRGB": [
+            0.2729,
+            0.0928,
+            0.4388
+          ]
+        },
+        "390": {
+          "control": "a35f9456eecd998c1df4971509ff5abb4465980f517873feb522f512e4ff5d41",
+          "candidate": "43d3698f81cc13863adc0834aba3255fb00ade89355b7cc7ae3ddf79a30dbd1a",
+          "meanAbsoluteRGB": [
+            0.4415,
+            0.1302,
+            0.705
+          ]
+        },
+        "1440": {
+          "control": "3932fa6466cfd87c24af1b5063b4932d97af81b182f1049e84d5c7bbeef4965a",
+          "candidate": "fc8dd4a13ef97ba535f9f1abe744f560f7f191d30b42a64dc35c608f9b60369c",
+          "meanAbsoluteRGB": [
+            0.7183,
+            0.1816,
+            1.1518
+          ]
+        }
+      },
+      "hashes": {
+        "produce-grass-family-2026-12-26T03-19-58-826Z.json": "976fc4ca7005ca72e75808678ab23b64cfdaf6e8f5256c013f2a9ba59f605401",
+        "isolated/adjacency-sheet.png": "07ed6ebd5d68154ed878cbd56a4bba41791dccbcb89a6237a54472f9ce74177c",
+        "isolated/grass-family-sheet.manifest.json": "f5e72a75f68b16055d66247897d7dcf18649a2cdf940e46ec491f70851a93b08",
+        "isolated/contact-sheet.manifest.json": "2d59a36e55f659b8f5d8a87d76fd81e616c61ce1f558fbb2de24eb7397fd4c64",
+        "isolated/grass-family-sheet.png": "87d9ebaa8187831413788668c424d2dc664f3acb2eebfc0ad6730ebedd7222d4",
+        "isolated/adjacency-sheet.manifest.json": "5a8063c25a0042fb1aae31909afc517ea9d349574f678384dd688ae053031287",
+        "isolated/contact-sheet.png": "a79e58f426dde5ca3fb041a1210071964487bd152e13648a5f9eec0026d0656e",
+        "full/adjacency-sheet.png": "e77eddbd28fb587b263a7d1212dd463a3e2cfaecde09dc5e2fd4a372820c77ee",
+        "full/adjacency-sheet.manifest.json": "0d3c9ad6ebae29e963c1bf36ba4db8d99d1000ba5279e09ab6a1f020d1f1cdf4",
+        "preview/home-field-candidate-mobile-clean.json": "342a58860852673238e314eb48d46e2a16fb6876148cb65a2d0dfd7f39876581",
+        "preview/home-field-candidate-desktop-clean.json": "e3b473d756a01abc068c48ed5e5090212bf641a3e8afa43cead0b6d42b8ca784",
+        "preview/home-field-candidate-mobile-clean.png": "21dd73033cbd023e8c84073f40fa9817a4d619e18ea04fa33ae885dc97de85fc",
+        "preview/candidate-evidence.manifest.json": "61ae10839d438e10480028225f3033e76689e60c97e63af3f22ae66619c5e009",
+        "preview/home-field-candidate-desktop-clean.png": "cbc0b7c8faa54169e2292029ee09bb54b89ac2c52d7e9051ecf1b1b4f00ac595",
+        "estate-00b2c1c7b4871c14/1440-pair.json": "dc8808abff7276152f242a5b8d5bc8fe0dcacad46542171f6dd93c73742880cd",
+        "estate-00b2c1c7b4871c14/390-pair.png": "43d3698f81cc13863adc0834aba3255fb00ade89355b7cc7ae3ddf79a30dbd1a",
+        "estate-00b2c1c7b4871c14/390-pair.json": "cf727a84560b4d7b5305630dbb6c154cb3ca6854048890e47ec0df75d64952e6",
+        "estate-00b2c1c7b4871c14/348-pair.png": "68a276e8be12828da4648a606014577a90872b1baca6f9d4f10a8ee7d3ffed0e",
+        "estate-00b2c1c7b4871c14/348-pair.json": "e741e3a778134fe2349d6f86f541cf4649e6f98125e047b275ada3b9e9404a83",
+        "estate-00b2c1c7b4871c14/1440-pair.png": "fc8dd4a13ef97ba535f9f1abe744f560f7f191d30b42a64dc35c608f9b60369c",
+        "estate-00b2c1c7b4871c14/batch.json": "05a20cf77a428c40428493f32a642bf55c5c8a503990fc0a134726168ace83a1",
+        "estate-00b2c1c7b4871c14/candidate-evidence.manifest.json": "749600c0df7c59727ee780a477a9ad378ebe5fa991767995c8f05e7f71fd56b6",
+        "estate.log": "a119bc3877b0779822c3e00ea2b2788cf6d95632ff7567ceabb6e2e08c627efb",
+        "full.log": "46da4c20db4423521af1e4047b322ae1d628c0e585f9b4de7711cd109f4fc7a6",
+        "grass.log": "066a8d475dd9e8b9b1942a5b0a5d92857c9af630e393a9e281db17e40563bf10",
+        "validate.log": "5426cd51e39efafaf6269ca642bbaf859e3b6cb3024cf736d8a8ac4a8d7ca76d",
+        "producer.log": "d974a19fb3e75a7295f52c6f29c0448f3af290fe09be8dbebdc105ffef6bd879"
+      }
+    }
+  ],
+  "choice": "control",
+  "criteria": {
+    "provenance": "PASS",
+    "connectors": "PASS",
+    "profiles": "PASS",
+    "repeatsCaptured": "PASS",
+    "sameCamera": "PASS",
+    "visualImprovement": "FAIL",
+    "scroll": "UNKNOWN",
+    "independentReview": "UNKNOWN"
+  }
+}

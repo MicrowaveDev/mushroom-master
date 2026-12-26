@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-26T03:17:52.501Z",
+  "source": {
+    "path": ".agent/home-field-workspace/raw/grass_family_meadow.source.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "c66a9fc1211d9a8fe04ce62093df228673382eac5dbdb013060a965bd83c01ed"
+  },
+  "policy": {
+    "oneSharedSourceForGrassFamily": true,
+    "independentPerTileImagegenForbidden": true,
+    "candidateMode": true,
+    "outputRoot": ".agent/home-field-workspace/candidates/grass-family/latest",
+    "seamlessTerrain": true,
+    "cropPlanName": "tight-center",
+    "cropPlanDescription": "Preferred default: nearby central crops to reduce family value jumps."
+  },
+  "outputs": [
+    {
+      "id": "grass_base_01",
+      "outputPath": "web/public/home-field/terrain/grass_base_01.png",
+      "writtenPath": ".agent/home-field-workspace/candidates/grass-family/latest/web/public/home-field/terrain/grass_base_01.png",
+      "crop": {
+        "label": "quiet center-left crop",
+        "center": {
+          "x": 0.46,
+          "y": 0.5
+        },
+        "ratio": 0.24,
+        "quiet": 0.56,
+        "rect": {
+          "x": 585,
+          "y": 390,
+          "width": 245,
+          "height": 245
+        }
+      },
+      "colorNormalization": {
+        "beforeAverageRgb": [
+          61.73,
+          94.22,
+          53.61
+        ],
+        "targetAverageRgb": [
+          61.72,
+          94.39,
+          53.77
+        ],
+        "afterAverageRgb": [
+          61.73,
+          94.22,
+          53.61
+        ]
+      },
+      "sha256": "094cbb498aaf78ddaa22b3aa1d87a7c052a76cf771412643cacac55127c76b8f"
+    },
+    {
+      "id": "grass_base_02",
+      "outputPath": "web/public/home-field/terrain/grass_base_02.png",
+      "writtenPath": ".agent/home-field-workspace/candidates/grass-family/latest/web/public/home-field/terrain/grass_base_02.png",
+      "crop": {
+        "label": "quiet center-right crop",
+        "center": {
+          "x": 0.54,
+          "y": 0.5
+        },
+        "ratio": 0.24,
+        "quiet": 0.56,
+        "rect": {
+          "x": 707,
+          "y": 390,
+          "width": 245,
+          "height": 245
+        }
+      },
+      "colorNormalization": {
+        "beforeAverageRgb": [
+          61.7,
+          94.42,
+          53.97
+        ],
+        "targetAverageRgb": [
+          61.72,
+          94.39,
+          53.77
+        ],
+        "afterAverageRgb": [
+          61.7,
+          94.42,
+          53.97
+        ]
+      },
+      "sha256": "729bdf206974afbe596be6c802d242d96aedb5baa3027026a8a4debb669e7d3b"
+    },
+    {
+      "id": "grass_flowers_01",
+      "outputPath": "web/public/home-field/terrain/grass_flowers_01.png",
+      "writtenPath": ".agent/home-field-workspace/candidates/grass-family/latest/web/public/home-field/terrain/grass_flowers_01.png",
+      "crop": {
+        "label": "nearby sparse accent crop",
+        "center": {
+          "x": 0.5,
+          "y": 0.58
+        },
+        "ratio": 0.24,
+        "quiet": 0.5,
+        "rect": {
+          "x": 646,
+          "y": 472,
+          "width": 245,
+          "height": 245
+        }
+      },
+      "colorNormalization": {
+        "beforeAverageRgb": [
+          61.72,
+          94.51,
+          53.73
+        ],
+        "targetAverageRgb": [
+          61.72,
+          94.39,
+          53.77
+        ],
+        "afterAverageRgb": [
+          61.72,
+          94.51,
+          53.73
+        ]
+      },
+      "sha256": "07c836b2236f990a432cf48afed3165173d7e3fd6f28c8e29ced91c1034b8b93"
+    }
+  ],
+  "manifestSha256": "45ecd67c878cdffb3a572e92d1d199de8ca771caaf5e88527988aebe0bf66d14"
+}
