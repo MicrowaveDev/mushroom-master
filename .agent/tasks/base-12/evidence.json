@@ -1,0 +1,16 @@
+{
+  "task": "BASE-12",
+  "issue": 14,
+  "implementation": "3128a84c9bc436642458207f45af88cd1969cb3a",
+  "base": "bee0a1d",
+  "core": "ffd5d2f",
+  "checks": {
+    "AC1": { "status": "PASS", "proof": ["raw/unit.log", "raw/390-proof.json", "raw/store-final.log"] },
+    "AC2": { "status": "PASS", "proof": ["raw/unit.log", "raw/triples.log", "raw/routes.log", "raw/north.log", "raw/north.png"] },
+    "AC3": { "status": "PASS", "scope": "local candidate only", "proof": ["prompt/review.md", "generator/generation.json", "prep/candidate-evidence.manifest.json", "raw/art.log", "critic/verdict.json"] },
+    "AC4": { "status": "PASS", "proof": ["raw/yard.log", "raw/frames.json", "raw/index.html", "raw/verify/frames.json", "raw/verify/index.html", "critic/review.md"] },
+    "AC5": { "status": "PASS", "proof": ["raw/game.log", "raw/editor.log", "raw/store.log", "raw/store-final.log", "raw/build.log"] }
+  },
+  "art": { "id": "velvet_spore_mat", "sha256": "1e32b9c902ca1343b53bf1f7a89f289bdb2c754575e46368a29d77e6777be71d", "verdict": "needs_review", "scaleCheck": "pending", "accepted": false },
+  "counts": { "game": 724, "homeBase": 18, "editor": 18, "store": 21, "storeRecheck": 6, "yard": 6, "reviewFrames": 51, "recheckFrames": 51, "pngResponsesPerSize": 11 }
+}
