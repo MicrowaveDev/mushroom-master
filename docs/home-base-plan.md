@@ -139,8 +139,11 @@
 | BASE-2 / 4 | verified | 01a2b04e-c819-7fa1-9712-76b3475d14f6 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-2 | 942f681 → 0e5587e → cfddff1 | PASS review_base2, [84/84](../.agent/tasks/base-2/evidence.md), повтор API и правил 5/5, SQLite. PostgreSQL по коду. Далее BASE-3 |
 | ART-0 / 5 | verified | 01a2b04e-bd27-7f93-aea6-724a8bda1f03 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | 942f681 → aa7ea6a → cfdc9ad | PASS review_art0, [4/4](../.agent/tasks/art-0/evidence.md), хеши и подмена проверены повторно. Скамья исправлена до 47×34, оба промпта PASS |
 | ART-T-GEN / 5 | verified | 01a2b058-c0f8-7900-8ffb-23ac05431530 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | aa7ea6a → raw c66a9fc1 | 1536×1024, один вызов, проверка SHA. Передан ART-T |
-| ART-T / 5 | active | 01a2b05a-1c8b-71c1-8129-fbd5ee88fe10 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | aa7ea6a → … | Независимое ревью ожидается |
-| BASE-1–7, ART-0, ART-T, ART-P | pending | — | — | — | По зависимостям выше |
+| ART-T / 5 | verified | 01a2b05a-1c8b-71c1-8129-fbd5ee88fe10 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | aa7ea6a → 32aa116 + 7163ebc | PASS critic_t, [9 вариантов](../.agent/tasks/art-t/evidence.md), повторные стыки PASS. Контроль ART-0 из-за видимых повторов. Далее ART-P |
+| BASE-3 / 6 | verified | 01a2b05f-4230-77e0-979a-658e2cfcf23c | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/base-3 | bff5ea3 → afead07 → 3a9d376 | PASS review_base3 после возврата фокуса и подсказки переноса. [90/90, 27 регрессий](../.agent/tasks/base-3/evidence.md), повтор 11/11 в общей копии. Далее BASE-4 |
+| ART-P-GEN / 5 | verified | 01a2b060-3642-7fe1-ade4-dabc06ca4a64 | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | 7163ebc → raw d2dc04b0 | Один вызов, 1254×1254 RGBA. Отношение 1,48 вместо ориентира 1,25–1,35. Передано на проверку видимой ширины и зазора. |
+| ART-P / 5 | verified | 01a2b061-f0da-7e80-9a73-dc9d367b8c4d | /Users/microwavedev/workspace/microwave-hub/mushroom-master/tmp/home-base-sessions/art-0 | 7163ebc → de096ba + fc1ac83 | PASS critic_p, [замеры](../.agent/tasks/art-p/evidence.md). Подтверждены хеши, скамья 47×31,83 с зазором 3,45. Только локально BASE-4/7. |
+| BASE-4–7 | pending | — | — | — | По зависимостям выше |
 
 ### Принятая передача BASE-0
 
