@@ -554,6 +554,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 [data-action=recoil] .arena-sprite { background-position: var(--recoil); }
 .arena-full .arena-stage::before {
   content: '';
+  pointer-events: none;
   grid-area: 3 / 1 / 4 / -1;
   background: linear-gradient(130deg,#372443ac,#191930c9);
   backdrop-filter: blur(7px);
@@ -562,6 +563,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 }
 .arena-full .arena-stage > :is(.arena-play,.arena-bags-toggle,.arena-log-toggle),
 .arena-full .arena-stage .replay-speed-btn {
+  position: relative;
   place-self: center;
   margin: 0;
   width: 46px;

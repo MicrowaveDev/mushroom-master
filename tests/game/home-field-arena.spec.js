@@ -884,9 +884,13 @@ for (const lang of ['ru','en']) {
         ? /Тхалла атакует.*Ломиэ.*Блок 13.*Урон 6 HP.*Спора/s
         : /Thalla attacks.*Lomie.*Block 13.*Damage 6 HP.*Spore/s);
       const buttons=await page.locator('.arena-play,.arena-stage .replay-speed-btn,.arena-log-toggle,.arena-bags-toggle').evaluateAll(nodes=>
-        nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}).sort((a,b)=>a[0]-b[0]));
+        nodes.map(n=>{
+          const r=n.getBoundingClientRect();
+          return [r.x,r.y,r.width,r.height,n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))];
+        }).sort((a,b)=>a[0]-b[0]));
       expect(buttons).toHaveLength(6);
-      for(const [,y,w,h] of buttons){
+      for(const [,y,w,h,reachable] of buttons){
+        expect(reachable).toBe(true);
         expect(Math.min(w,h)).toBeGreaterThanOrEqual(46);
         expect(y+h/2).toBeCloseTo(buttons[0][1]+buttons[0][3]/2);
       }
