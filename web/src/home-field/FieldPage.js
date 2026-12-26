@@ -11,6 +11,7 @@ export const FieldPage = {
   template: `
     <FieldSquad v-if="page.name === 'squad' || page.name === 'skins'" :page="page"
       :state="state" :actions="actions" :t="t" @back="$emit('back')"
+      @shop="(origin, entry) => $emit('shop', origin, entry)"
       @skins="(id, origin) => $emit('skins', id, origin)" />
     <FieldWallet v-else-if="['wallet','checkout','shop','preview'].includes(page.name)" :page="page" :state="state" :t="t"
       :stats="stats" :spores="spores" :surface="resolveWalletSurface()" :actions="actions"

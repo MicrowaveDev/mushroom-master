@@ -729,10 +729,10 @@ const App = {
       }
       document.documentElement.lang = preferredLang;
       if (!state.sessionKey || !state.bootstrap?.settings) return;
+      clearTimeout(languageSaveTimer);
       if (state.bootstrap.settings.lang === preferredLang) return;
-      if (languageSaveTimer) clearTimeout(languageSaveTimer);
       languageSaveTimer = setTimeout(() => {
-        auth.persistPreferredLanguage(state.sessionKey, preferredLang, state.bootstrap?.settings).catch(() => {});
+        auth.persistPreferredLanguage(state.sessionKey, preferredLang).catch(() => {});
       }, 250);
     }, { immediate: true });
     watch(() => state.mobileHomeActionsMode, (mode) => {
@@ -857,13 +857,19 @@ const App = {
       },
       portraitPositionFor: gs.portraitPositionFor,
       switchPortrait: payload => customization.switchPortrait(payload, auth.refreshPortrait),
-      saveCharacter, loadHomeList: auth.loadHomeList,
+      async saveCharacter(id) {
+        if (!state.bootstrap.activeMushroomId) return saveCharacter(id);
+        const result = await auth.saveCharacter(id, { inlineFeedback: true });
+        return !result.failed;
+      },
+      loadHomeList: auth.loadHomeList,
       syncChallenge: auth.applyBootstrapData,
       resumeChallenge: () => gameRun.resumeGameRun({ skipTransition: true }),
-      saveSettings: async () => {
+      async saveSettings(settings) {
         clearTimeout(languageSaveTimer);
-        await auth.saveSettings({ refresh: false });
-        tutorial.reset(state.bootstrap?.settings?.tutorial);
+        const saved = await auth.saveSettings({ refresh: false, settings });
+        if (saved) tutorial.reset(state.bootstrap?.settings?.tutorial);
+        return saved;
       },
       addFriend: social.addFriend,
       loadBundles: store.loadWalletBundles,

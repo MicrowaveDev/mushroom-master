@@ -31,17 +31,57 @@
   grid-template-columns: auto auto auto;
   align-items: stretch;
   border-bottom: 1px solid var(--line);
-  padding-block-end: 8px;
+  padding-block-end: 0;
 }
 .field-panel .community-grid .grove-tabs button {
+  position: relative;
+  min-height: 46px;
   align-content: start;
+  border-radius: 0;
+  padding-bottom: 10px;
   min-width: 0;
   font-size: var(--community-action);
 }
 .field-panel .community-grid .grove-tabs button[aria-pressed=true] {
-  background: #336652;
+  background: transparent;
   color: var(--honey);
-  border-color: var(--edge);
+  border-color: transparent;
+}
+.community-grid .grove-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 5px -1px;
+  height: 3px;
+  background: var(--honey);
+  border-radius: 3px;
+  transform: scaleX(0);
+}
+.community-grid .grove-tabs button[aria-pressed=true]::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .community-grid .grove-tabs button::after {
+    transition: transform 160ms ease-out;
+  }
+}
+.community-grid.grove .friend-roster-entry:disabled span { display: none; }
+.community-grid .grove-ranking {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-inline: 6px;
+}
+.community-grid .grove-ranking span { font: 800 .9375rem var(--community-font); color: var(--mist); }
+.field-utilities .field-bell { position: relative; }
+.field-bell .bell-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  border-radius: 20px;
+  min-width: 20px;
+  border: 1px solid #fff2bd;
+  color: #452710;
+  background: var(--honey);
+  font: 800 14px/18px 'Woodland Nunito', Arial, sans-serif;
+  text-align: center;
 }
 .community-grid.grove .friend-roster-entry strong {
   line-height: 1.4;

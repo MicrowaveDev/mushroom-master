@@ -12,16 +12,32 @@ export const FieldCommunity = {
   name: 'FieldCommunity',
   components: { ActivityFeed, FriendsScreen, LeaderboardScreen, SettingsScreen },
   props: ['state', 't', 'actions', 'page', 'activityGroups'],
+  inject: { updateBell: { default: null } },
   data() {
-    return { inbox: null, failed: false, busy: false, loading: false, notice: '', generation: 0 };
+    const draft = this.page.name === 'settings' ? { ...this.state.bootstrap.settings } : null;
+    return { draft, inbox: null, stale: false, failed: false, busy: false, loading: false, notice: '', generation: 0 };
   },
   computed: {
     tab() { return this.page.tab || this.page.name; },
     player() { return this.state.bootstrap.player; },
+    settingsLabels() {
+      const ru = this.state.lang === 'ru';
+      return {
+        ...this.t,
+        language: ru ? 'Язык меняется сразу' : 'Language changes instantly',
+        mobileActionsMode: ru ? 'Быстрые кнопки в Классике и повторах · на этом устройстве' : 'Classic and replay shortcuts · on this device',
+        save: this.notice === 'fieldSaveFailed' ? this.t.fieldReload : this.t.save
+      };
+    },
+    feedLabels() {
+      return { ...this.t, noNotificationsYet: this.state.lang === 'ru'
+        ? 'Здесь появятся вызовы друзей' : 'Challenges from friends will appear here' };
+    },
     friendLabels() {
       const code = this.t.fieldOwnCode + ' ' + this.player.friendCode;
       return {
         ...this.t,
+        roster: this.t.friends,
         copyFriendCode: code + ' · ' + this.t.copyFriendCode,
         friendCodeCopied: code + ' · ' + this.t.friendCodeCopied
       };
@@ -57,6 +73,7 @@ export const FieldCommunity = {
     select(tab) {
       if (tab === this.tab || this.busy) return;
       this.page.tab = tab;
+      this.stale = false;
       this.notice = '';
       this.load();
     },
@@ -86,19 +103,25 @@ export const FieldCommunity = {
           this.actions.syncChallenge(bootstrap);
         }
         this.inbox = inbox;
+        this.stale = false;
+        this.updateBell?.(inbox);
         // Only poll while an inbox is visible. A mutation supersedes older reads.
         this.timer = setTimeout(() => this.load(false, true), 8000);
       } catch {
-        if (ticket === this.generation) this.failed = true;
+        if (ticket !== this.generation || this.disposed) return;
+        if (silent && this.inbox) {
+          this.stale = true;
+          this.timer = setTimeout(() => this.load(false, true), 8000);
+        } else this.failed = true;
       } finally {
         if (ticket === this.generation) this.loading = false;
       }
     },
     canChallenge(friend) {
-      return !this.blocked && !this.inbox.invitations.some(i => i.opponentId === friend.id);
+      return !this.stale && !this.blocked && !this.inbox.invitations.some(i => i.opponentId === friend.id);
     },
     async mutate(action, value) {
-      if (this.busy) return;
+      if (this.busy || (this.stale && action !== 'add')) return;
       this.generation++;
       clearTimeout(this.timer);
       this.busy = true;
@@ -106,9 +129,8 @@ export const FieldCommunity = {
       const api = this.client();
       try {
         if (action === 'save') {
-          await this.actions.saveSettings();
-          this.notice = this.state.error ? 'fieldSaveFailed' : 'fieldSaved';
-          this.state.error = '';
+          const saved = await this.actions.saveSettings(this.draft);
+          this.notice = saved ? 'fieldSaved' : 'fieldSaveFailed';
           await this.$nextTick();
           this.$refs.feedback?.scrollIntoView({ block: 'nearest' });
           return;
@@ -165,7 +187,7 @@ export const FieldCommunity = {
   template: `
     <section class="grove community-grid" :class="{ 'woodland-friends': tab === 'friends' }" :aria-busy="loading || busy" @change="notice = ''">
       <template v-if="tab === 'settings'">
-        <SettingsScreen ref="preferences" :inert="busy" :state="state" :t="t" :saving="busy" @save-settings="mutate('save')" />
+        <SettingsScreen ref="preferences" :inert="busy" :state="state" :t="settingsLabels" :draft="draft" :saving="busy" @save-settings="mutate('save')" />
       </template>
       <template v-else>
         <div v-if="page.name !== 'notifications'" class="grove-tabs" role="group" :aria-label="t.fieldCommunity">
@@ -180,6 +202,9 @@ export const FieldCommunity = {
           <button @click="retryRead">{{ t.fieldReload }}</button>
         </template>
         <template v-else-if="tab === 'leaderboard'">
+          <h3 class="grove-ranking">{{ state.lang === 'ru' ? 'Рейтинг игроков' : 'Player rankings' }}
+            <span>{{ state.lang === 'ru' ? 'Очки' : 'Points' }}</span>
+          </h3>
           <div v-if="!position" class="grove-player">
             <strong>{{ t.fieldYou }} · <bdi>{{ player.name }}</bdi></strong>
             <b>{{ player.rating }}</b>
@@ -189,7 +214,7 @@ export const FieldCommunity = {
         </template>
         <template v-else-if="inbox">
           <p v-if="otherFighter" data-other-fighter>{{ otherFighter }}</p>
-          <button v-else-if="inbox.challengeRunId && !unavailable" data-resume class="primary" :disabled="busy" @click="mutate('resume', inbox.challengeRunId)">
+          <button v-else-if="inbox.challengeRunId && !unavailable" data-resume class="primary" :disabled="busy || stale" @click="mutate('resume', inbox.challengeRunId)">
             {{ t.resumeRun }} · {{ t.modeChallenge }}
           </button>
           <p v-else-if="blocked && (inbox.challengeRunId || inbox.invitations.length || (tab === 'friends' && state.friends.length))">{{ blocked }}</p>
@@ -199,8 +224,8 @@ export const FieldCommunity = {
             <template v-if="item.incoming">
               <p v-if="item.busy && !blocked">{{ t.fieldBusy }}</p>
               <div>
-                <button class="primary" data-accept :disabled="busy || !!blocked || item.busy" @click="mutate('accept', item.id)">{{ t.acceptChallenge }}</button>
-                <button data-decline :disabled="busy" @click="mutate('decline', item.id)">{{ t.declineChallenge }}</button>
+                <button class="primary" data-accept :disabled="busy || stale || !!blocked || item.busy" @click="mutate('accept', item.id)">{{ t.acceptChallenge }}</button>
+                <button data-decline :disabled="busy || stale" @click="mutate('decline', item.id)">{{ t.declineChallenge }}</button>
               </div>
             </template>
             <p v-else>{{ t.challengeStatus_pending }}</p>
@@ -209,7 +234,11 @@ export const FieldCommunity = {
           <p v-if="tab === 'friends'" class="grove-own">{{ t.fieldOwnCode }}</p>
           <FriendsScreen v-if="tab === 'friends'" inbox :state="state" :t="friendLabels" :busy="busy" :can-challenge="canChallenge"
             @input="notice = ''" @add-friend="mutate('add', $event)" @challenge-friend="mutate('send', $event)" />
-          <ActivityFeed v-else-if="activityGroups?.length || !inbox.invitations.length" :activity-groups="activityGroups" :t="t" />
+          <ActivityFeed v-else-if="activityGroups?.length || !inbox.invitations.length" :activity-groups="activityGroups" :t="feedLabels" />
+          <template v-if="stale">
+            <p role="alert">{{ t.fieldLoadFailed }}</p>
+            <button :disabled="busy" @click="load(false, true)">{{ t.fieldReload }}</button>
+          </template>
         </template>
       </template>
       <p v-if="notice && notice !== 'fieldFriendFailed'" ref="feedback"

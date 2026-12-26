@@ -1,3 +1,4 @@
+import { createMushroomGameApiClient } from '../api.js';
 import { baseCopy } from './base/copy.js';
 import { FieldWindow, illustrations } from './FieldWindow.js';
 import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-view-model';
@@ -11,7 +12,7 @@ export const HomeField = !fieldBuild ? null : {
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
   emits: ['classic', 'picker', 'base', 'remount'],
   provide() {
-    return { estateShop: () => this.canEdit && this.shop?.offer && this.shop };
+    return { updateBell: this.updateBell, estateShop: () => this.canEdit && this.shop?.offer && this.shop };
   },
   data() {
     const player = this.state.bootstrap.player?.id;
@@ -19,7 +20,7 @@ export const HomeField = !fieldBuild ? null : {
     let learned = false;
     try { learned = !!key && localStorage.getItem(key) === '1'; } catch { /* Storage may be disabled. */ }
     return {
-      shop: null, fitting: false, firstLantern: false, skipping: false, skipResult: '',
+      incoming: 0, shop: null, fitting: false, firstLantern: false, skipping: false, skipResult: '',
       houseCue: null, bookIcon: illustrations.profile, expanded: false, editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
       field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
   },
@@ -55,6 +56,8 @@ export const HomeField = !fieldBuild ? null : {
     action() { return this.t[this.busy ? 'homeArenaStarting' : this.arena.label]; }
   },
   watch: {
+    drawer: 'scheduleBell',
+    editing: 'scheduleBell',
     offerLantern(show) { this.field?.guide(!!show); },
     remountReady(ready) {
       if (ready) this.$emit('remount', this.restoreOpener);
@@ -65,6 +68,28 @@ export const HomeField = !fieldBuild ? null : {
     heroId() { this.failed = false; }
   },
   methods: {
+    updateBell(inbox) {
+      this.incoming = inbox.invitations.filter(item => item.incoming).length;
+    },
+    scheduleBell() {
+      this.readBell(true);
+    },
+    async readBell(defer = false) {
+      // The visible inbox owns its own refresh. Never poll both surfaces.
+      clearTimeout(this.bellTimer);
+      this.bellRequest = null;
+      if (document.hidden || this.drawer || this.editing || !this.state.sessionKey) return;
+      if (defer === true) {
+        this.bellTimer = setTimeout(this.readBell, 8000);
+        return;
+      }
+      const request = this.bellRequest = createMushroomGameApiClient(this.state.sessionKey).getRoute('friendChallenges');
+      try {
+        const inbox = await request;
+        if (this.bellRequest === request) this.updateBell(inbox);
+      } catch { /* The full inbox offers retry. Keep the last known count. */ }
+      if (this.bellRequest === request) this.scheduleBell();
+    },
     async skipLantern() {
       if (!this.offerLantern || this.skipping) return;
       const base = this.state.bootstrap.homeBase;
@@ -174,6 +199,8 @@ export const HomeField = !fieldBuild ? null : {
     // Keep the import itself behind a local Vite constant so ordinary builds emit no scene chunk.
     if (!import.meta.env.DEV && import.meta.env.MODE !== 'home-field-test' && import.meta.env.MODE !== 'closed-pilot') return;
     window.addEventListener('keydown', this.keyboard, true);
+    this.readBell();
+    document.addEventListener('visibilitychange', this.readBell);
     const host = this.$refs.stage;
     const controller = this.controller = new AbortController();
     const { signal } = controller;
@@ -234,6 +261,9 @@ export const HomeField = !fieldBuild ? null : {
   beforeUnmount() {
     if (this.editing) this.actions.setWindowOpen(false);
     this.controller?.abort();
+    document.removeEventListener('visibilitychange', this.readBell);
+    clearTimeout(this.bellTimer);
+    this.bellRequest = null;
     clearTimeout(this.timer);
     window.removeEventListener('keydown', this.keyboard, true);
     this.unsubscribe?.();
@@ -278,9 +308,10 @@ export const HomeField = !fieldBuild ? null : {
         </div>
         <div class="field-utilities">
           <button ref="notifications" class="field-menu field-bell" data-testid="field-notifications"
-            aria-controls="field-panel" aria-haspopup="dialog" :aria-label="t.notifications"
+            aria-controls="field-panel" aria-haspopup="dialog" :aria-label="incoming ? t.notifications + ' · ' + t.pendingChallenge : t.notifications"
             :aria-expanded="drawer === 'notifications'" :disabled="busy" @click="openDrawer('notifications')">
             <img :src="$options.notificationIcon" alt="" width="32" height="32">
+            <span class="bell-count" v-if="incoming">{{ incoming }}</span>
           </button>
           <button ref="menu" class="field-menu" aria-controls="field-panel" data-testid="field-menu" aria-haspopup="dialog"
             :aria-label="t.fieldMenu" :aria-expanded="drawer === 'menu'" :disabled="busy"

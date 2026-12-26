@@ -37,6 +37,18 @@
   min-height: 2.6em;
   text-wrap: balance;
 }
+.field-panel .squad-note[role=alert] { color: var(--honey); }
+.field-panel[data-page=skins] .squad-lead .forest-portrait {
+  justify-self: center;
+  height: min(60cqw, 38dvh);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+}
+/* Match the catalog crop for the photo series. */
+.field-panel .squad-skins img[data-portrait="1"] { object-position: center 33%; }
 .field-panel .squad-skins { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .field-panel:is([data-page=squad],[data-page=skins]) button {
   font: 800 .9375rem/1.2 'Woodland Nunito', Arial, sans-serif;

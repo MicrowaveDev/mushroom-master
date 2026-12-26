@@ -271,7 +271,7 @@ export const FieldWindow = {
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
           :get-artifact="getArtifact"
-          @topup="topup" @shop="origin => open('shop', origin)" @preview="(origin, entry) => open('preview',origin,entry)"
+          @topup="topup" @shop="(origin, entry) => open('shop', origin, entry)" @preview="(origin, entry) => open('preview',origin,entry)"
           @checkout="(origin, entry) => open('checkout', origin, entry)"
           @skins="(id, origin) => open('skins', origin, id)"
           @back="back" />

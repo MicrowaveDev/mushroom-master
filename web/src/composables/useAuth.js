@@ -132,7 +132,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     const preferredLang = readPreferredLanguage();
     state.lang = preferredLang || serverLang;
     if (preferredLang && preferredLang !== serverLang && state.sessionKey) {
-      persistPreferredLanguage(state.sessionKey, preferredLang, state.bootstrap.settings).catch(() => {});
+      persistPreferredLanguage(state.sessionKey, preferredLang).catch(() => {});
     }
     // bootstrap.loadout / bootstrap.shopState are always null after the
     // 2026-04-13 legacy deletion. The active run's grid is hydrated below
@@ -398,16 +398,12 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     return json;
   }
 
-  async function persistPreferredLanguage(sessionKey = state.sessionKey, lang = state.lang, settings = state.bootstrap?.settings || {}) {
+  async function persistPreferredLanguage(sessionKey = state.sessionKey, lang = state.lang) {
     if (!sessionKey) return;
     const preferredLang = writePreferredLanguage(lang);
-    await gameApi(sessionKey).postRoute('settings', {}, {
-      lang: preferredLang,
-      reducedMotion: settings.reducedMotion || false,
-      battleSpeed: settings.battleSpeed || '1x',
-      replaySpeed: settings.replaySpeed || 2
-    });
-    state.lang = preferredLang;
+    // The settings endpoint preserves omitted fields. Never include a form draft here.
+    await gameApi(sessionKey).postRoute('settings', {}, { lang: preferredLang });
+    if (ownsSession(sessionKey) && state.bootstrap) state.bootstrap.settings.lang = preferredLang;
   }
 
   function pollTelegramAuthCode(privateCode, attempt = 0) {
@@ -528,7 +524,9 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
    *
    * Spec: docs/user-flows.md Flow A Step 3.
    */
-  async function saveCharacter(mushroomId) {
+  async function saveCharacter(mushroomId, { inlineFeedback = false } = {}) {
+    const session = state.sessionKey;
+    const revision = bootstrapRevision;
     try {
       const wasFirstPick = !state.bootstrap?.activeMushroomId;
       const api = gameApi();
@@ -540,27 +538,39 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       // here briefly re-renders the character list between the click and the
       // round-1 prep redirect, which reads as a route flicker.
       if (wasFirstPick) return { wasFirstPick };
-      if (!await refreshBootstrap()) return { wasFirstPick, failed: true };
+      if (inlineFeedback) {
+        const bootstrap = await api.getRoute('bootstrap');
+        if (!ownsSession(session) || revision !== bootstrapRevision || state.screen !== 'home') {
+          return { wasFirstPick, failed: true };
+        }
+        applyBootstrapData(bootstrap);
+      } else if (!await refreshBootstrap()) return { wasFirstPick, failed: true };
       return { wasFirstPick };
     } catch (error) {
-      state.error = error.message || 'Could not save character';
+      if (!inlineFeedback) state.error = error.message || 'Could not save character';
       return { wasFirstPick: false, failed: true };
     }
   }
 
-  async function saveSettings({ refresh = true } = {}) {
+  async function saveSettings({ refresh = true, settings = state.bootstrap.settings } = {}) {
+    const session = state.sessionKey;
     try {
       writePreferredLanguage(state.lang);
-      await gameApi().postRoute('settings', {}, {
+      const payload = {
         lang: state.lang,
-        reducedMotion: state.bootstrap.settings.reducedMotion,
-        battleSpeed: state.bootstrap.settings.battleSpeed,
-        replaySpeed: state.bootstrap.settings.replaySpeed,
-        tutorial: state.bootstrap.settings.tutorial
-      });
-      if (refresh) await refreshBootstrap();
+        reducedMotion: settings.reducedMotion,
+        battleSpeed: settings.battleSpeed,
+        replaySpeed: settings.replaySpeed,
+        tutorial: settings.tutorial
+      };
+      await gameApi().postRoute('settings', {}, payload);
+      if (refresh) return await refreshBootstrap();
+      if (!ownsSession(session) || !state.bootstrap) return false;
+      Object.assign(state.bootstrap.settings, payload);
+      return true;
     } catch (error) {
-      state.error = error.message || 'Could not save settings';
+      if (refresh) state.error = error.message || 'Could not save settings';
+      return false;
     }
   }
 

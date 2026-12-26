@@ -7,9 +7,10 @@ import {
 export const SettingsScreen = {
   name: 'MushroomSettingsScreen',
   components: { CoreSettingsScreen },
-  props: ['state', 't', 'saving'],
+  props: ['state', 't', 'saving', 'draft'],
   emits: ['save-settings'],
   computed: {
+    settings() { return this.draft || this.state.bootstrap.settings; },
     labels() {
       return {
         title: this.t.settings,
@@ -32,27 +33,27 @@ export const SettingsScreen = {
       this.state.lang = value;
     },
     updateReducedMotion(value) {
-      this.state.bootstrap.settings.reducedMotion = value;
+      this.settings.reducedMotion = value;
     },
     updateBattleSpeed(value) {
-      this.state.bootstrap.settings.battleSpeed = value;
+      this.settings.battleSpeed = value;
     },
     updateMobileActionsMode(value) {
       this.state.mobileHomeActionsMode = value;
     },
     updateTutorialReplay(value) {
-      const current = normalizeTutorialPreferences(this.state.bootstrap.settings.tutorial);
-      this.state.bootstrap.settings.tutorial = value
+      const current = normalizeTutorialPreferences(this.settings.tutorial);
+      this.settings.tutorial = value
         ? scheduleTutorialReplay(current)
         : { ...current, replayPending: false };
     }
   },
   template: `
     <core-settings-screen :saving="saving"
-      :settings="state.bootstrap.settings"
+      :settings="settings"
       :locale="state.lang"
       :mobile-actions-mode="state.mobileHomeActionsMode"
-      :tutorial-replay-pending="Boolean(state.bootstrap.settings.tutorial?.replayPending)"
+      :tutorial-replay-pending="Boolean(settings.tutorial?.replayPending)"
       :labels="labels"
       @update:locale="updateLocale"
       @update:reduced-motion="updateReducedMotion"

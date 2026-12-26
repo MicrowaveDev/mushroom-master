@@ -4,7 +4,7 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const folder = path.join(repoRoot, '.agent/tasks/home-field-h6/raw/frames');
+const folder = process.env.COMMUNITY_CAPTURE_DIR || path.join(repoRoot, '.agent/tasks/home-field-h6/raw/frames');
 const inbox = '/api/friends/challenges';
 const tab = (page, key) => page.locator('[data-tab="' + key + '"]');
 
@@ -112,6 +112,9 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
       const invite = () => call(b,inbox,'POST',{friendPlayerId:a.player.id});
       const first = await invite();
       await home(page);
+      await expect(page.locator('.bell-count')).toHaveText('1');
+      await page.waitForFunction(() => document.querySelector('[data-testid=home-field-stage]').fieldGame.scene.scenes[0].children.getByName('player').alpha === 1);
+      await captureScreenshot(page, folder, width+'-incoming-bell.png', { description:'Challenge on entry', fullPage:false });
       for (const lang of ['ru','en']) {
         const prefix = width+'-'+lang+'-';
         await open(page,'friends');
@@ -121,6 +124,8 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         const own = lang === 'ru' ? 'Мой код' : 'My code';
         const other = lang === 'ru' ? 'Код друга' : 'Friend code';
         await expect(page.locator('.grove-own')).toHaveText(own);
+        await expect(page.locator('.friend-roster-entry span')).toBeHidden();
+        await expect(page.locator('.friends-panel + .panel h3')).toHaveText(lang === 'ru' ? 'Друзья' : 'Friends');
         await expect(page.locator('.friends-code-pill')).toHaveAccessibleName(new RegExp(own + ' ' + ownCode));
         await expect(page.locator('.friends-code-label')).toHaveText(other);
         await expect(page.locator('.friends-add-input')).toHaveAccessibleName(other);
@@ -132,6 +137,7 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         await expect(page.locator('.leaderboard-row[aria-current]')).toContainText('Cedar');
         await expect(page.locator('.leaderboard-row[aria-current]')).toContainText('1000');
         await expect(page.locator('.grove-player')).toHaveCount(0);
+        await expect(page.locator('.grove-ranking span')).toHaveText(lang === 'ru' ? 'Очки' : 'Points');
         await shot(page,prefix+'rank');
         await click(tab(page,'notifications'));
         await expect(accept).toBeEnabled();
@@ -152,6 +158,7 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
           await page.route('**/api/settings', route => route.abort(), {times:1});
           await click(page.locator('.setting-save'));
           await expect(page.locator('dialog [role=alert]')).toContainText('Не удалось сохранить');
+          await expect(page.locator('.setting-save')).toHaveText('Повторить');
           await selects.first().selectOption('en');
           await toggles.first().check();
           await toggles.last().check();
@@ -269,4 +276,97 @@ test('[Req 1-G, 8-A] another fighter owns the challenge, keep selection and expl
   expect(current.activeMushroomId).toBe('thalla');
   expect(current.activeGameRun).toBeNull();
   expect(current.activeGameRuns.map(entry => entry.id)).toEqual([run.id]);
+});
+
+test('[Req 15-I] language persists independently from a settings draft and failed save', async ({page,request}) => {
+  await page.setViewportSize({width:375,height:667});
+  await resetDevDb(request);
+  const a = await createSession(request, {});
+  const call = (...args) => api(request, a.sessionKey, ...args);
+  await call('/api/active-character','PUT',{mushroomId:'thalla'});
+  await login(page,a.sessionKey);
+  const language = page.locator('.setting-select').first();
+  const speed = page.locator('.setting-select').nth(1);
+  const toggles = page.locator('.setting-toggle input');
+  const save = page.locator('.setting-save');
+  const camera = () => page.getByTestId('home-field-stage').evaluate(host => {
+    const scene = host.fieldGame.scene.scenes[0];
+    return scene.view.project(scene.walk.foot);
+  });
+  const initial = (await call('/api/bootstrap')).settings;
+  for (const changeLanguage of [false,true]) {
+    await open(page,'settings');
+    await expect(speed).toHaveValue('1x');
+    await speed.selectOption('2x');
+    await toggles.first().check();
+    await toggles.last().check();
+    if (changeLanguage) {
+      const before = await camera();
+      const write = page.waitForResponse('**/api/settings');
+      await language.selectOption('en');
+      expect((await write).request().postDataJSON()).toEqual({ lang:'en' });
+      expect(await camera()).toEqual(before);
+      await expect(speed).toHaveValue('2x');
+      await shot(page,'375-en-draft');
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('field-settings')).toBeFocused();
+    await home(page);
+    expect((await call('/api/bootstrap')).settings).toEqual({ ...initial, lang:changeLanguage ? 'en':'ru' });
+  }
+  await open(page,'settings');
+  await expect(language).toHaveValue('en');
+  await expect(speed).toHaveValue('1x');
+  await expect(toggles.first()).not.toBeChecked();
+  await expect(toggles.last()).not.toBeChecked();
+  await speed.selectOption('2x');
+  await page.route('**/api/settings', route => route.abort(), {times:1});
+  await save.click();
+  await expect(save).toHaveText('Retry');
+  await expect(page.getByRole('alert')).toContainText('Could not save');
+  await expect(speed).toHaveValue('2x');
+  await save.click();
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  expect((await call('/api/bootstrap')).settings.battleSpeed).toBe('2x');
+});
+
+test('[Req 8-A, 8-F] a failed inbox refresh keeps the friend code and suspends acceptance', async ({page,request}) => {
+  await page.setViewportSize({width:375,height:667});
+  await resetDevDb(request);
+  const a = await createSession(request,{telegramId:6101,username:'cedar',name:'Cedar'});
+  const b = await createSession(request,{telegramId:6102,username:'moss',name:'Moss'});
+  for (const user of [a,b]) await api(request,user.sessionKey,'/api/active-character','PUT',{mushroomId:'thalla'});
+  const code = (await api(request,b.sessionKey,'/api/bootstrap')).player.friendCode;
+  await api(request,a.sessionKey,'/api/friends/add-by-code','POST',{friendCode:code});
+  await login(page,a.sessionKey);
+  const badge = page.locator('.bell-count');
+  await expect(badge).toHaveCount(0);
+  await api(request,b.sessionKey,inbox,'POST',{friendPlayerId:a.player.id});
+  await expect(badge).toHaveText('1',{timeout:12000});
+  await captureScreenshot(page, folder, '375-bell.png', { description:'New challenge received while walking', fullPage:false });
+  await open(page,'notifications');
+  const accept = page.locator('[data-accept]');
+  await expect(accept).toBeEnabled();
+  const invitation = await page.locator('.grove-invite').innerText();
+  await page.keyboard.press('Escape');
+  await open(page,'friends');
+  await expect(accept).toBeEnabled();
+  await expect(page.locator('.friend-roster-entry span')).toBeHidden();
+  const input = page.locator('.friends-add-input');
+  await input.fill('014');
+  await page.route('**'+inbox,route=>route.abort(),{times:1});
+  await expect(page.locator('.grove [role=alert]')).toBeVisible({timeout:12000});
+  await expect(input).toHaveValue('014');
+  await expect(input).toBeFocused();
+  await expect(accept).toBeDisabled();
+  await expect(page.locator('.friend-roster-entry')).toContainText('Moss');
+  await page.locator('.grove [role=alert] + button').click();
+  await expect(accept).toBeEnabled();
+  await expect(input).toHaveValue('014');
+  await tab(page,'notifications').click();
+  await expect(accept).toBeEnabled();
+  expect(await page.locator('.grove-invite').innerText()).toBe(invitation);
+  await page.locator('[data-decline]').click();
+  await expect(badge).toHaveCount(0);
+  await expect(page.locator('.home-empty-hint')).toContainText('Здесь появятся вызовы друзей');
 });

@@ -1,5 +1,4 @@
 import { skinName } from './skin-name.js';
-import { replayPortraitConfig } from '../replay-portrait-config.js';
 import { fieldMode } from './eligibility.js';
 import { squadCopy } from './squad-copy.js';
 if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
@@ -9,7 +8,7 @@ if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || impor
 export const FieldSquad = {
   name: 'FieldSquad',
   props: ['firstPick', 'state', 'page', 'actions', 't'],
-  emits: ['back', 'skins'],
+  emits: ['back', 'skins', 'shop'],
   data() {
     return { preview: this.page.entry || this.state.bootstrap.activeCharacterId, skin: null, pending: false, failed: false };
   },
@@ -25,6 +24,7 @@ export const FieldSquad = {
     equipped() { return this.progress.activePortrait || 'default'; },
     selected() { return this.skins.find(p => p.id === (this.skin ?? this.equipped)); },
     note() {
+      if (this.failed) return this.labels.failed;
       if (this.firstPick) return this.warning ? this.t.entryClassic : this.t.entryHint;
       if (this.current) return this.labels.hint;
       if (this.active) return this.labels.switchHint(this.active.name[this.state.lang], this.warning);
@@ -35,11 +35,21 @@ export const FieldSquad = {
     }
   },
   methods: {
-    replayPortraitConfig,
     skinName,
-    confirm() {
-      if (!this.current) this.actions.saveCharacter(this.hero.id);
-      if (!this.firstPick) this.$emit('back');
+    forSale(item) {
+      if (!item || item.unlocked || !item.purchaseAvailable || item.id === this.equipped) return false;
+      const price = item.price ?? item.cost;
+      return Number.isFinite(price) && price >= 0;
+    },
+    async confirm() {
+      if (this.pending) return;
+      if (this.current) return this.$emit('back');
+      this.failed = false;
+      this.pending = true;
+      const saved = await this.actions.saveCharacter(this.hero.id);
+      this.pending = false;
+      this.failed = !saved;
+      if (saved && !this.firstPick && this.$el?.isConnected) this.$emit('back');
     },
     async equip() {
       if (this.pending || !this.selected?.unlocked || this.selected.id === this.equipped) return;
@@ -56,7 +66,7 @@ export const FieldSquad = {
         <img class="forest-portrait" :key="hero.id + (selected?.path || '')"
           :src="selected?.path || progress.activePortraitUrl || hero.imagePath" :alt="hero.name[state.lang]">
         <div class="squad-summary" aria-live="polite">
-          <small v-if="!fitting" :class="{ 'squad-preview': !current }">{{ current ? labels.active : labels.preview }}</small>
+          <small v-if="!fitting" :class="{ 'squad-preview': !current }">{{ current ? labels.active : labels.viewing }}</small>
           <h3>{{ hero.name[state.lang] }}</h3>
           <template v-if="!fitting">
             <span>{{ labels.roles[hero.styleTag] }}</span>
@@ -77,30 +87,37 @@ export const FieldSquad = {
         <div class="squad-row" role="group" :aria-label="t.fieldSquad">
           <button v-for="h in roster" :key="h.id" class="squad-face" :data-testid="'squad-' + h.id"
             :aria-pressed="hero.id === h.id" :aria-current="h.id === state.bootstrap.activeCharacterId"
-            :title="h.name[state.lang]" :aria-label="h.name[state.lang]" @click="preview = h.id">
+            :title="h.name[state.lang]" :aria-label="h.name[state.lang]" :disabled="pending" @click="preview = h.id; failed = false">
             <span :class="h.id"><img :src="h.imagePath" alt=""></span>
             <b v-if="h.id === state.bootstrap.activeCharacterId" aria-hidden="true">✓</b>
           </button>
         </div>
-        <p class="squad-note" role="status">{{ note }}</p>
+        <p class="squad-note" :role="failed ? 'alert' : 'status'">{{ note }}</p>
         <div class="squad-actions">
           <button v-if="firstPick" @click="$emit('back')">{{ t.fieldBack }}</button>
-          <button v-else data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
-          <button class="squad-gold" data-testid="squad-confirm" @click="confirm">{{ firstPick ? t.entryStart : current ? labels.done : labels.choose }}</button>
+          <button v-else :disabled="pending" data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
+          <button class="squad-gold" data-testid="squad-confirm" :disabled="pending" @click="confirm">
+            {{ pending ? labels.choosing : failed ? t.fieldReload : firstPick ? t.entryStart : current ? labels.done : labels.choose }}
+          </button>
         </div>
       </template>
       <template v-else>
         <div class="squad-skins">
           <button v-for="p in skins" :key="p.id" :data-testid="'skin-' + p.id"
-            :aria-pressed="selected?.id === p.id" :disabled="!p.unlocked || pending" @click="skin = p.id; failed = false">
-            <img :src="p.path" :style="{ objectPosition: replayPortraitConfig(hero.id, p.id).imagePosition }" alt="">
-            {{ p.id === equipped ? labels.equipped : p.unlocked ? labels.owned : labels.locked }}
+            :aria-pressed="selected?.id === p.id" :disabled="pending || (!p.unlocked && !forSale(p))" @click="skin = p.id; failed = false">
+            <img :src="p.path" :data-portrait="p.id" alt="">
+            {{ p.id === equipped ? labels.equipped : p.unlocked ? labels.owned : forSale(p) ? labels.sale : labels.locked }}
             <span class="field-sr">{{ skinName(hero.id, p, state.lang) }}</span>
           </button>
         </div>
         <p v-if="failed" role="alert">{{ labels.retry }}</p>
-        <button class="squad-gold" data-testid="skin-equip" :disabled="pending || !selected?.unlocked || selected.id === equipped"
-          @click="equip">{{ pending ? t.loading : labels.equip }}</button>
+        <p v-else-if="selected" class="squad-note">{{ labels.portrait }}</p>
+        <button v-if="forSale(selected)" class="squad-gold" data-testid="skin-shop"
+          @click="$emit('shop', $event.currentTarget, { fighter: hero.id, skinId: selected.id })">
+          {{ labels.shop(selected.price ?? selected.cost) }}
+        </button>
+        <button v-else class="squad-gold" data-testid="skin-equip" :disabled="pending || !selected?.unlocked || selected.id === equipped"
+          @click="equip">{{ pending ? t.loading : selected?.id === equipped ? labels.equipped : labels.equip }}</button>
       </template>
     </template>
     <p v-else role="status">{{ t.fieldLoadFailed }}</p>

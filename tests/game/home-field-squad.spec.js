@@ -80,7 +80,7 @@ for (const [width, height] of [[348,620],[375,667],[390,844],[1280,900],[1440,90
         await expect(page.getByTestId('squad-thalla')).toHaveAttribute('aria-current','true');
         await expect(dialog.locator('.squad-face[aria-current=true] b')).toHaveText('✓');
         await expect(dialog.locator('.squad-face[aria-pressed=true]')).toHaveCount(1);
-        await expect(dialog.locator('.squad-lead small')).toHaveText(hero === active ? /Ваш боец|Your fighter/ : /Примерка|Preview/);
+        await expect(dialog.locator('.squad-lead small')).toHaveText(hero === active ? /Ваш боец|Your fighter/ : /Просмотр|Preview/);
         if (hero !== active) await expect(dialog.locator('.squad-note')).toContainText(active.name[lang]);
         await expect(dialog.locator('h3')).toHaveText(hero.name[lang]);
         await expect(dialog.locator('dd')).toHaveText(['health','attack','defense','speed'].map(k => String(hero.baseStats[k])));
@@ -121,7 +121,7 @@ for (const [width, height] of [[348,620],[375,667],[390,844],[1280,900],[1440,90
         for (const variant of variants) {
           const option = page.getByTestId('skin-' + variant.id);
           await expect(option).toBeVisible();
-          if (variant.unlocked) {
+          if (variant.unlocked || variant.purchaseAvailable) {
             await expect(option).toBeEnabled();
           } else {
             await expect(option).toBeDisabled();
@@ -237,7 +237,7 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     await expect(tile).toContainText(lang === 'ru' ? 'В наличии' : 'Owned');
     await expect(tile).toHaveAttribute('aria-current','false');
     await tile.click();
-    const view = page.locator('.skin-command .catalog-view');
+    const view = page.locator('.skin-line .catalog-view');
     await view.click();
     await expect(page.locator('.catalog-preview [data-testid=skin-action]')).toHaveText(/Надеть|Equip/);
     await expect(page.getByRole('dialog')).toHaveCount(1);
@@ -252,10 +252,11 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     const skins = page.getByTestId('squad-skins');
     const equip = page.getByTestId('skin-equip');
     await skins.click();
-    await expect(page.locator('.squad-skins button:disabled').first()).toBeVisible();
+    const unavailable = bought.portraits.filter(p => !p.unlocked && !p.purchaseAvailable);
+    await expect(page.locator('.squad-skins button:disabled')).toHaveCount(unavailable.length);
     await page.getByTestId('skin-'+target.id).click();
     await expect(equip).toBeEnabled();
-    await expect(page.locator('.squad-skins button:disabled')).toHaveCount(1);
+    await expect(page.locator('.squad-skins button:disabled')).toHaveCount(unavailable.length);
     await expect(equip).toBeInViewport({ratio:1});
     await shot(page,width+'-skins','Thalla · owned preview, equipped default and locked skin');
     await page.goBack();
@@ -329,3 +330,63 @@ test('[Req 14-F/15-M] no skins available, cancel without writing', async ({page,
   await expect(page.getByTestId('field-squad')).toBeFocused();
   expect(writes).toEqual([]);
 });
+
+for (const [width, height, lang] of [[375,667,'ru'], [1280,800,'en']]) {
+  test('[Req 15-J/M, 14-F] local fighter retry and skin shop entry ' + width, async ({ page, request }) => {
+    await page.setViewportSize({ width, height });
+    const { call, writes } = await seed(page, request, lang);
+    const target = (await call('/api/bootstrap')).progression.thalla.portraits.find(p => !p.unlocked && p.purchaseAvailable);
+    const confirm = page.getByTestId('squad-confirm');
+    const skin = page.getByTestId('skin-' + target.id);
+    const shop = page.getByTestId('skin-shop');
+    await open(page);
+    await page.getByTestId('squad-skins').click();
+    await skin.click();
+    await expect(shop).toHaveText((lang === 'ru' ? 'В магазин · ' : 'Go to shop · ') + (target.price ?? target.cost) + (lang === 'ru' ? ' спор' : ' spores'));
+    await expect(shop).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('[data-page=skins] .forest-portrait')).toHaveAttribute('src',target.path);
+    await shot(page, width+'-sale', 'Fitting the selected portrait before opening the shop');
+    await shop.click();
+    await expect(page.locator('[data-page=shop] [data-skin="'+target.id+'"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(shop).toBeFocused();
+    await expect(skin).toHaveAttribute('aria-pressed','true');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('squad-skins')).toBeFocused();
+    expect(writes).toEqual([]);
+
+    await page.getByTestId('squad-lomie').click();
+    for (const leave of [false, true]) {
+      let release;
+      const wait = new Promise(resolve => { release = resolve; });
+      await page.route('**/api/active-character', async route => {
+        await wait;
+        await route.fulfill({ status: 500, json: { success: false, error: 'server rejection' } });
+      }, { times: 1 });
+      const response = page.waitForResponse('**/api/active-character');
+      try {
+        await confirm.evaluate(el => { el.click(); el.click(); });
+        await expect(confirm).toHaveText(lang === 'ru' ? 'Выбираем…' : 'Selecting…');
+        await expect(confirm).toBeDisabled();
+        if (leave) {
+          await page.keyboard.press('Escape');
+          await page.getByTestId('field-menu').click();
+          await page.getByTestId('field-friends').click();
+          await expect(page.locator('.friends-add-input')).toBeVisible();
+        } else await shot(page, width+'-selecting', 'Fighter selection awaiting server confirmation');
+      } finally { release(); }
+      await response;
+      if (!leave) {
+        await expect(confirm).toHaveText(lang === 'ru' ? 'Повторить' : 'Retry');
+        await expect(page.locator('.squad-note')).toHaveAttribute('role','alert');
+        await expect(page.getByTestId('squad-lomie')).toHaveAttribute('aria-pressed','true');
+        await expect(page.getByTestId('squad-thalla')).toHaveAttribute('aria-current','true');
+        await shot(page, width+'-retry', 'Local fighter selection failure preserves current hero and preview');
+      }
+    }
+    expect(writes).toEqual(['/api/active-character','/api/active-character']);
+    expect((await call('/api/bootstrap')).activeMushroomId).toBe('thalla');
+    await expect(page.locator('dialog [role=alert]')).toHaveCount(0);
+    await shot(page, width+'-after-failure', 'Friends after leaving a pending fighter selection');
+  });
+}
