@@ -140,6 +140,7 @@ const App = {
       classicHome: false,
       error: '',
       screen: startParams.screen || 'auth',
+      profilePlayerId: startParams.profilePlayerId,
       telegramGameContext,
       lang: readPreferredLanguage() || 'ru',
       builderItems: [],
@@ -602,6 +603,8 @@ const App = {
         await social.openChallenge(startParams.challenge, options);
       } else if (startParams.screen === 'game-run' && state.gameRun?.id === startParams.gameRunId) {
         gs.goTo('prep', {}, routeOptions);
+      } else if (startParams.screen === 'profile') {
+        gs.goTo('profile', { profilePlayerId: startParams.profilePlayerId }, routeOptions);
       } else if (startParams.screen) {
         // Back from the workshop bypasses the recap's full bootstrap. Keep
         // Continue usable while the earned balances and plot access catch up.
@@ -1237,7 +1240,7 @@ const App = {
           :state="state" :t="t" :get-artifact="getArtifact"
         />
 
-        <profile-screen v-else-if="state.screen === 'profile'" :state="state" :t="t" :get-mushroom="getMushroom" :portrait-position="portraitPosition" />
+        <profile-screen v-else-if="state.screen === 'profile'" :target="state.profilePlayerId" @home="goTo('home')" :state="state" :t="t" :get-mushroom="getMushroom" :portrait-position="portraitPosition" />
 
         <settings-screen v-else-if="state.screen === 'settings'" :state="state" :t="t" @save-settings="saveSettings" />
 

@@ -66,6 +66,11 @@
   .mushroom-prep-screen .container-item-copy { min-width: 0; }
 }
 
+.route-loading-card.profile-unavailable {
+  background: var(--surface, #fffbf4);
+  padding: 24px;
+}
+
 [data-testid="bootstrap-failure"] .route-loading-card { padding: 24px; gap: 12px; }
 [data-testid="bootstrap-failure"] button { width: 100%; min-height: 46px; }
 [data-testid="bootstrap-failure"]:not(.entry) button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }

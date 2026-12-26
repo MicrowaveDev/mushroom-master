@@ -111,6 +111,63 @@ for (const pilot of [false, true]) {
       expect(writes).toEqual(Array(2).fill('/api' + path + '/refresh-shop'));
     });
 
+    test('[Req 8-A, 15-B] unavailable shared profile preserves the recipient’s active run', async ({ page, request }) => {
+      const sender = await player(request, 9706, 'pine');
+      const receiver = await player(request, 9707, 'birch');
+      const link = '/profile/' + (await sender.call('/api/bootstrap')).player.friendCode;
+      const run = await receiver.call('/api/game-run/start', 'POST', { mode: 'solo' });
+      const { player: recipient, activeGameRun } = await receiver.call('/api/bootstrap');
+      if (pilot) await receiver.call('/api/settings', 'POST', { lang: 'en' });
+      await login(page, receiver, pilot);
+      const path = '/game-run/' + run.id;
+      await page.goto(path);
+      await waitForPrepReady(page);
+      const reads = [];
+      page.on('request', r => {
+        const url = new URL(r.url());
+        if (/^\/api\/(bootstrap|profile)/.test(url.pathname)) {
+          reads.push([url.pathname + url.search, r.headers()['x-session-key'] === receiver.sessionKey]);
+        }
+      });
+      const notice = page.getByTestId('profile-unavailable');
+      const exit = page.getByTestId('profile-home');
+      await page.goto(link);
+      for (const [size, width, height] of [['mobile', 375, 667], ['desktop', 1280, 800]]) {
+        await page.setViewportSize({ width, height });
+        if (size === 'desktop') await page.reload();
+        await expect(notice.getByRole('status')).toHaveText(pilot
+          ? 'Other players’ profiles are currently unavailable' : 'Профили других игроков пока недоступны');
+        await expect(page).toHaveURL(link);
+        await expect(page.locator('.profile-header, .profile-share-btn')).toHaveCount(0);
+        await expect(exit).toHaveText(pilot ? 'Home' : 'Домой');
+        await expect(exit).toBeInViewport({ ratio: 1 });
+        await assertNoHorizontalOverflow(page);
+        await captureScreenshot(page, 'tmp/port-profile', mode + '-' + size + '.png', {
+          fullPage: false, description: mode + ' shared profile unavailable, return Home'
+        });
+      }
+      expect(reads).toEqual([['/api/bootstrap', true], ['/api/bootstrap', true]]);
+      await page.goBack();
+      await expect(page).toHaveURL(path);
+      await waitForPrepReady(page);
+      await page.goForward();
+      await expect(notice).toBeVisible();
+      await exit.press('Enter');
+      await expect(homeView(page)).toBeVisible();
+      await expect(page).toHaveURL(home);
+      await page.goBack();
+      await expect(notice).toBeVisible();
+      await expect(page).toHaveURL(link);
+      await exit.tap();
+      await expect(homeView(page)).toBeVisible();
+      await page.goto('/profile');
+      await expect(page.locator('.profile-header')).toContainText('#' + recipient.friendCode);
+      await expect(page).toHaveURL('/profile/' + recipient.friendCode);
+      const current = (await receiver.call('/api/bootstrap')).activeGameRun;
+      expect(current.id).toBe(run.id);
+      expect(current.player.coins).toBe(activeGameRun.player.coins);
+    });
+
     test('[Req 8-A, 15-B] profile share and incoming challenge links', async ({ page, request, browser, baseURL }) => {
       const sender = await player(request, 9703, 'pine');
       const receiver = await player(request, 9704, 'birch');
@@ -143,12 +200,8 @@ for (const pilot of [false, true]) {
         await peer.goto(home);
         await expect(homeView(peer)).toBeVisible();
         await peer.goto(shared);
-        await expect(peer.locator('.profile-header')).toBeVisible();
-        // The standalone profile only has the signed-in player's private bootstrap.
-        // Track the missing public destination separately from the account isolation check.
-        const recipient = (await receiver.call('/api/bootstrap')).player;
-        await expect(peer.locator('.profile-header')).toContainText('#' + recipient.friendCode);
-        await expect(peer).toHaveURL('/profile/' + recipient.friendCode);
+        await expect(peer.getByTestId('profile-unavailable')).toBeVisible();
+        await expect(peer).toHaveURL(shared);
         await peer.goBack();
         await expect(peer).toHaveURL(home);
         await expect(homeView(peer)).toBeVisible();

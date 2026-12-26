@@ -186,6 +186,7 @@ export function useGameState(state, options = {}) {
   function goTo(screen, extra = {}, options = {}) {
     const applyScreenChange = () => {
       state.screen = screen;
+      state.profilePlayerId = screen === 'profile' ? extra.profilePlayerId || null : null;
       state.menuOpen = false;
       // When entering prep with an active game run, bind the URL to
       // /game-run/:id so the tab is bookmarkable and shareable (§2.7).

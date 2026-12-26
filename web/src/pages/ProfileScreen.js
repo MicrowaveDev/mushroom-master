@@ -5,8 +5,15 @@ import { getSeasonProgressSummary } from '../../../app/shared/season-levels.js';
 export const ProfileScreen = {
   name: 'ProfileScreen',
   components: { CoreProfileScreen },
-  props: ['state', 't', 'getMushroom', 'portraitPosition'],
+  props: ['state', 't', 'getMushroom', 'portraitPosition', 'target'],
+  emits: ['home'],
   computed: {
+    ownProfile() {
+      // Only the signed-in player's profile is available in Mushroom.
+      const player = this.state.bootstrap?.player;
+      return !this.target || [player?.friendCode, player?.username, player?.id]
+        .some(value => value != null && String(value) === this.target);
+    },
     seasonSummary() {
       const season = this.state.bootstrap?.season || {};
       return getSeasonProgressSummary(
@@ -35,7 +42,13 @@ export const ProfileScreen = {
     }
   },
   template: `
-    <CoreProfileScreen
+    <section v-if="!ownProfile" class="route-loading-screen" data-testid="profile-unavailable">
+      <div class="panel route-loading-card profile-unavailable">
+        <h2 role="status">{{ t.profileUnavailable }}</h2>
+        <button class="primary" data-testid="profile-home" @click="$emit('home')">{{ t.home }}</button>
+      </div>
+    </section>
+    <CoreProfileScreen v-else
       :state="state"
       :t="t"
       :get-character="getCharacter"

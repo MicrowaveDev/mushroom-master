@@ -810,6 +810,11 @@ Step 4: Run Complete (run ended, Classic layout)
 ```
 Step 5: Achievement Journal
   Screen: profile → ProfileScreen.js
+  Shared link (Classic and pilot, signed in):
+    - /profile and the player's own link show their profile.
+    - Another player's link keeps its URL through reload and shows a localized
+      unavailable notice and Home action instead of a roster or share button.
+    - Browser Back returns to the previous screen without resetting an active run.
   Above the fold (mobile):
     - Season identity card with current level, total points, progress bar, and next-level text
     - Achievement Journal heading
