@@ -1,7 +1,7 @@
 {
   "task": "BASE-11",
   "base": "1ab2cf4",
-  "scope": "Local model only, pending independent review",
+  "scope": "Local model only, independent review passed on 50628d4",
   "commands": ["node .agent/tasks/base-11/render.mjs", "node .agent/tasks/base-11/gallery.mjs"],
   "criteria": {
     "AC1": {"status":"PASS","proof":["layouts.js","raw/routes.json","evidence.md"],"occupied":[7,10],"blocked":[6,9]},
