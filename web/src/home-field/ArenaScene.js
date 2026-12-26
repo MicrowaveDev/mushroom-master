@@ -1,15 +1,29 @@
+import { fxFor, taggedEffects } from './duel/feedback.js';
 import { artifactBitmapPath } from '../artifacts/render.js';
 
 export default {
   name: 'ArenaScene',
   inject: ['replayView'],
-  props: ['sheets', 'event', 'speech', 'motion', 'delay', 'groups', 'pendingStuns'],
+  props: ['sheets', 'event', 'speech', 'motion', 'delay', 'groups'],
   computed: {
     bonuses() { return { left: this.items('left'), right: this.items('right') }; },
     hit() { return this.event?.type === 'action' ? this.event : null; },
-    stun() { return this.hit?.stunned && this.hit.state?.[this.hit.targetSide]?.currentHealth > 0; }
+    effects() { return taggedEffects(this.event, this.replayView.state.lang); },
+    quote() {
+      return this.speech?.parts?.find(part => part.kind === 'action')?.text || this.speech?.narration;
+    }
   },
   methods: {
+    active(side) {
+      return this.motion === 'full' ? fxFor(this.event, side, this.effects).join(' ') : '';
+    },
+    effectText(side) {
+      return [...new Set(this.effects.filter(tag => tag.targetSide === side).map(tag => tag.label))].join(' · ');
+    },
+    stunned(side) {
+      const state = this.event?.state?.[side];
+      return state?.currentHealth > 0 && state.stunned === true;
+    },
     spriteStyle(sheet) {
       return { backgroundImage: 'url("' + sheet.src + '")' };
     },
@@ -17,7 +31,9 @@ export default {
       return this.groups.filter(group => (group.key === 'armor' ? this.hit.targetSide : this.hit.actorSide) === side)
         .flatMap(group => group.items.map(item => ({
           icon: artifactBitmapPath(this.replayView.getArtifact(item.artifactId)),
-          name: item.name, text: group.label + ' +' + item.value + (group.key === 'stunChance' ? '%' : '')
+          name: item.name,
+          text: (group.key === 'stunChance' ? (this.replayView.state.lang === 'ru' ? 'Шанс' : 'Chance') : group.label) +
+            ' +' + item.value + (group.key === 'stunChance' ? '%' : '')
         })));
     }
   },
@@ -25,9 +41,10 @@ export default {
     <div class="arena-scene" :data-motion="motion" :style="{ '--duration': delay + 'ms' }">
       <div v-for="side in ['left','right']" :key="side" class="arena-lane" :data-side="side"
         :data-action="hit ? (hit.actorSide === side ? 'attack' : hit.blockedDamage ? 'guard' : 'recoil') : 'idle'">
+        <div class="arena-tags" v-if="effectText(side)">{{ effectText(side) }}</div>
         <div class="arena-talk">
-          <span v-if="speech?.side === side" class="arena-quote">{{ speech.narration }}</span>
-          <strong v-if="pendingStuns.includes(side) || (hit?.targetSide === side && stun)">{{ replayView.t.artifactFamily_stun }}</strong>
+          <span v-if="speech?.side === side" class="arena-quote">{{ quote }}</span>
+          <strong v-if="stunned(side)">{{ replayView.t.artifactFamily_stun }}</strong>
         </div>
         <div class="arena-bonuses">
           <span v-for="(item,i) in bonuses[side].slice(0,2)" :key="i">
@@ -36,7 +53,37 @@ export default {
           <b v-if="bonuses[side].length > 2">+{{ bonuses[side].length - 2 }}</b>
         </div>
         <strong v-if="hit?.targetSide === side" class="arena-loss">{{ side === 'right' ? '→' : '←' }} −{{ hit.damage }}</strong>
-        <div class="arena-actor"><div class="arena-sprite" :style="spriteStyle(sheets[side])"></div></div>
+        <div class="arena-actor">
+          <div class="arena-sprite" :style="spriteStyle(sheets[side])"></div>
+          <svg :data-active="active(side)" class="arena-fx" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <g data-fx="guard">
+              <path d="M25 14 Q-12 52 24 93 Q1 54 25 14Z" fill="#40cfe5" stroke="#55e4f6" stroke-width="2"/>
+              <path d="M26 13 Q-5 53 24 93 Q3 54 26 13Z" fill="#f3ffff"/>
+            </g>
+            <g data-fx="contact">
+              <path d="M4 50 -11 29 7 45 15 34 12 49 29 45 14 56 26 73 9 64 1 83 0 65 -21 71 -5 57 -19 48Z" fill="#ffb448" stroke="#fff094" stroke-width="1.5"/>
+              <path d="M5 51 -3 39 8 51 18 49 11 56 16 65 6 60 2 70 2 60 -10 64 1 55 -7 52Z" fill="#fffdf3"/>
+            </g>
+            <g data-fx="burn" fill="#ff7a28" stroke="#ae3717" stroke-width="1">
+              <path d="M87 71Q77 68 84 54L85 59Q91 53 88 43Q107 66 87 71Z"/>
+              <path d="M87 69Q83 65 90 55Q97 67 87 69Z" fill="#fff891" stroke="none"/>
+              <path d="M100 48Q94 45 103 34Q107 46 100 48ZM73 58Q69 53 76 48Q79 55 73 58Z" fill="#ffb53b"/>
+              <path d="M80 38l3-6 2 6-3 3ZM96 25l2-5 2 5-2 2Z" fill="#fff4a8" stroke="#ff972c"/>
+            </g>
+            <g data-fx="freeze" stroke-linejoin="round">
+              <path d="M17 91L8 68 20 73 24 56 32 70 30 88 42 79 38 96ZM61 96L66 82 71 87 77 65 82 82 94 74 87 93Z" fill="#69cafa" stroke="#275f92" stroke-width="2"/>
+              <path d="M9 69L19 75 22 88ZM24 57L31 70 23 75ZM29 90L41 80 37 94ZM71 90L77 66 78 82ZM81 90L93 75 87 89Z" fill="#efffff"/>
+              <path d="M15 54l2-5 2 5-2 4ZM84 62l3-6 2 6-2 4Z" fill="#dbffff"/>
+              <path d="M15 92Q46 102 87 93" stroke="#a1efff" fill="none" stroke-width="2"/>
+            </g>
+            <g data-fx="biostasis" fill="none" stroke-linecap="round">
+              <path d="M19 71C-4 90 87 93 86 74 M83 69C106 89 12 103 15 81" stroke="#74448e" stroke-width="4"/>
+              <path d="M19 71C-4 90 87 93 86 74" stroke="#ffd5fa" stroke-width="2"/>
+              <path d="M83 69C106 89 12 103 15 81" stroke="#efd6ff" stroke-width="2"/>
+              <path d="M33 87l3-5 3 5-3 4ZM69 86l3-6 3 6-3 4Z" fill="#fff9f9"/>
+            </g>
+          </svg>
+        </div>
       </div>
     </div>
   `

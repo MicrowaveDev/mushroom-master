@@ -1,3 +1,4 @@
+import { breakdown } from './duel/feedback.js';
 import ArenaScene from './ArenaScene.js';
 import { replayContributions } from '../replay/contributions.js';
 import { useReplay } from '../composables/useReplay.js';
@@ -134,6 +135,9 @@ export default {
         id => getMushroom(id)?.active?.name?.[state.lang], state.lang).logText;
     },
     summary(row) { return row && describe(row, this.names, this.replayView.state.lang === 'ru'); },
+    details(row) {
+      return breakdown(row, this.state.currentBattle, this.names, this.replayView.getArtifact, this.state.lang);
+    },
     toggle(name) {
       if (name === 'details') {
         if (this.panel === name) return this.closeDetails();
@@ -154,7 +158,7 @@ export default {
       <slot />
       <ArenaScene v-if="sheets" :key="state.currentBattle.id + '-' + state.replayIndex"
         :sheets="sheets" :event="replayView.activeEvent" :speech="replayView.activeSpeech"
-        :motion="motion" :delay="timing.delay" :groups="groups" :pending-stuns="pendingStuns" />
+        :motion="motion" :delay="timing.delay" :groups="groups" />
       <template v-else>
         <div v-for="side in ['left','right']" :key="side" class="arena-feedback" :data-side="side">
           <span v-if="strike?.targetSide === side" :key="logRows[0]?.replayIndex" class="arena-impact" aria-hidden="true">
@@ -169,10 +173,7 @@ export default {
         :aria-label="ru ? 'Разбор' : 'Details'">
         <strong>{{ summary(logRows[0]) }}</strong>
         <p v-if="strike">{{ narration(logRows[0]) }}</p>
-        <div v-for="group in groups" :key="group.key">
-          {{ names[group.key === 'armor' ? replayView.activeEvent.targetSide : replayView.activeEvent.actorSide] }} · {{ group.label }}
-          <span v-for="(item, i) in group.items" :key="i">{{ item.name }} +{{ item.value }}{{ group.key === 'stunChance' ? '%' : '' }} </span>
-        </div>
+        <div>{{ details(logRows[0]) }}</div>
       </section>
       <p v-if="finished" class="arena-event">{{ event }}</p>
       <button v-else class="arena-event" :title="playbackLabel" :aria-label="playbackLabel + ' · ' + event"
@@ -184,11 +185,13 @@ export default {
         <ol v-if="finished">
           <li v-for="row in logRows" :key="row.replayIndex">
             <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ narration(row) }}
+            <span v-if="sheets && row.type === 'action'" class="arena-log-details">{{ details(row) }}</span>
           </li>
         </ol>
         <button v-else v-for="row in logRows" :key="row.replayIndex" :aria-current="row.active"
           @click="select(row)">
           <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ narration(row) }}
+          <span v-if="sheets && row.type === 'action'" class="arena-log-details">{{ details(row) }}</span>
         </button>
       </section>
     </div>

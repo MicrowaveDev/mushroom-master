@@ -455,7 +455,7 @@ const sheetHashes = {
   thalla:'bee5ded74ddc60c2a793f6d33c0902b11d62128fd4a4dadd5cbd575896d5a38a',
   lomie:'51a991cb6b2c41c5791e9a484fbac40e081c4f2c00823f2676b197684b79ca7f'
 };
-async function duel(page, request) {
+async function duel(page, request, tagged=false) {
   const {call, route} = await solo(page,request);
   const {lastRound} = await call(route+'/ready','POST',{});
   const battle = await call('/api/battles/'+lastRound.battleId);
@@ -468,6 +468,11 @@ async function duel(page, request) {
     left:fighter('left','thalla','Хранитель туманной чащи','spore_needle'),
     right:fighter('right','lomie','Собиратель звёздной росы','bark_plate')
   };
+  if (tagged) {
+    const item=(artifactId,x,width=1,height=1)=>({artifactId,x,y:0,width,height});
+    snapshots.left.loadout.items=[item('burning_cap',0,2,2),item('reliquary_biostasis_seal',2)];
+    snapshots.right.loadout.items=[item('void_cocoon_spore',0,1,2),item('bark_plate',1)];
+  }
   const {events} = simulateBattle(snapshots,'seed-0');
   Object.assign(battle,{snapshots,events});
   await page.route('**/api/battles/*', r=>r.fulfill({json:{success:true,data:battle}}));
@@ -673,4 +678,68 @@ test('[Req 12-B, 13-E] ARENA-2 actual challenge uses equipped default portraits'
   await expect(page.locator('.arena-scene')).toBeVisible();
   await page.locator('.arena-event').tap();
   await shot(page,'duel-live');
+});
+
+test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacker',async({page,request})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const battle=await duel(page,request,true);
+  const scene=page.locator('.arena-scene');
+  const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
+  await page.clock.runFor(ms*2);
+  expect(battle.events[2]).toMatchObject({damage:6,blockedDamage:13,actorSide:'left',targetSide:'right'});
+  const lane=side=>scene.locator('.arena-lane[data-side='+side+']');
+  await expect(lane('left').locator('.arena-tags')).toHaveText('Заморозка');
+  await expect(lane('right').locator('.arena-tags')).toHaveText('Ожог · Биостаз');
+  await expect(scene.locator('.arena-bonuses img')).toHaveCount(4);
+  if(ms>=450){
+    await expect(lane('left').locator('svg')).toHaveAttribute('data-active','freeze');
+    await expect(lane('right').locator('svg')).toHaveAttribute('data-active','contact guard burn biostasis');
+    await scene.evaluate((el,time)=>{
+      for(const animation of el.getAnimations({subtree:true})){
+        animation.pause();
+        animation.currentTime=time;
+      }
+    },ms*.58);
+    await expect(lane('left').locator('[data-fx=freeze]')).toHaveCSS('opacity','1');
+  }
+  for(const [width,height] of [[375,667],[320,568],[1280,800]]){
+    await page.setViewportSize({width,height});
+    await shot(page,'effects-'+width);
+    const loss=await scene.locator('.arena-loss').boundingBox();
+    const armor=await lane('right').locator('.arena-bonuses').boundingBox();
+    expect(loss.x+loss.width).toBeLessThanOrEqual(armor.x);
+    await expect(page.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
+  }
+  await page.setViewportSize({width:375,height:667});
+  await page.locator('.arena-details-toggle').tap();
+  await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
+  const details=page.locator('.arena-details');
+  await expect(details).toContainText('125 → 119 HP');
+  await expect(details).toContainText('Заморозка при блоке → Тхалла');
+  await expect(details).toContainText('Шанс оглушения +9%');
+  await page.locator('.arena-log-toggle').tap();
+  const log=page.locator('.arena-log button');
+  await expect(log).toHaveCount(3);
+  await expect(log.first()).toContainText('Заморозка при блоке → Тхалла');
+  await page.locator('.arena-log-toggle').tap();
+  await page.locator('.arena-event').tap();
+  await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
+  await page.clock.runFor(ms);
+  await expect(scene.locator('.arena-tags')).toHaveCount(0);
+  await page.clock.runFor(ms*25);
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','28');
+  await expect(lane('left').locator('.arena-talk strong')).toBeVisible();
+  await page.clock.runFor(ms);
+  await expect(lane('left').locator('.arena-talk strong')).toHaveCount(0);
+  await expect(lane('left').locator('.arena-quote')).toBeVisible();
+  await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
+
+  const repeated=battle.events[2].artifactAttribution.armor;
+  repeated.push({...repeated[1]});
+  await page.reload();
+  await expect(scene).toBeVisible();
+  await page.clock.runFor(ms*2);
+  await expect(lane('right').locator('.arena-bonuses b')).toHaveText('+1');
+  await page.locator('.arena-details-toggle').tap();
+  expect((await details.innerText()).match(/Кора-Пластина/g)).toHaveLength(2);
 });

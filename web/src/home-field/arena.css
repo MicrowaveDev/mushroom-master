@@ -424,20 +424,21 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   display: grid;
   grid-area: 2 / 1 / 3 / -1;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  align-content: end;
+  align-content: stretch;
   padding: 6px 0 clamp(10px,4dvh,40px);
   font: 800 .875rem/1.1 var(--woodland-copy);
 }
 .arena-lane {
   --dir: 1;
   display: grid;
-  grid-template-rows: 1fr auto var(--tile);
+  grid-template-rows: auto 1fr auto var(--tile);
+  grid-template-columns: minmax(0,1fr);
   align-items: end;
   justify-items: center;
   position: relative;
 }
 .arena-lane[data-side=right] { --dir: -1; }
-.arena-talk { text-align: center; padding: 0 4px 12px; overflow-wrap: anywhere; }
+.arena-talk { grid-row: 2; text-align: center; padding: 0 4px 12px; overflow-wrap: anywhere; }
 .arena-talk strong { display: block; color: #ffdcff; text-shadow: var(--outline); }
 .arena-quote {
   display: inline-block;
@@ -456,7 +457,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   border-top-color: var(--woodland-paper);
 }
 .arena-bonuses, .arena-loss {
-  grid-area: 2 / 1;
+  grid-area: 3 / 1;
   align-self: center;
   text-shadow: var(--outline);
   paint-order: stroke fill;
@@ -472,12 +473,12 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   font-size: .78rem;
   color: #fff2aa;
 }
-.arena-lane:has(.arena-loss) .arena-bonuses { justify-content: start; padding-inline: 5%; color: #acfff2; }
-.arena-lane[data-side=right]:has(.arena-loss) .arena-bonuses { justify-content: end; }
+.arena-lane:has(.arena-loss) .arena-bonuses { justify-content: start; width: calc(100% - 62px); justify-self: start; color: #acfff2; }
+.arena-lane[data-side=right]:has(.arena-loss) .arena-bonuses { justify-content: end; justify-self: end; }
 .arena-bonuses img { display: block; width: 34px; height: 34px; object-fit: contain; margin: auto; filter: drop-shadow(0 2px 2px #18081c); }
 .arena-loss { justify-self: end; color: #ffe3ce; font-size: 1.55rem; }
 .arena-lane[data-side=right] .arena-loss { justify-self: start; }
-.arena-actor { width: var(--tile); height: var(--tile); position: relative; }
+.arena-actor { grid-row: 4; width: var(--tile); height: var(--tile); position: relative; }
 .arena-actor::before {
   content: '';
   position: absolute;
@@ -585,17 +586,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   .arena-scene[data-motion=full] [data-action=attack] .arena-sprite { animation: arena-poses var(--duration) steps(1) both; }
   .arena-scene[data-motion=full] [data-action=guard] .arena-sprite { animation: arena-defend var(--duration) steps(1) both; }
   .arena-scene[data-motion=full] { --windup: -9%; }
-  html:not(.reduced-motion) .arena-scene:not([data-motion=still]) .arena-loss + .arena-actor::after {
-    content: '';
-    position: absolute;
-    top: 29%;
-    left: calc(50% + var(--dir) * 40% - 20px);
-    width: 40px;
-    height: 40px;
-    background: #fff2aa;
-    clip-path: polygon(50% 0,58% 40%,95% 22%,64% 51%,100% 70%,56% 60%,45% 100%,42% 60%,0 75%,33% 48%,5% 22%,43% 38%);
-    animation: arena-contact var(--duration) both;
-  }
+
 }
 @keyframes arena-poses {
   0% { background-position: var(--wind); }
@@ -617,11 +608,70 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   55% { transform: translateX(calc(var(--dir) * -10%)); filter: brightness(1.3); }
 }
 
-@keyframes arena-contact {
-  0%, 39%, 65%, 100% { opacity: 0; transform: scale(.2); }
-  45%, 52% { opacity: 1; transform: scale(1); }
-}
 @media (max-width: 360px), (max-height: 610px) {
   .arena-full .arena-stage button.arena-event { font-size: .84rem; line-height: 1.15; }
   .arena-scene { padding-bottom: 10px; }
+}
+
+.arena-log-details { display: block; white-space: pre-line; font-weight: normal; }
+.arena-tags {
+  grid-area: 1 / 1;
+  padding-bottom: 6px;
+  text-shadow: var(--outline);
+  text-align: center;
+  font-size: .84rem;
+  color: #fff1bd;
+}
+.arena-bonuses > span { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.arena-bonuses:has(span + span) { gap: 8px; font-size: .72rem; }
+.arena-bonuses:has(span + span) img { width: 30px; height: 30px; }
+@media (prefers-reduced-motion:no-preference) {
+  .arena-scene[data-motion=full] .arena-tags { animation: arena-caption var(--duration) both; }
+}
+@keyframes arena-caption {
+  0%,39%,85%,100% { opacity:0 }
+  43%,80% { opacity:1 }
+}
+.arena-full .arena-fx {
+  position:absolute; inset:0; width:100%; height:100%; overflow:visible;
+  pointer-events:none; z-index:1;
+}
+.arena-full .arena-lane[data-side=left] .arena-fx { transform:scaleX(-1) }
+.arena-full .arena-fx [data-fx] {
+  opacity:0; animation-duration:var(--duration); animation-fill-mode:both;
+  animation-timing-function:linear;
+}
+.arena-full .arena-fx[data-active~="contact"] [data-fx="contact"] {animation-name:arena-contact;transform-origin:5px 56px}
+.arena-full .arena-fx[data-active~="guard"] [data-fx="guard"] {animation-name:arena-guard;transform-origin:14px 54px}
+.arena-full .arena-fx[data-active~="burn"] [data-fx="burn"] {animation-name:arena-burn;transform-origin:86px 63px}
+.arena-full .arena-fx[data-active~="freeze"] [data-fx="freeze"] {animation-name:arena-freeze;transform-origin:49px 96px}
+.arena-full .arena-fx[data-active~="biostasis"] [data-fx="biostasis"] {animation-name:arena-threads;transform-origin:51px 82px}
+@keyframes arena-contact {
+  0%,39% {opacity:0;transform:scale(.3)}
+  43% {opacity:1;transform:scale(.95)}
+  50% {opacity:.85;transform:scale(1.05)}
+  60%,100% {opacity:0;transform:scale(1.16)}
+}
+@keyframes arena-guard {
+  0%,34% {opacity:0;transform:scaleY(.28)}
+  41%,53% {opacity:1;transform:scaleY(1)}
+  65%,100% {opacity:0;transform:translateX(5px) scaleY(.85)}
+}
+@keyframes arena-burn {
+  0%,42% {opacity:0;transform:translateY(12px) scale(.5)}
+  51% {opacity:1;transform:translateY(4px) scale(.9)}
+  65% {opacity:1;transform:translateY(-8px) scale(1)}
+  81%,100% {opacity:0;transform:translateY(-21px) scale(.8)}
+}
+@keyframes arena-freeze {
+  0%,46% {opacity:0;transform:scale(.8,.1)}
+  57% {opacity:1;transform:scale(1,1.08)}
+  66% {opacity:1;transform:scale(1)}
+  82%,100% {opacity:0;transform:translateY(3px) scale(1.04,.74)}
+}
+@keyframes arena-threads {
+  0%,48% {opacity:0;transform:scaleX(.4) translateY(6px)}
+  59% {opacity:1;transform:scaleX(1)}
+  69% {opacity:.94;transform:translateY(-4px)}
+  84%,100% {opacity:0;transform:translateY(-11px) scaleX(.78)}
 }
