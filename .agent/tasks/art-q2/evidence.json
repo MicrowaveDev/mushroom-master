@@ -1,0 +1,17 @@
+{
+  "base": "aee4f2b33e6903c84607650033768a159beefb2d",
+  "issue": 11,
+  "stage": "ART-Q2",
+  "assessment": "C for local BASE-4 trial with full cells and separate eyelid transform. Keep pilot A unchanged.",
+  "independentReview": "UNKNOWN",
+  "reviewOwner": "coordinator",
+  "approvedForPublication": false,
+  "criteria": [
+    {"id":"AC1","status":"PASS","proof":["metrics.json#sources","raw/390-1-C.json","vite.config.js","matrix.spec.js"]},
+    {"id":"AC2","status":"PASS","scope":"isolated comparison, not acceptance of compact layout","proof":["metrics.json#matrix","raw/index.html","raw/detail.png","raw/limits.log","raw/348-1-C.json","raw/edge-480.png","raw/edge-1312.png"]},
+    {"id":"AC3","status":"FAIL","reason":"Baseline touch movement stalled after tapping the cue and bottom obstacle. A separate bounded walk probe cannot finish a tick at 8.001 ms. Route to BASE-1.","proof":["raw/regression.log","raw/retry.log","walk-probe.json","raw/extra.log","raw/limits.log","raw/continue.png","raw/cap.png"]},
+    {"id":"AC4","status":"PASS","proof":["metrics.json#timings","metrics.json#controls","raw/videos.json","raw/390-2-C.webm","evidence.md"]},
+    {"id":"AC5","status":"PASS","proof":["raw/production.log","raw/closed-pilot.log","measure.py","playwright.config.js"]},
+    {"id":"BASE-4","status":"UNKNOWN","reason":"New map, occlusion in front of and behind house and lantern, moving HUD hit targets, native device and independent sign-off are outside this isolated run."}
+  ]
+}

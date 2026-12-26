@@ -1,0 +1,1282 @@
+{
+  "sources": {
+    "A": {
+      "file": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/.agent/home-field-workspace/candidates/art-q-v1/latest/A.png",
+      "sha256": "4a55ad5004863821e82051f1205c86cff0ba444a1f43c7ac81d780b2f11163e5",
+      "pngBytes": 29297,
+      "estimatedRGBA": 524288,
+      "cell": 64,
+      "maxBorderAlpha": 0,
+      "boundsAlpha32": [
+        [
+          15,
+          6,
+          56,
+          62
+        ],
+        [
+          16,
+          8,
+          56,
+          62
+        ],
+        [
+          15,
+          5,
+          56,
+          62
+        ],
+        [
+          15,
+          6,
+          55,
+          62
+        ],
+        [
+          15,
+          6,
+          55,
+          62
+        ],
+        [
+          15,
+          6,
+          56,
+          62
+        ],
+        [
+          15,
+          7,
+          55,
+          62
+        ],
+        [
+          15,
+          6,
+          55,
+          62
+        ],
+        [
+          10,
+          5,
+          51,
+          62
+        ],
+        [
+          11,
+          7,
+          51,
+          62
+        ],
+        [
+          11,
+          5,
+          52,
+          62
+        ],
+        [
+          12,
+          6,
+          51,
+          62
+        ],
+        [
+          11,
+          6,
+          51,
+          62
+        ],
+        [
+          12,
+          6,
+          52,
+          62
+        ],
+        [
+          11,
+          6,
+          52,
+          62
+        ],
+        [
+          11,
+          6,
+          51,
+          62
+        ],
+        [
+          16,
+          5,
+          50,
+          62
+        ],
+        [
+          16,
+          7,
+          51,
+          62
+        ],
+        [
+          16,
+          5,
+          51,
+          62
+        ],
+        [
+          16,
+          6,
+          50,
+          62
+        ],
+        [
+          16,
+          6,
+          51,
+          62
+        ],
+        [
+          16,
+          5,
+          51,
+          62
+        ],
+        [
+          16,
+          6,
+          50,
+          62
+        ],
+        [
+          16,
+          5,
+          50,
+          62
+        ],
+        [
+          14,
+          3,
+          52,
+          62
+        ],
+        [
+          14,
+          5,
+          52,
+          62
+        ],
+        [
+          14,
+          6,
+          52,
+          62
+        ],
+        [
+          14,
+          4,
+          52,
+          62
+        ],
+        [
+          13,
+          5,
+          52,
+          62
+        ],
+        [
+          14,
+          5,
+          52,
+          62
+        ],
+        [
+          13,
+          4,
+          52,
+          62
+        ],
+        [
+          14,
+          5,
+          51,
+          62
+        ]
+      ],
+      "oldCropLostFrames": []
+    },
+    "B128": {
+      "file": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/.agent/home-field-workspace/candidates/art-q-v1/latest/B128.png",
+      "sha256": "4f57ec1683a813fb0b145bb6512180558b4945d5043575e7de15eae87af4aaa4",
+      "pngBytes": 616803,
+      "estimatedRGBA": 2097152,
+      "cell": 128,
+      "maxBorderAlpha": 0,
+      "boundsAlpha32": [
+        [
+          30,
+          12,
+          112,
+          124
+        ],
+        [
+          31,
+          16,
+          112,
+          124
+        ],
+        [
+          30,
+          11,
+          111,
+          124
+        ],
+        [
+          30,
+          13,
+          111,
+          124
+        ],
+        [
+          30,
+          13,
+          111,
+          124
+        ],
+        [
+          29,
+          12,
+          111,
+          124
+        ],
+        [
+          30,
+          14,
+          111,
+          124
+        ],
+        [
+          30,
+          12,
+          111,
+          124
+        ],
+        [
+          20,
+          10,
+          103,
+          124
+        ],
+        [
+          21,
+          13,
+          103,
+          124
+        ],
+        [
+          22,
+          9,
+          104,
+          124
+        ],
+        [
+          23,
+          12,
+          104,
+          124
+        ],
+        [
+          22,
+          12,
+          103,
+          124
+        ],
+        [
+          23,
+          11,
+          103,
+          124
+        ],
+        [
+          23,
+          11,
+          103,
+          124
+        ],
+        [
+          22,
+          11,
+          104,
+          124
+        ],
+        [
+          31,
+          11,
+          102,
+          124
+        ],
+        [
+          31,
+          13,
+          101,
+          124
+        ],
+        [
+          31,
+          10,
+          102,
+          124
+        ],
+        [
+          31,
+          11,
+          102,
+          124
+        ],
+        [
+          31,
+          11,
+          102,
+          124
+        ],
+        [
+          31,
+          11,
+          101,
+          124
+        ],
+        [
+          31,
+          11,
+          101,
+          124
+        ],
+        [
+          31,
+          11,
+          101,
+          124
+        ],
+        [
+          27,
+          8,
+          104,
+          124
+        ],
+        [
+          27,
+          10,
+          104,
+          124
+        ],
+        [
+          27,
+          12,
+          105,
+          124
+        ],
+        [
+          27,
+          9,
+          104,
+          124
+        ],
+        [
+          26,
+          10,
+          104,
+          124
+        ],
+        [
+          26,
+          11,
+          104,
+          124
+        ],
+        [
+          26,
+          10,
+          104,
+          124
+        ],
+        [
+          26,
+          11,
+          104,
+          124
+        ]
+      ],
+      "oldCropLostFrames": []
+    },
+    "C": {
+      "file": "/Users/microwavedev/workspace/microwave-hub/mushroom-master/.agent/home-field-workspace/candidates/art-q-v1/latest/C.png",
+      "sha256": "d40b8c7eb621da061e44d929cd3952b4843fb18e038e07f3ef37347dead45f68",
+      "pngBytes": 687909,
+      "estimatedRGBA": 2097152,
+      "cell": 128,
+      "maxBorderAlpha": 2,
+      "boundsAlpha32": [
+        [
+          23,
+          12,
+          105,
+          124
+        ],
+        [
+          23,
+          12,
+          105,
+          124
+        ],
+        [
+          23,
+          10,
+          105,
+          124
+        ],
+        [
+          23,
+          11,
+          105,
+          124
+        ],
+        [
+          23,
+          12,
+          105,
+          124
+        ],
+        [
+          23,
+          12,
+          105,
+          124
+        ],
+        [
+          23,
+          13,
+          105,
+          124
+        ],
+        [
+          23,
+          11,
+          105,
+          124
+        ],
+        [
+          22,
+          8,
+          106,
+          124
+        ],
+        [
+          22,
+          8,
+          105,
+          124
+        ],
+        [
+          23,
+          8,
+          105,
+          124
+        ],
+        [
+          23,
+          8,
+          105,
+          124
+        ],
+        [
+          23,
+          8,
+          105,
+          124
+        ],
+        [
+          23,
+          10,
+          105,
+          124
+        ],
+        [
+          23,
+          8,
+          105,
+          124
+        ],
+        [
+          23,
+          10,
+          105,
+          124
+        ],
+        [
+          28,
+          10,
+          100,
+          125
+        ],
+        [
+          28,
+          11,
+          100,
+          124
+        ],
+        [
+          28,
+          10,
+          99,
+          124
+        ],
+        [
+          29,
+          10,
+          99,
+          124
+        ],
+        [
+          28,
+          11,
+          100,
+          124
+        ],
+        [
+          29,
+          9,
+          100,
+          124
+        ],
+        [
+          29,
+          11,
+          100,
+          125
+        ],
+        [
+          28,
+          10,
+          99,
+          124
+        ],
+        [
+          25,
+          9,
+          103,
+          124
+        ],
+        [
+          25,
+          10,
+          103,
+          124
+        ],
+        [
+          24,
+          12,
+          104,
+          124
+        ],
+        [
+          25,
+          10,
+          104,
+          124
+        ],
+        [
+          24,
+          10,
+          104,
+          124
+        ],
+        [
+          25,
+          11,
+          103,
+          125
+        ],
+        [
+          24,
+          10,
+          104,
+          125
+        ],
+        [
+          24,
+          11,
+          103,
+          124
+        ]
+      ],
+      "oldCropLostFrames": []
+    }
+  },
+  "matrix": {
+    "348-1-A": {
+      "buffer": [
+        348,
+        620
+      ],
+      "dpr": 1,
+      "font": "20px",
+      "renderer": "Canvas",
+      "first": 607.7,
+      "full": 994.8,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 74.67,
+      "visibleRange": [
+        72.0,
+        78.67
+      ],
+      "minCanvasMargin": 51.09,
+      "maxProjectionError": 1e-05,
+      "maxFootDelta": 0.0,
+      "frameMs": {
+        "n": 1277,
+        "p50": 8.3,
+        "p95": 9.1,
+        "over33": 0,
+        "maximum": 14.8
+      }
+    },
+    "348-1-B128": {
+      "buffer": [
+        348,
+        620
+      ],
+      "dpr": 1,
+      "font": "20px",
+      "renderer": "Canvas",
+      "first": 649.8,
+      "full": 1039.9,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 74.67,
+      "visibleRange": [
+        72.0,
+        77.33
+      ],
+      "minCanvasMargin": 51.71,
+      "maxProjectionError": 1e-05,
+      "maxFootDelta": 0.0,
+      "frameMs": {
+        "n": 1273,
+        "p50": 8.3,
+        "p95": 9.1,
+        "over33": 0,
+        "maximum": 9.5
+      }
+    },
+    "348-1-C": {
+      "buffer": [
+        348,
+        620
+      ],
+      "dpr": 1,
+      "font": "20px",
+      "renderer": "Canvas",
+      "first": 571.4,
+      "full": 967,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 74.67,
+      "visibleRange": [
+        74.0,
+        77.33
+      ],
+      "minCanvasMargin": 53.69,
+      "maxProjectionError": 1e-05,
+      "maxFootDelta": 0.667,
+      "frameMs": {
+        "n": 1271,
+        "p50": 8.3,
+        "p95": 9.1,
+        "over33": 0,
+        "maximum": 9.4
+      }
+    },
+    "390-1-A": {
+      "buffer": [
+        390,
+        844
+      ],
+      "dpr": 1,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 1124.7,
+      "full": 1518.4,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 80.0,
+      "visibleRange": [
+        77.14,
+        84.29
+      ],
+      "minCanvasMargin": 60.44,
+      "maxProjectionError": 8e-06,
+      "maxFootDelta": 0.0,
+      "frameMs": {
+        "n": 1512,
+        "p50": 8.3,
+        "p95": 9.2,
+        "over33": 0,
+        "maximum": 9.5
+      }
+    },
+    "390-1-B128": {
+      "buffer": [
+        390,
+        844
+      ],
+      "dpr": 1,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 555.6,
+      "full": 944.6,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 80.0,
+      "visibleRange": [
+        77.14,
+        82.86
+      ],
+      "minCanvasMargin": 57.14,
+      "maxProjectionError": 8e-06,
+      "maxFootDelta": 0.0,
+      "frameMs": {
+        "n": 1497,
+        "p50": 8.3,
+        "p95": 9.2,
+        "over33": 0,
+        "maximum": 9.5
+      }
+    },
+    "390-1-C": {
+      "buffer": [
+        390,
+        844
+      ],
+      "dpr": 1,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 667.9,
+      "full": 1054.1,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 80.0,
+      "visibleRange": [
+        79.29,
+        82.86
+      ],
+      "minCanvasMargin": 62.63,
+      "maxProjectionError": 8e-06,
+      "maxFootDelta": 0.714,
+      "frameMs": {
+        "n": 1503,
+        "p50": 8.3,
+        "p95": 9.2,
+        "over33": 0,
+        "maximum": 15.4
+      }
+    },
+    "390-2-A": {
+      "buffer": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 474.2,
+      "full": 843.2,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 80.0,
+      "visibleRange": [
+        77.14,
+        84.29
+      ],
+      "minCanvasMargin": 61.13,
+      "maxProjectionError": 8e-06,
+      "maxFootDelta": 0.0,
+      "frameMs": {
+        "n": 1472,
+        "p50": 8.3,
+        "p95": 9.2,
+        "over33": 1,
+        "maximum": 309.8
+      }
+    },
+    "390-2-B128": {
+      "buffer": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 483.7,
+      "full": 859.6,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 80.0,
+      "visibleRange": [
+        77.14,
+        82.86
+      ],
+      "minCanvasMargin": 61.12,
+      "maxProjectionError": 8e-06,
+      "maxFootDelta": 0.0,
+      "frameMs": {
+        "n": 1470,
+        "p50": 8.3,
+        "p95": 9.3,
+        "over33": 1,
+        "maximum": 300.0
+      }
+    },
+    "390-2-C": {
+      "buffer": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 595.1,
+      "full": 980.7,
+      "poses": 32,
+      "blinkSamples": 16,
+      "nominal": 80.0,
+      "visibleRange": [
+        79.29,
+        82.86
+      ],
+      "minCanvasMargin": 56.97,
+      "maxProjectionError": 8e-06,
+      "maxFootDelta": 0.714,
+      "frameMs": {
+        "n": 1507,
+        "p50": 8.3,
+        "p95": 9.2,
+        "over33": 1,
+        "maximum": 350.4
+      }
+    },
+    "1440-1-A": {
+      "buffer": [
+        1440,
+        900
+      ],
+      "dpr": 1,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 869.5,
+      "full": 1296.1,
+      "poses": 32,
+      "blinkSamples": 12,
+      "nominal": 80,
+      "visibleRange": [
+        77.14,
+        84.29
+      ],
+      "minCanvasMargin": 237.14,
+      "maxProjectionError": 7e-06,
+      "maxFootDelta": 0.0,
+      "frameMs": {
+        "n": 758,
+        "p50": 13.1,
+        "p95": 14.7,
+        "over33": 0,
+        "maximum": 18.1
+      }
+    },
+    "1440-1-B128": {
+      "buffer": [
+        1440,
+        900
+      ],
+      "dpr": 1,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 512.2,
+      "full": 917.1,
+      "poses": 32,
+      "blinkSamples": 11,
+      "nominal": 80,
+      "visibleRange": [
+        77.14,
+        82.86
+      ],
+      "minCanvasMargin": 237.14,
+      "maxProjectionError": 7e-06,
+      "maxFootDelta": 0.0,
+      "frameMs": {
+        "n": 789,
+        "p50": 12.7,
+        "p95": 14.2,
+        "over33": 0,
+        "maximum": 15.9
+      }
+    },
+    "1440-1-C": {
+      "buffer": [
+        1440,
+        900
+      ],
+      "dpr": 1,
+      "font": "16px",
+      "renderer": "Canvas",
+      "first": 494.4,
+      "full": 923,
+      "poses": 32,
+      "blinkSamples": 10,
+      "nominal": 80,
+      "visibleRange": [
+        79.29,
+        82.86
+      ],
+      "minCanvasMargin": 235.71,
+      "maxProjectionError": 7e-06,
+      "maxFootDelta": 0.714,
+      "frameMs": {
+        "n": 744,
+        "p50": 13.4,
+        "p95": 14.4,
+        "over33": 0,
+        "maximum": 16.8
+      }
+    }
+  },
+  "timings": {
+    "A": [
+      {
+        "first": 409.6,
+        "full": 777.7,
+        "pngMs": 6.2,
+        "frameMs": {
+          "n": 253,
+          "p50": 8.3,
+          "p95": 9.3,
+          "over33": 0,
+          "maximum": 9.5
+        }
+      },
+      {
+        "first": 459.6,
+        "full": 824.4,
+        "pngMs": 7.0,
+        "frameMs": {
+          "n": 254,
+          "p50": 8.3,
+          "p95": 10.1,
+          "over33": 0,
+          "maximum": 10.3
+        }
+      },
+      {
+        "first": 430.1,
+        "full": 802.7,
+        "pngMs": 5.0,
+        "frameMs": {
+          "n": 254,
+          "p50": 8.3,
+          "p95": 10,
+          "over33": 0,
+          "maximum": 10.3
+        }
+      }
+    ],
+    "B128": [
+      {
+        "first": 458.2,
+        "full": 840.5,
+        "pngMs": 15.4,
+        "frameMs": {
+          "n": 254,
+          "p50": 8.3,
+          "p95": 9.2,
+          "over33": 0,
+          "maximum": 9.4
+        }
+      },
+      {
+        "first": 423,
+        "full": 797.6,
+        "pngMs": 16.2,
+        "frameMs": {
+          "n": 254,
+          "p50": 8.3,
+          "p95": 9,
+          "over33": 0,
+          "maximum": 9.4
+        }
+      },
+      {
+        "first": 429.9,
+        "full": 809.8,
+        "pngMs": 17.1,
+        "frameMs": {
+          "n": 254,
+          "p50": 8.3,
+          "p95": 10.1,
+          "over33": 0,
+          "maximum": 10.4
+        }
+      }
+    ],
+    "C": [
+      {
+        "first": 571.7,
+        "full": 963.4,
+        "pngMs": 31.1,
+        "frameMs": {
+          "n": 254,
+          "p50": 8.3,
+          "p95": 9.0,
+          "over33": 0,
+          "maximum": 9.3
+        }
+      },
+      {
+        "first": 449.5,
+        "full": 823.3,
+        "pngMs": 16.1,
+        "frameMs": {
+          "n": 255,
+          "p50": 8.3,
+          "p95": 10.1,
+          "over33": 0,
+          "maximum": 10.5
+        }
+      },
+      {
+        "first": 373,
+        "full": 750.7,
+        "pngMs": 15.3,
+        "frameMs": {
+          "n": 254,
+          "p50": 8.3,
+          "p95": 10.0,
+          "over33": 0,
+          "maximum": 10.3
+        }
+      }
+    ]
+  },
+  "controls": {
+    "A": {
+      "first": 732.5,
+      "full": 1119,
+      "frameMs": {
+        "n": 128,
+        "p50": 8.3,
+        "p95": 9.9,
+        "over33": 0,
+        "maximum": 16.0
+      }
+    },
+    "C": {
+      "first": 673.6,
+      "full": 1066.6,
+      "frameMs": {
+        "n": 127,
+        "p50": 8.3,
+        "p95": 9.8,
+        "over33": 0,
+        "maximum": 10.2
+      }
+    }
+  },
+  "videos": [
+    {
+      "name": "390-1-A.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 19.84
+    },
+    {
+      "name": "390-1-B128.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 17.68
+    },
+    {
+      "name": "390-1-C.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 18.08
+    },
+    {
+      "name": "390-2-A.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 17.84
+    },
+    {
+      "name": "390-2-B128.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 17.84
+    },
+    {
+      "name": "390-2-C.webm",
+      "width": 390,
+      "height": 844,
+      "duration": 18.56
+    }
+  ],
+  "proof": {
+    "1440-1-A-spawn.json": "4e3fb6efd9b368e025801836ac7f5cf14f5bc54fb8c503d7d51588cca5146288",
+    "1440-1-A-spawn.png": "6013ffc61aa57cf2c24500e8f964804fe518c4091e81487bf1ff5c04711ba28c",
+    "1440-1-A-stop.json": "9ba1bbbd3761346223840c607ce582a8d773c5226efdefd4f38d54358d87edb5",
+    "1440-1-A-stop.png": "6ee66b90818ffd29f9ea0e1633b470bb590a31fbc03823b25c07d11b3c23bf39",
+    "1440-1-A-turn.json": "77b5f81417359d22e675da5c7c95dc6e928c9eef331a6ae380d2a16c05b7116c",
+    "1440-1-A-turn.png": "fba66a769f7fd3e0b1ee210df42fa76fc687e530143de0c90343be59c523288c",
+    "1440-1-A.json": "49f04140bac68ee77dd52ab73261863b9b492a5eff7c3915165f75a3c18748d5",
+    "1440-1-A.png": "a0fb83ef35b048036206844b2ab22f87d43b7cf217c7eab70aa2fd1083bc594b",
+    "1440-1-B128-spawn.json": "437509a88ec3853e929802136b14dd76ca8bcade3ce29be1232a1419913a0549",
+    "1440-1-B128-spawn.png": "da75c7944b9e6234fa42eeab362f37bbbda6f92e4515f075fc17bba35da4f5eb",
+    "1440-1-B128-stop.json": "72781a9dc427cffab3a8c385252cfb64eb4cfd47d01b100d2eb047a2b7dc29e8",
+    "1440-1-B128-stop.png": "0246a5a6e534a981ec1066a704098307439756c3d3e492331fe7a16745d2c82e",
+    "1440-1-B128-turn.json": "ea4bd5a6be25d2957bff88b8a8c224b6d05556617288b4d28db7d29596cc0f54",
+    "1440-1-B128-turn.png": "44978e2dadfd951044ce2e63d6c139d196849a9a06f8a6661b77a413f0a8c9d5",
+    "1440-1-B128.json": "03d0967911592f5b7a171a286fd06df31849d628389ddc4cbf599202a8ec94f7",
+    "1440-1-B128.png": "89f881a34d48862b6c9074ade3b7eb3b81157cba97d91781a74fb9f4b24ed55f",
+    "1440-1-C-spawn.json": "e5ae259f2d2c96fc8407bd10bb2ff9ae978f1b66b5118c70f9b5c89c814967a3",
+    "1440-1-C-spawn.png": "7ded03006c0add7087b4e2a2c5d205a49207b46a99031fd000cb0adb040cebda",
+    "1440-1-C-stop.json": "2b77ca992cbb997a229863f1a1074c69ff998dc1bca397c331b093d6a5cfcced",
+    "1440-1-C-stop.png": "b4bf2104f2af0262cc6419fc78318c9d9ff4585a24c5aa42e0159d3e9bf51966",
+    "1440-1-C-turn.json": "b0de2ea28c8d40369a39ff9d26965ca7aa511390318354b0ae4189d776630cbc",
+    "1440-1-C-turn.png": "880291750cd2b6492d7488df51af0ef37bd33fd4712477710887992ce4bc2884",
+    "1440-1-C.json": "0e12a0d4046914c8229d69158ffb50e64924aece25950605c3bd6fcb5a6cd458",
+    "1440-1-C.png": "c5440dd23889cd99ad9d0bcfef172e17279547fa1cdc9edd28c75476b0458ee4",
+    "348-1-A-spawn.json": "a7240456f86f558536450da1a76f3a0cd8e4dc212cbfa075915c8ee14f047b78",
+    "348-1-A-spawn.png": "ae45dbe77a7ef87de3898f47a22c0204c58d2c070aa6f0ed3282fe189e2def05",
+    "348-1-A-stop.json": "b3b5c1276ca891f1f226cba786dde4d592b6e7010937aa177f43ea06e7b9fa74",
+    "348-1-A-stop.png": "f101b213d07e16fd6204b9ecbf65e0d599d85c7a96298831643cece23b1ee32b",
+    "348-1-A-turn.json": "498b7cc0a8c3263e6ff3dd99c648a37c4158767b564bfa3d26a0af393c5c859b",
+    "348-1-A-turn.png": "c537c6d9779439da8a0cb2769616f3d66e3288f0a0d5d722f95c9ebadd045ea7",
+    "348-1-A.json": "13c43ef1a658e86f73960326d1e08bc27e4478d65fa753008b12e6bf750c1f63",
+    "348-1-A.png": "473c4c160f1913da32cfd608bcf4756d9eb2ca1c3f8cf2fb3672c455647c7dd3",
+    "348-1-B128-spawn.json": "c1ce033cf4a5c31acb08cfe83582748157711614187ad7db074209a74885b26e",
+    "348-1-B128-spawn.png": "ab18ad18e34d39d86152a567b4d6d5c89a19aa9ab0c0d31c04decc95131dc190",
+    "348-1-B128-stop.json": "4b4071da0dcdd26872f254bfe2175ec66863783973fd85e6d4517e3f61eea174",
+    "348-1-B128-stop.png": "f539d067a4bb77be5a83c9ce978eb3d4bd05b464b77713971db18a36162973b6",
+    "348-1-B128-turn.json": "b60b250bb9d9df30fa81a22b5c5a6689f7d815031050e9d5629fd8423d25fba3",
+    "348-1-B128-turn.png": "548f69e21289cd818dddd35b1d1439a23de512ed1a2e2bae0f91d1974322c42b",
+    "348-1-B128.json": "2877e607e442f23756277aac959eb864e73406478d48eba0bb8316e3acaec089",
+    "348-1-B128.png": "7603c46bd30487c5ad18e42982a85d185d3fd2200f53c1abed1859059ed364ec",
+    "348-1-C-spawn.json": "091fbba0b8561376ecc7d9b26d8ba0cd6719c690c30231c3287687c80e345995",
+    "348-1-C-spawn.png": "c1926ca40a96c00d5ccb5439148ec7b14def1a17e9a4664d4e8acdb23daae6c6",
+    "348-1-C-stop.json": "02a5cc38b732473dad385d54b33b9b2865b0f96c6e8a36ca550398bb1f5b5c4c",
+    "348-1-C-stop.png": "ad6c727ea42bef6de1a8d1c5d090747caa59dbe1e0262353055c5bdbca40e93f",
+    "348-1-C-turn.json": "c2690d50671557e589195d19c6a828b5e186b9755af3ace89f92fccd1f9092ae",
+    "348-1-C-turn.png": "705f609f4b6f4265d8180b928c1ada0b56091a7a7d2bd84d4af8f75c92133197",
+    "348-1-C.json": "3e4750a3c123df05d04089485debbe233f8ff863bd1d29a67e1409d373108b9b",
+    "348-1-C.png": "6ba1f2eac636a882f388cdde2af2350e13ac2d425f5c4676619b5cbe2aeb5e02",
+    "390-1-A-spawn.json": "5b7f8ab6d1a3b2a12ebc1875ba2621d548bc64aa92c781b20e41dc94ebab2be9",
+    "390-1-A-spawn.png": "02c35efb7e871d7a4083a70d03eaadbb785cd8b1459d23fecdfbc26861449a7e",
+    "390-1-A-stop.json": "6f3bec5160b0785b5258b08c53108ee0207912352df2443389e45592f982002d",
+    "390-1-A-stop.png": "e1d713f7c65df802cfb985528e4c53d1a116b54a33ff06d226e83316ab26d6e0",
+    "390-1-A-turn.json": "5f3c99ca94c24fad87489b7f0c92a6fad801959caa8f6e8b35f4eb4f5d93cb2f",
+    "390-1-A-turn.png": "b8a9e7b1b12d100cd7e5c7321dc54a4bb3506013ab6cfe4aa83e7958c1636af0",
+    "390-1-A.json": "1637b2647ba21f9ecb16742c32bccd3f39e49b24c1495a3ecea1e0ae14729196",
+    "390-1-A.png": "4ff1957c463b8a5912600170ff6eb520e50b73d9cdfb723a2d49e2f9cd3d51a1",
+    "390-1-A.webm": "360b951a0f64d9cc843f3ec3bb0bda3dce817b4390e1f277de43ced3d7805eff",
+    "390-1-A.webm.png": "7d4fea600ab7b60c2d6cb76134fc279df6aed7a1ecdc55ae592c4822c5167a1c",
+    "390-1-B128-spawn.json": "5313ba2f42bcc2493365514653ddb649ee18ac4f1f53f75b8d967a530a713b82",
+    "390-1-B128-spawn.png": "86d8b014ba505996e107c1a8161e15064d38b2231b7df653de03cd5db6de46d7",
+    "390-1-B128-stop.json": "af8e998f9e9fb8d1e9c0be5894951e0d62cc0c6d0accd718afa78f64a2dabd2d",
+    "390-1-B128-stop.png": "3e82cbad6d659fd61d692658f4be1f57aaf6eed1cff180139c97e3a03a237b3d",
+    "390-1-B128-turn.json": "e38b57b3f2173e1b2e0bfb534175de3d376370fc299ad9384ae1f903e0e31c08",
+    "390-1-B128-turn.png": "3474668b28bcab96dbdcdc9758021572284a23eaee45039729d3abbd4175ed5c",
+    "390-1-B128.json": "938c397ba301b97c0a1d0d3b4c741635dc1d9522373c71951afe63ac48bc9adb",
+    "390-1-B128.png": "500248c853682fa7adf5a4a367e45698f767e8f83698c98001951102349a8d68",
+    "390-1-B128.webm": "2884513794f13f4206cb975fc4411029a54f893fb865abfb894aca57474f6eaa",
+    "390-1-B128.webm.png": "398da795f276689543c15d0957b999f06b9be9020dba8534422feb96739cce92",
+    "390-1-C-spawn.json": "93988abf127f754c268cfca82364b6c3c120ff8108de9cd88e6b2dfd25e892e6",
+    "390-1-C-spawn.png": "367f5f07b98d55f6cb412c61546f37a74a1c287646cfc904b668843854f74829",
+    "390-1-C-stop.json": "106233328d20a03f423a34a02b7671d79e14e79b56c077d4e84c539e9af43b78",
+    "390-1-C-stop.png": "84494c0bbccee250989de38e58cd0aaa852538e9ab4b6094f572165632595927",
+    "390-1-C-turn.json": "d9669f70d78e341b27aa8f1a6db4a13ad4a116d7dbefdbc792d19ee70d62fe62",
+    "390-1-C-turn.png": "70eba2bad8527b85f45e75edaa85dbb937c80d79f41c057ae884500294f8a8be",
+    "390-1-C.json": "c5a6df4312b0989ff489683dd670f1633ba28f37624a383b82000e2b7feedec9",
+    "390-1-C.png": "ea4a03a503b516d001d31d28233fb517496c0cb0f3b88204687c08272fbefc0f",
+    "390-1-C.webm": "515cdd64985f6a2c30fee58299a734a5b921044aa1e226fd53e5003bab6835b0",
+    "390-1-C.webm.png": "2d769c5f1dbcd9e845fd6a8c89bbca354b8a1ad99973123df9e50504bfa5ebb4",
+    "390-2-A-spawn.json": "88ce187034fddf12a9a7dab5df64b1865e2047d3db7f1da95b287add95f077db",
+    "390-2-A-spawn.png": "a5f35ea60fdaf89509eae74732abd3394e1c66ad353138fdcf0ee8a296bd30b3",
+    "390-2-A-stop.json": "e035031aed0bcca8566bf8e23788a990a5bdda3c010728ba1352d9ec5a69bf4c",
+    "390-2-A-stop.png": "b85c4e9a2e2e6b7b955f66ed38afd2ba288adfa4008c05353be9b83bbe54e047",
+    "390-2-A-turn.json": "83d963339aef47f248359a9ac9f1cd29602b4c6b09f8dd051bcd51b7792a7b46",
+    "390-2-A-turn.png": "8e9fbf24612fe234d7f8b46e487efaa044def44ae5d7a3367f7532d22222b80d",
+    "390-2-A.json": "f35599a76d2e0ed788da5bfec7bcbeb2c0122b4df4b9e77d2b44b02b71a98057",
+    "390-2-A.png": "1e83447e95937781d5bb0ecfd07097d9835910ccc359f3695e84ecf5d7db5c23",
+    "390-2-A.webm": "37cb628017ce1a5eba4d155f1c507a72a0bb5008b6f4e0e3f0ec4f3b96b388ad",
+    "390-2-A.webm.png": "222dc82ce754973a2c39399a828018e4b448b071898e676f514d94539dabef10",
+    "390-2-B128-spawn.json": "698da5af4e6d857974ed1b8f1d1237005de80f3bd314e796cca5d3074645e3bf",
+    "390-2-B128-spawn.png": "0485b2367d578a5bed380d90073edb0566da1fd17df317ede61fad064fda28bf",
+    "390-2-B128-stop.json": "7d106db9632be036ed261ae76d184567027c67547cf8c2e7a4cf544bca7f3696",
+    "390-2-B128-stop.png": "3b919a87783880737e9f61d5696021d68b33013ddcd9aeb57e2667a4be9eebbd",
+    "390-2-B128-turn.json": "fde79894ebad8cb6c2debb7d444a92b3ce5117a8f9862c8773366f6e5bc5f148",
+    "390-2-B128-turn.png": "76be438f6de596c7a3eeae3ce84b9c92488743365dfc38b01bfbb702382064fc",
+    "390-2-B128.json": "6963de2244ff8f9a2af5462e8ece9c4fd6ccf435b7f9507102e43dd2c40ff845",
+    "390-2-B128.png": "f121297a2fb7cb6a2902ae640553be79785af3ca836ac242411e589c5a846ca4",
+    "390-2-B128.webm": "62f0c91d09c343d4e29798aa02b81b38e632237305cf09e0babcba64f4c6d507",
+    "390-2-B128.webm.png": "9ffb378bc4a43ba5a271893cedf6141bb7180ca2fa41bc512ec29e8b4e34955f",
+    "390-2-C-spawn.json": "3ca080748ed5911d0ac969375213a15bb098f13667042a867e54f9fc74845bac",
+    "390-2-C-spawn.png": "915963faf8ef27829e109a2c4503968847b8c73a6b2fdb85b850d6681380c9ae",
+    "390-2-C-stop.json": "0bc44f2012bbf92b09854b0d45dc4d8c2ac1ed89c02dc1ce96bf7d1a35b526a7",
+    "390-2-C-stop.png": "2601e11e6447ced62230fa1e4e3729e501ad82a0b0bf6290e84fe9ce919ae845",
+    "390-2-C-turn.json": "ecb5cfd5fe634418d1cf58cb25f450b9f33c0e75a6a98e4b6afbf4401010c764",
+    "390-2-C-turn.png": "8361fe373f6e07be5cc59d74d00c04134ed45d75769e9a41e15dcb4321609c25",
+    "390-2-C.json": "587530b70f3fae11fb9ff5050454db278ba765bc5f0a856aed5fe6fceb255274",
+    "390-2-C.png": "d565ccda9d2c3399aa521619e32d321442beeb6e2782346a6ddcf9e12c10ffff",
+    "390-2-C.webm": "0194df0d4aef63688cc7feba6c01c46eb55cb22473e1047bfa8c02404020b37d",
+    "390-2-C.webm.png": "bf02239408712d8ea2d0da6b54165b1889d18dfb63ee422ef0b9d697bc123326",
+    "A-76.json": "4c495d46b73f0bd7f1e07815df3ae163dfdbff5f815a3cc19fa43a9e8f12ed69",
+    "A-76.png": "4d04d6888c6e53690d87cc1025048c0fa2a7b46f3afa247b0523321121a8e3da",
+    "A-92.json": "e4688f2078d6a64393ad8bad9bf138edf31036436b90f2389258709ee18ba6a9",
+    "A-92.png": "7618ae2400b46cfffac2acb99b10361891ee453c49ca3baf9daa7d79a56fe88c",
+    "A-app.json": "a67ed3fb9bca69a94357e898e7d7b7dc744fa8ecf7a5c34e058d1ff421d905ff",
+    "A-system.json": "89ffccdaaf92b7388f325b64503f85e904bf0f8b225ca5ba52853551236165fd",
+    "ABC-A.json": "1b4b2962f3c47cb0cdde7bf4954e93df188751afbd05083771892fc66f0552b1",
+    "ABC-B128.json": "939afacf2d211c60ac2af2604eeaae4fda40db62b62811639bbe034675981ff9",
+    "ABC-C.json": "a39b5c4b2110f79b6ee4087452f8ea7733093f0c7ad47b663b017f71de59a866",
+    "B128-76.json": "a8056d9d656273d4b7d3863e444256eb7399b37b29ad54ecdb5c628b5abd4124",
+    "B128-76.png": "301f5fefd3bd4cf39f9ee602da69c3359d209f17364ad3f1e94a8369d444f4e2",
+    "B128-92.json": "1ed5d76e0203b3577011d090e3d5a0b30f174c02a69cbdb12c888c3fb94b623c",
+    "B128-92.png": "748ec80cc64a3c34e7f259228b2039703d8ebaf416fad023d9237956eb5ee3e9",
+    "B128-app.json": "d015a89089a00d6475e1f0c098ab5a8c282019c9337992bf3989865d85c8eb2f",
+    "B128-system.json": "4071df791c62b54195111a72aeb1e1567bcae3d541916fd3dc7050a190c292e6",
+    "BCA-A.json": "abfbc8eb8adb3d1684541028a9600d7a9f67e77463f0713cf6ec6aa496eec1f6",
+    "BCA-B128.json": "e270b8f0f7f2dbf52be9976e62789968339d5277d93da08a432b53724315b070",
+    "BCA-C.json": "4c1bfa16b31db54106ae1a546e1d761ae591f62c4a4f9669a5a1b3e691c23892",
+    "C-76.json": "188d19d2e76aaf4587c652cc461fe63ebebfcef1fe36585769812ae79c7e7ac4",
+    "C-76.png": "30c93fa132628c6d4dc09f0e84702f7ea29198ec53d5510fe0c537c5ecd54b9a",
+    "C-92.json": "9d788cc39d670b925caae777b93ade91d01309cb5241464424784ffc1cf4f5f0",
+    "C-92.png": "f06b698f8b26bb603b79add689cf22a9746d604d570682dd6d1fdb74b5df339e",
+    "C-app.json": "7d6f1f9a4ea588f11740fad7eb4c6ed9ac29d7d4be3068cc3e5a24e78155f808",
+    "C-system.json": "46230c9f73248c849afdcc37116b32c60530c7d2aa91e1a5d280852fac9fdeb0",
+    "CAB-A.json": "b3635ec21cb0f26793493a46dc2e9e88d26747d9b371ce5a4033f8d959ef1c3e",
+    "CAB-B128.json": "22134fb5969415e90be7404720cfc39305266bfa53db6ccdf79c39ebd8ff7cd9",
+    "CAB-C.json": "494ec57a53c123a87806593deb8a9e47a7cd4b48308d44b01a5a2d20d55a0788",
+    "cap.json": "433115388fc69455d72b51992e72015424e432cdb9691711b3d2efeb7cc30e03",
+    "cap.png": "d873e0495373d5d6741dc3a3b0e7dd08b6248362a90bf320ef17a7e014679611",
+    "continue.json": "c5a94d8f505146305a4535054d049c01219c491601150d2a10aa2a65addbc08f",
+    "continue.png": "06197138089c53e5aa44ae03afd42838e97f1f0696f0b9d012890e3d98a5246f",
+    "control-A.json": "1aabd5e83d5b6a46a4a812cbb370a6416ed67ad6e9f7c92d9c9f97fd9550126f",
+    "control-A.png": "1396cc635213d162fc72c6b3991c2e79b8688231223194672739619b38dbb52e",
+    "control-C.json": "64e75800fbac8d026cccd8b387ddd43d9c6b33176abd9a03e0b20b4c0119a25f",
+    "control-C.png": "a282de750582f039d5d03a63d97c8ff9c010bed7a4e275251e9be48a387ba5a2",
+    "detail.png": "fd0d213961cff626e1a3ab1d719c4e1683cb2b0570482d6f08101322696957c2",
+    "edge-1312.json": "b2726c778f65a00f63ffccae28dbf6c7710080981b6164dee703727edfcb5140",
+    "edge-1312.png": "8b7f7118943b1f3dc46fd1033af886e8f3e7ad93aed5719fd11c9a5a601a21fa",
+    "edge-480.json": "c843a8b85d41363b8f89aba7c9989e6c1dea0920a9376b001958ff4a8f67aea9",
+    "edge-480.png": "cab81534582a52c72b5e1f9bf3c216df6e2b63f1a1c4af3e7e7dc389ffc72b57",
+    "flag-A.json": "2f56792320ab62b66892fba32843e3874d4b12205f7cb6240f40a88e57fe7b06",
+    "flag-C.json": "0d3395b51c3c683b5500d8895837c3071c774674bdff64997bdae3cbdfa02215",
+    "videos.json": "efa05a15812d396665a3fcd83b313964a2bc4ee33b74841bf1121a239b956eab"
+  }
+}
