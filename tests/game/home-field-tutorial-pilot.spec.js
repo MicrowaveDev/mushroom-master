@@ -210,7 +210,7 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
           await page.clock.install({time:new Date(time-60000)});
           await page.clock.pauseAt(new Date(time));
           await ready.tap();
-          const line = page.locator('button.arena-event');
+          const line = page.locator('button.arena-event,button.arena-play');
           await line.press('Space');
           await expect(tip).toHaveCount(0);
           await expect(line).toHaveAccessibleName(/^(Продолжить|Resume)/);

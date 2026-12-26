@@ -493,7 +493,7 @@ async function duel(page, request, tagged=false) {
 test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,request})=>{
   const battle = await duel(page,request);
   const stage=page.locator('.arena-stage');
-  const line=stage.locator('.arena-event');
+  const line=stage.locator('.arena-play');
   const scene=stage.locator('.arena-scene');
   const delay=()=>scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
   const advance=async()=>page.clock.runFor(await delay());
@@ -532,10 +532,10 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
     await expect(stage.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
   }
   await page.setViewportSize({width:375,height:667});
-  const toggle=stage.locator('.arena-details-toggle');
-  const details=stage.locator('.arena-details');
+  const toggle=stage.locator('.arena-hit');
+  const details=stage.locator('.arena-history');
   await toggle.press('Enter');
-  await expect(details).toBeFocused();
+  await expect(stage.locator('.arena-panel header button')).toBeFocused();
   await expect(details).toContainText('122');
   await expect(details).toContainText('10');
   await page.clock.runFor(3000);
@@ -543,15 +543,15 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
   await shot(page,'duel-breakdown');
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
-  await toggle.tap();
   await stage.locator('.arena-bags-toggle').tap();
   await expect(details).toBeHidden();
-  await expect(stage.locator('.duel-loadout-side:visible')).toHaveCount(2);
+  await expect(stage.locator('.arena-backpacks .artifact-inventory-grid')).toHaveCount(2);
+  await page.keyboard.press('Escape');
   await stage.locator('.arena-log-toggle').tap();
-  await expect(stage.locator('.duel-loadout-side:visible')).toHaveCount(0);
-  await stage.locator('.arena-log button').last().press('Enter');
+  await stage.locator('.arena-row').last().press('Enter');
+  await stage.locator('.arena-seek').press('Enter');
   await expect(stage).toHaveAttribute('data-replay-index','0');
-  await stage.locator('.arena-log-toggle').tap();
+  await expect(details).toBeHidden();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await line.press('Space');
   for(let i=0;i<46;i++){
@@ -610,7 +610,7 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   await duel(page,request);
   const stage=page.locator('.arena-stage');
   const scene=stage.locator('.arena-scene');
-  const line=stage.locator('.arena-event');
+  const line=stage.locator('.arena-play');
   const speed=stage.locator('.replay-speed-btn');
   const delay=()=>scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
   const base=await delay();
@@ -628,12 +628,13 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   await line.tap();
   await speed.first().tap();
   await stage.locator('.arena-log-toggle').tap();
-  await stage.locator('.arena-log button').nth(1).tap();
+  await stage.locator('.arena-row').nth(1).tap();
+  await stage.locator('.arena-seek').tap();
   await expect(stage).toHaveAttribute('data-replay-index','2');
   await expect(scene).toHaveAttribute('data-motion','still');
-  await stage.locator('.arena-details-toggle').tap();
-  await expect(stage.locator('.arena-details')).toContainText('122');
-  await expect(stage.locator('.arena-log')).toHaveCount(0);
+  await stage.locator('.arena-hit').tap();
+  await expect(stage.locator('.arena-history')).toContainText('122');
+  await expect(stage.locator('.arena-expanded')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await line.press('Enter');
   await page.clock.runFor(base-1);
@@ -661,7 +662,7 @@ test('[Req 13-E] ARENA-1 English, fast battle setting and reduced motion',async(
   const scene=page.locator('.arena-scene');
   await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','2');
   await expect(scene).toHaveAttribute('data-motion','still');
-  await expect(page.locator('.arena-details-toggle')).toHaveText('Details');
+  await expect(page.locator('.arena-hit')).toContainText('Step 1');
   await expect(page.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
   await shot(page,'duel-en');
 });
@@ -688,7 +689,7 @@ test('[Req 12-B, 13-E] ARENA-2 actual challenge uses equipped default portraits'
   // Challenge order follows generated participant IDs, not invite order.
   if(left.mushroomId==='thalla') await expect(page.locator('.arena-scene')).toBeVisible();
   else await expect(page.locator('.arena-stage .fighter')).toHaveCount(2);
-  await page.locator('.arena-event').tap();
+  await page.locator('.arena-play,button.arena-event').tap();
   await shot(page,'duel-live-'+left.mushroomId);
 });
 
@@ -718,10 +719,10 @@ test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to w
   const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
   await expect(scene).toHaveAttribute('data-intro',String(ms>=220));
   if(ms>=220) await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','arena-arrive');
-  await page.locator('.arena-event').tap();
+  await page.locator('.arena-play').tap();
   await expect(scene).toHaveAttribute('data-intro','false');
   await shot(page,'duel-live');
-  await page.locator('.arena-event').tap();
+  await page.locator('.arena-play').tap();
   await expect(scene).toHaveAttribute('data-intro','false');
   await page.reload();
   await expect(scene).toHaveAttribute('data-intro','false');
@@ -735,8 +736,12 @@ test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to w
   await expect(scene.locator('[data-result=loss] .arena-sprite')).toHaveCSS('background-position-x','100%');
   await shot(page,'duel-final');
   await page.locator('.arena-log-toggle').tap();
-  await expect(page.locator('.arena-log li')).toHaveCount(battle.events.length);
-  await expect(page.locator('.arena-log button')).toHaveCount(0);
+  await expect(page.locator('.arena-row')).toHaveCount(battle.events.length);
+  await page.locator('.arena-row[data-event=action]').first().tap();
+  await expect(page.locator('.arena-expanded')).toHaveCount(1);
+  await expect(page.locator('.arena-seek,.arena-play')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator('.arena-log-toggle')).toBeFocused();
   await page.getByTestId('restore-result').tap();
   await page.locator('.replay-result-button-full').tap();
   await waitForPrepReady(page);
@@ -773,18 +778,24 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
     await expect(page.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
   }
   await page.setViewportSize({width:375,height:667});
-  await page.locator('.arena-details-toggle').tap();
+  await page.locator('.arena-hit').tap();
   await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
-  const details=page.locator('.arena-details');
+  const details=page.locator('.arena-history');
   await expect(details).toContainText('125 → 119 HP');
   await expect(details).toContainText('Заморозка при блоке → Тхалла');
   await expect(details).toContainText('Шанс оглушения +9%');
+  await page.keyboard.press('Escape');
   await page.locator('.arena-log-toggle').tap();
-  const log=page.locator('.arena-log button');
+  const log=page.locator('.arena-row');
   await expect(log).toHaveCount(3);
-  await expect(log.first()).toContainText('Заморозка при блоке → Тхалла');
-  await page.locator('.arena-log-toggle').tap();
-  await page.locator('.arena-event').tap();
+  await expect(page.locator('.arena-expanded')).toHaveCount(0);
+  await log.first().tap();
+  await expect(details).toContainText('Заморозка при блоке → Тхалла');
+  await log.last().tap();
+  await expect(page.locator('.arena-expanded')).toHaveCount(1);
+  await expect(log.first()).toHaveAttribute('aria-expanded','false');
+  await page.keyboard.press('Escape');
+  await page.locator('.arena-play').tap();
   await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
   await page.clock.runFor(ms);
   await expect(scene.locator('.arena-tags')).toHaveCount(0);
@@ -802,7 +813,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await expect(scene).toBeVisible();
   await page.clock.runFor(ms*2);
   await expect(lane('right').locator('.arena-bonuses b')).toHaveText('+1');
-  await page.locator('.arena-details-toggle').tap();
+  await page.locator('.arena-hit').tap();
   expect((await details.innerText()).match(/Кора-Пластина/g)).toHaveLength(2);
 });
 
@@ -830,7 +841,7 @@ for (const lang of ['ru','en']) {
     const scene=page.locator('.arena-scene');
     const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
     await page.clock.runFor(ms*2);
-    await page.locator('.arena-event').tap();
+    await page.locator('.arena-play').tap();
     await page.addStyleTag({content:':root{--tg-content-safe-area-inset-top:24px;--tg-safe-area-inset-bottom:12px;--tg-content-safe-area-inset-left:4px;--tg-safe-area-inset-right:4px}'});
     const response=scene.locator('.arena-response');
     const expected=lang==='ru'?'Ломиэ · Спора Пустотного Кокона Заморозка при блоке → Тхалла':'Lomie · Void Cocoon Spore Freeze on block → Thalla';
@@ -851,28 +862,119 @@ for (const lang of ['ru','en']) {
             box.name+' vs '+other.name).toBe(true);
         }
       }
-    }
-    await page.setViewportSize({width:320,height:568});
-    for(const panel of ['log','details']){
-      await page.locator('.arena-'+panel+'-toggle').tap();
-      const container=page.locator('.arena-'+panel);
-      await shot(page,lang+panel);
-      const text=await container.innerText();
-      expect(text).not.toMatch(/ЖАР|УЗЫ|ИНЕЙ|BIND|FROST/);
-      expect(text.replace(/\s+/g,' ')).toContain(expected);
-      const visible=await container.evaluate(el=>{
-        const lines=el.querySelector('.arena-log-details, :scope > div');
-        const range=document.createRange();
-        range.setStart(lines.firstChild,0);
-        range.setEnd(lines.firstChild,lines.textContent.split('\n').slice(0,2).join('\n').length);
-        const panel=el.getBoundingClientRect();
-        const source=range.getBoundingClientRect();
-        return source.top>=Math.max(0,panel.top) && source.bottom<=Math.min(innerHeight-12,panel.bottom) &&
-          source.left>=panel.left && source.right<=panel.right && el.scrollTop===0;
-      });
-      expect(visible,panel+' must show owner, source and target before scrolling').toBe(true);
-      expect(text.indexOf(lang==='ru'?'Заморозка':'Freeze')).toBeLessThan(text.indexOf(lang==='ru'?'Урон +8':'Damage +8'));
-      await page.locator('.arena-'+panel+'-toggle').tap();
+      for(const panel of ['log','hit','bags']){
+        const origin=page.locator(panel==='hit'?'.arena-hit':'.arena-'+panel+'-toggle');
+        const dialog=page.locator('.arena-panel');
+        const before=await page.evaluate(()=>scrollY);
+        await origin.tap();
+        await expect(dialog.locator('header button')).toBeFocused();
+        await shot(page,lang+width+'-'+panel);
+        await expect(dialog).toBeInViewport({ratio:1});
+        if(panel==='hit'){
+          const text=await dialog.innerText();
+          expect(text).not.toMatch(/ЖАР|УЗЫ|ИНЕЙ|BIND|FROST/);
+          expect(text.replace(/\s+/g,' ')).toContain(expected);
+          expect(text.match(/−6 HP/g)).toHaveLength(1);
+          await expect(dialog.locator('aside')).toBeInViewport({ratio:1});
+          expect(text.indexOf(lang==='ru'?'Заморозка':'Freeze')).toBeLessThan(text.indexOf(lang==='ru'?'Урон +8':'Damage +8'));
+        }else if(panel==='log'){
+          await expect(dialog.locator('.arena-expanded')).toHaveCount(0);
+        }else{
+          await expect(dialog.locator('.artifact-inventory-grid')).toHaveCount(2);
+          await expect(dialog.locator('.artifact-piece-wrap')).toHaveCount(4);
+          await expect(dialog.locator('article button, [draggable=true]')).toHaveCount(0);
+        }
+        expect(await page.evaluate(()=>scrollY)).toBe(before);
+        await dialog.locator('header button').tap();
+        await expect(origin).toBeFocused();
+        expect(await page.evaluate(()=>scrollY)).toBe(before);
+      }
     }
   });
 }
+
+test('[Req 13-E/G] ARENA-3 read-only inventory masks, rotation and modal Back controls', async ({page,request})=>{
+  const battle=await duel(page,request,true);
+  for (const [side, snapshot] of Object.entries(battle.snapshots)) {
+    const items=snapshot.loadout.items;
+    items.unshift({id:side+'-starter',artifactId:'starter_bag',active:true,x:0,y:0,width:3,height:3});
+    items.push({id:side+'-extra',artifactId:'trefoil_sack',active:true,x:3,y:0,width:2,height:3,rotated:1});
+  }
+  Object.assign(battle.snapshots.right.loadout.items[1],{x:1,y:2,width:2,height:1,rotated:1});
+  battle.events=simulateBattle(battle.snapshots,'seed-0').events;
+  await page.reload();
+  await expect(page.locator('.arena-scene')).toBeVisible();
+  await page.evaluate(()=>{
+    const handlers=new Set();
+    window.Telegram={WebApp:{BackButton:{
+      show(){this.visible=true;}, hide(){this.visible=false;},
+      onClick(fn){handlers.add(fn);}, offClick(fn){handlers.delete(fn);},
+      tap(){for(const fn of handlers)fn();}, count(){return handlers.size;}
+    }}};
+  });
+  const stage=page.locator('.arena-stage');
+  const bags=page.locator('.arena-bags-toggle');
+  const dialog=page.locator('.arena-panel');
+  await stage.locator('.replay-speed-btn').nth(1).tap();
+  for(const [width,height] of [[320,568],[1280,800]]){
+    await page.setViewportSize({width,height});
+    await bags.tap();
+    await expect(stage).toHaveAttribute('data-paused','true');
+    await page.clock.runFor(2500);
+    await expect(stage).toHaveAttribute('data-replay-index','0');
+    await expect(stage.locator('.replay-speed-btn--active')).toHaveText('4×');
+    await shot(page,'inventory-'+width);
+    for(const side of ['left','right']){
+      const grid=dialog.locator('[data-side='+side+'] .artifact-grid-board--inventory');
+      await expect(grid).toBeInViewport({ratio:1});
+      const box=await grid.locator('.artifact-grid-background').boundingBox();
+      const heading=await dialog.locator('[data-side='+side+'] h3').boundingBox();
+      expect(Math.abs(box.x+box.width/2-heading.x-heading.width/2)).toBeLessThan(1);
+      expect(box.width).toBeGreaterThanOrEqual(width===320?156:260);
+      if(width===320)expect(box.width).toBeLessThanOrEqual(174);
+      await expect(grid.locator('.artifact-grid-cell--base-inv')).toHaveCount(9);
+      await expect(grid.locator('.artifact-grid-cell--bag')).toHaveCount(4);
+      await expect(grid.locator('.artifact-piece-wrap')).toHaveCount(2);
+      await expect(grid.locator('button,[draggable=true]')).toHaveCount(0);
+    }
+    const piece=dialog.locator('.artifact-piece-wrap[data-artifact-id=void_cocoon_spore]');
+    for(const [key,value] of Object.entries({x:1,y:2,width:2,height:1})){
+      await expect(piece).toHaveAttribute('data-artifact-'+key,String(value));
+    }
+    await expect(piece.locator('.artifact-figure-bitmap--rotated')).toHaveCount(1);
+
+    expect(await page.evaluate(()=>window.Telegram.WebApp.BackButton.visible)).toBe(true);
+    if(width===320) await page.evaluate(()=>window.Telegram.WebApp.BackButton.tap());
+    else await page.goBack();
+    await expect(bags).toBeFocused();
+    expect(await page.evaluate(()=>window.Telegram.WebApp.BackButton.count())).toBe(0);
+    await page.clock.runFor(2000);
+    await expect(stage).toHaveAttribute('data-replay-index','0');
+    await stage.locator('.arena-play').tap();
+  }
+});
+
+test('[Req 13-E] ARENA-3 playback stays gold on touch, keyboard focus and pressed states', async ({page,request})=>{
+  await duel(page,request,true);
+  await page.setViewportSize({width:320,height:568});
+  const play=page.locator('.arena-play');
+  const gold=async()=>{
+    await expect(play).toHaveCSS('color','rgb(53, 33, 13)');
+    await expect(play).toHaveCSS('background-image',/linear-gradient/);
+  };
+  await gold();
+  await play.tap();
+  await expect(play).toHaveText('▶');
+  await gold();
+  await play.hover();
+  await gold();
+  await page.mouse.down();
+  await gold();
+  await page.mouse.up();
+  await expect(play).toHaveText('Ⅱ');
+  await gold();
+  await play.press('Space');
+  await expect(play).toHaveCSS('outline-style','solid');
+  await gold();
+  await shot(page,'keyboard-320');
+});

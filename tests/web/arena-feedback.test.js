@@ -28,8 +28,8 @@ test('[Req 6-K/L, 13-G] one visual per effect, individual items in the log, no d
   assert.equal(effects.length,2);
   assert.deepEqual(fxFor(row,'left',effects),['freeze']);
   assert.deepEqual(fxFor(row,'right',effects),['guard']);
-  const log=breakdown(row,{events:[{},row]},{left:'A',right:'B'},()=>({name:{en:'Ice'}}),'en');
-  assert.equal(log.match(/B · Ice · Armor \+2/g).length,3);
-  assert.equal(log.match(/Freeze on block → A/g).length,2);
+  const log=breakdown(row,{left:'A',right:'B'},()=>({name:{en:'Ice'}}),'en');
+  assert.deepEqual(log.gear.right.map(item => item.stat),Array(3).fill('Armor +2'));
+  assert.equal(log.counters.join().match(/Freeze on block → A/g).length,2);
   assert.deepEqual(taggedEffects({...row,effectTags:undefined},'en'),[]);
 });

@@ -1,4 +1,4 @@
-import { breakdown, remainingTags } from './duel/feedback.js';
+import ArenaPanel from './ArenaPanel.js';
 import ArenaScene from './ArenaScene.js';
 import { replayContributions } from '../replay/contributions.js';
 import { useReplay } from '../composables/useReplay.js';
@@ -24,7 +24,7 @@ function describe(row, names, ru) {
 export default {
   name: 'ArenaStage',
   inject: ['replayView'],
-  components: { ArenaScene },
+  components: { ArenaScene, ArenaPanel },
   provide() { return { arena: this }; },
   props: ['logRows','finished','sheets'],
   emits: ['select-log-row'],
@@ -38,6 +38,12 @@ export default {
     const { stopReplay, autoplayReplay, timing } = useReplay(state, null, getMushroom);
     this.playback = { stopReplay, autoplayReplay, timing };
   },
+  mounted() {
+    // Listen before RoundRewards, including when a finished battle is reloaded
+    // and its sheets are still decoding.
+    window.addEventListener('popstate', this.popPanel, true);
+  },
+  beforeUnmount() { window.removeEventListener('popstate', this.popPanel, true); },
   computed: {
     t() { return this.replayView.t; },
     paused() { return !this.finished && !this.replayView.state.replayTimer; },
@@ -98,6 +104,7 @@ export default {
     paused() { this.animate = false; }
   },
   methods: {
+    popPanel(event) { this.$refs.controls?.pop(event); },
     nickname(side) {
       const snapshot = this.state.currentBattle.snapshots[side];
       const player = this.state.bootstrap?.player;
@@ -112,55 +119,35 @@ export default {
       return this.names[side];
     },
     select(row) {
-      // Core changes the index synchronously. A seek across a boost threshold
-      // also needs a fresh interval using the newly selected event's timing.
+      // A manual seek changes the index synchronously without replaying the hit.
       this.seeking = row.replayIndex !== this.state.replayIndex;
       this.animate = false;
       this.$emit('select-log-row', { row });
-      if (this.sheets && !this.paused) this.playback.autoplayReplay();
-    },
-    closeDetails() {
-      if (this.panel !== 'details') return;
-      this.panel = '';
-      this.$refs.detailsButton.focus();
     },
     togglePlayback() {
-      if (this.panel === 'details') this.panel = '';
       if (this.paused) this.playback.autoplayReplay();
       else this.playback.stopReplay();
     },
     narration(row) {
       // The roll can succeed on a knockout, but there is no turn to skip.
       const lethal = row?.stunned && row.state?.[row.targetSide]?.currentHealth === 0;
-      const localEffects = this.sheets && row?.type === 'action' && row.effectTags?.length;
-      if (!lethal && !localEffects) return row?.text;
+      if (!lethal) return row?.text;
       const { state, getMushroom } = this.replayView;
       return formatReplayEvent({
-        ...row, stunned: lethal ? false : row.stunned,
-        effectTags: localEffects ? remainingTags(row) : row.effectTags
+        ...row, stunned: false
       }, state.currentBattle,
         id => getMushroom(id)?.name?.[state.lang] || getMushroom(id)?.name?.en,
         id => getMushroom(id)?.active?.name?.[state.lang], state.lang).logText;
     },
     summary(row) { return row && describe(row, this.names, this.replayView.state.lang === 'ru'); },
-    details(row) {
-      return breakdown(row, this.state.currentBattle, this.names, this.replayView.getArtifact, this.state.lang);
-    },
     toggle(name) {
-      if (name === 'details') {
-        if (this.panel === name) return this.closeDetails();
-        this.playback.stopReplay();
-        this.panel = name;
-        this.$nextTick(() => this.$refs.details?.focus());
-        return;
-      }
       this.panel = this.panel === name ? '' : name;
       if (this.panel) this.$nextTick(() => this.$el.querySelector(this.panel === 'log' ? '.arena-log' : '.duel-loadout-side')?.scrollIntoView({ block:'nearest' }));
     }
   },
   template: `
     <div class="journal-duel arena-stage" :class="{ 'show-bags': panel === 'bags' }"
-      @keydown.esc="closeDetails" :data-fast="fast" :data-paused="paused" :data-target="strike?.targetSide"
+      :data-fast="fast" :data-paused="paused" :data-target="strike?.targetSide"
       :data-replay-index="logRows[0]?.replayIndex"
       :data-lethal="replayView.activeReplayState?.[replayView.activeEvent?.targetSide]?.currentHealth === 0">
       <slot />
@@ -175,33 +162,26 @@ export default {
           <span v-if="pendingStuns.includes(side)" class="arena-stun" :data-side="side">{{ t.artifactFamily_stun }}</span>
         </div>
       </template>
-      <button v-if="sheets" ref="detailsButton" class="arena-details-toggle"
-        :aria-expanded="panel === 'details'" @click="toggle('details')">{{ ru ? 'Разбор' : 'Details' }}</button>
-      <section v-if="panel === 'details'" ref="details" class="arena-details" tabindex="-1"
-        :aria-label="ru ? 'Разбор' : 'Details'">
-        <strong>{{ summary(logRows[0]) }}</strong>
-        <p v-if="strike">{{ narration(logRows[0]) }}</p>
-        <div>{{ details(logRows[0]) }}</div>
-      </section>
-      <p v-if="finished" class="arena-event">{{ event }}</p>
-      <button v-else class="arena-event" :title="playbackLabel" :aria-label="playbackLabel + ' · ' + event"
-        @click="togglePlayback">{{ event }}</button>
-      <button class="arena-log-toggle" :aria-expanded="panel === 'log'" @click="toggle('log')">{{ t.journalLog }}</button>
-      <button class="arena-bags-toggle" :aria-expanded="panel === 'bags'" @click="toggle('bags')">{{ t.backpack }}</button>
-      <slot name="exit" />
-      <section v-if="panel === 'log'" class="arena-log" tabindex="0" :aria-label="t.journalLog" data-testid="battle-log">
-        <ol v-if="finished">
-          <li v-for="row in logRows" :key="row.replayIndex">
+      <ArenaPanel v-if="sheets" ref="controls" />
+      <template v-else>
+        <p v-if="finished" class="arena-event">{{ event }}</p>
+        <button v-else class="arena-event" :title="playbackLabel" :aria-label="playbackLabel + ' · ' + event"
+          @click="togglePlayback">{{ event }}</button>
+        <button class="arena-log-toggle" :aria-expanded="panel === 'log'" @click="toggle('log')">{{ t.journalLog }}</button>
+        <button class="arena-bags-toggle" :aria-expanded="panel === 'bags'" @click="toggle('bags')">{{ t.backpack }}</button>
+        <slot name="exit" />
+        <section v-if="panel === 'log'" class="arena-log" tabindex="0" :aria-label="t.journalLog" data-testid="battle-log">
+          <ol v-if="finished">
+            <li v-for="row in logRows" :key="row.replayIndex">
+              <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ narration(row) }}
+            </li>
+          </ol>
+          <button v-else v-for="row in logRows" :key="row.replayIndex" :aria-current="row.active"
+            @click="select(row)">
             <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ narration(row) }}
-            <span v-if="sheets && row.type === 'action'" class="arena-log-details">{{ details(row) }}</span>
-          </li>
-        </ol>
-        <button v-else v-for="row in logRows" :key="row.replayIndex" :aria-current="row.active"
-          @click="select(row)">
-          <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ narration(row) }}
-          <span v-if="sheets && row.type === 'action'" class="arena-log-details">{{ details(row) }}</span>
-        </button>
-      </section>
+          </button>
+        </section>
+      </template>
     </div>
   `
 };
