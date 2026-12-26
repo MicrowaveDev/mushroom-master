@@ -219,21 +219,17 @@
   .workshop .short-hint .tutorial-popup-primary {display:none}
   .workshop .artifact-container-count {min-width:16px;height:17px;padding:0 3px;color:#102926;background:#d1dfbd;font-size:11px}
   .workshop .artifact-container-header strong {font:inherit}
-  .workshop.show-offers .workshop-actions::before {
-    inset:0 calc(-1 * clamp(9px, 2vw, 24px)) calc(-1 * var(--fb));
-    border-radius:0;
-  }
-  .workshop.show-offers .prep-workspace .shop-item {grid-template-columns:66px minmax(0,1fr)}
+  .workshop.show-offers .prep-workspace .shop-item {--preview-width:66px}
   .workshop.show-offers .prep-workspace .shop-item-visual {--artifact-cell-size:calc(58px / var(--span) - 2px)}
 }
 .workshop.show-offers .prep-workspace .shop-item {
-  padding:10px 12px 10px 6px;
-  column-gap:14px;
+  padding:7px 10px 7px 6px;
+  column-gap:10px;
   scroll-margin-block:8px;
 }
 .workshop.show-offers .shop-item-header {gap:8px;align-items:start}
 .workshop.show-offers .shop-item-price {flex-shrink:0}
-.workshop.show-offers .prep-workspace .shop-item-description {font:600 .9rem/1.35 var(--woodland-copy)}
+
 .workshop .empty-offers {
   grid-area:3/1;
   margin:2px 0 8px;
@@ -259,9 +255,12 @@
   left:50% !important;
   transform:translate(-50%,-50%);
   width:min(292px,calc(100vw - var(--fl) - var(--fr) - 20px));
+  gap:5px;
+  padding:10px;
   border-radius:18px;
+  border:1px solid var(--edge);
   --border:#d9bd794a;
-  background:#142c2f;
+  background:var(--pine);
   color:var(--cream);
   --danger:#ffac98;
   font:700 1rem/1.3 var(--woodland-copy);
@@ -272,8 +271,10 @@
 .workshop:has(.backpack-interaction-menu) .workshop-placement {visibility:hidden}
 .workshop.in-stock [data-testid=backpack-storage] {display:none}
 .workshop .prep-opponent-status {font:700 1rem/1.3 var(--woodland-copy)}
-.prep-book .confirm-rank-impact .negative-score {color:#a73529}
+
 @media (min-width:861px) {
+  .workshop:not(.show-offers) .artifact-shop-items {grid-auto-rows:1fr}
+  .workshop:not(.show-offers) .shop-item-name {min-height:2.4em;align-content:center}
   .workshop .workshop-tutorial .tutorial-popup {padding:8px 0;border-bottom:1px solid var(--line)}
   .workshop .short-hint .tutorial-popup-body {display:none}
   .workshop .workshop-tutorial .tutorial-popup-title {font-size:1.04rem}
@@ -283,3 +284,114 @@
   .workshop .workshop-actions::before,.workshop .prep-topbar::before {background:transparent}
   .workshop .artifact-inventory-footer .artifact-inventory-stat-chip {font:800 .96rem/1.4 var(--woodland-copy)}
 }
+
+.workshop .workshop-menu header {
+  padding:0 4px 6px 10px;
+  margin-bottom:6px;
+  border-bottom:1px solid var(--line);
+}
+.workshop .workshop-menu header h2 {
+  margin:0;
+  color:var(--honey);
+  font:700 1.35rem/1.2 var(--woodland-heading);
+}
+.workshop .workshop-menu > button,
+.workshop .backpack-interaction-menu .backpack-interaction-action {
+  padding:8px 10px;
+  border-radius:12px;
+  background:#203b3e;
+  min-height:46px;
+  gap:12px;
+  font:800 .95rem/1.3 var(--woodland-copy);
+}
+.workshop .workshop-menu > button + button {margin-top:5px}
+.workshop .backpack-context-icon {color:var(--honey);opacity:1}
+.workshop .workshop-menu > button:last-child,
+.workshop .backpack-interaction-menu .backpack-context-sell {
+  background:#432e2b;
+  color:#ffc0a9;
+  border:1px solid #cf856359;
+}
+.workshop .backpack-context-sell .backpack-context-icon {color:inherit}
+.workshop :is(.workshop-menu,.backpack-interaction-menu) button:is(:hover,:focus-visible) {
+  box-shadow:inset 0 0 0 2px var(--honey);
+  outline-offset:-2px;
+}
+
+/* The wallet stays above the list. Keep the two shop controls together
+   when the title reaches the lower edge of the wallet. */
+@media (max-width:860px) and (min-height:451px) {
+  .workshop.show-offers .prep-shop-column {
+    --shop-top:calc(var(--ft) + 52px + 1.35rem);
+  }
+  .workshop.show-offers .prep-shop-column :is(.artifact-shop-header,.offer-toggle) {
+    position:sticky;
+    top:var(--shop-top);
+    z-index:5;
+  }
+  .workshop.show-offers .prep-shop-column .artifact-shop-header {
+    background:var(--pine);
+    box-shadow:0 -4px var(--pine),0 1px var(--line);
+    z-index:4;
+  }
+  .workshop.show-offers .prep-workspace .shop-item {
+    scroll-margin-block:calc(var(--shop-top) + 52px) calc(var(--fb) + 80px);
+  }
+}
+.workshop.show-offers :is(.prep-topbar,.workshop-actions)::before {
+  background:var(--pine);
+  border-radius:0;
+}
+
+/* Only the workshop exit confirmation shares the workshop palette. */
+.prep-book.field-dialog:has(> [data-page=abandon]) {
+  background:#12272a;
+  color:#fff6da;
+  font:700 1rem/1.4 'Woodland Nunito',Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+  margin:auto;
+  width:min(440px,var(--span));
+}
+.prep-book:has(> [data-page=abandon]) > header {padding:8px 12px 8px 18px}
+.prep-book:has(> [data-page=abandon]) > header h2 {
+  color:#ffe3a2;
+  font:700 1.4rem/1.2 'Woodland Alegreya',Georgia,serif;
+}
+.prep-book:has(> [data-page=abandon]) > header h2::after {content:none}
+.prep-book.field-dialog[open] > .field-panel[data-page=abandon] {
+  margin:0;
+  background:transparent;
+  color:inherit;
+  padding:16px 18px 18px;
+  gap:10px;
+}
+.prep-book [data-page=abandon] .confirm-rank-impact {
+  background:#0b2023;
+  border-radius:12px;
+  padding:12px;
+  gap:10px;
+}
+.prep-book [data-page=abandon] .confirm-rank-impact > span > span {color:#cee0df}
+.prep-book [data-page=abandon] .confirm-rank-impact strong {color:#ffe3a2;font-size:1.15rem}
+.prep-book [data-page=abandon] :is(.confirm-penalty,.confirm-rank-impact strong.negative-score) {color:#ffac98}
+.prep-book [data-page=abandon] .confirm-actions {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  margin-top:4px;
+  gap:8px;
+}
+.prep-book [data-page=abandon] .confirm-actions button {
+  min-height:46px;
+  padding:8px 10px;
+  border-radius:14px;
+  font:800 .95rem/1.25 'Woodland Nunito',Arial,sans-serif;
+  color:#fff6da;
+  background:#243e40;
+  border:1px solid #809689;
+}
+.prep-book [data-page=abandon] .confirm-actions .confirm-danger {
+  background:#923625;
+  color:white;
+  border-color:#f59876;
+}
+.prep-book [data-page=abandon] .confirm-actions button:focus-visible {outline:3px solid #fff1a6}

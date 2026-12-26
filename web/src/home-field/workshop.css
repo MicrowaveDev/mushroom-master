@@ -138,6 +138,12 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 .workshop :is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled) { border-color: #c7eed650; }
 .workshop .artifact-inventory-footer, .workshop .artifact-inventory-stats { margin: 0; padding: 0; }
 .workshop .artifact-inventory-stat-chip { color: var(--mist); background: transparent; font-size: 14px; }
+.workshop .artifact-inventory-stat-chip .artifact-role-legend-glyph {
+  background: transparent;
+  border: none;
+  color: var(--honey);
+}
+.workshop .artifact-inventory-stat-chip--negative .artifact-role-legend-glyph { color: #ffbfa9; }
 .workshop .artifact-inventory-stat-chip--zero { display: none; }
 .workshop .prep-workspace .artifact-container-zone {
   order: 2;
@@ -164,8 +170,8 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
   align-items: center;
   flex: 0 0 min(182px, 100%);
   scroll-snap-align: start;
-  color: #382819;
-  background: #faf4df;
+  color: var(--cream);
+  background: #243f43;
   min-height: 60px;
 }
 .workshop .container-item-visual { --artifact-cell-size: calc(40px / var(--span, 1)); --board-gap: 2px; flex: none; }
@@ -174,7 +180,7 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 .workshop .prep-workspace .artifact-shop-items {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 8px;
   overflow: visible;
   padding: 0;
@@ -186,9 +192,11 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
   text-align: center;
   min-height: 0;
   gap: 5px;
-  padding: 6px 2px;
-  border: none;
-  background: transparent;
+  padding: 10px 4px;
+  align-content: start;
+  border: 1px solid #bca26b99;
+  background: radial-gradient(ellipse at 50% 30%, #45706766, transparent 70%), linear-gradient(#244247, #172f32);
+  box-shadow: inset 0 1px #ffffff18, inset 0 -3px #071b2066;
   color: var(--cream);
   border-radius: 14px;
 }
@@ -198,19 +206,55 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
   --board-gap: 2px;
   --artifact-cell-size: calc((min(84px, 90cqi) + 2px) / var(--span) - 2px);
 }
-.workshop .shop-item-visual .artifact-figure-cell { background: transparent; box-shadow: none; border: 0; }
+.workshop :is(.shop-item-visual,.container-item-visual) .artifact-figure-cell {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.workshop .container-item-visual .artifact-figure-cell::after { display: none; }
+.workshop .container-item .artifact-stat-chip { color: var(--mist); background: transparent; }
+.workshop .container-item .artifact-stat-chip--neg { color: #ffbfa9; }
+.workshop .artifact-figure-role-glyph {
+  background: #102629;
+  color: color-mix(in srgb, var(--artifact-role-color) 45%, #fff5cf);
+  border-color: currentColor;
+  box-shadow: 0 1px 3px #02181999;
+}
+/* The figure is centered but its aspect ratio varies. Offset from its
+   center to the same corner of the card's preview row for every shape. */
+.workshop:not(.show-offers) .shop-item-visual {
+  align-self: center;
+  margin: 0;
+}
+.workshop:not(.show-offers) .shop-item .artifact-figure-role-glyph {
+  top: calc(50% - var(--preview-height) / 2);
+  right: calc(50% - 50cqi + 3px);
+}
+.workshop.show-offers .shop-item .artifact-figure-role-glyph {
+  top: calc(50% - var(--preview-width) / 2);
+  right: calc(50% - var(--preview-width) / 2);
+}
+.workshop .artifact-inventory-grid .artifact-figure-role-glyph {
+  z-index: 5;
+  top: 1px;
+  right: 1px;
+  width: 14px;
+  height: 14px;
+}
+.workshop .artifact-inventory-grid .artifact-figure-role-glyph > span { transform: scale(.78); }
 .workshop .shop-item-header { grid-area: 2 / 1; flex-direction: column; align-items: center; }
-.workshop .prep-workspace .shop-item-name { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.workshop .prep-workspace .shop-item-name { display: block; font: 700 1rem/1.2 var(--woodland-heading); overflow-wrap: anywhere; }
 .workshop .shop-item-price { color: var(--honey); font-size: 19px; }
 .workshop .shop-item-tags { grid-area: 3 / 1; justify-content: center; }
 .workshop .shop-item-description { display: none; }
 
 .workshop.show-offers .prep-workspace .artifact-shop-items { grid-template-columns: minmax(0,1fr); }
 .workshop.show-offers .prep-workspace .shop-item {
-  grid-template-columns: 86px minmax(0,1fr);
+  --preview-width: 86px;
+  grid-template-columns: var(--preview-width) minmax(0,1fr);
   text-align: left;
   justify-items: start;
-  border-top: 1px solid var(--line);
+  align-items: center;
 }
 .workshop.show-offers .shop-item-visual { grid-area: 1 / 1 / 4; }
 .workshop.show-offers .shop-item-header { grid-area: 1 / 2; flex-direction: row; width: 100%; }
@@ -218,7 +262,7 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
   display: block;
   grid-area: 2 / 2;
   color: var(--mist);
-  font: 14px/1.3 Arial,sans-serif;
+  font: 600 .9rem/1.35 var(--woodland-copy);
   margin: 0;
 }
 .workshop.show-offers .shop-item-tags { grid-area: 3 / 2; justify-content: start; }
@@ -234,15 +278,27 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
   text-decoration: underline;
   font-size: 14px;
 }
-.workshop .shop-item { box-shadow: none; }
-.workshop:not(.show-offers) .shop-item { grid-template-rows: 84px auto auto; }
+.workshop .shop-item :is(.shop-item-name,.shop-item-description) {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.workshop:not(.show-offers) .shop-item-header { width: 100%; }
+.workshop:not(.show-offers) .shop-item-price {
+  justify-content: center;
+  min-width: 52%;
+  padding: 2px 8px;
+  background: #0c2125;
+  border-radius: 12px;
+}
+.workshop:not(.show-offers) .shop-item { --preview-height: 84px; grid-template-rows: var(--preview-height) auto auto; }
 .workshop .artifact-inventory-stat-chip b { color: var(--cream); }
 .workshop .artifact-inventory-stat-chip--negative b { color: #ffbfa9; }
 .workshop .shop-item-tags .artifact-stat-chip {
   background: transparent;
   color: var(--mist);
   padding: 0 3px;
-  font: bold 13px Arial,sans-serif;
+  font: 800 .8125rem/1.3 var(--woodland-copy);
 }
 .workshop .shop-item-tags .artifact-stat-chip--neg { color: #ffbfa9; }
 .workshop .artifact-inventory-grid .inventory { margin-bottom: 3px; }
@@ -257,7 +313,7 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 .workshop .prep-topbar:has(.backpack-sale-action) .run-hud-wrap { flex: 1; justify-content: space-between; }
 .workshop :is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled) { background: repeating-linear-gradient(135deg,#092e2999 0 5px,#c7eed621 5px 7px); }
 @media (max-width: 860px) {
-  .workshop:not(.show-offers) .shop-item { grid-template-rows: min(54px, 7dvh) auto; }
+  .workshop:not(.show-offers) .shop-item { --preview-height: min(56px, 7.5dvh); grid-template-rows: var(--preview-height) auto; }
   .workshop .artifact-shop-header .link { font-size: 13px; }
   .workshop .prep-shop-column .offer-toggle { font-size: 13px; margin-right: 18px; }
 
@@ -302,15 +358,14 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
 .workshop .prep-opponent-status { grid-column: 1 / -1; color: var(--mist); }
 .workshop .prep-opponent-waiting, .workshop .prep-opponent-ready { color: inherit; }
 .workshop .prep-workspace .shop-item--fusion-candidate, .workshop-actions button.fusion-available { outline: 2px solid var(--honey); outline-offset: -2px; }
-.workshop :is(.shop-item:not(.shop-item--expensive),.game-prep-navigation button,.recipe-trigger,.link,.prep-actions .ghost,.offer-toggle):hover { background: #144c40; }
+.workshop :is(.game-prep-navigation button,.recipe-trigger,.link,.prep-actions .ghost,.offer-toggle):hover { background: #144c40; }
 .workshop :is(button,[tabindex]):focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
-.workshop :is(.container-item,.backpack-interaction-action,.artifact-piece,.prep-ready-btn):focus-visible { outline-color: #237365; }
+.workshop :is(.artifact-piece,.prep-ready-btn):focus-visible { outline-color: #237365; }
 .workshop .tutorial-popup--inline .tutorial-popup {
   background: #faf4df;
   color: #382819;
   border: 1px solid var(--edge);
 }
-.prep-book [data-page=abandon] { padding: 16px; background: #faf4df; color: #382819; }
 @media (max-width: 860px) {
   .prep-screen.workshop { max-width: 548px; }
   .workshop .prep-workspace { grid-template-columns: minmax(0,1fr); gap: 0; padding: 4px 0; }
@@ -327,10 +382,19 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
   .workshop .artifact-inventory-header, .workshop .artifact-shop-header, .workshop .artifact-container-header { min-height: 26px; font-size: 17px; }
   .workshop .artifact-container-empty { font-size: 13px; flex: 1; text-align: right; }
   .workshop .prep-shop-column { border: none; padding: 0; }
-  .workshop:not(.show-offers) .prep-workspace .artifact-shop-items { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 2px; }
-  .workshop:not(.show-offers) .shop-item-visual { --artifact-cell-size: calc((min(54px, 7dvh, 88cqi) + 2px) / var(--span) - 2px); }
+  .workshop:not(.show-offers) .prep-workspace .artifact-shop-items { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+  .workshop:not(.show-offers) .shop-item-visual {
+    --artifact-cell-size: calc((min(42px, 5.3dvh, 66cqi) + 2px) / var(--span) - 2px);
+    margin-top: 9px;
+  }
+  .workshop:not(.show-offers) .shop-item .artifact-figure-role-glyph {
+    top: calc(50% - var(--preview-height) / 2 - 4.5px);
+    width: 15px;
+    height: 15px;
+  }
+  .workshop .shop-item .artifact-figure-role-glyph > span { transform: scale(.82); }
   .workshop:not(.show-offers) :is(.shop-item-name,.shop-item-tags) { display: none; }
-  .workshop .prep-workspace .shop-item { padding: 1px; gap: 2px; }
+  .workshop .prep-workspace .shop-item { padding: 3px 1px 5px; gap: 0; border-radius: 11px; }
 
   .workshop button.recipe-trigger { font-size: 13px; }
   .recipe-trigger img { width: 23px; height: 23px; }
@@ -342,7 +406,23 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
   max-height: calc(100dvh - var(--ft) - var(--fb) - 184px) !important;
 }
 .workshop .backpack-interaction-action { min-height: 46px; }
-.workshop .shop-item--expensive { opacity: .8; }
+.workshop .prep-workspace .shop-item--expensive {
+  background: #15292d;
+  border-color: var(--line);
+  opacity: 1;
+}
+.workshop .shop-item--expensive .shop-item-visual { filter: saturate(.5); opacity: .7; }
+@media (hover: hover) {
+  .workshop .prep-workspace .shop-item:not(.shop-item--expensive):hover {
+    background: #28564e;
+    border-color: var(--honey);
+  }
+}
+.workshop .prep-workspace .shop-item:not(.shop-item--expensive):is(:active,:focus-visible) {
+  background: #315a52;
+  outline: 2px solid var(--honey);
+  outline-offset: -2px;
+}
 .workshop .shop-item--expensive .shop-item-price { color: #ffbfa9; }
 
 .workshop .artifact-container-zone { position: relative; }
@@ -399,18 +479,14 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 .workshop .prep-topbar .backpack-sale-action { color: #ffd0bd; min-height: 46px; }
 .workshop .fusion-reveal { background: #052c28ce; }
 .workshop .artifact-grid-cell--bag:not(.artifact-grid-cell--preview) {
-  background: #395660 !important;
+  background: rgba(57, 86, 96, .34) !important;
   border-color: #bda979 !important;
 }
 .workshop .artifact-grid-bag-watermark { opacity: .82; }
 .workshop .container-item-visual .artifact-figure-role-glyph { display: none; }
 .workshop button:active:not(:disabled,.primary,.backpack-interaction-action,.cell) { background: #021f20; color: var(--cream); }
 .workshop .prep-reconnecting { background: #faf4df; color: #382819; }
-.prep-book [data-page=abandon] .confirm-danger { background: #8b3022; color: white; }
-.prep-book [data-page=abandon] .confirm-actions button { min-height: 46px; }
-.prep-book [data-page=abandon] .confirm-actions .ghost { color: #382819; }
 .prep-book > header button:focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
-.prep-book [data-page=abandon] .confirm-actions button:focus-visible { outline: 3px solid #237365; }
 
 /* The lantern and mushrooms sit in the exposed forest beyond the glass. */
 @media (max-width: 860px) and (min-height: 768px) {
@@ -490,7 +566,6 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 .workshop .workshop-menu > button:last-child {
   margin-top: 8px;
   border-top: 1px solid var(--line);
-  border-radius: 0;
   color: #ffcebc;
 }
 .workshop .artifact-grid-cell:is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled):not(.artifact-grid-cell--preview) {
@@ -590,13 +665,13 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 /* Extend the sticky plates through the safe areas. Clip their paint at the
    panel edge without creating a scroll container or changing board geometry. */
 @media (max-width: 860px) and (min-height: 451px) {
-  .workshop:has(.workshop-tutorial) { overflow: clip; }
-  .workshop:has(.workshop-tutorial) :is(.prep-topbar,.workshop-actions)::before {
+  .workshop:is(.show-offers,:has(.workshop-tutorial)) { overflow: clip; }
+  .workshop:is(.show-offers,:has(.workshop-tutorial)) :is(.prep-topbar,.workshop-actions)::before {
     inset-inline: calc(-1 * clamp(9px, 2vw, 24px));
     border-radius: 0;
   }
-  .workshop:has(.workshop-tutorial) .prep-topbar::before { top: calc(-1 * var(--ft)); }
-  .workshop:has(.workshop-tutorial) .workshop-actions::before { bottom: calc(-1 * var(--fb)); }
+  .workshop:is(.show-offers,:has(.workshop-tutorial)) .prep-topbar::before { top: calc(-1 * var(--ft)); }
+  .workshop:is(.show-offers,:has(.workshop-tutorial)) .workshop-actions::before { bottom: calc(-1 * var(--fb)); }
 }
 
 /* Reserve the first shop row for the current goal. */

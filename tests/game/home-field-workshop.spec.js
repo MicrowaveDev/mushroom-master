@@ -80,6 +80,11 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
         return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
       })).toBe(true);
     }
+    await expect(page.locator('.artifact-inventory-footer .artifact-role-legend-glyph').first())
+      .toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    const priceRows = await page.locator('.shop-item-price').evaluateAll(prices =>
+      prices.map(price => Math.round(price.getBoundingClientRect().top)));
+    expect(new Set(priceRows).size).toBe(width > 860 ? 2 : 1);
     await shot(page,'insets-'+width);
   }
   await page.setViewportSize({width:390,height:844});
@@ -93,6 +98,8 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
   await expect(icons.nth(2)).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(icons.last()).toBeFocused();
+  await expect(page.locator('.workshop-menu')).toHaveCSS('background-color','rgb(18, 39, 42)');
+  await reachable(page,'[data-testid=workshop-abandon]');
   await shot(page,'focus');
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
@@ -107,6 +114,12 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
     await expect(page.locator('[data-page='+name+']:visible')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(1);
     if (name === 'abandon') {
+      await expect(page.locator('.prep-book[open]')).toHaveCSS('background-color','rgb(18, 39, 42)');
+      await expect(page.locator('.prep-book [data-page=abandon]')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+      await expect(page.locator('.prep-book [data-page=abandon]')).toHaveCSS('color','rgb(255, 246, 218)');
+      await expect(page.locator('.confirm-penalty')).toHaveCSS('color','rgb(255, 172, 152)');
+      await expect(page.locator('.confirm-rank-impact strong')).toHaveCount(2);
+      for (const selector of ['.confirm-actions .ghost','.confirm-danger']) await reachable(page,selector);
       const close = page.locator('dialog[open] > header button');
       for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
       await expect(close).toBeFocused();
@@ -136,6 +149,14 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
   await reachable(page,'.shop-item:last-child');
   const rect = await last.boundingBox();
   expect(rect.y+rect.height).toBeLessThanOrEqual((await page.locator('.workshop-actions').boundingBox()).y);
+  await reachable(page,'.offer-toggle');
+  await reachable(page,'.artifact-shop-header button');
+  expect(await page.locator('.shop-item-description,.shop-item-name').evaluateAll(nodes =>
+    nodes.every(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)
+  )).toBe(true);
+  const heading = await page.locator('.artifact-shop-header').boundingBox();
+  const firstTitle = await page.locator('.shop-item-header').first().boundingBox();
+  expect(firstTitle.y).toBeGreaterThanOrEqual(heading.y + heading.height);
   await shot(page,'offers-last');
   await page.locator('.artifact-shop-header').evaluate(el=>el.scrollIntoView({block:'center'}));
   const coins = (await current()).player.coins;
@@ -232,6 +253,9 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(page.locator('.container-item')).toHaveAttribute('aria-pressed','true');
   await expect(page.getByTestId('workshop-auto')).toBeVisible();
   await page.locator('.container-item').tap();
+  await expect(page.locator('.backpack-interaction-menu')).toHaveCSS('background-color','rgb(18, 39, 42)');
+  await expect(page.locator('.container-item .artifact-figure-cell').first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await reachable(page,'[data-testid=backpack-auto-place]');
   await shot(page,'selection');
   await page.getByTestId('backpack-auto-place').tap();
   await expect(popup).toContainText(/предметы сражаются сами|items fight automatically/i);
@@ -242,6 +266,8 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await page.getByTestId('backpack-auto-place').tap();
   await expect(page.locator('.artifact-grid-cell--bag-disabled:visible')).toHaveCount(2);
   await expect(page.locator('.prep-ready-btn')).toBeEnabled();
+  await expect(page.locator('.artifact-grid-bag-watermark').first()).toBeVisible();
+  await expect(page.locator('.artifact-grid-cell--bag').first()).toHaveCSS('background-color','rgba(57, 86, 96, 0.34)');
   await shot(page,'mask');
 });
 
@@ -390,9 +416,10 @@ test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer bes
   await call('/api/settings','POST',{lang:'ru'});
   await page.addInitScript(()=>localStorage.setItem('mushroomPreferredLang','ru'));
   await open();
-  for (const [width,height] of [[348,620],[375,667],[390,844],[446,690]]) {
+  for (const [width,height,large] of [[348,620],[375,667],[390,844],[446,690],[348,620,true]]) {
     await page.setViewportSize({width,height});
-    await shot(page,'side-'+width);
+    if (large) await page.evaluate(() => { document.documentElement.style.fontSize = '125%'; });
+    await shot(page,'side-'+width+(large ? '-125' : ''));
     await expect(page.getByTestId('tutorial-scroll')).toHaveCount(0);
     const board = await page.getByTestId('unified-grid').boundingBox();
     const stock = await page.locator('.artifact-container-zone').boundingBox();
@@ -401,6 +428,31 @@ test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer bes
     const bottom = (await page.locator('.workshop-actions').boundingBox()).y;
     const offers = page.locator('.shop-item');
     await expect(offers).toHaveCount(5);
+    await expect(offers.locator('.artifact-figure-role-glyph:visible')).toHaveCount(5);
+    const metrics = await offers.evaluateAll(cards => cards.map(card => {
+      const box = card.getBoundingClientRect();
+      const bounds = selector => card.querySelector(selector).getBoundingClientRect();
+      const badge = bounds('.artifact-figure-role-glyph');
+      const art = bounds('.shop-item-visual');
+      const price = bounds('.shop-item-price');
+      return {
+        width:box.width, height:box.height, top:badge.top, right:box.right-badge.right,
+        size:badge.width, priceTop:price.top, centerDelta:Math.abs(art.x+art.width/2-price.x-price.width/2)
+      };
+    }));
+    for (const key of ['width','height','top','right','size','priceTop']) {
+      const values = metrics.map(row => row[key]);
+      expect(Math.max(...values)-Math.min(...values),key).toBeLessThan(1);
+    }
+    expect(metrics.every(row => row.right >= 2 && row.centerDelta < 1)).toBe(true);
+    expect(await page.locator('.artifact-inventory-grid .artifact-figure-role-glyph').evaluateAll(nodes =>
+      nodes.length > 0 && nodes.every(el => {
+        const badge = el.getBoundingClientRect();
+        const figure = el.parentElement.getBoundingClientRect();
+        return badge.top >= figure.top && badge.right <= figure.right;
+      })
+    )).toBe(true);
+    await expect(offers.locator('.artifact-figure-role-glyph').first()).toHaveCSS('background-color','rgb(16, 38, 41)');
     await expect(offers.locator('.shop-item-price')).toHaveCount(5);
     for (const price of await offers.locator('.shop-item-price').all()) {
       const r = await price.boundingBox();
