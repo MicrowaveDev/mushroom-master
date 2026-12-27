@@ -38,7 +38,7 @@ The player selects the row by facing and switches between idle and walk. Turning
 
 [Sheet registry](../web/src/home-field/duel/sheets.js) · [state selection](../web/src/home-field/ArenaScene.js) · [animation](../web/src/home-field/arena.css)
 
-One transparent 640×128 strip per supported view. Five 128×128 cells with feet aligned to y=124. Face the opponent. The pilot registers [Thalla on the left](../web/src/home-field/duel/thalla.png) and [Lomie on the right](../web/src/home-field/duel/lomie.png), default skins. Verify the actual side before reuse. Preserve asymmetric markings and grips.
+One transparent 640×128 strip per supported view. Five 128×128 cells with feet aligned to the bottom edge y=124. The last occupied row at alpha ≥127 is 123 (zero-based). Reserve the final four rows below the soles, matching both pilot strips. Face the opponent. The pilot registers [Thalla on the left](../web/src/home-field/duel/thalla.png) and [Lomie on the right](../web/src/home-field/duel/lomie.png), default skins. Verify the actual side before reuse. Preserve asymmetric markings and grips.
 
 | Slot | Draw in this order |
 | --- | --- |
