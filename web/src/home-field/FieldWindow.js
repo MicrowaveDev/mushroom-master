@@ -19,9 +19,9 @@ export const illustrations = Object.freeze({
 export const FieldWindow = {
   name: 'FieldWindow',
   components: { FieldBook, GameDialog, FieldJournal, JournalDetail, FieldPage },
-  props: ['prep', 'state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats',
+  props: ['road', 'prep', 'state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats',
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
-  emits: ['cover', 'rustle'],
+  emits: ['meadow', 'cover', 'rustle'],
   data() {
     return { illustrations, slide: null, pages: [], parked: [], folded: false, returning: false };
   },
@@ -66,6 +66,12 @@ export const FieldWindow = {
       });
     },
     'state.sessionKey'() { this.closeStore(); },
+    road(active) {
+      if (!this.visible) {
+        if (active) this.telegram?.show();
+        else this.telegram?.hide();
+      }
+    },
     // Keep the current step in the tutorial controller across nested pages.
     visible(open) { this.actions.setWindowOpen(open); }
   },
@@ -189,6 +195,7 @@ export const FieldWindow = {
       history.go(-depth);
     },
     back() {
+      if (!this.top && this.road) return this.$emit('meadow');
       if (this.folded || !this.top || this.returning) return;
       this.returning = true;
       if (history.state?.meadow === this.pages.at(-1).token) history.back();
@@ -218,7 +225,7 @@ export const FieldWindow = {
       }
       this.returning = false;
       if (!depth) {
-        this.telegram?.hide();
+        if (!this.road) this.telegram?.hide();
         this.$emit('cover', '');
       }
       this.$nextTick(() => {

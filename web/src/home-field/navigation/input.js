@@ -32,7 +32,7 @@ export function bindInput(scene, walk, effects) {
     const gate = hit?.closest('.field-gate')?.dataset.gate;
     if (down) effects.tap(p);
     if (gate) {
-      if (down || gate !== lastGate) events.emit('field-target', { gate, requestId: walk.nextId });
+      if (down || gate !== lastGate) events.emit('field-target', { gate, requestId: walk.nextId, pressed: down });
     } else {
       walk.move(p);
     }

@@ -23,7 +23,7 @@ export const FieldSquad = {
     selected() { return this.skins.find(p => p.id === (this.skin ?? this.equipped)); },
     note() {
       if (this.failed) return this.labels.failed;
-      if (this.firstPick) return this.warning ? this.t.entryStatic : this.t.entryHint;
+      if (this.firstPick && this.standalone) return this.warning ? this.t.entryStatic : this.t.entryHint;
       if (this.current) return this.labels.hint;
       if (this.active) return this.labels.switchHint(this.active.name[this.state.lang], this.warning);
       return this.warning ? this.labels.warning : this.labels.hint;
@@ -97,7 +97,7 @@ export const FieldSquad = {
           <button v-if="standalone" @click="$emit('back')">{{ t.fieldBack }}</button>
           <button v-else :disabled="pending" data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
           <button class="squad-gold" data-testid="squad-confirm" :disabled="pending" @click="confirm">
-            {{ pending ? labels.choosing : failed ? t.fieldReload : firstPick ? t.entryStart : current ? labels.done : labels.choose }}
+            {{ pending ? labels.choosing : failed ? t.fieldReload : firstPick && standalone ? t.entryStart : current ? labels.done : labels.choose }}
           </button>
         </div>
       </template>

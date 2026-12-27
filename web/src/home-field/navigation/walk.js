@@ -17,14 +17,14 @@ export function createWalk(map, hero, emit) {
     if (previous) emit('field-cancel', { requestId: previous.requestId, reason });
   }
 
-  function move(destination, gate, requestId = sequence + 1, direct = false) {
+  function move(destination, gate, requestId = sequence + 1, direct = false, pressed = false) {
     if (!Number.isSafeInteger(requestId) || requestId <= sequence) return;
     cancel('redirect');
     sequence = requestId;
     pending = { requestId, gate, heroId: hero() };
-    // A deliberate repeat after dismissing the Journey dialog may
+    // A deliberate repeat after returning from a gate may
     // start inside the trigger, even exactly on its zero-distance target.
-    if (map.trails && gate && map.hotspots.some(h => h.id === gate && inside(foot, h.rect))) {
+    if ((map.trails || (pressed && gate === 'arena')) && gate && map.hotspots.some(h => h.id === gate && inside(foot, h.rect))) {
       occupied = gate;
       const entry = pending;
       pending = null;
@@ -95,9 +95,9 @@ export function createWalk(map, hero, emit) {
     foot, move, update, cancel,
     get target() { return path.at(-1) ?? null; },
     get nextId() { return sequence + 1; },
-    targetGate({ gate, requestId }) {
+    targetGate({ gate, requestId, pressed }) {
       const h = map.hotspots.find(h => h.id === gate);
-      if (h) move(h.approach, gate, requestId);
+      if (h) move(h.approach, gate, requestId, false, pressed);
     },
     steer(dx, dy) {
       if (dx || dy) move({ x: foot.x + dx * 2000, y: foot.y + dy * 2000 }, null, undefined, true);

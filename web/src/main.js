@@ -835,7 +835,7 @@ const App = {
       portraitPositionFor: gs.portraitPositionFor,
       switchPortrait: payload => customization.switchPortrait(payload, auth.refreshPortrait),
       async saveCharacter(id) {
-        if (state.screen === 'characters' || !state.bootstrap.activeMushroomId) return saveCharacter(id);
+        if (state.screen === 'characters') return saveCharacter(id);
         const result = await auth.saveCharacter(id, { inlineFeedback: true });
         return !result.failed;
       },

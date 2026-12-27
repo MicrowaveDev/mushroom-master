@@ -21,7 +21,7 @@ export const HomeScreen = {
   props: [
     'fieldActions', 'activityGroups', 'startFieldRun', 'resumeFieldRun', 'state', 't', 'getArtifact', 'getMushroom', 'portraitPosition'
   ],
-  data: () => ({ fieldVersion: 0 }),
+  data: () => ({ fieldVersion: 0, heldKey: null }),
   computed: {
     fieldKey() {
       const bootstrap = this.normalizedState.bootstrap;
@@ -59,6 +59,16 @@ export const HomeScreen = {
     }
   },
   methods: {
+    // Keep the paused meadow and dialog stack alive while changing fighters
+    // on the road. Rebuild the scene for the new sheet only on return.
+    holdField(hold) {
+      if (hold) this.heldKey ??= this.fieldKey;
+      else {
+        const changed = this.heldKey !== this.fieldKey;
+        this.heldKey = null;
+        if (changed) this.$nextTick(() => this.$refs.meadow?.$refs.action?.focus({ preventScroll: true }));
+      }
+    },
     remountField(opener) {
       this.fieldVersion++;
       // The old dialog's focus target leaves the DOM along with the old map.
@@ -87,7 +97,7 @@ export const HomeScreen = {
     }
   },
   template: `
-    <HomeField ref="meadow" :key="fieldKey" @remount="remountField" @base="state.bootstrap.homeBase = $event" :t="normalizedText" :state="normalizedState"
+    <HomeField ref="meadow" :key="heldKey ?? fieldKey" @hold="holdField" @remount="remountField" @base="state.bootstrap.homeBase = $event" :t="normalizedText" :state="normalizedState"
       :get-mushroom="getMushroom" :portrait-position="portraitPosition"
       :activity-groups="activityGroups" :actions="fieldActions" :get-artifact="getArtifact"
       :resolve-wallet-surface="resolveWalletSurface" :perform-arena="performArena" />

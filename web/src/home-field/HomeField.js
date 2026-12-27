@@ -1,5 +1,6 @@
 import { createMushroomGameApiClient } from '../api.js';
 import { baseCopy } from './base/copy.js';
+import { ArenaRoad } from './ArenaRoad.js';
 import { FieldWindow, illustrations } from './FieldWindow.js';
 import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-view-model';
 import { arenaIntent, arenaState } from './ui/arena.js';
@@ -7,10 +8,10 @@ import { fallback, fieldMode, fieldSheet } from './eligibility.js';
 
 export const HomeField = {
   name: 'HomeField',
-  components: { FieldWindow },
+  components: { ArenaRoad, FieldWindow },
   notificationIcon: illustrations.notifications,
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
-  emits: ['base', 'remount'],
+  emits: ['hold', 'base', 'remount'],
   provide() {
     return { updateBell: this.updateBell, estateShop: () => this.canEdit && this.shop?.offer && this.shop };
   },
@@ -20,7 +21,7 @@ export const HomeField = {
     let learned = false;
     try { learned = !!key && localStorage.getItem(key) === '1'; } catch { /* Storage may be disabled. */ }
     return {
-      incoming: 0, shop: null, fitting: false, firstLantern: false, skipping: false, skipResult: '',
+      road: false, picking: false, returning: false, incoming: 0, shop: null, fitting: false, firstLantern: false, skipping: false, skipResult: '',
       houseCue: null, bookIcon: illustrations.profile, expanded: false, editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
       staticReason: '', checked: false, portraitFailed: false, field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
   },
@@ -39,12 +40,12 @@ export const HomeField = {
     wantsEstate() {
       return this.unlocked || (import.meta.env.MODE === 'home-field-test' && window.fieldEstate === true);
     },
-    canEdit() { return this.expanded && this.unlocked; },
+    canEdit() { return !this.road && this.expanded && this.unlocked; },
     needsMap() { return this.editor && this.wantsEstate !== this.expanded; },
     remountReady() {
       // Disposing the current Phaser scene cancels an in-flight Arena departure.
       // Keep the dialog stack too, and recheck access when the field is idle.
-      return this.needsMap && !this.busy && !this.drawer && this.state.screen === 'home';
+      return !this.road && this.needsMap && !this.busy && !this.drawer && this.state.screen === 'home';
     },
     copy() { return this.shop?.copy || baseCopy[this.state.lang] || baseCopy.ru; },
     arena() { return arenaState(this.state.bootstrap); },
@@ -52,9 +53,12 @@ export const HomeField = {
     hero() { return this.arena.hero; },
     stats() { return this.state.bootstrap.progression[this.heroId] || {}; },
     spores() { return resolveWalletBalance(this.state.bootstrap); },
-    busy() { return this.pending || this.state.startingRun; },
+    busy() { return this.returning || this.pending || this.state.startingRun; },
     journey() { return this.t.homeJourneyExit + ' · ' + this.t.fieldSoon; },
-    action() { return this.t[this.busy ? 'homeArenaStarting' : this.arena.label]; }
+    action() {
+      if (this.pending || this.state.startingRun) return this.t.homeArenaStarting;
+      return this.hero && !this.road ? this.t.fieldToArena : this.t[this.arena.label];
+    }
   },
   watch: {
     drawer: 'scheduleBell',
@@ -149,7 +153,7 @@ export const HomeField = {
           if (vm.canEdit) vm.field.apply(vm.state.bootstrap.homeBase.placements);
           host.querySelector('canvas')?.addEventListener('webglcontextlost', () => fail('webgl'), { once: true, signal });
           vm.ready = true;
-          if (vm.drawer) vm.field.cover(true);
+          if (vm.drawer || vm.road) vm.field.cover(true);
         }, (targets, cue, houseCue) => {
           this.houseCue = houseCue;
           this.targets = targets;
@@ -221,7 +225,12 @@ export const HomeField = {
     cover(name) {
       this.restoreOpener = !name && this.needsMap ? this.drawer : '';
       this.drawer = name;
-      if (this.ready) this.field.cover(!!name);
+      if (!name && this.picking) {
+        this.picking = false;
+        if (this.hero) return this.showRoad();
+        this.$emit('hold', false);
+      }
+      if (this.ready) this.field.cover(!!name || this.road);
       if (!name && !this.fitting && !document.documentElement.classList.contains('reduced-motion') &&
           !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         this.$el.querySelector('.field-window')?.animate([{ opacity: .8 }, { opacity: 1 }], 120);
@@ -244,7 +253,7 @@ export const HomeField = {
         }
         return;
       }
-      if (this.drawer && event.key === 'Escape') {
+      if ((this.drawer || this.road) && event.key === 'Escape') {
         event.preventDefault();
         if (!event.repeat) this.$refs.windows.back();
       } else if (!this.drawer && (this.busy || event.target.closest?.('.field-hud')) && /^(Arrow|Key[WASD]$)/.test(event.code)) {
@@ -254,38 +263,74 @@ export const HomeField = {
     entry({ heroId, gate }) {
       if (!this.drawer && heroId === this.heroId) this.activate(gate);
     },
-    async activate(gate, origin = this.$el.querySelector('[data-gate="' + gate + '"]')) {
-      if (this.busy || this.drawer || this.editing) return;
+    showRoad() {
+      this.$emit('hold', true);
+      this.road = true;
+      if (this.ready) this.field.cover(true);
+      this.source = location.href;
+      this.marker = performance.timeOrigin + performance.now();
+      try {
+        history.pushState({ ...history.state, arenaRoad: this.marker }, '', this.source);
+      } catch { this.marker = null; }
+      this.$nextTick(() => this.$refs.action?.focus({ preventScroll: true }));
+    },
+    meadow() {
+      if (!this.road || this.drawer || this.busy) return;
+      if (this.marker && history.state?.arenaRoad === this.marker) {
+        this.returning = true;
+        history.back();
+      } else this.leaveRoad();
+    },
+    popRoad(event) {
+      if (!this.road || this.drawer || location.href !== this.source) return;
+      event.stopImmediatePropagation();
+      this.leaveRoad();
+    },
+    leaveRoad() {
+      this.road = this.returning = this.failed = false;
+      this.field?.cover(false);
+      this.$emit('hold', false);
+      this.$nextTick(() => {
+        const gate = this.fromGate && this.$el.querySelector('[data-gate="arena"]');
+        (gate || this.$refs.action)?.focus({ preventScroll: true });
+      });
+    },
+    activate(gate, origin = this.$el.querySelector('[data-gate="' + gate + '"]')) {
+      if (this.road || this.busy || this.drawer || this.editing) return;
       this.field?.interrupt();
       if (gate === 'journey') {
         this.field?.journey();
         return this.openDrawer('journey', origin);
       }
       if (gate !== 'arena') return;
-      if (!this.hero) return this.openDrawer('squad', origin);
+      this.fromGate = origin?.dataset.gate === 'arena';
+      if (this.hero) return this.showRoad();
+      this.picking = true;
+      this.$emit('hold', true);
+      this.openDrawer('squad', origin);
+    },
+    async confirmArena() {
+      if (!this.road || this.busy || this.drawer || !this.hero) return;
       const heroId = this.heroId;
       // Take the lock before invoking an injected action, including synchronous mocks.
       this.pending = true;
       this.failed = false;
       try {
         const perform = (import.meta.env.MODE === 'home-field-test' && window.fieldMock) || this.performArena;
-        // The shortcut also works while the scene import is pending.
-        const host = this.$refs.stage;
-        const depart = async () => {
-          if (await this.field?.depart() === false) return false;
-          return this.$refs.stage === host && this.heroId === heroId;
-        };
+        const depart = () => this.road && !!this.$refs.stage && this.heroId === heroId;
         await perform(arenaIntent(this.arena), depart);
       } catch (error) {
-        if (this.heroId === heroId) this.failed = error?.unconfirmedStart ? 'fieldCheckRun' : 'fieldRetry';
+        if (this.road && this.heroId === heroId) this.failed = error?.unconfirmedStart ? 'fieldCheckRun' : 'fieldRetry';
       } finally {
         // Keep both input paths locked through the current frame.
         await new Promise(resolve => requestAnimationFrame(resolve));
         this.pending = false;
+        if (this.failed) this.$nextTick(() => this.$refs.action?.focus({ preventScroll: true }));
       }
     }
   },
   async mounted() {
+    window.addEventListener('popstate', this.popRoad, true);
     window.addEventListener('keydown', this.keyboard, true);
     this.readBell();
     document.addEventListener('visibilitychange', this.readBell);
@@ -298,6 +343,7 @@ export const HomeField = {
     clearTimeout(this.bellTimer);
     this.bellRequest = null;
     clearTimeout(this.timer);
+    window.removeEventListener('popstate', this.popRoad, true);
     window.removeEventListener('keydown', this.keyboard, true);
     this.unsubscribe?.();
     this.unsubscribe = null;
@@ -308,17 +354,18 @@ export const HomeField = {
   },
   template: `
     <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
-      <div class="field-window" :inert="editing" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-empty': !hero }">
-        <div ref="stage" :data-testid="staticReason ? 'field-static' : 'home-field-stage'" :aria-busy="!ready && !staticReason" style="height:100%"></div>
+      <div class="field-window" :inert="editing || road" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-empty': !hero }">
+        <div ref="stage" :style="{ visibility: road ? 'hidden' : null }" :data-testid="staticReason ? 'field-static' : 'home-field-stage'" :aria-busy="!ready && !staticReason" style="height:100%"></div>
+        <ArenaRoad v-if="road" :hero-id="heroId" :bootstrap="state.bootstrap" />
         <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
           :style="{ left: houseCue.x + 'px', top: houseCue.y + 'px' }">
-        <template v-if="!editing && ready && hero && cue && !learned && !busy && !drawer">
+        <template v-if="!road && !editing && ready && hero && cue && !learned && !busy && !drawer">
           <span class="field-ring" aria-hidden="true" data-testid="field-ring"
             :style="{ left: cue.x + 'px', top: cue.y + 'px' }"></span>
           <span class="field-hint" role="status" data-testid="field-hint" :class="{ 'field-hint-side': cue.side }"
             :style="{ left: cue.labelX + 'px', top: cue.labelY + 'px' }">{{ touch ? t.fieldTap : t.fieldClick }}</span>
         </template>
-        <button type="button" v-for="gate in editing ? [] : targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
+        <button type="button" v-for="gate in road || editing ? [] : targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
           :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
           :aria-label="gate.id === 'arena' ? action : journey"
           :aria-disabled="busy"
@@ -330,7 +377,7 @@ export const HomeField = {
           </span>
           <span v-else :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">{{ gate.id === 'journey' ? journey : t.fieldArena }}</span>
         </button>
-        <span v-if="!ready && !staticReason" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
+        <span v-if="!road && !ready && !staticReason" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
       <div class="field-hud" :inert="editing" :style="{ opacity: editing ? 0 : null }">
         <div v-if="offerLantern" class="base-invite" data-testid="base-invite" role="group" :aria-label="copy.first">
@@ -339,7 +386,13 @@ export const HomeField = {
             <span aria-live="polite">{{ skipLabel }}</span>
           </button>
         </div>
-        <div class="field-utilities" :data-position="state.mobileHomeActionsMode">
+        <div class="field-utilities" :data-position="road ? 'menu' : state.mobileHomeActionsMode">
+          <button v-if="road" type="button" class="field-menu" data-testid="arena-road-back"
+            style="margin-right:auto" :aria-label="t.fieldMeadow" :disabled="busy" @click="meadow">
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26">
+              <path d="M22 13H4m8-8-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
           <button ref="notifications" class="field-menu field-bell" data-testid="field-notifications"
             aria-controls="field-panel" aria-haspopup="dialog" :aria-label="incoming ? t.notifications + ' · ' + t.pendingChallenge : t.notifications"
             :aria-expanded="drawer === 'notifications'" :disabled="busy" @click="openDrawer('notifications')">
@@ -355,7 +408,7 @@ export const HomeField = {
           </button>
         </div>
         <div class="field-play" data-testid="field-play">
-          <template v-if="staticReason">
+          <template v-if="staticReason && !road">
             <img v-if="hero?.imagePath && !portraitFailed" class="static-fighter" alt=""
               :src="stats.activePortraitUrl || hero.imagePath"
               :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }"
@@ -391,8 +444,8 @@ export const HomeField = {
           </div>
           <div class="field-actions" :class="{ 'with-base': canEdit }">
             <div data-tutorial-host="home"></div>
-            <button class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
-              @click="activate('arena', $event.currentTarget)">
+            <button ref="action" class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
+              @click="road ? ($event.detail < 2 && confirmArena()) : activate('arena', $event.currentTarget)">
               <span id="field-command">{{ failed ? t[failed] : action }}</span>
             </button>
             <button v-if="canEdit" ref="build" class="base-open" data-testid="base-open" :disabled="!ready || busy || skipping" @click="edit()">{{ copy.open }}</button>
@@ -401,7 +454,7 @@ export const HomeField = {
       </div>
       <component v-if="editing" :is="editor.BaseEditor" :first-lantern="firstLantern" ref="editor" :shop="shop" :fitting="fitting" :base="state.bootstrap.homeBase" :copy="copy" :field="field"
         :session-key="state.sessionKey" :bounds="bounds" @sync="$emit('base', $event)" @close="finish" />
-      <FieldWindow ref="windows" :actions="actions" :activity-groups="activityGroups" :spores="spores"
+      <FieldWindow ref="windows" :road="road" @meadow="meadow" :actions="actions" :activity-groups="activityGroups" :spores="spores"
         :get-artifact="getArtifact" :resolve-wallet-surface="resolveWalletSurface" :state="state" :t="t" :get-mushroom="getMushroom"
         :portrait-position="portraitPosition" :stats="stats"
         :status="hero ? (arena.run ? t.round + ' ' + (arena.run.currentRound || 1) : t.fieldNew) : t.homeArenaPickMushroom"

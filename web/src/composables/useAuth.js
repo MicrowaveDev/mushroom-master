@@ -530,7 +530,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       // First pick chains immediately into startNewGameRun(). A full bootstrap
       // here briefly re-renders the character list between the click and the
       // round-1 prep redirect, which reads as a route flicker.
-      if (wasFirstPick) return { wasFirstPick };
+      if (wasFirstPick && !inlineFeedback) return { wasFirstPick };
       if (inlineFeedback) {
         const bootstrap = await api.getRoute('bootstrap');
         if (!ownsSession(session) || revision !== bootstrapRevision || state.screen !== 'home') {
