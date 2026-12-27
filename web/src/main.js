@@ -158,6 +158,7 @@ const App = {
       draggingBagId: '',
       draggingSource: '',
       currentBattle: null,
+      replayRequest: null,
       replayIndex: 0,
       replayTimer: null,
       replaySpeed: 2,
@@ -437,27 +438,38 @@ const App = {
 
     const failedReplay = ref('');
     async function openArena(id, routeOptions) {
+      const current = replay.beginReplayLoad();
+      const pilot = presentation(state).immersive;
       failedReplay.value = '';
-      await loadArena();
+      replay.stopReplay();
+      state.currentBattle = null;
+      gs.goTo('replay', { replay: id }, { ...routeOptions, skipTransition: true });
+      if (pilot) {
+        try {
+          await loadArena();
+        } catch {
+          if (current()) failedReplay.value = id;
+          return;
+        }
+        if (!current()) return;
+      }
       // Only this tab's unfinished final replay may resume a completed run.
-      const finalId = history.state?.finalReplay;
+      const finalId = pilot && history.state?.finalReplay;
       if (finalId && !state.gameRun) {
         try {
           const run = await createMushroomGameApiClient(state.sessionKey).getRoute('gameRun', { gameRunId:finalId });
+          if (!current()) return;
           if (run.status === 'completed' && run.lastRound?.battleId === id) {
             state.gameRun = run;
             state.gameRunResult = run;
           }
         } catch { /* Unavailable run still allows a standalone replay. */ }
+        if (!current()) return;
       }
       await replay.loadReplay(id, {
-        routeOptions,
-        onUnavailable() {
-          replay.stopReplay();
-          state.currentBattle = null;
-          failedReplay.value = id;
-          gs.goTo('replay', { replay: id }, routeOptions);
-        }
+        current,
+        routeOptions: { skipHistory: true, skipTransition: true },
+        onUnavailable() { failedReplay.value = id; }
       });
     }
     const arenaLayout = computed(() => state.screen === 'replay' && presentation(state).immersive ? Arena : null);
@@ -581,7 +593,7 @@ const App = {
     function fallbackScreenForRoute() {
       if (!state.sessionKey) return 'auth';
       if (!state.bootstrap?.activeMushroomId) return 'onboarding';
-      return state.gameRun ? 'prep' : 'home';
+      return state.gameRun?.status === 'active' ? 'prep' : 'home';
     }
 
     async function handleLogout() {
@@ -594,6 +606,11 @@ const App = {
         gs.goTo(state.sessionKey ? 'home' : 'auth', {}, { replaceHistory: true, skipTransition: true });
         return;
       }
+      if ((startParams.screen === 'replay' && !startParams.replay) ||
+          (startParams.screen === 'game-run' && (!startParams.gameRunId || state.gameRun?.status !== 'active' || startParams.gameRunId !== state.gameRun.id))) {
+        gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true, skipTransition: true });
+        return;
+      }
       const options = { routeOptions };
       if (startParams.screen === 'runComplete' && startParams.gameRunId && state.sessionKey) {
         if (presentation(state).immersive) await import('./home-field/field.css');
@@ -603,8 +620,7 @@ const App = {
       } else if (['runComplete', 'runSummary'].includes(startParams.screen) && !startParams.gameRunId) {
         gs.goTo(fallbackScreenForRoute(), {}, routeOptions);
       } else if (startParams.replay && state.sessionKey) {
-        if (presentation(state).immersive) await openArena(startParams.replay, routeOptions);
-        else await replay.loadReplay(startParams.replay, options);
+        await openArena(startParams.replay, routeOptions);
       } else if (startParams.challenge && state.sessionKey) {
         await social.openChallenge(startParams.challenge, options);
       } else if (startParams.screen === 'game-run' && state.gameRun?.id === startParams.gameRunId) {
@@ -793,10 +809,12 @@ const App = {
       // completed while disconnected), load the replay now that all
       // composables are initialized.
       if (state.pendingReconnectBattleId && state.sessionKey) {
-        await replay.loadReplay(state.pendingReconnectBattleId);
+        const battleId = state.pendingReconnectBattleId;
         state.pendingReconnectBattleId = null;
+        await openArena(battleId, { replaceHistory: true });
+      } else {
+        await openRoute(parseStartParams(), { replaceHistory: true });
       }
-      await openRoute(parseStartParams(), { replaceHistory: true });
       if (state.screen === 'inventory-review' && gs.isLocalDevAuthEnabled.value && state.sessionKey) {
         await devTools.loadInventoryReview();
       }
@@ -824,6 +842,7 @@ const App = {
         if (state.bootstrapFailed || (state.sessionKey && !state.bootstrap)) return;
         // Some destinations fetch before changing screens.
         state.summaryRequest = null;
+        state.replayRequest = null;
         const target = parseStartParams();
         if (state.sessionKey && target.screen === 'auth') {
           gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true });
@@ -1219,13 +1238,17 @@ const App = {
           @set-speed="setReplaySpeed($event)"
         />
 
-        <section v-else-if="arenaLayout" class="arena replay-layout">
-          <template v-if="failedReplay">
-            <p role="alert">{{ t.journalError }}</p>
-            <button @click="openArena(failedReplay, { replaceHistory:true })">{{ t.journalRetry }}</button>
-            <button @click="goTo('home')">{{ t.home }}</button>
-          </template>
-          <p v-else role="status">{{ t.loading }}</p>
+        <section v-else-if="state.screen === 'replay'" :class="arenaLayout ? 'arena replay-layout' : 'route-loading-screen'">
+          <div :class="!arenaLayout && 'route-loading-card panel'">
+            <template v-if="failedReplay">
+              <p role="alert">{{ t.journalError }}</p>
+              <div class="row">
+                <button class="primary" data-testid="replay-retry" @click="openArena(failedReplay, { replaceHistory:true })">{{ t.journalRetry }}</button>
+                <button class="secondary" data-testid="replay-home" @click="goTo('home')">{{ t.home }}</button>
+              </div>
+            </template>
+            <p v-else role="status">{{ t.loading }}</p>
+          </div>
         </section>
 
         <history-screen

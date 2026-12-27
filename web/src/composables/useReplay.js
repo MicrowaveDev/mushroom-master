@@ -116,9 +116,19 @@ export function useReplay(state, goTo, getMushroom) {
     }
   }
 
+  // The arena import, optional final run and battle belong to one navigation.
+  function beginReplayLoad() {
+    const session = state.sessionKey;
+    const request = Symbol('replay');
+    state.replayRequest = request;
+    return () => state.replayRequest === request && state.sessionKey === session;
+  }
+
   async function loadReplay(battleId, options = {}) {
+    const current = options.current || beginReplayLoad();
     try {
       const battle = options.battle || await gameApi().getRoute('battle', { battleId });
+      if (!current()) return;
       if (options.onUnavailable && (!Array.isArray(battle?.events) || !battle.events.length ||
         !battle.snapshots?.left || !battle.snapshots?.right)) {
         return options.onUnavailable();
@@ -139,6 +149,7 @@ export function useReplay(state, goTo, getMushroom) {
       goTo('replay', { replay: battleId }, options.routeOptions || {});
       autoplayReplay();
     } catch (error) {
+      if (!current()) return;
       if (options.onUnavailable) return options.onUnavailable();
       state.error = error.message || 'Could not load replay';
     }
@@ -147,7 +158,7 @@ export function useReplay(state, goTo, getMushroom) {
   return {
     activeEvent, activeSpeech, battleStatusText, replayFinished,
     activeReplayState, visibleReplayEvents, longBattleSpeedBoost,
-    timing, stopReplay, autoplayReplay, loadReplay,
+    timing, stopReplay, autoplayReplay, beginReplayLoad, loadReplay,
     setReplaySpeed
   };
 }

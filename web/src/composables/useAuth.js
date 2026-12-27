@@ -281,10 +281,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
         await loadHomeList(name, revision);
         if (!current()) return false;
       }
-      // URL-driven deep link: /game-run/:id loads the active run into prep
-      // when the ids match (§2.7 bookmarkable runs).
       const urlParams = parseStartParams();
-      const urlWantsGameRun = urlParams.screen === 'game-run' && urlParams.gameRunId;
       const urlMissingRequiredRunId = ['runComplete', 'runSummary'].includes(urlParams.screen) && !urlParams.gameRunId;
 
       // [Req 12-A/12-B] Reconnection detection: if a round was completed
@@ -332,14 +329,10 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
         navigate('onboarding');
       } else if (urlMissingRequiredRunId) {
         navigate(fallbackScreenAfterBootstrap());
-      } else if (urlWantsGameRun && state.gameRun && state.gameRun.id === urlParams.gameRunId) {
-        navigate('prep');
-      } else if (urlWantsGameRun && !state.gameRun) {
-        // Deep link to a game run that's no longer active — drop to home.
-        navigate('home');
-      } else if (missedRoundResult) {
-        // [Req 12-B] Will be routed to replay by main.js after loadReplay is available
-        navigate('prep');
+      } else if (urlParams.screen === 'game-run' || missedRoundResult) {
+        // Canonicalize missing/foreign IDs to this session's active run or Home.
+        // Never queue a prep transition over a missed replay restored by main.js.
+        navigate(fallbackScreenAfterBootstrap(), {}, { replaceHistory: true, skipTransition: true });
       } else if (isReconnecting) {
         navigate(state.gameRun ? 'prep' : 'home');
       }

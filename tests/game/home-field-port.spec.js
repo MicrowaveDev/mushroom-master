@@ -26,6 +26,14 @@ async function login(page, session, pilot) {
   });
 }
 
+// Keep Vue mounted across deep links to expose stale state and late writes.
+async function navigate(page, url) {
+  await page.evaluate(path => {
+    history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }, url);
+}
+
 for (const pilot of [false, true]) {
   const mode = pilot ? 'pilot' : 'Classic';
   const home = '/home';
@@ -111,6 +119,117 @@ for (const pilot of [false, true]) {
       expect(writes).toEqual(Array(2).fill('/api' + path + '/refresh-shop'));
     });
 
+    test('[Req 12-B, 13-C] route recovery loads a missed challenge replay once', async ({ page, request }) => {
+      const me = await player(request, 9714, 'juniper');
+      const other = await player(request, 9715, 'alder');
+      for (const [a, b] of [[me, other], [other, me]]) {
+        const { player } = await b.call('/api/bootstrap');
+        await a.call('/api/friends/add-by-code', 'POST', { friendCode: player.friendCode });
+      }
+      const invite = await me.call('/api/game-run/challenge', 'POST', { friendPlayerId: other.player.id });
+      const run = await other.call('/api/friends/challenges/' + invite.id + '/accept', 'POST', {});
+      const ready = '/api/game-run/' + run.id + '/ready';
+      await me.call(ready, 'POST', {});
+      const { lastRound } = await other.call(ready, 'POST', {});
+      await login(page, me, pilot);
+      const reads = [];
+      page.on('request', r => {
+        if (r.url().includes('/api/battles/')) reads.push(new URL(r.url()).pathname);
+      });
+      await page.goto('/game-run/' + run.id);
+      await expect(page.locator(pilot ? '.arena .fighter-hp' : '.replay-layout').first()).toBeVisible();
+      await expect(page).toHaveURL('/replay/' + lastRound.battleId);
+      expect(reads).toEqual(['/api/battles/' + lastRound.battleId]);
+    });
+
+    test('[Req 13-B, 15-C] route recovery replaces missing replay and invalid run IDs', async ({ page, request }) => {
+      const me = await player(request, 9711, 'larch');
+      const other = await player(request, 9712, 'elm');
+      const foreign = await other.call('/api/game-run/start', 'POST', { mode: 'solo' });
+      await login(page, me, pilot);
+      for (const url of ['/replay', '/game-run', '/game-run/' + foreign.id]) {
+        await page.goto(url);
+        await expect(page).toHaveURL(home);
+        await expect(homeView(page)).toBeVisible();
+      }
+      const run = await me.call('/api/game-run/start', 'POST', { mode: 'solo' });
+      const path = '/game-run/' + run.id;
+      await page.goto('/game-run/' + foreign.id);
+      await expect(page).toHaveURL(path);
+      await waitForPrepReady(page);
+      await page.goBack();
+      await expect(page).toHaveURL(home);
+      await page.reload();
+      await expect(homeView(page)).toBeVisible();
+      for (const url of ['/game-run/' + foreign.id, '/game-run', '/replay']) {
+        await navigate(page, url);
+        await expect(page).toHaveURL(path);
+        await waitForPrepReady(page);
+        await page.goBack();
+        await expect(page).toHaveURL(home);
+        await expect(homeView(page)).toBeVisible();
+      }
+      expect((await me.call('/api/bootstrap')).activeGameRun.id).toBe(run.id);
+    });
+
+    test('[Req 13-B/D] route recovery ignores late replays and lets the viewer retry', async ({ page, request }) => {
+      const me = await player(request, 9713, 'beech');
+      const run = await me.call('/api/game-run/start', 'POST', { mode: 'solo' });
+      const { lastRound } = await me.call('/api/game-run/' + run.id + '/ready', 'POST', {});
+      const link = '/replay/' + lastRound.battleId;
+      const endpoint = '**/api/battles/' + lastRound.battleId;
+      await login(page, me, pilot);
+      await page.goto(home);
+      await expect(homeView(page)).toBeVisible();
+      for (const status of [200, 403]) {
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        await page.route(endpoint, async route => {
+          const response = await route.fetch();
+          await gate;
+          if (status === 200) await route.fulfill({ response });
+          else await route.fulfill({ status, json: { success: false, error: 'Forbidden' } });
+        }, { times: 1 });
+        const started = page.waitForRequest(endpoint);
+        await navigate(page, link);
+        await started;
+        await page.goBack();
+        await expect(homeView(page)).toBeVisible();
+        const received = page.waitForResponse(endpoint);
+        release();
+        await (await received).finished();
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await expect(page).toHaveURL(home);
+        await expect(homeView(page)).toBeVisible();
+        await expect(page.locator('.replay-layout, [data-testid="error-notification"]')).toHaveCount(0);
+      }
+      const retry = page.getByTestId('replay-retry');
+      const exit = page.getByTestId('replay-home');
+      for (const [size, width, height] of [['mobile', 375, 667], ['desktop', 1280, 800]]) {
+        await page.setViewportSize({ width, height });
+        await page.route(endpoint, route => route.abort(), { times: 1 });
+        await page.goto(link);
+        await expect(retry).toHaveText(/Повторить|Retry/);
+        await expect(exit).toHaveText(/Домой|Home/);
+        await expect(page.getByRole('alert')).toHaveText(/Не удалось открыть запись|Could not open this record/);
+        await expect(retry).toBeInViewport({ ratio: 1 });
+        await expect(exit).toBeInViewport({ ratio: 1 });
+        await assertNoHorizontalOverflow(page);
+        await captureScreenshot(page, 'tmp/port-replay', mode + '-' + size + '.png', {
+          fullPage: false, description: mode + ' unavailable replay with Retry and Home'
+        });
+      }
+      await expect(page).toHaveURL(link);
+      await retry.tap();
+      await expect(page.locator(pilot ? '.arena .fighter-hp' : '.replay-layout').first()).toBeVisible();
+      await expect(page).toHaveURL(link);
+      await page.route(endpoint, route => route.abort(), { times: 1 });
+      await page.reload();
+      await exit.tap();
+      await expect(homeView(page)).toBeVisible();
+      expect((await me.call('/api/bootstrap')).activeGameRun.id).toBe(run.id);
+    });
+
     test('[Req 13-B, 15-C] retry a summary, reject another player’s run and leave during loading', async ({ page, request }) => {
       const me = await player(request, 9708, 'fir');
       const other = await player(request, 9709, 'spruce');
@@ -127,11 +246,6 @@ for (const pilot of [false, true]) {
       const failure = page.getByTestId('run-summary-error');
       const retry = page.getByTestId('summary-retry');
       const exit = page.getByTestId('summary-home');
-      // Keep the Vue instance alive across deep links to expose stale state and late writes.
-      const navigate = url => page.evaluate(path => {
-        history.pushState({}, '', path);
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      }, url);
       for (const [size, width, height] of [['mobile', 375, 667], ['desktop', 1280, 800]]) {
         await page.setViewportSize({ width, height });
         await page.route('**' + endpoint, route => route.abort(), { times: 1 });
@@ -154,7 +268,7 @@ for (const pilot of [false, true]) {
       await expect(page).toHaveURL(link);
       const denied = '/run-summary/' + foreign.id;
       const response = page.waitForResponse('**/api/game-run/' + foreign.id);
-      await navigate(denied);
+      await navigate(page, denied);
       expect((await response).ok()).toBe(false);
       await expect(failure).toBeVisible();
       await expect(summary).toHaveCount(0);
@@ -171,7 +285,7 @@ for (const pilot of [false, true]) {
         await route.fulfill({ response });
       }, { times: 1 });
       const received = page.waitForResponse('**' + endpoint);
-      await navigate(link);
+      await navigate(page, link);
       await expect(page.getByTestId('run-summary-loading')).toBeVisible();
       await page.goBack();
       await expect(homeView(page)).toBeVisible();
