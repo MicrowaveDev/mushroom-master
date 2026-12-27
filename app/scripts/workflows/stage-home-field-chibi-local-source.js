@@ -8,7 +8,7 @@
  * evidence can bind the same local source chain without running imagegen.
  */
 
-import { matchChibiRejection, readThallaQueueItem } from '../lib/chibi-source-gate.js';
+import { assertNotPanelPreview, matchChibiRejection, readThallaQueueItem } from '../lib/chibi-source-gate.js';
 import { createHash } from 'node:crypto';
 import { prepareChibiSheet, chibiCellSize } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
@@ -115,6 +115,7 @@ function main() {
   const sourceAbs = resolveRepoPath(source);
   if (!fs.existsSync(sourceAbs)) throw new Error(`missing local source PNG: ${source}`);
   assertNotCheckedInReference(sourceAbs);
+  assertNotPanelPreview(sourceAbs);
 
   // Validate and stage the same bytes even if the input path changes mid-run.
   const bytes = fs.readFileSync(sourceAbs);

@@ -2597,8 +2597,10 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.equal(prompts.length, 4);
   for (const line of prompts) {
     assert.match(line, /transparent_background: true.*3 columns by 2 rows/);
-    assert.doesNotMatch(line, /512x256|8 columns by 4 rows|32 frames/);
+    assert.match(line, /No earrings/);
+    assert.doesNotMatch(line, /512x256|8 columns by 4 rows|32 frames|all four directions/);
   }
+  assert.match(result.stdout, /six cells in this panel.*coordinator checks all 32 cells only after assembly/i);
   assert.match(prompts[0], /right: .*FAR side/);
   assert.match(prompts[1], /left: .*NEAR side/);
   assert.match(prompts[2], /down: .*screen right/);
@@ -3913,4 +3915,63 @@ test('[11-G] preview CLI rejects the real 64px pilot and refuses mixed validatio
   assert.match(result.stderr, /C\.png.*pilot B3 instead of Thalla C/);
   assert.equal(check('--preview-thalla', '--production').status, 2);
   assert.equal(check('--preview-thalla=').status, 2);
+});
+
+test('[home-field] pack a reviewed Thalla grid without overwriting originals or rescaling the dip', t => {
+  const temp = fs.mkdtempSync(path.join(tmpdir(), 'thalla-panel-'));
+  const name = path.basename(temp);
+  const out = path.join(repoRoot, '.agent/home-field-workspace/directions', name);
+  t.after(() => {
+    fs.rmSync(temp, { recursive: true, force: true });
+    fs.rmSync(out, { recursive: true, force: true });
+  });
+  const manifest = {};
+  const views = ['down', 'up', 'left', 'right'];
+  for (const [row, view] of views.entries()) {
+    const width = 192, height = 128;
+    const rgba = Buffer.alloc(width * height * 4);
+    for (let i = 0; i < 6; i++) {
+      for (let y = i === 1 ? 8 : 6; y < 62; y++) {
+        const pos = ((y + 64 * Math.floor(i / 3)) * width + (i % 3) * 64 + 30) * 4;
+        rgba.set([i + 1, row + 1, 180, 255], pos);
+        if (i >= 2 && y === 56 - i) {
+          rgba.set([i + 1, row + 1, 180, 255], pos - 4);
+          rgba.set([i + 1, row + 1, 180, 255], pos + 4);
+        }
+      }
+    }
+    const file = path.join(temp, view + '.png');
+    fs.writeFileSync(file, encodeDeterministicPng({ width, height, rgba }));
+    manifest[view] = { file: path.basename(file), sha256: fileSha256(file) };
+  }
+  const input = path.join(temp, 'panels.json');
+  function run(data) {
+    fs.writeFileSync(input, JSON.stringify(data));
+    return spawnSync(process.execPath, ['app/scripts/workflows/pack-thalla-panels.js', input, name], { cwd: repoRoot, encoding: 'utf8' });
+  }
+  assert.match(run({ ...manifest, up: manifest.down }).stderr, /repeated panel/);
+  assert.match(run({ ...manifest, down: { ...manifest.down, sha256: 'changed' } }).stderr, /Changed/);
+  assert.match(run({ ...manifest, left: undefined }).stderr, /Missing panel/);
+  assert.equal(fs.existsSync(out), false);
+  const result = run(manifest);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  const { rows, sha256 } = JSON.parse(fs.readFileSync(path.join(out, 'review.json')));
+  const png = path.join(out, 'review.png');
+  assert.equal(fileSha256(png), sha256);
+  const { width, height, rgba } = readPngRgba(png);
+  assert.deepEqual([width, height], [512, 256]);
+  for (const [row, view] of views.entries()) {
+    assert.equal(rows[view].dip, 2);
+    assert.equal(fileSha256(path.join(temp, view + '.png')), manifest[view].sha256);
+    for (const [col, index] of [0,1,2,2,3,4,4,5].entries()) {
+      const pos = ((row * 64 + 61) * width + col * 64 + 32) * 4;
+      assert.deepEqual([...rgba.subarray(pos, pos + 4)], [index + 1, row + 1, 180, 255]);
+    }
+  }
+  assert.match(run(manifest).stderr, /EEXIST/);
+  for (const script of [chibiPreflightScriptPath, path.join(repoRoot, 'app/scripts/workflows/stage-home-field-chibi-local-source.js')]) {
+    const blocked = spawnSync(process.execPath, [script, '--source=' + png], { encoding: 'utf8' });
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /Review-only direction panel output/);
+  }
 });

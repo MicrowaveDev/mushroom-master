@@ -8,7 +8,7 @@
  * Portrait-guided creation happens before local preflight.
  */
 
-import { generationQueuePath, matchChibiRejection, readThallaQueueItem } from '../lib/chibi-source-gate.js';
+import { generationQueuePath, assertNotPanelPreview, matchChibiRejection, readThallaQueueItem } from '../lib/chibi-source-gate.js';
 import { readPngAsRgba } from '../lib/bitmap-image-toolkit.js';
 import { assertChibiSheetAlpha, chibiCellSize } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
@@ -180,6 +180,7 @@ function main() {
   const builtinReady = builtinDiskConfirmed && builtinReferencesConfirmed && !builtinDisabled && !builtinMethodGateBlocked;
   const localInputSelection = localInputsFromOptions(opts);
   const localInputs = localInputSelection.inputs;
+  localInputs.forEach(assertNotPanelPreview);
   const missingLocalInputs = localInputs.filter((inputPath) => !fileExists(path.resolve(repoRoot, inputPath)));
   const rejectedLocalInputs = localInputs.filter((inputPath) => normalizeRepoRelative(inputPath).startsWith('docs/reference/home-field/'));
   const localInputsReady = localInputs.length > 0 && missingLocalInputs.length === 0 && rejectedLocalInputs.length === 0;

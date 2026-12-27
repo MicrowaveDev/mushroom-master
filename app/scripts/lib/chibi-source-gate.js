@@ -20,3 +20,14 @@ export function matchChibiRejection({ sourceGate, sourceGateRecovery }, sha256) 
     source.sourceSha256 === sha256 || source.candidateSha256 === sha256);
   return { blockedGate, exhaustedRepair };
 }
+
+// A contact proof may exist even after geometry checks failed. It cannot
+// replace the reviewed handoff passed to preflight and staging.
+export function assertNotPanelPreview(input) {
+  const resolved = path.resolve(repoRoot, input);
+  if (!fs.existsSync(resolved)) return;
+  const parts = fs.realpathSync(resolved).split(path.sep).join('/');
+  if (parts.includes('/.agent/home-field-workspace/directions/')) {
+    throw Error('Review-only direction panel output cannot be staged: ' + input);
+  }
+}

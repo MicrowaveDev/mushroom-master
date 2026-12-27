@@ -71,7 +71,7 @@ function loadQueue() {
       right: 'Face screen RIGHT in profile. Left hand on the FAR side carries the lantern just ahead. Near right arm swings empty.',
       left: 'Face screen LEFT in profile. Left hand on the NEAR side visibly grips the lantern. Far arm swings empty.',
       down: 'Front view, walking toward us. Lantern on screen right in her left hand.',
-      up: 'Rear view, walking away. Lantern on screen left in her left hand. Back of head, no face.'
+      up: 'Rear view, walking away. Lantern on screen left in her left hand. Back of head, no face, no visible eyes or boot-front markings.'
     };
     recovery.panelPrompts = Object.fromEntries(Object.entries(views).map(([view, cue]) =>
       [view, cue + ' ' + recovery.portraitPrompt]));
@@ -534,7 +534,7 @@ function printSourceGateRecovery(item) {
   console.log('  Direction panels: docs/home-field-chibi-candidate-contract.md#direction-panels. Copy ONE line after its label. Export only: 512x256, 8 columns by 4 rows.');
   for (const [view, prompt] of Object.entries(recovery.panelPrompts)) console.log(`  Panel ${view}: ${prompt}`);
   console.log(`  ${recovery.saveSource}`);
-  console.log('  For either source, screen blocked and exhausted hashes below first. Stop at each failure. Use the same new path in order:');
+  console.log('  Coordinator only, after panel handoff and review of the assembled 8x4 export: screen blocked and exhausted hashes below first. Stop at each failure. Use the same new path in order:');
   for (const key of ['preflight', 'archiveStale', 'stageLocalSource']) {
     console.log('    ' + sourceCommand(item, item.commands[key]));
   }
