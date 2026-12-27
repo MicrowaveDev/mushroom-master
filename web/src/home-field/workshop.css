@@ -503,7 +503,8 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   .workshop .prep-topbar .backpack-sale-action { font-size: 13px; }
 }
 @media (max-height: 450px) {
-  .workshop .prep-topbar { position: static; }
+  /* Keep the absolute backdrop inside the header when it stops sticking. */
+  .workshop .prep-topbar { position: relative; top: auto; }
   .workshop .backpack-interaction-menu { max-height: calc(100dvh - var(--ft) - var(--fb) - 100px) !important; }
 }
 
