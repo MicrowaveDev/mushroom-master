@@ -485,8 +485,7 @@ function writeTinyRepeatedChibiSpritesheet(filePath) {
   fs.writeFileSync(filePath, encodeDeterministicPng({ width, height, rgba }));
 }
 
-function writeOddProportionalChibiStateSheet(filePath) {
-  const width = 1774;
+function writeOddProportionalChibiStateSheet(filePath, { width = 1774, transparent = false, empty = false, seam } = {}) {
   const height = 887;
   const rgba = Buffer.alloc(width * height * 4);
   for (let y = 0; y < height; y += 1) {
@@ -497,7 +496,7 @@ function writeOddProportionalChibiStateSheet(filePath) {
       const cellY = Math.floor(y - (row * height / 4));
       const inSprite = cellX > 64 && cellX < 158 && cellY > 48 && cellY < 174;
       const i = (y * width + x) * 4;
-      if (inSprite) {
+      if (inSprite && !(empty && row === 2 && col === 6)) {
         rgba[i + 0] = 44 + (row * 32);
         rgba[i + 1] = 96 + (col * 10);
         rgba[i + 2] = 80 + (col * 4);
@@ -506,10 +505,11 @@ function writeOddProportionalChibiStateSheet(filePath) {
         rgba[i + 0] = 255;
         rgba[i + 1] = 0;
         rgba[i + 2] = 255;
-        rgba[i + 3] = 255;
+        rgba[i + 3] = transparent ? 0 : 255;
       }
     }
   }
+  if (seam) rgba[(seam[1] * width + seam[0]) * 4 + 3] = 1;
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, encodeDeterministicPng({ width, height, rgba }));
 }
@@ -3022,6 +3022,56 @@ test('[home-field] chibi state sheet splitter writes canonical raw frame chunks'
   } finally {
     fs.rmSync(fixtureDir, { recursive: true, force: true });
   }
+});
+
+test('[home-field] fractional chibi grid preserves raw hashes and rejects bleed before scaling', () => {
+  const dir = path.join(repoRoot, 'tmp/chibi-fractional-grid');
+  const source = path.join(dir, 'source.png');
+  const workspace = path.join(repoRoot, '.agent/home-field-workspace');
+  const staged = path.join(workspace, 'raw/thalla_chibi.states.source.png');
+  const proxy = path.join(workspace, 'reference/thalla_chibi_turnaround.reference.png');
+  const manifest = path.join(workspace, 'review/thalla-local-state-sheet-source.manifest.json');
+  const run = (script, output, error) => {
+    const args = script === chibiVerifyScriptPath ? ['--state-sheet', `--path=${source}`] : [`--source=${source}`];
+    if (script === chibiSplitScriptPath) args.push('--resize', `--output-dir=${output}`);
+    const result = spawnSync(process.execPath, [script, ...args], { cwd: repoRoot, encoding: 'utf8' });
+    assert.equal(result.status, error ? 1 : 0, script + result.stderr);
+    if (error) assert.match(result.stderr, error);
+  };
+  return withPreservedFiles([staged, proxy, manifest], () => {
+    try {
+      const scripts = [chibiPreflightScriptPath, chibiStageLocalSourceScriptPath, chibiVerifyScriptPath, chibiSplitScriptPath];
+      writeOddProportionalChibiStateSheet(source, { transparent: true });
+      const hash = fileSha256(source);
+      const output = path.join(dir, 'frames');
+      for (const script of scripts) run(script, output);
+      assert.equal(fileSha256(staged), hash);
+      assert.equal(fileSha256(source), hash);
+      const proof = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+      assert.equal(proof.source.cellWidth, 221.75);
+      assert.equal(proof.source.sha256, hash);
+      assert.equal(fs.readdirSync(output).length, 32);
+      const last = readPngRgba(path.join(output, 'thalla_chibi.frame_walk_right_5.source.png'));
+      assert.deepEqual([last.width, last.height], [64, 64]);
+      const center = (32 * 64 + 32) * 4;
+      assert.deepEqual([...last.rgba.subarray(center, center + 4)], [140, 166, 108, 255]);
+
+      const invalid = path.join(dir, 'invalid');
+      for (const [options, error] of [
+        [{ seam: [221, 100] }, /transparent padding/],
+        [{ seam: [100, 443] }, /transparent padding/],
+        [{ empty: true }, /Cell \(6,2\)/],
+        [{ width: 1775 }, /square cells/]
+      ]) {
+        writeOddProportionalChibiStateSheet(source, { transparent: true, ...options });
+        for (const script of scripts) run(script, invalid, error);
+        assert.equal(fs.existsSync(invalid), false);
+        assert.equal(fileSha256(staged), hash);
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 test('[home-field] chibi state sheet splitter resizes odd proportional source sheets before slicing', () => {

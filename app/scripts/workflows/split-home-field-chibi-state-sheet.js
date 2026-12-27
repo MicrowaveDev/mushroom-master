@@ -7,7 +7,7 @@
  * by produce-home-field-assets.js.
  */
 
-import { assertChibiSheetAlpha } from '../lib/chibi-sheet-alpha.js';
+import { prepareChibiSheet, chibiCellSize } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from '../../shared/repo-root.js';
@@ -93,25 +93,17 @@ function main() {
 
   let sheet = readPngAsRgba(sourceAbs);
   const sourceSize = `${sheet.width}x${sheet.height}`;
-  let grid;
-  try {
-    grid = createFrameGridFromDimensions(sheet, { columns: COLS, rows: ROWS });
-  } catch {
-    grid = null;
+  const size = chibiCellSize(sheet);
+  let keyRgb = chromaKey ? parseHexColor(chromaKey) : null;
+  if (keyRgb && !Number.isInteger(size)) {
+    if (!hasFlag('resize')) throw new Error('Pass --resize for legacy fractional chroma sheets');
+    sheet = applyChromaKey(sheet, keyRgb, tolerance);
+    keyRgb = null;
   }
-  if (!grid && hasFlag('resize')) {
-    sheet = resizeFrame(sheet, COLS * FRAME_WIDTH, ROWS * FRAME_HEIGHT);
-    grid = createFrameGridFromDimensions(sheet, { columns: COLS, rows: ROWS });
-  }
-  if (!grid) {
-    console.error(`state sheet must divide into ${COLS}x${ROWS} cells, got ${sourceSize}; pass --resize for larger proportional source sheets`);
-    process.exit(1);
-  }
-
+  if (!keyRgb) sheet = prepareChibiSheet(sheet);
+  const grid = createFrameGridFromDimensions(sheet, { columns: COLS, rows: ROWS });
   const cellWidth = grid.frameWidth;
   const cellHeight = grid.frameHeight;
-  const keyRgb = chromaKey ? parseHexColor(chromaKey) : null;
-  if (!keyRgb) assertChibiSheetAlpha(sheet);
   fs.mkdirSync(outputAbs, { recursive: true });
 
   const written = [];

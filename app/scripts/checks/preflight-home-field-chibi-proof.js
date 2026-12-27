@@ -9,13 +9,12 @@
  */
 
 import { readPngAsRgba } from '../lib/bitmap-image-toolkit.js';
-import { assertChibiSheetAlpha } from '../lib/chibi-sheet-alpha.js';
+import { assertChibiSheetAlpha, chibiCellSize } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { repoRoot } from '../../shared/repo-root.js';
 import { readPngHeader } from '../lib/bitmap-image-toolkit.js';
-import { createFrameGridFromDimensions } from '@microwavedev/backpack-game-core/tooling/raster';
 
 const requiredReferencePath = '.agent/home-field-workspace/reference/thalla_chibi_turnaround.reference.png';
 const requiredStateSheetPath = '.agent/home-field-workspace/raw/thalla_chibi.states.source.png';
@@ -94,22 +93,14 @@ function completeStateSheetInfo(inputPath) {
     const abs = resolveInputPath(inputPath);
     const header = readPngHeader(abs);
     const sha256 = crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex');
-    let grid = null;
-    try {
-      grid = createFrameGridFromDimensions(header, { columns: 8, rows: 4 });
-    } catch {
-      // Product completeness below includes additional square/minimum-size policy.
-    }
-    const cellWidth = grid?.frameWidth ?? header.width / 8;
-    const cellHeight = grid?.frameHeight ?? header.height / 4;
-    const validGrid = Boolean(grid) && cellWidth === cellHeight && cellWidth >= 64;
+    const cellWidth = header.width / 8;
+    const cellHeight = header.height / 4;
     let alphaError;
-    if (validGrid) {
-      try {
-        assertChibiSheetAlpha(readPngAsRgba(abs));
-      } catch (err) {
-        alphaError = err.message;
-      }
+    try {
+      chibiCellSize(header);
+      assertChibiSheetAlpha(readPngAsRgba(abs));
+    } catch (err) {
+      alphaError = err.message;
     }
     return {
       path: inputPath,
@@ -119,7 +110,7 @@ function completeStateSheetInfo(inputPath) {
       cellWidth,
       cellHeight,
       sha256,
-      complete: validGrid && !alphaError
+      complete: !alphaError
     };
   } catch (err) {
     return {

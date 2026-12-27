@@ -3,6 +3,7 @@
  * Verify required Home Field chibi proof PNGs exist immediately after generation.
  */
 
+import { assertChibiSheetAlpha } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { connectedComponentsFromMask } from '@microwavedev/backpack-game-core/tooling/image-analysis';
@@ -30,7 +31,7 @@ function optionValue(name) {
   return process.argv.find((arg) => arg.startsWith(prefix))?.slice(prefix.length) || '';
 }
 
-function verifyPng(relPath, errors, { expectedWidth = null, expectedHeight = null } = {}) {
+function verifyPng(relPath, errors, { expectedWidth = null, expectedHeight = null, stateSheet = false } = {}) {
   const abs = path.resolve(repoRoot, relPath);
   if (!fs.existsSync(abs)) {
     errors.push(`missing ${relPath}`);
@@ -38,6 +39,7 @@ function verifyPng(relPath, errors, { expectedWidth = null, expectedHeight = nul
   }
   try {
     const header = readPngHeader(abs);
+    if (stateSheet) assertChibiSheetAlpha(readPngAsRgba(abs));
     if (expectedWidth && header.width !== expectedWidth) {
       errors.push(`${relPath} width=${header.width}, expected ${expectedWidth}`);
     }
@@ -46,7 +48,7 @@ function verifyPng(relPath, errors, { expectedWidth = null, expectedHeight = nul
     }
     console.log(`OK ${relPath} ${header.width}x${header.height}`);
   } catch (err) {
-    errors.push(`${relPath} is not a readable PNG: ${err.message}`);
+    errors.push(`${relPath} failed PNG verification: ${err.message}`);
   }
 }
 
@@ -104,14 +106,14 @@ function main() {
   const errors = [];
   const explicitPath = optionValue('path');
   if (explicitPath) {
-    verifyPng(explicitPath, errors);
+    verifyPng(explicitPath, errors, { stateSheet: hasFlag('state-sheet') });
   } else {
     const checkAll = hasFlag('all') || (!hasFlag('reference') && !hasFlag('state-sheet') && !hasFlag('frames') && !hasFlag('candidate'));
     if (checkAll || hasFlag('reference')) {
       verifyPng(referencePath, errors);
       verifyReferenceSpriteBoxes(referencePath, errors);
     }
-    if (checkAll || hasFlag('state-sheet')) verifyPng(stateSheetPath, errors);
+    if (checkAll || hasFlag('state-sheet')) verifyPng(stateSheetPath, errors, { stateSheet: true });
     if (checkAll || hasFlag('frames')) {
       framePaths.forEach((framePath) => verifyPng(framePath, errors, { expectedWidth: 64, expectedHeight: 64 }));
     }

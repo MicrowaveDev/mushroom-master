@@ -8,7 +8,7 @@
  * evidence can bind the same local source chain without running imagegen.
  */
 
-import { assertChibiSheetAlpha } from '../lib/chibi-sheet-alpha.js';
+import { prepareChibiSheet, chibiCellSize } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { writeEvidenceManifest } from '@microwavedev/backpack-game-core/tooling/evidence';
@@ -20,14 +20,11 @@ import {
   repoRoot
 } from '../lib/bitmap-image-toolkit.js';
 import {
-  createFrameGridFromDimensions,
   createRaster,
   cropRaster,
   resizeRasterBox
 } from '@microwavedev/backpack-game-core/tooling/raster';
 
-const COLS = 8;
-const ROWS = 4;
 const DIRECTIONS = ['down', 'up', 'left', 'right'];
 const WORKSPACE = '.agent/home-field-workspace';
 const STATE_SHEET_PATH = `${WORKSPACE}/raw/thalla_chibi.states.source.png`;
@@ -75,19 +72,6 @@ function assertNotCheckedInReference(absPath) {
   if (rel.startsWith('docs/reference/home-field/')) {
     throw new Error(`checked-in style/reference PNG is not a local proof source: ${rel}`);
   }
-}
-
-function assertCompleteStateSheet(header, sourceLabel) {
-  let grid;
-  try {
-    grid = createFrameGridFromDimensions(header, { columns: COLS, rows: ROWS });
-  } catch {
-    throw new Error(`${sourceLabel} must be a complete ${COLS}x${ROWS} state sheet with square cells at least 64px; got ${header.width}x${header.height}`);
-  }
-  if (grid.frameWidth !== grid.frameHeight || grid.frameWidth < 64) {
-    throw new Error(`${sourceLabel} must be a complete ${COLS}x${ROWS} state sheet with square cells at least 64px; got ${header.width}x${header.height}`);
-  }
-  return { cellWidth: grid.frameWidth, cellHeight: grid.frameHeight };
 }
 
 function cropFrame(sheet, row, col, cellWidth, cellHeight) {
@@ -150,10 +134,8 @@ function main() {
   assertNotCheckedInReference(sourceAbs);
 
   const header = readPngHeader(sourceAbs);
-  const { cellWidth, cellHeight } = assertCompleteStateSheet(header, source);
-  const sheet = readPngAsRgba(sourceAbs);
-
-  assertChibiSheetAlpha(sheet);
+  const cellWidth = chibiCellSize(header);
+  const sheet = prepareChibiSheet(readPngAsRgba(sourceAbs));
   const stateAbs = path.resolve(repoRoot, STATE_SHEET_PATH);
   const referenceAbs = path.resolve(repoRoot, REFERENCE_PATH);
   const provenanceAbs = path.resolve(repoRoot, PROVENANCE_PATH);
@@ -164,7 +146,7 @@ function main() {
   if (path.resolve(sourceAbs) !== path.resolve(stateAbs)) {
     fs.copyFileSync(sourceAbs, stateAbs);
   }
-  fs.writeFileSync(referenceAbs, encodeDeterministicPng(makeReferenceProxy(sheet, cellWidth, cellHeight)));
+  fs.writeFileSync(referenceAbs, encodeDeterministicPng(makeReferenceProxy(sheet, sheet.width / 8, sheet.height / 4)));
 
   const manifest = {
     schemaVersion: 1,
@@ -175,7 +157,7 @@ function main() {
       width: header.width,
       height: header.height,
       cellWidth,
-      cellHeight,
+      cellHeight: cellWidth,
       sha256: fileSha256(sourceAbs)
     },
     stagedStateSheet: {
