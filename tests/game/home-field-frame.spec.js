@@ -208,3 +208,23 @@ for (const lang of ['ru','en']) test('[Req 14-I] local recap frames '+lang,async
   assert.deepEqual(errors,[]);
   if (output) fs.writeFileSync(output+'/'+lang+'-matrix.json',JSON.stringify(rows,null,2));
 });
+
+for (const lang of ['ru','en']) test('[Req 12, 14-I] compact recap keeps details above actions '+lang,async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:348,height:620});
+  await page.goto(server.resolvedUrls.local[0]+lang+'#live');
+  await page.addStyleTag({content:':root{font-size:125%!important;--tg-content-safe-area-inset-top:24px;--tg-safe-area-inset-bottom:12px;--tg-safe-area-inset-left:5px;--tg-safe-area-inset-right:4px}'});
+  await page.locator('main > button').tap();
+  for (const tone of ['cleared','eliminated']) {
+    await page.waitForSelector('.run-complete-screen--'+tone+' .recap-chibi');
+    await page.evaluate(()=>document.fonts.ready);
+    await expect(page.locator('.reward-values b')).toHaveText(['+12','+3']);
+    for (const selector of ['.recap-stats','.recap-awards','.recap-replay','.primary','.secondary']) {
+      await expect(page.locator(selector)).toBeInViewport({ratio:1, timeout:2500});
+    }
+    await page.locator('.recap-stats').tap();
+    await expect(page.locator('.recap-breakdown')).toBeInViewport();
+    await page.locator('.recap-stats').press('Enter');
+    await page.locator('.primary').tap();
+  }
+});

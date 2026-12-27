@@ -218,6 +218,16 @@
 .recap .run-season-progress { background: #021f20; height: 7px; }
 .recap .run-season-progress span { background: var(--honey); }
 .recap .run-season-meter-footer { gap: 4px; }
+/* Leave room for replay, achievements and details above the fixed actions. */
+@media (min-height: 501px) and (max-height: 680px) and (max-width: 420px) {
+  .live-recap-frame .recap .run-complete-card h2 { line-height: 1.15; }
+  .live-recap-frame .recap .run-end-reason { line-height: 1.2; }
+  .live-recap-frame .recap .run-complete-hero { padding-block: 6px 2px; }
+  .live-recap-frame .recap .recap-chibi { top: 3%; height: 80%; }
+  .live-recap-frame .recap .reward-values { padding-block: 6px 4px; }
+  .live-recap-frame .recap .run-season-card { padding-block: 3px; gap: 1px; }
+  .live-recap-frame .recap .run-complete-action.primary { flex: 1.5; }
+}
 @media (max-height: 500px) {
   .recap.run-complete-screen { --scene: 100px; }
   .recap .run-complete-hero { padding-block: 0; }
