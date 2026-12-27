@@ -34,6 +34,12 @@ For a four-pose side study ask for those four walk beats in order, with the same
 
 The player selects the row by facing and switches between idle and walk. Turning, stopping, arrival, camera movement and reduced motion require no extra cells. Preview the actual loops at 600 ms per idle frame and 150 ms per walking frame. Verify every direction on the field before accepting a complete sheet.
 
+### Right-facing stride study · local only
+
+Compare planted-foot positions in screen pixels under actual camera zoom, including the wrap from slot 7 to 2. At 240 world units/s, six equal frames move the ground 216 units over 900 ms. The two experimental strips cover 144 units. Each inserted passing pose splits one 150 ms interval. Use [75, 75, 150] twice for Thalla `bc4edf8e` and [150, 75, 75] twice for Lomie `3d3fd14d`, in milliseconds. These timings apply only to the named studies. Keep the approved sheet cadence. Check silhouette at 76/80/92 CSS px and clipping at both field edges with responsive zoom, including 320×568.
+
+At desktop zoom the 600 ms study still slides. Compare a phase driven by screen distance against the fixed interval before producing other views. At 1440×900, the measured cycle length in CSS px was 67.5 × visible height / 116 for Thalla and 73 × visible height / 116 for Lomie. The shortest poses can disappear at 30 Hz. Record skipped poses, total travel time and stance on arrival. Do not slow the player or silently change the live timing contract to make a study pass.
+
 ## Arena
 
 [Sheet registry](../web/src/home-field/duel/sheets.js) · [state selection](../web/src/home-field/ArenaScene.js) · [animation](../web/src/home-field/arena.css)
@@ -61,6 +67,8 @@ One transparent 640×128 strip per supported view. Five 128×128 cells with feet
 | Win, loss, draw | The scene styles the existing idle pose. No additional ending cells. |
 
 Review both attack directions and the return to idle in the actual replay. A fighter changing sides as an attacker does not require swapping sheet slots.
+
+For the local Kirt bow study, check the hand, string and arrow during recovery. Returning through a loaded wind-up frame after release makes an arrow reappear. Test a direct return to idle for this strip before registry approval. Retain the common return for other heroes.
 
 ## Run recap
 

@@ -656,7 +656,7 @@ H10 · Closed pilot Arena (#11)
   Seeking shows the recorded outcome immediately without repeating the hit.
   Resuming starts a full interval at the chosen speed. At 2× follow the
   wind-up, contact, guard or recoil and return. A full block has no injury
-  reaction. The counter caption identifies its source and recipient.
+  reaction. The number appears at contact. Above the action, the counter caption names the owner, item and target.
   At 4× the lunge is shorter. At effective 8× or faster
   only the current hit remains. The log retains every event.
   Use the seek action in an expanded row to jump to a recorded event.

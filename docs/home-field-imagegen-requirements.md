@@ -68,6 +68,8 @@ Do not report a generated asset as complete until the PNG exists at the document
 
 Run `npm run game:home-field:generation-queue -- --id=thalla-stage1-chibi-proof` first. Use its SourceGate recovery production attempt when the recorded `localSourceMode.sourcePath` is blocked. Keep the original under `.agent/home-field-workspace/supplied/` and verify its SHA-256 against the saved bytes and exclusions. Pass the same fresh `--source` to preflight, archive and stage in order. Stop on failure. Verify and palette-audit the derived reference proxy and grouped sheet before split, then follow all candidate, evidence, preview, visual and verdict gates. Human approval remains separate.
 For Thalla the queue check precedes source creation. Local preflight requires a saved file. Neither legacy flags nor credentials bypass it. Do not infer an env file or run reference probes.
+Follow the [proportional grid checks](home-field-chibi-candidate-contract.md) for all supplied sheets. A 2:1 PNG with fractional cell pitch requires fully transparent guard pixels at all 32 cell edges before filtering. A failed hash is recorded independently of other attempts in the queue.
+
 For supplied complete local state-sheet source runs, preflight should print whether the single local PNG is a complete `8x4` sheet with square cells. For queue-backed runs, use the queue-owned source path with `--source` for preflight, archive, and stage. A different supplied local state-sheet PNG must also use `--source` or a queue source-path update, never an ambient runtime override. After preflight and stale-file archive pass, use:
 
 ```bash
