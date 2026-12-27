@@ -31,7 +31,7 @@ Success conditions:
 
 - Home feels like a playable game space before the player enters battle prep.
 - The player immediately understands: selected character, Arena entrance, Journey entrance, and current run state.
-- Starting/resuming a run remains compatible with existing `start-run` / `resume-run` behavior and daily limit rules.
+- Starting/resuming a run remains compatible with existing `start-run` / `resume-run` behavior without a daily cap.
 - The implementation can be tested on mobile Telegram Mini App viewport and desktop.
 - Generated assets are structured enough to be reviewed, regenerated, cached, and shipped without ad hoc file sprawl.
 
@@ -517,7 +517,6 @@ The hub must not introduce per-locale baked-art coupling. Any new locale (EN, RU
 - **Required `labelKey` set for v1**:
   - `homeArenaExit` ("Mushroom Battles" / "Битвы грибов")
   - `homeArenaPickMushroom` ("Choose a mushroom" / "Выберите гриб")
-  - `homeArenaDailyLimit` ("Daily limit reached" / "Дневной лимит исчерпан")
   - `homeArenaStarting` ("Starting…" / "Запуск…")
   - `homeArenaUnavailable` ("Arena unavailable" / "Арена недоступна")
   - `homeJourneyExit` ("Journey" / "Путешествие")
@@ -615,7 +614,6 @@ Interaction:
 - Walking into the Arena trigger opens Arena action state:
   - If active run for selected mushroom exists: "Continue Arena".
   - Else: "Enter Arena".
-  - If daily limit reached: disabled with existing daily-limit text.
 - Walking into Journey trigger opens "Journey is under construction" modal with optional teaser text, no dead click.
 
 ## Loading And State UX
@@ -647,7 +645,6 @@ Arena must communicate when it cannot be entered. The art is the same `arena_mus
 | Reason | Visual cue | DOM button label |
 |---|---|---|
 | `noActiveMushroom` | Arch slightly desaturated, "?" silhouette under the arch | `homeArenaPickMushroom` ("Choose a mushroom") — routes to character picker |
-| `dailyLimitReached` | Arch desaturated, small lock icon overlay, lanterns dimmed | `homeArenaDailyLimit` ("Daily limit reached") — disabled, opens explanation modal on tap |
 | `startingRun` | Arch unchanged, button shows spinner | `homeArenaStarting` ("Starting…") — disabled to prevent duplicate activation |
 | `assetMissing` | Arch hidden, neutral placeholder rectangle | `homeArenaUnavailable` — opens fallback modal with "Use classic start" button |
 
@@ -697,7 +694,7 @@ homeHub: {
 }
 ```
 
-The state transitions in **Loading And State UX** are implemented as an [XState](https://xstate.js.org/) chart in `renderer/home-field-state.js`. Use XState because the transitions have asynchronous guards (Arena start/resume, daily-limit check) and concurrent regions (drawer open while chibi mid-walk); a hand-coded switch statement will leak edge cases. The chart definition is committed alongside the code so a chart diagram (via `@xstate/inspect`) can be regenerated for design review.
+The state transitions in **Loading And State UX** are implemented as an [XState](https://xstate.js.org/) chart in `renderer/home-field-state.js`. Use XState because the transitions have asynchronous guards (Arena start/resume) and concurrent regions (drawer open while chibi mid-walk); a hand-coded switch statement will leak edge cases. The chart definition is committed alongside the code so a chart diagram (via `@xstate/inspect`) can be regenerated for design review.
 
 Persistence:
 
@@ -1620,7 +1617,7 @@ Current `/api/bootstrap` already returns enough to initialize the home field:
 - active mushroom;
 - progression and active portrait/preset data;
 - active game run(s);
-- daily battle limit;
+- compatibility usage statistics without a quota;
 - recent history.
 
 ### What Stays Out Of The Database
@@ -1768,7 +1765,7 @@ Per `mushroom-master/AGENTS.md`, every behavioral test must carry a `[Req X-Y]` 
 | `15-A` | Home renders the selected mushroom's chibi at the configured spawn. |
 | `15-B` | Arena entrance and Journey entrance are both visible inside the initial mobile viewport (`390x844`) without scrolling. |
 | `15-C` | Tapping/clicking Arena starts a new run if no active run exists; resumes an active run if one exists. |
-| `15-D` | Arena is disabled and shows the `dailyLimitReached` state when `bootstrap.battleLimit.used >= bootstrap.battleLimit.limit`. |
+| `15-D` | Both Arena actions allow eligible starts and resumes regardless of daily usage. |
 | `15-E` | Arena routes to the character picker when no active mushroom is selected. |
 | `15-F` | Tapping Journey opens the under-construction modal; no backend call fires. |
 | `15-G` | Walking the chibi into Arena's hotspot AABB surfaces the same Arena CTA as tapping the DOM button. |
@@ -1888,7 +1885,7 @@ Completion condition:
 - Initial mobile (`390x844`) and desktop (`1440x900`) screenshots show field, chibi, Arena, Journey above the fold.
 - Tap-to-move and WASD/arrow movement work; chibi cannot pass collision AABBs.
 - Walking the chibi to Arena's hotspot activates the same DOM button as direct tap.
-- Daily-limit-reached and no-active-mushroom states render correctly.
+- Past starts never lock the Arena. Check the no-active-mushroom state independently.
 - Schema-validation failure routes to the legacy dashboard path.
 - All `[Req 15-A]` … `[Req 15-H]` E2E specs pass.
 

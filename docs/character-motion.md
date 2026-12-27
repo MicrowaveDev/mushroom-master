@@ -34,6 +34,21 @@ For a four-pose side study ask for those four walk beats in order, with the same
 
 The player selects the row by facing and switches between idle and walk. Turning, stopping, arrival, camera movement and reduced motion require no extra cells. Preview the actual loops at 600 ms per idle frame and 150 ms per walking frame. Verify every direction on the field before accepting a complete sheet.
 
+### Six-phase left profile · study only
+
+[Open the visual guide](reference/home-field/thalla-six-left.svg). Read each row left to right. The dark limb is the far right one, the orange limb the near left one. The colours identify depth in this diagram only. Keep the hero's own costume and patterns.
+
+| Drawing | Support and action | Check at 80 CSS px |
+| --- | --- | --- |
+| 1 | Far heel touches, toes raised | Near heel is up behind the hip |
+| 2 | Far sole flattens under a flexed knee | Near toes leave the ground |
+| 3 | Far shin supports the body | Near knee passes in front of the supporting leg |
+| 4 | Near heel touches | Near shin leads, empty far fist forward |
+| 5 | Near sole takes weight | Far heel rises and rear knee bends |
+| 6 | Near shin supports the body | Far foot passes behind it and swings into 1 |
+
+Use one 3×2 walk-only study. Keep the left hand attached to the lantern at the hip. The diagnostic row maps the six drawings directly to slots 2–7. It supplies no idle frames. Never send it to the idle-plus-four packer. Inspect 6→1 at the actual zoom and compare sole displacement against the ground. A six-image hash check cannot establish a believable stride.
+
 ### Right-facing stride study · local only
 
 Compare planted-foot positions in screen pixels under actual camera zoom, including the wrap from slot 7 to 2. At 240 world units/s, six equal frames move the ground 216 units over 900 ms. The two experimental strips cover 144 units. Each inserted passing pose splits one 150 ms interval. Use [75, 75, 150] twice for Thalla `bc4edf8e` and [150, 75, 75] twice for Lomie `3d3fd14d`, in milliseconds. These timings apply only to the named studies. Keep the approved sheet cadence. Check silhouette at 76/80/92 CSS px and clipping at both field edges with responsive zoom, including 320×568.
