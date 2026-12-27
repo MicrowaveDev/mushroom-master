@@ -64,6 +64,16 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
     await expect(page.locator('.arena-lane[data-side=left]')).toHaveAttribute('data-result', tone);
     await expect(page.locator('.arena-lane[data-side=right]')).toHaveAttribute('data-result',
       tone === 'win' ? 'loss' : tone === 'loss' ? 'win' : 'draw');
+    const endings = page.locator('.arena-lane[data-result] .arena-sprite');
+    const expectFinals = async () => {
+      await expect(endings).toHaveCount(2);
+      for (const sprite of await endings.all()) {
+        const outcome = await sprite.evaluate(el => el.closest('[data-result]').dataset.result);
+        await expect(sprite).toHaveCSS('background-size', '300% 100%');
+        await expect(sprite).toHaveCSS('background-position-x', { win:'0%', loss:'50%', draw:'100%' }[outcome]);
+      }
+    };
+    await expectFinals();
     await expect(page.locator('.replay-speed-controls')).toBeHidden();
     for (const [width, height] of [[1280,800],[390,844],[348,620],[375,667]]) {
       console.log(lang, tone, width);
@@ -118,6 +128,7 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
     if (lang === 'ru') await sheet.locator('header button').tap();
     else await page.keyboard.press('Escape');
     await expect(page.getByTestId('restore-result')).toBeFocused();
+    await expectFinals();
     await expect(page.locator('.duel-fighters')).toBeVisible();
     await expect(page.locator('.arena-log-toggle')).toBeVisible();
     await expect(page.locator('.replay-speed-controls')).toBeVisible();

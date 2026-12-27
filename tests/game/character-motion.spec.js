@@ -77,3 +77,22 @@ test('Motion review · compare left heel contacts offline without the local atla
   await page.uncheck('#monochrome');
   await expect(pair).toHaveCSS('filter', 'none');
 });
+
+test('Motion review · compare both final views offline including the library study', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  const url = pathToFileURL(path.join(repoRoot, 'docs/character-motion.html')).href;
+  await page.goto(url + '#arena-finals');
+  for (const id of ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar', 'corven']) {
+    await page.selectOption('#final-hero', id);
+    for (const side of ['left', 'right']) {
+      const strip = page.locator('#final-' + side);
+      const prefix = id === 'corven' ? 'corven/fin' : 'finals/' + id;
+      await expect(strip).toHaveAttribute('src', new RegExp(prefix + '-' + side + '\\.png$'));
+      expect(await strip.evaluate(async img => {
+        await img.decode();
+        return [img.naturalWidth, img.naturalHeight];
+      })).toEqual([384, 128]);
+    }
+  }
+  await assertNoHorizontalOverflow(page);
+});

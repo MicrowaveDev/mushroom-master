@@ -110,6 +110,8 @@ Follow the [recap workflow](run-recap-chibi.md) for two standalone illustrations
 
 ## Arena finals
 
+[Compare the three outcomes on both sides for each character](character-motion.html#arena-finals).
+
 Default skin, two independently drawn views. Stage left faces right, stage right faces left. Use the same-view idle (slot 0) in the [arena registry](../web/src/home-field/duel/sheets.js) and [viewer](character-motion.html#arena/600/attack/3) for the starting silhouette. Keep all asymmetries, grip and costume. No horizontal flips. Use [the same checks](home-field-chibi-style-reference.md#silhouette-review) as for combat. Corven is a library study only, use her B concept for identity and note the missing battle baseline.
 
 Each separate transparent 384×128 strip contains three 128 px cells. Align ground contact to y=124 exclusive at alpha ≥127. Keep the same head scale through all three, including kneeling. No platforms, shadows, text, VFX or HUD. No reuse of run recap art.

@@ -149,3 +149,4 @@ figure + figure figcaption { color: var(--error); }
   nav { flex-wrap: wrap; }
   nav button { padding-inline: 8px; }
 }
+#arena-finals img { display: block; width: 384px; max-width: 100%; margin: 8px auto; }

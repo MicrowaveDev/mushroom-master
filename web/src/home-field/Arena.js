@@ -1,7 +1,7 @@
 import RoundHint from './RoundHint.js';
 import RoundRewards from './RoundRewards.js';
 import './field.css';
-import { loadArenaSheets } from './arena-sheets.js';
+import { loadArenaSheets, prepareFinalPose } from './arena-sheets.js';
 import ArenaStage from './ArenaStage.js';
 
 export default {
@@ -27,7 +27,12 @@ export default {
         this.sheets = undefined;
         if (!battle?.snapshots) return;
         const sheets = await loadArenaSheets(battle.snapshots);
-        if (battle === this.replayView.state.currentBattle) this.sheets = sheets;
+        if (battle !== this.replayView.state.currentBattle) return;
+        this.sheets = sheets;
+        if (sheets) {
+          prepareFinalPose(this.sheets.left);
+          prepareFinalPose(this.sheets.right);
+        }
       }
     },
     finished(done) {

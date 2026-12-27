@@ -828,8 +828,7 @@ dialog.arena-panel {
 
 /* The first and last poses occupy existing timeline rows. Never gate H11 on animation. */
 .arena-scene [data-result=loss] .arena-sprite {
-  background-position: var(--recoil);
-  filter: saturate(.55);
+  filter: saturate(.82);
 }
 .arena-scene [data-result=win] .arena-actor::before { --glow: var(--honey); }
 .arena-scene [data-result=win] .arena-sprite { filter: drop-shadow(0 0 5px #ffdf91); }

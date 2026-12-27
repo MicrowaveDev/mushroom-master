@@ -27,7 +27,7 @@ async function decodePair(snapshots) {
       if (typeof look !== 'string' || (snapshot.activePortrait != null && snapshot.activePortrait !== look)) return null;
       const sheet = sheets[id]?.[look]?.[side];
       if (!sheet) return null;
-      pair[side] = sheet;
+      pair[side] = { ...sheet };
     }
     await Promise.all(Object.values(pair).map(async sheet => {
       const image = new Image();
@@ -40,5 +40,19 @@ async function decodePair(snapshots) {
     return pair;
   } catch {
     return null;
+  }
+}
+
+// The replay never waits for optional ending art. Update only this battle's
+// copies. On a missing or invalid strip the combat idle remains available.
+export async function prepareFinalPose(sheet) {
+  if (!sheet.finals) return;
+  const image = new Image();
+  image.src = sheet.finals;
+  try {
+    await image.decode();
+    sheet.finalReady = image.naturalWidth === 384 && image.naturalHeight === 128;
+  } catch {
+    sheet.finalReady = false;
   }
 }

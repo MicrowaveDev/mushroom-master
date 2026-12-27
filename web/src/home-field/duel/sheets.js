@@ -11,16 +11,22 @@ import morraRight from './morra-right.png';
 import dalamarLeft from './dalamar-left.png';
 import dalamarRight from './dalamar-right.png';
 
+// These URLs are part of the lazy arena module. Only the playing pair decodes.
+const endings = import.meta.glob('./finals/*.png', { eager: true, import: 'default' });
+
 // Independent drawings in stage order. Kirt goes straight to idle after release.
-function pair(left, right, bow = false) {
-  return { default: { left: { src: left, bow }, right: { src: right, bow } } };
+function pair(id, left, right, bow = false) {
+  return { default: {
+    left: { src: left, bow, finals: endings[`./finals/${id}-left.png`] },
+    right: { src: right, bow, finals: endings[`./finals/${id}-right.png`] }
+  } };
 }
 
 export default {
-  thalla: pair(thallaLeft, thallaRight),
-  lomie: pair(lomieLeft, lomieRight),
-  axilin: pair(axilinLeft, axilinRight),
-  kirt: pair(kirtLeft, kirtRight, true),
-  morra: pair(morraLeft, morraRight),
-  dalamar: pair(dalamarLeft, dalamarRight)
+  thalla: pair('thalla', thallaLeft, thallaRight),
+  lomie: pair('lomie', lomieLeft, lomieRight),
+  axilin: pair('axilin', axilinLeft, axilinRight),
+  kirt: pair('kirt', kirtLeft, kirtRight, true),
+  morra: pair('morra', morraLeft, morraRight),
+  dalamar: pair('dalamar', dalamarLeft, dalamarRight)
 };

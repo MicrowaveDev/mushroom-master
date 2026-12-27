@@ -62,7 +62,16 @@ export default {
       const state = this.event?.state?.[side];
       return this.event?.type !== 'battle_end' && state?.currentHealth > 0 && state.stunned === true;
     },
-    spriteStyle(sheet) {
+    spriteStyle(side) {
+      const sheet = this.sheets[side];
+      const result = this.result(side);
+      if (result && sheet.finalReady) {
+        return {
+          backgroundImage: 'url("' + sheet.finals + '")',
+          backgroundSize: '300% 100%',
+          backgroundPosition: { win: '0% 0', loss: '50% 0', draw: '100% 0' }[result]
+        };
+      }
       return { backgroundImage: 'url("' + sheet.src + '")' };
     },
     items(side) {
@@ -103,7 +112,7 @@ export default {
           <span>{{ outcome }}</span>
         </button>
         <div class="arena-actor">
-          <div class="arena-sprite" :style="spriteStyle(sheets[side])"></div>
+          <div class="arena-sprite" :style="spriteStyle(side)"></div>
           <svg :data-active="active(side)" class="arena-fx" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
             <g data-fx="guard">
               <path d="M25 14 Q-12 52 24 93 Q1 54 25 14Z" fill="#40cfe5" stroke="#55e4f6" stroke-width="2"/>

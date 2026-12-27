@@ -219,3 +219,15 @@ byId('contact-size').onchange = event => {
 byId('monochrome').onchange = event => {
   byId('contact-pair').style.filter = event.target.checked ? 'grayscale(1)' : '';
 };
+
+function showFinals() {
+  const id = byId('final-hero').value;
+  const prefix = id === 'corven'
+    ? 'reference/home-field/corven/fin'
+    : '../web/src/home-field/duel/finals/' + id;
+  for (const side of ['left', 'right']) {
+    byId('final-' + side).src = prefix + '-' + side + '.png';
+  }
+}
+byId('final-hero').addEventListener('change', showFinals);
+showFinals();

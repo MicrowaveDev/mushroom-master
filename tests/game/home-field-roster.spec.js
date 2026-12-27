@@ -31,6 +31,7 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       const remember = (key, sheet) => {
         if (urls[key] && urls[key] !== sheet.src) throw Error(key);
         urls[key] = sheet.src;
+        urls[key + '/finals'] = sheet.finals;
       };
       for (const left of ids) {
         for (const right of ids) {
@@ -58,7 +59,7 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       for (const pair of invalid) {
         if (await load(...pair)) unexpected.push(pair);
       }
-      // Foot line for all 60 poses, measured on the decoded browser bitmaps.
+      // Measure both strips at native scale and exercise the independent fallback.
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 128;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -66,7 +67,9 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
         const image = new Image();
         image.src = url;
         await image.decode();
-        for (let pose = 0; pose < 5; pose++) {
+        const count = view.endsWith('/finals') ? 3 : 5;
+        if (image.width !== count * 128 || image.height !== 128) throw Error(view + ' dimensions');
+        for (let pose = 0; pose < count; pose++) {
           ctx.clearRect(0, 0, 128, 128);
           ctx.drawImage(image, -128 * pose, 0);
           const pixels = ctx.getImageData(0, 123, 128, 5).data;
@@ -74,12 +77,21 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
           if (last < 0 || last >= 128 * 4) throw Error(view + ' foot line, pose ' + pose);
         }
       }
+      const pair = await load(snapshot('thalla'), snapshot('lomie'));
+      const invalidStrip = { ...pair.left, finals: pair.left.src };
+      await window.arena.prepareFinalPose(invalidStrip);
+      if (invalidStrip.finalReady !== false) throw Error('Combat strip used for final');
+      await window.arena.prepareFinalPose(pair.right);
+      if (!pair.right.finalReady) throw Error('Final art unavailable');
       return { urls, supported, legacy: !!(await load(legacy('thalla'), legacy('lomie'))), unexpected };
     }, heroes);
     expect(result.supported).toEqual(expected);
     expect(result.legacy).toBe(true);
     for (const id of heroes) for (const side of ['left', 'right']) {
-      const { file, sha256 } = sources[id][side];
+      const { file, sha256, finals } = sources[id][side];
+      const strip = readFileSync(path.join(dir, finals.file));
+      expect(createHash('sha256').update(strip).digest('hex')).toBe(finals.sha256);
+      expect(result.urls[id + '/' + side + '/finals'] === 'data:image/png;base64,' + strip.toString('base64')).toBe(true);
       const bytes = readFileSync(path.join(dir, file));
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256);
       expect(result.urls[id + '/' + side] === 'data:image/png;base64,' + bytes.toString('base64')).toBe(true);

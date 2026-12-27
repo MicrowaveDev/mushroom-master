@@ -815,7 +815,8 @@ test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to w
   await page.locator('.round-sheet header button').tap();
   const winner=battle.events.at(-1).winnerSide;
   await expect(scene.locator('[data-result=win]')).toHaveAttribute('data-side',winner);
-  await expect(scene.locator('[data-result=loss] .arena-sprite')).toHaveCSS('background-position-x','100%');
+  await expect(scene.locator('[data-result=loss] .arena-sprite')).toHaveCSS('background-position-x','50%');
+  await expect(scene.locator('[data-result=win] .arena-sprite')).toHaveCSS('background-size','300% 100%');
   await shot(page,'duel-final');
   const controls=await page.locator('.arena-stage button:visible').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
   for(const [i,r] of controls.entries()){
@@ -1225,4 +1226,55 @@ test('[Req 13-E] ARENA-2 legacy replay restores 36 default pairs and both attack
     }
     expect(battle.events[2].actorSide).not.toBe(battle.events[3].actorSide);
   }
+});
+
+test('[Req 13-C/E] FIN: both final views for each fighter on the result ribbon', async ({page,request}) => {
+  const battle = await duel(page,request);
+  const ids = ['thalla','lomie','axilin','kirt','morra','dalamar'];
+  const start = battle.events[0];
+  const end = battle.events.at(-1);
+  // Rotate opponents so each hero is seen on both sides for all three outcomes.
+  for (const [i,left] of ids.entries()) {
+    const right = ids[(i+1) % ids.length];
+    for (const side of ['left','right']) {
+      battle.snapshots[side].mushroomId = side === 'left' ? left : right;
+    }
+    for (const winnerSide of ['left','right',null]) {
+      const result = side => !winnerSide ? 'draw' : winnerSide === side ? 'win' : 'loss';
+      const state = structuredClone(start.state);
+      if (winnerSide) state[winnerSide === 'left' ? 'right' : 'left'].currentHealth = 0;
+      battle.events = [start,{ ...end, winnerSide, state }];
+      const win = winnerSide === 'left';
+      Object.assign(battle.roundResult, {
+        outcome: result('left'), ratingBefore: 1000, ratingAfter: 1000 + (!winnerSide ? 0 : win ? 8 : -8),
+        rewards: { spore: win ? 2 : 1, mycelium: win ? 15 : 5 }
+      });
+      await page.reload();
+      await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
+      await expect(page.locator('.arena-sprite').first()).toHaveCSS('background-size','500% 100%');
+      await page.clock.runFor(1000);
+      await expect(page.locator('.round-sheet')).toHaveAttribute('data-tone',result('left'));
+      for (const side of ['left','right']) {
+        const sprite = page.locator('.arena-lane[data-side='+side+'] .arena-sprite');
+        await expect(sprite).toHaveCSS('background-size','300% 100%');
+        await expect(sprite).toHaveCSS('background-position-x',{win:'0%',loss:'50%',draw:'100%'}[result(side)]);
+      }
+      await shot(page,'final-'+left+'-'+right+'-'+result('left'));
+    }
+  }
+});
+
+test('[Req 13-C] FIN: corrupt final strip leaves only its own fighter idle', async ({page,request}) => {
+  const battle = await duel(page,request);
+  const start = battle.events[0];
+  battle.events = [start,{ ...battle.events.at(-1), winnerSide:'left', state:start.state }];
+  await page.route(/\/assets\/lomie-right-[^/]+\.png$/, route =>
+    route.fulfill({ contentType:'image/png', body:Buffer.from('corrupt') }));
+  await page.reload();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
+  await page.clock.runFor(1000);
+  await expect(page.locator('[data-result=win] .arena-sprite')).toHaveCSS('background-size','300% 100%');
+  const idle = page.locator('[data-result=loss] .arena-sprite');
+  await expect(idle).toHaveCSS('background-size','500% 100%');
+  await expect(idle).toHaveCSS('background-position-x','0%');
 });
