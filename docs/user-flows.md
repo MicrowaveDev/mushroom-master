@@ -713,13 +713,13 @@ Step 3: Battle Replay (Classic, auto-shown after ready)
     - Confirm ends the run and opens the runComplete recap with the penalty visible
   Action: Watch replay auto-play (or adjust speed / click log)
   Expected:
-    - [Req 13-A] When replay finishes AND state.gameRun exists AND run active:
+    - [Req 13-C] Replay matches the last battle of the active run:
       button shows "Продолжить" / "Continue" → continueToNextRound()
-    - [Req 13-A] When replay finishes AND run ended (status completed/abandoned):
+    - [Req 13-C] Replay matches the last battle of the finished run:
       button still shows "Продолжить" / "Continue" → routes to runComplete via
       onReplayFinish (single label covers both mid-run and final-battle cases)
-    - [Req 13-A] When replay finishes AND no gameRun (standalone, Flow E):
-      button shows "Домой" / "Home", NO rewards card renders
+    - [Req 13-D] Standalone replay, including while preparing a different run (Flow E):
+      button shows "Домой" / "Home", no rewards card, preserve the current offer
     - Bubble-review evidence includes both a cast-wide screenshot and deterministic per-character screenshots for every portrait variant, with JSON sidecars. Reviewers should inspect the per-character crops when tuning portrait/bubble config.
   Action: Click "Continue" or "Home"
   Expected:
