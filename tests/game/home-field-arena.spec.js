@@ -309,17 +309,23 @@ test('[Req 6-G, 13-E/G] pending stun, skipped action and lethal stun roll', asyn
   await expect(stage.locator('.arena-row').first()).not.toContainText(/оглуш|stun/i);
 });
 
-test('[Req 13-B, 15-L] H10 Classic selection survives resume and Ready', async ({page,request})=>{
+test('[Req 13-B, 15-L] H10 static field keeps Workshop and Arena on resume and Ready', async ({page,request})=>{
   await solo(page,request);
+  await page.route('**/api/bootstrap',async route=>{
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.homeField.forceFallback = true;
+    await route.fulfill({response,json});
+  });
   await page.goto('/home');
-  await page.getByTestId('field-menu').tap();
-  await page.getByTestId('home-field-classic').tap();
-  await page.getByTestId('home-resume-run').tap();
+  await expect(page.getByTestId('field-static')).toBeVisible();
+  await page.getByTestId('field-action').tap();
   await waitForPrepReady(page);
+  await expect(page.locator('.workshop')).toBeVisible();
   await page.locator('.prep-ready-btn').tap();
-  await expect(page.locator('.replay-layout .fighter-hp')).toHaveCount(2);
-  await expect(page.locator('.app-header')).toBeVisible();
-  await expect(page.locator('.arena, .workshop, canvas')).toHaveCount(0);
+  await expect(page.locator('.arena .fighter-hp')).toHaveCount(2);
+  await expect(page.locator('.arena-stage')).toBeVisible();
+  await expect(page.locator('.app-header:visible, .workshop, canvas')).toHaveCount(0);
 });
 
 test('[Req 13-B/E/G] pause, change speeds and resume one replay interval', async ({page,request})=>{

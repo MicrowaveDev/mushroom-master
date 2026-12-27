@@ -20,14 +20,23 @@ async function authenticate(page, request) {
   await page.addInitScript(key => localStorage.setItem('sessionKey', key), player.sessionKey);
 }
 
-test('[Req 15-L] anonymous Home, classic and public preview request no field engine', async ({ page, request }) => {
+// Switching the pilot hero keeps the same document, so stale renderer
+// handles and listeners remain observable across each teardown.
+async function switchHero(page, id) {
+  await page.getByTestId('field-squad').click();
+  await page.getByTestId('squad-' + id).click();
+  await page.getByTestId('squad-confirm').click();
+  await expect(page.getByTestId(id === 'thalla' ? 'home-field-stage' : 'field-static')).toBeVisible();
+}
+
+test('[Req 15-L] anonymous Home, static field and public preview request no field engine', async ({ page, request }) => {
   const loaded = [];
   page.on('request', req => { if (engine.test(req.url())) loaded.push(req.url()); });
   await page.goto(field, { waitUntil: 'networkidle' });
   await expect(page.getByTestId('home-field')).toHaveCount(0);
   await authenticate(page, request);
   await page.goto('/home');
-  await expect(page.getByTestId('home-screen')).toBeVisible();
+  await expect(page.getByTestId('field-static')).toBeVisible();
   await page.goto('/home-field-preview?field=1');
   await expect(page.getByTestId('home-field-preview')).toBeVisible();
   expect(loaded).toEqual([]);
@@ -45,9 +54,7 @@ test('[Req 15-L] leaving before lazy import resolves cannot mount a stale canvas
   await page.goto(field, { waitUntil: 'domcontentloaded' });
   await pending.promise;
   const oldHost = await page.getByTestId('home-field-stage').elementHandle();
-  await page.getByTestId('field-menu').click();
-  await page.getByTestId('home-field-classic').click();
-  await expect(page.getByTestId('home-screen')).toBeVisible();
+  await switchHero(page, 'lomie');
   const loaded = page.waitForResponse(engine);
   release.resolve();
   const response = await loaded;
@@ -58,7 +65,7 @@ test('[Req 15-L] leaving before lazy import resolves cannot mount a stale canvas
   }, response.url());
   await expect(page.locator('canvas')).toHaveCount(0);
   expect(await oldHost.evaluate(el => !el.fieldGame && !el.querySelector('canvas'))).toBe(true);
-  await page.getByTestId('home-field-reopen').click();
+  await switchHero(page, 'thalla');
   await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('canvas')).toHaveCount(1);
 });
@@ -98,7 +105,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
         await assertImagesLoaded(page);
         await assertNoHorizontalOverflow(page);
         await captureScreenshot(page, screenshots, `lifecycle-${name}.png`, {
-          description: 'Authenticated Phaser lifecycle meadow with both entrances, development mushroom and reachable classic return.'
+          description: 'Authenticated Phaser lifecycle meadow with both entrances, development mushroom and accessible menu.'
         });
       }
       const stats = await stage.evaluate(async el => {
@@ -146,7 +153,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
 
       const teardownMs = [];
       for (let i = 0; i < 3; i++) {
-        if (i) await page.getByTestId('home-field-reopen').click();
+        if (i) await switchHero(page, 'thalla');
         await expect(stage).toHaveAttribute('aria-busy', 'false');
         await expect(canvas).toHaveCount(1);
         const probe = await stage.evaluateHandle((el, cycle) => {
@@ -186,9 +193,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
           };
         }, i);
         const start = await page.evaluate(() => performance.now());
-        await exit.click();
-        await page.getByTestId('home-field-classic').click();
-        await expect(page.getByTestId('home-screen')).toBeVisible();
+        await switchHero(page, 'lomie');
         await expect(page.locator('canvas')).toHaveCount(0);
         const result = await probe.evaluate(read => read());
         expect(result).toMatchObject({

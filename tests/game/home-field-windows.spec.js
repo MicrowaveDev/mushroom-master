@@ -73,7 +73,7 @@ for (const touch of [true, false]) {
         await activate(menu);
         await expect(close).toBeFocused();
         await page.keyboard.press('Shift+Tab');
-        await expect(page.getByTestId('home-field-classic')).toBeFocused();
+        await expect(page.getByTestId('field-logout')).toBeFocused();
         await page.keyboard.press('Tab');
         await expect(close).toBeFocused();
         if (lang === 'en') {

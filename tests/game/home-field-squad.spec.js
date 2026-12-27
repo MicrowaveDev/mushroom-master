@@ -84,8 +84,8 @@ for (const [width, height] of [[348,620],[375,667],[390,844],[1280,900],[1440,90
         if (hero !== active) await expect(dialog.locator('.squad-note')).toContainText(active.name[lang]);
         await expect(dialog.locator('h3')).toHaveText(hero.name[lang]);
         await expect(dialog.locator('dd')).toHaveText(['health','attack','defense','speed'].map(k => String(hero.baseStats[k])));
-        if (hero.id !== 'thalla') await expect(dialog.locator('.squad-note')).toContainText(/Классика|Classic/);
-        await shot(page, [width, lang, hero.id].join('-'), lang + ' Squad · ' + hero.name.en + (hero.id === 'thalla' ? ' current' : ' preview with Classic warning'));
+        if (hero.id !== 'thalla') await expect(dialog.locator('.squad-note')).toContainText(/без анимации|meadow will be still/);
+        await shot(page, [width, lang, hero.id].join('-'), lang + ' Squad · ' + hero.name.en + (hero.id === 'thalla' ? ' current' : ' preview with static meadow warning'));
         const metrics = await dialog.evaluate(el => {
           const portrait = el.querySelector('.forest-portrait');
           const buttons = [...el.querySelectorAll('button')];
@@ -166,19 +166,23 @@ for (const [width, height] of [[348,620],[375,667],[390,844],[1280,900],[1440,90
   });
 }
 
-test('[Req 15-J/M] switch to Classic and restore Thalla’s own run', async ({ page, request }) => {
+test('[Req 15-J/M] switch to a static meadow and restore Thalla’s own run', async ({ page, request }) => {
   const { call, writes } = await seed(page, request);
   const run = await call('/api/game-run/start','POST',{ mode:'solo' });
   await open(page);
   await page.getByTestId('squad-lomie').click();
-  await expect(page.locator('.squad-note')).toContainText('Классика');
+  await expect(page.locator('.squad-note')).toContainText('без анимации');
   expect(writes).toEqual([]);
   await page.getByTestId('squad-confirm').click();
-  await expect(page.locator('.home-character-row--active')).toContainText('Ломиэ');
+  await expect(page.getByTestId('field-static')).toBeVisible();
+  await expect(page.getByTestId('field-squad')).toContainText('Ломиэ');
   await expect(page.locator('canvas')).toHaveCount(0);
   expect((await call('/api/bootstrap')).activeMushroomId).toBe('lomie');
-  await page.locator('.home-character-row').filter({ hasText: 'Тхалла' }).click();
-  await expect(page.getByTestId('field-action')).toBeVisible();
+  await page.getByTestId('field-squad').click();
+  await page.getByTestId('squad-thalla').click();
+  await page.getByTestId('squad-confirm').click();
+  await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy','false');
+  await expect(page.getByTestId('field-action')).toHaveText('Продолжить');
   await page.getByTestId('field-action').click();
   await expect(page.getByTestId('prep-ready')).toBeAttached();
   expect(page.url()).toContain('/game-run/'+run.id);
@@ -189,7 +193,9 @@ test('[Req 15-B] onboarding first pick starts exactly once', async ({ page, requ
   const { writes } = await seed(page, request, 'ru', true);
   await page.goto('/');
   await page.getByRole('button', { name: /start|начать/i }).click();
-  await page.locator('.character-card').first().click();
+  await expect(page.getByTestId('squad-thalla')).toBeFocused();
+  expect(writes).toEqual([]);
+  await page.getByTestId('squad-confirm').click();
   await expect(page.getByTestId('prep-ready')).toBeAttached();
   expect(writes).toEqual(['/api/active-character','/api/game-run/start']);
 });
@@ -201,7 +207,7 @@ test('[Req 15-B] pilot first pick previews before starting exactly once', async 
   await page.locator('.onboarding-card button').click();
   await expect(page.getByTestId('squad-thalla')).toBeFocused();
   await page.getByTestId('squad-lomie').click();
-  await expect(page.locator('.squad-note')).toContainText('Классике');
+  await expect(page.locator('.squad-note')).toContainText('без анимации');
   await page.getByTestId('squad-thalla').click();
   await shot(page,'first-pick','First run preview before confirmation');
   expect(writes).toEqual([]);
@@ -306,7 +312,7 @@ test('[Req 15-A/E] empty pilot Squad starts only after first confirmation', asyn
   await expect(page.locator('.field-empty')).toBeVisible();
   await page.getByTestId('field-squad').click();
   await page.getByTestId('squad-dalamar').click();
-  await expect(page.locator('.squad-note')).toContainText('Классика');
+  await expect(page.locator('.squad-note')).toContainText('без анимации');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('field-squad')).toBeFocused();
   expect(writes).toEqual([]);

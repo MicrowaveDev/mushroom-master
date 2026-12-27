@@ -134,7 +134,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900]]) {
   });
 }
 
-test('[Req 15-B4] failed artwork returns to Classic and reload restores the plot', async ({ page, request }) => {
+test('[Req 15-B4] failed artwork shows a static field and retry restores the plot', async ({ page, request }) => {
   const { ui, stage, read } = await visit(page, request, 390, 844);
   await furnish(ui);
   const saved = await read();
@@ -142,9 +142,10 @@ test('[Req 15-B4] failed artwork returns to Classic and reload restores the plot
     const url = '**/__estate__/' + file + '.png';
     await page.route(url, route => route.abort());
     await page.reload();
-    await expect(page.getByTestId('home-screen')).toBeVisible();
+    await expect(page.getByTestId('field-static')).toBeVisible();
+    await expect(page.getByTestId('field-action')).toBeEnabled();
     await page.unroute(url);
-    await page.reload();
+    await page.getByTestId('field-retry').tap();
     await expect(stage).toHaveAttribute('aria-busy', 'false');
     expect(await read()).toEqual(saved);
     expect(await stage.evaluate(el => !!el.fieldGame.scene.scenes[0].children.getByName('mushroom_house'))).toBe(true);

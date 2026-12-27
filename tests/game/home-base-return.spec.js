@@ -178,7 +178,7 @@ test('[Req 15-B5/I/J/M] returning player can cancel, skip offline, check and ret
     await call('/api/active-character', 'PUT', { mushroomId });
     expect((await read()).level).toBe(1);
     await page.reload();
-    if (mushroomId === 'kirt') await expect(page.getByTestId('home-screen')).toBeVisible();
+    if (mushroomId === 'kirt') await expect(page.getByTestId('field-static')).toBeVisible();
     else await expect(ui('open')).toBeEnabled();
     await expect(ui('invite')).toHaveCount(0);
   }

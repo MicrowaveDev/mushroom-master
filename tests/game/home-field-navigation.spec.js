@@ -109,7 +109,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667], [430,932]]) {
           await activate(dialog.getByText('EN', { exact: true }));
           expect((await saved).ok()).toBe(true);
         }
-        await capture(page, prefix + 'menu', 'Field menu, seven destinations, languages and Classic');
+        await capture(page, prefix + 'menu', 'Field menu, seven destinations, languages and logout');
         await activate(close);
         await expect(menu).toBeFocused();
         for (const [name, [selector, ru, en]] of Object.entries(paths)) {
@@ -203,14 +203,14 @@ for (const [width, height] of [[390,844], [1440,900], [375,667], [430,932]]) {
           expect(writes).toEqual([]);
         }
       }
-      await activate(menu);
-      await activate(page.getByTestId('home-field-classic'));
-      await expect(stage).toHaveCount(0);
-      await expect(page.locator('.home-roster-action-buttons .primary')).toHaveText(/Продолжить игру|Resume Game/);
-      await expect(page.locator('.home-character-style').first()).not.toHaveText(/^(defensive|control|aggressive|balanced)$/);
+      await activate(page.getByTestId('field-squad'));
+      const role = page.locator('.squad-summary > span').first();
+      await expect(role).toBeVisible();
+      await expect(role).not.toHaveText(/^(defensive|control|aggressive|balanced)$/);
       await assertImagesLoaded(page);
-      await captureScreenshot(page, folder, width + '-classic.png', { description: 'First round in Classic', fullPage: false });
-      await activate(page.getByTestId('home-field-reopen'));
+      await captureScreenshot(page, folder, width + '-squad.png', { description: 'First round in Squad', fullPage: false });
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('field-squad')).toBeFocused();
       await expect(stage).toHaveAttribute('aria-busy', 'false');
       await activate(page.getByTestId('field-action'));
       await waitForPrepReady(page);
@@ -284,10 +284,10 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
       }
       await assertNoHorizontalOverflow(page);
     }
-    for (const key of [...Object.keys(paths).slice(3), 'RU', 'EN', 'logout', 'classic', 'close']) {
+    for (const key of [...Object.keys(paths).slice(3), 'RU', 'EN', 'logout', 'close']) {
       await page.keyboard.press('Tab');
       const item = ['RU','EN'].includes(key) ? dialog.getByText(key, { exact: true })
-        : key === 'close' ? close : page.getByTestId(key === 'classic' ? 'home-field-classic' : 'field-' + key);
+        : key === 'close' ? close : page.getByTestId('field-' + key);
       await expect(item).toBeFocused();
       await expect(item).toHaveCSS('outline-width', '3px');
     }

@@ -135,8 +135,8 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     await save(size + '-back', repeat);
     await expect(page.locator('canvas')).toHaveCount(1);
     expect(await back.el.evaluate(h => h.fieldGame.scene.scenes[0].children.list.filter(c => c.name.startsWith('spore-')).length)).toBe(18);
-    await page.getByTestId('field-menu').click();
-    await page.getByTestId('home-field-classic').click();
+    await page.getByTestId('field-action').click();
+    await waitForPrepReady(page);
     for (const host of [el, back.el]) {
       await page.waitForFunction(h => !h.fieldGame.loop.running, host);
       const n = await host.evaluate(h => h.frames.length);

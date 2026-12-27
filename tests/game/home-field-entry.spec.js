@@ -116,7 +116,8 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await page.getByTestId('field-squad').tap();
   await page.getByTestId('squad-lomie').tap();
   await confirm.tap();
-  await expect(page.locator('.home-character-row--active')).toContainText('Ломиэ');
+  await expect(page.getByTestId('field-static')).toBeVisible();
+  await expect(page.getByTestId('field-squad')).toContainText('Ломиэ');
   expect(writes.slice(2)).toEqual(['/api/active-character']);
   expect(errors).toEqual([]);
 });
@@ -180,10 +181,11 @@ test('[Req 15-A, 15-L] missing roster retry, unsupported first pick and forced r
   await page.locator('.entry-empty button').tap();
   await page.locator('.onboarding-card button').tap();
   await page.getByTestId('squad-kirt').tap();
-  await expect(page.locator('.squad-note')).toContainText('Классике');
+  await expect(page.locator('.squad-note')).toContainText('без анимации');
   await page.getByTestId('squad-confirm').tap();
   await expect(page.getByTestId('prep-ready')).toBeAttached();
-  await expect(page.locator('.workshop,canvas')).toHaveCount(0);
+  await expect(page.locator('.workshop')).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
   await page.route('**/api/bootstrap',async r=>{
     const data=await (await r.fetch()).json();
     data.data.homeField.forceFallback=true;
@@ -192,7 +194,7 @@ test('[Req 15-A, 15-L] missing roster retry, unsupported first pick and forced r
   });
   await page.goto('/onboarding?field=1');
   await expect(page.locator('.onboarding-card')).toBeVisible();
-  await expect(page.locator('.entry')).toHaveCount(0);
+  await expect(page.locator('.entry.onboarding-screen')).toBeVisible();
 });
 
 test('[Req 15-A, 15-L] a pending bootstrap never authorizes a first pick, including cached deep links', async ({ page, request }) => {
@@ -215,8 +217,8 @@ test('[Req 15-A, 15-L] a pending bootstrap never authorizes a first pick, includ
     } finally {
       release();
     }
-    await expect(page.locator(returning ? '.character-grid' : '.onboarding-card')).toBeVisible();
-    await expect(page.getByTestId('squad-confirm')).toHaveCount(0);
+    await expect(page.locator(returning ? '.entry-pick' : '.onboarding-card')).toBeVisible();
+    await expect(page.getByTestId('squad-confirm')).toHaveCount(returning ? 1 : 0);
   }
   expect(starts).toEqual([]);
 });

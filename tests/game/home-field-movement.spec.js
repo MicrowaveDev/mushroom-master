@@ -177,7 +177,7 @@ test('[Req 15-H] blocked tap, redirect behind bush, replace Arena with Journey a
   expect(trace.events).toContainEqual(expect.objectContaining({ reason: 'redirect', requestId: arena.requestId }));
 });
 
-test('[Req 15-B] [Req 15-H] phone edges, rotation and menu cancels walk before classic teardown', async ({ page, request }) => {
+test('[Req 15-B] [Req 15-H] phone edges, rotation and Squad cancels walk before changing fighters', async ({ page, request }) => {
   const { stage, wait, save } = await open(page, request, true);
   await page.keyboard.down('ArrowLeft');
   await wait(el => el.trace.events.some(e => e.reason === 'collision'));
@@ -193,8 +193,10 @@ test('[Req 15-B] [Req 15-H] phone edges, rotation and menu cancels walk before c
   await wait(el => el.trace.frames.at(-1).y < 730);
   const old = await stage.elementHandle();
   await save('bounds');
-  await page.getByTestId('field-menu').click();
-  await page.getByTestId('home-field-classic').click();
+  await page.getByTestId('field-squad').click();
+  await page.getByTestId('squad-lomie').click();
+  await page.getByTestId('squad-confirm').click();
+  await expect(page.getByTestId('field-static')).toBeVisible();
   await expect(stage).toHaveCount(0);
   expect(await old.evaluate(el => el.trace.events.at(-1).reason)).toBe('controls');
 });

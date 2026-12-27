@@ -99,13 +99,13 @@ test('[Req 15-A] [Req 15-K] switch during Arena walk drops draft and pending act
   page.on('request', r => { if (r.url().endsWith('/api/game-run/start')) starts.push(r.method()); });
   await page.getByTestId('gate-arena').click();
   await page.waitForFunction(el => el.frames.some(f => f.target && f.key === 'thalla-draft'), await stage.elementHandle());
-  await page.getByTestId('field-menu').click();
-  await page.getByTestId('home-field-classic').click();
+  await page.getByTestId('field-squad').click();
+  await page.getByTestId('squad-lomie').click();
   const refresh = page.waitForResponse('**/api/bootstrap');
-  await page.locator('.home-mushroom-row:not(.home-mushroom-row--active)').first().click();
+  await page.getByTestId('squad-confirm').click();
   expect((await (await refresh).json()).data.activeMushroomId).not.toBe('thalla');
-  await expect(page.getByTestId('home-field-reopen')).toHaveCount(0);
+  await expect(page.getByTestId('field-squad')).toContainText('Ломиэ');
   await expect(stage).toHaveCount(0);
-  await expect(page.getByTestId('home-screen')).toBeVisible();
+  await expect(page.getByTestId('field-static')).toBeVisible();
   expect(starts).toEqual([]);
 });

@@ -17,7 +17,7 @@ async function open(page, request, { size = 'mobile', active, empty } = {}) {
     const json = await response.json();
     const b = json.data;
     if (empty) b.activeCharacterId = b.activeMushroomId = null;
-    // A cached response from before the cap was removed must not lock either Home.
+    // A cached response from before the cap was removed must not lock field actions.
     b.battleLimit = { used: 10, limit: 10 };
     b.wallet = { ...b.wallet, balances: { soft_coin: 29 } };
     Object.assign(b.progression.thalla, { level: 4, mycelium: 17, progressionCurrency: 17, wins: 6 });
@@ -165,7 +165,7 @@ for (const size of Object.keys(sizes)) {
     await expect(toggle).toBeFocused();
     const menu = page.getByTestId('field-menu');
     await menu.press('Enter');
-    await capture(page, 'menu-' + size, 'Menu with language, Classic and close.');
+    await capture(page, 'menu-' + size, 'Menu with language, logout and close.');
     const saved = page.waitForResponse('**/api/settings');
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await saved;
@@ -204,27 +204,29 @@ for (const size of Object.keys(sizes)) {
     expect(await calls()).toEqual([]);
     expect(requests).toEqual([]);
     await page.getByTestId('field-menu').click();
-    await page.getByTestId('home-field-classic').click();
-    await expect(page.locator('.app-header')).toBeVisible();
-    expect(await page.evaluate(() => window.back)).toBeNull();
+    await expect(page.getByTestId('home-field-classic')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    expect(await page.evaluate(() => window.shown)).toBe(false);
   });
 }
 
-test('[Req 15-A] [Req 15-E] no selection opens the classic picker', async ({ page, request }) => {
+test('[Req 15-A] [Req 15-E] no selection opens Squad', async ({ page, request }) => {
   const { action, calls, entry } = await open(page, request, { empty: true });
   await expect(page.getByTestId('field-hint')).toHaveCount(0);
   await expect(page.getByTestId('field-ring')).toHaveCount(0);
   await expect(action).toHaveAccessibleName('Выбери гриб');
   await entry(null);
-  await expect(page.locator('.home-mushroom-row').first()).toBeFocused();
-  await page.getByTestId('home-field-reopen').click();
+  await expect(page.getByTestId('squad-thalla')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await action.press('Enter');
-  await expect(page.locator('.home-mushroom-row').first()).toBeFocused();
+  await expect(page.getByTestId('squad-thalla')).toBeFocused();
   expect(await calls()).toEqual([]);
 });
 
 for (const active of [false, true]) {
-  test('[Req 1-H] [Req 15-D] stale usage allows Arena and Classic, active=' + active, async ({ page, request }) => {
+  test('[Req 1-H] [Req 15-D] stale usage allows Arena and static field, active=' + active, async ({ page, request }) => {
     const { stage, action, gate, calls, requests, run } = await open(page, request, { active });
     const size = active ? 'desktop' : 'mobile';
     await page.setViewportSize(active ? { width: 1280, height: 800 } : { width: 375, height: 667 });
@@ -234,19 +236,18 @@ for (const active of [false, true]) {
     await expect(action).toBeInViewport({ ratio: 1 });
     await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].children.getByName('veil').alpha)).toBe(0);
     await capture(page, 'arena-' + size, 'Arena without a quota after ten starts.');
-    await page.getByTestId('field-menu').click();
-    await page.getByTestId('home-field-classic').click();
-    const classic = page.locator('.home-roster-action-buttons .primary');
-    await expect(classic).toBeEnabled();
-    await expect(classic).toHaveText(active ? 'Продолжить игру' : 'Начать Игру');
-    await expect(page.locator('.home-wallet-footer')).toBeVisible();
-    await expect(page.locator('.home-run-footer > span:visible')).toHaveCount(1);
+    await page.route(/arena_mushroom_arch\.png\?/, route => route.abort());
+    await page.reload();
+    await expect(page.getByTestId('field-static')).toBeVisible();
+    await expect(action).toBeEnabled();
+    await expect(action).toHaveText(active ? 'Продолжить' : 'Войти на арену');
+    await expect(page.getByTestId('field-wallet')).toBeVisible();
     await expect(page.locator('.home-limit-hint')).toHaveCount(0);
-    await expect(page.getByTestId('home-start-run')).toHaveCount(active ? 0 : 1);
-    await expect(page.getByTestId(active ? 'home-resume-run' : 'home-start-run')).toBeEnabled();
+    await expect(action).toBeInViewport({ ratio: 1 });
     await assertImagesLoaded(page);
-    await capture(page, 'classic-' + size, 'Classic with wallet and no daily quota.');
-    await classic.click();
+    await capture(page, 'static-' + size, 'Static field with wallet and no daily quota.');
+    await page.evaluate(() => { delete window.fieldMock; });
+    await action.click();
     await waitForPrepReady(page);
     if (active) expect(new URL(page.url()).pathname).toBe('/game-run/' + run.id);
     expect(requests.filter(path => path === '/api/game-run/start')).toHaveLength(active ? 0 : 1);

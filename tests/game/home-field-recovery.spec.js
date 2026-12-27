@@ -59,8 +59,8 @@ async function startRun(page, button) {
 
 async function resume(page, request, { sessionKey, urls, runId }, expectedStarts = 0) {
   expect(runId).toBeTruthy();
-  await expect(page.getByTestId('home-start-run')).toHaveCount(0);
-  await page.getByTestId('home-resume-run').click();
+  await expect(page.getByTestId('field-action')).toHaveText(/Продолжить|Continue/);
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
   await expect(page).toHaveURL(`/game-run/${runId}`);
   const fresh = await api(request, sessionKey, '/api/bootstrap');
@@ -69,15 +69,21 @@ async function resume(page, request, { sessionKey, urls, runId }, expectedStarts
   expect(starts(urls)).toHaveLength(expectedStarts);
 }
 
-async function classic(page, reason) {
-  // A cached dashboard may render while bootstrap is still refreshing.
+async function staticField(page, reason) {
+  // Wait for the authoritative bootstrap before checking the fallback reason.
   if (reason) await page.waitForFunction(() => window.logs.length, null, { timeout: 6800 });
   else await page.waitForLoadState('networkidle');
-  await expect(page.getByTestId('home-screen')).toBeVisible({ timeout: 6800 });
+  await expect(page.getByTestId('field-static')).toBeVisible({ timeout: 6800 });
+  for (const id of ['field-menu', 'field-squad', 'field-action', 'field-retry']) {
+    await expect(page.getByTestId(id)).toBeVisible();
+    await expect(page.getByTestId(id)).toBeEnabled();
+  }
+  await expect(page.getByTestId('home-screen')).toHaveCount(0);
+  await expect(page.getByTestId('home-field-reopen')).toHaveCount(0);
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.locator('canvas')).toHaveCount(0);
   const logs = await page.evaluate(() => window.logs.map(([event, data, time]) => [event, data, time - (window.start ?? time)]));
-  console.log('classic', logs);
+  console.log('static field', logs);
   expect(logs.map(row => row.slice(0, 2))).toEqual(reason ? [['home_field_fallback', { reason }]] : []);
   if (reason && reason !== 'forced') expect(logs[0][2]).toBeLessThan(5200);
   if (reason === 'timeout') expect(logs[0][2]).toBeGreaterThan(4850);
@@ -89,18 +95,37 @@ for (const [name, config] of Object.entries({
   test('[Req 15-L] pre-import ' + name, async ({ page, request }) => {
     const active = await setupActive(page, request, config);
     await page.goto('/home');
-    await classic(page, name === 'forced' ? 'forced' : null);
+    await staticField(page, name === 'forced' ? 'forced' : null);
     expect(active.urls.some(url => engine.test(url))).toBe(false);
     await resume(page, request, active);
   });
 }
 
-test('[Req 15-L] forced fallback without an active run starts once from classic', async ({ page, request }) => {
+test('[Req 15-L] retry respects forced fallback until the server re-enables rendering', async ({ page, request }) => {
+  const config = { forceFallback: true };
+  const active = await setupActive(page, request, config);
+  await page.goto('/home');
+  await staticField(page, 'forced');
+  const retry = page.getByTestId('field-retry');
+  const check = page.waitForResponse('**/api/bootstrap');
+  await retry.click();
+  await check;
+  await expect(retry).toBeVisible();
+  expect(active.urls.some(url => engine.test(url))).toBe(false);
+  await expect(page.getByTestId('field-action')).toHaveText(/Продолжить|Continue/);
+  config.forceFallback = false;
+  await retry.click();
+  await ready(page);
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await resume(page, request, active);
+});
+
+test('[Req 15-L] forced fallback without an active run starts once from the static field', async ({ page, request }) => {
   const session = await setup(page, request, { forceFallback: true });
   await page.goto('/home');
-  await classic(page, 'forced');
+  await staticField(page, 'forced');
   expect(session.urls.some(url => engine.test(url))).toBe(false);
-  const runId = await startRun(page, page.getByTestId('home-start-run'));
+  const runId = await startRun(page, page.getByTestId('field-action'));
   expect(starts(session.urls)).toHaveLength(1);
   const fresh = await api(request, session.sessionKey, '/api/bootstrap');
   expect(fresh.activeGameRun.id).toBe(runId);
@@ -115,7 +140,7 @@ test('[Req 15-L] forced rollback after field start resumes the same run', async 
   config.forceFallback = true;
   const before = session.urls.length;
   await page.goto('/home');
-  await classic(page, 'forced');
+  await staticField(page, 'forced');
   expect(session.urls.slice(before).some(url => engine.test(url))).toBe(false);
   await resume(page, request, { ...session, runId }, 1);
 });
@@ -127,29 +152,30 @@ test('[Req 15-A] [Req 15-E] fresh empty roster and picker', async ({ page, reque
   await expect(page.locator('.field-empty')).toBeVisible();
   await expect(page.getByTestId('gate-arena')).toHaveAccessibleName(await page.locator('#field-command').innerText());
   await page.getByTestId('field-action').click();
-  await expect(page.locator('.home-mushroom-row').first()).toBeFocused();
+  await expect(page.getByTestId('squad-thalla')).toBeFocused();
   expect(urls.some(url => /game-run\/start|spritesheet/.test(url))).toBe(false);
 });
 
-test('[Req 15-A] [Req 15-K] only approved roster selection can reopen', async ({ page, request }) => {
+test('[Req 15-A] [Req 15-K] switching back to an approved sheet restores the renderer', async ({ page, request }) => {
   const { urls } = await setup(page, request);
   await page.goto('/home');
   await ready(page);
   await page.getByTestId('gate-arena').click();
-  await page.getByTestId('field-menu').click();
-  await page.getByTestId('home-field-classic').click();
-  const selected = page.locator('.home-mushroom-row--active');
-  const index = await selected.evaluate(el => [...document.querySelectorAll('.home-mushroom-row')].indexOf(el));
-  await page.locator('.home-mushroom-row:not(.home-mushroom-row--active)').first().click();
-  await expect(page.getByTestId('home-field-reopen')).toHaveCount(0);
-  await expect(page.locator('.home-mushroom-row').nth(index)).not.toHaveClass(/row--active/);
-  expect(urls.some(url => url.endsWith('/api/game-run/start'))).toBe(false);
+  await page.getByTestId('field-squad').click();
+  await expect(page.getByTestId('squad-thalla')).toHaveAttribute('aria-current', 'true');
+  await page.getByTestId('squad-lomie').click();
+  await page.getByTestId('squad-confirm').click();
+  await expect(page.getByTestId('field-static')).toBeVisible();
+  await expect(page.getByTestId('field-squad')).toContainText('Ломиэ');
+  expect(starts(urls)).toHaveLength(0);
   urls.length = 0;
   await page.reload();
-  await classic(page);
-  await expect(page.getByTestId('home-start-run')).toBeEnabled();
+  await staticField(page);
   expect(urls.some(url => engine.test(url))).toBe(false);
-  await page.locator('.home-mushroom-row').nth(index).click();
+  await page.getByTestId('field-squad').click();
+  await expect(page.getByTestId('squad-lomie')).toHaveAttribute('aria-current', 'true');
+  await page.getByTestId('squad-thalla').click();
+  await page.getByTestId('squad-confirm').click();
   await ready(page);
   expect(urls.some(url => url.endsWith('/api/game-run/start'))).toBe(false);
 });
@@ -167,10 +193,30 @@ for (const [name, failure] of Object.entries({
     });
     if (name === 'renderer') await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
     await page.goto('/home');
-    await classic(page, name === 'renderer' ? 'webgl' : name === 'schema' ? 'schema' : 'atlas');
+    await staticField(page, name === 'renderer' ? 'webgl' : name === 'schema' ? 'schema' : 'atlas');
     await resume(page, request, active);
   });
 }
+
+test('[Req 15-L] retry restores the animated field without starting or replacing the active run', async ({ page, request }) => {
+  const active = await setupActive(page, request);
+  await page.route(/arena_mushroom_arch\.png\?/, route => route.abort(), { times: 1 });
+  await page.goto('/home');
+  await staticField(page, 'atlas');
+  await page.getByTestId('field-menu').click();
+  await expect(page.getByTestId('home-field-classic')).toHaveCount(0);
+  await page.getByTestId('field-profile').click();
+  await expect(page.locator('.profile-header')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('field-profile')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('field-menu')).toBeFocused();
+  await page.getByTestId('field-retry').click();
+  await ready(page);
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(page.getByTestId('field-static')).toHaveCount(0);
+  await resume(page, request, active);
+});
 
 for (const late of ['import', 'image']) {
   test('[Req 15-L] single startup deadline and late ' + late, async ({ page, request }) => {
@@ -191,7 +237,7 @@ for (const late of ['import', 'image']) {
     await expect.poll(() => pending).toBe(true);
     const host = await stage(page).elementHandle();
     if (late === 'image') expect(await host.evaluate(el => !!el.fieldGame?.loop.running)).toBe(true);
-    await classic(page, 'timeout');
+    await staticField(page, 'timeout');
     const done = page.waitForResponse(pattern, { timeout: 3000 }).catch(() => null);
     release.resolve();
     const response = await done;
@@ -203,7 +249,7 @@ for (const late of ['import', 'image']) {
     }
     await expect.poll(() => host.evaluate(el => !el.querySelector('canvas') && !el.fieldGame?.loop.running)).toBe(true);
     if (late === 'import') expect(await host.evaluate(el => !!el.fieldGame)).toBe(false);
-    await classic(page, 'timeout');
+    await staticField(page, 'timeout');
     await resume(page, request, active);
   });
 }
@@ -228,7 +274,7 @@ test('[Req 15-L] missing decoration once on Canvas', async ({ page, request }) =
 });
 
 for (const [size, viewport] of Object.entries(sizes)) {
-  test('[Req 15-B] [Req 15-L] versioned field and working classic ' + size, async ({ page, request }) => {
+  test('[Req 15-B] [Req 15-L] versioned field and working static fallback ' + size, async ({ page, request }) => {
     const session = await setup(page, request);
     const { urls } = session;
     await page.setViewportSize(viewport);
@@ -260,15 +306,15 @@ for (const [size, viewport] of Object.entries(sizes)) {
     await captureScreenshot(page, shots, size + '-field.png', { description: 'Eligible pilot Home' });
     await page.route(/journey_gate_under_construction.png\?/, route => route.abort());
     await page.reload();
-    await classic(page, 'atlas');
+    await staticField(page, 'atlas');
     await assertImagesLoaded(page);
-    const start = page.getByTestId('home-start-run');
+    const start = page.getByTestId('field-action');
     await start.scrollIntoViewIfNeeded();
     await expect(start).toBeInViewport({ ratio: 1 });
-    await captureScreenshot(page, shots, size + '-classic.png', { description: 'Classic after missing gate' });
+    await captureScreenshot(page, shots, size + '-static.png', { description: 'Static field after missing gate' });
     const runId = await startRun(page, start);
     await page.goto('/home');
-    await classic(page, 'atlas');
+    await staticField(page, 'atlas');
     await resume(page, request, { ...session, runId }, 1);
   });
 }

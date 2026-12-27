@@ -111,12 +111,12 @@ for (const touch of [true, false]) test.describe(touch ? 'touch' : 'keyboard', (
     expect(starts).toEqual(['solo']);
     await shot('return');
     await activate(menu);
-    await activate(id('home-field-classic'));
-    const resume = page.locator('.home-roster-action-buttons .primary');
-    await expect(resume).toHaveText('Resume Game');
-    await expect(page.locator('.home-run-footer > span:visible')).toHaveCount(1);
-    await expect(page.locator('.home-wallet-footer')).toBeVisible();
-    await activate(resume);
+    await expect(id('home-field-classic')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(id('field-wallet')).toBeVisible();
+    await expect(action).toHaveText('Continue');
+    await activate(action);
     await waitForPrepReady(page);
     expect(starts).toEqual(['solo']);
   });
