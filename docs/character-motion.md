@@ -98,7 +98,7 @@ One transparent 640×128 strip per supported view. Five 128×128 cells with feet
 | Stun, skipped turn | Status belongs to the affected fighter. A skipped turn has no attack. |
 | Item activation, retaliation, status effects | The client places effects, icons and damage on the appropriate fighter. No extra sprite. |
 | Pause, seek, reduced motion, high speed | Reuse the event poses. Check the full attack at 2×, shorter movement at 4× and static outcome at 8× with normal playback settings. |
-| Win, loss, draw | The scene styles the existing idle pose. No additional ending cells. |
+| Win, loss, draw | Use the separate [arena finals](#arena-finals) strip after the confirmed result. Keep the five combat slots unchanged. |
 
 Review both attack directions and the return to idle in the actual replay. A fighter changing sides as an attacker does not require swapping sheet slots.
 
@@ -107,6 +107,15 @@ For the local Kirt bow study, check the hand, string and arrow during recovery. 
 ## Run recap
 
 Follow the [recap workflow](run-recap-chibi.md) for two standalone illustrations per hero, `cleared` and `eliminated`. Use its pose, composition and reference rules. These images never occupy field or battle slots.
+
+## Arena finals
+
+Default skin, two independently drawn views. Stage left faces right, stage right faces left. Use the same-view idle (slot 0) in the [arena registry](../web/src/home-field/duel/sheets.js) and [viewer](character-motion.html#arena/600/attack/3) for the starting silhouette. Keep all asymmetries, grip and costume. No horizontal flips. Use [the same checks](home-field-chibi-style-reference.md#silhouette-review) as for combat. Corven is a library study only, use her B concept for identity and note the missing battle baseline.
+
+Each separate transparent 384×128 strip contains three 128 px cells. Align ground contact to y=124 exclusive at alpha ≥127. Keep the same head scale through all three, including kneeling. No platforms, shadows, text, VFX or HUD. No reuse of run recap art.
+- 0 win — confident joyful, lift the signature object or free arm, grounded stance. Keep equipment attached.
+- 1 loss — exhausted, bowed head, one knee down, equipment lowered. Stable support, no mid-hit freeze.
+- 2 draw — two planted feet, loosened shoulders, lowered hands, catching breath, composed neutral face. Distinct from guard, defeat and idle.
 
 ## Review
 
