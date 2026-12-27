@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createRunChallenge,
+  startGameRun,
+  selectActiveMushroom,
+  getFriendChallenge,
   acceptFriendChallenge,
   resolveRound,
   abandonGameRun,
@@ -57,18 +60,32 @@ test('[Req 8-A, 8-C] creating and accepting a challenge run', async () => {
   assert.equal(run.players[playerB].coins, ROUND_INCOME[0]);
 });
 
-test('[Req 1-G] challenge run rejects if challenger has active run', async () => {
+test('[Req 1-G] solo before or after an invitation blocks the challenge across hero changes', async () => {
   await freshDb();
   const { playerA, playerB } = await setupTwoFriends();
 
   // Start a solo run for playerA
-  const { startGameRun } = await import('../../app/server/services/game-service.js');
-  await startGameRun(playerA, 'solo');
+  const first = await startGameRun(playerA, 'solo');
 
   await assert.rejects(
     () => createRunChallenge(playerA, playerB),
     /already have an active game run/
   );
+  await abandonGameRun(playerA, first.id);
+
+  // The link is valid when created. Either player may start solo before acceptance.
+  const invitation = await createRunChallenge(playerA, playerB);
+  for (const [id, hero] of [[playerA, 'kirt'], [playerB, 'thalla']]) {
+    const solo = await startGameRun(id, 'solo');
+    await selectActiveMushroom(id, hero);
+    await assert.rejects(() => acceptFriendChallenge(invitation.id, playerB), /active game run/);
+    assert.equal((await getFriendChallenge(invitation.id)).status, 'pending');
+    assert.equal((await getGameRun(solo.id, id)).status, 'active');
+    await abandonGameRun(id, solo.id);
+  }
+
+  // The same pending link works when both players are free again.
+  assert.equal((await acceptFriendChallenge(invitation.id, playerB)).mode, 'challenge');
 });
 
 test('[Req 8-A] challenge run rejects non-friends', async () => {

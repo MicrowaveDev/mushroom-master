@@ -43,9 +43,16 @@ const playerServicePort = createMushroomPlayerServicePort({
   parsePortraitAssetId,
   shapePortraitVariantsForCharacter,
   getWalletState,
-  createChallengeRun: async (...args) => {
+  createChallengeRun: async (challengerId, inviteeId, challengeId) => {
+    // Mushroom §1-G allows parallel solo runs across heroes. Recheck both
+    // accounts after the invitation, independent of the currently selected hero.
+    const active = await query(
+      'SELECT 1 FROM game_run_players WHERE player_id IN ($1, $2) AND is_active = 1 LIMIT 1',
+      [challengerId, inviteeId]
+    );
+    if (active.rowCount) throw new Error('A player already has an active game run');
     const { createChallengeRun } = await import('./run-service.js');
-    return createChallengeRun(...args);
+    return createChallengeRun(challengerId, inviteeId, challengeId);
   }
 });
 
