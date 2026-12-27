@@ -124,6 +124,12 @@ for (const [size, viewport] of Object.entries(sizes)) {
 
 test('[Req 15-K] rejected shortcut releases lock and retries once', async ({ page, request }) => {
   const { action, gate, mutations } = await open(page, request);
+  // Keep interception active while the failed POST hands off to the real
+  // bootstrap read, as in home-field-start-recovery.spec.js.
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response });
+  });
   let release;
   const hold = new Promise(resolve => { release = resolve; });
   await page.route('**' + start, async route => {
