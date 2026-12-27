@@ -9,9 +9,10 @@ export async function loadArenaSheets(snapshots) {
     const pair = {};
     for (const side of ['left', 'right']) {
       const snapshot = snapshots[side];
-      const id = snapshot.characterId || snapshot.mushroomId;
+      const id = snapshot.characterId ?? snapshot.mushroomId;
+      if (typeof id !== 'string' || (snapshot.mushroomId != null && snapshot.mushroomId !== id)) return null;
       const look = snapshot.portraitId ?? snapshot.activePortrait;
-      if (!look || (snapshot.activePortrait && snapshot.activePortrait !== look)) return null;
+      if (typeof look !== 'string' || (snapshot.activePortrait != null && snapshot.activePortrait !== look)) return null;
       const sheet = sheets[id]?.[look]?.[side];
       if (!sheet) return null;
       pair[side] = sheet;

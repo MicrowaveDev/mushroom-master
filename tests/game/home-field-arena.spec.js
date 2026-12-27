@@ -607,8 +607,41 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
 
 test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portraits',async({page,request})=>{
   const battle=await duel(page,request);
+  // A legacy look alias still identifies the approved pair.
+  delete battle.snapshots.right.portraitId;
+  await page.reload();
+  await expect(page.locator('.arena-scene')).toBeVisible();
+
+  const png=/\/assets\/lomie-[^/]+\.png$/;
+  // Decodable, but a 512×256 field sheet cannot stand in for five 128px battle poses.
+  await page.route(png,r=>r.fulfill({path:path.join(repoRoot,'web/src/home-field/dev/thalla-draft.png')}),{times:1});
+  const replaced=page.waitForResponse(png);
+  await page.reload();
+  expect((await replaced).ok()).toBe(true);
+  await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
+  await page.clock.runFor(replayMs);
+  await expect(page.locator('.arena-event')).toBeVisible();
+  await page.locator('.arena-event').tap();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-paused','true');
+  await page.locator('.arena-log-toggle').tap();
+  await expect(page.getByTestId('battle-log')).toBeVisible();
+  await expect(page.locator('.arena-scene')).toHaveCount(0);
+
+  await shot(page,'wrong-size-sheet-log');
+
+  // Do not choose one fighter arbitrarily when a replay has conflicting IDs.
+  Object.assign(battle.snapshots.left,{characterId:'thalla',mushroomId:'morra'});
+  await page.reload();
+  await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
+  await page.clock.runFor(replayMs);
+  await expect(page.locator('.arena-event')).toBeVisible();
+  await expect(page.locator('.arena-scene')).toHaveCount(0);
+  await shot(page,'conflicting-fighter-ids');
+  delete battle.snapshots.left.characterId;
+  battle.snapshots.left.mushroomId='thalla';
+
   let misses=0;
-  await page.route(/\/assets\/lomie-[^/]+\.png$/,r=>{misses++;return r.abort();});
+  await page.route(png,r=>{misses++;return r.abort();});
   for(const portraitId of ['default','unknown',null]){
     Object.assign(battle.snapshots.right,{portraitId,activePortrait:portraitId});
     await page.reload();

@@ -28,11 +28,27 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
           if (await load(snapshot(left), snapshot(right))) supported.push(left + '/' + right);
         }
       }
-      const invalid = [snapshot('unknown'), { characterId: 'thalla' },
-        { ...snapshot('thalla'), activePortrait: 'alt' }];
-      return { supported, rejected: await Promise.all(invalid.map(left => load(left, snapshot('lomie')))) };
+      // Legacy replays may have only mushroomId and activePortrait. A known
+      // alias alone is valid, but contradictory fields cannot identify a pair.
+      const legacy = mushroomId => ({ mushroomId, activePortrait: 'default' });
+      const invalid = [
+        [snapshot('unknown'), snapshot('lomie')],
+        [{ characterId: 'thalla' }, snapshot('lomie')],
+        [{ ...snapshot('thalla'), activePortrait: 'alt' }, snapshot('lomie')],
+        [legacy('thalla'), { mushroomId: 'lomie', activePortrait: 'alt' }],
+        [{ ...snapshot('thalla'), mushroomId: 'morra' }, snapshot('lomie')],
+        [snapshot('thalla'), { ...snapshot('lomie'), mushroomId: 'kirt' }],
+        [snapshot(['thalla']), snapshot('lomie')],
+        [snapshot('thalla'), { ...snapshot('lomie'), portraitId: ['default'] }]
+      ];
+      const unexpected = [];
+      for (const pair of invalid) {
+        if (await load(...pair)) unexpected.push(pair);
+      }
+      return { supported, legacy: !!(await load(legacy('thalla'), legacy('lomie'))), unexpected };
     }, heroes);
     expect(result.supported).toEqual(mode === 'production' ? [] : approved);
-    expect(result.rejected).toEqual([null, null, null]);
+    expect(result.legacy).toBe(mode !== 'production');
+    expect(result.unexpected).toEqual([]);
   });
 }
