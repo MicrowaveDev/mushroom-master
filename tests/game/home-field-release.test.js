@@ -62,7 +62,9 @@ test('[Req 15-S/V/X] release requires all six exact default sheets, even if a re
     identityCheck: 'pass', stageContractCheck: 'pass', candidateSha256: hash,
     rawSourceSha256: hash, mobileScreenshotSha256: hash, desktopScreenshotSha256: hash
   }));
-  assert.equal(releaseSheets(heroes, evidence, root, true).length, 6);
+  const sheets = releaseSheets(heroes, evidence, root, true);
+  assert.equal(sheets.length, 6);
+  assert.ok(sheets.every(s => s.visibleWidth > 0 && s.visibleWidth < 64));
   assert.throws(() => releaseSheets(heroes.filter(h => h.id !== 'kirt'), evidence, root, true),
     /Missing approved field sheets: kirt$/);
   for (const patch of [{ accepted: false }, { identityCheck: 'fail' }, { portraitId: 'alt' },

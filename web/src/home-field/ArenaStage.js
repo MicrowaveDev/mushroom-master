@@ -4,7 +4,6 @@ import { replayContributions } from '../replay/contributions.js';
 import { useReplay } from '../composables/useReplay.js';
 import { formatReplayEvent } from '../replay/format.js';
 
-import './arena.css';
 
 // The simulation has already applied armor. Never infer HP or subtract the
 // attribution chips from damage again, including on a lethal hit.

@@ -48,14 +48,22 @@ export function releaseSheets(characters, reviews, root, complete = false) {
     if (image.width !== geometry.width || image.height !== geometry.height) {
       throw new Error('Invalid field sheet size for ' + id);
     }
-    // Keep a single pivot throughout the cycle, measured on the standing pose.
-    const cells = Array.from({ length: 32 }, (_, i) => alphaBounds(image, {
-      rect: { x: i % 8 * 64, y: Math.floor(i / 8) * 64, width: 64, height: 64 }, threshold: 32
-    }));
-    if (cells.some(cell => !cell?.visiblePixels)) throw new Error('Empty field frame for ' + id);
-    sheets.push({ id, portraitId: review.portraitId, url, hash, source,
-      visibleHeight: cells[0].height, footY: cells[0].maxY + 1 });
+    sheets.push({ id, portraitId: review.portraitId, url, hash, source, ...fieldMetrics(image, id) });
   }
   if (complete && missing.length) throw new Error('Missing approved field sheets: ' + missing.join(', '));
   return sheets;
+}
+
+// Measure all poses about their fixed centre. Transparent padding in a 64px
+// texture should not shrink a 38px character on a narrow phone.
+export function fieldMetrics(image, id) {
+  const cells = Array.from({ length: 32 }, (_, i) => alphaBounds(image, {
+    rect: { x: i % 8 * 64, y: Math.floor(i / 8) * 64, width: 64, height: 64 }, threshold: 32
+  }));
+  if (cells.some(cell => !cell?.visiblePixels)) throw new Error('Empty field frame for ' + id);
+  const visibleWidth = 2 * Math.max(...cells.map((cell, index) => {
+    const centre = index % 8 * 64 + 32;
+    return Math.max(centre - cell.minX, cell.maxX + 1 - centre);
+  }));
+  return { visibleWidth, visibleHeight: cells[0].height, footY: cells[0].maxY + 1 };
 }

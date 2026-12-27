@@ -712,7 +712,9 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   await expect(stage).toHaveAttribute('data-replay-index','2');
   await page.clock.runFor(1);
   await expect(stage).toHaveAttribute('data-replay-index','3');
+  await page.clock.resume();
   await page.goto('/home');
+  await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.arena')).toHaveCount(0);
 });
 

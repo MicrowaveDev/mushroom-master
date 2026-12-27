@@ -122,7 +122,7 @@ class Meadow extends Phaser.Scene {
 
   drawMeadow() {
     const { map, terrain, objects, sheet, atlas } = this.game.fieldAssets;
-    const { visibleHeight = 56, footY = 62, width: frameWidth = 48 } = sheet ?? {};
+    const { visibleHeight = 56, footY = 62, visibleWidth = 48 } = sheet ?? {};
     const missing = new Set();
     // Repeat the existing tile pattern beyond the proof map. Pool only
     // visible cells, with one CSS pixel of bleed at fractional camera zoom.
@@ -302,7 +302,7 @@ class Meadow extends Phaser.Scene {
       // the opaque half-width (about 22 frame units) in the 92-unit gap.
       const centreRoom = map.trails ? Math.max((gap - 2) / footY, 3.9 * normal.zoom)
         : (gap - (compact ? 4 : 26)) / footY;
-      heroScale = Math.min(80 / visibleHeight, sideRoom / frameWidth, headRoom / footY, centreRoom) / view.zoom;
+      heroScale = Math.min(80 / visibleHeight, sideRoom / visibleWidth, headRoom / footY, centreRoom) / view.zoom;
       if (frame) {
         view.center(editCenter || { x: 1832, y: map.spawn.y });
         editCenter = frameCenter(view);
