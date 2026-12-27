@@ -352,3 +352,17 @@ html.reduced-motion :is(.recap,.recap *)::after {
 .game-application:has(.recap.run-complete-screen, .recap.recap-loading)::after {
   background: #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
 }
+
+.round-sheet .reward-values {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+  padding: 8px 0;
+}
+.round-sheet .reward-values > div {
+  grid-template-columns: minmax(0,1fr);
+  text-align: center;
+}
+.round-sheet .reward-values small { grid-column: 1; }
+.round-sheet .reward-values .stat--pos { color: #a7efcd; }
+.round-sheet .reward-values .stat--neg { color: #ffaba2; }

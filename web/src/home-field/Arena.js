@@ -17,6 +17,7 @@ export default {
     t() { return this.replayView.t; },
     round() { return this.replayView.round?.roundNumber || this.replayView.state.currentBattle.roundResult?.roundNumber; },
     step() { return this.logRows.find(row => row.step)?.step; },
+    showResult() { return !!this.result && !this.resultCollapsed; },
     result() { return this.finished && this.replayView.round; }
   },
   watch: {
@@ -34,12 +35,12 @@ export default {
     }
   },
   template: `
-    <section class="arena replay-layout arena-full">
-      <div :inert="!!result && !resultCollapsed">
+    <section class="arena replay-layout arena-full" :class="{ 'arena-result': showResult }">
+      <div :inert="showResult">
         <header>
           <h1>{{ t.fieldArena }}</h1>
           <strong v-if="round">{{ t.round }} {{ round }}</strong>
-          <span v-if="step">{{ t.step }} {{ step }}</span>
+          <span v-if="step && !showResult">{{ t.step }} {{ step }}</span>
         </header>
         <RoundHint v-if="!finished" step="battle" />
         <ArenaStage :key="replayView.state.currentBattle.id" :full="true" :pair="sheets" :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">

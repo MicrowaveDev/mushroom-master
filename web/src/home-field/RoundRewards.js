@@ -1,3 +1,4 @@
+import { firstRunCopy } from '../firstRunCopy.js';
 import RoundHint from './RoundHint.js';
 import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
 
@@ -11,6 +12,13 @@ export default {
   inheritAttrs: false,
   computed: {
     t() { return this.replayView.t; },
+    scope() {
+      const { state } = this.replayView;
+      const copy = firstRunCopy(state.lang);
+      const status = state.gameRunResult?.status ?? state.gameRun?.status;
+      return status === 'completed' || status === 'abandoned' ? copy.ended : copy.round;
+    },
+    lives() { return this.rewardsPanel.runStatus?.find(item => item.key === 'lives'); },
     before() { return this.replayView.round.progressBefore; },
     after() { return this.replayView.round.progressAfter; },
     levelUp() { return this.before && this.after?.level > this.before.level; }
@@ -61,14 +69,16 @@ export default {
   template: `
     <button v-if="resultCollapsed" ref="restore" class="restore-result" data-testid="restore-result"
       @click="expand">{{ toggleLabel }} · {{ resultHero.title }}</button>
-    <GameDialog v-else class="field-dialog round-sheet" :title="resultHero.title" :close-label="toggleLabel" @back="collapse">
+    <GameDialog v-else class="field-dialog round-sheet" :data-tone="resultHero.tone" :title="resultHero.title" :close-label="toggleLabel" @back="collapse">
       <template #close>⌄</template>
       <div class="round-body" data-testid="replay-rewards">
+        <div class="round-scope">
+          {{ scope }}<span v-if="lives?.value != null"> · {{ lives.label }} {{ lives.value }}</span>
+        </div>
         <div class="reward-values">
           <div v-for="stat in rewardsPanel.stats" :key="stat.key">
-            <img v-if="stat.key !== 'rating'" alt="" :src="stat.key === 'profileCurrency'
-              ? '/achievements/last_spore.png' : '/achievements/season_silver_thread.png'">
-            <b>{{ stat.value || '0' }}</b><small>{{ stat.label }}</small>
+            <b :class="stat.className">{{ stat.value || '0' }}</b>
+            <small>{{ stat.label }}</small>
           </div>
         </div>
         <div v-if="after" class="round-level" data-testid="replay-rank">
@@ -81,7 +91,7 @@ export default {
           }"></i></div>
         </div>
         <RoundHint step="rewards" />
-        <details>
+        <details @toggle="$event.target.open && $event.target.scrollIntoView({ block: 'nearest' })">
           <summary tabindex="0">{{ battleSummary.title }}</summary>
           <div class="round-comparison">
             <article v-for="row in battleSummary.rows" :key="row.key">

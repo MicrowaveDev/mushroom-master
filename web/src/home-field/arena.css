@@ -226,7 +226,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   margin: auto auto 0;
   text-align: left;
 }
-.arena .round-sheet header { margin: 0; }
+
 .arena .round-sheet header button { margin: 0; }
 .arena .round-sheet footer { padding: 0 12px 12px; }
 .arena .round-sheet .primary { font-size: 19px; margin: 0; }
@@ -947,7 +947,7 @@ dialog.arena-panel:has(.arena-backpacks) {
   color: var(--cream);
   font: 600 .875rem/1.3 var(--woodland-copy);
 }
-.round-body .round-hint { margin-top: 10px; }
+
 .arena .round-hint button {
   flex: none;
   padding: 0 4px;
@@ -975,3 +975,67 @@ dialog.arena-panel:has(.arena-backpacks) {
   flex: 1;
   margin: 0;
 }
+
+/* The native dialog sits in the top layer. Reserve the upper part of the
+   live viewport for the two final poses, even with the summary open. */
+.arena-full.arena-result {
+  --duel-room: clamp(218px, calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - 342px), 530px);
+  /* Round heading, HP rows and clearance above the sheet. */
+  --pose-room: calc(var(--duel-room) - 145px);
+}
+.arena-result .journal-duel.arena-stage {
+  --tile: min(41vw, var(--pose-room), 190px);
+  min-height: 0;
+  grid-template-rows: auto auto;
+  row-gap: 0;
+}
+.arena-result .arena-stage::before,
+.arena-result .arena-stage > button,
+.arena-result .journal-duel.arena-stage .replay-speed-controls,
+.arena-result .arena-lane > :not(.arena-actor) { display: none; }
+.arena-result .journal-duel .duel-fighters {
+  --portrait: 36px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-rows: auto;
+}
+.arena-result .duel-fighters .arena-hud:is(.fighter--left,.fighter--right) {
+  grid-template-columns: var(--portrait) minmax(0,1fr);
+  padding: 8px;
+  text-align: left;
+}
+.arena-result .arena-hud .arena-face { grid-area: 1 / 1 / 3; }
+.arena-result .duel-fighters .arena-hud .fighter-name {
+  grid-area: 1 / 2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.arena-result .arena-hud .arena-role { grid-area: 2 / 2; }
+.arena-result .arena-hud .fighter-hp { grid-area: 3 / 1 / auto / -1; text-align: center; }
+.arena-result .duel-fighters .arena-hud .fighter-hp-meter { grid-area: 4 / 1 / auto / -1; }
+.arena-result .arena-scene { padding: max(8px, calc(var(--pose-room) - var(--tile))) 0 0; }
+.arena-result .round-sheet.field-dialog {
+  max-height: min(var(--room), max(230px, calc(var(--room) - var(--duel-room))));
+  --verdict: #d3e2ef;
+  --glass: #203239ee;
+  border-color: var(--verdict);
+  background: var(--glass);
+}
+.arena-result .round-sheet[data-tone=loss] {
+  --verdict: #ffaba2;
+  --glass: #37242bee;
+}
+.arena-result .round-sheet[data-tone=win] {
+  --verdict: var(--honey);
+  --glass: #18342cee;
+}
+.arena .round-sheet header {
+  margin: 0;
+  padding: 6px 10px 0 14px;
+  color: var(--verdict);
+  border: none;
+  background: none;
+}
+.arena .round-sheet:not([data-tone=win]) h2::after { content: none; }
+.round-scope { color: var(--cream); font: 700 .9375rem/1.3 var(--woodland-copy); }
+.round-body .round-level { gap: 3px; }
