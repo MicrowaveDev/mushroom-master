@@ -134,8 +134,16 @@ test('[Req 15-K] rejected shortcut releases lock and retries once', async ({ pag
   await expect.poll(() => mutations.length).toBe(1);
   await expect(action).toBeDisabled();
   await gate.press('Enter');
+  // A rejected start must reconcile with the server before retry becomes safe.
+  const rejected = page.waitForResponse('**' + start);
+  const reconcile = page.waitForResponse('**/api/bootstrap');
   release();
+  expect((await rejected).status()).toBe(409);
+  const refreshed = await reconcile;
+  expect(refreshed.ok()).toBe(true);
+  expect((await refreshed.json()).data.activeGameRun).toBeNull();
   await expect(action).toHaveAccessibleName(/Попробовать снова/);
+  await expect(action).toBeEnabled();
   expect(mutations).toEqual([start]);
   await action.click();
   await waitForPrepReady(page);
