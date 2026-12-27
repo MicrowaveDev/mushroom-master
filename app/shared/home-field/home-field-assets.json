@@ -1088,7 +1088,7 @@
     {
       "id": "thalla",
       "promptKey": "character_thalla_chibi",
-      "sourcePath": ".agent/home-field-workspace/raw/thalla_chibi.source.png",
+      "sourcePath": ".agent/home-field-workspace/release-roster/candidates/web/public/home-field/characters/thalla/spritesheet.png",
       "outputPath": "web/public/home-field/characters/thalla/spritesheet.png",
       "publicPath": "/home-field/characters/thalla/spritesheet.png",
       "spritesheet": {
@@ -1119,12 +1119,12 @@
           ]
         }
       },
-      "status": "rejected"
+      "status": "approved"
     },
     {
       "id": "lomie",
       "promptKey": "character_lomie_chibi",
-      "sourcePath": ".agent/home-field-workspace/raw/lomie_chibi.source.png",
+      "sourcePath": ".agent/home-field-workspace/release-roster/candidates/web/public/home-field/characters/lomie/spritesheet.png",
       "outputPath": "web/public/home-field/characters/lomie/spritesheet.png",
       "publicPath": "/home-field/characters/lomie/spritesheet.png",
       "spritesheet": {
@@ -1155,12 +1155,12 @@
           ]
         }
       },
-      "status": "missing"
+      "status": "approved"
     },
     {
       "id": "axilin",
       "promptKey": "character_axilin_chibi",
-      "sourcePath": ".agent/home-field-workspace/raw/axilin_chibi.source.png",
+      "sourcePath": ".agent/home-field-workspace/release-roster/candidates/web/public/home-field/characters/axilin/spritesheet.png",
       "outputPath": "web/public/home-field/characters/axilin/spritesheet.png",
       "publicPath": "/home-field/characters/axilin/spritesheet.png",
       "spritesheet": {
@@ -1191,12 +1191,12 @@
           ]
         }
       },
-      "status": "missing"
+      "status": "approved"
     },
     {
       "id": "kirt",
       "promptKey": "character_kirt_chibi",
-      "sourcePath": ".agent/home-field-workspace/raw/kirt_chibi.source.png",
+      "sourcePath": ".agent/home-field-workspace/release-roster/candidates/web/public/home-field/characters/kirt/spritesheet.png",
       "outputPath": "web/public/home-field/characters/kirt/spritesheet.png",
       "publicPath": "/home-field/characters/kirt/spritesheet.png",
       "spritesheet": {
@@ -1227,12 +1227,12 @@
           ]
         }
       },
-      "status": "missing"
+      "status": "approved"
     },
     {
       "id": "morra",
       "promptKey": "character_morra_chibi",
-      "sourcePath": ".agent/home-field-workspace/raw/morra_chibi.source.png",
+      "sourcePath": ".agent/home-field-workspace/release-roster/candidates/web/public/home-field/characters/morra/spritesheet.png",
       "outputPath": "web/public/home-field/characters/morra/spritesheet.png",
       "publicPath": "/home-field/characters/morra/spritesheet.png",
       "spritesheet": {
@@ -1263,12 +1263,12 @@
           ]
         }
       },
-      "status": "missing"
+      "status": "approved"
     },
     {
       "id": "dalamar",
       "promptKey": "character_dalamar_chibi",
-      "sourcePath": ".agent/home-field-workspace/raw/dalamar_chibi.source.png",
+      "sourcePath": ".agent/home-field-workspace/release-roster/candidates/web/public/home-field/characters/dalamar/spritesheet.png",
       "outputPath": "web/public/home-field/characters/dalamar/spritesheet.png",
       "publicPath": "/home-field/characters/dalamar/spritesheet.png",
       "spritesheet": {
@@ -1299,7 +1299,7 @@
           ]
         }
       },
-      "status": "missing"
+      "status": "approved"
     }
   ]
 }

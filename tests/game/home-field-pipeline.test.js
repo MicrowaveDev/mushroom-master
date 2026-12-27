@@ -1336,7 +1336,9 @@ test('[home-field] production validation scopes to active shipped scene by defau
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /production approval/);
   assert.match(result.stdout, /scope=.*grass_base_01/);
-  assert.doesNotMatch(result.stdout, /scope=.*thalla/);
+  for (const hero of ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar']) {
+    assert.ok(result.stdout.split('scope=')[1].trim().split(',').includes(hero));
+  }
   assert.doesNotMatch(result.stdout, /mutant_broccoli_bush_01/);
 });
 

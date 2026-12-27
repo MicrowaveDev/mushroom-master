@@ -10,6 +10,7 @@ import { renderToString } from 'vue/server-renderer';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import registry from '../../app/shared/home-field/home-field-assets.json' with { type: 'json' };
 import reviews from '../../docs/home-field-asset-review.json' with { type: 'json' };
+import { encodeDeterministicPng } from '../../app/scripts/lib/bitmap-image-toolkit.js';
 import { releaseSheets } from '../../app/scripts/lib/home-field-release.js';
 import { fieldMode, presentation } from '../../web/src/home-field/eligibility.js';
 import { arenaState } from '../../web/src/home-field/ui/arena.js';
@@ -22,7 +23,7 @@ const bootstrap = {
 };
 
 test('[Req 15-A/L] ordinary build at 0/6 opens only without a selection and respects rollback', () => {
-  const sheets = releaseSheets(registry.characters, reviews.assets, repoRoot);
+  const sheets = releaseSheets([], [], repoRoot);
   assert.deepEqual(sheets, []);
   assert.equal(presentation({ sessionKey: 'test', bootstrapReady: true, bootstrap }).immersive, true);
   assert.equal(arenaState(bootstrap).label, 'homeArenaPickMushroom');
@@ -35,12 +36,42 @@ test('[Req 15-A/L] ordinary build at 0/6 opens only without a selection and resp
   assert.equal(fieldMode({ ...bootstrap, homeField: { enabled: false, forceFallback: true } }), 'forced');
 });
 
-test('[Req 15-V] release CLI rejects the incomplete roster despite active scene approval', () => {
-  const result = spawnSync('npm', ['run', 'game:home-field:validate', '--', '--release'],
-    { cwd: repoRoot, encoding: 'utf8' });
+test('[Req 15-V] release CLI covers all reviewed heroes and rejects an incomplete registry', t => {
+  const sheets = releaseSheets(registry.characters, reviews.assets, repoRoot, true);
+  assert.deepEqual(sheets.map(s => s.id).sort(), [...ids].sort());
+  const run = (env = {}) => spawnSync('npm', ['run', 'game:home-field:validate', '--', '--release'],
+    { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, ...env } });
+  const clean = run();
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.match(clean.stdout, /complete field roster/);
+  const dir = mkdtempSync(path.join(repoRoot, '.partial-roster-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const partial = path.join(dir, 'assets.json');
+  writeFileSync(partial, JSON.stringify({ ...registry, characters: registry.characters.filter(x => x.id !== 'morra') }));
+  const result = run({ HOME_FIELD_ASSETS_PATH: partial });
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /Missing approved field sheets/);
-  for (const id of ids) assert.ok(result.stderr.includes(id));
+  assert.match(result.stderr, /Missing approved field sheets: morra/);
+});
+
+test('[Req 15-S] opaque violet inside a sprite is not a halo, but key colours and edges fail', t => {
+  const dir = mkdtempSync(path.join(repoRoot, '.alpha-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, registry.characters.find(c => c.id === 'kirt').outputPath);
+  mkdirSync(path.dirname(file), { recursive: true });
+  const run = (x, y, colour) => {
+    const rgba = Buffer.alloc(512 * 256 * 4);
+    for (let i = 3; i < rgba.length; i += 4) rgba[i] = 255;
+    rgba.set(colour, (y * 512 + x) * 4);
+    writeFileSync(file, encodeDeterministicPng({ width: 512, height: 256, rgba }));
+    return spawnSync(process.execPath, ['app/scripts/checks/validate-home-field-assets.js', '--ids=kirt', '--check-alpha-halo'],
+      { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, HOME_FIELD_ASSET_ROOT: dir } });
+  };
+  const pigment = [173, 88, 186, 253];
+  assert.equal(run(26, 19, pigment).status, 0);
+  for (const result of [run(63, 19, pigment), run(26, 19, [173, 88, 186, 144]), run(26, 19, [255, 0, 255, 255])]) {
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /visible_chroma_fringe/);
+  }
 });
 
 // Private test tree only. The PNG supplies 32 occupied cells, never production identity.

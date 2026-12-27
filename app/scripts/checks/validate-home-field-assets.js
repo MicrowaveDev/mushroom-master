@@ -132,7 +132,7 @@ function activeProductionIds(assetsDoc, mapDoc) {
     }
   }
   for (const character of assetsDoc.characters || []) {
-    if (character.status === 'approved' && !character.id.startsWith('_')) {
+    if (character.status === 'approved' && !character.id.startsWith('_') && (!pilot || character.id === pilot.hero)) {
       ids.add(character.id);
     }
   }
@@ -182,6 +182,22 @@ function isVisibleChromaFringe(r, g, b, a) {
   return magentaKey || saturatedPink;
 }
 
+// Violet pigments inside a sprite can match the broad pink heuristic.
+// Keep the exact key test and any sample on or next to a translucent edge.
+function interiorPigment(image, offset, sheet) {
+  const { rgba, width } = image;
+  if (!sheet || (rgba[offset] >= 224 && rgba[offset + 1] < 32 && rgba[offset + 2] >= 224)) return false;
+  const x = (offset / 4 % width) % sheet.frameWidth;
+  const y = Math.floor(offset / 4 / width) % sheet.frameHeight;
+  if (!x || !y || x === sheet.frameWidth - 1 || y === sheet.frameHeight - 1) return false;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (rgba[offset + 4 * (dy * width + dx) + 3] < 240) return false;
+    }
+  }
+  return true;
+}
+
 function checkAlphaHalo(assetsDoc, errors, { ids = null, threshold = DEFAULT_ALPHA_HALO_THRESHOLD } = {}) {
   for (const asset of scopedEntries(allEntries(assetsDoc), ids)) {
     if (asset.type === 'terrain') continue;
@@ -205,7 +221,7 @@ function checkAlphaHalo(assetsDoc, errors, { ids = null, threshold = DEFAULT_ALP
         image.rgba[offset + 1],
         image.rgba[offset + 2],
         image.rgba[offset + 3]
-      )) {
+      ) && !interiorPigment(image, offset, asset.spritesheet)) {
         fringePixels += 1;
       }
     }
