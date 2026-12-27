@@ -1026,7 +1026,7 @@ const App = {
           @unplace="unplaceToContainer($event)" @rotate="rotatePlacedArtifact($event)"
           @cell-drop="onInventoryCellDrop($event)" @inventory-drag-start="onInventoryPieceDragStart($event)"
           @buy-run-item="buyRunShopItem($event)" @refresh-shop="refreshRunShop"
-          @signal-ready="signalReady" @abandon="requestPrepExit"
+          @signal-ready="signalReady" @home="goTo('home')" @abandon="requestPrepExit"
           :tutorial-step="tutorialStep"
           @dismiss-step="tutorial.dismissCurrent()" @skip-tutorial="tutorial.skipAll()"
           :window-ready="!!prepBook" :has-fusion-candidates="hasFusionCandidates"

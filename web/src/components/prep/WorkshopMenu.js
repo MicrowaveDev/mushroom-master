@@ -5,7 +5,7 @@ export const WorkshopMenu = {
   name: 'WorkshopMenu',
   components: { GameDialog },
   props: ['t', 'windowReady', 'busy'],
-  emits: ['visibility', 'panel', 'abandon'],
+  emits: ['visibility', 'panel', 'home', 'abandon'],
   data: () => ({ illustrations, opened: false, returning: false, destination: '', token: null }),
   beforeUnmount() {
     this.detach();
@@ -54,7 +54,7 @@ export const WorkshopMenu = {
         const trigger = this.$refs.trigger;
         if (!trigger) return;
         trigger.focus({ preventScroll: true });
-        if (name === 'abandon') this.$emit('abandon');
+        if (name === 'abandon' || name === 'home') this.$emit(name);
         else if (name) this.$emit('panel', name, trigger);
       });
     }
@@ -71,6 +71,11 @@ export const WorkshopMenu = {
         <button v-for="name in ['notifications','friends','settings']" :key="name"
           :data-testid="'workshop-'+name" @click="choose(name)">
           <img :src="illustrations[name]" alt="">{{ t[name] }}
+        </button>
+        <button data-testid="workshop-home" :disabled="busy" @click="choose('home')">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12H3m8-8-8 8 8 8" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>{{ t.fieldMeadow }}
         </button>
         <button data-testid="workshop-abandon" :disabled="busy" @click="choose('abandon')">{{ t.endWithPenalty }}</button>
       </GameDialog>

@@ -24,7 +24,7 @@ export const PrepScreen = {
     'container-dragover', 'container-drop',
     'unplace', 'rotate', 'cell-drop', 'inventory-drag-start',
     'buy-run-item', 'refresh-shop',
-    'signal-ready', 'abandon', 'deactivate-bag', 'rotate-bag', 'bag-chip-drag-start',
+    'signal-ready', 'home', 'abandon', 'deactivate-bag', 'rotate-bag', 'bag-chip-drag-start',
     'fusion-reveal-complete'
   ],
   components: {
@@ -173,7 +173,7 @@ export const PrepScreen = {
         <div class="workshop-title">
           <h2>{{ t.workshop }}</h2>
           <workshop-menu @visibility="menuOpen = $event" :t="t" :window-ready="windowReady" :busy="state.actionInFlight"
-            @panel="(name, origin) => $emit('panel', name, origin)" @abandon="$emit('abandon')" />
+            @panel="(name, origin) => $emit('panel', name, origin)" @home="$emit('home')" @abandon="$emit('abandon')" />
         </div>
         <strong class="run-round-heading">{{ t.prepareRound }}&nbsp;{{ state.gameRun.currentRound }}</strong>
       </template>
