@@ -50,6 +50,21 @@ test('[Flow A] opening sign-in alternates scenes while controls stay still', asy
       await captureScreenshot(page, folder, scene + '-' + width + '.png', {
         fullPage: false, description: 'Flow A, scene ' + scene + ', reduced motion, Russian title, languages and Telegram only.'
       });
+      const logo = page.locator('.auth-title img');
+      await expect(logo).toHaveAttribute('alt', 'Мицелиум');
+      const russian = await logo.getAttribute('src');
+      if (width <= 430) expect(before[0].bottom).toBeLessThan(before[1].top);
+      await page.getByRole('button', { name: 'EN', exact: true }).click();
+      await expect(logo).toHaveAttribute('alt', 'Mycelium');
+      await expect(logo).not.toHaveAttribute('src', russian);
+      await page.mouse.move(0, 0);
+      await logo.evaluate(el => el.decode());
+      expect((await boxes())[1]).toEqual(before[1]);
+      await captureScreenshot(page, folder, scene + '-' + width + '-en.png', {
+        fullPage: false, description: 'Flow A, English wordmark after language switch.'
+      });
+      await page.getByRole('button', { name: 'RU', exact: true }).click();
+      await expect(logo).toHaveAttribute('src', russian);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
     await page.getByRole('button', { name: 'EN', exact: true }).click();

@@ -4,6 +4,8 @@ import { DriftingBackground } from '../components/DriftingBackground.js';
 import { authStorage } from '../composables/authStorage.js';
 import sceneA from './auth/a.webp';
 import sceneC from './auth/c.webp';
+import logoRu from './auth/logo-ru.webp';
+import logoEn from './auth/logo-en.webp';
 
 function nextScene() {
   const key = 'mushroomAuthScene';
@@ -32,6 +34,9 @@ export const AuthScreen = {
         codeWaiting: this.t.botCodeWaiting,
         codeCancel: this.t.botCodeCancel
       };
+    },
+    logo() {
+      return this.state.lang === 'ru' ? logoRu : logoEn;
     },
     background() {
       return this.scene === 'a' ? sceneA : sceneC;
@@ -100,13 +105,8 @@ export const AuthScreen = {
           <button v-for="lang in ['ru', 'en']" :key="lang" :lang="lang"
             :aria-pressed="state.lang === lang" @click="state.lang = lang">{{ lang.toUpperCase() }}</button>
         </nav>
-        <h1 class="auth-title" :aria-label="t.authTitle">
-          <svg viewBox="0 0 400 112" aria-hidden="true">
-          <defs><linearGradient id="auth-gold" x2="0" y2="100%"><stop stop-color="#fffdea"/><stop offset=".58" stop-color="#ffe8a6"/><stop offset="1" stop-color="#ffc161"/></linearGradient>
-          <path id="auth-arc" d="M10 88 Q200 52 390 88"/></defs>
-          <text fill="url(#auth-gold)" text-anchor="middle" stroke="#382319" stroke-width="4" paint-order="stroke"><textPath href="#auth-arc" startOffset="50%" textLength="359" lengthAdjust="spacingAndGlyphs">{{ t.authTitle }}</textPath></text>
-          <g fill="#ffe090"><path d="M200 1 Q201 12 209 13 Q201 14 200 25 Q199 14 191 13 Q199 12 200 1"/>
-          <path id="auth-vine" d="M190 19 Q178 16 172 9 Q183 8 190 19 M187 21 Q162 12 132 27 Q161 18 178 22 Q166 22 161 30 Q173 30 180 22Z"/><use href="#auth-vine" transform="translate(400) scale(-1 1)"/></g></svg>
+        <h1 class="auth-title">
+          <img :src="logo" :alt="t.authTitle" width="1200" height="400">
         </h1>
         <div class="auth-actions">
           <button class="primary auth-cta" @click="$emit('login-telegram')">

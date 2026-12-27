@@ -67,7 +67,7 @@ Step 1: Auth Screen
   E2E: auth-scenes.spec.js and coverage-gaps.spec.js
   Screenshots: .agent/tasks/auth-ui/raw/{a,c}-{320,375,390,430,1280,1440}.png
   Above the fold (mobile):
-    - Мицелиум / Mycelium, RU / EN at top right, Telegram at the bottom.
+    - Illustrated wordmark switches between Мицелиум and Mycelium with RU / EN at top right, Telegram at the bottom.
     - The two illustrations alternate on new visits, starting with A.
       Only the illustration moves vertically. Reduced motion keeps it still.
       Language changes, Telegram code and cancellation preserve the scene.
