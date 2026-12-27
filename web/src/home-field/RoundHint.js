@@ -1,3 +1,4 @@
+import { authStorage } from '../composables/authStorage.js';
 import { shouldStartTutorial } from '@microwavedev/backpack-game-core/modules/tutorial';
 import { firstRunCopy } from '../firstRunCopy.js';
 
@@ -11,15 +12,8 @@ export default {
     const first = round?.roundNumber === 1 && state.gameRun?.mode === 'solo' &&
       !gameRunHistory?.length && shouldStartTutorial(settings?.tutorial);
     const key = 'firstRound:' + player.id + ':' + this.step;
-    let visible = false;
-    if (first) {
-      try {
-        visible = !localStorage.getItem(key);
-        if (visible) localStorage.setItem(key, 'seen');
-      } catch {
-        // A blocked preference store must never interrupt playback.
-      }
-    }
+    const visible = first && !authStorage.getItem(key);
+    if (visible) authStorage.setItem(key, 'seen');
     return { visible };
   },
   computed: {
@@ -28,7 +22,7 @@ export default {
   template: `
     <aside v-if="visible" class="round-hint" :data-testid="'hint-' + step">
       <span>{{ text[step] }}</span>
-      <button type="button" @click="visible = false">{{ text.skip }}</button>
+      <button type="button" @click="visible = false">{{ text.dismiss }}</button>
     </aside>
   `
 };

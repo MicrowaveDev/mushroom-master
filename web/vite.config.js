@@ -41,6 +41,7 @@ const mushroomPages = {
 // Keep the shared classes used by public pages, the preview, Journal, wallet,
 // activity feed and duel. Drop only selectors tied to retired layout elements.
 const retiredSelectors = [
+  /\.onboarding-/,
   /\.home(?![\w-])/,
   /\.home-(?:action-|bottom-actions|character-|columns|inventory|layout|main-columns|menu-actions|picker-|player-row|portrait-|preset-|roster-|run-|sidebar-|social-|start-btn|swatch-)/,
   /\.home-(?:add-friend|challenge-|friend-|friends-(?!empty)|leaderboard|pack-|season-(?!progress|kicker)|share-friend|wallet-(?!bundle\b|links))/,

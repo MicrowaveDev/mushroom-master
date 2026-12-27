@@ -504,7 +504,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
    * (re-pick branch). The actual navigation lives in main.js so this composable
    * doesn't need a circular reference to useGameRun.
    *
-   * Spec: docs/user-flows.md Flow A Step 3.
+   * Spec: docs/user-flows.md Flow A Step 2.
    */
   async function saveCharacter(mushroomId, { inlineFeedback = false } = {}) {
     const session = state.sessionKey;
@@ -529,7 +529,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       } else if (!await refreshBootstrap()) return { wasFirstPick, failed: true };
       return { wasFirstPick };
     } catch (error) {
-      if (!inlineFeedback) state.error = error.message || 'Could not save character';
+      if (!inlineFeedback && ownsSession(session)) state.error = error.message || 'Could not save character';
       return { wasFirstPick: false, failed: true };
     }
   }

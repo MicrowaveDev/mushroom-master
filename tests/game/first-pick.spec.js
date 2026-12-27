@@ -24,9 +24,8 @@ for (const lang of ['ru', 'en']) {
     });
     await page.route('https://**', r => r.abort());
     await page.goto('/characters');
-    const intro = page.locator('.onboarding-card button');
-    await expect(intro.or(page.locator('.entry-pick'))).toBeVisible();
-    if (await intro.isVisible()) await intro.tap();
+    await expect(page.locator('.entry-pick')).toBeVisible();
+    await expect(page.locator('.onboarding-card')).toHaveCount(0);
     const pose = page.locator('.pick-stage img');
     const start = page.getByTestId('squad-confirm');
     await expect(page.getByTestId('squad-thalla')).toBeFocused();
@@ -74,3 +73,37 @@ for (const lang of ['ru', 'en']) {
     expect(writes).toEqual(['/api/active-character', '/api/game-run/start']);
   });
 }
+
+test('A failed first save retains the fighter. Returning with Done or Escape never starts another run', async ({ page, request }) => {
+  await resetDevDb(request);
+  const { sessionKey } = await createSession(request, {});
+  await page.addInitScript(key => localStorage.setItem('sessionKey', key), sessionKey);
+  const choices = [], starts = [];
+  page.on('request', req => {
+    if (req.url().endsWith('/api/active-character')) choices.push(req.postDataJSON().mushroomId);
+    if (req.url().endsWith('/api/game-run/start')) starts.push(req.url());
+  });
+  await page.goto('/onboarding');
+  const morra = page.getByTestId('squad-morra');
+  const confirm = page.getByTestId('squad-confirm');
+  await morra.tap();
+  await page.route('**/api/active-character', r => r.fulfill({
+    status: 503, json: { success: false, error: 'Try again' }
+  }), { times: 1 });
+  await confirm.tap();
+  await expect(page.getByRole('alert')).toContainText('Try again');
+  await expect(morra).toBeFocused();
+  await expect(morra).toHaveAttribute('aria-pressed', 'true');
+  expect(starts).toHaveLength(0);
+  await confirm.tap();
+  await expect(page.locator('.workshop')).toBeVisible();
+  for (const action of ['done', 'escape']) {
+    await page.goto('/characters');
+    await expect(morra).toHaveAttribute('aria-pressed', 'true');
+    if (action === 'done') await confirm.tap();
+    else await page.keyboard.press('Escape');
+    await expect(page.getByTestId('field-action')).toBeVisible();
+  }
+  expect(choices).toEqual(['morra', 'morra']);
+  expect(starts).toHaveLength(1);
+});

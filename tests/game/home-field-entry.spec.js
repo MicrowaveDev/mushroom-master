@@ -57,10 +57,10 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await expect(page.locator('.squad-note')).toContainText('первый забег');
   for (const id of ['lomie','axilin','kirt','morra','dalamar','thalla']) {
     await page.getByTestId('squad-'+id).tap();
-    const portrait = page.locator('.forest-portrait');
+    const portrait = page.locator('.pick-stage img');
     await expect(portrait).toHaveCount(1);
-    await expect(portrait).toHaveAttribute('src',new RegExp('/'+id+'/'));
-    await expect(portrait).toHaveCSS('background-color','rgb(250, 244, 223)');
+    await expect(portrait).toHaveAttribute('alt', await page.getByTestId('squad-'+id).getAttribute('aria-label'));
+    await expect(page.locator('.pick-skills strong')).toHaveCount(2);
     await expect(page.locator('.app-header, canvas, .onboarding-preview, .field-hud').filter({visible:true})).toHaveCount(0);
     await expect(confirm).toBeInViewport({ ratio: 1 });
     const b = await confirm.boundingBox();
@@ -70,7 +70,7 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   }
   expect(writes).toEqual([]);
   await page.getByTestId('squad-thalla').focus();
-  for (let i=0; i<7; i++) await page.keyboard.press('Tab');
+  for (let i=0; i<6; i++) await page.keyboard.press('Tab');
   await expect(confirm).toBeFocused();
   await page.route('**/api/game-run/start', async r => {
     await expect(page.getByTestId('first-run-starting')).toHaveClass(/entry/);

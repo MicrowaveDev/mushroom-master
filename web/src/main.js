@@ -121,6 +121,7 @@ const App = {
       loading: true,
       showLoading: !authStorage.getItem('sessionKey'),
       bootstrapReady: false,
+      retryFighter: null,
       bootstrapFailed: false,
       mobileHomeActionsMode: authStorage.getItem('mobileHomeActionsMode') || 'auto',
       error: '',
@@ -329,6 +330,8 @@ const App = {
     // which is constructed after useAuth.
     async function saveCharacter(mushroomId) {
       if (state.startingFirstRun) return;
+      const session = state.sessionKey;
+      state.error = '';
       const expectedFirstPick = !state.bootstrap?.activeMushroomId;
       if (expectedFirstPick) {
         state.startingFirstRun = true;
@@ -338,7 +341,10 @@ const App = {
         await new Promise((resolve) => requestAnimationFrame(resolve));
       }
       try {
+        if (state.sessionKey !== session) return;
         const result = await auth.saveCharacter(mushroomId);
+        if (state.sessionKey !== session) return;
+        state.retryFighter = result.failed && expectedFirstPick ? mushroomId : null;
         if (result.failed) {
           if (expectedFirstPick) gs.goTo('characters');
           return;
@@ -725,6 +731,7 @@ const App = {
         [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }
       );
     }
+    watch(() => state.sessionKey, () => { state.retryFighter = null; });
     watch(shellAuthStatus, status => {
       if (status === 'authenticated') revealScene();
     }, { flush: 'post' });

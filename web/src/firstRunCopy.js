@@ -5,7 +5,7 @@ const copy = {
     buy: 'Нажми на товар, чтобы купить',
     battle: 'Бой идёт сам. Урон виден над целью. Попробуй паузу или смени скорость.',
     rewards: 'Мицелий повышает уровень героя. В мастерской выбери предмет для следующего боя.',
-    skip: 'Пропустить'
+    dismiss: 'Понятно'
   },
   en: {
     home: 'Home to the meadow',
@@ -13,7 +13,7 @@ const copy = {
     buy: 'Tap an item to buy it',
     battle: 'Fighters attack automatically. Damage appears above the target. Pause or change speed below.',
     rewards: 'Mycelium raises your hero’s level. Pick an item in the workshop for the next fight.',
-    skip: 'Skip'
+    dismiss: 'Got it'
   }
 };
 

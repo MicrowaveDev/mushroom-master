@@ -53,22 +53,6 @@
 .entry .auth-code-sheet .eyebrow { color: var(--honey); font: bold 22px Georgia,serif; margin: 0; }
 .entry .auth-code-command-label a { display: inline-grid; align-items: center; min-height: 46px; }
 .entry .auth-code-sheet .muted { color: var(--mist); margin: 0; }
-.entry .onboarding-card { padding: clamp(16px,3vw,28px); }
-.entry .onboarding-body { align-items: center; }
-.entry .onboarding-step-num { background: #336652; color: var(--honey); border: 1px solid var(--edge); }
-.entry .onboarding-step strong { color: var(--cream); font-size: 17px; }
-.entry .onboarding-step p, .entry .onboarding-preview-caption { color: var(--mist); font-size: 14px; }
-.entry .onboarding-preview { background: none; padding: 0; border: 0; }
-.entry .onboarding-preview-roster { display: grid; width: 100%; grid-template-columns: repeat(3,1fr); }
-.entry .onboarding-preview-portrait {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3/4;
-  border-radius: 14px;
-  border: 0;
-  background: #faf4df;
-  transform: none;
-}
 .entry.entry-empty { margin: auto; max-width: 548px; }
 .entry.entry-empty button { margin: 16px auto 0; }
 .entry .squad-actions button { min-height: 46px; }
@@ -81,13 +65,6 @@
   margin: 4px auto;
   overflow-wrap: anywhere;
 }
-@media (max-width:720px) {
-  .entry .onboarding-body { grid-template-columns: 1fr; gap: 14px; }
-  .entry .onboarding-preview { order: -1; }
-  .entry .onboarding-preview-roster { grid-template-columns: repeat(6,1fr); gap: 5px; }
-  .entry .onboarding-preview-portrait { border-radius: 9px; }
-}
-
 .game-application:has(.entry-pick)::before {
   background: #102a24 url(./woodland/hero-clearing.webp) 50% 46% / cover no-repeat;
 }

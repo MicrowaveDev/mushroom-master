@@ -3,17 +3,30 @@ import { FieldSquad } from './FieldSquad.js';
 export const FirstPick = {
   components: { FieldSquad },
   props: ['state', 't', 'actions'],
+  emits: ['back'],
   mounted() {
+    if (this.state.bootstrap.activeMushroomId) {
+      this.telegram = window.Telegram?.WebApp?.BackButton;
+      this.telegram?.onClick(this.back);
+      this.telegram?.show();
+    }
     this.$el.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
   },
+  beforeUnmount() {
+    this.telegram?.offClick(this.back);
+    this.telegram?.hide();
+  },
   methods: {
+    back() {
+      if (this.state.bootstrap.activeMushroomId) this.$emit('back');
+    },
     // Approved south-facing idle, packed before the field sheet's 64px resize.
     pose(id) { return new URL(`./pick/${id}.png`, import.meta.url).href; }
   },
   template: `
-    <section class="entry entry-pick field-panel" data-page="squad">
+    <section class="entry entry-pick field-panel" data-page="squad" @keydown.esc.prevent="back">
       <h2>{{ t.entryPick }}</h2>
-      <field-squad :standalone="true" :page="{ name: 'squad' }" :state="state" :t="t" :actions="actions">
+      <field-squad :standalone="true" :page="{ name: 'squad', entry: state.retryFighter }" @back="back" :state="state" :t="t" :actions="actions">
         <template #preview="{ hero, labels }">
           <div class="pick-stage">
             <img :key="hero.id" :src="pose(hero.id)" :alt="hero.name[state.lang]">
