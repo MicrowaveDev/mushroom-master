@@ -104,6 +104,7 @@ test('useSocial routes social and wiki calls through the shared route client', a
     '/api/friends/challenges',
     '/api/friends/challenges/challenge_1/accept',
     '/api/bootstrap',
+    '/api/friends/challenges',
     '/api/friends/challenges/challenge_1/decline',
     '/api/wiki/characters/slug%20one'
   ]);
@@ -219,7 +220,7 @@ test('[Req 8-A] late send and decline responses cannot cross navigation or a ses
   let fail = false;
   let posted;
   t.mock.method(globalThis, 'fetch', async (url, init) => {
-    if (init.method === 'GET') return jsonResponse({ success: true, data: { invitations: [] } });
+    if (init.method === 'GET') return jsonResponse({ success: true, data: { invitations: [incoming('original')] } });
     posted();
     if (fail) throw Error('late error');
     return jsonResponse({ success: true, data: { id: 'old' } });
@@ -261,7 +262,7 @@ test('[Req 8-A] accepting and declining the same invitation are mutually exclusi
     calls.length = 0;
     const pending = accept ? social.acceptChallenge(actions) : social.declineChallenge();
     await Promise.all([pending, social.declineChallenge(), social.acceptChallenge(actions)]);
-    assert.deepEqual(calls, accept ? ['/api/friends/challenges', '/api/friends/challenges/id/accept', '/api/bootstrap'] : ['/api/friends/challenges/id/decline']);
+    assert.deepEqual(calls, accept ? ['/api/friends/challenges', '/api/friends/challenges/id/accept', '/api/bootstrap'] : ['/api/friends/challenges', '/api/friends/challenges/id/decline']);
     assert.equal(state.challenge, null);
   }
 });
@@ -315,16 +316,19 @@ test('[Req 1-G, 8-F] recheck both players on accept and keep only a pending decl
     await social.declineChallenge();
     assert.deepEqual(calls, [
       ['GET', '/api/friends/challenges'],
+      ['GET', '/api/friends/challenges'],
       ['POST', '/api/friends/challenges/invite/decline']
     ]);
     assert.equal(state.challenge, null);
   }
   for (const invitations of [[], [incoming('other')], [{ id: 'invite', incoming: false }]]) {
     inbox = { invitations };
-    const state = { challenge: { id: 'invite', status: 'pending' } };
-    calls.length = 0;
-    await useSocial(state, assert.fail).acceptChallenge({});
-    assert.equal(state.challenge, null);
-    assert.deepEqual(calls, [['GET', '/api/friends/challenges']]);
+    for (const action of ['acceptChallenge', 'declineChallenge']) {
+      const state = { challenge: { id: 'invite', status: 'pending' } };
+      calls.length = 0;
+      await useSocial(state, assert.fail)[action]({});
+      assert.equal(state.challenge, null);
+      assert.deepEqual(calls, [['GET', '/api/friends/challenges']]);
+    }
   }
 });

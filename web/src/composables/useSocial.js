@@ -113,7 +113,13 @@ export function useSocial(state, goTo) {
   function declineChallenge() {
     if (!canAnswer()) return;
     return writeChallenge(async current => {
-      await gameApi().postRoute('friendChallengeDecline', { challengeId: state.challenge.id }, {});
+      const api = gameApi();
+      const inbox = await api.getRoute('friendChallenges');
+      if (!current()) return;
+      // Another device may already have answered. Busy players can still decline.
+      if (checkIncoming(state.challenge, inbox)) {
+        await api.postRoute('friendChallengeDecline', { challengeId: state.challenge.id }, {});
+      }
       if (current()) state.challenge = null;
     });
   }
