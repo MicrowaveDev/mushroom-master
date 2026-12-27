@@ -89,9 +89,11 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     expect(arrival.some(f => f.opacity < 1)).toBe(true);
     expect(new Set(arrival.map(f => f.mote)).size).toBeGreaterThan(10);
     expect(new Set(arrival.map(f => f.sway)).size).toBeGreaterThan(10);
-    // Aim just behind the foreground leaf. The old long diagonal to (650,810)
-    // passes above it when the portrait camera expands the lower lane.
+    // Approach the leaf horizontally. A direct diagonal from spawn faces
+    // down on tall phones because the camera stretches the lower lane.
     const leaf = map.layers.find(l => l.id === 'objects').objects.find(o => o.id === 'sprout_spawn');
+    await click(900, leaf.y - 4);
+    await wait(h => !h.frames.at(-1).walking && h.frames.at(-1).facing === 'down');
     await el.evaluate((h, x) => { h.freeze = f => f.behind && f.x <= x && f.facing === 'left'; }, leaf.x);
     await click(leaf.x - 10, leaf.y - 4);
     await wait(h => h.fieldGame.isPaused);

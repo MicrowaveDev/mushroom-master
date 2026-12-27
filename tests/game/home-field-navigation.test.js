@@ -109,3 +109,30 @@ test('[Req 15-G] projected pace survives camera bends, frame rate and instant tr
     assert.deepEqual(log.map(e=>e.gate), ['arena']);
   }
 });
+
+test('[Req 15-G/H] face the projected diagonal through arrival, with a stable vertical tie at 45°', () => {
+  for (const [width, height] of [[320, 568], [1440, 900]]) {
+    const view = fieldCamera(width, height, { x: 0, y: 0, width, height }, map);
+    // Keep the entire segment on one slope. Both screens use the same world map.
+    const rise = view.worldY(700) - view.worldY(640);
+    for (const fps of [30, 60]) for (const dir of [-1, 1]) {
+      for (const offset of [-1, 0, 1]) {
+        const { walk } = setup();
+        const a = { x: 800, y: 640 };
+        const b = { x: a.x + rise + offset, y: 700 };
+        const destination = dir > 0 ? b : a;
+        const expected = offset > 0 ? (dir > 0 ? 'right' : 'left') : (dir > 0 ? 'down' : 'up');
+        Object.assign(walk.foot, dir > 0 ? a : b);
+        walk.move(destination);
+        const ticks = Math.ceil(Math.hypot(rise + offset, rise) * fps / 240);
+        for (let tick = 0; tick < ticks; tick++) {
+          walk.update(1000 / fps, view);
+          assert.equal(walk.foot.facing, expected, JSON.stringify({ width, fps, dir, offset, tick }));
+          assert.equal(!!walk.target, tick + 1 < ticks);
+        }
+        walk.update(1000 / fps, view);
+        assert.deepEqual(walk.foot, { ...destination, facing: expected });
+      }
+    }
+  }
+});

@@ -47,9 +47,11 @@ export function createWalk(map, hero, emit) {
         path.shift();
         continue;
       }
-      foot.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
       // Keep each sweep shorter than the gap between the two gates.
       const band = dy && view ? view.walkBand(foot.y, dy) : null;
+      // Face the same projected segment used for speed. Ignore rounding drift at 45°.
+      const vertical = Math.abs(dy) * (band?.scale ?? 1);
+      foot.facing = Math.abs(dx) > vertical + 1e-8 ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
       const cost = band ? Math.hypot(dx, dy * band.scale) / distance : 1;
       const toBend = band ? (band.boundary - foot.y) * distance / dy : Infinity;
       const budget = remaining / cost;
