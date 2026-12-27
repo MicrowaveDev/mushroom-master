@@ -6,7 +6,7 @@ test.use({ hasTouch: true, reducedMotion: 'reduce', viewport: { width: 390, heig
 const start = '/api/game-run/start';
 
 for (const lang of ['ru', 'en']) {
-  for (const fault of ['lost', 'offline', 'rejected']) {
+  for (const fault of ['lost', 'offline', 'uncommitted', 'rejected']) {
     test(`[Req 15-B/C/K] field start recovery · ${lang} · ${fault}`, async ({ page, request }) => {
       await resetDevDb(request);
       const { sessionKey } = await createSession(request, { tutorialEnabled: fault === 'lost' });
@@ -16,10 +16,11 @@ for (const lang of ['ru', 'en']) {
         localStorage.setItem('sessionKey', sessionKey);
         localStorage.setItem('mushroomPreferredLang', lang);
       }, { sessionKey, lang });
+      const offline = fault === 'offline' || fault === 'uncommitted';
       let reads = 0;
       await page.route('**/api/bootstrap', async route => {
         reads++;
-        if (fault === 'offline' && reads === 2) return route.abort('failed');
+        if (offline && reads === 2) return route.abort('failed');
         const response = await route.fetch();
         const json = await response.json();
         json.data.homeField.enabled = true;
@@ -63,6 +64,7 @@ for (const lang of ['ru', 'en']) {
       });
       const held = Promise.withResolvers(), release = Promise.withResolvers();
       await page.route('**' + start, async route => {
+        if (fault === 'uncommitted') return route.abort('failed');
         if (fault === 'rejected') return route.fulfill({ status: 409, json: { error: 'Rejected' } });
         const response = await route.fetch();
         held.resolve(response);
@@ -71,7 +73,7 @@ for (const lang of ['ru', 'en']) {
       }, { times: 1 });
       await action.tap();
       let committed;
-      if (fault !== 'rejected') {
+      if (fault === 'lost' || fault === 'offline') {
         const response = await held.promise;
         expect(response.status()).toBe(200);
         committed = (await response.json()).data;
@@ -85,6 +87,13 @@ for (const lang of ['ru', 'en']) {
         expect(visits).toEqual([]);
         await action.press('Enter');
       }
+      if (fault === 'uncommitted') {
+        await expect(action).toHaveAccessibleName(/Попробовать снова|Retry/);
+        expect(reads).toBe(3);
+        expect(starts).toEqual(['POST']);
+        expect((await api(request, sessionKey, '/api/bootstrap')).battleLimit.used).toBe(0);
+        await action.tap();
+      }
       await waitForPrepReady(page);
       const fresh = await api(request, sessionKey, '/api/bootstrap');
       expect(fresh.activeGameRuns).toHaveLength(1);
@@ -95,8 +104,8 @@ for (const lang of ['ru', 'en']) {
       expect(await page.locator('.shop-item').evaluateAll(nodes => nodes.map(n => n.dataset.artifactId)))
         .toEqual(run.shopOffer);
       expect(visits).toEqual(['/game-run/' + run.id]);
-      expect(starts).toEqual(fault === 'rejected' ? ['POST', 'POST'] : ['POST']);
-      expect(reads).toBe(fault === 'offline' ? 3 : 2);
+      expect(starts).toEqual(!committed ? ['POST', 'POST'] : ['POST']);
+      expect(reads).toBe(offline ? 3 : 2);
     });
   }
 }
