@@ -73,10 +73,11 @@ export function createRunChallenge(playerId, inviteePlayerId) {
   return withInvitationTransaction(async (port, client, lock) => {
     // Serialize both directions on the friendship. SQLite already uses BEGIN IMMEDIATE.
     if (lock) {
-      await client.query(
+      const friendship = await client.query(
         `SELECT id FROM friendships WHERE player_low_id = $1 AND player_high_id = $2${lock}`,
         [playerId, inviteePlayerId].sort()
       );
+      if (!friendship.rowCount) throw new Error('You can only challenge friends');
     }
     // Keep the port's error precedence. A conflict rolls back the uncommitted insert.
     const challenge = await port.createRunChallenge(playerId, inviteePlayerId);
