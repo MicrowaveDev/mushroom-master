@@ -114,7 +114,7 @@ export const AuthScreen = {
             {{ t.authTelegram }}
           </button>
           <GoogleIdentityButton v-if="googleAuthEnabled"
-            :client-id="state.appConfig.googleClientId" ux-mode="redirect" shape="pill"
+            :client-id="state.appConfig.googleClientId" ux-mode="redirect" shape="pill" theme="filled_black"
             :login-uri="state.appConfig.googleLoginUri" :locale="state.lang"
             data-testid="google-sign-in" @error="googleLoginError" />
           <template v-if="isLocalDevAuthEnabled">

@@ -75,7 +75,7 @@ Step 1: Auth Screen
     - Telegram code replaces the sign-in controls. Cancel, Escape, browser Back
       or Telegram Back restores sign-in. A failed login allows another attempt.
   Sees:
-    - Telegram first, then the official outlined Google button when configured in a regular browser
+    - Telegram first, then the official dark Google button in a gold frame matching Telegram’s width, height and corner radius when configured in a regular browser
     - Google login hidden inside Telegram and when disabled
     - Only in development, “Другие способы входа” / “Other ways to sign in”
       expands the browser and local session buttons below the providers.

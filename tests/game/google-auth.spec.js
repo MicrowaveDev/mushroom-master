@@ -28,7 +28,8 @@ async function setupGoogle(page, { enabled = true, fail = false, dev = false } =
           window.googleButton = options;
           const button = document.createElement('button');
           button.textContent = options.locale === 'ru' ? 'Войти через Google' : 'Sign in with Google';
-          button.style.cssText = 'background:white;color:#202124;border:1px solid #747775;border-radius:22px;width:100%;font:500 15px Arial';
+          button.style.cssText = 'background:#131314;color:white;border:0;height:40px;min-height:40px;border-radius:22px;width:100%;font:500 15px Arial';
+          button.style.width = options.width + 'px';
           button.onclick = () => {
             const form = document.createElement('form');
             form.method = 'POST'; form.action = window.googleConfig.login_uri;
@@ -56,7 +57,7 @@ test('[Flow A] Google browser button and session handoff reach onboarding', asyn
   await page.goto('/');
   const google = page.getByTestId('google-sign-in');
   await expect(google.getByRole('button')).toBeVisible();
-  expect(await page.evaluate(() => window.googleButton)).toMatchObject({ theme: 'outline', text: 'signin_with' });
+  expect(await page.evaluate(() => window.googleButton)).toMatchObject({ theme: 'filled_black', text: 'signin_with' });
   await expect(page.locator('.auth-more')).toHaveCount(0);
   expect(await page.evaluate(() => window.googleConfig)).toMatchObject({ client_id: clientId, ux_mode: 'redirect' });
   for (const [name, viewport] of [['mobile', { width: 375, height: 667 }], ['desktop', { width: 1280, height: 800 }]]) {
@@ -66,6 +67,10 @@ test('[Flow A] Google browser button and session handoff reach onboarding', asyn
     const provider = await google.boundingBox();
     expect(provider.y).toBeGreaterThan(telegram.y + telegram.height);
     expect(provider.width).toBeCloseTo(telegram.width, 0);
+    expect(provider.height).toBeCloseTo(telegram.height, 0);
+    await expect(google).toHaveCSS('border-radius', await page.locator('.auth-cta').evaluate(el => getComputedStyle(el).borderRadius));
+    await expect(google).toHaveCSS('border-color', 'rgb(255, 215, 130)');
+    await expect.poll(() => page.evaluate(() => window.googleButton.width)).toBe(Math.round(provider.width) - 4);
     await assertNoHorizontalOverflow(page);
     for (const button of await page.locator('.auth-screen button').all()) await expect(button).toBeInViewport();
     await captureScreenshot(page, shots, `google-auth-${name}.png`, {
@@ -123,7 +128,7 @@ test('[Flow A] secondary sign-ins expand below Google without changing scene', a
       await page.mouse.move(0, 0);
       await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/auth-ui/raw'),
         'google-' + width + (expanded ? '-open' : '') + '.png', {
-          fullPage: false, description: 'Telegram and simulated Google outline button. Other sign-ins ' + (expanded ? 'expanded.' : 'collapsed.')
+          fullPage: false, description: 'Telegram and simulated dark Google button with a gold outline. Other sign-ins ' + (expanded ? 'expanded.' : 'collapsed.')
         });
       await more.click();
     }

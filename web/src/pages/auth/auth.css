@@ -71,13 +71,31 @@
   height: auto;
 }
 .mushroom-auth-screen .auth-actions {
+  --login-height: 54px;
   width: min(82vw, 100%, 330px);
+  /* GIS accepts whole CSS pixels. Avoid clipping the provider on fractional widths. */
+  width: round(down, min(82vw, 100%, 330px), 1px);
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
   gap: 6px;
 }
-/* Let GIS own the outline, branding and click target. */
-.mushroom-auth-screen .google-identity-button { align-content: center; }
+/* The provider owns its label, logo and hit target. Keep the frame outside it. */
+.mushroom-auth-screen .google-identity-button {
+  display: grid;
+  align-content: center;
+  min-height: var(--login-height);
+  border-radius: 16px;
+  border: 2px solid transparent;
+  box-sizing: border-box;
+}
+.mushroom-auth-screen .google-identity-button:not(.is-loading):has(> div:not(:empty)) {
+  background: #131314;
+  border-color: #ffd782;
+}
+.mushroom-auth-screen .google-identity-button:focus-within {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
 .entry.mushroom-auth-screen .auth-actions button.auth-more {
   justify-self: center;
   font-size: 15px;
@@ -112,7 +130,8 @@
   justify-content: center;
   gap: 10px;
   font-size: clamp(16px, 4.6vw, 18px);
-  min-height: 54px;
+  min-height: var(--login-height);
+  border-radius: 16px;
   padding-inline: 6px;
   transition: none;
   transform: none;
@@ -136,8 +155,7 @@
   .mushroom-auth-screen .auth-screen {
     padding-bottom: max(0px, 1.6dvh - var(--fb));
   }
-  .mushroom-auth-screen .auth-actions { row-gap: 2px; }
-  .entry.mushroom-auth-screen .auth-actions button.auth-cta { min-height: 47px; }
+  .mushroom-auth-screen .auth-actions { --login-height: 47px; row-gap: 4px; }
   .drifting-background[data-scene] img { object-position: center 95%; }
 }
 @media (min-aspect-ratio: 5/4) {
