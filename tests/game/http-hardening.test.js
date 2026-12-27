@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import { createApp } from '../../app/server/create-app.js';
@@ -75,8 +76,8 @@ test('[telegram-auth] verification polling has a separate sustainable rate-limit
   });
 });
 
-test('[Req 4-Z] paid asset routes use separate abuse-control buckets', async () => {
-  await withEnv({ RATE_LIMIT_FORCE: 'true' }, async () => {
+test('[Req 4-Z] paid asset routes use separate abuse-control buckets', async t => {
+  await withEnv({ RATE_LIMIT_FORCE: 'true', ASSET_GACHA_ENABLED: 'false' }, async () => {
     await freshDb();
     clearRateLimitBuckets();
     const login = await loginWithWebSession({
@@ -86,47 +87,52 @@ test('[Req 4-Z] paid asset routes use separate abuse-control buckets', async () 
       lang: 'en'
     });
     const app = await createApp();
+    // Keep one listener for the entire burst instead of reopening it per request.
+    const server = app.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => new Promise(resolve => server.close(resolve)));
+    const client = request(server);
     const auth = { 'x-session-key': login.session.sessionKey };
 
     for (let i = 0; i < 30; i++) {
-      const response = await request(app).get('/api/assets/catalog').set(auth);
+      const response = await client.get('/api/assets/catalog').set(auth);
       assert.equal(response.status, 200);
     }
-    const catalogRejected = await request(app).get('/api/assets/catalog').set(auth);
+    const catalogRejected = await client.get('/api/assets/catalog').set(auth);
     assert.equal(catalogRejected.status, 429);
 
     for (let i = 0; i < 4; i++) {
-      const response = await request(app)
+      const response = await client
         .post('/api/wallet/purchase-intents')
         .set(auth)
         .send({ bundleId: 'coins_small', provider: 'btcpay', surface: 'web' });
       assert.equal(response.status, 200);
     }
-    const checkoutRejected = await request(app)
+    const checkoutRejected = await client
       .post('/api/wallet/purchase-intents')
       .set(auth)
       .send({ bundleId: 'coins_small', provider: 'btcpay', surface: 'web' });
     assert.equal(checkoutRejected.status, 429);
 
     for (let i = 0; i < 8; i++) {
-      const response = await request(app).post('/api/assets/unknown.purchase/purchase').set(auth).send({});
+      const response = await client.post('/api/assets/unknown.purchase/purchase').set(auth).send({});
       assert.equal(response.status, 404);
     }
-    const purchaseRejected = await request(app).post('/api/assets/unknown.purchase/purchase').set(auth).send({});
+    const purchaseRejected = await client.post('/api/assets/unknown.purchase/purchase').set(auth).send({});
     assert.equal(purchaseRejected.status, 429);
 
     for (let i = 0; i < 6; i++) {
-      const response = await request(app).post('/api/assets/packs/missing-pack/roll').set(auth).send({});
+      const response = await client.post('/api/assets/packs/missing-pack/roll').set(auth).send({});
       assert.equal(response.status, 403);
     }
-    const rollRejected = await request(app).post('/api/assets/packs/missing-pack/roll').set(auth).send({});
+    const rollRejected = await client.post('/api/assets/packs/missing-pack/roll').set(auth).send({});
     assert.equal(rollRejected.status, 429);
 
     for (let i = 0; i < 20; i++) {
-      const response = await request(app).get('/api/assets/packs/missing-pack/odds').set(auth);
+      const response = await client.get('/api/assets/packs/missing-pack/odds').set(auth);
       assert.equal(response.status, 404);
     }
-    const oddsRejected = await request(app).get('/api/assets/packs/missing-pack/odds').set(auth);
+    const oddsRejected = await client.get('/api/assets/packs/missing-pack/odds').set(auth);
     assert.equal(oddsRejected.status, 429);
   });
 });
