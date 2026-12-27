@@ -1,0 +1,5 @@
+{
+  "AC1": {"status":"PASS","proof":["AGENTS.md","docs/environment-art-direction.md","docs/home-field-agent-flow.md#environment-review","docs/home-field-imagegen-requirements.md#opaque-scenes"]},
+  "AC2": {"status":"PASS","proof":["docs/arena-exterior-art.md","docs/arena-plan.md","web/src/home-field/woodland/arena-cavern.png"]},
+  "AC3": {"status":"PASS","proof":["tests/game/environment-review.spec.js","raw/results.txt","raw/wide.jpg","raw/phone.jpg","evidence.md"]}
+}

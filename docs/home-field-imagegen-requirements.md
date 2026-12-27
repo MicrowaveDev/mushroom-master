@@ -220,6 +220,10 @@ These are candidate rules. The production chibi queue, locked 64px runtime frame
 
 Terrain source images must be quiet, repeatable, and authored for tile assembly. Shared-source crops are preferred for families that must blend together. Do not bake props, paths, UI, text, horizon lines, or focal objects into base grass tiles.
 
+### Opaque Scenes
+
+For full-screen backgrounds, including a painted approach to an entrance, use [environment art direction](environment-art-direction.md) and the location card. Preserve the reference roles, cumulative decisions and open questions across runs. Supply the primary viewport, crop behavior, player footprint, HUD clearance, full-bleed opaque background and baked environment lighting to the prompt. Keep UI and actors separate. Test a single study before expanding a changed direction. Compare against source and crops through [environment review](home-field-agent-flow.md#environment-review). A concept comparison alone cannot establish IG-9 readiness.
+
 ### Props And Entrances
 
 Object-layer assets need transparent backgrounds, broad silhouettes, safe visible padding, bottom-center anchors, and no baked shadows unless the family contract explicitly requires one.

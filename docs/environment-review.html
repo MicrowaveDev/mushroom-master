@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Сравнение фонов · Mycelium</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; padding: clamp(16px, 3vw, 42px); max-width: 1800px; background: #10191c; color: #f0eee3; font: 16px/1.45 system-ui, sans-serif }
+  h1 { margin: 0; font: 500 clamp(28px, 4vw, 44px) Georgia, serif }
+  p, output { color: #b7c9c4; margin: .5rem 0 1.2rem }
+  .files, main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
+  label { display: block }
+  input[type=file] { display: block; width: 100%; margin-top: 6px; color: #bacac8 }
+  select, ::file-selector-button { font: inherit; background: #27383a; border: 1px solid #53686a; color: #fff3d4; border-radius: 6px; padding: 9px 12px; cursor: pointer }
+  ::file-selector-button { margin-right: 10px }
+  input, select { font: inherit; accent-color: #e9ba68 }
+  .tools { margin: 20px 0; padding: 14px 0; border-block: 1px solid #354749; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px }
+  output { display: block; overflow-wrap: anywhere }
+  output:empty { display: none }
+  figure { margin: 0; min-width: 0 }
+  figcaption { margin-bottom: 8px; color: #f1ce8e }
+  .frame { position: relative; margin: auto; background: #080e10 }
+  img { display: block; width: 100%; height: 100%; object-fit: cover }
+  [data-mode=wide] .frame { aspect-ratio: 16/9 }
+  [data-mode=phone] .frame { aspect-ratio: 390/844; max-width: 390px }
+  main:not([data-mode=original]) img { position: absolute; inset: 0 }
+  [data-mode=original] img { height: auto; max-height: 78vh; object-fit: contain }
+  main.keep .reference img { object-fit: contain }
+  main.keep .reference .frame::before, main.keep .reference .frame::after { display: none }
+  .guides .frame::before, .guides .frame::after { content: ''; position: absolute; z-index: 1; inset: 63% 0 auto; border-top: 2px dashed #ffdc72; filter: drop-shadow(0 1px 1px black) }
+  .guides .frame::after { inset: 83% 0 0; border-top: 2px solid #91e9ff; background: #275b7755 }
+  @media(max-width: 720px) { .files, main { grid-template-columns: minmax(0, 1fr) } }
+</style>
+<h1>Сравнение фонов</h1>
+<p>Выберите образец и один или несколько вариантов. Файлы открываются только в этом окне.</p>
+<div class="files">
+  <label>Образец<input id="source" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label>Варианты<input id="variants" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+</div>
+<div class="tools">
+  <label>Кадр <select id="mode">
+    <option value="original">Целиком</option>
+    <option value="wide">Десктоп 16∶9</option>
+    <option value="phone">Телефон 390×844</option>
+  </select></label>
+  <label><input id="keep" type="checkbox" disabled> Образец целиком</label>
+  <label><input id="guides" type="checkbox" disabled> Разметка колизея</label>
+  <span id="hint">Для разметки выберите размер экрана.</span>
+</div>
+<output aria-live="polite"></output>
+<main data-mode="original"></main>
+<script type="module">
+  const grid = document.querySelector('main')
+  const status = document.querySelector('output')
+  const source = document.querySelector('#source')
+  const variants = document.querySelector('#variants')
+  const mode = document.querySelector('#mode')
+  const guides = document.querySelector('#guides')
+  const keep = document.querySelector('#keep')
+  const hint = document.querySelector('#hint')
+
+  function updateFrame() {
+    grid.dataset.mode = mode.value
+    guides.disabled = mode.value === 'original'
+    keep.disabled = guides.disabled || !source.files.length
+    grid.classList.toggle('keep', keep.checked && !keep.disabled)
+    const show = guides.checked && !guides.disabled
+    grid.classList.toggle('guides', show)
+    hint.textContent = guides.disabled ? 'Для разметки выберите размер экрана.'
+      : show ? 'Пунктир — опора героя (63%). Голубая зона — HUD (нижние 17%).'
+      : 'Обрезка по центру без растяжения.'
+  }
+
+  function render() {
+    updateFrame()
+    grid.replaceChildren()
+    const files = [...source.files, ...variants.files]
+    status.textContent = files.length ? '' : 'Выберите изображения для сравнения.'
+    files.forEach((file, index) => {
+      const label = index < source.files.length ? 'Образец' : 'Вариант ' + (index + 1 - source.files.length)
+      const figure = document.createElement('figure')
+      if (index < source.files.length) figure.className = 'reference'
+      const caption = document.createElement('figcaption')
+      caption.textContent = label
+      const frame = document.createElement('div')
+      frame.className = 'frame'
+      const image = new Image()
+      image.alt = label
+      const url = URL.createObjectURL(file)
+      image.onload = () => {
+        URL.revokeObjectURL(url)
+        caption.textContent = label + ' · ' + image.naturalWidth + ' × ' + image.naturalHeight
+      }
+      image.onerror = () => {
+        URL.revokeObjectURL(url)
+        frame.remove()
+        caption.textContent = label + ' — не удалось открыть ' + file.name + '. Выберите другой файл.'
+      }
+      frame.append(image)
+      figure.append(caption, frame)
+      grid.append(figure)
+      image.src = url
+    })
+  }
+  for (const input of [source, variants]) input.addEventListener('change', render)
+  for (const control of [mode, guides, keep]) control.addEventListener('change', updateFrame)
+  render()
+</script>
+</html>

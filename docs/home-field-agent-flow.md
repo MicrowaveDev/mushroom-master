@@ -32,6 +32,14 @@ Do not pass `fork_context` or mixed `message`/`items` payloads; those have cause
 
 For chibi runs, the Prompt/Contract Reviewer must state a palette plan before the Imagegen Worker starts: `12-18` artist-visible colors, fewer than `20` total design colors, transparency excluded, and shared hair/outfit/skin/gold ramps instead of many near-duplicate local shades. Thalla uses web/public/portraits/thalla/default.png. Keep Thalla’s bronze skin, short white hair, golden eyes, long pointed elf ears, white fan mushrooms on her shoulders and a light outfit with a dark waist. Keep her head uncovered and her lantern attached to one hand as in B. State the status-simplification plan: Thalla's authority reads through shoulder fans, outfit blocks, posture, and `1-2` flat mycelium/spore marks only, not royal/regalia wording, crown jewels, forehead gems, brooches, medallions, pendants, jewelry-like cap crests, gold filigree, scalloped collars, ornamental robe borders, decorative trim clusters, sleeve cuff trim, clasps, collar jewels, or repeated gold badges. This is a run note/checkpoint, not a new PNG artifact.
 
+## Environment Review
+
+For [full-scene studies](environment-art-direction.md) the Visual Critic also reads the location card and original references. Before expanding a pilot, provide the critic with neutral candidate IDs and originals, without the author's ranking. Record the first reading before revealing the intended answer. What place is this, which route invites entry, and what suggests scale?
+
+Then compare the candidate, assigned references, actual prompt and current owner decisions. Check inside/outside continuity, supports, fungal anatomy, repeated motifs, unjustified ornament, light sources, material wear and unrequested changes. Inspect the full image and target crops for character footing and HUD conflicts. Use [the local viewer](environment-review.html) for framing only. For each issue identify its location, the lost reference detail, the smallest repair and what to recheck.
+
+Return study notes to the coordinator. Keep preliminary findings separate from the final evidence review and registry. A recurring rejected feature calls for correction before expanding the series. If independent review is unavailable, disclose the gap and leave approval pending. Retain IG-9 through IG-11 for release candidates. Only the owner can approve art.
+
 ## Minimal Production Scene Gate
 
 When the goal is a production-looking Home Field v1, use [`docs/home-field-minimal-production-plan.md`](home-field-minimal-production-plan.md) instead of running isolated asset-family polishing. The run target is one coherent composed field candidate with quiet grass, entrances, a few props, and Thalla at correct field scale.
