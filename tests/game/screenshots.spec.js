@@ -361,15 +361,15 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   debugLog('capturing auth gate');
   await saveShot(page, '01-auth-gate.png');
   await assertImagesLoaded(page);
-  await expect(page.locator('.entry .auth-portrait')).toHaveCount(1);
-  await expect(page.locator('.auth-portrait[data-character-id="mushrooms"]')).toBeVisible();
+  await expect(page.locator('.entry .drifting-background img')).toBeVisible();
   await expect(page.locator('.auth-title')).toBeVisible();
   await page.setViewportSize(DESKTOP_VIEWPORT);
   await expect(page.getByRole('button', { name: /Telegram/i })).toBeVisible();
+  await page.locator('.auth-more').click();
   await expect(page.getByRole('button', { name: /играть в браузере|play in browser/i })).toBeVisible();
-  await expect(page.locator('.auth-browser-note')).toBeVisible();
   await expect(page.getByRole('button', { name: /локальная сессия|local session/i })).toBeVisible();
   await expect(page.locator('.auth-lang-row')).toBeVisible();
+  await page.locator('.auth-more').click();
   await saveShot(page, '01-auth-gate-desktop.png');
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);

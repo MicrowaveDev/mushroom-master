@@ -20,6 +20,7 @@ async function open(page, request) {
     if (url.startsWith('/api/game-run') && r.method() !== 'GET') mutations.push(url);
   });
   await page.goto('/home?field=1');
+  await page.locator('.auth-more').click();
   await page.getByRole('button', { name: 'Локальная сессия' }).click();
   await expect(page).toHaveURL(/\/home\?field=1$/);
   const stage = page.getByTestId('home-field-stage');

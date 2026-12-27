@@ -1,3 +1,4 @@
+import { authStorage } from './authStorage.js';
 import { playground } from '../home-field/eligibility.js';
 import { createMushroomGameApiClient, parseStartParams } from '../api.js';
 import { projectLoadoutItems } from './loadout-projection.js';
@@ -16,7 +17,7 @@ export function normalizeLanguagePreference(lang) {
   return lang === 'en' ? 'en' : 'ru';
 }
 
-export function readPreferredLanguage(storage = globalThis.localStorage) {
+export function readPreferredLanguage(storage = authStorage) {
   try {
     const value = storage?.getItem(PREFERRED_LANG_KEY);
     return value === 'en' || value === 'ru' ? value : null;
@@ -25,7 +26,7 @@ export function readPreferredLanguage(storage = globalThis.localStorage) {
   }
 }
 
-export function writePreferredLanguage(lang, storage = globalThis.localStorage) {
+export function writePreferredLanguage(lang, storage = authStorage) {
   const normalized = normalizeLanguagePreference(lang);
   try {
     storage?.setItem(PREFERRED_LANG_KEY, normalized);
@@ -93,12 +94,12 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
 
   let bootstrapRevision = 0;
   function ownsSession(key) {
-    return state.sessionKey === key && (localStorage.getItem('sessionKey') || '') === key;
+    return state.sessionKey === key && (authStorage.getItem('sessionKey') || '') === key;
   }
 
   function clearSessionState() {
     bootstrapRevision++;
-    if (ownsSession(state.sessionKey)) localStorage.removeItem('sessionKey');
+    if (ownsSession(state.sessionKey)) authStorage.removeItem('sessionKey');
     state.bootstrapFailed = false;
     state.bootstrapReady = false;
     state.abandonConfirmOpen = false;
@@ -231,7 +232,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     }
   }
 
-  async function refreshCatalog(current) {
+  async function refreshAppConfig(current) {
     let appConfig;
     try {
       appConfig = await gameApi('').getRoute('appConfig');
@@ -240,20 +241,6 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     }
     if (!current()) return;
     state.appConfig = appConfig;
-    try {
-      const [characters, artifacts] = await Promise.all([
-        gameApi('').getRoute('characters'),
-        gameApi('').getRoute('artifacts')
-      ]);
-      if (!current()) return;
-      state.catalogCounts = {
-        mushrooms: characters.mushrooms?.length || 0,
-        artifacts: artifacts.artifacts?.length || 0
-      };
-    } catch (_error) {
-      if (!current()) return;
-      state.catalogCounts = { mushrooms: 0, artifacts: 0 };
-    }
   }
 
   async function refreshBootstrap() {
@@ -265,7 +252,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       state.loading = state.showLoading = true;
       state.bootstrapFailed = false;
     }
-    await refreshCatalog(current);
+    await refreshAppConfig(current);
     if (!current()) return false;
     if (!key) {
       if (!PUBLIC_NO_AUTH_SCREENS.has(state.screen)) navigate('auth');
@@ -407,7 +394,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
         const result = await verifyTelegramAuthCode(privateCode);
         if (result.success) {
           state.sessionKey = result.data.sessionKey;
-          localStorage.setItem('sessionKey', result.data.sessionKey);
+          authStorage.setItem('sessionKey', result.data.sessionKey);
           state.authCode = null;
           await persistPreferredLanguage(result.data.sessionKey, state.lang);
           await refreshBootstrap();
@@ -454,15 +441,15 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   async function loginViaBrowserCode() {
     state.error = '';
     clearAuthPoll();
-    let clientId = localStorage.getItem(WEB_CLIENT_ID_KEY);
+    let clientId = authStorage.getItem(WEB_CLIENT_ID_KEY);
     if (!clientId) {
       clientId = globalThis.crypto?.randomUUID?.() || `web_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      localStorage.setItem(WEB_CLIENT_ID_KEY, clientId);
+      authStorage.setItem(WEB_CLIENT_ID_KEY, clientId);
     }
     try {
       const data = await gameApi('').postRoute('webAuth', {}, { clientId, lang: state.lang });
       state.sessionKey = data.sessionKey;
-      localStorage.setItem('sessionKey', data.sessionKey);
+      authStorage.setItem('sessionKey', data.sessionKey);
       state.authCode = null;
       await refreshBootstrap();
     } catch (error) {
@@ -476,7 +463,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       state.error = '';
       const data = await gameApi('').postRoute('devSession', {}, {});
       state.sessionKey = data.sessionKey;
-      localStorage.setItem('sessionKey', data.sessionKey);
+      authStorage.setItem('sessionKey', data.sessionKey);
       await refreshBootstrap();
     } catch (error) {
       state.error = error.message || 'Dev login failed';

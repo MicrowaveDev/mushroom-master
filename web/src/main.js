@@ -1,3 +1,4 @@
+import { authStorage } from './composables/authStorage.js';
 import { loadArena, ReplayScreen as Arena } from './home-field/replay-layout.js';
 import { FirstPick } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
@@ -110,20 +111,19 @@ const App = {
     const telegramGameContext = startParams.telegramGameContext
       || readStoredTelegramGameContext();
     if (startParams.telegramGameContext) {
-      sessionStorage.setItem('telegramGameContext', JSON.stringify(startParams.telegramGameContext));
+      try { sessionStorage.setItem('telegramGameContext', JSON.stringify(startParams.telegramGameContext)); } catch {}
     }
 
     const state = reactive({
-      sessionKey: localStorage.getItem('sessionKey') || '',
+      sessionKey: authStorage.getItem('sessionKey') || '',
       bootstrap: null,
-      catalogCounts: { mushrooms: 0, artifacts: 0 },
       appConfig: { localAiLabEnabled: false, localDevAuthEnabled: false, paymentSupport: {} },
       authCode: null,
       loading: true,
-      showLoading: !localStorage.getItem('sessionKey'),
+      showLoading: !authStorage.getItem('sessionKey'),
       bootstrapReady: false,
       bootstrapFailed: false,
-      mobileHomeActionsMode: localStorage.getItem('mobileHomeActionsMode') || 'auto',
+      mobileHomeActionsMode: authStorage.getItem('mobileHomeActionsMode') || 'auto',
       error: '',
       screen: startParams.screen || 'auth',
       profilePlayerId: startParams.profilePlayerId,
@@ -708,7 +708,7 @@ const App = {
       }, 250);
     }, { immediate: true });
     watch(() => state.mobileHomeActionsMode, mode => {
-      localStorage.setItem('mobileHomeActionsMode', mode);
+      authStorage.setItem('mobileHomeActionsMode', mode);
     });
     watch(() => state.bootstrap?.settings?.reducedMotion, (reduced) => {
       document.documentElement.classList.toggle('reduced-motion', !!reduced);
@@ -740,7 +740,7 @@ const App = {
     let cleanupPopstate = () => {};
     function onSessionChange(event) {
       if (event.key !== null && event.key !== 'sessionKey') return;
-      if ((localStorage.getItem('sessionKey') || '') === state.sessionKey) return;
+      if ((authStorage.getItem('sessionKey') || '') === state.sessionKey) return;
       // A different account must not inherit a private deep link or live scene.
       state.bootstrapReady = false;
       state.loading = state.showLoading = true;

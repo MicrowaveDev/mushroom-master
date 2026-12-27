@@ -8,12 +8,12 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 const shots = path.join(repoRoot, '.agent/tasks/google-auth/raw/screenshots');
 const clientId = 'test.apps.googleusercontent.com';
 
-async function setupGoogle(page, { enabled = true, fail = false } = {}) {
+async function setupGoogle(page, { enabled = true, fail = false, dev = false } = {}) {
   await page.route('**/api/app-config', async (route) => {
     const response = await route.fetch();
     const body = await response.json();
     Object.assign(body.data, {
-      localDevAuthEnabled: false,
+      localDevAuthEnabled: dev,
       googleAuthEnabled: enabled, googleClientId: enabled ? clientId : '',
       googleLoginUri: `${new URL(route.request().url()).origin}/api/auth/google/callback`
     });
@@ -24,9 +24,11 @@ async function setupGoogle(page, { enabled = true, fail = false } = {}) {
     : route.fulfill({ contentType: 'text/javascript', body: `
       window.google = { accounts: { id: {
         initialize(config) { window.googleConfig = config; },
-        renderButton(element) {
+        renderButton(element, options) {
+          window.googleButton = options;
           const button = document.createElement('button');
-          button.textContent = 'Sign in with Google';
+          button.textContent = options.locale === 'ru' ? 'Войти через Google' : 'Sign in with Google';
+          button.style.cssText = 'background:white;color:#202124;border:1px solid #747775;border-radius:22px;width:100%;font:500 15px Arial';
           button.onclick = () => {
             const form = document.createElement('form');
             form.method = 'POST'; form.action = window.googleConfig.login_uri;
@@ -54,10 +56,16 @@ test('[Flow A] Google browser button and session handoff reach onboarding', asyn
   await page.goto('/');
   const google = page.getByTestId('google-sign-in');
   await expect(google.getByRole('button')).toBeVisible();
+  expect(await page.evaluate(() => window.googleButton)).toMatchObject({ theme: 'outline', text: 'signin_with' });
+  await expect(page.locator('.auth-more')).toHaveCount(0);
   expect(await page.evaluate(() => window.googleConfig)).toMatchObject({ client_id: clientId, ux_mode: 'redirect' });
   for (const [name, viewport] of [['mobile', { width: 375, height: 667 }], ['desktop', { width: 1280, height: 800 }]]) {
     await page.setViewportSize(viewport);
     await assertImagesLoaded(page);
+    const telegram = await page.locator('.auth-cta').boundingBox();
+    const provider = await google.boundingBox();
+    expect(provider.y).toBeGreaterThan(telegram.y + telegram.height);
+    expect(provider.width).toBeCloseTo(telegram.width, 0);
     await assertNoHorizontalOverflow(page);
     for (const button of await page.locator('.auth-screen button').all()) await expect(button).toBeInViewport();
     await captureScreenshot(page, shots, `google-auth-${name}.png`, {
@@ -90,4 +98,34 @@ test('[Flow A] Google script failure leaves Telegram login available', async ({ 
   await expect(page.locator('.auth-screen')).toBeVisible();
   await expect(page.getByRole('button', { name: /Telegram/i }).first()).toBeVisible();
   await expect(page.locator('body')).toContainText('Не удалось войти через Google');
+});
+
+test('[Flow A] secondary sign-ins expand below Google without changing scene', async ({ page }) => {
+  await setupGoogle(page, { dev: true });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const google = page.getByTestId('google-sign-in');
+  const more = page.locator('.auth-more');
+  await expect(google.getByRole('button')).toBeVisible();
+  await assertImagesLoaded(page);
+  for (const [width, height] of [[320,568], [390,844], [1440,900]]) {
+    await page.setViewportSize({ width, height });
+    for (const expanded of [false, true]) {
+      await expect(more).toHaveAttribute('aria-expanded', String(expanded));
+      await expect(page.locator('.drifting-background')).toHaveAttribute('data-scene', 'a');
+      await expect(page.locator('.auth-actions .ghost')).toBeVisible({ visible: expanded });
+      const provider = await google.boundingBox();
+      expect((await more.boundingBox()).y).toBeGreaterThan(provider.y + provider.height);
+      await assertNoHorizontalOverflow(page);
+      for (const button of await page.locator('.auth-actions button:visible').all()) {
+        await expect(button).toBeInViewport({ ratio: 1 });
+      }
+      await page.mouse.move(0, 0);
+      await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/auth-ui/raw'),
+        'google-' + width + (expanded ? '-open' : '') + '.png', {
+          fullPage: false, description: 'Telegram and simulated Google outline button. Other sign-ins ' + (expanded ? 'expanded.' : 'collapsed.')
+        });
+      await more.click();
+    }
+  }
 });

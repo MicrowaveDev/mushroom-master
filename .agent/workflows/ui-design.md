@@ -125,14 +125,14 @@ Chips and pills are a specific affordance. Use them correctly or skip them.
 
 - The header is a compact sticky bar: hamburger button | game title | lang toggle.
 - Navigation is a collapsible dropdown (`nav-dropdown`) that only renders when toggled. It closes on any navigation action.
-- The header is hidden on unauthenticated screens (auth, loading). Auth screen uses its own self-contained card layout.
+- The header is hidden on unauthenticated screens (auth, loading). Auth has its own language switch.
 - No large hero banner with eyebrow + h1 — the title in the header bar is sufficient.
 
 ### Auth / Welcome Screen
 
 - Treat auth as a landing page, not a login form.
-- Single card flow: eyebrow game title → portrait cluster → headline → tagline → feature bullets → primary CTA → secondary logins → lang toggle at bottom.
-- No separate header. All content in one centered card (max-width 440px).
+- Keep the illustration full-screen, the localized title above the characters and the language switch at the top right. Anchor Telegram near the bottom, above the official outlined Google button when available. Collapse development options under “Other ways to sign in”.
+- Use DriftingBackground for vertical motion. Keep controls stationary and honor reduced motion. A new visit alternates the art. Preserve the scene through language changes and the Telegram code dialog.
 
 ### Onboarding
 

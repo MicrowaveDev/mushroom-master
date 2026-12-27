@@ -1,0 +1,5 @@
+{
+  "AC1": { "status": "PASS", "proof": ["raw/flow.log", "raw/a-390.png", "raw/c-390.png"] },
+  "AC2": { "status": "PASS", "proof": ["raw/flow.log", "raw/a-320.png", "raw/c-320.png", "raw/a-1440.png", "raw/c-1440.png"] },
+  "AC3": { "status": "PASS", "proof": ["raw/flow.log", "raw/auth-unit.log", "raw/google-390.png", "raw/google-390-open.png", "raw/expanded-320.png"] }
+}

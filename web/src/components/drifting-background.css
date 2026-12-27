@@ -1,0 +1,29 @@
+.drifting-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.drifting-background > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drifting-background > img {
+    /* Overscan exceeds the travel at both ends, including fractional pixels. */
+    top: -2%;
+    height: 104%;
+    animation: background-drift 12s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes background-drift {
+  from { transform: translateY(1.5%); }
+  to { transform: translateY(-1.5%); }
+}

@@ -1,11 +1,20 @@
 import { AuthScreen as CoreAuthScreen } from '@microwavedev/backpack-game-core/vue/pages';
 import { GoogleIdentityButton } from '@microwavedev/backpack-game-core/vue/components';
+import { DriftingBackground } from '../components/DriftingBackground.js';
+import { authStorage } from '../composables/authStorage.js';
+import sceneA from './auth/a.webp';
+import sceneC from './auth/c.webp';
 
-const welcome = [{ id: 'mushrooms', src: new URL('../home-field/woodland/friends.png', import.meta.url).href }];
+function nextScene() {
+  const key = 'mushroomAuthScene';
+  const scene = authStorage.getItem(key) === 'a' ? 'c' : 'a';
+  authStorage.setItem(key, scene);
+  return scene;
+}
 
 export const AuthScreen = {
   name: 'MushroomAuthScreen',
-  components: { CoreAuthScreen, GoogleIdentityButton },
+  components: { DriftingBackground, CoreAuthScreen, GoogleIdentityButton },
   props: ['state', 't', 'isLocalDevAuthEnabled'],
   emits: ['login-telegram', 'login-browser', 'login-dev', 'cancel-telegram-code'],
   computed: {
@@ -14,18 +23,6 @@ export const AuthScreen = {
     },
     labels() {
       return {
-        productTitle: this.t.title,
-        title: this.t.authTitle,
-        tagline: this.t.authTagline,
-        feature1: this.t.authFeature1,
-        feature1Fallback: this.t.authFeature1Fallback,
-        feature2: this.t.authFeature2,
-        feature2Fallback: this.t.authFeature2Fallback,
-        feature3: this.t.authFeature3,
-        primaryLogin: this.t.authTelegram,
-        browser: this.t.authBrowser,
-        dev: this.t.authDev,
-        browserNote: this.t.authBrowserNote,
         codeTitle: this.t.botCodeTitle,
         codeHint: this.t.botCodeHint,
         codeOpen: this.t.botCodeOpen,
@@ -36,11 +33,8 @@ export const AuthScreen = {
         codeCancel: this.t.botCodeCancel
       };
     },
-    counts() {
-      return {
-        characters: this.state.catalogCounts?.mushrooms || 0,
-        artifacts: this.state.catalogCounts?.artifacts || 0
-      };
+    background() {
+      return this.scene === 'a' ? sceneA : sceneC;
     }
   },
   watch: {
@@ -91,43 +85,48 @@ export const AuthScreen = {
       this.state.error = this.state.lang === 'ru'
         ? 'Не удалось войти через Google. Попробуй ещё раз.'
         : 'Google sign-in failed. Please try again.';
-    },
-    updateLocale(locale) {
-      this.state.lang = locale;
     }
   },
-  template: `
-    <core-auth-screen
-      class="mushroom-auth-screen"
-      @keydown="keydown"
-      :portraits="welcome"
-      :locale="state.lang"
-      :labels="labels"
-      :catalog-counts="counts"
-      :auth-code="state.authCode"
-      :dev-auth-enabled="isLocalDevAuthEnabled"
-      portrait-data-attribute="data-mushroom-id"
-      @update:locale="updateLocale"
-      @login-primary="$emit('login-telegram')"
-      @login-browser="$emit('login-browser')"
-      @login-dev="$emit('login-dev')"
-      @cancel-auth-code="$emit('cancel-telegram-code')"
-    >
-      <template #identity-provider>
-        <GoogleIdentityButton
-          v-if="googleAuthEnabled"
-          :client-id="state.appConfig.googleClientId"
-          ux-mode="redirect"
-          shape="pill"
-          :login-uri="state.appConfig.googleLoginUri"
-          :locale="state.lang"
-          data-testid="google-sign-in"
-          @error="googleLoginError"
-        />
-      </template>
-    </core-auth-screen>
-  `,
   data() {
-    return { welcome };
-  }
+    return { scene: nextScene(), showOtherLogins: false };
+  },
+  template: `
+    <section class="mushroom-auth-screen" :lang="state.lang" @keydown="keydown">
+      <DriftingBackground :src="background" :data-scene="scene" />
+      <core-auth-screen v-if="state.authCode" :labels="labels" :auth-code="state.authCode"
+        @cancel-auth-code="cancelCode" />
+      <div v-else class="auth-screen">
+        <nav class="auth-lang-row" :aria-label="t.language">
+          <button v-for="lang in ['ru', 'en']" :key="lang" :lang="lang"
+            :aria-pressed="state.lang === lang" @click="state.lang = lang">{{ lang.toUpperCase() }}</button>
+        </nav>
+        <h1 class="auth-title" :aria-label="t.authTitle">
+          <svg viewBox="0 0 400 112" aria-hidden="true">
+          <defs><linearGradient id="auth-gold" x2="0" y2="100%"><stop stop-color="#fffdea"/><stop offset=".58" stop-color="#ffe8a6"/><stop offset="1" stop-color="#ffc161"/></linearGradient>
+          <path id="auth-arc" d="M10 88 Q200 52 390 88"/></defs>
+          <text fill="url(#auth-gold)" text-anchor="middle" stroke="#382319" stroke-width="4" paint-order="stroke"><textPath href="#auth-arc" startOffset="50%" textLength="359" lengthAdjust="spacingAndGlyphs">{{ t.authTitle }}</textPath></text>
+          <g fill="#ffe090"><path d="M200 1 Q201 12 209 13 Q201 14 200 25 Q199 14 191 13 Q199 12 200 1"/>
+          <path id="auth-vine" d="M190 19 Q178 16 172 9 Q183 8 190 19 M187 21 Q162 12 132 27 Q161 18 178 22 Q166 22 161 30 Q173 30 180 22Z"/><use href="#auth-vine" transform="translate(400) scale(-1 1)"/></g></svg>
+        </h1>
+        <div class="auth-actions">
+          <button class="primary auth-cta" @click="$emit('login-telegram')">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.1c.3-1.6-.6-2-2-1.5L2 9.6c-1.5.6-1.4 1.4-.2 1.8l4.7 1.5L17.6 6c.6-.4 1.1-.2.6.3L9 14.5l-.4 5c.6 0 .9-.3 1.3-.6l2.4-2.4 5 3.7c1 .6 1.8.3 2-.9z"/></svg>
+            {{ t.authTelegram }}
+          </button>
+          <GoogleIdentityButton v-if="googleAuthEnabled"
+            :client-id="state.appConfig.googleClientId" ux-mode="redirect" shape="pill"
+            :login-uri="state.appConfig.googleLoginUri" :locale="state.lang"
+            data-testid="google-sign-in" @error="googleLoginError" />
+          <template v-if="isLocalDevAuthEnabled">
+            <button class="auth-more" :aria-expanded="showOtherLogins" aria-controls="auth-alternatives"
+              @click="showOtherLogins = !showOtherLogins">{{ t.authMore }}</button>
+            <div v-show="showOtherLogins" id="auth-alternatives">
+              <button class="secondary" @click="$emit('login-browser')">{{ t.authBrowser }}</button>
+              <button class="ghost" @click="$emit('login-dev')">{{ t.authDev }}</button>
+            </div>
+          </template>
+        </div>
+      </div>
+    </section>
+  `
 };

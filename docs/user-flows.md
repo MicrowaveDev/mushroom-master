@@ -23,7 +23,7 @@ E2E tests must capture screenshots at the **mobile viewport** for each major scr
 | `home-field-preview` | Tile grid has 28 cells; Arena, Journey, and chibi are inside the stage and inside the mobile safe frame on mobile |
 | `prep` | Cohesive two-column workspace: backpack+inventory column and shop column are side-by-side with aligned column top edges (tutorial guidance reserves space above the shop); HUD is above both columns; Ready button visible without scroll |
 | `characters` | On first selection compare the preview with the six thumbnails and reach Back and Start run without horizontal scrolling. |
-| `auth` | All login buttons + language toggle visible without scroll (no button cut off below fold) |
+| `auth` | Telegram, configured Google, language toggle and any disclosure fit without scroll |
 
 All other screens: mobile-only is sufficient — desktop shows the same content, just wider.
 
@@ -64,14 +64,24 @@ Step 1: Auth Screen
   Screen: auth → AuthScreen.js
   Screenshot: screenshots/01-auth-gate.png, screenshots/01-auth-gate-desktop.png
   E2E: screenshots.spec.js — auth gate screenshot + `assertImagesLoaded`
+  E2E: auth-scenes.spec.js and coverage-gaps.spec.js
+  Screenshots: .agent/tasks/auth-ui/raw/{a,c}-{320,375,390,430,1280,1440}.png
   Above the fold (mobile):
-    - Welcome, language switch and sign-in actions against a static forest
-    - Telegram code replaces the welcome card. Cancel, Escape, browser Back
+    - Мицелиум / Mycelium, RU / EN at top right, Telegram at the bottom.
+    - The two illustrations alternate on new visits, starting with A.
+      Only the illustration moves vertically. Reduced motion keeps it still.
+      Language changes, Telegram code and cancellation preserve the scene.
+      When storage is denied, keep the current visit usable in memory.
+    - Telegram code replaces the sign-in controls. Cancel, Escape, browser Back
       or Telegram Back restores sign-in. A failed login allows another attempt.
   Sees:
-    - Telegram login; official Google login when configured in a regular browser
+    - Telegram first, then the official outlined Google button when configured in a regular browser
     - Google login hidden inside Telegram and when disabled
-    - Browser code / dev login only in development
+    - Only in development, “Другие способы входа” / “Other ways to sign in”
+      expands the browser and local session buttons below the providers.
+      Closing it leaves the title, scene and language intact.
+  Screenshots: .agent/tasks/auth-ui/raw/google-390.png and google-390-open.png
+    (simulated Google button with development options closed and open)
   Action: Click login button
   Google browser journey:
     - Google Identity Services redirects to the configured callback.

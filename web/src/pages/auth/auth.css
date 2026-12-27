@@ -1,0 +1,159 @@
+.game-application:has(.mushroom-auth-screen) {
+  position: relative;
+  background: #091d24;
+  align-content: stretch;
+  grid-template-rows: 1fr auto;
+  gap: 0;
+}
+.game-application:has(.mushroom-auth-screen)::before,
+.game-application:has(.mushroom-auth-screen)::after { content: none; }
+
+.game-application__main:has(.mushroom-auth-screen) { display: grid; }
+.mushroom-auth-screen {
+  display: grid;
+  color: #fff4d8;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mushroom-auth-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#04151e83, transparent 32%, transparent 73%, #02141ed9);
+  pointer-events: none;
+}
+.mushroom-auth-screen .auth-screen {
+  position: relative;
+  margin: 0;
+  max-width: none;
+  align-content: space-between;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding-block: max(0px, 6dvh - var(--ft)) max(0px, 3dvh - var(--fb));
+}
+.mushroom-auth-screen .auth-screen:has(.auth-code-modal) { align-content: center; padding: 0; }
+.mushroom-auth-screen .auth-lang-row {
+  position: absolute;
+  right: max(0px, 5vw - var(--fr));
+  top: max(0px, 2.2dvh - var(--ft));
+  margin: 0;
+  background: #061b22bf;
+  border-radius: 22px;
+}
+.entry.mushroom-auth-screen .auth-lang-row button {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  min-width: 45px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 14px;
+}
+.entry.mushroom-auth-screen .auth-lang-row button[aria-pressed=true] { color: #ffdc88; }
+.auth-lang-row button[aria-pressed=true]::after {
+  content: '';
+  height: 2px;
+  background: currentColor;
+  position: absolute;
+  bottom: 7px;
+  inset-inline: 33%;
+}
+.mushroom-auth-screen .auth-title {
+  width: min(97vw, 100%, 64dvh, 610px);
+  margin: 0;
+  filter: drop-shadow(0 3px 3px #20130c99);
+  pointer-events: none;
+}
+.auth-title svg {
+  display: block;
+  width: 100%;
+  font: bold 69px Georgia, serif;
+  letter-spacing: -3px;
+}
+.mushroom-auth-screen .auth-actions {
+  width: min(82vw, 100%, 330px);
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  gap: 6px;
+}
+/* Let GIS own the outline, branding and click target. */
+.mushroom-auth-screen .google-identity-button { align-content: center; }
+.entry.mushroom-auth-screen .auth-actions button.auth-more {
+  justify-self: center;
+  font-size: 15px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  color: #fff4d8;
+  text-shadow: 0 1px 4px #010814;
+  background: #061b2299;
+  border: none;
+}
+.auth-more::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 3px 10px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.auth-more[aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: 0; }
+#auth-alternatives {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.entry.mushroom-auth-screen .auth-actions button.auth-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: clamp(16px, 4.6vw, 18px);
+  min-height: 54px;
+  padding-inline: 6px;
+  transition: none;
+  transform: none;
+}
+.mushroom-auth-screen .auth-actions button:is(.secondary, .ghost) { font-size: 14px; padding: 5px; }
+
+.drifting-background[data-scene=a] img { object-position: center 78%; }
+.drifting-background[data-scene=c] img { object-position: center 77%; }
+@media (max-aspect-ratio: 1/1) {
+  .mushroom-auth-screen .auth-screen { padding-top: max(48px, 12dvh - var(--ft)); }
+  .drifting-background[data-scene=a] {
+    height: min(100%, 183vw);
+    top: 40%;
+    transform: translateY(-40%);
+    mask-image: linear-gradient(transparent 9%, black 24%, black 80%, transparent 92%);
+  }
+  .drifting-background[data-scene=a] img { object-position: 54% 40%; }
+  .drifting-background[data-scene=c] img { object-position: 52% 70%; }
+}
+@media (max-height: 700px) {
+  .mushroom-auth-screen .auth-screen {
+    padding-block: max(46px, 10dvh - var(--ft)) max(0px, 1.6dvh - var(--fb));
+  }
+  .mushroom-auth-screen .auth-actions { row-gap: 2px; }
+  .entry.mushroom-auth-screen .auth-actions button.auth-cta { min-height: 47px; }
+  .drifting-background[data-scene] img { object-position: center 95%; }
+}
+@media (min-aspect-ratio: 5/4) {
+  .mushroom-auth-screen .auth-screen { padding-top: max(0px, 3dvh - var(--ft)); }
+  .mushroom-auth-screen .auth-title { width: 52dvh; }
+  .drifting-background[data-scene=c] img { object-position: center 60%; }
+  .drifting-background[data-scene=a] img { object-position: center 67%; }
+}
+@media (min-aspect-ratio: 17/10) {
+  .drifting-background[data-scene] {
+    width: 155dvh;
+    margin-inline: auto;
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+}
+@media (max-aspect-ratio: 1/2) {
+  .drifting-background[data-scene=a] { mask-image: linear-gradient(transparent 11%, black 24%, black 76%, transparent 88%); }
+}

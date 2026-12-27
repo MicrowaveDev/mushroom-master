@@ -39,6 +39,9 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await page.route('**/api/auth/web', r => r.fulfill({ status: 503, json: { success: false, error: 'Вход временно недоступен' } }), { times: 1 });
   await page.locator('.auth-cta').focus();
   await page.keyboard.press('Tab');
+  await expect(page.locator('.auth-more')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
   await expect(browser).toBeFocused();
   await browser.press('Enter');
   await expect(page.getByRole('alert')).toContainText('недоступен');
@@ -149,6 +152,7 @@ test('[Req 15-L] Telegram code is isolated, cancellable and hands off to local b
     if (close === 'telegram') await page.evaluate(() => window.back());
     if (close === 'button') await dialog.locator('.secondary').tap();
     await expect(login).toBeFocused();
+    await expect(page.locator('.drifting-background')).toHaveAttribute('data-scene', 'a');
     await expect.poll(()=>page.evaluate(()=>!!history.state?.entryCode)).toBe(false);
   }
   await expect(page.locator('.entry.onboarding-screen')).toBeVisible({ timeout: 10000 });
@@ -175,6 +179,7 @@ test('[Req 15-A, 15-L] missing roster retry, unsupported first pick and forced r
     await r.fulfill({json:data});
   },{times:1});
   await page.goto('/?field=1');
+  await page.locator('.auth-more').tap();
   await page.locator('.auth-actions .secondary').tap();
   await expect(page.locator('.entry-empty')).toBeVisible();
   await shot(page,'empty');

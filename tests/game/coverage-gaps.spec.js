@@ -45,21 +45,17 @@ test('[Flow A] onboarding screen shows for new player without active mushroom', 
   await expect(page.locator('.squad-row button')).toHaveCount(characterJson.data.mushrooms.length);
 });
 
-test('[Flow A] auth screen catalog claims match live public data', async ({ page, request, baseURL }) => {
+test('[Flow A] blocked storage still allows language selection and browser login', async ({ page, request }) => {
   await resetDevDb(request);
-  const [charactersResponse, artifactsResponse] = await Promise.all([
-    request.get('/api/characters'),
-    request.get('/api/artifacts')
-  ]);
-  const characters = await charactersResponse.json();
-  const artifacts = await artifactsResponse.json();
-  expect(characters.success).toBe(true);
-  expect(artifacts.success).toBe(true);
-
-  await page.goto(baseURL, { waitUntil: 'networkidle' });
-  await expect(page.locator('.auth-screen')).toBeVisible({ timeout: 5000 });
-  await expect(page.locator('.auth-features')).toContainText(`${characters.data.mushrooms.length} грибов`);
-  await expect(page.locator('.auth-features')).toContainText(`${artifacts.data.artifacts.length} артефактов`);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Denied', 'SecurityError'); } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'EN', exact: true }).click({ timeout: 5000 });
+  await expect(page.getByRole('heading', { name: 'Mycelium' })).toBeVisible();
+  await page.locator('.auth-more').click();
+  await page.getByRole('button', { name: 'Play in browser' }).click();
+  await expect(page.locator('.onboarding-card')).toBeVisible();
 });
 
 test('unauthenticated redirect rewrites stale deep-link URL to auth', async ({ page, request, baseURL }) => {
@@ -96,6 +92,7 @@ test('[Flow A] local dev session recovers stale run-complete URL without run id'
 
   await page.goto(baseURL, { waitUntil: 'networkidle' });
   await expect(page.locator('.auth-screen')).toBeVisible({ timeout: 5000 });
+  await page.locator('.auth-more').click();
   const localSessionButton = page.locator('.auth-actions .ghost');
   await expect(localSessionButton).toContainText(/локальная сессия|local session/i);
   await localSessionButton.click();
