@@ -8,6 +8,8 @@
  * evidence can bind the same local source chain without running imagegen.
  */
 
+import { matchChibiRejection, readThallaQueueItem } from '../lib/chibi-source-gate.js';
+import { createHash } from 'node:crypto';
 import { prepareChibiSheet, chibiCellSize } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,8 +17,7 @@ import { writeEvidenceManifest } from '@microwavedev/backpack-game-core/tooling/
 import {
   encodeDeterministicPng,
   fileSha256,
-  readPngAsRgba,
-  readPngHeader,
+  decodePngBuffer,
   repoRoot
 } from '../lib/bitmap-image-toolkit.js';
 import {
@@ -30,8 +31,6 @@ const WORKSPACE = '.agent/home-field-workspace';
 const STATE_SHEET_PATH = `${WORKSPACE}/raw/thalla_chibi.states.source.png`;
 const REFERENCE_PATH = `${WORKSPACE}/reference/thalla_chibi_turnaround.reference.png`;
 const PROVENANCE_PATH = `${WORKSPACE}/review/thalla-local-state-sheet-source.manifest.json`;
-const GENERATION_QUEUE_PATH = 'app/shared/home-field/home-field-generation-queue.json';
-const GENERATION_QUEUE_ITEM_ID = 'thalla-stage1-chibi-proof';
 const MAGENTA = [255, 0, 255, 255];
 
 function usage() {
@@ -47,16 +46,6 @@ function usage() {
 function optionValue(name) {
   const prefix = `--${name}=`;
   return process.argv.find((arg) => arg.startsWith(prefix))?.slice(prefix.length) || '';
-}
-
-function queueLocalSourcePath() {
-  try {
-    const queue = JSON.parse(fs.readFileSync(path.join(repoRoot, GENERATION_QUEUE_PATH), 'utf8'));
-    const item = (queue.items || []).find((entry) => entry.id === GENERATION_QUEUE_ITEM_ID);
-    return item?.generationContract?.stateSheet?.localSourceMode?.sourcePath || '';
-  } catch {
-    return '';
-  }
 }
 
 function resolveRepoPath(inputPath) {
@@ -115,27 +104,26 @@ function makeReferenceProxy(sheet, cellWidth, cellHeight) {
   return proxy;
 }
 
-function sourceFromArgs() {
+function main() {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
     console.log(usage());
     process.exit(0);
   }
-  const explicit = optionValue('source');
-  if (explicit) return explicit;
-  const queueSource = queueLocalSourcePath();
-  if (queueSource) return queueSource;
-  throw new Error('expected --source or a queue localSourceMode.sourcePath');
-}
-
-function main() {
-  const source = sourceFromArgs();
+  const item = readThallaQueueItem();
+  const source = optionValue('source') || item.generationContract?.stateSheet?.localSourceMode?.sourcePath;
+  if (!source) throw new Error('expected --source or a queue localSourceMode.sourcePath');
   const sourceAbs = resolveRepoPath(source);
   if (!fs.existsSync(sourceAbs)) throw new Error(`missing local source PNG: ${source}`);
   assertNotCheckedInReference(sourceAbs);
 
-  const header = readPngHeader(sourceAbs);
-  const cellWidth = chibiCellSize(header);
-  const sheet = prepareChibiSheet(readPngAsRgba(sourceAbs));
+  // Validate and stage the same bytes even if the input path changes mid-run.
+  const bytes = fs.readFileSync(sourceAbs);
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const { blockedGate, exhaustedRepair } = matchChibiRejection(item, sha256);
+  if (blockedGate || exhaustedRepair) throw new Error(`Rejected chibi source sha256: ${sha256}`);
+  const original = decodePngBuffer(bytes);
+  const cellWidth = chibiCellSize(original);
+  const sheet = prepareChibiSheet(original);
   const stateAbs = path.resolve(repoRoot, STATE_SHEET_PATH);
   const referenceAbs = path.resolve(repoRoot, REFERENCE_PATH);
   const provenanceAbs = path.resolve(repoRoot, PROVENANCE_PATH);
@@ -144,7 +132,7 @@ function main() {
   fs.mkdirSync(path.dirname(provenanceAbs), { recursive: true });
 
   if (path.resolve(sourceAbs) !== path.resolve(stateAbs)) {
-    fs.copyFileSync(sourceAbs, stateAbs);
+    fs.writeFileSync(stateAbs, bytes);
   }
   fs.writeFileSync(referenceAbs, encodeDeterministicPng(makeReferenceProxy(sheet, sheet.width / 8, sheet.height / 4)));
 
@@ -154,11 +142,11 @@ function main() {
     mode: 'supplied-complete-8x4-local-state-sheet',
     source: {
       path: path.isAbsolute(source) ? source : repoRel(sourceAbs),
-      width: header.width,
-      height: header.height,
+      width: original.width,
+      height: original.height,
       cellWidth,
       cellHeight: cellWidth,
-      sha256: fileSha256(sourceAbs)
+      sha256
     },
     stagedStateSheet: {
       path: STATE_SHEET_PATH,

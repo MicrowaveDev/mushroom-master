@@ -271,7 +271,7 @@
               "cellSize": 221.75,
               "roundedCellsTouchingEdgeAtAlpha127": 7
             },
-            "action": "Use a fresh authored 8x4 sheet with integer square cells of at least 64px and clear padding. Do not resize this rejected input to bypass preflight."
+            "action": "Use a fresh authored 2:1 sheet with 8x4 square cells of at least 64px. For fractional cells keep the full footprint of every output border pixel transparent before scaling. Do not resize this rejected input to bypass preflight."
           },
           {
             "rollout": "codex-01a2b4bd-032b-7c83-8df5-b109b0f474b4",
@@ -285,7 +285,24 @@
               "cellSize": 221.75,
               "roundedCellsTouchingEdgeAtAlpha127": 0
             },
-            "action": "Use a fresh authored 8x4 sheet with integer square cells of at least 64px and clear padding. Do not resize this rejected input to bypass preflight."
+            "action": "Use a fresh authored 2:1 sheet with 8x4 square cells of at least 64px. For fractional cells keep the full footprint of every output border pixel transparent before scaling. Do not resize this rejected input to bypass preflight."
+          },
+          {
+            "rollout": "codex-01a2b4bd-032b-7c83-8df5-b109b0f474b4",
+            "status": "blocked_state_sheet_padding",
+            "sourcePath": ".agent/home-field-workspace/supplied/thalla_recovery_cd185306-295c-451b-949e-f8966a15bc65.png",
+            "sourceSha256": "b7891d9bd3e0cdb4f0161e58bb0881752994f4c2ccb0a883643bb1f53cd9d5d7",
+            "failedCommand": "npm run game:home-field:preflight-chibi-proof -- --source=.agent/home-field-workspace/supplied/thalla_recovery_cd185306-295c-451b-949e-f8966a15bc65.png",
+            "evidence": {
+              "width": 1774,
+              "height": 887,
+              "cellSize": 221.75,
+              "roundedCellsTouchingEdgeAtAlpha127": 0,
+              "cellsWithNonzeroEdgeAlpha": 32,
+              "nonzeroBorderFootprintPixels": 73556,
+              "maxBorderFootprintAlpha": 4
+            },
+            "action": "Use a fresh authored 8x4 sheet with fully transparent gutters. Keep the entire footprint of every output border pixel at alpha 0. Do not threshold or resize this rejected input."
           }
         ]
       },

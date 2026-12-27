@@ -35,9 +35,10 @@ const chibiVerifyScriptPath = path.join(repoRoot, 'app/scripts/checks/verify-hom
 const generationQueueScriptPath = path.join(repoRoot, 'app/scripts/workflows/print-home-field-generation-queue.js');
 const chibiSplitScriptPath = path.join(repoRoot, 'app/scripts/workflows/split-home-field-chibi-state-sheet.js');
 const paletteAuditScriptPath = path.join(repoRoot, 'app/scripts/checks/audit-home-field-chibi-palette.js');
-const rejectedGridHashes = [
-  '5885c3a14b477c2b91d70346f1970bd0638fbc0d8addf122f7baede87664c8be',
-  '3ac1cb8182bb9f98a2f8ba7fcca9b615fc614feebb1fe0802bba9834179c46ec'
+const rejectedThallaSheets = [
+  { hash: '5885c3a14b477c2b91d70346f1970bd0638fbc0d8addf122f7baede87664c8be', status: 'blocked_state_sheet_grid', touching: 7 },
+  { hash: '3ac1cb8182bb9f98a2f8ba7fcca9b615fc614feebb1fe0802bba9834179c46ec', status: 'blocked_state_sheet_grid', touching: 0 },
+  { hash: 'b7891d9bd3e0cdb4f0161e58bb0881752994f4c2ccb0a883643bb1f53cd9d5d7', status: 'blocked_state_sheet_padding', touching: 0 }
 ];
 const chibiQueueLocalSourcePath = '.agent/home-field-workspace/supplied/thalla_tetro_cleaned_2026-06-30.states.source.png';
 const chibiExhaustedRepairSourcePath = '.agent/home-field-workspace/supplied/thalla_palette_repair_2026-07-02.states.source.png';
@@ -2652,8 +2653,8 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.match(result.stdout, /reference imagegen skipped: yes/);
   assert.match(result.stdout, /source gate:/);
   assert.match(result.stdout, /status: blocked_reference_proxy_palette_audit_failed/);
-  for (const hash of rejectedGridHashes) {
-    assert.ok(result.stdout.includes(`blocked_state_sheet_grid · source sha256: ${hash}`));
+  for (const { hash, status } of rejectedThallaSheets) {
+    assert.ok(result.stdout.includes(`${status} · source sha256: ${hash}`));
   }
   assert.match(result.stdout, /source sha256: 19eb3f1abc5bbaba1e88eb36c8ca308353f0e0d756528cbbddfc05430bb868fa/);
   assert.match(result.stdout, /reference proxy sha256: 8eb95c9f5a96439affccd6795bfff846a6128bc631a02ccddeccfe04743a75ec/);
@@ -3649,32 +3650,75 @@ test('[home-field] chibi proof preflight blocks a source matching queue sourceGa
   });
 });
 
-test('[home-field] both rejected Thalla sheets stay blocked by hash independently of geometry and filename', () => {
+test('[home-field] direct chibi stage rejects blocked and exhausted hashes before touching proof files', () => {
+  const workspace = path.join(repoRoot, '.agent/home-field-workspace');
+  const outputs = [
+    'raw/thalla_chibi.states.source.png',
+    'reference/thalla_chibi_turnaround.reference.png',
+    'review/thalla-local-state-sheet-source.manifest.json'
+  ].map(name => path.join(workspace, name));
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'thalla-stage-'));
+  return withPreservedFiles([homeFieldGenerationQueuePath, ...outputs], () => {
+    try {
+      const input = path.join(dir, 'renamed.png');
+      writeChibiSpritesheet(input);
+      const hash = fileSha256(input);
+      const snapshot = () => outputs.map(file => fs.existsSync(file) ? fileSha256(file) : null);
+      const before = snapshot();
+      const queue = JSON.parse(fs.readFileSync(homeFieldGenerationQueuePath, 'utf8'));
+      const item = queue.items.find(entry => entry.id === 'thalla-stage1-chibi-proof');
+      item.generationContract.stateSheet.localSourceMode.sourcePath = input;
+      const repair = item.sourceGateRecovery.exhaustedRepairSources[0];
+      for (const [entry, key] of [
+        [item.sourceGate, 'sourceSha256'],
+        ...item.sourceGate.additionalFailures.map(gate => [gate, 'sourceSha256']),
+        [repair, 'sourceSha256'],
+        [repair, 'candidateSha256']
+      ]) {
+        const original = entry[key];
+        entry[key] = hash;
+        fs.writeFileSync(homeFieldGenerationQueuePath, JSON.stringify(queue));
+        entry[key] = original;
+        const args = entry === item.sourceGate ? [] : [`--source=${input}`];
+        const result = spawnSync(process.execPath, [chibiStageLocalSourceScriptPath, ...args], {
+          cwd: repoRoot, encoding: 'utf8'
+        });
+        assert.equal(result.status, 1, result.stderr || result.stdout);
+        assert.ok(result.stderr.includes(`Rejected chibi source sha256: ${hash}`), result.stderr);
+        assert.deepEqual(snapshot(), before);
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+test('[home-field] rejected Thalla sheets stay blocked by hash independently of geometry and filename', () => {
   const queue = JSON.parse(fs.readFileSync(homeFieldGenerationQueuePath, 'utf8'));
   const { sourceGate } = queue.items.find(item => item.id === 'thalla-stage1-chibi-proof');
   const dir = fs.mkdtempSync(path.join(tmpdir(), 'thalla-gate-'));
   return withPreservedFile(homeFieldGenerationQueuePath, () => {
     try {
-      // Substitute two geometrically valid fixtures so a grid error cannot mask a missed hash.
-      const inputs = rejectedGridHashes.map((hash, i) => {
+      // Substitute geometrically valid fixtures so a grid error cannot mask a missed hash.
+      const inputs = rejectedThallaSheets.map(({ hash, status, touching }, i) => {
         const failure = sourceGate.additionalFailures.find(entry => entry.sourceSha256 === hash);
-        assert.equal(failure.status, 'blocked_state_sheet_grid');
-        assert.equal(failure.evidence.roundedCellsTouchingEdgeAtAlpha127, [7, 0][i]);
+        assert.equal(failure.status, status);
+        assert.equal(failure.evidence.roundedCellsTouchingEdgeAtAlpha127, touching);
         const input = path.join(dir, `renamed-${i}.png`);
-        writeChibiSpritesheet(input, { staticIdle: i === 1 });
+        writeChibiSpritesheet(input, { staticIdle: i === 1, staticWalk: i === 2 });
         failure.sourceSha256 = fileSha256(input);
         return input;
       });
-      assert.notEqual(fileSha256(inputs[0]), fileSha256(inputs[1]));
+      assert.equal(new Set(inputs.map(input => fileSha256(input))).size, inputs.length);
       fs.writeFileSync(homeFieldGenerationQueuePath, JSON.stringify(queue));
-      for (const input of inputs) {
+      for (const [i, input] of inputs.entries()) {
         const result = spawnSync(process.execPath, [chibiPreflightScriptPath, `--source=${input}`], {
           cwd: repoRoot, encoding: 'utf8'
         });
         assert.equal(result.status, 1, result.stderr || result.stdout);
         assert.match(result.stdout, /complete 8x4 state sheet: yes/);
         assert.match(result.stdout, /current --source hash blocked: yes/);
-        assert.match(result.stdout, /status: blocked_state_sheet_grid/);
+        assert.ok(result.stdout.includes(`status: ${rejectedThallaSheets[i].status}`));
         assert.ok(result.stderr.includes(`Blocked source sha256: ${fileSha256(input)}`));
         assert.doesNotMatch(result.stderr, /Failed reference proxy sha256/);
       }

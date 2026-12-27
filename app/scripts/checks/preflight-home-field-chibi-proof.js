@@ -8,6 +8,7 @@
  * Portrait-guided creation happens before local preflight.
  */
 
+import { generationQueuePath, matchChibiRejection, readThallaQueueItem } from '../lib/chibi-source-gate.js';
 import { readPngAsRgba } from '../lib/bitmap-image-toolkit.js';
 import { assertChibiSheetAlpha, chibiCellSize } from '../lib/chibi-sheet-alpha.js';
 import fs from 'node:fs';
@@ -18,8 +19,6 @@ import { readPngHeader } from '../lib/bitmap-image-toolkit.js';
 
 const requiredReferencePath = '.agent/home-field-workspace/reference/thalla_chibi_turnaround.reference.png';
 const requiredStateSheetPath = '.agent/home-field-workspace/raw/thalla_chibi.states.source.png';
-const generationQueuePath = 'app/shared/home-field/home-field-generation-queue.json';
-const generationQueueItemId = 'thalla-stage1-chibi-proof';
 const requiredFramePaths = ['down', 'up', 'left', 'right'].flatMap((dir) => [
   `.agent/home-field-workspace/raw/thalla_chibi.frame_idle_${dir}_0.source.png`,
   `.agent/home-field-workspace/raw/thalla_chibi.frame_idle_${dir}_1.source.png`,
@@ -139,11 +138,8 @@ function parseEnvFile(filePath) {
 }
 
 function readQueueGate() {
-  const queueFile = path.join(repoRoot, generationQueuePath);
   try {
-    const queue = JSON.parse(fs.readFileSync(queueFile, 'utf8'));
-    const item = (queue.items || []).find((entry) => entry.id === generationQueueItemId);
-    if (!item) throw new Error('Missing Thalla queue item');
+    const item = readThallaQueueItem();
     const inactiveBuiltin = (item?.inactiveMethods || []).find((method) => method.methodGate || method.id === 'builtin_same_context_reference_staging');
     return {
       queuePath: generationQueuePath,
@@ -193,21 +189,12 @@ function main() {
   const exhaustedRepairSources = Array.isArray(queueGate.sourceGateRecovery?.exhaustedRepairSources)
     ? queueGate.sourceGateRecovery.exhaustedRepairSources
     : [];
-  const exhaustedRepairSourceSha256s = new Set(exhaustedRepairSources
-    .flatMap((source) => [source.sourceSha256, source.candidateSha256])
-    .filter(Boolean));
-  // Match the supplied bytes even if a failed attempt never reached staging.
-  const blockedGate = [queueGate.sourceGate, ...(queueGate.sourceGate?.additionalFailures || [])]
-    .find(gate => gate?.sourceSha256 && /blocked|exhausted|failed/i.test(gate.status) &&
-      localInputInfos.some(info => info.sha256 === gate.sourceSha256));
+  const inputSha256 = localInputInfos[0]?.sha256;
+  const { blockedGate, exhaustedRepair } = matchChibiRejection(queueGate, inputSha256);
   const sourceGate = blockedGate || queueGate.sourceGate;
-  const exhaustedRepairLocalSourceInputs = localInputInfos.filter((info) => (
-    info.sha256 &&
-    exhaustedRepairSourceSha256s.has(info.sha256)
-  ));
   const completeLocalStateSheetInputs = localInputInfos.filter((info) => info.complete);
   const localSourceGateBlocksInput = Boolean(blockedGate);
-  const localSourceGateBlocksExhaustedRepair = exhaustedRepairLocalSourceInputs.length > 0;
+  const localSourceGateBlocksExhaustedRepair = Boolean(exhaustedRepair);
   const ok = (localSourceGateBlocksInput || localSourceGateBlocksExhaustedRepair)
     ? false
     : !queueGate.error && localInputsReady && completeLocalStateSheetInputs.length === 1;
@@ -323,9 +310,7 @@ function main() {
         console.error(`Failed reference proxy sha256: ${sourceGate.referenceProxySha256}`);
       }
       if (localSourceGateBlocksExhaustedRepair) {
-        for (const source of exhaustedRepairLocalSourceInputs) {
-          console.error(`Exhausted repair source sha256: ${source.sha256}`);
-        }
+        console.error(`Exhausted repair source sha256: ${inputSha256}`);
         for (const source of exhaustedRepairSources) {
           if (source.candidateSha256) console.error(`Exhausted repair candidate sha256: ${source.candidateSha256}`);
         }
