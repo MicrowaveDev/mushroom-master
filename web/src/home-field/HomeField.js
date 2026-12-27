@@ -3,9 +3,9 @@ import { baseCopy } from './base/copy.js';
 import { FieldWindow, illustrations } from './FieldWindow.js';
 import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-view-model';
 import { arenaIntent, arenaState } from './ui/arena.js';
-import { fallback, fieldBuild } from './eligibility.js';
+import { fallback, fieldSheet } from './eligibility.js';
 
-export const HomeField = !fieldBuild ? null : {
+export const HomeField = {
   name: 'HomeField',
   components: { FieldWindow },
   notificationIcon: illustrations.notifications,
@@ -195,8 +195,6 @@ export const HomeField = !fieldBuild ? null : {
     }
   },
   async mounted() {
-    // Keep the import itself behind a local Vite constant so ordinary builds emit no scene chunk.
-    if (!import.meta.env.DEV && import.meta.env.MODE !== 'home-field-test' && import.meta.env.MODE !== 'closed-pilot') return;
     window.addEventListener('keydown', this.keyboard, true);
     this.readBell();
     document.addEventListener('visibilitychange', this.readBell);
@@ -220,12 +218,11 @@ export const HomeField = !fieldBuild ? null : {
       // Phaser itself probes 2D contexts during module evaluation.
       if (!document.createElement('canvas').getContext('2d')) return fail(reason);
       reason = 'atlas';
-      await import('./field.css');
       const scene = await import('./mountField.js');
       if (expired()) return;
       this.editor = scene;
       const expanded = this.expanded = this.wantsEstate;
-      const assets = await scene.prepareField(this.state.bootstrap.homeField, this.heroId, signal, expanded);
+      const assets = await scene.prepareField(this.state.bootstrap.homeField, this.heroId, fieldSheet(this.state.bootstrap), signal, expanded);
       if (expired()) return;
       if (import.meta.env.MODE === 'home-field-test' && assets.art && window.estateShop) {
         const { createShop } = await import('./base/shop.js');

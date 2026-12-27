@@ -25,6 +25,9 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3021
+      HOME_FIELD_ENABLED: ${HOME_FIELD_ENABLED:-false}
+      HOME_FIELD_RENDERER: ${HOME_FIELD_RENDERER:-phaser}
+      HOME_FIELD_FORCE_FALLBACK: ${HOME_FIELD_FORCE_FALLBACK:-false}
       PUBLIC_GAME_URL: ${PUBLIC_GAME_URL:-https://mushroombattles.com/}
       ENABLE_GOOGLE_AUTH: ${ENABLE_GOOGLE_AUTH:-false}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

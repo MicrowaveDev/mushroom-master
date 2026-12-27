@@ -14,14 +14,16 @@ const house = { objectId: 'mushroom_house', col: 6, row: 0 };
 const homeBase = { level: 1, revision: 3, introduced: true, mapVersion, placements: [lamp] };
 
 test('[Req 15-B3] BASE-3: require a readable plot, Thalla and actual field admission', () => {
-  const valid = { homeBase, activeCharacterId: 'thalla', homeField: { enabled: true, renderer: 'phaser' } };
-  assert.ok(unlocked(valid));
-  assert.ok(!unlocked({ ...valid, activeCharacterId: 'kirt' }));
+  const pilot = bootstrap => unlocked(bootstrap, { pilot: true });
+  const valid = { homeBase, characters: [{ id: 'thalla' }, { id: 'kirt' }], activeCharacterId: 'thalla', homeField: { enabled: true, renderer: 'phaser' } };
+  assert.ok(pilot(valid));
+  assert.ok(!unlocked(valid));
+  assert.ok(!pilot({ ...valid, activeCharacterId: 'kirt' }));
   for (const patch of [{ enabled: false }, { forceFallback: true }, { renderer: 'classic' }]) {
-    assert.ok(!unlocked({ ...valid, homeField: { ...valid.homeField, ...patch } }));
+    assert.ok(!pilot({ ...valid, homeField: { ...valid.homeField, ...patch } }));
   }
   for (const patch of [{ level: 0 }, { mapVersion: 1 }, { mapVersion: mapVersion + 1 }, { placements: [lamp, lamp] }]) {
-    assert.ok(!unlocked({ ...valid, homeBase: { ...homeBase, ...patch } }));
+    assert.ok(!pilot({ ...valid, homeBase: { ...homeBase, ...patch } }));
   }
 });
 

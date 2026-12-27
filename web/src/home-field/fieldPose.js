@@ -4,12 +4,12 @@ const rows = { down: 0, up: 1, left: 2, right: 3 };
 // each hold covers 8.57 px, just above the 8 px maximum step at 30 Hz.
 const slotDistance = 6;
 
-export function thallaPose(previous, distance, walk, draftScale, delta, reduced) {
+export function fieldPose(previous, distance, walk, scale, delta, reduced) {
   const { facing } = walk.foot;
   const row = rows[facing] * 8;
-  if (!reduced && draftScale > 0 && walk.target && (distance > 0 || previous?.phase != null)) {
-    // Zoom cancels against the visible height (56 * draftScale * zoom).
-    const phase = ((previous?.phase ?? 0) + distance / (slotDistance * draftScale)) % 6;
+  if (!reduced && scale > 0 && walk.target && (distance > 0 || previous?.phase != null)) {
+    // Zoom cancels against the visible height (56 * scale * zoom).
+    const phase = ((previous?.phase ?? 0) + distance / (slotDistance * scale)) % 6;
     return { frame: row + 2 + Math.floor(phase + 1e-9) % 6, phase, idle: 0 };
   }
   const idle = !reduced && (previous?.frame === row || previous?.frame === row + 1)

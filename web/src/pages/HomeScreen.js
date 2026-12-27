@@ -4,7 +4,7 @@ import { getSeasonProgressSummary } from '../../../app/shared/season-levels.js';
 import { artifactFusionRecipes } from '../../../app/shared/artifact-fusions.js';
 import { buildFriendInviteLink, shareTelegramText } from '../helpers/telegram-links.js';
 import { arenaState } from '../home-field/ui/arena.js';
-import { presentation, fallback } from '../home-field/eligibility.js';
+import { presentation, fallback, fieldSheet } from '../home-field/eligibility.js';
 import { squadCopy } from '../home-field/squad-copy.js';
 import { HomeField } from '../home-field/HomeField.js';
 
@@ -38,7 +38,7 @@ function normalizeProgression(progression = {}) {
 
 export const HomeScreen = {
   name: 'HomeScreen',
-  components: HomeField ? { CoreHomeScreen, HomeField } : { CoreHomeScreen },
+  components: { CoreHomeScreen, HomeField },
   props: [
     'fieldActions', 'activityGroups', 'startFieldRun', 'resumeFieldRun', 'state', 't', 'activeMushroom', 'builderTotals',
     'renderArtifactFigure', 'getArtifact', 'getMushroom',
@@ -77,7 +77,7 @@ export const HomeScreen = {
   computed: {
     fieldKey() {
       const bootstrap = this.normalizedState.bootstrap;
-      return [bootstrap.player?.id, bootstrap.activeCharacterId, this.fieldVersion].join(':');
+      return [bootstrap.player?.id, bootstrap.activeCharacterId, fieldSheet(bootstrap)?.key, this.fieldVersion].join(':');
     },
     policy() { return presentation(this.state); },
     mode() { return this.policy.mode; },

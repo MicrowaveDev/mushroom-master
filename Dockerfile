@@ -15,9 +15,10 @@ RUN npm ci
 
 COPY app ./app
 COPY web ./web
+COPY docs/home-field-asset-review.json ./docs/
 COPY wiki ./wiki
 
-RUN npm run game:build
+RUN npm run game:build && rm -rf web/public/home-field/characters
 
 FROM node:22-bookworm-slim AS app
 
@@ -52,7 +53,8 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/vendor ./vendor
 COPY --from=build /app/.cache ./.cache
 COPY --from=build /app/app ./app
-COPY --from=build /app/web ./web
+COPY --from=build /app/web/dist ./web/dist
+COPY --from=build /app/web/public ./web/public
 COPY --from=build /app/wiki ./wiki
 
 EXPOSE 3021

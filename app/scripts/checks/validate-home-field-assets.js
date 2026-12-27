@@ -16,6 +16,7 @@
  *   npm run game:home-field:validate -- --check-chibi-animation
  *   npm run game:home-field:validate -- --check-chibi-quality
  *   npm run game:home-field:validate -- --production
+ *   npm run game:home-field:validate -- --release
  *   npm run game:home-field:validate -- --production --closed-pilot
  *   npm run game:home-field:validate -- --production --full-registry-production
  *
@@ -30,6 +31,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { releaseSheets } from '../lib/home-field-release.js';
 import { validateAll, validateTileConnectors } from '../../shared/home-field/home-field-validator.js';
 import { buildHomeFieldStatus, formatHomeFieldStatus } from '../../shared/home-field/home-field-status.js';
 import { alphaStats, readPngHeader, readPngRgba } from '../lib/bitmap-image-toolkit.js';
@@ -972,13 +974,18 @@ function main() {
   const wantAlphaHaloCheck = hasFlag(argv, 'check-alpha-halo');
   const wantReadabilityCheck = hasFlag(argv, 'check-readability');
   const wantRuntimeReadinessCheck = hasFlag(argv, 'check-runtime-readiness');
-  const wantChibiAnimationCheck = hasFlag(argv, 'check-chibi-animation');
-  const wantChibiQualityCheck = hasFlag(argv, 'check-chibi-quality');
+  const release = hasFlag(argv, 'release');
+  const wantChibiAnimationCheck = release || hasFlag(argv, 'check-chibi-animation');
+  const wantChibiQualityCheck = release || hasFlag(argv, 'check-chibi-quality');
   const wantEdgeProfileCheck = hasFlag(argv, 'check-edge-profiles');
   const wantFamilyCohesionCheck = hasFlag(argv, 'check-family-cohesion');
-  const wantProduction = hasFlag(argv, 'production') || ['minimal-production', 'full-registry-production'].includes(profile);
-  const wantFullRegistryProduction = hasFlag(argv, 'full-registry-production') || profile === 'full-registry-production';
   let ids = parseIds(argv);
+  const filtered = !!ids;
+  if (release && (pilot || wantStatus || filtered || profile || hasFlag(argv, 'full-registry-production'))) {
+    throw new Error('Release requires the complete production scene without pilot or filters');
+  }
+  const wantProduction = release || hasFlag(argv, 'production') || ['minimal-production', 'full-registry-production'].includes(profile);
+  const wantFullRegistryProduction = hasFlag(argv, 'full-registry-production') || profile === 'full-registry-production';
 
   if (!fs.existsSync(ASSETS_PATH)) {
     console.error(`home-field-assets.json not found at ${ASSETS_PATH}`);
@@ -1012,6 +1019,14 @@ function main() {
 
   const result = validateAll(assetsDoc, mapDoc);
   const errors = [...result.errors];
+
+  if (wantProduction && !pilot && !filtered) {
+    try {
+      releaseSheets(assetsDoc.characters, loadJson(REVIEW_PATH).assets, ASSET_ROOT, release);
+    } catch (error) {
+      errors.push({ scope: 'release', code: 'field_sheets', message: error.message });
+    }
+  }
 
   if (wantFileCheck || wantProduction) {
     checkFiles(assetsDoc, errors, { ids });
@@ -1059,6 +1074,7 @@ function main() {
     if (wantChibiQualityCheck) modes.push('chibi crispness/contrast quality');
     if (wantEdgeProfileCheck || wantProduction) modes.push('terrain edge profiles');
     if (wantFamilyCohesionCheck || wantProduction) modes.push('terrain family cohesion');
+    if (release) modes.push('complete field roster');
     if (wantProduction) modes.push('production approval');
     const modeText = modes.length > 0
       ? ` + ${modes.join(' + ')}`

@@ -1,9 +1,10 @@
+import { fieldMode } from '../eligibility.js';
 import { validHomeBase } from '../../../../app/shared/home-base/index.js';
 import { createMushroomGameApiClient } from '../../api.js';
 
-export function unlocked({ activeCharacterId, homeField, homeBase }) {
-  return activeCharacterId === 'thalla' && homeField?.enabled === true &&
-    homeField.renderer === 'phaser' && !homeField.forceFallback &&
+export function unlocked(bootstrap, flags) {
+  const { activeCharacterId, homeField, homeBase } = bootstrap;
+  return !!activeCharacterId && homeField?.enabled === true && fieldMode(bootstrap, flags) === 'field' &&
     validHomeBase(homeBase) && homeBase.level === 1;
 }
 

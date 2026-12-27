@@ -3,8 +3,6 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { repoRoot } from '../app/shared/repo-root.js';
-import approval from '../docs/home-field-closed-pilot.json' with { type: 'json' };
-
 import registry from '../app/shared/home-field/home-field-assets.json' with { type: 'json' };
 
 export function contentVersion(atlas, sheet, read = readFileSync) {
@@ -17,6 +15,7 @@ export function contentVersion(atlas, sheet, read = readFileSync) {
 
 // Build-only. Never place the exception in the shared public directory.
 export function pilotAtlas(validate) {
+  const approval = JSON.parse(readFileSync(path.join(repoRoot, 'docs/home-field-closed-pilot.json'), 'utf8'));
   const png = readFileSync(path.join(repoRoot, 'web/src/home-field/dev/thalla-draft.png'));
   const hash = createHash('sha256').update(png).digest('hex');
   if (hash !== approval.review.candidateSha256) throw new Error('Unapproved Thalla sheet');
@@ -49,10 +48,6 @@ export function pilotAtlas(validate) {
       const emit = (name, source) => this.emitFile({ type: 'asset', fileName: 'home-field/atlases/' + name, source });
       this.emitFile({ type: 'asset', fileName: 'home-field/characters/thalla/spritesheet.png', source: png });
       emit('main.json', atlas);
-      for (const family of ['alegreya', 'nunito']) {
-        const fileName = 'fonts/' + family + '-LICENSE.txt';
-        this.emitFile({ type: 'asset', fileName, source: readFileSync(path.join(repoRoot, 'web/src/home-field', fileName)) });
-      }
     },
     writeBundle({ dir }) {
       if (!validate) return;

@@ -8,9 +8,6 @@ import { ReplayScreen } from '../pages/ReplayScreen.js';
 import { useReplay } from '../composables/useReplay.js';
 import { createMushroomGameApiClient } from '../api.js';
 import { journalCopy } from './journal-copy.js';
-if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
-  import('./field-journal.css');
-}
 
 export const FieldJournal = {
   components: { ProfileScreen, AchievementBadge, SeasonRankEmblem },

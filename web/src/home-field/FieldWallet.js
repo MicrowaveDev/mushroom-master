@@ -6,10 +6,7 @@ import {
 import { framePrice } from './frame-copy.js';
 import { defineAsyncComponent } from 'vue/dist/vue.esm-bundler.js';
 
-// Fold the import at build time so Classic never emits the pilot artwork.
-const FieldCatalog = import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot'
-  ? defineAsyncComponent(() => import('./FieldCatalog.js').then(module => module.FieldCatalog))
-  : null;
+const FieldCatalog = defineAsyncComponent(() => import('./FieldCatalog.js').then(module => module.FieldCatalog));
 
 const copy = {
   ru: {

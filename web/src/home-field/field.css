@@ -1,3 +1,6 @@
+@import './field-journal.css';
+@import './field-squad.css';
+@import './field-community.css';
 @import './base/editor.css';
 @import './rewards.css';
 @import './book.css';
@@ -71,7 +74,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 
 /* Leave room below the captions for Thalla at phone scale. */
-.field-thalla .field-gate span {
+.field-chibi .field-gate span {
   line-height: 1.1;
   padding-block: 1px;
 }

@@ -1,4 +1,4 @@
-import { thallaPose } from './thallaPose.js';
+import { fieldPose } from './fieldPose.js';
 import { clearing } from './clearing.js';
 import { meadowEffects } from './effects.js';
 import { radius } from '../../../app/shared/home-field/geometry.js';
@@ -13,12 +13,9 @@ import registry from '../../../app/shared/home-field/home-field-assets.json';
 import { validateAll } from '../../../app/shared/home-field/home-field-validator.js';
 import { fieldCamera } from './camera.js';
 
-// Load the editor and its catalog only with the pilot scene.
+// Load the editor and its catalog only with the field scene.
 export { BaseEditor } from './base/BaseEditor.js';
 export { unlocked, change, saveBase } from './base/state.js';
-
-// Dev, test and explicitly approved closed build only. Draft gait tracked in #12.
-const draft = 'thalla-draft';
 
 const marker = 'mushroom_cap_red_spotted';
 // Trim transparent padding for hit testing. Map gate coordinates are visual
@@ -41,10 +38,22 @@ function light(scene, key, stops) {
   texture.refresh();
 }
 
-export async function prepareField(config, hero, signal, expanded = false) {
-  const map = expanded && hero === 'thalla' ? estateMap(original) : original;
+async function verifiedBytes(url, expected, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('Missing field asset');
+  const bytes = await response.arrayBuffer();
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  if (Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('') !== expected) {
+    throw new Error('Unexpected field asset');
+  }
+  return bytes;
+}
+
+export async function prepareField(config, hero, sheet, signal, expanded = false) {
+  if ((hero ?? null) !== (sheet?.id ?? null)) throw new Error('Missing field sheet');
+  const map = expanded && sheet ? estateMap(original) : original;
   let landscape;
-  if (import.meta.env.MODE === 'home-field-test' && expanded && hero === 'thalla' &&
+  if (import.meta.env.MODE === 'home-field-test' && expanded && sheet?.pilot &&
       window.estateArt === true && window.estateLayout === 'forest-edge') {
     landscape = await import('./forest-trails.js');
     landscape.forestEdge(map);
@@ -55,31 +64,35 @@ export async function prepareField(config, hero, signal, expanded = false) {
   const terrain = map.layers.find(layer => layer.id === 'terrain').tiles;
   const objects = map.layers.find(layer => layer.id === 'objects').objects;
   const critical = new Set([...terrain, ...objects.filter(o => o.hotspotId)].map(item => item.assetId));
-  if (hero !== 'thalla') critical.add(marker);
+  critical.add(sheet?.key ?? marker);
   const suffix = '?v=' + encodeURIComponent(config.assetVersion + '-' + (import.meta.env.FIELD_VERSION || 'dev'));
-  let atlas;
-  if (hero === 'thalla' && !import.meta.env.DEV) {
-    const response = await fetch('/home-field/atlases/main.json' + suffix, { signal });
-    if (!response.ok) throw new Error('Missing pilot atlas');
-    const bytes = await response.arrayBuffer();
-    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    if (Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('') !== import.meta.env.FIELD_ATLAS_HASH) {
-      throw new Error('Unexpected pilot atlas');
+  let atlas, image;
+  if (sheet && !sheet.pilot) {
+    const bytes = await verifiedBytes(sheet.url + '?v=' + sheet.hash, sheet.hash, signal);
+    image = new Image();
+    image.src = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+    try {
+      await image.decode();
+      if (image.naturalWidth !== 512 || image.naturalHeight !== 256) throw new Error('Invalid field sheet size');
+    } finally {
+      URL.revokeObjectURL(image.src);
     }
+  } else if (import.meta.env.FIELD_ATLAS_HASH && sheet?.pilot) {
+    const bytes = await verifiedBytes('/home-field/atlases/main.json' + suffix, import.meta.env.FIELD_ATLAS_HASH, signal);
     atlas = JSON.parse(new TextDecoder().decode(bytes));
     atlas.textures[0].image += suffix;
   }
   let art;
-  if (import.meta.env.MODE === 'home-field-test' && expanded && hero === 'thalla' && window.estateArt === true) {
+  if (import.meta.env.MODE === 'home-field-test' && expanded && sheet?.pilot && window.estateArt === true) {
     art = await import('./base/art.js');
     art.prepare(atlas);
   }
-  return { map, landscape, art, atlas, suffix, terrain, objects, critical, signal };
+  return { map, landscape, art, atlas, sheet, image, suffix, terrain, objects, critical, signal };
 }
 
 class Meadow extends Phaser.Scene {
   preload() {
-    const { atlas, suffix, terrain, objects, critical, signal } = this.game.fieldAssets;
+    const { atlas, sheet, image, suffix, terrain, objects, critical, signal } = this.game.fieldAssets;
     if (signal.aborted) return;
     this.game.fieldAssets.art?.preload(this);
     const ids = new Set([...terrain, ...objects].map(item => item.assetId));
@@ -88,17 +101,15 @@ class Meadow extends Phaser.Scene {
     this.load.on('loaderror', file => {
       if (!signal.aborted && (critical.has(file.key) || !ids.has(file.key))) this.game.failField('atlas');
     });
-    if (this.game.hero() === 'thalla') {
-      if (import.meta.env.DEV) this.load.image(draft, '/src/home-field/dev/thalla-draft.png');
-      else this.load.multiatlas(draft, atlas, '/home-field/atlases/');
-    }
+    if (image) this.textures.addImage(sheet.key, image);
+    if (import.meta.env.DEV && sheet?.pilot) this.load.image(sheet.key, '/src/home-field/dev/thalla-draft.png');
+    if (import.meta.env.FIELD_ATLAS_HASH && atlas) this.load.multiatlas(sheet.key, atlas, '/home-field/atlases/');
     for (const asset of assets) this.load.image(asset.id, asset.publicPath + suffix);
   }
 
   create() {
     const { critical, signal } = this.game.fieldAssets;
     if (signal.aborted) return;
-    if (this.game.hero() === 'thalla') critical.add(draft);
     for (const id of critical) {
       if (!this.textures.exists(id)) return this.game.failField('atlas');
     }
@@ -110,7 +121,8 @@ class Meadow extends Phaser.Scene {
   }
 
   drawMeadow() {
-    const { map, terrain, objects } = this.game.fieldAssets;
+    const { map, terrain, objects, sheet, atlas } = this.game.fieldAssets;
+    const { visibleHeight = 56, footY = 62, width: frameWidth = 48 } = sheet ?? {};
     const missing = new Set();
     // Repeat the existing tile pattern beyond the proof map. Pool only
     // visible cells, with one CSS pixel of bleed at fractional camera zoom.
@@ -166,15 +178,15 @@ class Meadow extends Phaser.Scene {
     }
 
     if (this.textures.exists(marker)) this.textures.get(marker).add('player', 0, ...frames.player);
-    if (import.meta.env.DEV && this.textures.exists(draft)) {
-      // Exclude only the eight transparent side columns so the bounds fit at both walk limits.
-      const sheet = this.textures.get(draft);
-      for (let i = 0; i < 32; i++) sheet.add(i, 0, (i % 8) * 64 + 8, Math.floor(i / 8) * 64, 48, 64);
+    if (sheet && !atlas) {
+      const texture = this.textures.get(sheet.key);
+      const inset = (64 - sheet.width) / 2;
+      for (let i = 0; i < 32; i++) texture.add(i, 0, (i % 8) * 64 + inset, Math.floor(i / 8) * 64, sheet.width, 64);
     }
     const { x, y } = map.spawn;
     const halo = this.add.image(x, y - 46, 'gold').setAlpha(0.45).setDepth(y - 2);
     const shadow = this.add.ellipse(x, y, 112, 26, 0x213521, 0.36).setName('shadow').setDepth(y - 1);
-    const player = this.add.image(x, y, ...(this.textures.exists(draft) ? [draft, 0] : [marker, 'player'])).setName('player').setOrigin(0.5, 1).setDepth(y);
+    const player = this.add.image(x, y, ...(sheet ? [sheet.key, 0] : [marker, 'player'])).setName('player').setOrigin(0.5, 1).setDepth(y);
     const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(20000);
     const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
     const yard = map.camera.followFrom && estateLayer(this, map, walk);
@@ -183,29 +195,27 @@ class Meadow extends Phaser.Scene {
     const field = this.game.canvas.closest('.field-window');
     const play = field.parentElement.querySelector('.field-play');
     let compact;
-    let draftScale;
+    let heroScale;
     let pose;
     const paint = (delta = 0, distance = 0, reduced = effects.reduced()) => {
       const { x, y: logicalY } = walk.foot;
       const y = this.view.worldY(logicalY);
-      const thalla = this.game.hero() === 'thalla' && this.textures.exists(draft);
-      pose = thalla ? thallaPose(pose, distance, walk, draftScale, delta, reduced) : null;
+      pose = sheet ? fieldPose(pose, distance, walk, heroScale, delta, reduced) : null;
       const frame = pose?.frame ?? 'player';
       if (delta && player.frame.name === frame && x === player.x && y === player.y) return;
       const zoom = this.view.zoom;
-      field.classList.toggle('field-thalla', thalla);
-      const scale = Math.min(52 / 150 / zoom, draftScale * 0.45);
-      if (thalla) {
-        // Sheet 3 has 56 visible pixels and two transparent rows below the feet.
-        if (player.texture.key !== draft || player.frame.name !== frame) player.setTexture(draft, frame);
-        player.setOrigin(0.5, 62 / 64).setScale(draftScale * 64 / player.frame.height);
+      field.classList.toggle('field-chibi', !!sheet);
+      const scale = Math.min(52 / 150 / zoom, heroScale * 0.45);
+      if (sheet) {
+        if (player.texture.key !== sheet.key || player.frame.name !== frame) player.setTexture(sheet.key, frame);
+        player.setOrigin(0.5, footY / 64).setScale(heroScale * 64 / player.frame.height);
       } else {
         if (player.texture.key !== marker) player.setTexture(marker, 'player');
         player.setOrigin(0.5, 1).setScale(scale);
       }
       player.setPosition(x, y).setDepth(y);
-      halo.setVisible(!thalla).setPosition(x, y - 50 * scale).setScale(scale).setDepth(y - 2);
-      shadow.setPosition(x, thalla ? y : y - 7 * scale).setScale(thalla ? 0.21 * draftScale : scale).setDepth(y - 1);
+      halo.setVisible(!sheet).setPosition(x, y - 50 * scale).setScale(scale).setDepth(y - 2);
+      shadow.setPosition(x, sheet ? y : y - 7 * scale).setScale(sheet ? 0.21 * heroScale : scale).setDepth(y - 1);
       // Above the gate bases the central lane passes between both signs.
       field.classList.toggle('field-near', logicalY > this.view.base && (compact || logicalY < map.spawn.y || Boolean(debug)));
       if (!debug) return;
@@ -289,9 +299,9 @@ class Meadow extends Phaser.Scene {
       const headRoom = normal.project(map.walkBounds).y - area.y;
       // On short phones the hero can stand between the arches. Keep
       // the opaque half-width (about 22 frame units) in the 92-unit gap.
-      const centreRoom = map.trails ? Math.max((gap - 2) / 62, 3.9 * normal.zoom)
-        : (gap - (compact ? 4 : 26)) / 62;
-      draftScale = Math.min(80 / 56, sideRoom / 48, headRoom / 62, centreRoom) / view.zoom;
+      const centreRoom = map.trails ? Math.max((gap - 2) / footY, 3.9 * normal.zoom)
+        : (gap - (compact ? 4 : 26)) / footY;
+      heroScale = Math.min(80 / visibleHeight, sideRoom / frameWidth, headRoom / footY, centreRoom) / view.zoom;
       if (frame) {
         view.center(editCenter || { x: 1832, y: map.spawn.y });
         editCenter = frameCenter(view);

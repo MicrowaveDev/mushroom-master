@@ -4,10 +4,6 @@ import { challengeBootstrap } from '../composables/useSocial.js';
 import { FriendsScreen } from '../pages/FriendsScreen.js';
 import { SettingsScreen } from '../pages/SettingsScreen.js';
 
-if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
-  import('./field-community.css');
-}
-
 export const FieldCommunity = {
   name: 'FieldCommunity',
   components: { ActivityFeed, FriendsScreen, SettingsScreen },

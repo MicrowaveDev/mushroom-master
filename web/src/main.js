@@ -1,8 +1,9 @@
 import { FirstPick } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
-import { fieldBuild, fieldMode, presentation } from './home-field/eligibility.js';
+import { fieldMode, presentation } from './home-field/eligibility.js';
 import { ref, toRef, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
+import './home-field/field.css';
 import { createMushroomGameApiClient, parseStartParams } from './api.js';
 import { getRunAchievementsByIds } from '../../app/shared/run-achievements.js';
 
@@ -63,15 +64,12 @@ import { FighterCard } from './components/FighterCard.js';
 import { ArtifactStatSummary } from './components/ArtifactStatSummary.js';
 const HomeSocialSidebar = { ...CoreHomeSocialSidebar, components: { ...CoreHomeSocialSidebar.components, ArtifactStatSummary, ArtifactGridBoard } };
 
-// Inline the build gate so Vite omits even the unused frame chunk and PNGs.
-const FramedResults = import.meta.env.DEV || import.meta.env.MODE === 'home-field-test' || import.meta.env.MODE === 'closed-pilot'
-  ? defineAsyncComponent(() => import('./home-field/RecapFrame.js')
-    .then(({ RecapFrame }) => framedResults(RecapFrame))
-    .catch(() => RunCompleteScreen))
-  : RunCompleteScreen;
+const FramedResults = defineAsyncComponent(() => import('./home-field/RecapFrame.js')
+  .then(({ RecapFrame }) => framedResults(RecapFrame))
+  .catch(() => RunCompleteScreen));
 
-const loadArena = fieldBuild ? () => import('./home-field/Arena.js') : null;
-const Arena = loadArena ? defineAsyncComponent(loadArena) : null;
+const loadArena = () => import('./home-field/Arena.js');
+const Arena = defineAsyncComponent(loadArena);
 const ReplayDuel = defineAsyncComponent(() => import('./components/ReplayDuel.js').then(m => m.ReplayDuel));
 const shellScreenRegistry = createScreenRegistry();
 
@@ -106,10 +104,7 @@ const App = {
     PrepScreen,
     ReplayScreen, RunCompleteScreen, FramedResults, RunSummaryScreen, ProfileScreen,
     FriendsScreen, LeaderboardScreen, HistoryScreen, WikiScreen, WikiDetailScreen, RecipesScreen,
-    PrepBook: fieldBuild ? defineAsyncComponent(async () => {
-      await import('./home-field/field.css');
-      return FieldWindow;
-    }) : null,
+    PrepBook: FieldWindow,
     FusionAnimationLabScreen, HomeFieldPreviewScreen, SettingsScreen, SupportAdminScreen, TutorialPopup, HomeSocialSidebar
   },
   setup() {
@@ -622,7 +617,6 @@ const App = {
       }
       const options = { routeOptions };
       if (startParams.screen === 'runComplete' && startParams.gameRunId && state.sessionKey) {
-        if (presentation(state).immersive) await import('./home-field/field.css');
         await gameRun.loadRunComplete(startParams.gameRunId, options);
       } else if (startParams.screen === 'runSummary' && startParams.gameRunId && state.sessionKey) {
         await gameRun.loadRunSummary(startParams.gameRunId, options);
@@ -1344,7 +1338,4 @@ const App = {
   `
 };
 
-const mount = () => createApp(App).mount('#app');
-if (fieldBuild && presentation({}).entry) {
-  import('./home-field/field.css').then(mount, mount);
-} else mount();
+createApp(App).mount('#app');

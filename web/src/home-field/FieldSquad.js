@@ -1,9 +1,6 @@
 import { skinName } from './skin-name.js';
 import { fieldMode } from './eligibility.js';
 import { squadCopy } from './squad-copy.js';
-if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
-  import('./field-squad.css');
-}
 
 export const FieldSquad = {
   name: 'FieldSquad',
@@ -31,7 +28,8 @@ export const FieldSquad = {
       return this.warning ? this.labels.warning : this.labels.hint;
     },
     warning() {
-      return !this.current && fieldMode({ ...this.state.bootstrap, activeCharacterId: this.hero.id }) !== 'field';
+      const id = this.hero.id;
+      return !this.current && fieldMode({ ...this.state.bootstrap, activeCharacterId: id, activeMushroomId: id }) !== 'field';
     }
   },
   methods: {
