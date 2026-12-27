@@ -812,7 +812,18 @@ const App = {
       document.querySelector('[data-testid="bootstrap-retry"]')?.focus();
     });
 
+    // Route changes and dialogs may focus a control long after the initiating tap.
+    // Capture input before individual screens handle it, without moving focus.
+    const quietFocus = () => document.documentElement.toggleAttribute('data-quiet-focus', true);
+    const keyboardFocus = (event) => {
+      if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+        document.documentElement.removeAttribute('data-quiet-focus');
+      }
+    };
     onMounted(async () => {
+      quietFocus();
+      window.addEventListener('pointerdown', quietFocus, true);
+      window.addEventListener('keydown', keyboardFocus, true);
       cleanupTelegram = telegram.init();
       auth.applyTelegramTheme();
       // Attach touch handlers to the app root element
@@ -845,6 +856,9 @@ const App = {
       await restoreSession();
     });
     onUnmounted(() => {
+      window.removeEventListener('pointerdown', quietFocus, true);
+      window.removeEventListener('keydown', keyboardFocus, true);
+      document.documentElement.removeAttribute('data-quiet-focus');
       sse.disconnect();
       cleanupTelegram();
       cleanupPopstate();

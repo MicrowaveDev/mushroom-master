@@ -1112,6 +1112,7 @@ test('[Req 13-E] ARENA-3 playback stays gold on touch, keyboard focus and presse
   await gold();
   await play.press('Space');
   await expect(play).toHaveCSS('outline-style','solid');
+  await expect(play).toHaveCSS('outline-color','rgb(53, 33, 13)');
   await gold();
   await shot(page,'keyboard-320');
 });

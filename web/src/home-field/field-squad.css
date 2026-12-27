@@ -60,7 +60,7 @@
 .field-panel .squad-skins button[aria-pressed=true] { background: var(--pine); color: var(--honey); }
 .field-panel .squad-skins button:focus-visible,
 .field-panel .squad-row button.squad-face:focus-visible {
-  outline: 3px solid white;
+  outline: var(--game-focus) white;
   outline-offset: 1px;
 }
 @media (max-width: 540px) {

@@ -194,7 +194,7 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
       const close = page.locator('dialog[open] > header button');
       for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
       await expect(close).toBeFocused();
-      await expect(close).toHaveCSS('outline', 'rgb(255, 241, 166) solid 3px');
+      await expect(close).toHaveCSS('outline', 'rgb(255, 241, 166) solid 2px');
     }
     if (await page.locator('.confirm-penalty').isVisible()) await shot(page,'penalty');
     await page.keyboard.press('Escape');
@@ -259,6 +259,9 @@ for (const touch of [false,true]) {
       } else {
         await page.mouse.move(from.x,from.y);
         await page.mouse.down();
+        const pressed = page.locator('[data-backpack-shop-id=moss_pouch]:active');
+        await expect(pressed).toHaveCSS('outline-width','2px');
+        if (!valid) await shot(page,'pressed-item');
         await page.mouse.move(to.x,to.y,{steps:8});
       }
       await expect(page.getByTestId('backpack-drag-visual')).toBeVisible();

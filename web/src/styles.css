@@ -1,5 +1,9 @@
 @import '@microwavedev/backpack-game-core/vue/styles.css';
 
+/* Only focus cues consume this token. Selection and game state keep their own outlines. */
+:root { --game-focus: 2px solid; }
+:root[data-quiet-focus] { --game-focus: 0 none; }
+
 @media (min-width: 1100px) {
   .mushroom-prep-screen .artifact-shop-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -32,7 +36,7 @@
 
 [data-testid="bootstrap-failure"] .route-loading-card { padding: 24px; gap: 12px; }
 [data-testid="bootstrap-failure"] button { width: 100%; min-height: 46px; }
-[data-testid="bootstrap-failure"]:not(.entry) button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }
+[data-testid="bootstrap-failure"]:not(.entry) button:focus-visible { outline: var(--game-focus) #237365; outline-offset: 2px; }
 
 /* Keep the friend's name visible without advertising an unavailable action. */
 .friend-roster-entry:disabled { cursor: default; }

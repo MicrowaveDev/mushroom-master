@@ -44,7 +44,7 @@
   color: #452710;
   font-size: 18px;
 }
-.entry :is(button, a):focus-visible { outline: 3px solid #fff1a6; outline-offset: 2px; }
+.entry :is(button, a):focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: 2px; }
 .entry button:not(.primary,.squad-gold,.squad-face):hover { background: #144c40; }
 .entry button:not(.squad-face):active { background: #021f20; color: var(--cream); }
 .entry:has(.auth-code-modal) .auth-hero-card, .entry .auth-code-close, .entry .auth-code-backdrop { display: none; }

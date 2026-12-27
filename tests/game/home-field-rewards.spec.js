@@ -107,8 +107,10 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
     if(round===1){
       await expect(page.getByTestId('replay-rank')).toBeVisible();
       await expect(page.locator('dialog header button')).toBeFocused();
+      await expect(page.locator('dialog header button')).toHaveCSS('outline-style','none');
       await page.keyboard.press('Tab');
       await expect(page.locator('dialog .round-details')).toBeFocused();
+      await expect(page.locator('dialog .round-details')).toHaveCSS('outline-width','2px');
       await page.keyboard.press('Enter');
       await geometry(page,'.round-sheet');
       await page.keyboard.press('Tab');
@@ -151,6 +153,17 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
   if(data.endReason==='max_losses')await expect(page.locator('.recap a')).toHaveAttribute('href','/replay/'+data.lastRound.battleId);
   await expect(toggle).toHaveAttribute('aria-expanded','false');
   await expect(page.locator('.run-achievement')).toHaveCount(0);
+  await expect(page.locator('.recap .secondary')).toHaveCSS('outline-style','none');
+  for (const action of ['tap','click']) {
+    await toggle[action]();
+    await expect(toggle).toHaveAttribute('aria-expanded','true');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveCSS('outline-style','none');
+    await expect(toggle).toHaveCSS('box-shadow','none');
+    await shot(page,'earned-'+action,'Expanded achievements after '+action);
+    await toggle[action]();
+  }
+  await page.locator('.recap .secondary').focus();
   await geometry(page,'.recap');
   await page.keyboard.press('Tab');
   if(await page.locator('.recap-replay').count()){
@@ -165,12 +178,28 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
   await last.evaluate(el=>el.scrollIntoView({block:'end'}));
   await expect(last).toBeInViewport({ratio:0.99});
   await expect(toggle).toBeInViewport({ratio:1});
+  await expect(toggle).toHaveCSS('outline-style','none');
+  await expect(toggle).toHaveCSS('box-shadow',/inset.*-2px|-2px.*inset/);
+  const gap = await toggle.evaluate(button => {
+    const range = document.createRange();
+    range.selectNodeContents(button.querySelector('.recap-count'));
+    return button.getBoundingClientRect().bottom - range.getBoundingClientRect().bottom;
+  });
+  expect(gap).toBeGreaterThan(2);
   await shot(page,'earned','Expanded list ends above actions');
-  await page.keyboard.press('Space');
+  await page.emulateMedia({forcedColors:'active'});
+  await expect(toggle).toHaveCSS('outline-style','none');
+  await expect(toggle).toHaveCSS('text-decoration-line','underline');
+  await shot(page,'earned-contrast','Achievements with keyboard in forced colors');
+  await page.emulateMedia({forcedColors:'none'});
+  await toggle.tap();
+  await expect(toggle).toHaveCSS('box-shadow','none');
   await page.keyboard.press('Tab');
   await expect(page.locator('.recap-stats')).toBeFocused();
   const after=await credited(page,call,initial);
   await page.keyboard.press('Enter');
+  await expect(page.locator('.recap-stats')).toHaveCSS('box-shadow',/inset/);
+  await shot(page,'details-keyboard','Run details opened with Enter');
   const {wins,losses,completedRounds}=data.player;
   await expect(page.locator('.recap-record dd')).toHaveText([String(completedRounds),String(wins),
     String(losses),Math.round(wins/completedRounds*100)+'%']);

@@ -148,7 +148,7 @@
 }
 .arena button:hover { background: #144c40; }
 .arena button:active { background: #021f20; }
-.arena button:focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.arena button:focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: -3px; }
 .arena :is(.replay-speed-btn--active,[aria-expanded=true],[aria-current=true]) {
   background: #336652;
   color: var(--honey);
@@ -315,7 +315,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   border-left: 12px solid var(--honey);
   right: 0;
 }
-.journal-duel.arena-stage button.arena-event:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; }
+.journal-duel.arena-stage button.arena-event:focus-visible { outline: var(--game-focus) var(--honey); outline-offset: -3px; }
 
 /* H10 only. The compact Journal keeps its own layout. */
 /* When the host viewport shrinks, its cached height can lag one resize.
@@ -597,6 +597,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   font: 900 1rem/1 var(--woodland-copy);
   color: var(--cream);
 }
+.arena-full .arena-stage > button.arena-play:focus-visible { outline-color: currentColor; }
 .arena-full .arena-stage > button.arena-play {
   grid-area: 3 / 1;
   border-radius: 50%;
@@ -1110,6 +1111,7 @@ dialog.arena-panel:has(.arena-backpacks) {
 .round-body .round-level { gap: 4px; padding: 4px 0 10px; }
 .arena .round-sheet footer { display:flex; gap:10px; align-items:center; }
 .arena .round-sheet .primary { flex:1; font-size:17px; }
+.arena .round-sheet .round-details:focus-visible { outline-offset: 1px; }
 .arena .round-sheet .round-details {
   padding: 0 4px;
   min-height:46px;

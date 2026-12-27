@@ -66,4 +66,4 @@
   text-align: center;
   font: 700 1rem/1.25 'Woodland Nunito', sans-serif;
 }
-.frame-study :is(select,button):focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.frame-study :is(select,button):focus-visible { outline: var(--game-focus) #fff; outline-offset: 1px; }

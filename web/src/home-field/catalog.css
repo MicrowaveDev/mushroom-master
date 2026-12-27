@@ -76,7 +76,7 @@
 }
 .catalog .skin-command .catalog-price img { width: 17px; height: 17px; }
 .catalog .skin-command button.squad-gold:active { transform: translateY(2px); }
-.catalog button:focus-visible { outline: 2px solid #fff1a6; outline-offset: 1px; }
+.catalog button:focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: 1px; }
 .catalog-sample { padding: 16px 3px 4px; }
 .catalog-sample .recap-frame {
   background: radial-gradient(ellipse at top,#526136,#102e25 80%);
@@ -168,7 +168,7 @@
   outline-offset: 3px;
   background: #275847;
 }
-.field-panel .showcase .skin-tile:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.field-panel .showcase .skin-tile:focus-visible { outline: var(--game-focus) white; outline-offset: 4px; }
 .skin-command {
   position: sticky;
   bottom: -18px;

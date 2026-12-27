@@ -315,7 +315,23 @@
   font: 700 1.0625rem/1.3 var(--woodland-copy);
   animation: none;
 }
-.recap :focus-visible { outline: 3px solid var(--mist); outline-offset: -3px; }
+.recap :focus-visible { outline: var(--game-focus) var(--mist); outline-offset: -2px; }
+/* Flush labels and clipped scroll regions have no room for an inset rectangle. */
+.recap :is(.run-season-card button, .run-season-card a, summary, .recap-breakdown, .run-achievements):focus-visible {
+  outline: none;
+  box-shadow: var(--recap-focus-line, none);
+}
+:root:not([data-quiet-focus]) .recap { --recap-focus-line: inset 0 -2px var(--honey); }
+@media (forced-colors: active) {
+  :root:not([data-quiet-focus]) .recap :is(.run-season-card button, .run-season-card a, summary):focus-visible {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+  .recap :is(.recap-breakdown, .run-achievements):focus-visible {
+    outline: var(--game-focus) Highlight;
+    outline-offset: 0;
+  }
+}
 .recap:not(.run-complete-screen--cleared) .primary,
 .recap.run-complete-screen--cleared .secondary {
   background: linear-gradient(#ffe6a0,#ffba53);

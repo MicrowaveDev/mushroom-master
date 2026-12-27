@@ -120,7 +120,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   border-radius: 50%;
   padding: 5px 10px;
 }
-.field-shell button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }
+.field-shell button:focus-visible { outline: var(--game-focus) #237365; outline-offset: 2px; }
 .field-shell .field-gate:focus-visible { outline-color: #fff4b6; }
 
 .field-hud {
@@ -226,7 +226,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .field-record { min-height: 0; }
 .field-record [role=group] button { flex: 1; }
 .field-scroll { overflow: auto; overscroll-behavior: contain; padding: 6px; }
-.field-scroll:focus-visible { outline: 3px solid #237365; outline-offset: -3px; }
+.field-scroll:focus-visible { outline: var(--game-focus) #237365; outline-offset: -3px; }
 .field-scroll .profile-screen { min-width: 0; overflow-wrap: anywhere; }
 .field-scroll .profile-screen > * { min-width: 0; }
 @media (min-width: 721px) {
@@ -310,7 +310,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 .field-panel :is(.settings-panel, .friends-panel, .stack) > h2 { display: none; }
 .field-panel :is(input, select, a):focus-visible, .field-panel .setting-toggle:focus-within {
-  outline: 3px solid #237365;
+  outline: var(--game-focus) #237365;
   outline-offset: 2px;
 }
 .field-panel .setting-select, .field-panel .setting-row { min-height: 46px; }
@@ -469,7 +469,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   box-shadow: inset 0 0 0 1px var(--edge);
 }
 .field-shell :is(.field-info, .field-index, .field-dialog > header) button:focus-visible {
-  outline: 3px solid #fff1a6;
+  outline: var(--game-focus) #fff1a6;
   outline-offset: -2px;
 }
 .field-shell .field-main:focus-visible { outline-color: var(--pine); outline-offset: -5px; }
@@ -606,7 +606,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .squad-skins button[aria-pressed=true] { outline: 2px solid var(--honey); }
 .squad-skins :disabled img { filter: grayscale(1); }
 .field-panel .squad-gold:disabled { background: var(--pine); color: var(--mist); border-color: var(--line); box-shadow: none; }
-.field-panel:is([data-page=squad],[data-page=skins]) button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.field-panel:is([data-page=squad],[data-page=skins]) button:focus-visible { outline: var(--game-focus) white; outline-offset: 3px; }
 @media (max-width: 540px) {
   .squad-lead dl { margin-top: 8px; }
   .squad-lead dl div { padding: 4px 0; }
@@ -681,7 +681,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .journal-open details[open] > summary.journal-row::after { transform: rotate(90deg); }
 .journal-open [data-earned=false] { color: var(--mist); }
 .journal-open [data-earned=false] img { filter: grayscale(1); }
-.journal-open .field-panel :focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.journal-open .field-panel :focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: -3px; }
 @media (hover:hover) {
   .journal-open .field-panel :is(button,summary):hover { background-color: #144c40; }
 }
@@ -874,7 +874,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .grove .friend-roster-entry:disabled span { color: inherit; }
 .field-panel:has(> .grove) > [role=alert] { color: var(--honey); }
 .field-panel .grove :is(button,input,select):focus-visible, .field-panel .grove .setting-toggle:focus-within {
-  outline: 3px solid #fff1a6;
+  outline: var(--game-focus) #fff1a6;
   outline-offset: 1px;
 }
 
@@ -922,7 +922,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 .purse-links a { display: flex; align-items: center; min-height: 46px; color: var(--cream); }
 .purse-review { justify-content: start; padding: 10px; background: var(--pine); border-radius: 16px; }
 .purse-review .forest-portrait { width: 42%; }
-.field-panel:is([data-page=wallet],[data-page=checkout]) :focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.field-panel:is([data-page=wallet],[data-page=checkout]) :focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: -3px; }
 @media (hover:hover) {
   .field-panel:is([data-page=wallet],[data-page=checkout]) button:not(.squad-gold,[aria-disabled=true]):hover { background: #144c40; }
 }

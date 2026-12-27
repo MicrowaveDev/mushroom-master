@@ -173,7 +173,7 @@
 .book-paper .wiki-related-card span { flex: 1; }
 .book-paper .wiki-related-card small { color: var(--mist); }
 .book-paper pre { white-space: pre-wrap; }
-.field-large :is(.field-book,header) :focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.field-large :is(.field-book,header) :focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: -3px; }
 body:has(.prep-book[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .field-panel > .field-book { grid-template-columns: minmax(0,1fr); }

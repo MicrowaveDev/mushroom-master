@@ -363,7 +363,7 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
 .workshop .prep-opponent-waiting, .workshop .prep-opponent-ready { color: inherit; }
 .workshop .prep-workspace .shop-item--fusion-candidate, .workshop-actions button.fusion-available { outline: 2px solid var(--honey); outline-offset: -2px; }
 .workshop :is(.game-prep-navigation button,.recipe-trigger,.link,.prep-actions .ghost,.offer-toggle):hover { background: #144c40; }
-.workshop :is(button,[tabindex]):focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.workshop :is(button,[tabindex]):focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: -3px; }
 .workshop :is(.artifact-piece,.prep-ready-btn):focus-visible { outline-color: #237365; }
 .workshop .tutorial-popup--inline .tutorial-popup {
   background: #faf4df;
@@ -422,9 +422,11 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
     border-color: var(--honey);
   }
 }
+/* Press feedback belongs to the item, independent of keyboard focus. */
+.workshop .prep-workspace .shop-item:not(.shop-item--expensive):active { --game-focus: 2px solid; }
 .workshop .prep-workspace .shop-item:not(.shop-item--expensive):is(:active,:focus-visible) {
   background: #315a52;
-  outline: 2px solid var(--honey);
+  outline: var(--game-focus) var(--honey);
   outline-offset: -2px;
 }
 .workshop .shop-item--expensive .shop-item-price { color: #ffbfa9; }
@@ -485,7 +487,7 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 .workshop .container-item-visual .artifact-figure-role-glyph { display: none; }
 .workshop button:active:not(:disabled,.primary,.backpack-interaction-action,.cell) { background: #021f20; color: var(--cream); }
 .workshop .prep-reconnecting { background: #faf4df; color: #382819; }
-.prep-book > header button:focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
+.prep-book > header button:focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: -3px; }
 
 /* The lantern and mushrooms sit in the exposed forest beyond the glass. */
 @media (max-width: 860px) and (min-height: 768px) {

@@ -88,7 +88,7 @@
   }
 }
 .field-shell .base-editor button:focus-visible, .field-actions.with-base button:focus-visible {
-  outline: 3px solid #fff5b4;
+  outline: var(--game-focus) #fff5b4;
   outline-offset: -5px;
 }
 .base-tray {
@@ -168,7 +168,7 @@
 }
 .field-hud .base-invite button:first-child { color: #ffda84; }
 .field-hud .base-invite button:hover { background: #ffffff12; }
-.field-hud .base-invite button:focus-visible { outline: 2px solid #fff1a6; outline-offset: -3px; }
+.field-hud .base-invite button:focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: -3px; }
 @media (max-width: 440px) {
   .field-hud .base-invite { font-size: min(.8rem, 14px); }
   .field-hud .base-invite button:first-child { padding-inline: 2px; }

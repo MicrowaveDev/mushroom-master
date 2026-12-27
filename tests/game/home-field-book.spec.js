@@ -6,7 +6,7 @@ import { artifactFusionRecipes } from '../../app/shared/artifact-fusions.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const folder = path.join(repoRoot, '.agent/tasks/ux-book/raw');
+const folder = process.env.BOOK_OUTPUT || path.join(repoRoot, '.agent/tasks/ux-book/raw');
 const widths = [[390,844],[1440,900],[375,667],[1280,800]];
 const visible = (page, selector) => page.locator(selector + ':visible');
 const list = page => visible(page, '.book-list');
@@ -114,7 +114,7 @@ for (const lang of ['ru','en']) {
       await expect(page.getByRole('dialog')).toHaveCSS('animation-name','none');
       await page.keyboard.press('Tab');
       await expect(page.getByTestId('book-wiki')).toBeFocused();
-      await expect(page.getByTestId('book-wiki')).toHaveCSS('outline-width','3px');
+      await expect(page.getByTestId('book-wiki')).toHaveCSS('outline-width','2px');
       const query = page.getByRole('searchbox'), filter = page.getByRole('combobox');
       await expect(list(page).locator('.book-row small').first()).toBeVisible();
       await query.fill('zzzzz');

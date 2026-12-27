@@ -44,11 +44,13 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await expect(browser).toBeFocused();
+  await expect(browser).toHaveCSS('outline-width','2px');
   await browser.press('Enter');
   await expect(page.getByRole('alert')).toContainText('недоступен');
   await shot(page, 'retry');
   await browser.tap();
   await expect(page.getByTestId('squad-thalla')).toBeFocused();
+  await expect(page.getByTestId('squad-thalla')).toHaveCSS('outline-style','none');
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.onboarding-card')).toHaveCount(0);
   await page.keyboard.press('Escape');

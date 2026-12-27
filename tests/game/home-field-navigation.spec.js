@@ -270,6 +270,9 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
     await expect(close).toBeFocused();
     await expect(close).toHaveCSS('outline-style', 'none');
     await expect(dialog).toHaveCSS('animation-name', 'none');
+    await captureScreenshot(page, folder, 'menu-touch.png', {
+      description: 'Menu after tap with focus on Close', fullPage: false
+    });
     const menuEntries = Object.keys(paths).slice(3);
     await expect(dialog.locator('img')).toHaveCount(menuEntries.length);
     await expect(page.getByTestId('home-field-classic')).toHaveCount(0);
@@ -293,10 +296,17 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
       const item = ['RU','EN'].includes(key) ? dialog.getByText(key, { exact: true })
         : key === 'close' ? close : page.getByTestId('field-' + key);
       await expect(item).toBeFocused();
-      await expect(item).toHaveCSS('outline-width', '3px');
+      await expect(item).toHaveCSS('outline-width', '2px');
     }
     await page.keyboard.press('Escape');
     await expect(menu).toBeFocused();
+    await expect(menu).toHaveCSS('outline-width', '2px');
+    await menu.click();
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS('outline-style', 'none');
+    await close.click();
+    await expect(menu).toBeFocused();
+    await expect(menu).toHaveCSS('outline-style', 'none');
   } finally {
     await page.close();
   }

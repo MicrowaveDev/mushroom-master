@@ -93,7 +93,7 @@
   border-color: #ffd782;
 }
 .mushroom-auth-screen .google-identity-button:focus-within {
-  outline: 2px solid white;
+  outline: var(--game-focus) white;
   outline-offset: 2px;
 }
 .entry.mushroom-auth-screen .auth-actions button.auth-more {
