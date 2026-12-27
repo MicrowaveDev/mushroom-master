@@ -191,10 +191,10 @@ test('[Req 15-J/M] switch to a static meadow and restore Thalla’s own run', as
   expect(writes).toEqual(['/api/active-character','/api/active-character']);
 });
 
-test('[Req 15-B] onboarding first pick starts exactly once', async ({ page, request }) => {
+test('[Req 15-B] direct first pick starts exactly once', async ({ page, request }) => {
   const { writes } = await seed(page, request, 'ru', true);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Выбери бойца', exact: true }).click();
+  await expect(page.locator('.onboarding-card')).toHaveCount(0);
   await expect(page.getByTestId('squad-thalla')).toBeFocused();
   expect(writes).toEqual([]);
   await page.getByTestId('squad-confirm').click();
@@ -206,7 +206,7 @@ test('[Req 15-B] pilot first pick previews before starting exactly once', async 
   const { writes } = await seed(page, request, 'ru', true);
   await enablePilot(page);
   await page.goto('/onboarding');
-  await page.locator('.onboarding-card button').click();
+  await expect(page).toHaveURL(/\/characters(?:\?|$)/);
   await expect(page.getByTestId('squad-thalla')).toBeFocused();
   await page.getByTestId('squad-lomie').click();
   await expect(page.locator('.squad-note')).toContainText('без анимации');

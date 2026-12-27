@@ -38,7 +38,6 @@ import { artifactBitmapPath } from './artifacts/render.js';
 
 // Page components
 import { AuthScreen } from './pages/AuthScreen.js';
-import { OnboardingScreen } from './pages/OnboardingScreen.js';
 import { HomeScreen } from './pages/HomeScreen.js';
 import { PrepScreen } from './pages/PrepScreen.js';
 import { ReplayScreen } from './pages/ReplayScreen.js';
@@ -68,7 +67,7 @@ const shellScreenRegistry = createScreenRegistry();
 const App = {
   components: {
     ArtifactGridBoard, FighterCard, ReplayDuel, GameShell,
-    AuthScreen, OnboardingScreen, HomeScreen, FirstPick,
+    AuthScreen, HomeScreen, FirstPick,
     AbandonDetails: {
       props: ['state', 't', 'formatDelta'],
       emits: ['cancel', 'confirm'],
@@ -206,7 +205,7 @@ const App = {
     // Cached player data can arrive before fresh eligibility. Only the
     // non-interactive loading theme and auth are allowed during that gap.
     const firstPick = computed(() => state.bootstrapReady &&
-      ['onboarding', 'characters'].includes(state.screen));
+      state.screen === 'characters');
     const entryTheme = computed(() => !state.bootstrapReady || firstPick.value || state.startingFirstRun);
     const gs = useGameState(state, {
       // A document cross-fade would superimpose the roster on the new portrait.
@@ -325,7 +324,7 @@ const App = {
     }
 
     // --- Character pick: first-pick auto-starts a game run, re-pick goes home ---
-    // Spec: docs/user-flows.md Flow A Step 3. Wrapping auth.saveCharacter here
+    // Spec: docs/user-flows.md Flow A Step 2. Wrapping auth.saveCharacter here
     // (instead of inside useAuth) avoids a circular dependency on useGameRun,
     // which is constructed after useAuth.
     async function saveCharacter(mushroomId) {
@@ -544,7 +543,7 @@ const App = {
 
     function fallbackScreenForRoute() {
       if (!state.sessionKey) return 'auth';
-      if (!state.bootstrap?.activeMushroomId) return 'onboarding';
+      if (!state.bootstrap?.activeMushroomId) return 'characters';
       return state.gameRun?.status === 'active' ? 'prep' : 'home';
     }
 
@@ -554,6 +553,10 @@ const App = {
     }
 
     async function openRoute(startParams, routeOptions = {}) {
+      if (startParams.screen === 'onboarding') {
+        gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true, skipTransition: true });
+        return;
+      }
       if (startParams.invalidRoute) {
         gs.goTo(state.sessionKey ? 'home' : 'auth', {}, { replaceHistory: true, skipTransition: true });
         return;
@@ -714,12 +717,24 @@ const App = {
       document.documentElement.classList.toggle('reduced-motion', !!reduced);
       motionTracker.setAppPreference(!!reduced);
     }, { immediate: true });
+    // Sign-in replaces the shell slot outside goTo. Fade in only verified
+    // content, never a snapshot of a previous account or a pending dialog.
+    function revealScene() {
+      if (motionTracker.getValue()) return;
+      document.querySelector('.game-application__main')?.animate?.(
+        [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }
+      );
+    }
+    watch(shellAuthStatus, status => {
+      if (status === 'authenticated') revealScene();
+    }, { flush: 'post' });
     watch(() => state.screen, async (screen, oldScreen) => {
       if (screen !== 'prep') backpackInteraction.cancel();
       if (oldScreen === 'replay' && screen !== 'replay') replay.stopReplay();
       if (screen !== oldScreen) {
         await nextTick();
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        if (oldScreen === 'firstRunStarting' && screen === 'prep') revealScene();
       }
       if (screen === 'inventory-review' && gs.isLocalDevAuthEnabled.value && state.sessionKey) {
         await devTools.loadInventoryReview();
@@ -958,14 +973,6 @@ const App = {
           <button class="primary" @click="refreshBootstrap()">{{ t.entryRetry }}</button>
         </section>
 
-        <onboarding-screen class="entry"
-          v-else-if="state.screen === 'onboarding'"
-          :state="state"
-          :t="t"
-          :portrait-position="portraitPosition"
-          @go="goTo($event)"
-        />
-
         <home-screen v-else-if="state.screen === 'home'"
           :field-actions="fieldActions" :activity-groups="gameActivityGroups"
           :start-field-run="startNewGameRun" :resume-field-run="resumeGameRun"
@@ -974,7 +981,7 @@ const App = {
         />
 
         <first-pick v-else-if="state.screen === 'characters' && firstPick"
-          :state="state" :t="t" :actions="fieldActions" @back="goTo(state.bootstrap.activeMushroomId ? 'home' : 'onboarding', {}, { replaceHistory: true })" />
+          :state="state" :t="t" :actions="fieldActions" @back="goTo('home', {}, { replaceHistory: true })" />
 
         <section v-else-if="state.screen === 'bubble-review' && isLocalDevAuthEnabled" class="stack bubble-review-screen">
           <h2>Bubble Review</h2>

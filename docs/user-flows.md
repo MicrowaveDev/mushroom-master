@@ -58,7 +58,7 @@ The flows below describe the single client interface. Earlier captures document 
 ```
 [Req 3-A, 12-D, 15-L] Open / with no query flags. Until bootstrap verifies
 the session, keep private progress hidden and do not initialize Phaser.
-Use the same introduction and fighter selection with or without a canvas.
+Use the same direct fighter selection with or without a canvas.
 E2E: home-field-entry.spec.js, session-recovery.spec.js
 Step 1: Auth Screen
   Screen: auth → AuthScreen.js
@@ -86,28 +86,21 @@ Step 1: Auth Screen
   Google browser journey:
     - Google Identity Services redirects to the configured callback.
     - Valid token and CSRF create a session and return to the game.
-    - New players see onboarding; returning players keep their progress.
+    - New players go straight to fighter selection; returning players keep their progress.
     - Provider-load failure shows a localized error and leaves Telegram available.
   E2E: google-auth.spec.js (external GIS stub; real session/bootstrap handoff)
   Google screenshots: .agent/tasks/google-auth/raw/screenshots/google-auth-mobile.png,
     .agent/tasks/google-auth/raw/screenshots/google-auth-desktop.png (repo-relative;
     GIS button is stubbed, external Google rendering needs live verification)
 
-Step 2: Onboarding
-  Screen: onboarding → OnboardingScreen.js
-  Screenshot: screenshots/onboarding-mobile.png, screenshots/onboarding-desktop.png
-  E2E: coverage-gaps.spec.js — onboarding flow + dual-viewport screenshots
-  Condition: No activeMushroomId in bootstrap
-  Above the fold (mobile):
-    - Three steps covering fighter choice, loadout and battle
-    - Roster preview and the action to choose a fighter
-  Action: Click continue
-  Expected: Navigate to characters screen
-
-Step 3: Character Select
+Step 2: Character Select
   Screen: characters → FirstPick.js → FieldSquad.js on first selection
-  Preview a fighter's portrait, name, role and stats. Switch among six
-  thumbnails without saving. Back returns to the introduction.
+  E2E: home-field-entry.spec.js, coverage-gaps.spec.js (first-pick-mobile and first-pick-desktop)
+  A verified new session opens selection directly. Legacy /onboarding links
+  resolve to selection or the returning player's normal destination.
+  Preview the selected fighter, role and abilities. Switching between six
+  thumbnails only changes the preview. Escape must not confirm a selection.
+  The incoming scene fades in after sign-in. Respect both motion preferences.
   Confirm Start run once. [Req 3-A] The first selection seeds two starter
   items and starts a solo run in the Workshop (Flow B Step 2).
   An empty or unavailable roster offers retry. Do not start a run from a
@@ -1084,9 +1077,8 @@ Step 5: Export And Import Fixture
 | Screen ID | Component | Entry points |
 |---|---|---|
 | `auth` | AuthScreen.js | App launch (no session) |
-| `onboarding` | OnboardingScreen.js | First login (no mushroom) |
 | `home` | HomeScreen.js and HomeField.js | Login, run complete, character re-pick. Shared actions with or without a canvas. |
-| `characters` | FirstPick.js and FieldSquad.js | First choice after onboarding or direct roster route |
+| `characters` | FirstPick.js and FieldSquad.js | First choice after sign-in or direct roster route |
 | `prep` | PrepScreen.js | First-pick auto-start, continue round, resume |
 | `replay` | ReplayScreen.js and Arena.js | Ready, history link, reconnection. Only the current round offers rewards and Continue. |
 | `runComplete` | RunCompleteScreen.js | Run ends (any reason) |

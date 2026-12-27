@@ -171,7 +171,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   }
 
   function fallbackScreenAfterBootstrap() {
-    if (!state.bootstrap?.activeMushroomId) return 'onboarding';
+    if (!state.bootstrap?.activeMushroomId) return 'characters';
     return state.gameRun ? 'prep' : 'home';
   }
 
@@ -314,7 +314,9 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       const requestedScreen = urlParams.screen || state.screen;
       const emptyHome = requestedScreen === 'home' && !playground;
       if (!state.bootstrap.activeMushroomId && !emptyHome && !AUTHENTICATED_NO_CHARACTER_SCREENS.has(requestedScreen)) {
-        navigate('onboarding');
+        navigate('characters', {}, { replaceHistory: true, skipTransition: true });
+      } else if (requestedScreen === 'onboarding') {
+        navigate(fallbackScreenAfterBootstrap(), {}, { replaceHistory: true, skipTransition: true });
       } else if (urlMissingRequiredRunId) {
         navigate(fallbackScreenAfterBootstrap());
       } else if (urlParams.screen === 'game-run' || missedRoundResult) {

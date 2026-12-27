@@ -42,7 +42,7 @@ async function open(page, request, { size = 'mobile', active, empty } = {}) {
   await page.setViewportSize(sizes[size]);
   await page.goto('/home?field=1');
   if (empty) {
-    // Initial auth sends unselected accounts to onboarding. Exercise Home via history.
+    // Initial auth sends unselected accounts to selection. Exercise Home via history.
     await expect(page.getByRole('heading', { name: 'Добро пожаловать, боец' })).toBeVisible();
     await page.evaluate(() => {
       history.pushState({}, '', '/home?field=1');

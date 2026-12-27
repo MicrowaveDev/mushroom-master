@@ -12,35 +12,33 @@ const saveShot = async (page, name) => {
   await assertNoHorizontalOverflow(page);
 };
 
-// --- Flow A: Onboarding ---
+// --- Flow A: First selection ---
 
-test('[Flow A] onboarding screen shows for new player without active mushroom', async ({ page, request, baseURL }) => {
+test('[Flow A] fighter selection opens directly for new player without active mushroom', async ({ page, request, baseURL }) => {
   await resetDevDb(request);
   const player = await createSession(request, { telegramId: 1001, username: 'new_player', name: 'New Player' });
-  // Do NOT select active character — this triggers onboarding
+  // Do NOT select active character — this opens selection
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
 
   await page.goto(baseURL, { waitUntil: 'networkidle' });
 
-  // Should show onboarding (no activeMushroomId in bootstrap)
-  await expect(page.locator('.onboarding-screen')).toBeVisible({ timeout: 5000 });
-  await expect(page.locator('.onboarding-step')).toHaveCount(3);
+  await expect(page.locator('.entry-pick')).toBeVisible();
+  await expect(page.locator('.onboarding-card')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/characters$/);
   const characters = await request.get('/api/characters');
   const characterJson = await characters.json();
   expect(characterJson.success).toBe(true);
-  await expect(page.locator('.onboarding-card button')).toBeVisible();
+  await expect(page.getByTestId('squad-confirm')).toBeVisible();
 
   await page.setViewportSize({ width: 375, height: 667 });
   await assertImagesLoaded(page);
-  await saveShot(page, 'onboarding-mobile.png');
+  await saveShot(page, 'first-pick-mobile.png');
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await assertImagesLoaded(page);
-  await saveShot(page, 'onboarding-desktop.png');
+  await saveShot(page, 'first-pick-desktop.png');
 
   await page.setViewportSize({ width: 375, height: 667 });
-  // Click continue → should navigate to characters screen
-  await page.locator('.onboarding-card button').click();
   await expect(page.getByTestId('squad-thalla')).toBeVisible({ timeout: 5000 });
   await expect(page.locator('.squad-row button')).toHaveCount(characterJson.data.mushrooms.length);
 });
@@ -55,7 +53,7 @@ test('[Flow A] blocked storage still allows language selection and browser login
   await expect(page.getByRole('heading', { name: 'Mycelium' })).toBeVisible();
   await page.locator('.auth-more').click();
   await page.getByRole('button', { name: 'Play in browser' }).click();
-  await expect(page.locator('.onboarding-card')).toBeVisible();
+  await expect(page.locator('.entry-pick')).toBeVisible();
 });
 
 test('unauthenticated redirect rewrites stale deep-link URL to auth', async ({ page, request, baseURL }) => {
@@ -134,14 +132,14 @@ test('[Flow A] menu logout clears the current session and returns to auth', asyn
   expect(staleSessionJson.error).toMatch(/Authentication required/i);
 });
 
-// --- Flow A Step 3: first-pick auto-start ---
+// --- Flow A Step 2: first-pick auto-start ---
 
-test('[Flow A Step 3] first mushroom pick auto-starts solo run and lands on prep', async ({ page, request, baseURL }) => {
+test('[Flow A Step 2] first mushroom pick auto-starts solo run and lands on prep', async ({ page, request, baseURL }) => {
   // A brand-new player (no activeMushroomId) who clicks a character card
   // should NOT have to discover "Start Game" on the home screen.
   // saveCharacter detects wasFirstPick=true and calls startNewGameRun('solo')
   // automatically, dropping the player directly into the prep screen.
-  // Spec: docs/user-flows.md Flow A Step 3.
+  // Spec: docs/user-flows.md Flow A Step 2.
   await resetDevDb(request);
   const player = await createSession(request, { telegramId: 1060, username: 'first_pick', name: 'First Pick' });
   // Do NOT set active-character — this is a fresh player with no mushroom.
@@ -153,11 +151,6 @@ test('[Flow A Step 3] first mushroom pick auto-starts solo run and lands on prep
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(baseURL, { waitUntil: 'networkidle' });
 
-  // Fresh player without a mushroom lands on onboarding.
-  await expect(page.locator('.onboarding-screen')).toBeVisible({ timeout: 5000 });
-
-  // Click "Continue" on onboarding → characters screen.
-  await page.locator('.onboarding-card button').click();
   await expect(page.getByTestId('squad-thalla')).toBeVisible({ timeout: 5000 });
 
   await page.route('**/api/game-run/start', async (route) => {
@@ -174,7 +167,7 @@ test('[Flow A Step 3] first mushroom pick auto-starts solo run and lands on prep
   await expect(page.locator('.squad-row button')).toHaveCount(0);
 
   // Should land on prep screen directly — NOT home — because wasFirstPick=true
-  // auto-starts a solo game run (docs/user-flows.md Flow A Step 3).
+  // auto-starts a solo game run (docs/user-flows.md Flow A Step 2).
   await page.locator('[data-testid="prep-ready"]').waitFor({ timeout: 15000 });
   await expect(page.locator('.prep-screen')).toBeVisible();
   await expect(page).toHaveURL(/\/game-run\/[^/]+$/);
@@ -182,11 +175,11 @@ test('[Flow A Step 3] first mushroom pick auto-starts solo run and lands on prep
   await expect(page.locator('.run-round-heading')).toContainText('1');
 });
 
-test('[Flow A Step 3] re-pick (existing player switching mushroom) goes to home, not prep', async ({ page, request, baseURL }) => {
+test('[Flow A Step 2] re-pick (existing player switching mushroom) goes to home, not prep', async ({ page, request, baseURL }) => {
   // An existing player switching their mushroom from the characters screen
   // should land on the home screen (not auto-start a new run). This avoids
   // clobbering an active run or confusingly auto-starting one on re-pick.
-  // Spec: docs/user-flows.md Flow A Step 3, re-pick branch.
+  // Spec: docs/user-flows.md Flow A Step 2, re-pick branch.
   await resetDevDb(request);
   const player = await createSession(request, { telegramId: 1062, username: 're_pick', name: 'Re Pick' });
   // Pre-select a mushroom so this is NOT a first pick.

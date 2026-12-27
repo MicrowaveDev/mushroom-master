@@ -47,23 +47,12 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await expect(page.getByRole('alert')).toContainText('недоступен');
   await shot(page, 'retry');
   await browser.tap();
-  const intro = page.locator('.entry .onboarding-body');
-  await expect(intro).toBeVisible();
-  await expect(page.locator('.onboarding-step')).toHaveCount(3);
+  await expect(page.getByTestId('squad-thalla')).toBeFocused();
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await shot(page, 'intro-insets');
-  expect(await page.locator('.game-application').evaluate(el =>
-    getComputedStyle(el, '::before').backgroundImage)).toContain('edge_left_forest');
-  const enter = page.locator('.onboarding-card button');
-  for (const back of ['Escape','browser','telegram']) {
-    await enter.tap();
-    await expect(page.getByTestId('squad-thalla')).toBeFocused();
-    if (back === 'Escape') await page.keyboard.press('Escape');
-    if (back === 'browser') await page.goBack();
-    if (back === 'telegram') await page.evaluate(() => window.back());
-    await expect(intro).toBeVisible();
-  }
-  await enter.tap();
+  await expect(page.locator('.onboarding-card')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.entry-pick')).toBeVisible();
+  await shot(page, 'selection-insets');
   const confirm = page.getByTestId('squad-confirm');
   await expect(page.locator('.squad-note')).toContainText('первый забег');
   for (const id of ['lomie','axilin','kirt','morra','dalamar','thalla']) {
@@ -155,7 +144,7 @@ test('[Req 15-L] Telegram code is isolated, cancellable and hands off to local b
     await expect(page.locator('.drifting-background')).toHaveAttribute('data-scene', 'a');
     await expect.poll(()=>page.evaluate(()=>!!history.state?.entryCode)).toBe(false);
   }
-  await expect(page.locator('.entry.onboarding-screen')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.entry-pick')).toBeVisible({ timeout: 10000 });
   expect(await page.evaluate(()=>localStorage.getItem('sessionKey'))).toBe(sessionKey);
 
   // An expired browser session followed by a returning Telegram player.
@@ -184,7 +173,6 @@ test('[Req 15-A, 15-L] missing roster retry, unsupported first pick and forced r
   await expect(page.locator('.entry-empty')).toBeVisible();
   await shot(page,'empty');
   await page.locator('.entry-empty button').tap();
-  await page.locator('.onboarding-card button').tap();
   await page.getByTestId('squad-kirt').tap();
   await expect(page.locator('.squad-note')).toContainText('без анимации');
   await page.getByTestId('squad-confirm').tap();
@@ -198,8 +186,8 @@ test('[Req 15-A, 15-L] missing roster retry, unsupported first pick and forced r
     await r.fulfill({json:data});
   });
   await page.goto('/onboarding?field=1');
-  await expect(page.locator('.onboarding-card')).toBeVisible();
-  await expect(page.locator('.entry.onboarding-screen')).toBeVisible();
+  await expect(page).toHaveURL(/\/characters(?:\?|$)/);
+  await expect(page.locator('.entry-pick')).toBeVisible();
 });
 
 test('[Req 15-A, 15-L] a pending bootstrap never authorizes a first pick, including cached deep links', async ({ page, request }) => {
@@ -222,8 +210,8 @@ test('[Req 15-A, 15-L] a pending bootstrap never authorizes a first pick, includ
     } finally {
       release();
     }
-    await expect(page.locator(returning ? '.entry-pick' : '.onboarding-card')).toBeVisible();
-    await expect(page.getByTestId('squad-confirm')).toHaveCount(returning ? 1 : 0);
+    await expect(page.locator('.entry-pick')).toBeVisible();
+    await expect(page.getByTestId('squad-confirm')).toHaveCount(1);
   }
   expect(starts).toEqual([]);
 });

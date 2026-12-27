@@ -41,11 +41,11 @@ async function setupGoogle(page, { enabled = true, fail = false, dev = false } =
     ` }));
 }
 
-test('[Flow A] Google browser button and session handoff reach onboarding', async ({ page, request }) => {
+test('[Flow A] Google browser button and session handoff reach first pick', async ({ page, request }) => {
   await resetDevDb(request);
   // The API tests independently cover verified Google credentials. This test
   // substitutes the external GIS provider and uses a real local session to
-  // exercise redirect HTML, localStorage, bootstrap and onboarding together.
+  // exercise redirect HTML, localStorage, bootstrap and first pick together.
   const session = await createSession(request, { telegramId: 918273, username: 'google_journey' });
   await setupGoogle(page);
   await page.route('**/api/auth/google/callback', (route) => route.fulfill({
@@ -78,10 +78,10 @@ test('[Flow A] Google browser button and session handoff reach onboarding', asyn
     });
   }
   await google.getByRole('button').click();
-  await expect(page.locator('.onboarding-card button')).toBeVisible();
+  await expect(page.locator('.entry-pick')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('sessionKey'))).toBe(session.sessionKey);
   await page.reload();
-  await expect(page.locator('.onboarding-card button')).toBeVisible();
+  await expect(page.locator('.entry-pick')).toBeVisible();
 });
 
 test('[Flow A] Google disabled and Telegram contexts hide the Google button', async ({ page }) => {

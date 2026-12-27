@@ -99,7 +99,7 @@ test('[Req 12-A] another tab changes account while a private bootstrap is pendin
   await pending;
   await tab.evaluate(key => localStorage.setItem('sessionKey',key), other.sessionKey);
   release();
-  await expect(page.locator('.onboarding-screen')).toBeVisible();
+  await expect(page.locator('.entry-pick')).toBeVisible();
   await expect(page.locator('.prep-screen, .profile-header, .auth-screen')).toHaveCount(0);
   expect(await page.evaluate(key => localStorage.getItem('sessionKey') === key, other.sessionKey)).toBe(true);
   await tab.close();
