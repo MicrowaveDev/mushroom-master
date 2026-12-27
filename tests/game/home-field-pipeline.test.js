@@ -2598,6 +2598,7 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   for (const line of prompts) {
     assert.match(line, /transparent_background: true.*3 columns by 2 rows/);
     assert.match(line, /No earrings/);
+    assert.match(line, /boot leads.*boot leads.*both idles.*planted foot under the body/);
     assert.doesNotMatch(line, /512x256|8 columns by 4 rows|32 frames|all four directions/);
   }
   assert.match(result.stdout, /six cells in this panel.*coordinator checks all 32 cells only after assembly/i);

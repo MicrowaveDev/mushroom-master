@@ -68,13 +68,14 @@ function loadQueue() {
     Object.assign(recovery, portraitInputs(item.assetId));
     recovery.portraitPrompt = [style.chibiFit, identity, recovery.portraitPrompt].join(' ');
     const views = {
-      right: 'Face screen RIGHT in profile. Left hand on the FAR side carries the lantern just ahead. Near right arm swings empty.',
-      left: 'Face screen LEFT in profile. Left hand on the NEAR side visibly grips the lantern. Far arm swings empty.',
-      down: 'Front view, walking toward us. Lantern on screen right in her left hand.',
-      up: 'Rear view, walking away. Lantern on screen left in her left hand. Back of head, no face, no visible eyes or boot-front markings.'
+      right: 'Face screen RIGHT in profile. Left hand on the FAR side carries the lantern just ahead. Near right arm swings empty. Near right boot leads with fist behind, then far heel lifts. Far left boot leads with fist forward, then near heel lifts.',
+      left: 'Face screen LEFT in profile. Left hand on the NEAR side visibly grips the lantern. Far arm swings empty. Far right boot leads with empty fist behind, then near heel lifts. Near left boot leads with empty fist forward, then far heel lifts. Keep the lantern clear of the near knee.',
+      down: 'Front view, walking toward us. Lantern on screen right in her left hand. Screen-left boot leads with empty fist back, then screen-right boot passes under the hip. Screen-right boot leads with empty fist forward, then screen-left boot passes under the hip.',
+      up: 'Rear view, walking away. Lantern on screen left in her left hand. Back of head, no face, no visible eyes or boot-front markings. Screen-right boot leads away, then screen-left sole lifts towards us. Screen-left boot leads away, then screen-right sole lifts towards us.'
     };
+    const continuity = 'Short cream wrap tunic, dark belt and trousers. Same relaxed free hand in both idles. In each passing pose put the planted foot under the body and lift the other heel beside that ankle.';
     recovery.panelPrompts = Object.fromEntries(Object.entries(views).map(([view, cue]) =>
-      [view, cue + ' ' + recovery.portraitPrompt]));
+      [view, [cue, continuity, recovery.portraitPrompt].join(' ')]));
   }
   return queue;
 }
