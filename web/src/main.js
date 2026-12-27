@@ -1,3 +1,4 @@
+import { loadArena, ReplayScreen as Arena } from './home-field/replay-layout.js';
 import { FirstPick } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
 import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
@@ -60,8 +61,6 @@ const FramedResults = defineAsyncComponent(() => import('./home-field/RecapFrame
   .then(({ RecapFrame }) => framedResults(RecapFrame))
   .catch(() => RunCompleteScreen));
 
-const loadArena = () => import('./home-field/Arena.js');
-const Arena = defineAsyncComponent(loadArena);
 const ReplayDuel = defineAsyncComponent(() => import('./components/ReplayDuel.js').then(m => m.ReplayDuel));
 const shellScreenRegistry = createScreenRegistry();
 

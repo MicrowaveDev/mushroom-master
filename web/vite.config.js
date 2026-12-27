@@ -16,6 +16,47 @@ const proxy = {
 };
 
 const pilotMode = mode => ['home-field-test', 'closed-pilot'].includes(mode);
+// The core pages barrel also exports a home page with a top-level async
+// component registration. Let the bundler drop that unused page and its imports.
+const mushroomPages = {
+  name: 'mushroom-pages',
+  enforce: 'pre',
+  resolveId: {
+    filter: { id: /^\.\.\/components\/ReplayScreen\.js$/ },
+    handler(source, importer) {
+      if (importer?.endsWith('/backpack-game-core/src/vue/pages/ReplayDetailScreen.js')) {
+        return path.join(repoRoot, 'web/src/home-field/replay-layout.js');
+      }
+    }
+  },
+  transform: {
+    filter: { id: /\/backpack-game-core\/src\/vue\/pages\/HomeScreen\.js$/ },
+    handler(code) {
+      return { code, map: null, moduleSideEffects: false };
+    }
+  }
+};
+
+// Keep the shared classes used by public pages, the preview, Journal, wallet,
+// activity feed and duel. Drop only selectors tied to retired layout elements.
+const retiredSelectors = [
+  /\.home(?![\w-])/,
+  /\.home-(?:action-|bottom-actions|character-|columns|inventory|layout|main-columns|menu-actions|picker-|player-row|portrait-|preset-|roster-|run-|sidebar-|social-|start-btn|swatch-)/,
+  /\.home-(?:add-friend|challenge-|friend-|friends-(?!empty)|leaderboard|pack-|season-(?!progress|kicker)|share-friend|wallet-(?!bundle\b|links))/,
+  /\.character-(?:grid|card\b)/,
+  /\.replay-(?:layout--result-|result-(?:overlay|sheet|hero|kicker|summary)|sheet-)/
+];
+const retired = selector => retiredSelectors.some(pattern => pattern.test(selector));
+const mushroomStyles = {
+  postcssPlugin: 'mushroom-styles',
+  Rule(rule) {
+    if (!retired(rule.selector)) return;
+    const keep = rule.selectors.filter(selector => !retired(selector));
+    if (keep.length) rule.selectors = keep;
+    else rule.remove();
+  }
+};
+
 const woodlandType = {
   name: 'woodland-type',
   transformIndexHtml: {
@@ -52,7 +93,8 @@ function fieldAssets(pilot) {
 }
 
 export default defineConfig(({ mode, command }) => ({
-  plugins: [woodlandType,
+  css: { postcss: { plugins: [mushroomStyles] } },
+  plugins: [mushroomPages, woodlandType,
     command === 'build' && fieldAssets(pilotMode(mode)),
     command === 'build' && pilotMode(mode) && pilotAtlas(mode === 'closed-pilot')],
   root: path.resolve(repoRoot, 'web'),
