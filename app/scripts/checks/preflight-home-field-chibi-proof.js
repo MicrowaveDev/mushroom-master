@@ -180,8 +180,6 @@ function main() {
   const queueGate = readQueueGate();
   const methodGateStatus = queueGate.methodGate?.status || '';
   const builtinMethodGateBlocked = /blocked|exhausted/i.test(methodGateStatus);
-  const sourceGateStatus = queueGate.sourceGate?.status || '';
-  const localSourceGateBlocked = /blocked|exhausted|failed/i.test(sourceGateStatus);
   const codexHome = effectiveEnv.CODEX_HOME || path.join(effectiveEnv.HOME || '', '.codex');
   const cliPath = path.join(codexHome, 'skills/.system/imagegen/scripts/image_gen.py');
   const hasCli = fileExists(cliPath);
@@ -207,18 +205,17 @@ function main() {
   const exhaustedRepairSourceSha256s = new Set(exhaustedRepairSources
     .flatMap((source) => [source.sourceSha256, source.candidateSha256])
     .filter(Boolean));
-  const blockedLocalSourceInputs = localInputInfos.filter((info) => (
-    localSourceGateBlocked &&
-    info.sha256 &&
-    queueGate.sourceGate?.sourceSha256 &&
-    info.sha256 === queueGate.sourceGate.sourceSha256
-  ));
+  // Match the supplied bytes even if a failed attempt never reached staging.
+  const blockedGate = [queueGate.sourceGate, ...(queueGate.sourceGate?.additionalFailures || [])]
+    .find(gate => gate?.sourceSha256 && /blocked|exhausted|failed/i.test(gate.status) &&
+      localInputInfos.some(info => info.sha256 === gate.sourceSha256));
+  const sourceGate = blockedGate || queueGate.sourceGate;
   const exhaustedRepairLocalSourceInputs = localInputInfos.filter((info) => (
     info.sha256 &&
     exhaustedRepairSourceSha256s.has(info.sha256)
   ));
   const completeLocalStateSheetInputs = localInputInfos.filter((info) => info.complete);
-  const localSourceGateBlocksInput = blockedLocalSourceInputs.length > 0;
+  const localSourceGateBlocksInput = Boolean(blockedGate);
   const localSourceGateBlocksExhaustedRepair = exhaustedRepairLocalSourceInputs.length > 0;
   const ok = (localSourceGateBlocksInput || localSourceGateBlocksExhaustedRepair)
     ? false
@@ -291,7 +288,7 @@ function main() {
       if (queueGate.methodGate.stopIf) console.log(`- stop if: ${queueGate.methodGate.stopIf}`);
     }
   }
-  if (queueGate.sourceGate || queueGate.error) {
+  if (sourceGate || queueGate.error) {
     console.log('');
     console.log('Queue local-source gate:');
     console.log(`- source: ${queueGate.queuePath}`);
@@ -299,14 +296,14 @@ function main() {
       console.log(`- read error: ${queueGate.error}`);
     } else {
       console.log(`- queue status: ${queueGate.itemStatus || 'not set'}`);
-      console.log(`- rollout: ${queueGate.sourceGate?.rollout || 'not set'}`);
-      console.log(`- status: ${sourceGateStatus || 'not set'}`);
+      console.log(`- rollout: ${sourceGate?.rollout || 'not set'}`);
+      console.log(`- status: ${sourceGate?.status || 'not set'}`);
       console.log(`- current --source hash blocked: ${localSourceGateBlocksInput ? 'yes' : 'no'}`);
       console.log(`- current --source exhausted repair: ${localSourceGateBlocksExhaustedRepair ? 'yes' : 'no'}`);
-      if (queueGate.sourceGate?.sourceSha256) console.log(`- blocked source sha256: ${queueGate.sourceGate.sourceSha256}`);
-      if (queueGate.sourceGate?.referenceProxySha256) console.log(`- failed reference proxy sha256: ${queueGate.sourceGate.referenceProxySha256}`);
-      if (queueGate.sourceGate?.failedCommand) console.log(`- failed command: ${queueGate.sourceGate.failedCommand}`);
-      if (queueGate.sourceGate?.action) console.log(`- action: ${queueGate.sourceGate.action}`);
+      if (sourceGate?.sourceSha256) console.log(`- blocked source sha256: ${sourceGate.sourceSha256}`);
+      if (sourceGate?.referenceProxySha256) console.log(`- failed reference proxy sha256: ${sourceGate.referenceProxySha256}`);
+      if (sourceGate?.failedCommand) console.log(`- failed command: ${sourceGate.failedCommand}`);
+      if (sourceGate?.action) console.log(`- action: ${sourceGate.action}`);
       if (exhaustedRepairSources.length > 0) {
         console.log('- exhausted repair sources:');
         for (const source of exhaustedRepairSources) {
@@ -328,11 +325,11 @@ function main() {
         : 'Preflight failed: supplied --source PNG matches a queue-recorded failed local-source hash.');
       console.error('');
       console.error('Do not archive, stage, split, produce, validate, evidence, preview, record a verdict, run imagegen, or overwrite app-facing PNGs for this source hash.');
-      if (queueGate.sourceGate?.sourceSha256) {
-        console.error(`Blocked source sha256: ${queueGate.sourceGate.sourceSha256}`);
+      if (sourceGate?.sourceSha256) {
+        console.error(`Blocked source sha256: ${sourceGate.sourceSha256}`);
       }
-      if (queueGate.sourceGate?.referenceProxySha256) {
-        console.error(`Failed reference proxy sha256: ${queueGate.sourceGate.referenceProxySha256}`);
+      if (sourceGate?.referenceProxySha256) {
+        console.error(`Failed reference proxy sha256: ${sourceGate.referenceProxySha256}`);
       }
       if (localSourceGateBlocksExhaustedRepair) {
         for (const source of exhaustedRepairLocalSourceInputs) {

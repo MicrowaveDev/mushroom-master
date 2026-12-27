@@ -257,7 +257,37 @@
           "exactColorsAtLeastMinorThreshold": 98,
           "coarseStep32SignificantBins": 57
         },
-        "action": "Do not rerun this exact supplied source hash as a production-ready path. Replace it with a new authored paletted complete 8x4 local source outside docs/reference. Use a dedicated palette-cleanup/repair method only as secondary evidence-backed candidate repair with manifest evidence and visual gates."
+        "action": "Do not rerun this exact supplied source hash as a production-ready path. Replace it with a new authored paletted complete 8x4 local source outside docs/reference. Use a dedicated palette-cleanup/repair method only as secondary evidence-backed candidate repair with manifest evidence and visual gates.",
+        "additionalFailures": [
+          {
+            "rollout": "codex-01a2b4bd-032b-7c83-8df5-b109b0f474b4",
+            "status": "blocked_state_sheet_grid",
+            "sourcePath": ".agent/home-field-workspace/refine-wave/extend/thalla/source.png",
+            "sourceSha256": "5885c3a14b477c2b91d70346f1970bd0638fbc0d8addf122f7baede87664c8be",
+            "failedCommand": "npm run game:home-field:preflight-chibi-proof -- --source=.agent/home-field-workspace/refine-wave/extend/thalla/source.png",
+            "evidence": {
+              "width": 1774,
+              "height": 887,
+              "cellSize": 221.75,
+              "roundedCellsTouchingEdgeAtAlpha127": 7
+            },
+            "action": "Use a fresh authored 8x4 sheet with integer square cells of at least 64px and clear padding. Do not resize this rejected input to bypass preflight."
+          },
+          {
+            "rollout": "codex-01a2b4bd-032b-7c83-8df5-b109b0f474b4",
+            "status": "blocked_state_sheet_grid",
+            "sourcePath": ".agent/home-field-workspace/supplied/thalla_recovery_40342e7d-acf0-4012-8070-46380af285cb.png",
+            "sourceSha256": "3ac1cb8182bb9f98a2f8ba7fcca9b615fc614feebb1fe0802bba9834179c46ec",
+            "failedCommand": "npm run game:home-field:preflight-chibi-proof -- --source=.agent/home-field-workspace/supplied/thalla_recovery_40342e7d-acf0-4012-8070-46380af285cb.png",
+            "evidence": {
+              "width": 1774,
+              "height": 887,
+              "cellSize": 221.75,
+              "roundedCellsTouchingEdgeAtAlpha127": 0
+            },
+            "action": "Use a fresh authored 8x4 sheet with integer square cells of at least 64px and clear padding. Do not resize this rejected input to bypass preflight."
+          }
+        ]
       },
       "styleReferences": [
         {

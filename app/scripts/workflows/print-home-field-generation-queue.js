@@ -587,6 +587,13 @@ function printLocalSourceMode(item) {
       console.log(`    palette evidence: significant exact ${evidence.exactColorsAtLeastSignificantThreshold ?? '<missing>'}/${evidence.targetMaxSignificantExactColors ?? '<missing>'}, minor ${evidence.exactColorsAtLeastMinorThreshold ?? '<missing>'}, coarse32 significant ${evidence.coarseStep32SignificantBins ?? '<missing>'}`);
     }
     if (sourceGate.action) console.log(`    action: ${sourceGate.action}`);
+    for (const failure of sourceGate.additionalFailures || []) {
+      console.log(`    ${failure.status} · source sha256: ${failure.sourceSha256}`);
+      console.log(`      rollout: ${failure.rollout}`);
+      console.log(`      failed command: ${failure.failedCommand}`);
+      console.log(`      evidence: ${JSON.stringify(failure.evidence)}`);
+      console.log(`      action: ${failure.action}`);
+    }
   }
   console.log('');
 }
