@@ -582,6 +582,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
         });
         expect(pose.slice(0,2)).toEqual({wind:['25%','0%'],contact:['50%','75%'],
           recoil:['50%','100%'],return:['0%','0%']}[frame]);
+        await expect(scene.locator('.arena-loss span')).toHaveCSS('opacity',frame==='wind' ? '0' : '1');
         if(frame==='contact') expect(pose[2]).toBeLessThan(80);
         if(frame==='return') expect(pose[2]).toBeGreaterThan(150);
         await shot(page,'duel-'+frame);
@@ -593,6 +594,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
       await expect(scene).toHaveAttribute('data-motion','still');
       await expect(stage).toHaveAttribute('data-replay-index','2');
       await expect(scene.locator('.arena-loss')).toHaveText('−3');
+      await expect(scene.locator('.arena-loss span')).toHaveCSS('opacity','1');
       await shot(page,'duel-paused');
       await expect(actor).toHaveCSS('animation-name','none');
       await line.press('Space');

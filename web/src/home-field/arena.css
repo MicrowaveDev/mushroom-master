@@ -686,6 +686,8 @@ dialog.arena-panel {
 @media (prefers-reduced-motion: no-preference) {
   .arena-scene:not([data-motion=still]) [data-action=attack] .arena-actor { animation: arena-lunge var(--duration) both; }
   .arena-scene:not([data-motion=still]) :is([data-action=guard],[data-action=recoil]) .arena-actor { animation: arena-react var(--duration) both; }
+  /* Keep the quick summary readable, but wait for contact during a full swing. */
+  .arena-scene[data-motion=full] .arena-loss span { --wind-opacity: 0; }
   .arena-scene:not([data-motion=still]) .arena-loss span { animation: arena-damage var(--duration) both; }
   .arena-scene[data-motion=full] [data-action=attack] .arena-sprite { animation: arena-poses var(--duration) steps(1) both; }
   .arena-scene[data-motion=full] [data-action=guard] .arena-sprite { animation: arena-defend var(--duration) steps(1) both; }
@@ -728,7 +730,8 @@ dialog.arena-panel {
   55% { transform: translateX(calc(var(--dir) * -10%)); filter: brightness(1.3); }
 }
 @keyframes arena-damage {
-  0%, 38% { opacity: .6; }
+  0%, 33% { opacity: var(--wind-opacity, .6); }
+  40% { opacity: 1; }
   48% { transform: scale(1.14); opacity: 1; }
   75%, 100% { transform: scale(1); }
 }
