@@ -1,4 +1,4 @@
-import { fieldMode, playground } from '../home-field/eligibility.js';
+import { playground } from '../home-field/eligibility.js';
 import { createMushroomGameApiClient, parseStartParams } from '../api.js';
 import { projectLoadoutItems } from './loadout-projection.js';
 import { useTelegramWebApp } from './useTelegramWebApp.js';
@@ -101,7 +101,6 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     if (ownsSession(state.sessionKey)) localStorage.removeItem('sessionKey');
     state.bootstrapFailed = false;
     state.bootstrapReady = false;
-    state.classicHome = false;
     state.abandonConfirmOpen = false;
     state.sessionKey = '';
     state.bootstrap = null;
@@ -303,8 +302,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       const lastRound = run?.rounds?.length ? run.rounds[run.rounds.length - 1] : null;
       const missedRoundResult = isReconnecting && run && run.mode === 'challenge' && lastRound &&
         lastRound.roundNumber === run.currentRound - 1 && lastRound.battleId &&
-        !state.gameRunResult && !(fieldMode(state.bootstrap) === 'field' && !state.classicHome &&
-          sessionStorage.getItem('seenRound:' + state.bootstrap.player.id) === lastRound.battleId);
+        !state.gameRunResult && sessionStorage.getItem('seenRound:' + state.bootstrap.player.id) !== lastRound.battleId;
 
       // Store missed battle for main.js to pick up after bootstrap
       state.pendingReconnectBattleId = missedRoundResult ? lastRound.battleId : null;
@@ -327,8 +325,8 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       }
 
       const requestedScreen = urlParams.screen || state.screen;
-      const emptyPilot = requestedScreen === 'home' && !playground && fieldMode(state.bootstrap) === 'field';
-      if (!state.bootstrap.activeMushroomId && !emptyPilot && !AUTHENTICATED_NO_CHARACTER_SCREENS.has(requestedScreen)) {
+      const emptyHome = requestedScreen === 'home' && !playground;
+      if (!state.bootstrap.activeMushroomId && !emptyHome && !AUTHENTICATED_NO_CHARACTER_SCREENS.has(requestedScreen)) {
         navigate('onboarding');
       } else if (urlMissingRequiredRunId) {
         navigate(fallbackScreenAfterBootstrap());
@@ -506,7 +504,6 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     state.loading = false;
     state.showLoading = true;
     state.bootstrapReady = false;
-    state.classicHome = false;
     navigate('auth', {}, { replaceHistory: true });
   }
 

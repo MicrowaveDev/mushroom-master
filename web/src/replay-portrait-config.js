@@ -62,7 +62,7 @@ export function replayPortraitConfig(mushroomId, portraitId = 'default') {
   return characterConfig[portraitId] || characterConfig.default || defaultReplayPortraitConfig;
 }
 
-// The tall arena crop exposes more of the photo above each doll than Classic.
+// The tall arena crop exposes more of the photo above each doll than the compact viewer.
 // Positions are percentages of the 3:4 image, including the head band.
 const arenaPortraits = {
   'thalla:1': { top: '58%', faceBottom: 47 },

@@ -3,14 +3,14 @@ import { baseCopy } from './base/copy.js';
 import { FieldWindow, illustrations } from './FieldWindow.js';
 import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-view-model';
 import { arenaIntent, arenaState } from './ui/arena.js';
-import { fallback, fieldSheet } from './eligibility.js';
+import { fallback, fieldMode, fieldSheet } from './eligibility.js';
 
 export const HomeField = {
   name: 'HomeField',
   components: { FieldWindow },
   notificationIcon: illustrations.notifications,
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
-  emits: ['classic', 'picker', 'base', 'remount'],
+  emits: ['base', 'remount'],
   provide() {
     return { updateBell: this.updateBell, estateShop: () => this.canEdit && this.shop?.offer && this.shop };
   },
@@ -22,9 +22,10 @@ export const HomeField = {
     return {
       incoming: 0, shop: null, fitting: false, firstLantern: false, skipping: false, skipResult: '',
       houseCue: null, bookIcon: illustrations.profile, expanded: false, editor: null, editing: false, bounds: {}, learned, progressKey: key, cue: null, touch: matchMedia('(pointer: coarse)').matches,
-      field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
+      staticReason: '', checked: false, portraitFailed: false, field: null, ready: false, targets: [], drawer: '', pending: false, failed: false };
   },
   computed: {
+    checkAvailability() { return this.staticReason === 'static' || this.staticReason === 'forced'; },
     offerLantern() {
       return this.ready && this.canEdit && this.learned && !this.arena.run &&
         !this.state.bootstrap.homeBase.introduced && !this.editing && !this.drawer && !this.busy;
@@ -68,6 +69,96 @@ export const HomeField = {
     heroId() { this.failed = false; }
   },
   methods: {
+    async drawField() {
+      if (this.controller && !this.staticReason) return;
+      const previous = this.staticReason;
+      this.checked = !!previous;
+      this.staticReason = '';
+      const host = this.$refs.stage;
+      const controller = this.controller = new AbortController();
+      const { signal } = controller;
+      const deadline = performance.now() + 5000;
+      const fail = reason => {
+        if (signal.aborted) return;
+        controller.abort();
+        if (!this.ready && performance.now() >= deadline) reason = 'timeout';
+        if (reason !== 'static') fallback(reason);
+        if (this.editing) {
+          this.editing = this.fitting = false;
+          this.actions.setWindowOpen(false);
+        }
+        clearTimeout(this.timer);
+        this.staticReason = reason;
+        this.unsubscribe?.();
+        this.unsubscribe = null;
+        this.field?.dispose();
+        this.field = null;
+        host.replaceChildren();
+        this.ready = this.expanded = false;
+        this.editor = this.shop = this.cue = this.houseCue = null;
+        this.targets = [];
+        if (previous) this.$nextTick(() => {
+          if (!this.drawer && document.activeElement === document.body) this.$refs.retry?.focus();
+        });
+      };
+      this.timer = setTimeout(() => fail('timeout'), 5000);
+      const expired = () => {
+        if (performance.now() >= deadline) fail('timeout');
+        return signal.aborted;
+      };
+      let reason = 'atlas';
+      try {
+        const bootstrap = this.state.bootstrap;
+        let config = this.rendererConfig ?? bootstrap.homeField;
+        if (['schema', 'forced', 'static'].includes(previous)) {
+          // Refresh only the renderer configuration. Never reapply a run snapshot.
+          const fresh = await createMushroomGameApiClient(this.state.sessionKey).getRoute('bootstrap', {}, { signal });
+          if (expired()) return;
+          config = this.rendererConfig = fresh.homeField;
+        }
+        const mode = fieldMode({ ...bootstrap, homeField: config });
+        if (mode !== 'field') return fail(mode);
+        reason = 'webgl';
+        // Phaser itself probes 2D contexts during module evaluation.
+        if (!document.createElement('canvas').getContext('2d')) return fail(reason);
+        reason = 'atlas';
+        const scene = await import('./mountField.js');
+        if (expired()) return;
+        this.editor = scene;
+        const expanded = this.expanded = this.wantsEstate;
+        const assets = await scene.prepareField(config, this.heroId, fieldSheet(this.state.bootstrap), signal, expanded);
+        if (expired()) return;
+        if (import.meta.env.MODE === 'home-field-test' && assets.art && window.estateShop) {
+          const { createShop } = await import('./base/shop.js');
+          if (expired()) return;
+          this.shop = createShop(this);
+        }
+        reason = 'webgl';
+        const vm = this;
+        this.field = scene.mountField(host, function ready() {
+          if (expired()) return;
+          clearTimeout(vm.timer);
+          this.on('field-entry', vm.entry);
+          this.on('field-house', vm.visitHouse);
+          this.on('field-walked', vm.walked);
+          vm.unsubscribe = () => {
+            this.off('field-entry', vm.entry);
+            this.off('field-house', vm.visitHouse);
+            this.off('field-walked', vm.walked);
+          };
+          if (vm.canEdit) vm.field.apply(vm.state.bootstrap.homeBase.placements);
+          host.querySelector('canvas')?.addEventListener('webglcontextlost', () => fail('webgl'), { once: true, signal });
+          vm.ready = true;
+          if (vm.drawer) vm.field.cover(true);
+        }, (targets, cue, houseCue) => {
+          this.houseCue = houseCue;
+          this.targets = targets;
+          this.cue = cue;
+        }, () => this.heroId, assets, fail, bounds => { this.bounds = bounds; });
+      } catch (error) {
+        fail(error?.reason === 'schema' ? 'schema' : reason);
+      }
+    },
     updateBell(inbox) {
       this.incoming = inbox.invitations.filter(item => item.incoming).length;
     },
@@ -171,7 +262,7 @@ export const HomeField = {
         return this.openDrawer('journey', origin);
       }
       if (gate !== 'arena') return;
-      if (!this.hero) return this.$emit('picker');
+      if (!this.hero) return this.openDrawer('squad', origin);
       const heroId = this.heroId;
       // Take the lock before invoking an injected action, including synchronous mocks.
       this.pending = true;
@@ -198,61 +289,7 @@ export const HomeField = {
     window.addEventListener('keydown', this.keyboard, true);
     this.readBell();
     document.addEventListener('visibilitychange', this.readBell);
-    const host = this.$refs.stage;
-    const controller = this.controller = new AbortController();
-    const { signal } = controller;
-    const deadline = performance.now() + 5000;
-    const fail = reason => {
-      if (signal.aborted) return;
-      controller.abort();
-      fallback(performance.now() >= deadline ? 'timeout' : reason);
-      this.$emit('classic');
-    };
-    this.timer = setTimeout(() => fail('timeout'), 5000);
-    const expired = () => {
-      if (performance.now() >= deadline) fail('timeout');
-      return signal.aborted;
-    };
-    let reason = 'webgl';
-    try {
-      // Phaser itself probes 2D contexts during module evaluation.
-      if (!document.createElement('canvas').getContext('2d')) return fail(reason);
-      reason = 'atlas';
-      const scene = await import('./mountField.js');
-      if (expired()) return;
-      this.editor = scene;
-      const expanded = this.expanded = this.wantsEstate;
-      const assets = await scene.prepareField(this.state.bootstrap.homeField, this.heroId, fieldSheet(this.state.bootstrap), signal, expanded);
-      if (expired()) return;
-      if (import.meta.env.MODE === 'home-field-test' && assets.art && window.estateShop) {
-        const { createShop } = await import('./base/shop.js');
-        if (expired()) return;
-        this.shop = createShop(this);
-      }
-      reason = 'webgl';
-      const vm = this;
-      this.field = scene.mountField(host, function ready() {
-        if (expired()) return;
-        clearTimeout(vm.timer);
-        this.on('field-entry', vm.entry);
-        this.on('field-house', vm.visitHouse);
-        this.on('field-walked', vm.walked);
-        vm.unsubscribe = () => {
-          this.off('field-entry', vm.entry);
-          this.off('field-house', vm.visitHouse);
-          this.off('field-walked', vm.walked);
-        };
-        if (vm.canEdit) vm.field.apply(vm.state.bootstrap.homeBase.placements);
-        vm.ready = true;
-        if (vm.drawer) vm.field.cover(true);
-      }, (targets, cue, houseCue) => {
-        this.houseCue = houseCue;
-        this.targets = targets;
-        this.cue = cue;
-      }, () => this.heroId, assets, fail, bounds => { this.bounds = bounds; });
-    } catch (error) {
-      fail(error?.reason || reason);
-    }
+    this.drawField();
   },
   beforeUnmount() {
     if (this.editing) this.actions.setWindowOpen(false);
@@ -272,7 +309,7 @@ export const HomeField = {
   template: `
     <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
       <div class="field-window" :inert="editing" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-empty': !hero }">
-        <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
+        <div ref="stage" :data-testid="staticReason ? 'field-static' : 'home-field-stage'" :aria-busy="!ready && !staticReason" style="height:100%"></div>
         <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
           :style="{ left: houseCue.x + 'px', top: houseCue.y + 'px' }">
         <template v-if="!editing && ready && hero && cue && !learned && !busy && !drawer">
@@ -293,7 +330,7 @@ export const HomeField = {
           </span>
           <span v-else :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">{{ gate.id === 'journey' ? journey : t.fieldArena }}</span>
         </button>
-        <span v-if="!ready" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
+        <span v-if="!ready && !staticReason" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
       <div class="field-hud" :inert="editing" :style="{ opacity: editing ? 0 : null }">
         <div v-if="offerLantern" class="base-invite" data-testid="base-invite" role="group" :aria-label="copy.first">
@@ -302,7 +339,7 @@ export const HomeField = {
             <span aria-live="polite">{{ skipLabel }}</span>
           </button>
         </div>
-        <div class="field-utilities">
+        <div class="field-utilities" :data-position="state.mobileHomeActionsMode">
           <button ref="notifications" class="field-menu field-bell" data-testid="field-notifications"
             aria-controls="field-panel" aria-haspopup="dialog" :aria-label="incoming ? t.notifications + ' · ' + t.pendingChallenge : t.notifications"
             :aria-expanded="drawer === 'notifications'" :disabled="busy" @click="openDrawer('notifications')">
@@ -317,7 +354,19 @@ export const HomeField = {
             </svg>
           </button>
         </div>
-        <div class="field-play" data-testid="field-play"></div>
+        <div class="field-play" data-testid="field-play">
+          <template v-if="staticReason">
+            <img v-if="hero?.imagePath && !portraitFailed" class="static-fighter" alt=""
+              :src="stats.activePortraitUrl || hero.imagePath"
+              :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }"
+              @error="portraitFailed = true">
+            <div class="field-recovery">
+              <span v-if="checked" role="status">{{ t.fieldStill }}</span>
+              <button ref="retry" type="button" data-testid="field-retry" :disabled="busy" @click="drawField">{{ checkAvailability ? t.fieldCheckAnimation : t.homeFieldOpen }}</button>
+              <button type="button" data-testid="gate-journey" :disabled="busy" @click="activate('journey', $event.currentTarget)">{{ journey }}</button>
+            </div>
+          </template>
+        </div>
         <div class="field-dock">
           <div class="field-info">
             <button ref="squad" data-testid="field-squad" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
@@ -356,7 +405,7 @@ export const HomeField = {
         :get-artifact="getArtifact" :resolve-wallet-surface="resolveWalletSurface" :state="state" :t="t" :get-mushroom="getMushroom"
         :portrait-position="portraitPosition" :stats="stats"
         :status="hero ? (arena.run ? t.round + ' ' + (arena.run.currentRound || 1) : t.fieldNew) : t.homeArenaPickMushroom"
-        @cover="cover" @rustle="field?.journey()" @classic="$emit('classic')" />
+        @cover="cover" @rustle="field?.journey()" />
     </section>
   `
 };

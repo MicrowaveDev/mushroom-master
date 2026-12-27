@@ -10,7 +10,7 @@ export const ShopZone = {
   name: 'ShopZone',
   components: { ArtifactGridBoard, CoreShopZone },
   props: [
-    'workshop', 'state', 't', 'runRefreshCost', 'getArtifact',
+    'state', 't', 'runRefreshCost', 'getArtifact',
     'getArtifactPrice', 'preferredOrientation', 'formatArtifactBonus',
     'fusionCandidateShopArtifactIds'
   ],
@@ -26,7 +26,7 @@ export const ShopZone = {
       }).map((row) => ({
         ...row,
         // The shared tag appends a single fixed suffix. Format variable plurals here.
-        slotCount: this.workshop && row.isBag ? this.slotLabel(row.slotCount) : row.slotCount,
+        slotCount: row.isBag ? this.slotLabel(row.slotCount) : row.slotCount,
         unavailable: row.unavailable || !!this.state.actionInFlight,
         name: this.artifactName(row.artifact),
         description: this.artifactDescription(row.artifact)
@@ -36,10 +36,10 @@ export const ShopZone = {
       return {
         title: this.t?.shop,
         refresh: this.t?.refreshShop,
-        refreshPricePrefix: this.workshop ? '' : '\uD83E\uDE99',
-        pricePrefix: this.workshop ? '' : '\uD83E\uDE99 ',
+        refreshPricePrefix: '',
+        pricePrefix: '',
         characterItem: this.t?.characterItem,
-        bagSlots: this.workshop ? '' : this.t?.bagSlots
+        bagSlots: ''
       };
     },
     refreshDisabled() {
@@ -107,7 +107,7 @@ export const ShopZone = {
       const artifactId = row?.artifactId || row;
       const orientation = this.previewOrientation(row);
       return {
-        ...(this.workshop && { 'aria-label': this.offerLabel(row) }),
+        'aria-label': this.offerLabel(row),
         'data-artifact-id': artifactId,
         'data-fusion-candidate': this.isFusionCandidate(artifactId) ? 'true' : null,
         'data-artifact-width': orientation.width,
@@ -131,7 +131,7 @@ export const ShopZone = {
       <template #visual="{ row }">
         <artifact-grid-board
           class="shop-item-visual"
-          :style="workshop ? { '--span': Math.max(row.previewOrientation.width, row.previewOrientation.height) } : null"
+          :style="{ '--span': Math.max(row.previewOrientation.width, row.previewOrientation.height) }"
           variant="catalog"
           :columns="row.previewOrientation.width"
           :rows="row.previewOrientation.height"

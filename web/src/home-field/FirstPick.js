@@ -20,7 +20,7 @@ export const FirstPick = {
   template: `
     <section class="entry entry-pick panel field-panel" data-page="squad" @keydown.esc.prevent="back">
       <h2>{{ t.entryPick }}</h2>
-      <field-squad :first-pick="true" :page="{ name: 'squad' }" :state="state" :t="t" :actions="actions" @back="back"/>
+      <field-squad :standalone="true" :page="{ name: 'squad' }" :state="state" :t="t" :actions="actions" @back="back"/>
     </section>
   `
 };

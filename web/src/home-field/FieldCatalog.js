@@ -1,4 +1,4 @@
-import { skinOpensClassic } from './eligibility.js';
+import { usesStaticMeadow } from './eligibility.js';
 import { squadCopy } from './squad-copy.js';
 import { skinName } from './skin-name.js';
 import { FrameFitting } from './FrameFitting.js';
@@ -37,8 +37,8 @@ export const FieldCatalog = {
       return delta > 0 ? this.labels.short + ' ' + framePrice(delta, this.lang) : '';
     },
     skinWarning() {
-      return this.canEquip && skinOpensClassic(this.state.bootstrap, this.hero.id, this.selected.id)
-        ? squadCopy[this.lang].skinClassic : '';
+      return this.canEquip && usesStaticMeadow(this.state.bootstrap, this.hero.id, this.selected.id)
+        ? squadCopy[this.lang].skinStatic : '';
     },
     canEquip() { return this.selected?.unlocked && this.selected.id !== this.equipped; },
     frameTitle() { return frameCopy[this.lang].title; },

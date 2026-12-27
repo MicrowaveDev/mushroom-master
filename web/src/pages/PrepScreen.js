@@ -14,7 +14,7 @@ import { FusionReveal } from '../components/prep/FusionReveal.js';
 export const PrepScreen = {
   name: 'PrepScreen',
   props: [
-    'tutorialStep', 'workshop', 'windowReady', 'hasFusionCandidates', 'state', 't', 'interaction', 'storageItems', 'builderTotals',
+    'tutorialStep', 'windowReady', 'hasFusionCandidates', 'state', 't', 'interaction', 'storageItems', 'builderTotals',
     'renderArtifactFigure', 'getArtifact', 'formatArtifactBonus',
     'preferredOrientation', 'getArtifactPrice', 'effectiveRows', 'placementPreviewAt',
     'fusionIngredientRowIds', 'fusionCandidateRowIds', 'fusionCandidateShopArtifactIds'
@@ -41,20 +41,19 @@ export const PrepScreen = {
   },
   data: () => ({ illustrations, menuOpen: false, expanded: false, atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false }),
   mounted() {
-    if (!this.workshop) return;
     this.storageResize = new ResizeObserver(this.updateStorageEdges);
     this.storageResize.observe(this.$refs.storage.$el);
     this.updateStorageEdges();
   },
   beforeUnmount() { this.storageResize?.disconnect(); },
   watch: {
-    'storageItems.length'() { if (this.workshop) this.$nextTick(this.updateStorageEdges); },
+    'storageItems.length'() { this.$nextTick(this.updateStorageEdges); },
     'state.actionInFlight'(busy) {
       if (busy || !this.purchase) return;
       const { artifactId, previous } = this.purchase;
       this.purchase = null;
       const item = this.storageItems.find(row => row.id === artifactId && !previous.has(row.rowId));
-      if (!this.workshop || !item || !this.interaction.select(item.rowId)) return;
+      if (!item || !this.interaction.select(item.rowId)) return;
       // Same selection as Move in the shared controller. No second transaction.
       this.interaction.state.contextMenuOpen = false;
       this.placingId = String(item.rowId);
@@ -89,7 +88,7 @@ export const PrepScreen = {
       this.interaction.state.preview = null;
     },
     buy(artifactId) {
-      if (this.workshop && !this.state.actionInFlight) {
+      if (!this.state.actionInFlight) {
         this.purchase = { artifactId, previous: new Set(this.storageItems.map(row => row.rowId)) };
       }
       this.$emit('buy-run-item', artifactId);
@@ -107,7 +106,7 @@ export const PrepScreen = {
     },
     // The shared menu cycles through all enabled actions, including hidden ones.
     skipStorageAction(event) {
-      if (!this.workshop || !this.selectedStorageItem) return;
+      if (!this.selectedStorageItem) return;
       const id = event.target.dataset.testid;
       const down = event.key === 'ArrowDown' && id === 'backpack-rotate';
       const up = event.key === 'ArrowUp' && id === 'backpack-auto-place';
@@ -124,7 +123,7 @@ export const PrepScreen = {
     }
   },
   computed: {
-    emptyShop() { return this.workshop && !this.state.gameRunShopOffer?.length; },
+    emptyShop() { return !this.state.gameRunShopOffer?.length; },
     emptyShopHint() {
       const refresh = this.state.gameRun.player.coins >= this.runRefreshCost;
       if (this.state.lang === 'ru') return refresh ? 'Товары закончились. Обнови магазин.' : 'Товары закончились. Не хватает монет на обновление.';
@@ -163,14 +162,14 @@ export const PrepScreen = {
   },
   template: `
     <core-prep-screen
-      :root-class="['prep-screen', 'mushroom-prep-screen', { workshop, 'in-stock': workshop && selectedStorageItem, 'recover-stock': workshop && !selectedStorageItem && ['place_artifact','place_bag'].includes(tutorialStep?.id), 'learning-loadout': workshop && (placingId || ['buy_first_item','place_artifact','place_bag'].includes(tutorialStep?.id)), 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
+      :root-class="['prep-screen', 'mushroom-prep-screen', 'workshop', { 'in-stock': selectedStorageItem, 'recover-stock': !selectedStorageItem && ['place_artifact','place_bag'].includes(tutorialStep?.id), 'learning-loadout': (placingId || ['buy_first_item','place_artifact','place_bag'].includes(tutorialStep?.id)), 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
       :ready="!!state.bootstrapReady"
       :round-label="t.round"
       :round-number="state.gameRun.currentRound"
       :show-reconnecting="state.gameRun.mode === 'challenge' && state.sseConnected === false"
       :reconnecting-text="t.reconnecting"
     >
-      <template v-if="workshop" #heading>
+      <template #heading>
         <div class="workshop-title">
           <h2>{{ t.workshop }}</h2>
           <workshop-menu @visibility="menuOpen = $event" :t="t" :window-ready="windowReady" :busy="state.actionInFlight"
@@ -179,15 +178,15 @@ export const PrepScreen = {
         <strong class="run-round-heading">{{ t.prepareRound }}&nbsp;{{ state.gameRun.currentRound }}</strong>
       </template>
       <template #hud>
-        <run-hud :workshop="workshop" :state="state" :t="t" :interaction="interaction" />
+        <run-hud :state="state" :t="t" :interaction="interaction" />
       </template>
 
       <template #loadout>
-        <div v-if="workshop && storageItems.length > 1" class="storage-scroll" data-backpack-context-action>
+        <div v-if="storageItems.length > 1" class="storage-scroll" data-backpack-context-action>
           <button data-testid="storage-prev" :aria-disabled="atStart" :aria-label="t.storagePrev" @click="scrollStorage(-1)">‹</button>
           <button data-testid="storage-next" :aria-disabled="atEnd" :aria-label="t.storageNext" @click="scrollStorage(1)">›</button>
         </div>
-        <storage-zone ref="storage" @scroll.capture="updateStorageEdges" :workshop="workshop"
+        <storage-zone ref="storage" @scroll.capture="updateStorageEdges"
           :interaction="interaction"
           :state="state"
           :t="t"
@@ -203,7 +202,7 @@ export const PrepScreen = {
         />
 
         <backpack-interaction-controls @keydown.capture="skipStorageAction" :interaction="interaction"
-          :labels="workshop ? { ...t.backpackInteraction, storage: state.lang === 'ru' ? 'В запас' : 'To stock' } : t.backpackInteraction" :name-for-item="(item) => getArtifact(item.artifactId)?.name?.[state.lang] || getArtifact(item.artifactId)?.name?.en || item.artifactId" />
+          :labels="{ ...t.backpackInteraction, storage: state.lang === 'ru' ? 'В запас' : 'To stock' }" :name-for-item="(item) => getArtifact(item.artifactId)?.name?.[state.lang] || getArtifact(item.artifactId)?.name?.en || item.artifactId" />
 
         <backpack-zone :placement-hint="placementHint"
           :interaction="interaction"
@@ -237,11 +236,11 @@ export const PrepScreen = {
           <button data-testid="workshop-return" :disabled="interaction.isBusy()"
             @click="interaction.cancel()">{{ state.lang === 'ru' ? 'В магазин' : 'Back to shop' }}</button>
         </div>
-        <button v-if="workshop && !placingId && !emptyShop" ref="details" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
+        <button v-if="!placingId && !emptyShop" ref="details" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
           {{ expanded ? t.hideOffers : t.showOffers }}
         </button>
         <p v-if="emptyShop && !placingId" class="empty-offers" role="status">{{ emptyShopHint }}</p>
-        <shop-zone ref="refreshArea" v-if="!placingId" :workshop="workshop"
+        <shop-zone ref="refreshArea" v-if="!placingId"
           :state="state"
           :t="t"
           :run-refresh-cost="runRefreshCost"
@@ -256,9 +255,7 @@ export const PrepScreen = {
       </template>
 
       <template #actions>
-        <prep-actions v-if="!workshop" :state="state" :t="t"
-          @signal-ready="$emit('signal-ready')" @abandon="$emit('abandon')" />
-        <div v-else class="workshop-actions">
+        <div class="workshop-actions">
           <button data-testid="prep-book" data-book-trigger class="recipe-trigger"
             :class="{ 'fusion-available': hasFusionCandidates }" :disabled="!windowReady"
             @click="$emit('panel', 'recipes', $event.currentTarget)">

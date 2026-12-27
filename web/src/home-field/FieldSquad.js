@@ -1,20 +1,21 @@
 import { skinName } from './skin-name.js';
-import { fieldMode, skinOpensClassic } from './eligibility.js';
+import { fieldMode, usesStaticMeadow } from './eligibility.js';
 import { squadCopy } from './squad-copy.js';
 
 export const FieldSquad = {
   name: 'FieldSquad',
-  props: ['firstPick', 'state', 'page', 'actions', 't'],
+  props: ['standalone', 'state', 'page', 'actions', 't'],
   emits: ['back', 'skins', 'shop'],
   data() {
-    return { preview: this.page.entry || this.state.bootstrap.activeCharacterId, skin: null, pending: false, failed: false };
+    return { preview: this.page.entry || this.state.bootstrap.activeCharacterId || this.state.bootstrap.activeMushroomId || (this.standalone ? null : 'thalla'), skin: null, pending: false, failed: false };
   },
   computed: {
     labels() { return squadCopy[this.state.lang]; },
     roster() { return this.state.bootstrap.characters || this.state.bootstrap.mushrooms || []; },
     hero() { return this.roster.find(h => h.id === this.preview) || this.roster[0]; },
-    active() { return this.roster.find(h => h.id === this.state.bootstrap.activeCharacterId); },
-    current() { return this.hero.id === this.state.bootstrap.activeCharacterId; },
+    active() { return this.roster.find(h => h.id === (this.state.bootstrap.activeCharacterId || this.state.bootstrap.activeMushroomId)); },
+    firstPick() { return !this.active; },
+    current() { return this.hero.id === this.active?.id; },
     progress() { return this.state.bootstrap.progression[this.hero.id] || {}; },
     skins() { return this.progress.portraits || []; },
     fitting() { return this.page.name === 'skins'; },
@@ -22,14 +23,14 @@ export const FieldSquad = {
     selected() { return this.skins.find(p => p.id === (this.skin ?? this.equipped)); },
     note() {
       if (this.failed) return this.labels.failed;
-      if (this.firstPick) return this.warning ? this.t.entryClassic : this.t.entryHint;
+      if (this.firstPick) return this.warning ? this.t.entryStatic : this.t.entryHint;
       if (this.current) return this.labels.hint;
       if (this.active) return this.labels.switchHint(this.active.name[this.state.lang], this.warning);
       return this.warning ? this.labels.warning : this.labels.hint;
     },
     warning() {
       const id = this.hero.id;
-      if (this.fitting) return skinOpensClassic(this.state.bootstrap, id, this.selected?.id);
+      if (this.fitting) return usesStaticMeadow(this.state.bootstrap, id, this.selected?.id);
       return !this.current && fieldMode({ ...this.state.bootstrap, activeCharacterId: id, activeMushroomId: id }) !== 'field';
     }
   },
@@ -48,7 +49,7 @@ export const FieldSquad = {
       const saved = await this.actions.saveCharacter(this.hero.id);
       this.pending = false;
       this.failed = !saved;
-      if (saved && !this.firstPick && this.$el?.isConnected) this.$emit('back');
+      if (saved && !this.standalone && this.$el?.isConnected) this.$emit('back');
     },
     async equip() {
       if (this.pending || !this.selected?.unlocked || this.selected.id === this.equipped) return;
@@ -85,15 +86,15 @@ export const FieldSquad = {
       <template v-if="!fitting">
         <div class="squad-row" role="group" :aria-label="t.fieldSquad">
           <button v-for="h in roster" :key="h.id" class="squad-face" :data-testid="'squad-' + h.id"
-            :aria-pressed="hero.id === h.id" :aria-current="h.id === state.bootstrap.activeCharacterId"
+            :aria-pressed="hero.id === h.id" :aria-current="h.id === active?.id"
             :title="h.name[state.lang]" :aria-label="h.name[state.lang]" :disabled="pending" @click="preview = h.id; failed = false">
             <span :class="h.id"><img :src="h.imagePath" alt=""></span>
-            <b v-if="h.id === state.bootstrap.activeCharacterId" aria-hidden="true">✓</b>
+            <b v-if="h.id === active?.id" aria-hidden="true">✓</b>
           </button>
         </div>
         <p class="squad-note" :role="failed ? 'alert' : 'status'">{{ note }}</p>
         <div class="squad-actions">
-          <button v-if="firstPick" @click="$emit('back')">{{ t.fieldBack }}</button>
+          <button v-if="standalone" @click="$emit('back')">{{ t.fieldBack }}</button>
           <button v-else :disabled="pending" data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
           <button class="squad-gold" data-testid="squad-confirm" :disabled="pending" @click="confirm">
             {{ pending ? labels.choosing : failed ? t.fieldReload : firstPick ? t.entryStart : current ? labels.done : labels.choose }}
@@ -110,7 +111,7 @@ export const FieldSquad = {
           </button>
         </div>
         <p v-if="failed" role="alert">{{ labels.retry }}</p>
-        <p v-if="selected" class="squad-note" role="status">{{ warning ? labels.skinClassic : labels.portrait }}</p>
+        <p v-if="selected" class="squad-note" role="status">{{ warning ? labels.skinStatic : labels.portrait }}</p>
         <button v-if="forSale(selected)" class="squad-gold" data-testid="skin-shop"
           @click="$emit('shop', $event.currentTarget, { fighter: hero.id, skinId: selected.id })">
           {{ labels.shop(selected.price ?? selected.cost) }}

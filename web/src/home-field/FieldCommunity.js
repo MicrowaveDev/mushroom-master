@@ -22,7 +22,6 @@ export const FieldCommunity = {
       return {
         ...this.t,
         language: ru ? 'Язык меняется сразу' : 'Language changes instantly',
-        mobileActionsMode: ru ? 'Быстрые кнопки в Классике и повторах · на этом устройстве' : 'Classic and replay shortcuts · on this device',
         save: this.notice === 'fieldSaveFailed' ? this.t.fieldReload : this.t.save
       };
     },

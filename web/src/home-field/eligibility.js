@@ -30,14 +30,14 @@ export function fieldSheet(bootstrap, flags = build) {
 export function fieldMode(bootstrap, flags = build) {
   const config = bootstrap?.homeField;
   if (config?.forceFallback) return 'forced';
-  if (!(localOverrides && flags.playground) && config?.enabled !== true) return 'classic';
-  if (config?.renderer !== 'phaser') return 'classic';
-  if ((bootstrap.activeCharacterId ?? bootstrap.activeMushroomId) != null && !fieldSheet(bootstrap, flags)) return 'classic';
+  if (!(localOverrides && flags.playground) && config?.enabled !== true) return 'static';
+  if (config?.renderer !== 'phaser') return 'static';
+  if ((bootstrap.activeCharacterId ?? bootstrap.activeMushroomId) != null && !fieldSheet(bootstrap, flags)) return 'static';
   return 'field';
 }
 
 // Preview the exact change the server will return, leaving the live scene alone.
-export function skinOpensClassic(bootstrap, id, portraitId) {
+export function usesStaticMeadow(bootstrap, id, portraitId) {
   if (!id || id !== (bootstrap.activeCharacterId ?? bootstrap.activeMushroomId) || !portraitId) return false;
   const progress = bootstrap.progression?.[id];
   if (portraitId === (progress?.activePortrait ?? progress?.portraitId)) return false;
@@ -45,16 +45,6 @@ export function skinOpensClassic(bootstrap, id, portraitId) {
     ...bootstrap,
     progression: { ...bootstrap.progression, [id]: { ...progress, activePortrait: portraitId, portraitId } }
   }) !== 'field';
-}
-
-export function presentation(state, flags = build) {
-  const ready = !!(state.sessionKey && state.bootstrapReady && state.bootstrap?.player?.id);
-  const mode = ready ? fieldMode(state.bootstrap, flags) : 'classic';
-  const canOpen = mode === 'field';
-  const immersive = canOpen && !state.classicHome;
-  const entry = !state.classicHome && !state.bootstrapReady && !state.bootstrap?.homeField?.forceFallback &&
-    !!(pilot || (localOverrides && (flags.pilot || flags.playground)));
-  return { mode, canOpen, immersive, entry };
 }
 
 export function fallback(reason) {

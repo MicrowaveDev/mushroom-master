@@ -1,54 +1,13 @@
 @import '@microwavedev/backpack-game-core/vue/styles.css';
 
-/* Classic core always renders the quota span beside the wallet. */
-.home-run-footer > span:not(.home-wallet-footer):has(> strong:empty) {
-  display: none;
-}
-
 .mushroom-auth-screen .auth-actions {
   width: 100%;
   max-width: 400px;
   margin-inline: auto;
 }
 
-/* Preparation keeps its product shortcuts in the page flow so every board
-   cell remains reachable while dragging, including short mobile screens. */
-.home-bottom-actions.game-prep-navigation {
-  position: static;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin: 0 0 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  backdrop-filter: none;
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
-  transition: none;
-}
-.home-bottom-actions.game-prep-navigation .home-action-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-
-/* At wide desktop sizes the centered game has a safe gutter wider than the
-   44px shortcut targets. Narrow layouts keep the inline navigation. */
 @media (min-width: 1100px) {
   .mushroom-prep-screen .artifact-shop-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .home-bottom-actions.game-prep-navigation {
-    position: fixed;
-    left: 0;
-    top: 42%;
-    bottom: auto;
-    display: grid;
-    width: 44px;
-    margin: 0;
-    transform: translateY(-50%);
-  }
 }
 
 /* Evacuated contents must not push Ready below the desktop fold. Keep Storage
@@ -80,17 +39,6 @@
 [data-testid="bootstrap-failure"] .route-loading-card { padding: 24px; gap: 12px; }
 [data-testid="bootstrap-failure"] button { width: 100%; min-height: 46px; }
 [data-testid="bootstrap-failure"]:not(.entry) button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }
-
-/* Classic shows a single start/resume command alongside the fighter name. */
-.home-roster-action-panel > div:first-child strong { display: none; }
-.home-roster-action-panel span { font-weight: 800; font-size: 1rem; }
-.home-roster-action-buttons button, [data-testid=home-field-reopen] { min-height: 44px; }
-.home-roster-action-panel { scroll-margin-block-end: 88px; }
-.home-character-style { text-transform: none; }
-@media (max-width: 720px) {
-  .home[data-testid=home-screen] { padding-bottom: calc(76px + var(--app-safe-area-bottom, 0px)); }
-  .home .home-bottom-actions .home-action-btn { min-width: 44px; min-height: 44px; }
-}
 
 /* Keep the friend's name visible without advertising an unavailable action. */
 .friend-roster-entry:disabled { cursor: default; }

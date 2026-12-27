@@ -1,9 +1,9 @@
-import { RunHud as CoreRunHud, BackpackSaleAction } from '@microwavedev/backpack-game-core/vue/components';
+import { BackpackSaleAction } from '@microwavedev/backpack-game-core/vue/components';
 
 export const RunHud = {
   name: 'RunHud',
-  components: { CoreRunHud, BackpackSaleAction },
-  props: ['workshop', 'state', 't', 'interaction'],
+  components: { BackpackSaleAction },
+  props: ['state', 't', 'interaction'],
   computed: {
     player() {
       return this.state.gameRun?.player || {};
@@ -12,26 +12,14 @@ export const RunHud = {
       return this.player.livesRemaining ?? this.player.lives ?? 0;
     },
     balance() {
-      const n = this.runCurrency.amount;
+      const n = this.player.coins || 0;
       if (this.state.lang === 'en') return n + (n === 1 ? ' coin' : ' coins');
       const form = new Intl.PluralRules('ru').select(n);
       return n + ' ' + ({ one: 'монета', few: 'монеты' }[form] || 'монет');
     },
-    labels() {
-      return {
-        wins: this.t?.wins,
-        lives: this.t?.lives
-      };
-    },
-    runCurrency() {
-      return {
-        amount: this.player.coins || 0,
-        icon: this.workshop ? this.t.coins : '\uD83E\uDE99'
-      };
-    }
   },
   template: `
-    <div v-if="workshop" class="run-hud-wrap" data-tutorial-anchor="run-progress">
+    <div class="run-hud-wrap" data-tutorial-anchor="run-progress">
       <BackpackSaleAction v-if="interaction" :interaction="interaction" :labels="t.backpackInteraction" />
       <div class="run-hud">
         <span class="run-hud-item run-hud-coins" data-tutorial-anchor="run-coins">{{ balance }}</span>
@@ -42,13 +30,5 @@ export const RunHud = {
         </span>
       </div>
     </div>
-    <CoreRunHud v-else
-      :player="player"
-      :labels="labels"
-      :run-currency="runCurrency"
-      currency-class="run-hud-item run-hud-coins"
-    >
-      <template #currency-action><BackpackSaleAction v-if="interaction" :interaction="interaction" :labels="t.backpackInteraction" /></template>
-    </CoreRunHud>
   `
 };

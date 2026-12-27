@@ -6,15 +6,15 @@ export const StorageZone = {
   name: 'StorageZone',
   components: { ArtifactGridBoard, CoreStorageZone },
   props: [
-    'workshop', 'state', 't', 'interaction', 'storageItems', 'getArtifact', 'formatArtifactBonus',
+    'state', 't', 'interaction', 'storageItems', 'getArtifact', 'formatArtifactBonus',
     'preferredOrientation', 'fusionIngredientRowIds', 'fusionCandidateRowIds'
   ],
   emits: ['auto-place', 'container-dragover', 'container-drop'],
   computed: {
     labels() {
-      const title = this.workshop ? (this.state.lang === 'ru' ? 'Запас' : 'Stock') : this.t?.storage;
+      const title = this.state.lang === 'ru' ? 'Запас' : 'Stock';
       return {
-        title: this.workshop && !this.storageItems.length ? title + ' · 0' : title,
+        title: !this.storageItems.length ? title + ' · 0' : title,
         bagSlots: this.t?.bagSlots,
         empty: this.t?.storageHint,
         pendingTitle: this.t?.fusionPendingHint || 'Will fuse after this round',
@@ -51,7 +51,7 @@ export const StorageZone = {
       <template #visual="{ item, orientation, previewItem }">
         <artifact-grid-board
           class="container-item-visual"
-          :style="workshop ? { '--span': Math.max(orientation.width, orientation.height) } : null"
+          :style="{ '--span': Math.max(orientation.width, orientation.height) }"
           variant="catalog"
           :columns="orientation.width"
           :rows="orientation.height"

@@ -1,5 +1,4 @@
 import { getBackpackLoadoutRevision } from '@microwavedev/backpack-game-core/modules/loadout';
-import { presentation } from '../home-field/eligibility.js';
 import { mushroomBackpackRows } from './useBackpackInteraction.js';
 import { createMushroomGameApiClient } from '../api.js';
 import { getArtifactPrice } from '../artifacts/grid.js';
@@ -288,10 +287,10 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       });
       haptics.impact('medium');
       if (data.waiting) return;
-      if (state.gameRun.mode === 'challenge' && presentation(state).immersive) return await receiveChallenge(data);
+      if (state.gameRun.mode === 'challenge') return await receiveChallenge(data);
       const viewState = gameRunReadyResultViewState(data, {
         run: state.gameRun,
-        previousRounds: presentation(state).immersive ? state.gameRun.rounds : state.gameRunRounds
+        previousRounds: state.gameRun.rounds
       });
       state.gameRunResult = viewState.result;
       state.gameRunRounds = viewState.rounds;
@@ -388,16 +387,13 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
 
   async function loadRunComplete(runId, options = {}) {
     if (!runId) return;
-    const pilot = presentation(state).immersive;
-    if (pilot) {
-      state.failedRecap = '';
-      state.gameRunResult = null;
-      goTo('runComplete', { gameRunId:runId }, { ...options.routeOptions, skipTransition:true });
-    }
+    state.failedRecap = '';
+    state.gameRunResult = null;
+    goTo('runComplete', { gameRunId:runId }, { ...options.routeOptions, skipTransition:true });
     try {
       state.error = '';
       const data = await gameApi().getRoute('gameRun', { gameRunId: runId });
-      if (pilot && state.screen !== 'runComplete') return;
+      if (state.screen !== 'runComplete') return;
       if (data.status !== 'completed' && data.status !== 'abandoned') {
         state.gameRun = data;
         state.gameRunResult = null;
@@ -408,14 +404,8 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       state.gameRun = viewState.run;
       state.gameRunResult = viewState.result;
       state.gameRunRounds = viewState.rounds;
-      if (!pilot) goTo('runComplete', { gameRunId: data.id }, options.routeOptions || {});
-    } catch (error) {
-      if (pilot) {
-        state.failedRecap = runId;
-        return;
-      }
-      state.error = error.message || 'Could not load completed run';
-      goTo('home');
+    } catch {
+      if (state.screen === 'runComplete') state.failedRecap = runId;
     }
   }
 
@@ -455,17 +445,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
         method: 'POST'
       });
       state.abandonConfirmOpen = false;
-      if (presentation(state).immersive) {
-        await loadRunComplete(data.id, { routeOptions:{ skipTransition:true } });
-        return;
-      }
-      const viewState = gameRunCompletionResultViewState(data);
-      state.gameRun = viewState.run;
-      state.gameRunResult = viewState.result;
-      state.gameRunRounds = viewState.rounds;
-      state.gameRunShopOffer = viewState.shopOffer;
-      await refreshBootstrap();
-      goTo('runComplete', { gameRunId: data.id });
+      await loadRunComplete(data.id, { routeOptions:{ skipTransition:true } });
     } catch (error) {
       state.error = error.message || 'Could not abandon game run';
       haptics.notify('error');

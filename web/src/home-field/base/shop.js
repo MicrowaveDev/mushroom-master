@@ -5,7 +5,7 @@ import { createMushroomGameApiClient } from '../../api.js';
 import { validHomeBase } from '../../../../app/shared/home-base/index.js';
 import { baseCopy } from './copy.js';
 
-// Classic unmounts the field without refreshing the profile. Keep the one
+// Leaving home unmounts the field without refreshing the profile. Keep the one
 // unconfirmed order in this test-only module until a matching snapshot arrives.
 const outstanding = shallowRef(null);
 

@@ -12,7 +12,6 @@ export const illustrations = Object.freeze({
   wiki: new URL('./woodland/library.png', import.meta.url).href,
   recipes: '/artifacts/ferment_phial.png',
   settings: new URL('./woodland/settings.png', import.meta.url).href,
-  classic: new URL('./woodland/classic.png', import.meta.url).href
 });
 
 // Same-document history belongs to this visit to the meadow only.
@@ -22,7 +21,7 @@ export const FieldWindow = {
   components: { FieldBook, GameDialog, FieldJournal, JournalDetail, FieldPage },
   props: ['prep', 'state', 't', 'getMushroom', 'portraitPosition', 'status', 'stats',
     'actions', 'activityGroups', 'spores', 'getArtifact', 'resolveWalletSurface'],
-  emits: ['cover', 'classic', 'rustle'],
+  emits: ['cover', 'rustle'],
   data() {
     return { illustrations, slide: null, pages: [], parked: [], folded: false, returning: false };
   },
@@ -142,7 +141,14 @@ export const FieldWindow = {
       const token = performance.timeOrigin + performance.now();
       const pushed = this.push(token);
       this.pages.push({ name, origin, token, entry, pushed, icons: illustrations });
-      if (name !== 'portrait') this.$nextTick(() => this.$refs.sheet?.focusStart());
+      if (name !== 'portrait') this.$nextTick(() => {
+        const sheet = this.$refs.sheet;
+        if (name === 'squad' && !this.state.bootstrap.activeCharacterId) {
+          const fighter = sheet?.$el.querySelector('.squad-face[aria-pressed=true]');
+          if (fighter) return fighter.focus({ preventScroll: true });
+        }
+        sheet?.focusStart();
+      });
     },
     topup() {
       if (this.returning || this.top !== 'checkout') return;
@@ -214,11 +220,6 @@ export const FieldWindow = {
       if (!depth) {
         this.telegram?.hide();
         this.$emit('cover', '');
-        if (this.leave) {
-          this.leave = false;
-          this.$emit('classic');
-          return;
-        }
       }
       this.$nextTick(() => {
         if (!origin?.getClientRects().length) return this.$refs.sheet?.focusStart();
@@ -231,10 +232,6 @@ export const FieldWindow = {
         }
       });
     },
-    classic() {
-      this.leave = true;
-      this.back();
-    }
   },
   template: `
     <GameDialog v-if="top" ref="sheet" id="field-panel" class="field-dialog"
@@ -268,9 +265,6 @@ export const FieldWindow = {
             </div>
             <button v-if="!prep" data-testid="field-logout" :disabled="state.loading" @click="actions.logout()">
               {{ t.logout }}
-            </button>
-            <button data-testid="home-field-classic" :title="t.fieldClassicScreen" @click="classic">
-              <img :src="illustrations.classic" alt="">{{ t.fieldClassic }}
             </button>
           </div>
         </template>

@@ -1,18 +1,12 @@
 import { AuthScreen as CoreAuthScreen } from '@microwavedev/backpack-game-core/vue/pages';
-import { replayPortraitConfig } from '../replay-portrait-config.js';
 import { GoogleIdentityButton } from '@microwavedev/backpack-game-core/vue/components';
 
-const welcome = [{ id: 'house', src: new URL('../home-field/woodland/classic.png', import.meta.url).href }];
-const portraits = ['thalla', 'lomie', 'kirt'].map((id) => ({
-  id,
-  src: `/portraits/${id}/default.png`,
-  objectPosition: replayPortraitConfig(id).imagePosition
-}));
+const welcome = [{ id: 'mushrooms', src: new URL('../home-field/woodland/friends.png', import.meta.url).href }];
 
 export const AuthScreen = {
   name: 'MushroomAuthScreen',
   components: { CoreAuthScreen, GoogleIdentityButton },
-  props: ['woodland', 'state', 't', 'isLocalDevAuthEnabled'],
+  props: ['state', 't', 'isLocalDevAuthEnabled'],
   emits: ['login-telegram', 'login-browser', 'login-dev', 'cancel-telegram-code'],
   computed: {
     googleAuthEnabled() {
@@ -51,7 +45,6 @@ export const AuthScreen = {
   },
   watch: {
     'state.authCode'(code) {
-      if (!this.woodland) return;
       if (!code) {
         this.releaseCode();
         this.$nextTick(() => this.$el.querySelector('.auth-cta')?.focus());
@@ -84,7 +77,7 @@ export const AuthScreen = {
       else history.back();
     },
     keydown(event) {
-      if (!this.woodland || !this.state.authCode) return;
+      if (!this.state.authCode) return;
       if (event.key === 'Escape') this.cancelCode();
       if (event.key !== 'Tab') return;
       const items = this.$el.querySelectorAll('.auth-code-sheet a, .auth-code-sheet button:not(.auth-code-close)');
@@ -107,7 +100,7 @@ export const AuthScreen = {
     <core-auth-screen
       class="mushroom-auth-screen"
       @keydown="keydown"
-      :portraits="woodland ? welcome : portraits"
+      :portraits="welcome"
       :locale="state.lang"
       :labels="labels"
       :catalog-counts="counts"
@@ -135,6 +128,6 @@ export const AuthScreen = {
     </core-auth-screen>
   `,
   data() {
-    return { portraits, welcome };
+    return { welcome };
   }
 };

@@ -1,7 +1,6 @@
 import { FirstPick } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
-import { fieldMode, presentation } from './home-field/eligibility.js';
-import { ref, toRef, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
+import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
 import './home-field/field.css';
 import { createMushroomGameApiClient, parseStartParams } from './api.js';
@@ -23,9 +22,7 @@ import { useTelegramWebApp } from './composables/useTelegramWebApp.js';
 import { createReducedMotionTracker } from './composables/useReducedMotion.js';
 import { GameShell, createScreenRegistry } from '@microwavedev/backpack-game-core/vue/app';
 import { HistoryScreen, SupportAdminScreen } from '@microwavedev/backpack-game-core/vue/pages';
-import { TutorialPopup, HomeSocialSidebar as CoreHomeSocialSidebar } from '@microwavedev/backpack-game-core/vue/components';
-import { artifactFusionRecipes } from '../../app/shared/artifact-fusions.js';
-import { buildFriendInviteLink, shareTelegramText } from './helpers/telegram-links.js';
+import { TutorialPopup } from '@microwavedev/backpack-game-core/vue/components';
 import { createTutorialController } from '@microwavedev/backpack-game-core/client/tutorial';
 import {
   createArtifactBoughtTutorialEvent,
@@ -38,12 +35,9 @@ import { MAX_ROUNDS_PER_RUN } from './constants.js';
 import { artifactBitmapPath } from './artifacts/render.js';
 
 // Page components
-// Legacy single-battle screens (ArtifactsScreen, BattlePrepScreen, ResultsScreen)
-// were deleted 2026-04-13 along with the rest of the legacy flow.
 import { AuthScreen } from './pages/AuthScreen.js';
 import { OnboardingScreen } from './pages/OnboardingScreen.js';
 import { HomeScreen } from './pages/HomeScreen.js';
-import { CharactersScreen } from './pages/CharactersScreen.js';
 import { PrepScreen } from './pages/PrepScreen.js';
 import { ReplayScreen } from './pages/ReplayScreen.js';
 import { RunCompleteScreen, framedResults } from './pages/RunCompleteScreen.js';
@@ -61,8 +55,6 @@ import { SettingsScreen } from './pages/SettingsScreen.js';
 // Existing components
 import { ArtifactGridBoard } from './components/ArtifactGridBoard.js';
 import { FighterCard } from './components/FighterCard.js';
-import { ArtifactStatSummary } from './components/ArtifactStatSummary.js';
-const HomeSocialSidebar = { ...CoreHomeSocialSidebar, components: { ...CoreHomeSocialSidebar.components, ArtifactStatSummary, ArtifactGridBoard } };
 
 const FramedResults = defineAsyncComponent(() => import('./home-field/RecapFrame.js')
   .then(({ RecapFrame }) => framedResults(RecapFrame))
@@ -76,7 +68,7 @@ const shellScreenRegistry = createScreenRegistry();
 const App = {
   components: {
     ArtifactGridBoard, FighterCard, ReplayDuel, GameShell,
-    AuthScreen, OnboardingScreen, HomeScreen, CharactersScreen, FirstPick,
+    AuthScreen, OnboardingScreen, HomeScreen, FirstPick,
     AbandonDetails: {
       props: ['state', 't', 'formatDelta'],
       emits: ['cancel', 'confirm'],
@@ -102,10 +94,10 @@ const App = {
       `
     },
     PrepScreen,
-    ReplayScreen, RunCompleteScreen, FramedResults, RunSummaryScreen, ProfileScreen,
+    ReplayScreen, FramedResults, RunSummaryScreen, ProfileScreen,
     FriendsScreen, LeaderboardScreen, HistoryScreen, WikiScreen, WikiDetailScreen, RecipesScreen,
     PrepBook: FieldWindow,
-    FusionAnimationLabScreen, HomeFieldPreviewScreen, SettingsScreen, SupportAdminScreen, TutorialPopup, HomeSocialSidebar
+    FusionAnimationLabScreen, HomeFieldPreviewScreen, SettingsScreen, SupportAdminScreen, TutorialPopup
   },
   setup() {
     const startParams = parseStartParams();
@@ -132,7 +124,7 @@ const App = {
       showLoading: !localStorage.getItem('sessionKey'),
       bootstrapReady: false,
       bootstrapFailed: false,
-      classicHome: false,
+      mobileHomeActionsMode: localStorage.getItem('mobileHomeActionsMode') || 'auto',
       error: '',
       screen: startParams.screen || 'auth',
       profilePlayerId: startParams.profilePlayerId,
@@ -146,8 +138,6 @@ const App = {
       shopOffer: [],
       rerollSpent: 0,
       menuOpen: false,
-      gameSidebarPanel: '',
-      mobileHomeActionsMode: localStorage.getItem('mobileHomeActionsMode') || 'auto',
       draggingArtifactId: '',
       draggingItem: null,
       draggingBagId: '',
@@ -215,11 +205,9 @@ const App = {
     const motionTracker = createReducedMotionTracker();
     // Cached player data can arrive before fresh eligibility. Only the
     // non-interactive loading theme and auth are allowed during that gap.
-    const firstPick = computed(() => presentation(state).immersive &&
-      !state.bootstrap.activeMushroomId && !state.bootstrap.activeCharacterId &&
+    const firstPick = computed(() => state.bootstrapReady &&
       ['onboarding', 'characters'].includes(state.screen));
-    const entryTheme = computed(() => presentation(state).entry || firstPick.value ||
-      (state.startingFirstRun && presentation(state).immersive));
+    const entryTheme = computed(() => !state.bootstrapReady || firstPick.value || state.startingFirstRun);
     const gs = useGameState(state, {
       // A document cross-fade would superimpose the roster on the new portrait.
       shouldAnimate: () => !motionTracker.getValue() && !entryTheme.value
@@ -230,7 +218,7 @@ const App = {
       }
       if (state.bootstrapFailed || (state.loading && state.showLoading)) return 'loading';
       // Bootstrap projects the player before it finishes resolving the destination.
-      if (state.sessionKey && !state.bootstrapReady && ['auth', 'onboarding', 'characters'].includes(state.screen)) return 'loading';
+      if (state.sessionKey && !state.bootstrapReady && ['auth', 'onboarding', 'characters', 'home'].includes(state.screen)) return 'loading';
       if (state.sessionKey && state.bootstrap) return 'authenticated';
       if (!state.sessionKey) return 'unauthenticated';
       return 'loading';
@@ -262,8 +250,7 @@ const App = {
     const gameRun = useGameRun(state, gs.goTo, gs.getArtifact, auth.refreshBootstrap, replay.loadReplay, telegram);
     const shop = useShop(state, gs.getArtifact, gameRun.persistRunLoadout, telegram);
     const social = useSocial(state, gs.goTo);
-    const sse = useSSE(state, gs.goTo, replay.loadReplay, {
-      enabled: () => presentation(state).immersive,
+    const sse = useSSE(state, {
       round: gameRun.receiveChallenge,
       complete: gameRun.loadRunComplete
     });
@@ -360,10 +347,8 @@ const App = {
         if (result.wasFirstPick && !state.gameRun) {
           // The first save deliberately skips a bootstrap. Project the confirmed
           // hero now so the workshop applies the same fallback as a reload.
-          if (presentation(state).immersive) {
-            state.bootstrap.activeCharacterId = mushroomId;
-            state.bootstrap.activeMushroomId = mushroomId;
-          }
+          state.bootstrap.activeCharacterId = mushroomId;
+          state.bootstrap.activeMushroomId = mushroomId;
           // First-pick branch: a brand-new player should not have to discover
           // "Start Game" on the home screen. Auto-start a solo run; the run
           // creates its own prep screen with the starter preset already seeded.
@@ -373,6 +358,7 @@ const App = {
           // an active run by auto-starting a new one.
           gs.goTo('home');
         }
+        return true;
       } finally {
         state.startingFirstRun = false;
         if (state.screen === 'firstRunStarting') gs.goTo('characters');
@@ -382,10 +368,9 @@ const App = {
     const customization = useCustomization(state, auth.refreshBootstrap);
     const devTools = useDevTools(state);
 
-    const useRecap = computed(() => state.screen === 'runComplete' && presentation(state).immersive);
+    const useRecap = computed(() => state.screen === 'runComplete');
     function handleRunComplete() {
       if (state.startingRun) return;
-      const pilot = useRecap.value;
       state.gameRun = null;
       state.gameRunResult = null;
       state.gameRunRounds = [];
@@ -393,21 +378,13 @@ const App = {
       // catalogs before it can apply fresh player state.
       state.bootstrapReady = false;
       auth.refreshBootstrap();
-      gs.goTo('home', {}, { skipTransition:pilot, replaceHistory:pilot });
+      gs.goTo('home', {}, { skipTransition:true, replaceHistory:true });
     }
 
     async function handleRunRetry() {
-      if (useRecap.value) {
-        if (!state.gameRunResult || state.startingRun) return;
-        await gameRun.startNewGameRun('solo', { skipTransition:true });
-        if (state.screen === 'prep') await auth.refreshWallet();
-        return;
-      }
-      state.gameRun = null;
-      state.gameRunResult = null;
-      state.gameRunRounds = [];
-      if (!await auth.refreshBootstrap()) return;
-      await gameRun.startNewGameRun('solo');
+      if (!state.gameRunResult || state.startingRun) return;
+      await gameRun.startNewGameRun('solo', { skipTransition:true });
+      if (state.screen === 'prep') await auth.refreshWallet();
     }
 
     function handleRunSummaryClose() {
@@ -419,38 +396,22 @@ const App = {
       state.fusionRevealQueue = state.fusionRevealQueue.slice(1);
     }
 
-    function showGameSocialActions() {
-      return state.screen === 'prep' || (state.screen === 'replay' && !arenaLayout.value);
-    }
-
-    function gameSidebarMode() {
-      return state.mobileHomeActionsMode || 'auto';
-    }
-
-    function showGameBottomActions() {
-      const mode = gameSidebarMode();
-      return mode === 'always' || mode === 'auto';
-    }
-
     const failedReplay = ref('');
     async function openArena(id, routeOptions) {
       const current = replay.beginReplayLoad();
-      const pilot = presentation(state).immersive;
       failedReplay.value = '';
       replay.stopReplay();
       state.currentBattle = null;
       gs.goTo('replay', { replay: id }, { ...routeOptions, skipTransition: true });
-      if (pilot) {
-        try {
-          await loadArena();
-        } catch {
-          if (current()) failedReplay.value = id;
-          return;
-        }
-        if (!current()) return;
+      try {
+        await loadArena();
+      } catch {
+        if (current()) failedReplay.value = id;
+        return;
       }
+      if (!current()) return;
       // Only this tab's unfinished final replay may resume a completed run.
-      const finalId = pilot && history.state?.finalReplay;
+      const finalId = history.state?.finalReplay;
       if (finalId && !state.gameRun) {
         try {
           const run = await createMushroomGameApiClient(state.sessionKey).getRoute('gameRun', { gameRunId:finalId });
@@ -468,65 +429,52 @@ const App = {
         onUnavailable() { failedReplay.value = id; }
       });
     }
-    const arenaLayout = computed(() => state.screen === 'replay' && presentation(state).immersive ? Arena : null);
+    const inArena = computed(() => state.screen === 'replay');
     const arenaRound = computed(() => {
       const last = state.gameRunResult?.lastRound || state.gameRun?.rounds?.at(-1);
       return state.gameRun && last?.battleId === state.currentBattle?.id ? last : null;
     });
-    // The Classic viewer uses gameRun to decide whether to offer Continue.
-    // Keep seeking wired to the player without exposing another run's rewards.
-    const historyReplay = reactive({
-      lang: toRef(state, 'lang'),
-      replayIndex: toRef(state, 'replayIndex'),
-      replaySpeed: toRef(state, 'replaySpeed'),
-      currentBattle: computed(() => ({ ...state.currentBattle, roundResult: null }))
-    });
-    watch(() => arenaLayout.value && arenaRound.value && state.gameRun.status === 'completed', final => {
+    watch(() => inArena.value && arenaRound.value && state.gameRun.status === 'completed', final => {
       if (final) history.replaceState({ ...history.state, finalReplay:state.gameRun.id }, '');
     });
     const arenaFighter = (id, options) => gs.buildReplayFighter(id, { ...options, arena: true });
     const arenaSpeech = computed(() => {
       const speech = replay.activeSpeech.value;
       const action = speech?.parts.find(part => part.kind === 'action');
-      return arenaLayout.value && action ? { ...speech, parts: [action] } : speech;
+      return action ? { ...speech, parts: [action] } : speech;
     });
     const prepBook = ref(null);
-    const useWorkshop = computed(() => state.screen === 'prep' && state.gameRun && presentation(state).immersive);
+    const useWorkshop = computed(() => state.screen === 'prep' && !!state.gameRun);
     const windowOpen = ref(false);
     const tutorialStep = computed(() => {
       // Unmount the popup (including its document Escape listener), not the
-      // tutorial session. Never target a temporary Classic host during bootstrap.
-      if (!state.bootstrapReady || windowOpen.value || arenaLayout.value || useRecap.value) return null;
+      // tutorial session, while a dialog or battle owns focus.
+      if (!state.bootstrapReady || windowOpen.value || inArena.value || useRecap.value) return null;
       if (useWorkshop.value && (state.fusionRevealQueue?.length || backpackInteraction.state.contextMenuOpen)) return null;
       const step = tutorial.activeStep;
       if (useWorkshop.value && step?.id === 'buy_first_item') return { ...step, body: gs.t.value.workshopBuy };
-      if (step?.id === 'home_start' && presentation(state).immersive) {
+      if (step?.id === 'home_start') {
+        const anchored = { ...step, anchorSelector: '[data-testid="field-action"]', anchorFallbackSelector: '.field-dock' };
         if (state.gameRun?.mode === 'challenge') {
-          return { ...step, title: gs.t.value.modeChallenge, body: gs.t.value.fieldResumeHint };
+          return { ...anchored, title: gs.t.value.modeChallenge, body: gs.t.value.fieldResumeHint };
         }
         // The meadow already teaches movement and offers the selected fighter's Arena action.
         if (state.bootstrap.activeCharacterId || state.bootstrap.activeMushroomId) return null;
+        return anchored;
       }
       return step;
     });
     function requestPrepExit() {
-      if (useWorkshop.value && !prepBook.value) return;
+      if (!prepBook.value) return;
       gameRun.requestAbandonRun();
-      if (useWorkshop.value && state.abandonConfirmOpen) prepBook.value.open('abandon');
+      if (state.abandonConfirmOpen) prepBook.value.open('abandon');
     }
 
-    function openGameSidebarPanel(panel, origin) {
+    function openWorkshopPanel(panel, origin) {
       if (useWorkshop.value && prepBook.value) {
-        closeGameSidebarPanel();
         if (panel === 'recipes') prepBook.value.resume(origin);
         else prepBook.value.open(panel, origin);
-        return;
       }
-      state.gameSidebarPanel = panel;
-    }
-
-    function closeGameSidebarPanel() {
-      state.gameSidebarPanel = '';
     }
 
     function setShellLocale(locale) {
@@ -634,7 +582,7 @@ const App = {
         // Back from the workshop bypasses the recap's full bootstrap. Keep
         // Continue usable while the earned balances and plot access catch up.
         if (startParams.screen === 'home' && state.screen === 'prep' && state.gameRun?.currentRound > 1 &&
-            state.bootstrap?.homeBase && presentation(state).immersive) void auth.refreshWallet();
+            state.bootstrap?.homeBase) void auth.refreshWallet();
         gs.goTo(startParams.screen, {}, routeOptions);
       }
     }
@@ -659,8 +607,8 @@ const App = {
           runEnded: state.gameRun.status === 'completed' || state.gameRun.status === 'abandoned',
           endReason: state.gameRun.endReason || ''
         });
-        const route = arenaLayout.value ? { replaceHistory:true, skipTransition:true } : {};
-        if (arenaLayout.value && state.gameRun.mode === 'challenge') {
+        const route = { replaceHistory:true, skipTransition:true };
+        if (state.gameRun.mode === 'challenge') {
           sessionStorage.setItem('seenRound:' + state.bootstrap.player.id, state.currentBattle.id);
         }
         if (state.gameRun.status === 'completed' || state.gameRun.status === 'abandoned') {
@@ -671,7 +619,7 @@ const App = {
         } else {
           // Replay loaded standalone (e.g. via URL param) but a game run is active —
           // return to prep instead of the results screen.
-          if (arenaLayout.value) state.fusionRevealQueue = state.gameRun.pendingFusions || [];
+          state.fusionRevealQueue = state.gameRun.pendingFusions || [];
           gs.goTo('prep', {}, route);
         }
       } else {
@@ -693,8 +641,7 @@ const App = {
     async function emitPrepTutorial() {
       if (state.screen === 'home' && state.bootstrap?.player?.id) {
         // A replay requested from field Settings belongs to the next prep.
-        if (!state.classicHome && state.bootstrap.settings?.tutorial?.replayPending &&
-          fieldMode(state.bootstrap) === 'field') return;
+        if (state.bootstrap.settings?.tutorial?.replayPending) return;
         await tutorial.emit({ type: 'home_ready' });
         return;
       }
@@ -708,9 +655,7 @@ const App = {
         inventoryItems: state.containerItems,
         placedItems: state.builderItems.filter((entry) => (
           // A starter item may share its catalog id with the purchase still in Storage.
-          useWorkshop.value
-            ? state.gameRun.loadoutItems?.some(row => row.id === entry.id && row.freshPurchase)
-            : state.freshPurchases.includes(entry.artifactId)
+            state.gameRun.loadoutItems?.some(row => row.id === entry.id && row.freshPurchase)
         )),
         currentRound: state.gameRun.currentRound || 1,
         coinsRemaining: state.gameRun.player?.coins || 0,
@@ -762,8 +707,8 @@ const App = {
         auth.persistPreferredLanguage(state.sessionKey, preferredLang).catch(() => {});
       }, 250);
     }, { immediate: true });
-    watch(() => state.mobileHomeActionsMode, (mode) => {
-      localStorage.setItem('mobileHomeActionsMode', mode || 'auto');
+    watch(() => state.mobileHomeActionsMode, mode => {
+      localStorage.setItem('mobileHomeActionsMode', mode);
     });
     watch(() => state.bootstrap?.settings?.reducedMotion, (reduced) => {
       document.documentElement.classList.toggle('reduced-motion', !!reduced);
@@ -775,9 +720,6 @@ const App = {
       if (screen !== oldScreen) {
         await nextTick();
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      }
-      if (!showGameSocialActions()) {
-        state.gameSidebarPanel = '';
       }
       if (screen === 'inventory-review' && gs.isLocalDevAuthEnabled.value && state.sessionKey) {
         await devTools.loadInventoryReview();
@@ -854,7 +796,7 @@ const App = {
         }
         // RoundRewards owns same-URL history. Never fetch the finished battle
         // again while its sheet is folding or advancing to the workshop.
-        if (arenaLayout.value && arenaRound.value && target.replay === state.currentBattle?.id) return;
+        if (inArena.value && arenaRound.value && target.replay === state.currentBattle?.id) return;
         if (useRecap.value && ['game-run','replay','prep'].includes(target.screen)) {
           handleRunComplete();
           return;
@@ -892,7 +834,7 @@ const App = {
       portraitPositionFor: gs.portraitPositionFor,
       switchPortrait: payload => customization.switchPortrait(payload, auth.refreshPortrait),
       async saveCharacter(id) {
-        if (!state.bootstrap.activeMushroomId) return saveCharacter(id);
+        if (state.screen === 'characters' || !state.bootstrap.activeMushroomId) return saveCharacter(id);
         const result = await auth.saveCharacter(id, { inlineFeedback: true });
         return !result.failed;
       },
@@ -915,7 +857,7 @@ const App = {
     };
 
     return {
-      failedReplay, openArena, arenaLayout, arenaFighter, arenaSpeech, arenaRound, historyReplay,
+      failedReplay, openArena, Arena, arenaFighter, arenaSpeech, arenaRound,
       useRecap, prepBook, useWorkshop, requestPrepExit, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
@@ -935,11 +877,7 @@ const App = {
       handleLogout,
       saveCharacter,
       completeFusionReveal,
-      showGameSocialActions,
-      gameSidebarMode, artifactFusionRecipes, buildFriendInviteLink, shareTelegramText,
-      showGameBottomActions,
-      openGameSidebarPanel,
-      closeGameSidebarPanel,
+      openWorkshopPanel,
       gameActivityGroups,
       ...customization,
       saveSettings,
@@ -985,7 +923,7 @@ const App = {
         <home-field-preview-screen v-if="state.screen === 'home-field-preview'" />
         <auth-screen
           v-else
-          :woodland="entryTheme" :class="{ entry: entryTheme }"
+          class="entry"
           :state="state" :t="t" :is-local-dev-auth-enabled="isLocalDevAuthEnabled"
           @login-telegram="loginViaTelegram"
           @login-browser="loginViaBrowserCode"
@@ -995,22 +933,6 @@ const App = {
       </template>
 
       <template #screen>
-      <template v-if="showGameSocialActions()">
-        <div v-if="state.screen !== 'prep'" class="home-action-rail game-social-action-rail" :class="{ 'home-action-rail--mobile': gameSidebarMode() === 'side' }">
-          <button class="home-action-btn home-action-btn--notifications" :aria-label="t.notifications" @click="openGameSidebarPanel('notifications')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17H9m10-2-1.2-1.2A2.7 2.7 0 0 1 17 11.9V9a5 5 0 0 0-10 0v2.9c0 .7-.3 1.4-.8 1.9L5 15h14Zm-5.3 3a2 2 0 0 1-3.4 0"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--friends" :aria-label="t.friends" @click="openGameSidebarPanel('friends')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19c0-2.2-1.8-4-4-4s-4 1.8-4 4m12 0c0-1.6-1-3-2.4-3.6M4 19c0-1.6 1-3 2.4-3.6M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm6-1a2.4 2.4 0 1 0 0-4.8M6 11a2.4 2.4 0 1 1 0-4.8"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--recipes" :class="{ 'home-action-btn--fusion-candidate': hasFusionCandidates }" :aria-label="t.recipes" @click="openGameSidebarPanel('recipes')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--settings" :aria-label="t.settings" @click="openGameSidebarPanel('settings')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7.4-2.2a7.7 7.7 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.2 7.2 0 0 0-1.7-1l-.3-2.5h-4l-.3 2.5a7.2 7.2 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.5 2.4-1c.5.4 1.1.8 1.7 1l.3 2.5h4l.3-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.5-2-1.5Z"/></svg>
-          </button>
-        </div>
-
         <PrepBook v-if="useWorkshop" ref="prepBook" :key="state.gameRun.id" :prep="true" :state="state" :t="t" :actions="fieldActions"
           @keydown.esc.stop :activity-groups="gameActivityGroups"
           @cover="!$event && cancelAbandonRun()" @vue:before-unmount="cancelAbandonRun">
@@ -1020,64 +942,6 @@ const App = {
             <p v-if="state.error" role="alert">{{ state.error }}</p>
           </template>
         </PrepBook>
-        <home-social-sidebar v-if="!useWorkshop"
-          :open="!!state.gameSidebarPanel"
-          :panel="state.gameSidebarPanel"
-          :state="state"
-          :t="t"
-          :activity-groups="gameActivityGroups"
-          :mobile-action-mode="gameSidebarMode()"
-          :get-artifact="getArtifact"
-          :format-artifact-bonus="formatArtifactBonus"
-          :has-fusion-candidates="hasFusionCandidates"
-          :fusion-recipes="artifactFusionRecipes"
-          :build-invite-link="buildFriendInviteLink"
-          :share-invite-value="shareTelegramText"
-          @close="closeGameSidebarPanel"
-          @add-friend="addFriend($event)"
-          @challenge-friend="challengeFriend($event)"
-          @accept-challenge="acceptChallenge"
-          @decline-challenge="declineChallenge"
-          @set-mobile-action-mode="state.mobileHomeActionsMode = $event"
-          @switch-panel="openGameSidebarPanel($event)"
-        />
-
-        <div v-if="state.screen !== 'prep' && gameSidebarMode() === 'menu' && state.menuOpen" class="home-menu-actions game-menu-actions">
-          <button class="home-action-btn home-action-btn--notifications" :aria-label="t.notifications" @click="openGameSidebarPanel('notifications')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17H9m10-2-1.2-1.2A2.7 2.7 0 0 1 17 11.9V9a5 5 0 0 0-10 0v2.9c0 .7-.3 1.4-.8 1.9L5 15h14Zm-5.3 3a2 2 0 0 1-3.4 0"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--friends" :aria-label="t.friends" @click="openGameSidebarPanel('friends')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19c0-2.2-1.8-4-4-4s-4 1.8-4 4m12 0c0-1.6-1-3-2.4-3.6M4 19c0-1.6 1-3 2.4-3.6M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm6-1a2.4 2.4 0 1 0 0-4.8M6 11a2.4 2.4 0 1 1 0-4.8"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--recipes" :class="{ 'home-action-btn--fusion-candidate': hasFusionCandidates }" :aria-label="t.recipes" @click="openGameSidebarPanel('recipes')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--settings" :aria-label="t.settings" @click="openGameSidebarPanel('settings')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7.4-2.2a7.7 7.7 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.2 7.2 0 0 0-1.7-1l-.3-2.5h-4l-.3 2.5a7.2 7.2 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.5 2.4-1c.5.4 1.1.8 1.7 1l.3 2.5h4l.3-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.5-2-1.5Z"/></svg>
-          </button>
-        </div>
-
-        <nav
-          v-if="!useWorkshop && (state.screen === 'prep' || gameSidebarMode() !== 'menu')"
-          class="home-bottom-actions game-bottom-actions"
-          :class="{ 'home-bottom-actions--visible': showGameBottomActions(), 'game-prep-navigation': state.screen === 'prep' }"
-          :aria-hidden="state.screen !== 'prep' && !showGameBottomActions()"
-        >
-          <button class="home-action-btn home-action-btn--notifications" :aria-label="t.notifications" @click="openGameSidebarPanel('notifications')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 17H9m10-2-1.2-1.2A2.7 2.7 0 0 1 17 11.9V9a5 5 0 0 0-10 0v2.9c0 .7-.3 1.4-.8 1.9L5 15h14Zm-5.3 3a2 2 0 0 1-3.4 0"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--friends" :aria-label="t.friends" @click="openGameSidebarPanel('friends')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19c0-2.2-1.8-4-4-4s-4 1.8-4 4m12 0c0-1.6-1-3-2.4-3.6M4 19c0-1.6 1-3 2.4-3.6M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm6-1a2.4 2.4 0 1 0 0-4.8M6 11a2.4 2.4 0 1 1 0-4.8"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--recipes" :class="{ 'home-action-btn--fusion-candidate': hasFusionCandidates }" :aria-label="t.recipes" data-testid="prep-book" @click="openGameSidebarPanel('recipes', $event.currentTarget)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></svg>
-          </button>
-          <button class="home-action-btn home-action-btn--settings" :aria-label="t.settings" @click="openGameSidebarPanel('settings')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7.4-2.2a7.7 7.7 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.2 7.2 0 0 0-1.7-1l-.3-2.5h-4l-.3 2.5a7.2 7.2 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.5 2.4-1c.5.4 1.1.8 1.7 1l.3 2.5h4l.3-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.5-2-1.5Z"/></svg>
-          </button>
-        </nav>
-      </template>
-
       <home-field-preview-screen v-if="state.screen === 'home-field-preview'" />
       <template v-else>
         <section v-if="state.screen === 'firstRunStarting' || state.startingFirstRun" :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="first-run-starting" role="status">
@@ -1093,7 +957,7 @@ const App = {
           <button class="primary" @click="refreshBootstrap()">{{ t.entryRetry }}</button>
         </section>
 
-        <onboarding-screen :class="{ entry: firstPick }" :woodland="firstPick"
+        <onboarding-screen class="entry"
           v-else-if="state.screen === 'onboarding'"
           :state="state"
           :t="t"
@@ -1104,28 +968,12 @@ const App = {
         <home-screen v-else-if="state.screen === 'home'"
           :field-actions="fieldActions" :activity-groups="gameActivityGroups"
           :start-field-run="startNewGameRun" :resume-field-run="resumeGameRun"
-          :state="state" :t="t" :active-mushroom="activeMushroom" :builder-totals="builderTotals"
-          :render-artifact-figure="renderArtifactFigure" :get-artifact="getArtifact" :get-mushroom="getMushroom"
-          :describe-replay="describeReplay" :describe-run="describeRun" :format-delta="formatDelta"
-          :format-artifact-bonus="formatArtifactBonus"
-          :portrait-position="portraitPosition" :portrait-position-for="portraitPositionFor"
-          @resume-run="resumeGameRun" @start-run="startNewGameRun($event)" @abandon-run="requestAbandonRun"
-          @load-replay="loadReplay($event)" @load-run-summary="loadRunSummary($event)" @go="goTo($event)"
-          @add-friend="addFriend($event)" @challenge-friend="challengeFriend($event)"
-          @accept-challenge="acceptChallenge" @decline-challenge="declineChallenge"
-          @select-mushroom="saveCharacter($event)"
-          @switch-portrait="switchPortrait($event)" @purchase-portrait="purchasePortrait($event)" @switch-preset="switchPreset($event)"
-          @roll-asset-pack="rollAssetPack($event)" @burn-asset-pack="burnAssetPack($event)"
-          @load-wallet-bundles="loadWalletBundles($event)" @purchase-wallet="purchaseWalletCoins($event)"
+          :state="state" :t="t" :get-artifact="getArtifact" :get-mushroom="getMushroom"
+          :portrait-position="portraitPosition"
         />
 
         <first-pick v-else-if="state.screen === 'characters' && firstPick"
-          :state="state" :t="t" :actions="fieldActions" @back="goTo('onboarding', {}, { replaceHistory: true })" />
-
-        <characters-screen v-else-if="state.screen === 'characters'"
-          :state="state" :t="t" :portrait-position="portraitPosition"
-          @save-character="saveCharacter($event)"
-        />
+          :state="state" :t="t" :actions="fieldActions" @back="goTo(state.bootstrap.activeMushroomId ? 'home' : 'onboarding', {}, { replaceHistory: true })" />
 
         <section v-else-if="state.screen === 'bubble-review' && isLocalDevAuthEnabled" class="stack bubble-review-screen">
           <h2>Bubble Review</h2>
@@ -1178,19 +1026,18 @@ const App = {
           @cell-drop="onInventoryCellDrop($event)" @inventory-drag-start="onInventoryPieceDragStart($event)"
           @buy-run-item="buyRunShopItem($event)" @refresh-shop="refreshRunShop"
           @signal-ready="signalReady" @abandon="requestPrepExit"
-          :tutorial-step="useWorkshop ? tutorialStep : null"
+          :tutorial-step="tutorialStep"
           @dismiss-step="tutorial.dismissCurrent()" @skip-tutorial="tutorial.skipAll()"
-          :workshop="useWorkshop" :window-ready="!!prepBook" :has-fusion-candidates="hasFusionCandidates"
-          @panel="openGameSidebarPanel"
+          :window-ready="!!prepBook" :has-fusion-candidates="hasFusionCandidates"
+          @panel="openWorkshopPanel"
           @deactivate-bag="deactivateBag($event)"
           @rotate-bag="rotateBag($event)"
           @bag-chip-drag-start="onBagChipDragStart($event.bagId, $event.event)"
           @fusion-reveal-complete="completeFusionReveal"
         />
 
-        <component v-else-if="state.screen === 'runComplete' && state.gameRunResult"
-          :is="useRecap ? 'FramedResults' : 'RunCompleteScreen'"
-          :state="state" :t="t" :immersive="useRecap" :key="state.gameRunResult.id" @go-home="handleRunComplete" @play-again="handleRunRetry"
+        <FramedResults v-else-if="state.screen === 'runComplete' && state.gameRunResult"
+          :state="state" :t="t" :key="state.gameRunResult.id" @go-home="handleRunComplete" @play-again="handleRunRetry"
         />
 
         <section v-else-if="useRecap" class="recap recap-loading" data-testid="run-complete-loading">
@@ -1200,12 +1047,6 @@ const App = {
             <button class="run-complete-action secondary run-complete-action--secondary" @click="handleRunComplete">{{ t.home }}</button>
           </template>
           <p v-else role="status">{{ t.loading }}</p>
-        </section>
-        <section v-else-if="state.screen === 'runComplete'" class="route-loading-screen" data-testid="run-complete-loading">
-          <div class="route-loading-card panel">
-            <span class="route-loading-spinner" aria-hidden="true"></span>
-            <h2>{{ t.runComplete }}</h2>
-          </div>
         </section>
 
         <run-summary-screen v-else-if="state.screen === 'runSummary' && state.gameRunSummary"
@@ -1231,19 +1072,19 @@ const App = {
         </section>
 
         <replay-screen v-else-if="state.screen === 'replay' && state.currentBattle"
-          :state="arenaLayout || arenaRound ? state : historyReplay" :t="t" :format-delta="formatDelta"
-          :layout="arenaLayout" :round="arenaRound" :key="state.currentBattle.id"
+          :state="state" :t="t" :format-delta="formatDelta"
+          :layout="Arena" :round="arenaRound" :key="state.currentBattle.id"
           :active-event="activeEvent" :active-speech="arenaSpeech" :battle-status-text="battleStatusText"
           :replay-finished="replayFinished" :active-replay-state="activeReplayState" :visible-replay-events="visibleReplayEvents"
           :long-battle-speed-boost="longBattleSpeedBoost"
-          :build-replay-fighter="arenaLayout ? arenaFighter : buildReplayFighter" :get-mushroom="getMushroom" :loadout-stats-text="loadoutStatsText"
+          :build-replay-fighter="arenaFighter" :get-mushroom="getMushroom" :loadout-stats-text="loadoutStatsText"
           :render-artifact-figure="renderArtifactFigure" :get-artifact="getArtifact"
           @go-results="onReplayFinish"
           @set-speed="setReplaySpeed($event)"
         />
 
-        <section v-else-if="state.screen === 'replay'" :class="arenaLayout ? 'arena replay-layout' : 'route-loading-screen'">
-          <div :class="!arenaLayout && 'route-loading-card panel'">
+        <section v-else-if="state.screen === 'replay'" class="arena replay-layout">
+          <div>
             <template v-if="failedReplay">
               <p role="alert">{{ t.journalError }}</p>
               <div class="row">
@@ -1320,18 +1161,6 @@ const App = {
         data-testid="error-notification"
       >
         {{ state.error }}
-      </div>
-      <div
-        v-if="state.abandonConfirmOpen && !useWorkshop && !state.bootstrapFailed"
-        class="confirm-backdrop"
-        role="presentation"
-        @click.self="cancelAbandonRun"
-      >
-        <section class="confirm-dialog panel" role="dialog" aria-modal="true" :aria-label="t.abandonConfirmTitle">
-          <h2>{{ t.abandonConfirmTitle }}</h2>
-          <AbandonDetails :state="state" :t="t" :format-delta="formatDelta"
-            @cancel="cancelAbandonRun" @confirm="confirmAbandonRun" />
-        </section>
       </div>
       </template>
     </game-shell>

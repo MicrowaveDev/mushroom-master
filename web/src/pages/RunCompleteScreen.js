@@ -24,7 +24,7 @@ async function loadPair(id) {
 export const RunCompleteScreen = {
   name: 'RunCompleteScreen',
   components: { AchievementBadge, CoreRunCompleteScreen },
-  props: ['state', 't', 'immersive'],
+  props: ['state', 't'],
   emits: ['go-home', 'play-again'],
   data: () => ({ reading: null, portraitFailed: false, pair: undefined }),
   computed: {
@@ -75,31 +75,6 @@ export const RunCompleteScreen = {
       if (!this.roundsCompleted) return 0;
       return Math.round((this.wins / this.roundsCompleted) * 100);
     },
-    winShare() {
-      if (!this.roundsCompleted) return 0;
-      return Math.round((this.wins / this.roundsCompleted) * 100);
-    },
-    lossShare() {
-      if (!this.roundsCompleted) return 0;
-      return Math.max(0, 100 - this.winShare);
-    },
-    roundTimeline() {
-      const sourceRounds = Array.isArray(this.state.gameRunResult?.rounds) ? this.state.gameRunResult.rounds : [];
-      const viewerPlayerId = this.player.playerId || this.state.bootstrap?.player?.id || null;
-      const viewerRounds = sourceRounds
-        .filter((round) => !viewerPlayerId || !round.playerId || round.playerId === viewerPlayerId)
-        .filter((round) => round.outcome === 'win' || round.outcome === 'loss')
-        .sort((a, b) => (a.roundNumber || 0) - (b.roundNumber || 0));
-      const outcomes = viewerRounds.length >= this.roundsCompleted
-        ? viewerRounds.map((round) => round.outcome)
-        : this.fallbackRoundOutcomes();
-      return outcomes.map((outcome, index) => ({
-        key: `${index}-${outcome}`,
-        icon: outcome === 'win' ? '🏆' : '💔',
-        label: outcome === 'win' ? this.t.outcomeWin : this.t.outcomeLoss,
-        tone: outcome
-      }));
-    },
     seasonSummary() {
       const persisted = this.state.gameRunResult?.season;
       if (persisted) {
@@ -145,16 +120,6 @@ export const RunCompleteScreen = {
     runPointsTone() {
       return Number(this.seasonSummary.runPoints || 0) < 0 ? 'run-season-run-points--negative' : 'run-season-run-points--positive';
     },
-    seasonBreakdownText() {
-      const b = this.seasonBreakdown;
-      const parts = [
-        `${this.t.wins} +${b.winsPoints}`
-      ];
-      if (b.lossesPenalty) parts.push(`${this.t.losses} ${b.lossesPenalty}`);
-      if (b.clearBonus) parts.push(`${this.t.clearBonus} +${b.clearBonus}`);
-      if (b.abandonPenalty) parts.push(`${this.t.abandonPenalty} ${b.abandonPenalty}`);
-      return parts.join(' / ');
-    },
     mushroomId() {
       return this.player.mushroomId || this.state.bootstrap?.activeMushroomId || null;
     },
@@ -174,7 +139,7 @@ export const RunCompleteScreen = {
       return this.state.gameRun?.endReason || this.state.gameRunResult?.endReason || null;
     },
     wonChallenge() {
-      return this.immersive && !!this.state.gameRunResult?.challengeWinnerBonus;
+      return !!this.state.gameRunResult?.challengeWinnerBonus;
     },
     outcomeTone() {
       if (this.wonChallenge) return 'cleared';
@@ -203,13 +168,6 @@ export const RunCompleteScreen = {
       if (this.lastRound.outcome === 'loss') return this.t.outcomeLoss;
       return this.t.outcomeDraw;
     },
-    lastRoundRewardText() {
-      const rewards = this.lastRound?.rewards || {};
-      const parts = [];
-      if (rewards.spore) parts.push(`+${rewards.spore} ${this.t.spore}`);
-      if (rewards.mycelium) parts.push(`+${rewards.mycelium} ${this.t.mycelium}`);
-      return parts.join(' / ');
-    },
     runTotals() {
       const sourceRounds = Array.isArray(this.state.gameRunResult?.rounds) ? this.state.gameRunResult.rounds : [];
       const viewerPlayerId = this.player.playerId || this.state.bootstrap?.player?.id || null;
@@ -225,19 +183,12 @@ export const RunCompleteScreen = {
         spore += Number(bonus.spore || 0);
         mycelium += Number(bonus.mycelium || 0);
       }
-      const winner = this.immersive && this.state.gameRunResult?.challengeWinnerBonus;
+      const winner = this.state.gameRunResult?.challengeWinnerBonus;
       if (winner) {
         spore += Number(winner.spore || 0);
         mycelium += Number(winner.mycelium || 0);
       }
       return { spore, mycelium };
-    },
-    runEarnedText() {
-      const totals = this.runTotals;
-      const parts = [];
-      if (totals.spore) parts.push(`+${totals.spore} ${this.t.spore}`);
-      if (totals.mycelium) parts.push(`+${totals.mycelium} ${this.t.mycelium}`);
-      return parts.join(' · ');
     },
     earnedAchievements() {
       const persisted = this.state.gameRunResult?.achievements;
@@ -262,13 +213,7 @@ export const RunCompleteScreen = {
         tone: this.outcomeTone,
         title: this.titleText,
         reason: this.reasonText,
-        timelineLabel: `${this.t.wins}: ${this.wins}, ${this.t.losses}: ${this.losses}`,
-        timeline: this.immersive ? [] : this.roundTimeline,
-        earnings: !this.immersive && this.runEarnedText ? {
-          label: this.t.earnedThisRun,
-          value: this.runEarnedText
-        } : null,
-        primaryLabel: this.immersive && this.outcomeTone === 'eliminated' ? this.t.recapRetry : this.t.playAgain,
+        primaryLabel: this.outcomeTone === 'eliminated' ? this.t.recapRetry : this.t.playAgain,
         secondaryLabel: this.t.home,
         season: {
           id: this.seasonSummary.id,
@@ -276,11 +221,9 @@ export const RunCompleteScreen = {
           name: this.seasonSummary.name,
           lore: this.seasonSummary.lore,
           points: this.seasonSummary.points,
-          pointsLabel: this.immersive
-            ? this.t.recapPoints[new Intl.PluralRules(this.state.lang || 'en').select(this.seasonSummary.points)]
-            : this.t.seasonPoints,
-          runPointsText: this.seasonSummary.runPoints && !(this.immersive && this.atFloor)
-            ? (this.immersive ? this.formattedRunPoints : `${this.formattedRunPoints} ${this.t.thisRun}`)
+          pointsLabel: this.t.recapPoints[new Intl.PluralRules(this.state.lang || 'en').select(this.seasonSummary.points)],
+          runPointsText: this.seasonSummary.runPoints && !this.atFloor
+            ? this.formattedRunPoints
             : '',
           runPointsTone: this.runPointsTone,
           progress: this.seasonSummary.progress,
@@ -292,12 +235,12 @@ export const RunCompleteScreen = {
           leveledDown: this.seasonSummary.leveledDown,
           imageBasePath: '/season-ranks'
         },
-        achievements: this.immersive && this.reading !== 'awards' ? null : {
+        achievements: this.reading !== 'awards' ? null : {
           title: this.t.achievementsEarned,
           items: this.earnedAchievements,
           newLabel: this.t.newAchievement,
-          earnedLabel: this.immersive ? this.t.recapOwned : this.t.alreadyEarned,
-          emptyTitle: this.immersive ? this.t.recapEmpty : this.t.achievementNoneTitle,
+          earnedLabel: this.t.recapOwned,
+          emptyTitle: this.t.recapEmpty,
           emptyHint: this.t.achievementNoneHint,
           imageBasePath: '/achievements'
         }
@@ -305,23 +248,21 @@ export const RunCompleteScreen = {
     }
   },
   mounted() {
-    if (this.immersive) {
-      if (this.runHero && this.outcomeTone !== 'ended') {
-        loadPair(this.runHero.id).then(pair => { this.pair = pair; }).catch(() => { this.pair = null; });
-      } else {
-        this.pair = null;
-      }
-      this.telegram = window.Telegram?.WebApp?.BackButton;
-      this.telegram?.onClick(this.home);
-      this.telegram?.show();
-      window.addEventListener('keydown', this.escape);
-      this.$el.querySelector('.secondary')?.focus({ preventScroll:true });
+    if (this.runHero && this.outcomeTone !== 'ended') {
+      loadPair(this.runHero.id).then(pair => { this.pair = pair; }).catch(() => { this.pair = null; });
+    } else {
+      this.pair = null;
     }
+    this.telegram = window.Telegram?.WebApp?.BackButton;
+    this.telegram?.onClick(this.home);
+    this.telegram?.show();
+    window.addEventListener('keydown', this.escape);
+    this.$el.querySelector('.secondary')?.focus({ preventScroll:true });
     const id = this.state.gameRunResult?.id;
     const key = 'recapSeen:' + this.state.bootstrap?.player?.id + ':' + id;
-    if (!this.immersive || !id || !sessionStorage.getItem(key)) {
+    if (!id || !sessionStorage.getItem(key)) {
       this.emitGameFeelHooks();
-      if (this.immersive && id) sessionStorage.setItem(key,'1');
+      if (id) sessionStorage.setItem(key,'1');
     }
     this.reportTelegramGameScore();
   },
@@ -424,30 +365,15 @@ export const RunCompleteScreen = {
         })
       }).catch(() => {});
     },
-    fallbackRoundOutcomes() {
-      const lastOutcome = this.lastRound?.outcome === 'win' || this.lastRound?.outcome === 'loss'
-        ? this.lastRound.outcome
-        : null;
-      let wins = this.wins;
-      let losses = this.losses;
-      if (lastOutcome === 'win') wins = Math.max(0, wins - 1);
-      if (lastOutcome === 'loss') losses = Math.max(0, losses - 1);
-      const outcomes = [
-        ...Array.from({ length: wins }, () => 'win'),
-        ...Array.from({ length: losses }, () => 'loss')
-      ];
-      if (lastOutcome) outcomes.push(lastOutcome);
-      return outcomes;
-    }
   },
   template: `
     <CoreRunCompleteScreen
-      :summary="summary" :class="{ recap: immersive, 'recap-reading': immersive && reading }" :aria-busy="state.startingRun"
-      :inert="immersive && state.startingRun"
+      :summary="summary" class="recap" :class="{ 'recap-reading': reading }" :aria-busy="state.startingRun"
+      :inert="state.startingRun"
       @primary="$emit('play-again')"
       @secondary="home"
     >
-      <template v-if="immersive" #record>
+      <template #record>
         <div class="recap-art" aria-hidden="true">
           <img v-if="illustration" class="recap-chibi" :src="illustration" alt="" @error="pair = null">
           <img v-else-if="pair !== undefined && runHero?.imagePath && !portraitFailed" :src="runHero.imagePath" alt=""
@@ -458,7 +384,7 @@ export const RunCompleteScreen = {
           <div><img src="/achievements/last_spore.png" alt=""><b>{{ runTotals.spore > 0 ? '+' : '' }}{{ runTotals.spore }}</b><small>{{ t.spore }}</small></div>
         </div>
       </template>
-      <template v-if="immersive" #breakdown>
+      <template #breakdown>
         <a v-if="!reading && replayPath" :href="replayPath" class="recap-replay">{{ t.recapReplay }}</a>
         <button v-if="reading !== 'stats' && earnedAchievements.length" class="recap-awards"
           :aria-expanded="reading === 'awards'" @click="toggleReading('awards')">

@@ -1,4 +1,4 @@
-import { skinOpensClassic } from './eligibility.js';
+import { usesStaticMeadow } from './eligibility.js';
 import { squadCopy } from './squad-copy.js';
 import { GachaPackCard } from '@microwavedev/backpack-game-core/vue/components';
 import {
@@ -66,8 +66,8 @@ export const FieldWallet = {
       return this.state.bootstrap?.progression[product.fighter]?.portraits?.find(p => p.assetId === product.portrait?.assetId);
     },
     skinWarning() {
-      return this.order?.portrait && skinOpensClassic(this.state.bootstrap, this.order.fighter, this.order.portrait.id)
-        ? squadCopy[this.state.lang].skinClassic : '';
+      return this.order?.portrait && usesStaticMeadow(this.state.bootstrap, this.order.fighter, this.order.portrait.id)
+        ? squadCopy[this.state.lang].skinStatic : '';
     },
     changed() {
       const product = this.product;

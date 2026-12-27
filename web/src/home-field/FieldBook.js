@@ -40,7 +40,7 @@ const Article = {
   `
 };
 
-// Share the Classic library's locale, category, portrait and search policies.
+// Share the library's locale, category, portrait and search policies.
 const LibraryIndex = {
   extends: WikiScreen,
   props: ['state', 't', 'selected'],

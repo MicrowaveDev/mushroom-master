@@ -96,7 +96,7 @@
 .entry.entry-pick, .entry.entry-empty { margin: auto; max-width: 548px; }
 .entry.entry-empty button { margin: 16px auto 0; }
 .entry .squad-actions button { min-height: 46px; }
-.entry .route-loading-spinner { animation: none; width: 80px; height: 80px; border: 0; background: url(./woodland/classic.png) center / contain no-repeat; }
+.entry .route-loading-spinner { animation: none; width: 80px; height: 80px; border: 0; background: url(./woodland/friends.png) center / contain no-repeat; }
 .game-application:has(.entry) .app-notification {
   position: static;
   background: #502c24;
