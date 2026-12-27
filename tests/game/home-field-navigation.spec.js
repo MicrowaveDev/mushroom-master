@@ -268,7 +268,9 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
     await expect(close).toBeFocused();
     await expect(close).toHaveCSS('outline-style', 'none');
     await expect(dialog).toHaveCSS('animation-name', 'none');
-    await expect(dialog.locator('img')).toHaveCount(8);
+    const menuEntries = Object.keys(paths).slice(3);
+    await expect(dialog.locator('img')).toHaveCount(menuEntries.length);
+    await expect(page.getByTestId('home-field-classic')).toHaveCount(0);
     for (const viewport of [{ width: 375, height: 667 }, { width: 1440, height: 900 }]) {
       await page.setViewportSize(viewport);
       const rects = [];
@@ -284,7 +286,7 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
       }
       await assertNoHorizontalOverflow(page);
     }
-    for (const key of [...Object.keys(paths).slice(3), 'RU', 'EN', 'logout', 'close']) {
+    for (const key of [...menuEntries, 'RU', 'EN', 'logout', 'close']) {
       await page.keyboard.press('Tab');
       const item = ['RU','EN'].includes(key) ? dialog.getByText(key, { exact: true })
         : key === 'close' ? close : page.getByTestId('field-' + key);

@@ -36,7 +36,7 @@ export async function checkSurfaces(page, request, sessionKey, lang, folder, cur
       await captureScreenshot(page,folder,name+'.png',{fullPage:false,preserveScroll:true,description:name});
       if (current) {
         await expect(page.locator(title)).toHaveCSS('font-family',/Woodland Alegreya/);
-        expect(boxes.length).toBe({ menu:12, workshop:3, arena:5 }[surface]);
+        expect(boxes.length).toBe({ menu:11, workshop:3, arena:5 }[surface]);
         if (surface === 'workshop') {
           const prices = page.locator('.shop-item-price');
           await expect(prices).toHaveCount(5);
