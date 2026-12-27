@@ -68,6 +68,21 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
       await assertImagesLoaded(page);
       await assertNoHorizontalOverflow(page);
       const top = (await sheet.boundingBox()).y;
+      // The sand occupies the middle of the bottom half of the 3:2 cavern.
+      const heights = await page.locator('.game-application').evaluate(app => {
+        const scene = getComputedStyle(app, '::before');
+        const top = parseFloat(scene.backgroundPositionY);
+        const height = parseFloat(scene.backgroundSize.split(' ')[1]);
+        return [...app.querySelectorAll('.arena-actor')].map(actor => {
+          const box = actor.getBoundingClientRect();
+          return (box.y + box.height * .96 - top) / height;
+        });
+      });
+      expect(heights).toHaveLength(2);
+      for (const height of heights) {
+        expect(height).toBeGreaterThan(.56);
+        expect(height).toBeLessThan(.86);
+      }
       const fighters = page.locator('.arena-actor,.fighter-hp,.fighter-hp-meter');
       await expect(fighters).toHaveCount(6);
       for (const el of await fighters.all()) {
@@ -96,7 +111,8 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
     await expect(sheet.locator('.round-comparison')).toBeInViewport({ ratio: .99 });
     await captureScreenshot(page, 'tmp/round-result', lang+'-'+tone+'-summary.png',
       { fullPage:false, preserveScroll:true, description:'Expanded comparison with Continue still available' });
-    await page.keyboard.press('Escape');
+    if (lang === 'ru') await sheet.locator('header button').tap();
+    else await page.keyboard.press('Escape');
     await expect(page.getByTestId('restore-result')).toBeFocused();
     await expect(page.locator('.arena-log-toggle')).toBeVisible();
     await expect(page.locator('.replay-speed-controls')).toBeVisible();

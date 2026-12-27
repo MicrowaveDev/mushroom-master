@@ -70,7 +70,11 @@ export default {
     <button v-if="resultCollapsed" ref="restore" class="restore-result" data-testid="restore-result"
       @click="expand">{{ toggleLabel }} · {{ resultHero.title }}</button>
     <GameDialog v-else class="field-dialog round-sheet" :data-tone="resultHero.tone" :title="resultHero.title" :close-label="toggleLabel" @back="collapse">
-      <template #close>⌄</template>
+      <template #close>
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <path d="m5 9 8 7 8-7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </template>
       <div class="round-body" data-testid="replay-rewards">
         <div class="round-scope">
           {{ scope }}<span v-if="lives?.value != null"> · {{ lives.label }} {{ lives.value }}</span>

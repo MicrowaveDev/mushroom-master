@@ -978,8 +978,12 @@ dialog.arena-panel:has(.arena-backpacks) {
 
 /* The native dialog sits in the top layer. Reserve the upper part of the
    live viewport for the two final poses, even with the summary open. */
-.arena-full.arena-result {
+.game-application:has(.arena-full.arena-result) {
+  --field-height: max(calc(100vw / 1.5), calc(var(--duel-room) * 1.35));
+  --floor: calc(var(--ft) + var(--duel-room) - 38px);
   --duel-room: clamp(218px, calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - 342px), 530px);
+}
+.arena-full.arena-result {
   /* Round heading, HP rows and clearance above the sheet. */
   --pose-room: calc(var(--duel-room) - 145px);
 }
@@ -1036,6 +1040,39 @@ dialog.arena-panel:has(.arena-backpacks) {
   border: none;
   background: none;
 }
-.arena .round-sheet:not([data-tone=win]) h2::after { content: none; }
+/* Keep the final footprints on the sand at 70% of the 1536 × 1024 cavern.
+   Fade the lower rim behind the sheet, including on tall phones. */
+.game-application:has(.arena-full.arena-result)::before {
+  background-size: auto var(--field-height);
+  background-position: center calc(var(--floor) - var(--field-height) * .70);
+  background-color: #211a2d;
+}
+.game-application:has(.arena-full.arena-result)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent var(--floor), #211a2d calc(var(--floor) + var(--field-height) * .30));
+}
+.arena-result .arena-actor::before {
+  border: none;
+  box-shadow: none;
+  background: radial-gradient(ellipse, #200e1ad9, #24121e75 42%, transparent 72%);
+}
+.arena-result .round-sheet[data-tone=loss] h2::after { background-image: url(./woodland/drooping-cap.svg); }
+.arena-result .round-sheet[data-tone=draw] h2::after { background-image: url(./woodland/grey-caps.svg); }
+.arena-result .round-sheet > header button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--honey);
+  box-shadow: none;
+}
+.arena-result .round-sheet > header button:is(:hover,:focus-visible) { background: #ffe5ac18; }
+.arena-result .round-sheet > header button:active { background: #0003; }
 .round-scope { color: var(--cream); font: 700 .9375rem/1.3 var(--woodland-copy); }
 .round-body .round-level { gap: 3px; }
