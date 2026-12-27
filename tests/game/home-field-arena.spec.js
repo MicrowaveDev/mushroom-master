@@ -791,7 +791,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await page.clock.runFor(ms*2);
   expect(battle.events[2]).toMatchObject({damage:6,blockedDamage:13,actorSide:'left',targetSide:'right'});
   const lane=side=>scene.locator('.arena-lane[data-side='+side+']');
-  await expect(scene.locator('.arena-response')).toHaveText('Ломиэ · Спора Пустотного Кокона Заморозка при блоке · Тхалла');
+  await expect(scene.locator('.arena-response')).toHaveText('Ломиэ · Спора Пустотного Кокона Заморозка при блоке · Цель — Тхалла');
   await expect(lane('right').locator('.arena-tags')).toHaveText('Ожог · Биостаз');
   await expect(scene.locator('.arena-bonuses img')).toHaveCount(4);
   if(ms>=450){
@@ -882,7 +882,7 @@ for (const lang of ['ru','en']) {
     await page.locator('.arena-play').tap();
     await page.addStyleTag({content:':root{--tg-content-safe-area-inset-top:24px;--tg-safe-area-inset-bottom:12px;--tg-content-safe-area-inset-left:4px;--tg-safe-area-inset-right:4px}'});
     const response=scene.locator('.arena-response');
-    const expected=lang==='ru'?'Ломиэ · Спора Пустотного Кокона Заморозка при блоке · Тхалла':'Lomie · Void Cocoon Spore Freeze on block · Thalla';
+    const expected=lang==='ru'?'Ломиэ · Спора Пустотного Кокона Заморозка при блоке · Цель — Тхалла':'Lomie · Void Cocoon Spore Freeze on block · Target — Thalla';
     await expect(response).toHaveText(expected);
     for(const [width,height] of [[320,568],[375,667],[390,844],[1280,800]]){
       await page.setViewportSize({width,height});
