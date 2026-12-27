@@ -58,9 +58,7 @@ export const FieldCommunity = {
       return hero ? this.t.fieldChallengeFighter.replace('{name}', hero.name[this.state.lang]) : this.t.fieldBusy;
     },
     unavailable() {
-      const { used, limit, unlimited } = this.state.bootstrap.battleLimit || {};
       if (!this.state.bootstrap.activeMushroomId) return this.t.homeArenaPickMushroom;
-      if (!unlimited && limit != null && used >= limit) return this.t.homeArenaDailyLimit;
       return '';
     },
     blocked() {

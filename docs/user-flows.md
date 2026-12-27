@@ -395,6 +395,10 @@ H3 · Field navigation (#11)
   Shop, Library, Recipes and Settings. Open Notifications next to Menu.
   Change RU/EN without leaving Home. On a visible meadow the bell indicates
   inbound challenges. Friends and Notifications offer accept or decline once.
+  Select a name from Friends or Leaderboard. The card shows the public name
+  and rating, plus the place when opened from Leaderboard. No profile request
+  is sent. Back restores the list and focused row. Send a challenge separately
+  through Community → Friends. Opening a card must never send an invitation.
   A failed refresh preserves the code, focus and last list. Check the current
   invitation before allowing a repeat acceptance.
   Open a library entry or recipe. Back restores its list, then the menu, then
