@@ -95,4 +95,5 @@ fs.writeFileSync(path.join(out, 'review.json'), JSON.stringify({
   reviewOnly: true, sourceManifest: path.basename(input), slots, rows, issues, sha256: hash(bytes)
 }, null, 2) + '\n', { flag: 'wx' });
 console.log(out, issues);
+console.log('Hold study only: slots 2-3 and 5-6 repeat contacts. Check ground motion and wrap 7-2 before retrying artwork.');
 if (issues.length) process.exitCode = 1;

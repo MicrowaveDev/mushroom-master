@@ -10,7 +10,7 @@ Follow docs/home-field-chibi-style-reference.md and style.chibiFit for all six f
 
 Thalla already has a selected design. Skip new concepts. Independently verify B on the mobile field at 76, 80 and 92 CSS px visible height and on desktop before the 8x4 sheet. Review every motion loop for alternating foot contacts without sliding. The lantern arm can move less while the free arm counter-swings. Obtain human approval of the exact sheet before promotion.
 
-For a fresh Thalla recovery, follow the printed direction prompts and [direction panel handoff](../../../docs/home-field-chibi-candidate-contract.md#direction-panels). The full grid is a packing target. Never append its dimensions to a panel request.
+For a fresh Thalla recovery, follow the printed direction prompts and [direction panel handoff](../../../docs/home-field-chibi-candidate-contract.md#direction-panels). The full grid is a packing target. Never append its dimensions to a panel request. Run the [blind motion review](../../../docs/home-field-chibi-candidate-contract.md#blind-motion-review) at phone size before sharing the artist verdict or retrying a panel.
 ## Short Launcher Prompt Template
 
 Use this launcher only when the queue item reports a ready active path. If the queue prints a blocked source gate, do not paste a production-run prompt for the same source hash; use the queue output as the blocker and prefer replacing the source with a new authored source before considering secondary documented repair.

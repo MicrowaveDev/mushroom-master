@@ -2598,10 +2598,13 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   for (const line of prompts) {
     assert.match(line, /transparent_background: true.*3 columns by 2 rows/);
     assert.match(line, /No earrings/);
-    assert.match(line, /boot leads.*boot leads.*both idles.*planted foot under the body/);
+    assert.match(line, /order of shoulder fans on both sides.*visible overlap/);
+    assert.match(line, /flat under the hip.*clear of the ground.*silhouette without boot colors.*carrying wrist/);
+    assert.match(line, /boot leads.*boot leads.*both idles.*plant one boot flat under the hip/);
     assert.doesNotMatch(line, /512x256|8 columns by 4 rows|32 frames|all four directions/);
   }
   assert.match(result.stdout, /six cells in this panel.*coordinator checks all 32 cells only after assembly/i);
+  assert.match(result.stdout, /Blind review:.*80 CSS px.*without the prompt.*holds 2-3, 5-6.*wrap 7-2/);
   assert.match(prompts[0], /right: .*FAR side/);
   assert.match(prompts[1], /left: .*NEAR side/);
   assert.match(prompts[2], /down: .*screen right/);
@@ -3956,7 +3959,9 @@ test('[home-field] pack a reviewed Thalla grid without overwriting originals or 
   assert.equal(fs.existsSync(out), false);
   const result = run(manifest);
   assert.equal(result.status, 0, result.stderr + result.stdout);
-  const { rows, sha256 } = JSON.parse(fs.readFileSync(path.join(out, 'review.json')));
+  assert.match(result.stdout, /Hold study only: slots 2-3 and 5-6/);
+  const { rows, sha256, slots } = JSON.parse(fs.readFileSync(path.join(out, 'review.json')));
+  assert.deepEqual(slots, [0, 1, 2, 2, 3, 4, 4, 5]);
   const png = path.join(out, 'review.png');
   assert.equal(fileSha256(png), sha256);
   const { width, height, rgba } = readPngRgba(png);

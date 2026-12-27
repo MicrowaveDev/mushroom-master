@@ -69,11 +69,11 @@ function loadQueue() {
     recovery.portraitPrompt = [style.chibiFit, identity, recovery.portraitPrompt].join(' ');
     const views = {
       right: 'Face screen RIGHT in profile. Left hand on the FAR side carries the lantern just ahead. Near right arm swings empty. Near right boot leads with fist behind, then far heel lifts. Far left boot leads with fist forward, then near heel lifts.',
-      left: 'Face screen LEFT in profile. Left hand on the NEAR side visibly grips the lantern. Far arm swings empty. Far right boot leads with empty fist behind, then near heel lifts. Near left boot leads with empty fist forward, then far heel lifts. Keep the lantern clear of the near knee.',
+      left: 'Face screen LEFT in profile. Left hand on the NEAR side visibly grips the lantern. Far arm swings empty. Far right boot leads with empty fist behind, then near heel lifts. Near left boot leads with empty fist forward, then far heel lifts. Keep the lantern beside the hip, clear of the knee and visible against the trousers. Show one eye.',
       down: 'Front view, walking toward us. Lantern on screen right in her left hand. Screen-left boot leads with empty fist back, then screen-right boot passes under the hip. Screen-right boot leads with empty fist forward, then screen-left boot passes under the hip.',
       up: 'Rear view, walking away. Lantern on screen left in her left hand. Back of head, no face, no visible eyes or boot-front markings. Screen-right boot leads away, then screen-left sole lifts towards us. Screen-left boot leads away, then screen-right sole lifts towards us.'
     };
-    const continuity = 'Short cream wrap tunic, dark belt and trousers. Same relaxed free hand in both idles. In each passing pose put the planted foot under the body and lift the other heel beside that ankle.';
+    const continuity = 'Short cream wrap tunic, dark belt and trousers. Preserve the count and order of shoulder fans on both sides. A fan may disappear only behind a visible overlap. Same relaxed free hand in both idles. Show the leading heel touching down with toes raised and the trailing heel up. In passing, plant one boot flat under the hip and visibly lift the other boot clear of the ground. Alternate the knee overlap and empty fist so the change reads in silhouette without boot colors. Keep the carrying wrist on the same side with a small swing.';
     recovery.panelPrompts = Object.fromEntries(Object.entries(views).map(([view, cue]) =>
       [view, [cue, continuity, recovery.portraitPrompt].join(' ')]));
   }
@@ -534,6 +534,7 @@ function printSourceGateRecovery(item) {
   for (const line of portraitInstructions(item.assetId, recovery)) console.log(`  ${line}`);
   console.log('  Direction panels: docs/home-field-chibi-candidate-contract.md#direction-panels. Copy ONE line after its label. Export only: 512x256, 8 columns by 4 rows.');
   for (const [view, prompt] of Object.entries(recovery.panelPrompts)) console.log(`  Panel ${view}: ${prompt}`);
+  console.log('  Blind review: first show the unlabeled 80 CSS px poses without the prompt. Record observations at 76/92 px. Verify likeness with the actual prompt and references before judging motion. Check holds 2-3, 5-6 and wrap 7-2 on the row alone if needed. Verify in the field once assembled.');
   console.log(`  ${recovery.saveSource}`);
   console.log('  Coordinator only, after panel handoff and review of the assembled 8x4 export: screen blocked and exhausted hashes below first. Stop at each failure. Use the same new path in order:');
   for (const key of ['preflight', 'archiveStale', 'stageLocalSource']) {
