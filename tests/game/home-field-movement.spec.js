@@ -110,8 +110,7 @@ for (const { id, approach } of map.hotspots) {
         await wait(el => Math.abs(el.trace.frames.at(-1).x - 896) >= 278);
         await page.keyboard.up(side);
         await page.keyboard.down(up);
-        if (id === 'journey') await wait(el => el.fieldGame.isPaused);
-        else await wait(el => el.trace.frames.at(-1).y <= 540);
+        await wait(el => el.fieldGame.isPaused);
         await page.keyboard.up(up);
       } else if (mode === 'hold') {
         const client = await page.context().newCDPSession(page);
@@ -135,17 +134,21 @@ for (const { id, approach } of map.hotspots) {
       if (id === 'journey') {
         await expect(page.getByRole('dialog')).toBeVisible();
         await page.keyboard.press('Escape');
+      } else {
+        await expect(page.getByTestId('arena-road')).toBeVisible();
+        await page.getByTestId('arena-road-back').click();
+        await expect(page.getByTestId('arena-road')).toBeHidden();
       }
       await wait(el => el.trace.frames.length > el.trace.events.find(e => e.name === 'field-entry').frame + 30);
       if (frames) await capture(page, stage, size + '-3', 'Marker resting at the Arena approach below the arch.');
       const trace = await save(mode + '-' + id);
       const p = trace.frames.at(-1);
-      // Journey cancels its remaining path on first contact with the hotspot.
-      if (id === 'journey') {
+      // Free steering and Journey stop at first contact with the hotspot.
+      if (id === 'journey' || mode === 'keys') {
         const { rect } = map.hotspots.find(h => h.id === id);
         expect(p.x >= rect.x && p.x <= rect.x + rect.w && p.y >= rect.y && p.y <= rect.y + rect.h).toBe(true);
         expect(p).toEqual(trace.frames[trace.events.find(e => e.name === 'field-entry').frame]);
-      } else expect(Math.hypot(p.x - approach.x, p.y - approach.y)).toBeLessThan(mode === 'keys' ? 35 : 0.01);
+      } else expect(Math.hypot(p.x - approach.x, p.y - approach.y)).toBeLessThan(0.01);
       const entries = trace.events.filter(e => e.name === 'field-entry');
       expect(entries).toEqual([expect.objectContaining({ gate: id, heroId: 'thalla', requestId: expect.any(Number) })]);
       if (mode !== 'keys') expect(trace.events.find(e => e.name === 'field-target').requestId).toBe(entries[0].requestId);

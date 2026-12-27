@@ -19,7 +19,7 @@ E2E tests must capture screenshots at the **mobile viewport** for each major scr
 
 | Screen | What to verify on desktop |
 |---|---|
-| `home` | One full-width Home with Menu and Squad in reach. Check both gates when walking is available and the same Arena action when the scene cannot load. |
+| `home` | One full-width Home with Menu and Heroes in reach. Check both gates when walking is available and the same Arena action when the scene cannot load. |
 | `home-field-preview` | Tile grid has 28 cells; Arena, Journey, and chibi are inside the stage and inside the mobile safe frame on mobile |
 | `prep` | Cohesive two-column workspace: backpack+inventory column and shop column are side-by-side with aligned column top edges (tutorial guidance reserves space above the shop); HUD is above both columns; Ready button visible without scroll |
 | `characters` | On first selection compare the preview with the six thumbnails and reach Back and Start run without horizontal scrolling. |
@@ -102,7 +102,7 @@ Step 3: Character Select
   items and starts a solo run in the Workshop (Flow B Step 2).
   An empty or unavailable roster offers retry. Do not start a run from a
   failed save or an unconfirmed preview.
-  Returning players open Squad from the Home portrait. Selecting another
+  Returning players open Heroes from the Home portrait. Selecting another
   fighter preserves the previous fighter's progress and stays on Home.
   Back from a direct roster link returns a player with a selection to Home.
   A later switch never automatically starts a run.
@@ -114,6 +114,11 @@ Step 3: Character Select
 
 ```
 Current Home and Workshop
+  [Req 15-B/C/E/K/L/M] Home → Arena gate or shortcut → road → Enter Arena / Continue run → Workshop.
+  No run request before confirmation. With no selection, pick a hero first. Open Heroes from
+  the portrait and Wallet from either balance. Back closes the top dialog before leaving the road.
+  Return via Workshop menu → Back to meadow. The same run ID must resume after confirmation.
+  Check home-field-road.spec.js on both static and interactive Home.
   Use authenticated /home without query flags. See Step 1 and Step 1a
   for the two rendering states of the same Home. The development studies
   below use isolated fixtures. Test normal entry, a lost start response,
@@ -195,12 +200,12 @@ Playable Home · return to a furnished plot (BASE-6, isolated home-field-test)
 Playable Home · first lantern (BASE-5, isolated home-field-test)
   [Req 15-B5/C/I/J/K/M/N] Start as Thalla with zero mycelium. Walk or enter Arena directly.
   Between rounds, Back to Home shows the credited balances and Continue returns to the same round.
-  Delay the balance response until Continue starts fading out. A single tap still resumes round two.
+  Delay the balance response until the road opens. Check the credited amount and confirm Continue run to resume round two.
   If Menu is open, keep it open. On close, load the unlocked map and restore focus to Menu.
   Finish a real run and review all rewards. On Home, finish walking guidance first if needed.
   Follow the steady trail or choose Place your first lantern. Pick a cell and confirm.
   Escape or Back cancels the preview. Back again returns focus to Decorate.
-  Alternatively skip, or ignore the invitation and enter Arena. Continue an active run in one tap.
+  Alternatively skip, or ignore the invitation and enter Arena. Confirm Continue run on the road.
   Check an uncertain skip before retrying. Keep newer placements from another tab.
   Reload after a skip or first placement. The invitation stays gone and Decorate stays available.
   Switch to Kirt and back. Check the shared unlock, selected hero XP and unchanged spores.
@@ -267,7 +272,7 @@ Playable Home G4 · first movement
 Playable Home G2 (supersedes the earlier card layout)
   Entry: authenticated /home?field=1 on Vite dev or isolated Playwright.
   [Req 15-B/J] Edge-to-edge canvas. Notifications and Menu sit at the top.
-  Both labeled gates and the hero share the meadow. Squad, balances and Arena occupy the bottom dock.
+  Both labeled gates and the hero share the meadow. Heroes, balances and Arena occupy the bottom dock.
   Resize, rotate, change insets and locale. Keep the canvas and position, check no scroll,
   ground coverage, walk depth, sprite bounds, gate hit areas and projected clicks.
   Test: PLAYWRIGHT_SPEC=home-field-camera.spec.js npm run game:test:e2e
@@ -297,7 +302,7 @@ Development checkpoint D (same entry, simulated Arena in controls spec)
   button over the lower edge uses the same selected-hero decision. The controls spec
   in Playwright injects deferred start/resume mocks and tests retry.
   [Req 15-D/E] Both actions can start and resume after ten starts. Keep the fighter picker when there is no selection.
-  With no selection, Arena opens Squad. See Flow A for first login.
+  With no selection, Arena opens Heroes. See Flow A for first login.
   [Req 15-F/J/M] Journal → Overview shows stats. Journey opens a localized
   dialog. Escape or Telegram Back unwinds one level. RU/EN preserves position.
   Test: PLAYWRIGHT_SPEC=home-field-controls.spec.js npm run game:test:e2e
@@ -324,14 +329,14 @@ Development checkpoint E2a (same entry, isolated closed-pilot art exception)
 
 Development checkpoint E1 (real runs)
   Start with npm run game:start and open /home?field=1 after login and character selection.
-  [Req 15-K] Walk into Arena or use the shortcut to start solo. Wait for prep.
+  [Req 15-K] Walk into Arena or use the shortcut, then confirm on the road. Wait for prep.
   Back returns to the meadow. Reload and use Continue to reopen the same run.
   The field query survives local login and navigation. After a rejected start, retry. After an uncertain start, check the run before retrying.
   Tap each gate and sign repeatedly under both motion settings. Only a fresh
   backdrop gesture, close or Back dismisses a blocked entrance.
   [Req 15-N] Abandon in prep, confirm, then choose Home on the summary.
   Check the refreshed balances, spawn and restored start action.
-  [Req 15-F/G] Switching via Squad cancels the walk. Journey and public preview never start runs.
+  [Req 15-F/G] Switching via Heroes cancels the walk. Journey and public preview never start runs.
   Test: PLAYWRIGHT_SPEC=home-field-playable.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e1/raw/screenshots/{mobile,desktop}-{clean,walk,resume,return}.png
 
@@ -339,7 +344,7 @@ Closed pilot E2b (authenticated /home, issue #11)
   Build with npm run game:build -- --mode closed-pilot. Serve tmp/closed-pilot/dist only in isolation.
   [Req 15-A/E] With HOME_FIELD_ENABLED=true and renderer phaser, Thalla B opens the field.
   Without a selection Arena offers the picker. In this build other heroes
-  use static Home. Switch via Squad to check access again. A query alone
+  use static Home. Switch via Heroes to check access again. A query alone
   cannot enable the closed build. Ordinary builds use the registered roster.
   [Req 15-L] Test renderer recovery as described in Step 1a.
   Test: PLAYWRIGHT_SPEC=home-field-recovery.spec.js npm run game:test:e2e
@@ -359,7 +364,7 @@ H2 · Field windows (#11)
   Contract and isolated reruns: .agent/tasks/home-field-h2/handoff.md
 
 H3 · Field navigation (#11)
-  [Req 15-B/J/M] On Home, tap the portrait for Squad or the balances
+  [Req 15-B/J/M] On Home, tap the portrait for Heroes or the balances
   for Wallet. Menu opens Journal (see Flow E), Friends, Leaderboard,
   Shop, Library, Recipes and Settings. Open Notifications next to Menu.
   Change RU/EN without leaving Home. On a visible meadow the bell indicates
@@ -409,13 +414,13 @@ H3a · Woodland glass (#11)
   Test: PLAYWRIGHT_SPEC=home-field-navigation.spec.js npm run game:test:e2e
   Captures and glass tokens: .agent/tasks/home-field-h3a/handoff.md
 
-H4 · Squad and skins (#11)
+H4 · Heroes and skins (#11)
   [Req 15-B/J/M, 14-F] From the meadow portrait, the check marks your current
   fighter. The gold ring tracks the preview. Compare six fighters without saving.
   Skins opens inside the same window. Only unlocked skins can be equipped, and
   equipping a skin does not select its fighter. Back cancels an unconfirmed
   preview one level at a time. Done returns unchanged. Select confirms a switch
-  in Squad. Wait for the save, retry failures in Squad and
+  in Heroes. Wait for the save, retry failures in Heroes and
   preserve the original fighter on failure. Open a purchasable skin in Shop
   with the same fighter and selection. Back restores the preview.
   A fighter or equipped skin without an eligible field sheet uses static Home.
@@ -434,7 +439,7 @@ H8 · Wallet and permanent skins (#11)
   Enter Shop from Wallet or Menu. Skins previews each fighter without selecting them. Confirm a direct
   purchase to buy and equip. With insufficient funds, keep the item and cost,
   compare bundle estimates, confirm the provider and price separately and
-  return to the item. Recheck ownership and balance after uncertain responses. Equip other owned skins in Squad. Enabled packs
+  return to the item. Recheck ownership and balance after uncertain responses. Equip other owned skins in Heroes. Enabled packs
   show odds and separate confirmations for rolls and duplicate exchanges.
   Test: PLAYWRIGHT_SPEC=home-field-wallet.spec.js npm run game:test:e2e
   Captures: .agent/tasks/home-field-h8/raw/frames/ and raw/pilot/
@@ -470,15 +475,15 @@ Step 1: Home
     - [Req 15-B] Walkable green field with selected mushroom chibi at lower-middle spawn
     - [Req 15-B] Arena entrance (top-right of field) with localized signpost text
     - [Req 15-B] Journey entrance (top-left of field) marked as under construction
-    - Bottom panel with Squad (fighter and level), Wallet (balances) and the Arena button without a daily quota.
+    - Bottom panel with Heroes (fighter and level), Wallet (balances) and the Arena button without a daily quota.
     - Top right holds Notifications and Menu. Return focus to the visible bell when Notifications closes.
     - Menu offers Journal, Friends, Leaderboard, Shop, Library, Recipes, Settings and language. Journal → Overview shows statistics and run status.
     - A selected fighter sees movement guidance until the first move. Keep gate captions separate at 125% text size.
   Sees:
     - [Req 15-A] Selected mushroom chibi at spawn (idle animation)
     - [Req 15-B] Both Arena and Journey entrances visible inside mobile safe frame
-    - The Arena action follows the selected fighter:
-      - active run exists → Arena CTA reads "Continue Arena" / "Продолжить"
+    - “To the arena” / “К арене” opens the road. Its confirmation follows the selected fighter:
+      - active run exists → Arena CTA reads "Continue run" / "Продолжить забег"
       - no active run → "Enter Arena" / "Войти на арену"
       - [Req 15-D] prior starts leave the gate available without a quota indicator
       - [Req 15-E] no active mushroom → choose a fighter before starting
@@ -507,7 +512,7 @@ Step 1a: Static Home and renderer recovery
   unavailable renderer and a five-second startup timeout. A missing optional
   prop alone may be skipped. Check home_field_fallback with the corresponding
   reason forced, schema, atlas, webgl or timeout. Discard late scene callbacks.
-  Verify Menu, Notifications, Squad, Wallet and the primary Arena action
+  Verify Menu, Notifications, Heroes, Wallet and the primary Arena action
   remain usable. Walking and plot editing require a working scene.
   Try recovery. Respect current server restrictions and selected appearance.
   A successful retry restores a single scene without starting a game.

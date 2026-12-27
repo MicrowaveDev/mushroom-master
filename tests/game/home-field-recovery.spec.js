@@ -49,6 +49,8 @@ const starts = urls => urls.filter(url => new URL(url).pathname === '/api/game-r
 async function startRun(page, button) {
   const started = page.waitForResponse('**/api/game-run/start');
   await button.click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   const response = await started;
   expect(response.ok()).toBe(true);
   const { data } = await response.json();
@@ -59,8 +61,10 @@ async function startRun(page, button) {
 
 async function resume(page, request, { sessionKey, urls, runId }, expectedStarts = 0) {
   expect(runId).toBeTruthy();
-  await expect(page.getByTestId('field-action')).toHaveText(/Продолжить|Continue/);
+  await expect(page.getByTestId('field-action')).toHaveText(/К арене|To the arena/);
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
   await expect(page).toHaveURL(`/game-run/${runId}`);
   const fresh = await api(request, sessionKey, '/api/bootstrap');
@@ -112,7 +116,7 @@ test('[Req 15-L] retry respects forced fallback until the server re-enables rend
   await check;
   await expect(retry).toBeVisible();
   expect(active.urls.some(url => engine.test(url))).toBe(false);
-  await expect(page.getByTestId('field-action')).toHaveText(/Продолжить|Continue/);
+  await expect(page.getByTestId('field-action')).toHaveText(/К арене|To the arena/);
   config.forceFallback = false;
   await retry.click();
   await ready(page);

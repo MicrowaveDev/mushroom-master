@@ -72,19 +72,22 @@ for (const lang of ['ru', 'en']) {
         await route.abort('failed');
       }, { times: 1 });
       await action.tap();
+      await expect(page.getByTestId('arena-road')).toBeVisible();
+      await page.getByTestId('field-action').press('Enter');
       let committed;
       if (fault === 'lost' || fault === 'offline') {
         const response = await held.promise;
         expect(response.status()).toBe(200);
         committed = (await response.json()).data;
         await expect(action).toBeDisabled();
-        await page.getByTestId('gate-arena').press('Enter');
+        await page.keyboard.press('Enter');
         release.resolve();
       }
       if (fault !== 'lost') {
         await expect(action).toHaveAccessibleName(fault === 'rejected' ? /Попробовать снова|Retry/ : /Проверить забег|Check run/);
         expect(starts).toEqual(['POST']);
-        expect(visits).toEqual([]);
+        expect(visits).toEqual(['/home']);
+        await expect(action).toBeEnabled();
         await action.press('Enter');
       }
       if (fault === 'uncommitted') {
@@ -92,6 +95,7 @@ for (const lang of ['ru', 'en']) {
         expect(reads).toBe(3);
         expect(starts).toEqual(['POST']);
         expect((await api(request, sessionKey, '/api/bootstrap')).battleLimit.used).toBe(0);
+        await expect(action).toBeEnabled();
         await action.tap();
       }
       await waitForPrepReady(page);
@@ -103,7 +107,7 @@ for (const lang of ['ru', 'en']) {
       expect(fresh.battleLimit.used).toBe(1);
       expect(await page.locator('.shop-item').evaluateAll(nodes => nodes.map(n => n.dataset.artifactId)))
         .toEqual(run.shopOffer);
-      expect(visits).toEqual(['/game-run/' + run.id]);
+      expect(visits).toEqual(['/home', '/game-run/' + run.id]);
       expect(starts).toEqual(!committed ? ['POST', 'POST'] : ['POST']);
       expect(reads).toBe(offline ? 3 : 2);
     });

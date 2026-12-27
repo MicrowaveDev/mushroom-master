@@ -58,6 +58,8 @@ for (const [size, viewport] of Object.entries(sizes)) {
       else await gate.click();
       await expect.poll(async () => (await foot()).x).toBeGreaterThan(950);
       await shot('walk');
+      await expect(page.getByTestId('arena-road')).toBeVisible();
+      await page.getByTestId('field-action').press('Enter');
       const response = await started;
       expect(response.ok()).toBe(true);
       expect(response.request().postDataJSON()).toMatchObject({ mode: 'solo' });
@@ -67,13 +69,15 @@ for (const [size, viewport] of Object.entries(sizes)) {
       const prep = '/game-run/' + run.id + '?field=1';
       expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(prep);
       await page.goBack();
-      await expect(action).toHaveAccessibleName('Продолжить');
+      await expect(action).toHaveAccessibleName('К арене');
       await expect(stage).toHaveAttribute('aria-busy', 'false');
       await page.reload();
       await expect(stage).toHaveAttribute('aria-busy', 'false');
-      await expect(action).toHaveAccessibleName('Продолжить');
+      await expect(action).toHaveAccessibleName('К арене');
       await shot('resume');
       await action.click();
+      await expect(page.getByTestId('arena-road')).toBeVisible();
+      await page.getByTestId('field-action').press('Enter');
       await waitForPrepReady(page);
       expect(page.url()).toContain(prep);
       const resumed = new URL(page.url()).pathname;
@@ -111,7 +115,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
       const balances = [String(stats.progressionCurrency ?? stats.mycelium),
         String(b.wallet.balances.soft_coin)];
       await expect(page.locator('.field-info b')).toHaveText(balances);
-      await expect(action).toHaveAccessibleName('Войти на арену');
+      await expect(action).toHaveAccessibleName('К арене');
       const spawn = await foot();
       expect(spawn).toMatchObject(map.spawn);
       await geometry(page);
@@ -137,9 +141,11 @@ test('[Req 15-K] rejected shortcut releases lock and retries once', async ({ pag
     await route.fulfill({ status: 409, json: { error: 'Rejected' } });
   }, { times: 1 });
   await action.click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await expect.poll(() => mutations.length).toBe(1);
   await expect(action).toBeDisabled();
-  await gate.press('Enter');
+  await page.keyboard.press('Enter');
   // A rejected start must reconcile with the server before retry becomes safe.
   const rejected = page.waitForResponse('**' + start);
   const reconcile = page.waitForResponse('**/api/bootstrap');

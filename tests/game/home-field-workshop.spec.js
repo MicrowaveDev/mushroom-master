@@ -165,6 +165,8 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
   await page.keyboard.press('Tab');
   await expect(icons.nth(2)).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByTestId('workshop-home')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(icons.last()).toBeFocused();
   await expect(page.locator('.workshop-menu')).toHaveCSS('background-color','rgb(18, 39, 42)');
   await expect(page.getByTestId('workshop-abandon')).toContainText(/со штрафом|with a penalty/);

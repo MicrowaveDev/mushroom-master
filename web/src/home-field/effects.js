@@ -27,23 +27,11 @@ export function meadowEffects(scene, player, gates, sprouts) {
   let arrival = 0;
   let ripple = Infinity;
   let rustle = Infinity;
-  let leaving = 0;
-  let finish;
   function interrupt() { arrival = duration; }
-  function complete(proceed = true) {
-    finish?.(proceed);
-    finish = undefined;
-  }
-  function depart() {
-    if (reduced() || document.hidden || !scene.sys.isActive()) return;
-    leaving = 0;
-    return new Promise(resolve => { finish = resolve; });
-  }
   function update(delta, still, idleTime, moving) {
     if (still) {
       interrupt();
       ripple = rustle = Infinity;
-      complete();
       clock = 0;
     } else {
       clock += delta;
@@ -53,8 +41,7 @@ export function meadowEffects(scene, player, gates, sprouts) {
     }
     const t = arrival / duration;
     const pulse = wave((t - 0.6) / 0.4);
-    const exit = finish ? Math.min(1, (leaving += delta) / 250) : 0;
-    veil.setAlpha(Math.max(exit, 0.55 * Math.max(0, 1 - 3 * t)));
+    veil.setAlpha(0.55 * Math.max(0, 1 - 3 * t));
     player.setAlpha(Math.min(1, 4 * t));
     player.scaleY = player.scaleX * (1 - 0.04 * wave((t - 0.32) / 0.25));
     const blink = !still && player.frame.name === 0 && idleTime % 3600 >= 260 && idleTime % 3600 < 395;
@@ -64,8 +51,8 @@ export function meadowEffects(scene, player, gates, sprouts) {
     ring.setVisible(ripple < 300);
     if (ring.visible) ring.setScale(1 + ripple / 150).setAlpha(1 - ripple / 300);
     const breath = Math.sin(clock / 650);
-    arena.setAlpha(0.88 + 0.1 * breath).setDisplaySize(164 + 12 * breath + 65 * pulse + 450 * exit,
-      250 + 10 * breath + 48 * pulse + 340 * exit);
+    arena.setAlpha(0.88 + 0.1 * breath).setDisplaySize(164 + 12 * breath + 65 * pulse,
+      250 + 10 * breath + 48 * pulse);
     journey.setAlpha(0.88 - 0.1 * breath);
     const shake = rustle < 480 ? Math.sin(rustle / 29) * (1 - rustle / 480) : 0;
     journey.x = journeyX + 9 * shake;
@@ -82,11 +69,10 @@ export function meadowEffects(scene, player, gates, sprouts) {
         .setDisplaySize(gather ? 15 : 10, gather ? 15 : 10)
         .setAlpha(u === 1 ? 0 : wave(u) * (gather ? 1 : 0.76));
     });
-    scene.game.yard?.animate(delta, still || moving || t < 1 || !!finish || ripple < 300 || rustle < 480);
-    if (exit === 1) complete();
+    scene.game.yard?.animate(delta, still || moving || t < 1 || ripple < 300 || rustle < 480);
   }
   return {
-    update, reduced, interrupt, depart, complete,
+    update, reduced, interrupt,
     layout(view) {
       ripple = Infinity;
       this.positionVeil(view);

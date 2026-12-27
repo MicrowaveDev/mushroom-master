@@ -32,7 +32,7 @@ async function openHome(page, request, { empty, active, still } = {}) {
   return { id, starts, run, action: id('field-action'), road: id('arena-road'), gate: id('gate-arena') };
 }
 
-test('§15-C/G/K/M · walk, back stack and keyboard entry require a separate confirmation', async ({ page, request }) => {
+test('[Req 15-C/G/K/M] walk, back stack and keyboard entry require a separate confirmation', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { id, starts, gate, road, action } = await openHome(page, request);
   await gate.click();
@@ -77,7 +77,7 @@ test('§15-C/G/K/M · walk, back stack and keyboard entry require a separate con
   expect(starts).toHaveLength(1);
 });
 
-test('§15-C/L · static Home preserves the active run across system Back', async ({ page, request }) => {
+test('[Req 15-C/L] static Home preserves the active run across system Back', async ({ page, request }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const { id, starts, action, road, run } = await openHome(page, request, { still: true, active: true });
   await action.click();
@@ -96,7 +96,7 @@ test('§15-C/L · static Home preserves the active run across system Back', asyn
   expect(starts).toHaveLength(0);
 });
 
-test('§15-E · picking a fighter from the gate opens the road without starting a run', async ({ page, request }) => {
+test('[Req 15-E] picking a fighter from the gate opens the road without starting a run', async ({ page, request }) => {
   const { id, starts, action, gate, road } = await openHome(page, request, { empty: true });
   await gate.press('Enter');
   await id('squad-thalla').click();
@@ -110,7 +110,7 @@ test('§15-E · picking a fighter from the gate opens the road without starting 
   expect(starts).toHaveLength(0);
 });
 
-test('§15-K · recover a lost start response without spending a second attempt', async ({ page, request }) => {
+test('[Req 15-K] recover a lost start response without spending a second attempt', async ({ page, request }) => {
   const { action, starts, road } = await openHome(page, request);
   let committed;
   await page.route('**/api/game-run/start', async route => {
@@ -130,7 +130,7 @@ test('§15-K · recover a lost start response without spending a second attempt'
   expect(starts).toHaveLength(1);
 });
 
-test('§15-A/M · switching fighters on the road preserves the road until Back', async ({ page, request }) => {
+test('[Req 15-A/M] switching fighters on the road preserves the road until Back', async ({ page, request }) => {
   const { action, starts, id, road } = await openHome(page, request, { active: true });
   await action.click();
   await expect(action).toHaveText('Продолжить забег');
@@ -145,4 +145,31 @@ test('§15-A/M · switching fighters on the road preserves the road until Back',
   await expect(action).toBeFocused();
   await expect(id('field-squad')).toContainText('Кирт');
   expect(starts).toHaveLength(0);
+});
+
+test('[Req 15-B/C/K/M] Workshop menu returns to the meadow without abandoning the run', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const { id, action, starts, road } = await openHome(page, request);
+  await expect(id('field-squad')).toHaveAccessibleName(/Герои/);
+  await expect(id('field-wallet')).toHaveAccessibleName(/Кошелёк/);
+  await action.click();
+  await expect(road).toBeVisible();
+  const sprite = road.locator('.road-hero img');
+  await sprite.evaluate(img => img.decode());
+  const hero = await road.locator('.road-hero').boundingBox();
+  expect(hero.y + hero.height)
+    .toBeLessThan((await page.locator('.field-dock').boundingBox()).y);
+  await action.press('Enter');
+  await waitForPrepReady(page);
+  const url = page.url();
+  await id('workshop-menu').click();
+  await expect(id('workshop-abandon')).toBeVisible();
+  await id('workshop-home').click();
+  await expect(road).toBeHidden();
+  await action.click();
+  await expect(action).toHaveText('Продолжить забег');
+  await action.press('Enter');
+  await waitForPrepReady(page);
+  await expect(page).toHaveURL(url);
+  expect(starts).toHaveLength(1);
 });

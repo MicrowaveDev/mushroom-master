@@ -5,6 +5,7 @@
   inset: 0;
   background: #101e28;
   cursor: default;
+  container-type: size;
   --dock: calc(132px + var(--fb));
 }
 .arena-road::before {
@@ -16,9 +17,7 @@
   background: url(./woodland/arena-road.png) 53% 100% / cover no-repeat;
   mask-image: linear-gradient(black 95%, transparent);
 }
-.arena-road {
-  container-type: size;
-}
+.field-window:has(.arena-road) { background: #101e28; }
 .road-hero {
   position: absolute;
   left: 50%;
@@ -35,7 +34,8 @@
   background: radial-gradient(ellipse, #1d100edb, transparent 70%);
 }
 /* First north-facing idle cell of the approved eight-by-four field sheet. */
-.road-hero img {
+.road-hero img { width: 100%; }
+.road-hero img.pilot-cell {
   position: absolute;
   top: -100%;
   left: 0;
@@ -43,6 +43,6 @@
   max-width: none;
   height: 400%;
 }
-@media (max-height: 500px) {
+@media (max-height: 500px) and (min-width: 460px) {
   .arena-road { --dock: calc(68px + var(--fb)); }
 }

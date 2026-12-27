@@ -320,6 +320,8 @@ test('[Req 13-B, 15-L] H10 static field keeps Workshop and Arena on resume and R
   await page.goto('/home');
   await expect(page.getByTestId('field-static')).toBeVisible();
   await page.getByTestId('field-action').tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
   await expect(page.locator('.workshop')).toBeVisible();
   await page.locator('.prep-ready-btn').tap();

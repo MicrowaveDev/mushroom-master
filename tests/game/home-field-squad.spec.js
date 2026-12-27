@@ -182,8 +182,10 @@ test('[Req 15-J/M] switch to a static meadow and restore Thalla’s own run', as
   await page.getByTestId('squad-thalla').click();
   await page.getByTestId('squad-confirm').click();
   await expect(page.getByTestId('home-field-stage')).toHaveAttribute('aria-busy','false');
-  await expect(page.getByTestId('field-action')).toHaveText('Продолжить');
+  await expect(page.getByTestId('field-action')).toHaveText('К арене');
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await expect(page.getByTestId('prep-ready')).toBeAttached();
   expect(page.url()).toContain('/game-run/'+run.id);
   expect(writes).toEqual(['/api/active-character','/api/active-character']);
@@ -305,7 +307,7 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
   });
 }
 
-test('[Req 15-A/E] empty pilot Squad starts only after first confirmation', async ({ page, request }) => {
+test('[Req 15-A/E] selecting a hero outside the gate stays on the meadow', async ({ page, request }) => {
   const { writes } = await seed(page, request, 'ru', true);
   await enablePilot(page);
   await page.goto('/home');
@@ -319,8 +321,8 @@ test('[Req 15-A/E] empty pilot Squad starts only after first confirmation', asyn
   await page.getByTestId('field-squad').click();
   await page.getByTestId('squad-thalla').click();
   await page.getByTestId('squad-confirm').click();
-  await expect(page.getByTestId('prep-ready')).toBeAttached();
-  expect(writes).toEqual(['/api/active-character','/api/game-run/start']);
+  await expect(page.getByTestId('field-squad')).toHaveText(/Тхалла/);
+  expect(writes).toEqual(['/api/active-character']);
 });
 
 test('[Req 14-F/15-M] no skins available, cancel without writing', async ({page,request}) => {

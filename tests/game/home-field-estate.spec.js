@@ -109,7 +109,11 @@ for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
     if (width === 1440) expect(edge.worldRight).toBeCloseTo(width);
     else await expect(page.getByTestId('gate-journey')).toHaveCount(0);
     await action.tap();
+    await expect(page.getByTestId('arena-road')).toBeVisible({ timeout: 15000 });
+    await page.getByTestId('field-action').press('Enter');
     await expect.poll(() => page.evaluate(() => window.battles)).toBe(1);
+    await page.getByTestId('arena-road-back').click();
+    await expect(page.getByTestId('arena-road')).toBeHidden();
     if (width === 390) {
       await page.setViewportSize({ width: 844, height: 390 });
       await page.addStyleTag({ content: '.game-application { --tg-safe-area-inset-left: 32px }' });
@@ -138,7 +142,11 @@ for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
     await page.evaluate(() => window.back());
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByTestId('gate-arena').tap();
+    await expect(page.getByTestId('arena-road')).toBeVisible({ timeout: 15000 });
+    await page.getByTestId('field-action').press('Enter');
     await expect.poll(() => page.evaluate(() => window.battles), { timeout: 15000 }).toBe(2);
+    await page.getByTestId('arena-road-back').click();
+    await expect(page.getByTestId('arena-road')).toBeHidden();
     await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.target)).toBeNull();
     expect(await page.evaluate(() => window.battles)).toBe(2);
     await fs.writeFile(path.join(raw, width + '-walk.json'), JSON.stringify(states, null, 2));
@@ -189,11 +197,15 @@ test('[Req 15-C/J/M] Arena shortcut and menu preserve yard position', async ({ p
   expect(before.foot.x).toBe(2408);
   const button = await page.getByTestId('field-action').boundingBox();
   await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+  await expect(page.getByTestId('arena-road')).toBeVisible({ timeout: 15000 });
+  await page.getByTestId('field-action').press('Enter');
   await expect.poll(() => page.evaluate(() => window.battles)).toBe(1);
+  await page.getByTestId('arena-road-back').click();
+  await expect(page.getByTestId('arena-road')).toBeHidden();
   await page.getByTestId('field-menu').tap();
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('field-action')).toHaveText('Enter Arena');
+  await expect(page.getByTestId('field-action')).toHaveText('To the arena');
   expect(await page.evaluate(() => window.battles)).toBe(1);
   expect((await sample(stage)).foot).toEqual(before.foot);
   await captureScreenshot(page, raw, '390-en.png', { description: 'Arena after closing the menu in the yard' });
@@ -205,7 +217,11 @@ test('[Req 15-C/J/M] Arena shortcut and menu preserve yard position', async ({ p
   await expect(arena).toBeEnabled();
   const arch = await arena.boundingBox();
   await page.touchscreen.tap(arch.x + arch.width / 2, arch.y + arch.height / 2);
+  await expect(page.getByTestId('arena-road')).toBeVisible({ timeout: 15000 });
+  await page.getByTestId('field-action').press('Enter');
   await expect.poll(() => page.evaluate(() => window.battles), { timeout: 15000 }).toBe(2);
+  await page.getByTestId('arena-road-back').click();
+  await expect(page.getByTestId('arena-road')).toBeHidden();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 

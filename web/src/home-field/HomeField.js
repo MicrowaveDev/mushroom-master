@@ -317,7 +317,12 @@ export const HomeField = {
       this.failed = false;
       try {
         const perform = (import.meta.env.MODE === 'home-field-test' && window.fieldMock) || this.performArena;
-        const depart = () => this.road && !!this.$refs.stage && this.heroId === heroId;
+        const depart = async () => {
+          const road = this.$refs.road;
+          if (!road) return false;
+          await road.depart();
+          return this.road && this.$refs.road === road && this.heroId === heroId;
+        };
         await perform(arenaIntent(this.arena), depart);
       } catch (error) {
         if (this.road && this.heroId === heroId) this.failed = error?.unconfirmedStart ? 'fieldCheckRun' : 'fieldRetry';
@@ -356,7 +361,7 @@ export const HomeField = {
     <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
       <div class="field-window" :inert="editing || road" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-empty': !hero }">
         <div ref="stage" :style="{ visibility: road ? 'hidden' : null }" :data-testid="staticReason ? 'field-static' : 'home-field-stage'" :aria-busy="!ready && !staticReason" style="height:100%"></div>
-        <ArenaRoad v-if="road" :hero-id="heroId" :bootstrap="state.bootstrap" />
+        <ArenaRoad ref="road" v-if="road" :bootstrap="state.bootstrap" />
         <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
           :style="{ left: houseCue.x + 'px', top: houseCue.y + 'px' }">
         <template v-if="!road && !editing && ready && hero && cue && !learned && !busy && !drawer">
@@ -445,7 +450,7 @@ export const HomeField = {
           <div class="field-actions" :class="{ 'with-base': canEdit }">
             <div data-tutorial-host="home"></div>
             <button ref="action" class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
-              @click="road ? ($event.detail < 2 && confirmArena()) : activate('arena', $event.currentTarget)">
+              @click="road ? ((failed || $event.detail < 2) && confirmArena()) : activate('arena', $event.currentTarget)">
               <span id="field-command">{{ failed ? t[failed] : action }}</span>
             </button>
             <button v-if="canEdit" ref="build" class="base-open" data-testid="base-open" :disabled="!ready || busy || skipping" @click="edit()">{{ copy.open }}</button>

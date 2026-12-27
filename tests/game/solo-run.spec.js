@@ -81,7 +81,7 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
   // Home uses the same primary action in both rendering states.
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await expect(page.getByTestId('home-field')).toBeVisible();
-  await expect(page.getByTestId('field-action')).toContainText(/enter arena|войти на арену/i);
+  await expect(page.getByTestId('field-action')).toContainText(/to the arena|к арене/i);
   await assertImagesLoaded(page);
   await saveShot(page, 'solo-01-home-start-game.png');
 
@@ -92,6 +92,8 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
     if (url.pathname.startsWith('/api/')) startRequests.push(url.pathname);
   });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
   expect(startRequests.filter(path => path === '/api/game-run/start')).toHaveLength(1);
   expect(startRequests).not.toContain('/api/bootstrap');
@@ -253,6 +255,8 @@ test('[Req 1-F] solo game run: abandon mid-game with screenshots', async ({ page
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
 
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
   await saveShot(page, 'solo-abandon-01-prep.png');
 
@@ -265,7 +269,7 @@ test('[Req 1-F] solo game run: abandon mid-game with screenshots', async ({ page
   await saveShot(page, 'solo-abandon-02-confirmed-penalty.png');
   await page.getByRole('button', { name: /home|домой/i }).click();
   await expect(page.getByTestId('home-field')).toBeVisible({ timeout: 10000 });
-  await expect(page.getByTestId('field-action')).toContainText(/enter arena|войти на арену/i);
+  await expect(page.getByTestId('field-action')).toContainText(/to the arena|к арене/i);
   await saveShot(page, 'solo-abandon-03-home-no-resume.png');
 });
 
@@ -286,6 +290,8 @@ test('[Req 5-A, 5-C, 2-B, 12-D] bag activation, expansion, and reload persistenc
   // Start a game run
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
 
   // Unified grid: BAG_COLUMNS × BAG_ROWS = 6×6 = 36 cells when no bag has
@@ -360,6 +366,8 @@ test('round transitions: replay → continue → next prep (not home) while live
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
 
   const hud = page.locator('.run-hud');
@@ -544,6 +552,8 @@ test('items, bags, and sell state all survive page reload', async ({ page, reque
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
 
   const bs = await api(request, player.sessionKey, '/api/bootstrap');
@@ -614,6 +624,8 @@ test('[Req 2-F, 2-G, 2-H] unified grid packs bags alongside the base inventory',
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
 
   const bootstrap = await api(request, player.sessionKey, '/api/bootstrap');
@@ -702,6 +714,8 @@ test('[Req 2-F] tetromino-bag mask gaps render visibly (no hidden grid holes)', 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
 
   const bootstrap = await api(request, player.sessionKey, '/api/bootstrap');
@@ -749,6 +763,8 @@ test('backpack tall bag preview does not overlap its caption', async ({ page, re
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
 
   const bootstrap = await api(request, player.sessionKey, '/api/bootstrap');
@@ -803,6 +819,8 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
   await page.addInitScript((key) => localStorage.setItem('sessionKey', key), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
   const initial = await api(request, player.sessionKey, '/api/bootstrap');
   const runId = initial.activeGameRun.id;
@@ -1004,6 +1022,8 @@ for (const [name, viewport] of [['desktop', DESKTOP_VIEWPORT], ['mobile', MOBILE
     await page.addInitScript(key => localStorage.setItem('sessionKey', key), player.sessionKey);
     await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
     await page.getByTestId('field-action').click();
+    await expect(page.getByTestId('arena-road')).toBeVisible();
+    await page.getByTestId('field-action').press('Enter');
     await waitForPrepReady(page);
     const before = (await api(request, player.sessionKey, '/api/bootstrap')).activeGameRun;
     await api(request, player.sessionKey, `/api/dev/game-run/${before.id}/force-shop`, 'POST', { artifactIds: ['moss_pouch'] });

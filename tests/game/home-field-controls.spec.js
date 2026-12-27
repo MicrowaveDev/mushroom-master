@@ -85,7 +85,7 @@ for (const size of Object.keys(sizes)) {
     await expect(page.locator('.field-hero')).toContainText('Тхалла');
     await expect(page.locator('.field-hero small')).toHaveText('Уровень 4');
     await expect(page.locator('.field-info b')).toHaveText(['17', '29']);
-    await expect(action).toHaveAccessibleName(active ? 'Продолжить' : 'Войти на арену');
+    await expect(action).toHaveAccessibleName('К арене');
     await expect(gate).toHaveAccessibleName(await action.locator('#field-command').innerText());
     const boxes = [];
     for (const node of [page.getByTestId('gate-arena'), page.getByTestId('gate-journey'), page.locator('.field-hero'), page.locator('.field-info .field-values'), page.getByTestId('field-notifications'), page.getByTestId('field-menu'),
@@ -103,9 +103,11 @@ for (const size of Object.keys(sizes)) {
     await entry('another');
     expect(await calls()).toEqual([]);
     await simultaneous(stage, active ? gate : action);
+    await expect(page.getByTestId('arena-road')).toBeVisible();
+    await page.getByTestId('field-action').press('Enter');
     await expect(action).toBeDisabled();
     await expect(action).toHaveAccessibleName('Запуск…');
-    await gate.press('Space');
+    await page.keyboard.press('Space');
     await entry();
     const expected = active ? { type: 'resume-run', heroId: 'thalla', run: expect.objectContaining({ id: run.id }) }
       : { type: 'start-run', heroId: 'thalla', mode: 'solo' };
@@ -120,12 +122,12 @@ for (const size of Object.keys(sizes)) {
       await expect.poll(() => stage.evaluate(el => el.querySelector('canvas').width)).toBe(568);
       await expect(action).toBeInViewport({ ratio: 1 });
       expect((await action.boundingBox()).height).toBeLessThanOrEqual(44);
-      for (const id of ['gate-journey', 'gate-arena']) {
+      for (const id of ['arena-road-back', 'field-menu']) {
         const target = page.getByTestId(id);
         await target.click({ trial: true });
         expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
       }
-      await capture(page, 'retry-short', 'Landscape retry and both gates inside Telegram insets.');
+      await capture(page, 'retry-short', 'Landscape retry and road controls inside Telegram insets.');
       await inset.evaluate(node => node.remove());
       await page.setViewportSize(sizes[size]);
     }
@@ -133,7 +135,7 @@ for (const size of Object.keys(sizes)) {
     expect(await calls()).toEqual([expected, expected]);
     await page.evaluate(() => window.finish());
     await expect(action).toBeEnabled();
-    await gate.click();
+    await action.click();
     await expect.poll(calls).toEqual([expected, expected, expected]);
     await page.evaluate(() => window.finish());
     expect(requests).toEqual([]);
@@ -176,8 +178,8 @@ for (const size of Object.keys(sizes)) {
     await expect(menu).toBeFocused();
     await expect(page.locator('.app-header')).toBeHidden();
     await expect(page.locator('.field-hero')).toContainText('Thalla');
-    await expect(page.getByTestId('field-action')).toHaveText('Enter Arena');
-    await expect(page.getByTestId('field-action')).toHaveAccessibleName('Enter Arena');
+    await expect(page.getByTestId('field-action')).toHaveText('To the arena');
+    await expect(page.getByTestId('field-action')).toHaveAccessibleName('To the arena');
     await expect(page.getByTestId('gate-journey')).toHaveText('Journey · Soon');
     requests.length = 0;
     await openStats();
@@ -230,7 +232,7 @@ for (const active of [false, true]) {
     const { stage, action, gate, calls, requests, run } = await open(page, request, { active });
     const size = active ? 'desktop' : 'mobile';
     await page.setViewportSize(active ? { width: 1280, height: 800 } : { width: 375, height: 667 });
-    await expect(action).toHaveText(active ? 'Продолжить' : 'Войти на арену');
+    await expect(action).toHaveText('К арене');
     await expect(action).toBeEnabled();
     await expect(gate).toBeEnabled();
     await expect(action).toBeInViewport({ ratio: 1 });
@@ -240,7 +242,7 @@ for (const active of [false, true]) {
     await page.reload();
     await expect(page.getByTestId('field-static')).toBeVisible();
     await expect(action).toBeEnabled();
-    await expect(action).toHaveText(active ? 'Продолжить' : 'Войти на арену');
+    await expect(action).toHaveText('К арене');
     await expect(page.getByTestId('field-wallet')).toBeVisible();
     await expect(page.locator('.home-limit-hint')).toHaveCount(0);
     await expect(action).toBeInViewport({ ratio: 1 });
@@ -248,6 +250,8 @@ for (const active of [false, true]) {
     await capture(page, 'static-' + size, 'Static field with wallet and no daily quota.');
     await page.evaluate(() => { delete window.fieldMock; });
     await action.click();
+    await expect(page.getByTestId('arena-road')).toBeVisible();
+    await page.getByTestId('field-action').press('Enter');
     await waitForPrepReady(page);
     if (active) expect(new URL(page.url()).pathname).toBe('/game-run/' + run.id);
     expect(requests.filter(path => path === '/api/game-run/start')).toHaveLength(active ? 0 : 1);

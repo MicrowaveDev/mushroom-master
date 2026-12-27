@@ -294,6 +294,8 @@ test('[Req 15-B3/H/K] lost response, offline read, explicit retry, disabled acce
   await ui('back').click();
   await expect(ui('open')).toHaveCount(0);
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await expect.poll(() => page.evaluate(() => window.battles)).toBe(1);
   expect((await read()).revision).toBe(1);
 });
@@ -370,6 +372,8 @@ test('[Req 15-B3/H/K] stale tab, blocked foot, door and both gates', async ({ pa
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByTestId('gate-arena').tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await expect.poll(() => page.evaluate(() => window.battles)).toBe(1);
 });
 
@@ -389,6 +393,8 @@ test('[Req 15-B3/K] missing or unreadable data keeps the original arena', async 
     await expect(ui('open')).toHaveCount(0);
     expect(await stage.evaluate(el => el.fieldGame.fieldAssets.map.world.width)).toBe(1792);
     await page.getByTestId('field-action').click();
+    await expect(page.getByTestId('arena-road')).toBeVisible();
+    await page.getByTestId('field-action').press('Enter');
     await expect.poll(() => page.evaluate(() => window.battles)).toBe(1);
   }
 });
@@ -452,12 +458,16 @@ test('[Req 15-B3/C/K] cancel an active approach, then start and resume in one ac
   expect((await frame()).foot).toEqual(stopped.foot);
   expect(starts).toEqual([]);
   await page.getByTestId('field-action').tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
   await page.goBack();
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   await expect(ui('open')).toBeEnabled();
-  await expect(page.getByTestId('field-action')).toHaveAccessibleName('Продолжить');
+  await expect(page.getByTestId('field-action')).toHaveAccessibleName('К арене');
   await page.getByTestId('field-action').tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
   expect(starts).toEqual(['solo']);
 });

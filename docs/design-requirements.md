@@ -167,6 +167,8 @@ See the [shared motion and state map](character-motion.md) for field and arena s
 
 ---
 
+- **11-H.** The [arena road](arena-exterior-art.md) shows the first north-facing idle of the selected default hero at its original resolution. Anchor the feet to the path above the HUD. Pack directly from the approved panel before the walk-sheet resize. Verify the source hash and compare the reduced cell with the approved 64 px idle. Inspect native viewport screenshots, including phone size. A rescaled gallery alone cannot certify sharpness. Keep the pilot sheet isolated and omit the figure for unapproved looks.
+
 ## 12. Run Recap Chibi Illustrations
 
 - **12-A.** Use the [paired illustration workflow](run-recap-chibi.md) for each playable hero, including future additions. These are static illustrations for a completed run. Section 11 still governs field sprites. The recap may use youthful chibi proportions without changing the hero’s canonical portrait or age.

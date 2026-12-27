@@ -1,4 +1,5 @@
 import { pilotAtlas } from './home-field-pilot.js';
+import { createHash } from 'node:crypto';
 import { cpSync, readFileSync } from 'node:fs';
 import { releaseSheets } from '../app/scripts/lib/home-field-release.js';
 import registry from '../app/shared/home-field/home-field-assets.json' with { type: 'json' };
@@ -69,13 +70,19 @@ function fieldAssets(pilot) {
   const publicDir = path.join(repoRoot, 'web/public');
   const sheets = pilot ? [] : releaseSheets(registry.characters,
     JSON.parse(readFileSync(path.join(repoRoot, 'docs/home-field-asset-review.json'), 'utf8')).assets, repoRoot);
+  const roads = sheets.map(({ id }) => {
+    const source = readFileSync(path.join(repoRoot, 'web/src/home-field/road', id + '.png'));
+    const hash = createHash('sha256').update(source).digest('hex').slice(0, 16);
+    return { id, url: '/home-field/road/' + id + '-' + hash + '.png', source };
+  });
   return {
     name: 'field-assets',
     config: () => ({ define: {
+      'import.meta.env.ROAD_POSES': JSON.stringify(Object.fromEntries(roads.map(({ id, url }) => [id, url]))),
       'import.meta.env.FIELD_SHEETS': JSON.stringify(sheets.map(({ source, ...entry }) => entry))
     } }),
     buildStart() {
-      for (const { url, source } of sheets) this.emitFile({ type: 'asset', fileName: url.slice(1), source });
+      for (const { url, source } of [...sheets, ...roads]) this.emitFile({ type: 'asset', fileName: url.slice(1), source });
       for (const family of ['alegreya', 'nunito']) {
         const fileName = 'fonts/' + family + '-LICENSE.txt';
         this.emitFile({ type: 'asset', fileName, source: readFileSync(path.join(repoRoot, 'web/src/home-field', fileName)) });

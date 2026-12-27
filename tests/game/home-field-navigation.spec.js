@@ -17,7 +17,7 @@ async function openPilot(page) {
 
 const folder = process.env.FIELD_NAV_OUTPUT || path.join(repoRoot, '.agent/tasks/home-field-h3/raw/navigation');
 const paths = {
-  squad: ['.squad-face', 'Отряд', 'Squad'],
+  squad: ['.squad-face', 'Герои', 'Heroes'],
   wallet: ['.home-wallet-bundle', 'Кошелёк', 'Wallet'],
   notifications: ['.home-activity-feed', 'Уведомления', 'Notifications'],
   profile: ['.profile-header', 'Журнал', 'Journal'],
@@ -198,7 +198,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667], [430,932]]) {
           await expect(nested ? menu : origin).toBeFocused();
           await expect(dialog).toHaveCount(0);
           expect(await read()).toEqual(initial);
-          await expect(page.getByTestId('field-action')).toHaveAccessibleName(/Продолжить|Continue/);
+          await expect(page.getByTestId('field-action')).toHaveAccessibleName(/К арене|To the arena/);
           expect(await get('/api/game-run/' + run.id)).toEqual(before);
           expect(writes).toEqual([]);
         }
@@ -213,6 +213,8 @@ for (const [width, height] of [[390,844], [1440,900], [375,667], [430,932]]) {
       await expect(page.getByTestId('field-squad')).toBeFocused();
       await expect(stage).toHaveAttribute('aria-busy', 'false');
       await activate(page.getByTestId('field-action'));
+      await expect(page.getByTestId('arena-road')).toBeVisible();
+      await page.getByTestId('field-action').press('Enter');
       await waitForPrepReady(page);
       expect(new URL(page.url()).pathname).toBe('/game-run/' + run.id);
       expect(writes).toEqual([]);

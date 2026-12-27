@@ -377,7 +377,6 @@ class FieldGame extends Phaser.Game {
     const syncVisibility = () => {
       const hidden = document.hidden;
       if (hidden) {
-        this.effects?.complete();
         this.yard?.reset();
       }
       // onHidden/onVisible reset loop timing and emit pause/resume. Gate
@@ -449,7 +448,6 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
   let disposed = false;
   const dispose = () => {
     disposed = true;
-    game.effects?.complete(false);
     game.effects = null;
     game.unbindInput?.();
     resize.disconnect();
@@ -472,6 +470,5 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
     guide: visible => game.yard?.guide(visible),
     apply: placements => game.yard.apply(placements),
     foot: () => ({ ...game.scene.scenes[0].walk.foot }),
-    interrupt: () => game.effects?.interrupt(), journey: () => game.effects?.journey(),
-    depart: () => disposed ? false : game.effects?.depart() };
+    interrupt: () => game.effects?.interrupt(), journey: () => game.effects?.journey() };
 }

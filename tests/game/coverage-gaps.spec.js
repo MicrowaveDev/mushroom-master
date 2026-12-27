@@ -266,6 +266,8 @@ test('[Req 4-L] cannot sell a bag that has items in it', async ({ page, request,
   // Start game run
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await expect(page.locator('.prep-screen')).toBeVisible();
   await waitForPrepReady(page);
 
@@ -336,6 +338,8 @@ test('[Req 4-F, 12-D] game run state and shop offer survive page reload', async 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await expect(page.locator('.prep-screen')).toBeVisible();
 
   // Snapshot ALL state before reload: HUD, coins, shop artifact IDs
@@ -378,6 +382,8 @@ test('[Req 10-A, 13-C] post-Ready lands on replay with rewards, Continue label, 
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
 
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await expect(page.locator('.prep-screen')).toBeVisible();
   await page.locator('.prep-ready-btn').click();
 
@@ -453,6 +459,8 @@ test('replay rewards use aligned value grids in the result sheet', async ({ page
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await expect(page.locator('.prep-screen')).toBeVisible();
   await page.locator('.prep-ready-btn').click();
 
@@ -504,6 +512,8 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/home$/);
   await page.getByTestId('field-action').click();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await page.getByTestId('field-action').press('Enter');
   await waitForPrepReady(page);
 
   await expect(page.locator('[data-tutorial-anchor="storage"]')).toContainText(/запас|stock|хранилище|storage/i);

@@ -9,6 +9,22 @@ import { captureScreenshot } from './screenshot-capture.js';
 const raw = path.join(repoRoot, '.agent/tasks/home-field-e2a/raw');
 const save = (name, data) => fs.writeFile(path.join(raw, name + '.json'), JSON.stringify(data));
 
+async function holdDeparture(page) {
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const effect = animate.apply(this, args);
+      if (this.matches('.arena-road')) {
+        Element.prototype.animate = animate;
+        effect.pause();
+        effect.currentTime = 115;
+        window.roadExit = effect;
+      }
+      return effect;
+    };
+  });
+}
+
 async function open(page, request, preference) {
   await fs.mkdir(raw, { recursive: true });
   await resetDevDb(request);
@@ -114,10 +130,13 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await wait(h => h.frames.some(f => Math.abs(f.journey - 612) > 3));
-    await el.evaluate(h => { h.freeze = f => f.pulse > 300; });
+    await holdDeparture(page);
     await page.getByTestId('field-action').click();
-    await wait(h => h.fieldGame.isPaused);
+    await expect(page.getByTestId('arena-road')).toBeVisible();
+    await page.getByTestId('field-action').press('Enter');
+    await page.waitForFunction(() => window.roadExit);
     await shot('transition');
+    await page.evaluate(() => window.roadExit.finish());
     await waitForPrepReady(page);
     const trace = await frames();
     await save(size, trace);
@@ -136,6 +155,8 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     await expect(page.locator('canvas')).toHaveCount(1);
     expect(await back.el.evaluate(h => h.fieldGame.scene.scenes[0].children.list.filter(c => c.name.startsWith('spore-')).length)).toBe(18);
     await page.getByTestId('field-action').click();
+    await expect(page.getByTestId('arena-road')).toBeVisible();
+    await page.getByTestId('field-action').press('Enter');
     await waitForPrepReady(page);
     for (const host of [el, back.el]) {
       await page.waitForFunction(h => !h.fieldGame.loop.running, host);
@@ -173,6 +194,8 @@ for (const source of ['app', 'system']) {
       f.opacity === 1 && f.stretch === 1 && f.pulse === 164 && f.mote === trace[0].mote &&
       (f.x === 896 && f.frame === 8 || Math.abs(f.x - 1080) < 4 && f.frame === 24))).toBe(true);
     await page.getByTestId('field-action').click();
+    await expect(page.getByTestId('arena-road')).toBeVisible();
+    await page.getByTestId('field-action').press('Enter');
     await waitForPrepReady(page);
     expect((await frames()).every(f => !f.veil && f.pulse === 164)).toBe(true);
   });
@@ -184,10 +207,12 @@ for (const phase of ['start', 'resume', 'late-response']) {
     const action = page.getByTestId('field-action');
     if (phase === 'resume') {
       await action.click();
+      await expect(page.getByTestId('arena-road')).toBeVisible();
+      await page.getByTestId('field-action').press('Enter');
       await waitForPrepReady(page);
       await page.goBack();
       scene = await observe(page);
-      await expect(action).toHaveAccessibleName('Продолжить');
+      await expect(action).toHaveAccessibleName('К арене');
     }
     const { el, wait } = scene;
     const held = Promise.withResolvers();
@@ -200,11 +225,13 @@ for (const phase of ['start', 'resume', 'late-response']) {
         await route.fulfill({ response });
       });
     } else {
-      await el.evaluate(h => { h.freeze = f => f.pulse > 300; });
+      await holdDeparture(page);
     }
     await action.click();
+    await expect(page.getByTestId('arena-road')).toBeVisible();
+    await action.press('Enter');
     if (phase === 'late-response') await held.promise;
-    else await wait(h => h.fieldGame.isPaused);
+    else await page.waitForFunction(() => window.roadExit);
     // Field Home has no shell navigation. Exercise a live history transition
     // while the Arena action owns the lock, without reloading the app.
     await page.evaluate(() => {

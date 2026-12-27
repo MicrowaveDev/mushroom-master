@@ -48,6 +48,8 @@ test('[Req 15-B5/C/K/N, 9-A] earn mycelium, finish rewards, place a lantern and 
   await expect(ui('invite')).toHaveCount(0);
   await shot('zero');
   await arena.tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await arena.press('Enter');
   await waitForPrepReady(page);
   const run = (await call('/api/bootstrap')).activeGameRun;
   for (let round = 1; round <= 9; round++) {
@@ -94,10 +96,14 @@ test('[Req 15-B5/C/K/N, 9-A] earn mycelium, finish rewards, place a lantern and 
   expect(await balance()).toEqual(after);
   await page.evaluate(() => { delete window.fieldMock; });
   await arena.tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await arena.press('Enter');
   await waitForPrepReady(page);
   await page.goBack();
-  await expect(arena).toHaveAccessibleName('Продолжить');
+  await expect(arena).toHaveAccessibleName('К арене');
   await arena.tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await arena.press('Enter');
   await waitForPrepReady(page);
   expect(starts).toEqual(['solo', 'solo']);
 });
@@ -191,12 +197,16 @@ test('[Req 15-B5/C/K] ignore the invitation, continue directly, keep the offer u
   await expect(ui('invite')).toBeVisible();
   await page.evaluate(() => { delete window.fieldMock; });
   await arena.tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await arena.press('Enter');
   await waitForPrepReady(page);
   await page.goBack();
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   await expect(ui('invite')).toHaveCount(0);
-  await expect(arena).toHaveAccessibleName('Продолжить');
+  await expect(arena).toHaveAccessibleName('К арене');
   await arena.tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await arena.press('Enter');
   await waitForPrepReady(page);
   expect(await read()).toMatchObject({ revision: 0, introduced: false, placements: [] });
 });
@@ -291,6 +301,8 @@ async function firstRound(page, request) {
   await walk();
   await page.evaluate(() => { delete window.fieldMock; });
   await arena.tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await arena.press('Enter');
   await waitForPrepReady(page);
   const run = (await call('/api/bootstrap')).activeGameRun;
   await page.locator('.prep-ready-btn').tap();
@@ -304,7 +316,7 @@ async function backToField(page, { stage, arena, ui, run }) {
   await page.goBack();
   if (new URL(page.url()).pathname === '/game-run/' + run.id) await page.goBack();
   await expect(stage).toHaveAttribute('aria-busy', 'false');
-  await expect(arena).toHaveAccessibleName('Продолжить');
+  await expect(arena).toHaveAccessibleName('К арене');
   await expect(ui('invite')).toHaveCount(0);
 }
 
@@ -325,6 +337,8 @@ test('[Req 15-B5/C/N] returning mid-run after the first reward keeps Continue an
   await expect(ui('open')).toBeEnabled();
   await shot('continue');
   await arena.tap();
+  await expect(page.getByTestId('arena-road')).toBeVisible();
+  await arena.press('Enter');
   await resumedRound(page, home);
 });
 
@@ -345,30 +359,16 @@ for (const action of ['Continue', 'Menu']) {
     await expect(ui('open')).toHaveCount(0);
     const wallet = page.getByTestId('field-wallet').locator('b');
     if (action === 'Continue') {
-      // Separate arrival from departure. Release the real response only after
-      // the exit veil starts rising, then observe when the new HUD is painted.
+      // Release the response on the road and verify the HUD updates before confirmation.
       await expect.poll(() => stage.evaluate(el =>
         el.fieldGame.scene.scenes[0].children.getByName('veil').alpha)).toBe(0);
-      await stage.evaluate(el => {
-        const observer = new MutationObserver(() => {
-          if (el.querySelector('canvas') && document.querySelector('.field-values b')?.textContent !== '0') {
-            window.awardDuringExit = el.fieldGame.scene.scenes[0].children.getByName('veil').alpha;
-            observer.disconnect();
-          }
-        });
-        observer.observe(el.closest('.field-shell'), { subtree: true, characterData: true, childList: true });
-      });
       await arena.tap();
-      await page.waitForFunction(() => {
-        const game = document.querySelector('[data-testid=home-field-stage]')?.fieldGame;
-        return game?.scene.scenes[0].children.getByName('veil').alpha > 0;
-      }, null, { timeout: 1500 });
+      await expect(page.getByTestId('arena-road')).toBeVisible();
       release();
+      await expect(wallet).toHaveText([String(after.xp), String(after.spores)]);
+      await expect(page.getByTestId('arena-road')).toBeVisible();
+      await arena.press('Enter');
       await resumedRound(page, home);
-      const veil = await page.evaluate(() => window.awardDuringExit);
-      expect(veil).toBeGreaterThan(0);
-      expect(veil).toBeLessThan(1);
-      console.log('Balance visible during departure, veil opacity', veil);
     } else {
       const menu = page.getByTestId('field-menu');
       await menu.tap();
@@ -382,6 +382,8 @@ for (const action of ['Continue', 'Menu']) {
       await expect(ui('open')).toBeEnabled();
       await expect(menu).toBeFocused();
       await arena.tap();
+      await expect(page.getByTestId('arena-road')).toBeVisible();
+      await arena.press('Enter');
       await resumedRound(page, home);
     }
   });

@@ -80,7 +80,11 @@ export function createWalk(map, hero, emit) {
       // outside. Sweep only the distance actually walked, without padding.
       const entered = map.hotspots.find(h => h.id !== occupied && contact(start, foot, h.rect, 0) <= 1);
       occupied = map.hotspots.find(h => inside(foot, h.rect))?.id;
-      if (entered && (!pending.gate || pending.gate === entered.id)) {
+      // A targeted walk finishes at the authored approach before the road
+      // pauses the scene. Free movement enters at first contact.
+      if (pending.gate === 'arena') {
+        if (!path.length && occupied === 'arena') emit('field-entry', pending);
+      } else if (entered && (!pending.gate || pending.gate === entered.id)) {
         emit('field-entry', { ...pending, gate: entered.id });
       }
       if (hit <= 1 || bounded.x !== next.x || bounded.y !== next.y) {
