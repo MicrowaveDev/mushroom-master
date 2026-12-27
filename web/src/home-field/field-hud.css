@@ -321,7 +321,9 @@
 
 .field-window [data-testid=field-static] {
   cursor: default;
-  background: #455f43 url(/home-field/terrain/edge_left_forest_01.png) left center / 100% 100% no-repeat;
+  /* Square forest edges tile vertically. Keep the centre clear for the portrait. */
+  --forest-edge: min(50%, 256px);
+  background: #455f43;
 }
 .field-window [data-testid=field-static]::before,
 .field-window [data-testid=field-static]::after {
@@ -331,8 +333,10 @@
   pointer-events: none;
 }
 .field-window [data-testid=field-static]::before {
-  background: url(/home-field/terrain/edge_right_forest_01.png) right center / 100% 100% no-repeat;
-  mask-image: linear-gradient(to right, transparent 30%, black 70%);
+  background:
+    url(/home-field/terrain/edge_left_forest_01.png) left center / var(--forest-edge) auto repeat-y,
+    url(/home-field/terrain/edge_right_forest_01.png) right center / var(--forest-edge) auto repeat-y;
+  mask-image: linear-gradient(to right, black, transparent var(--forest-edge), transparent calc(100% - var(--forest-edge)), black);
 }
 .field-window [data-testid=field-static]::after {
   background: url(/home-field/props/mushroom_cluster_small_amber.png) left 4% bottom 27% / min(23vw, 128px) no-repeat,
