@@ -119,6 +119,42 @@ for (const pilot of [false, true]) {
       expect(writes).toEqual(Array(2).fill('/api' + path + '/refresh-shop'));
     });
 
+    test('[Req 13-B/D] history replay leaves a different active run untouched', async ({ page, request }) => {
+      const me = await player(request, 9716, 'pine');
+      const start = () => me.call('/api/game-run/start', 'POST', { mode: 'solo' });
+      const old = await start();
+      const { lastRound } = await me.call('/api/game-run/' + old.id + '/ready', 'POST', {});
+      await me.call('/api/game-run/' + old.id + '/abandon', 'POST', {});
+      const active = await start();
+      await login(page, me, pilot);
+      const writes = [], reads = [];
+      page.on('request', r => {
+        const path = new URL(r.url()).pathname;
+        if (path.startsWith('/api/game-run/') && r.method() !== 'GET') writes.push(path);
+        if (path.startsWith('/api/battles/')) reads.push(path);
+      });
+      await page.goto('/history');
+      await expect(page).toHaveURL('/history');
+      await page.locator('.history-screen .run-card').first().tap();
+      await expect(page).toHaveURL('/run-summary/' + old.id);
+      await page.locator('.run-summary-round-item').first().tap();
+      await expect(page).toHaveURL('/replay/' + lastRound.battleId);
+      await page.locator('.replay-speed-btn').last().tap();
+      const finish = page.locator('.replay-result-button-full');
+      await expect(finish).toBeVisible({ timeout: 30000 });
+      await expect(finish).toHaveText(/Домой|Home/);
+      await expect(page.getByTestId('replay-rewards')).toHaveCount(0);
+      await finish.tap();
+      await expect(page).toHaveURL(home);
+      await expect(homeView(page)).toBeVisible();
+      await navigate(page, '/game-run/' + active.id);
+      await waitForPrepReady(page);
+      const { activeGameRun } = await me.call('/api/bootstrap');
+      expect(activeGameRun).toMatchObject({ id: active.id, currentRound: active.currentRound, shopOffer: active.shopOffer });
+      expect(reads).toEqual(['/api/battles/' + lastRound.battleId]);
+      expect(writes).toEqual([]);
+    });
+
     test('[Req 12-B, 13-C] route recovery loads a missed challenge replay once', async ({ page, request }) => {
       const me = await player(request, 9714, 'juniper');
       const other = await player(request, 9715, 'alder');

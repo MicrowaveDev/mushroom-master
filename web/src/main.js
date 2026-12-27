@@ -1,7 +1,7 @@
 import { FirstPick } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
 import { fieldBuild, fieldMode, presentation } from './home-field/eligibility.js';
-import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
+import { ref, toRef, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
 import { createMushroomGameApiClient, parseStartParams } from './api.js';
 import { getRunAchievementsByIds } from '../../app/shared/run-achievements.js';
@@ -478,6 +478,13 @@ const App = {
       const last = state.gameRunResult?.lastRound || state.gameRun?.rounds?.at(-1);
       return state.gameRun && last?.battleId === state.currentBattle?.id ? last : null;
     });
+    // The Classic viewer uses gameRun to decide whether to offer Continue.
+    // Keep seeking wired to the player without exposing another run's rewards.
+    const historyReplay = reactive({
+      lang: toRef(state, 'lang'),
+      replayIndex: toRef(state, 'replayIndex'),
+      currentBattle: computed(() => ({ ...state.currentBattle, roundResult: null }))
+    });
     watch(() => arenaLayout.value && arenaRound.value && state.gameRun.status === 'completed', final => {
       if (final) history.replaceState({ ...history.state, finalReplay:state.gameRun.id }, '');
     });
@@ -649,7 +656,7 @@ const App = {
     }
 
     async function finishReplay() {
-      if (state.gameRun && (!arenaLayout.value || arenaRound.value)) {
+      if (arenaRound.value) {
         const roundTutorialEvent = createRoundTutorialEvent({
           outcome: state.currentBattle?.outcome || state.gameRunRounds.at(-1)?.outcome || '',
           player: state.gameRun.player || {},
@@ -673,7 +680,7 @@ const App = {
           gs.goTo('prep', {}, route);
         }
       } else {
-        // Standalone replay (no active game run) — return to home.
+        // A standalone replay may coexist with a different active run.
         // [Req 13-D] post-replay button says "Домой" so behavior must match label.
         // The user can re-open the run summary from home if needed.
         state.gameRunSummary = null;
@@ -913,7 +920,7 @@ const App = {
     };
 
     return {
-      failedReplay, openArena, arenaLayout, arenaFighter, arenaSpeech, arenaRound,
+      failedReplay, openArena, arenaLayout, arenaFighter, arenaSpeech, arenaRound, historyReplay,
       useRecap, prepBook, useWorkshop, requestPrepExit, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
@@ -1229,7 +1236,7 @@ const App = {
         </section>
 
         <replay-screen v-else-if="state.screen === 'replay' && state.currentBattle"
-          :state="state" :t="t" :format-delta="formatDelta"
+          :state="arenaLayout || arenaRound ? state : historyReplay" :t="t" :format-delta="formatDelta"
           :layout="arenaLayout" :round="arenaRound" :key="state.currentBattle.id"
           :active-event="activeEvent" :active-speech="arenaSpeech" :battle-status-text="battleStatusText"
           :replay-finished="replayFinished" :active-replay-state="activeReplayState" :visible-replay-events="visibleReplayEvents"

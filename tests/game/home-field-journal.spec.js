@@ -302,3 +302,66 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
     });
   });
 }
+
+test('[Req 13-B/D, 15-M] mixed history keeps the challenge filter through a round and Back', async ({ page, request }) => {
+  await resetDevDb(request);
+  const a = await createSession(request, { telegramId: 9717, username: 'ash' });
+  const b = await createSession(request, { telegramId: 9718, username: 'elm' });
+  for (const [me, peer] of [[a, b], [b, a]]) {
+    await api(request, me.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+    const { player } = await api(request, peer.sessionKey, '/api/bootstrap');
+    await api(request, me.sessionKey, '/api/friends/add-by-code', 'POST', { friendCode: player.friendCode });
+  }
+  const call = (path, method, data) => api(request, a.sessionKey, path, method, data);
+  const challengeIds = [];
+  for (let i = 0; i < 6; i++) {
+    const invite = await call('/api/game-run/challenge', 'POST', { friendPlayerId: b.player.id });
+    const run = await api(request, b.sessionKey, '/api/friends/challenges/' + invite.id + '/accept', 'POST', {});
+    challengeIds.push(run.id);
+    const path = '/api/game-run/' + run.id;
+    if (i === 0) {
+      await call(path + '/ready', 'POST', {});
+      await api(request, b.sessionKey, path + '/ready', 'POST', {});
+    }
+    await call(path + '/abandon', 'POST', {});
+  }
+  const solo = await call('/api/game-run/start', 'POST', { mode: 'solo' });
+  await call('/api/game-run/' + solo.id + '/abandon', 'POST', {});
+
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.addInitScript(key => localStorage.setItem('sessionKey', key), a.sessionKey);
+  const writes = [];
+  page.on('request', req => {
+    if (req.method() !== 'GET' && req.url().includes('/api/game-run/')) writes.push(req.url());
+  });
+  await page.goto('/home?field=1');
+  const id = name => page.getByTestId(name);
+  await id('field-menu').click();
+  await id('field-profile').click();
+  await id('journal-History').click();
+  const list = id('journal-list');
+  const filter = page.locator('dialog select');
+  await expect(list.locator('button')).toHaveCount(challengeIds.length + 1);
+  await filter.selectOption('solo');
+  await expect(list.locator('button')).toHaveCount(1);
+  await expect(list.locator('button')).toHaveAttribute('data-run', solo.id);
+  await filter.selectOption('challenge');
+  await expect(list.locator('button')).toHaveCount(challengeIds.length);
+  const record = list.locator('[data-run="' + challengeIds[0] + '"]');
+  await record.scrollIntoViewIfNeeded();
+  await record.focus();
+  const scroll = () => list.evaluate(el => el.scrollTop);
+  const top = await scroll();
+  expect(top).toBeGreaterThan(0);
+  await record.press('Enter');
+  const round = page.locator('[data-round]');
+  await round.click();
+  await expect(page.locator('.fighter-hp')).toHaveCount(2);
+  await page.goBack();
+  await expect(round).toBeFocused();
+  await page.goBack();
+  await expect(record).toBeFocused();
+  await expect(filter).toHaveValue('challenge');
+  expect(await scroll()).toBe(top);
+  expect(writes).toEqual([]);
+});
