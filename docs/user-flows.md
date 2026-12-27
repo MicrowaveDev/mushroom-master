@@ -637,7 +637,7 @@ Step 3: Battle replay
   only the current hit remains. The log retains every event.
   Use the seek action in an expanded row to jump to a recorded event.
   After completion the log is read-only. Collapse the result to inspect it.
-  The current run shows a collapsible reward dialog and Continue over the stopped battle.
+  The current run shows a collapsible reward dialog with the next destination over the stopped battle.
   Standalone links offer Home. An unavailable entry offers Retry and Home.
   Field Journal keeps its own viewer and Back stack (Flow E).
   E2E: home-field-arena.spec.js, home-field-journal.spec.js
@@ -645,7 +645,7 @@ Step 3: Battle replay
 
   When the current round ends, inspect the reward dialog (replay-rewards).
     - [Req 9-A, 10-A] Outcome, spores, mycelium and solo rating change when present
-    - [Req 14-E] With progression data, replay-rank shows tier, level and
+    - [Req 14-E] With progression data, replay-rank shows level and
       progress. Verify level-up-toast and tier-change-toast on promotion.
     - Expand the battle summary and compare both fighters. Continue once.
     - Wins, lives and coins appear on the next Workshop HUD.
@@ -656,13 +656,13 @@ Step 3: Battle replay
   Action: Watch replay auto-play (or adjust speed / click log)
   Expected:
     - [Req 13-C] Replay matches the last battle of the active run:
-      button shows "Продолжить" / "Continue" → continueToNextRound()
+      button shows "В мастерскую" / "To workshop" → continueToNextRound()
     - [Req 13-C] Replay matches the last battle of the finished run:
-      button still shows "Продолжить" / "Continue" → routes to runComplete via
-      onReplayFinish (single label covers both mid-run and final-battle cases)
+      button shows "К итогам забега" / "Run recap" → routes to runComplete via
+      onReplayFinish
     - [Req 13-D] Standalone replay, including while preparing a different run (Flow E):
       button shows "Домой" / "Home", no rewards card, preserve the current offer
-  Action: Use the available Continue or Home control
+  Action: Select the indicated destination
   Expected:
     - Mid-run: continueToNextRound() called → next round prep
     - [Req 11-E] If the completed round produced artifact fusions, the next prep entry shows the fusion reveal first and blocks prep edits until it completes.
@@ -673,16 +673,17 @@ Round rewards · H11 · Flow B and Flow C
   The first replay explains automatic attacks, damage, pause and speed.
   Dismiss the tip for this step. Skipping training in the workshop also
   suppresses the replay and reward tips.
-  After each round both fighters and their health remain above the result.
+  After each round the ribbon appears above both fighters. Medallions show
+  the rewards. The battle summary button switches between comparison and
+  level progress. The action button names the next screen.
   Win, defeat and draw have distinct titles and colors. Only wins sparkle.
   Show remaining lives when supplied. Separate round results from run end.
   The server has already applied rewards. The first tip explains mycelium.
-  Choose equipment on the next visit to the workshop. Back, Escape and Telegram Back collapse it. Open the
-  log, then use Show result to return. Battle Summary expands inside the
-  dialog. The solo level meter uses the live response when available.
-  Continue once to the workshop (fusion before tutorial), or to the actual
+  Choose equipment on the next visit to the workshop. Back, Escape and Telegram Back collapse the result, restoring HP and controls. Open the
+  log, then use Show result to return. The solo level meter uses the live response when available.
+  Choose To workshop (fusion before tutorial), or Run recap to visit the
   /run-complete/:gameRunId screen after the final round. Reload in the same
-  tab can recover that final replay before Continue. Standalone history has
+  tab can recover that final replay before leaving. Standalone history has
   no continuation or awards. Journal Back keeps its record and scroll.
 Step 4: Run complete
   Screen: runComplete → RunCompleteScreen.js

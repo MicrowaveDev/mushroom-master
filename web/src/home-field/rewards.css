@@ -354,15 +354,26 @@ html.reduced-motion :is(.recap,.recap *)::after {
 }
 
 .round-sheet .reward-values {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0,1fr);
-  padding: 8px 0;
+  padding: 0 0 6px;
+  height: calc(var(--medal) + 52px);
 }
 .round-sheet .reward-values > div {
   grid-template-columns: minmax(0,1fr);
+  flex: 1;
   text-align: center;
 }
-.round-sheet .reward-values small { grid-column: 1; }
+.round-sheet .reward-values img {
+  grid-row: 1;
+  width: var(--medal);
+  height: var(--medal);
+  margin: auto;
+  padding: 5px;
+  border-radius: 50%;
+  border: 3px double #ffdb8d;
+  background: var(--silk);
+  box-shadow: 0 3px 4px #140c1faa;
+}
+.round-sheet .reward-values b { grid-row: 2; font-size: 22px; }
+.round-sheet .reward-values small { grid-row: 3; grid-column: 1; }
 .round-sheet .reward-values .stat--pos { color: #a7efcd; }
 .round-sheet .reward-values .stat--neg { color: #ffaba2; }

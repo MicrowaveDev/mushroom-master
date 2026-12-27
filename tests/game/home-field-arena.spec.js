@@ -114,7 +114,7 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
   await expect(speed.last()).toHaveClass(/active/);
   await expect(page.getByTestId('replay-rewards')).toHaveCount(1,{timeout:30000});
   const next=page.locator('.replay-result-button-full');
-  await expect(next).toHaveText(/Продолжить|Continue/);
+  await expect(next).toHaveText(/В мастерскую|To workshop/);
   await expect(page.locator('.round-sheet header button')).toBeFocused();
   expect((await page.getByTestId('replay-rewards').boundingBox()).height).toBeGreaterThan(48);
   await expect(next).toBeInViewport({ratio:1});

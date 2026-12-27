@@ -1,5 +1,6 @@
 const copy = {
   ru: {
+    toWorkshop: 'В мастерскую', toRecap: 'К итогам забега', of: 'из', backToRewards: 'К наградам',
     home: 'Домой на поляну',
     title: 'Итог забега',
     buy: 'Нажми на товар, чтобы купить',
@@ -10,6 +11,7 @@ const copy = {
     dismiss: 'Понятно'
   },
   en: {
+    toWorkshop: 'To workshop', toRecap: 'Run recap', of: 'of', backToRewards: 'Rewards',
     home: 'Home to the meadow',
     title: 'Run recap',
     buy: 'Tap an item to buy it',

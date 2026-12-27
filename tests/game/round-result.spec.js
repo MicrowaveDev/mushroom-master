@@ -52,9 +52,13 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
     await expect(sheet).toHaveAttribute('data-tone', tone, { timeout: 15000 });
     await expect(sheet.locator('h2')).toHaveText(outcome[lang]);
     const scope = lang === 'ru' ? 'Итог раунда' : 'Round result';
-    const lives = lang === 'ru' ? ' · Жизни 2' : ' · Lives 2';
-    await expect(sheet.locator('.round-scope')).toHaveText(final ? 'Run ended · Lives 0'
-      : tone === 'draw' ? scope : scope + lives);
+    const lives = lang === 'ru' ? 'Жизни 2 из 5' : 'Lives 2 of 5';
+    await expect(sheet.locator('.round-scope')).toHaveText(final ? 'Run ended'
+      : tone === 'draw' ? scope : lives);
+    await expect(sheet.locator('.primary')).toHaveText(final ? 'Run recap' : lang === 'ru' ? 'В мастерскую' : 'To workshop');
+    await expect(page.locator('.round-banner strong')).toHaveText(outcome[lang]);
+    await expect(sheet.locator('.reward-values img')).toHaveCount(3);
+    await expect(page.locator('.duel-fighters')).toBeHidden();
     await expect(sheet.locator('.reward-values b')).toHaveText(delta > 0 ? ['+2','+15','+8'] : ['+1','+5',String(delta)]);
     await expect(page.locator('.arena-full > div > header span')).toHaveCount(0);
     await expect(page.locator('.arena-lane[data-side=left]')).toHaveAttribute('data-result', tone);
@@ -83,12 +87,12 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
         expect(height).toBeGreaterThan(.56);
         expect(height).toBeLessThan(.86);
       }
-      const fighters = page.locator('.arena-actor,.fighter-hp,.fighter-hp-meter');
-      await expect(fighters).toHaveCount(6);
+      const fighters = page.locator('.arena-actor');
+      await expect(fighters).toHaveCount(2);
       for (const el of await fighters.all()) {
         const box = await el.boundingBox();
         expect(box.y + box.height).toBeLessThan(top);
-        expect(box.y).toBeGreaterThan(0);
+        expect(box.y).toBeGreaterThan((await page.locator('.round-banner').boundingBox()).y + (await page.locator('.round-banner').boundingBox()).height - 1);
       }
       for (const el of await sheet.locator('button,summary').all()) {
         await expect(el).toBeInViewport({ ratio: .99 });
@@ -106,7 +110,7 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
         { fullPage:false, preserveScroll:true, description:'Final poses, HP, signed rewards and level progress' });
     }
     await sheet.locator('.round-hint button').tap();
-    await sheet.locator('summary').tap();
+    await sheet.locator('.round-details').tap();
     await expect(sheet.locator('.round-comparison article')).toHaveCount(2);
     await expect(sheet.locator('.round-comparison')).toBeInViewport({ ratio: .99 });
     await captureScreenshot(page, 'tmp/round-result', lang+'-'+tone+'-summary.png',
@@ -114,6 +118,7 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
     if (lang === 'ru') await sheet.locator('header button').tap();
     else await page.keyboard.press('Escape');
     await expect(page.getByTestId('restore-result')).toBeFocused();
+    await expect(page.locator('.duel-fighters')).toBeVisible();
     await expect(page.locator('.arena-log-toggle')).toBeVisible();
     await expect(page.locator('.replay-speed-controls')).toBeVisible();
     await expect(page.locator('.arena-full > div > header span')).toBeVisible();

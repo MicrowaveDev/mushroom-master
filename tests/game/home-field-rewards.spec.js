@@ -54,7 +54,7 @@ async function geometry(page,selector) {
       const {left,top,right,bottom,width,height}=el.getBoundingClientRect();
       return {left,top,right,bottom,width,height,hit:el.contains(document.elementFromPoint(left+width/2,top+height/2))};
     }));
-    expect(boxes).toHaveLength(2);
+    expect(boxes).toHaveLength(selector === '.round-sheet' ? 3 : 2);
     for(const b of boxes) {
       expect(b.hit,JSON.stringify(boxes)).toBe(true);
       expect(b.top).toBeGreaterThanOrEqual(30);
@@ -108,7 +108,7 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
       await expect(page.getByTestId('replay-rank')).toBeVisible();
       await expect(page.locator('dialog header button')).toBeFocused();
       await page.keyboard.press('Tab');
-      await expect(page.locator('dialog summary')).toBeFocused();
+      await expect(page.locator('dialog .round-details')).toBeFocused();
       await page.keyboard.press('Enter');
       await geometry(page,'.round-sheet');
       await page.keyboard.press('Tab');

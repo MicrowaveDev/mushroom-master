@@ -232,13 +232,6 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 .arena .round-sheet .primary { font-size: 19px; margin: 0; }
 .arena .round-sheet .primary:focus-visible { outline-color: #237365; }
 .round-body { overflow: auto; overscroll-behavior: contain; padding: 0 14px; }
-.round-body summary {
-  align-content: center;
-  min-height: 46px;
-  color: var(--mist);
-  cursor: pointer;
-}
-.round-body summary:focus-visible { outline: 3px solid #fff1a6; outline-offset: -3px; }
 .round-level, .round-comparison { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 14px; }
 .round-level b, .round-comparison strong { color: var(--honey); }
 .round-comparison article { flex: 1; }
@@ -247,7 +240,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 .round-level i { display:block; height:100%; background: var(--honey); transform-origin: left; transform: scaleX(var(--end)); }
 .arena .restore-result { position: sticky; bottom: var(--fb); width: 100%; border-color: var(--edge); }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.reduced-motion) .round-sheet .reward-values { animation: field-appear 160ms 120ms backwards; }
+
   html:not(.reduced-motion) .round-level i { animation: gain 450ms 280ms backwards; }
   html:not(.reduced-motion) .round-level i.promotion { animation: promote 950ms 280ms backwards; }
   html:not(.reduced-motion) .round-level [data-testid] { animation: field-appear 160ms 680ms backwards; }
@@ -976,70 +969,89 @@ dialog.arena-panel:has(.arena-backpacks) {
   margin: 0;
 }
 
-/* The native dialog sits in the top layer. Reserve the upper part of the
-   live viewport for the two final poses, even with the summary open. */
+/* Reserve space for the actual rewards, including the first-run tip. */
 .game-application:has(.arena-full.arena-result) {
-  --field-height: max(calc(100vw / 1.5), calc(var(--duel-room) * 1.35));
-  --floor: calc(var(--ft) + var(--duel-room) - 38px);
-  --duel-room: clamp(218px, calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - 342px), 530px);
+  --payout: 290px;
+  --duel-room: clamp(196px, calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - var(--payout)), 580px);
+  --field-height: max(calc(100vw / 1.5), calc(var(--duel-room) * 1.45));
+  --floor: calc(var(--ft) + var(--duel-room) - 42px);
+  --ribbon: clamp(66px, calc(var(--duel-room) * .28), 125px);
 }
-.arena-full.arena-result {
-  /* Round heading, HP rows and clearance above the sheet. */
-  --pose-room: calc(var(--duel-room) - 145px);
-}
+.game-application:has(.arena-result .round-hint) { --payout: 350px; }
 .arena-result .journal-duel.arena-stage {
-  --tile: min(41vw, var(--pose-room), 190px);
+  --tile: min(41vw, calc(var(--duel-room) - var(--ribbon) - 78px), 196px);
   min-height: 0;
   grid-template-rows: auto auto;
   row-gap: 0;
 }
 .arena-result .arena-stage::before,
 .arena-result .arena-stage > button,
+.arena-result .duel-fighters,
 .arena-result .journal-duel.arena-stage .replay-speed-controls,
 .arena-result .arena-lane > :not(.arena-actor) { display: none; }
-.arena-result .journal-duel .duel-fighters {
-  --portrait: 36px;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  grid-template-rows: auto;
+.arena-result .arena-scene { padding: calc(var(--duel-room) - var(--tile) - 70px) 0 0; }
+.arena-result [data-tone] { --silk:#374d6e; --fold:#253249; }
+.arena-result [data-tone=win] { --silk:#175245; --fold:#0d352d; }
+.arena-result [data-tone=loss] { --silk:#862d40; --fold:#511f32; }
+.round-banner {
+  position: absolute;
+  inset: 30px 0 auto;
+  width: min(100%, 450px);
+  height: var(--ribbon);
+  margin: auto;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
 }
-.arena-result .duel-fighters .arena-hud:is(.fighter--left,.fighter--right) {
-  grid-template-columns: var(--portrait) minmax(0,1fr);
-  padding: 8px;
-  text-align: left;
+.round-banner .ribbon { position:absolute; width:100%; height:100%; }
+.round-banner strong {
+  position: relative;
+  top: -11%;
+  font: 800 min(9vw, calc(var(--ribbon) * .36), 44px)/1 var(--woodland-heading);
+  color: #fff1c3;
+  text-shadow: 0 2px 2px #301522;
 }
-.arena-result .arena-hud .arena-face { grid-area: 1 / 1 / 3; }
-.arena-result .duel-fighters .arena-hud .fighter-name {
-  grid-area: 1 / 2;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.round-banner img {
+  position: absolute;
+  bottom: 0;
+  height: 41%;
+  aspect-ratio: 1.4;
+  width: auto;
+  object-fit: contain;
+  background: var(--fold);
+  border: 2px solid #edc57d;
+  border-radius: 50%;
+  padding: 3px;
 }
-.arena-result .arena-hud .arena-role { grid-area: 2 / 2; }
-.arena-result .arena-hud .fighter-hp { grid-area: 3 / 1 / auto / -1; text-align: center; }
-.arena-result .duel-fighters .arena-hud .fighter-hp-meter { grid-area: 4 / 1 / auto / -1; }
-.arena-result .arena-scene { padding: max(8px, calc(var(--pose-room) - var(--tile))) 0 0; }
 .arena-result .round-sheet.field-dialog {
+  --medal: clamp(48px, 9dvh, 62px);
+  --overhang: calc(var(--medal) * .76);
   max-height: min(var(--room), max(230px, calc(var(--room) - var(--duel-room))));
-  --verdict: #d3e2ef;
-  --glass: #203239ee;
-  border-color: var(--verdict);
-  background: var(--glass);
-}
-.arena-result .round-sheet[data-tone=loss] {
-  --verdict: #ffaba2;
-  --glass: #37242bee;
-}
-.arena-result .round-sheet[data-tone=win] {
-  --verdict: var(--honey);
-  --glass: #18342cee;
-}
-.arena .round-sheet header {
-  margin: 0;
-  padding: 6px 10px 0 14px;
-  color: var(--verdict);
+  background: transparent;
   border: none;
-  background: none;
+  box-shadow: none;
+  isolation: isolate;
 }
+.arena-result .round-sheet::before {
+  content: '';
+  position: absolute;
+  inset: var(--overhang) 0 0;
+  border: 1px solid #e8c584;
+  background: var(--fold);
+  border-radius: 22px;
+  z-index: -1;
+}
+.arena .round-sheet > header {
+  position: absolute;
+  right: 7px;
+  top: calc(var(--medal) + 52px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  z-index: 1;
+}
+.arena .round-sheet > header h2 { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
 /* Keep the final footprints on the sand at 70% of the 1536 × 1024 cavern.
    Fade the lower rim behind the sheet, including on tall phones. */
 .game-application:has(.arena-full.arena-result)::before {
@@ -1059,8 +1071,17 @@ dialog.arena-panel:has(.arena-backpacks) {
   box-shadow: none;
   background: radial-gradient(ellipse, #200e1ad9, #24121e75 42%, transparent 72%);
 }
-.arena-result .round-sheet[data-tone=loss] h2::after { background-image: url(./woodland/fallen-mushroom.svg); }
-.arena-result .round-sheet[data-tone=draw] h2::after { background-image: url(./woodland/grey-caps.svg); }
+.arena-result .round-sheet::backdrop { background: transparent; }
+.arena-result .round-reading::before { inset: 0; }
+.arena-result .round-reading > header { position: static; padding: 4px 7px 0 14px; }
+.arena-result .round-reading > header h2 {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  font-size: 21px;
+}
+.arena-result .round-reading > header h2::after { content: none; }
 .arena-result .round-sheet > header button {
   display: grid;
   place-items: center;
@@ -1074,5 +1095,35 @@ dialog.arena-panel:has(.arena-backpacks) {
 }
 .arena-result .round-sheet > header button:is(:hover,:focus-visible) { background: #ffe5ac18; }
 .arena-result .round-sheet > header button:active { background: #0003; }
-.round-scope { color: var(--cream); font: 700 .9375rem/1.3 var(--woodland-copy); }
-.round-body .round-level { gap: 3px; }
+.round-scope {
+  color: var(--cream);
+  font: 700 .9rem/1.2 var(--woodland-copy);
+  min-height: 46px;
+  padding-right: 42px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid #ffe6b742;
+}
+.round-hearts { display: flex; color:#ff9e85; }
+.round-hearts svg { width:clamp(16px,5vw,20px); }
+.round-body .round-level { gap: 4px; padding: 4px 0 10px; }
+.arena .round-sheet footer { display:flex; gap:10px; align-items:center; }
+.arena .round-sheet .primary { flex:1; font-size:17px; }
+.arena .round-sheet .round-details {
+  padding: 0 4px;
+  min-height:46px;
+  color:var(--cream);
+  background:none;
+  border:0;
+  box-shadow:none;
+  font-size:14px;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+@keyframes round-unfold { from { transform:scaleX(.25); opacity:0; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .round-banner { animation:round-unfold .4s ease-out backwards; }
+  html:not(.reduced-motion) .round-sheet .reward-values > div { animation:field-appear .24s calc(.28s + var(--order)*.12s) backwards; }
+}

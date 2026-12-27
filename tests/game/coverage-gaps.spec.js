@@ -358,7 +358,7 @@ test('[Req 4-F, 12-D] game run state and shop offer survive page reload', async 
 
 // --- Req 13-C, 13-D: Post-replay button label ---
 
-test('[Req 10-A, 13-C] post-Ready lands on replay with rewards, Continue label, and rating delta', async ({ page, request, baseURL }) => {
+test('[Req 10-A, 13-C] post-Ready lands on replay with rewards, workshop action, and rating delta', async ({ page, request, baseURL }) => {
   // Merged: Flow B Step 3 replay test + rating-changes-per-round (Req 10-A).
   await resetDevDb(request);
   const player = await createSession(request, { telegramId: 1020, username: 'replay_label_player', name: 'Replay Label' });
@@ -386,9 +386,9 @@ test('[Req 10-A, 13-C] post-Ready lands on replay with rewards, Continue label, 
   await expect(replayBtn).toBeVisible({ timeout: 30000 });
   await expect(page.locator('[data-testid="replay-rewards"]')).toBeVisible();
 
-  // [Req 13-C] During active run: button label is "Continue" / "Продолжить"
+  // [Req 13-C] During active run: button names the workshop
   const btnText = await replayBtn.textContent();
-  expect(btnText.trim()).toMatch(/continue|продолжить/i);
+  expect(btnText.trim()).toMatch(/в мастерскую|to workshop/i);
 
   await page.locator('.round-sheet header button').click();
   await expect(page.locator('.round-sheet')).toHaveCount(0);

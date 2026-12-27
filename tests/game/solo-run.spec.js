@@ -169,9 +169,9 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
   await expect(page.locator('[data-testid="replay-rewards"]')).toBeVisible();
   await saveShot(page, 'solo-04b-round-rewards.png');
 
-  // Continue button label must be "Продолжить" / "Continue" during an active run.
+  // Name the next destination during an active run.
   const continueBtnLabel = (await replayContinueBtn.textContent())?.trim() || '';
-  expect(continueBtnLabel).toMatch(/continue|продолжить/i);
+  expect(continueBtnLabel).toMatch(/в мастерскую|to workshop/i);
 
   await replayContinueBtn.click();
 
@@ -386,11 +386,11 @@ test('round transitions: replay → continue → next prep (not home) while live
   await expect(replayActionBtn).toBeVisible({ timeout: 30000 });
   await expect(page.locator('[data-testid="replay-rewards"]')).toBeVisible();
 
-  // The button label must be Continue/Продолжить while the run is still live
+  // The action returns to the workshop while the run is still live
   // (lives > 0, rounds < max). onReplayFinish routes to runComplete automatically
   // for the final battle — that case is covered by the outer loop below.
   const btnLabel = (await replayActionBtn.textContent())?.trim();
-  expect(btnLabel).toMatch(/continue|продолжить/i);
+  expect(btnLabel).toMatch(/в мастерскую|to workshop/i);
 
   await replayActionBtn.click();
 
