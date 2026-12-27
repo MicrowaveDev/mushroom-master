@@ -232,6 +232,8 @@ For Thalla’s left panel use the portrait and B. The [single three-input trial]
 2. Trace the near shoulder to the hand on the lantern ring in both poses. Check the other fist separately. Look for actual background between the lantern tip and the cuff at game size and on the source. A tangent counts as a failed gap.
 3. For comparisons use identical scaling, neutral labels and reverse the order for the second reader. Record disagreement as uncertain. Check the original after revealing the key. A repeated lead leg or unclear grip blocks expansion even if other cues improved. Keep the independent appearance checks and the field gate.
 
+The owner deferred the [separate-contact and single-slot experiments](arena-plan.md#contacts-roster). Continue other heroes’ local studies at the accepted level of detail. Keep the two-input workflow and record any remaining leg ambiguity without repeatedly regenerating for that alone. The field approval and identity checks remain separate.
+
 ### Six-phase visual study
 
 For the owner-requested [left walk study](character-motion.md#six-phase-left-profile--study-only) only, use the portrait, B, then a rendered copy of the linked pose diagram, in that order. Record the diagram hash and all three inputs. Keep the visual instructions and identity checks. Replace the idle and four-beat instructions with the six distinct phases. Use native transparency. Store the experiment outside the production queue and review all six drawings at their actual size before any further angles. The diagram is a staging guide for limbs only. Do not copy its colours, guide lines or shapes into the character. The production two-input rule and approval checks remain unchanged.
