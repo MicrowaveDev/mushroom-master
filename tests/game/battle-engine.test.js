@@ -169,38 +169,38 @@ test('[Req 6-A] each step has at most two action/skip events before the next ste
   }
 });
 
-// --- Req 6-B: Action order determined by speed, ties by Morga, base speed, random ---
+// --- Req 6-B: Action order determined by speed, ties by Morra, base speed, random ---
 
 test('[Req 6-B] faster combatant acts first', () => {
-  // Morga (speed 10) vs Lomie (speed 4) — Morga should always go first
+  // Morra (speed 10) vs Lomie (speed 4) — Morra should always go first
   const result = simulateBattle(
-    makeSnapshot('morga', 'lomie'),
+    makeSnapshot('morra', 'lomie'),
     'speed-order-1'
   );
   const firstAction = result.events.find((e) => e.type === 'action' || e.type === 'skip');
   assert.ok(firstAction, 'Should have at least one action');
-  assert.equal(firstAction.actorSide, 'left', 'Morga (left, speed 10) should act before Lomie (right, speed 4)');
+  assert.equal(firstAction.actorSide, 'left', 'Morra (left, speed 10) should act before Lomie (right, speed 4)');
 });
 
-test('[Req 6-B] Morga breaks speed ties in her favor', () => {
-  // Put Morga on right to prove she wins ties regardless of side.
-  // Kirt base speed 6 + haste_wisp (+1 speed) = 7, Morga base speed 10 — not a tie.
+test('[Req 6-B] Morra breaks speed ties in her favor', () => {
+  // Put Morra on right to prove she wins ties regardless of side.
+  // Kirt base speed 6 + haste_wisp (+1 speed) = 7, Morra base speed 10 — not a tie.
   // Instead: use two mushrooms with equal effective speed.
-  // Axilin speed 8 vs Morga speed 10 — not a tie. Let's add speed to Axilin.
-  // haste_wisp gives +1 speed. Two haste_wisps = +2. Axilin 8+2=10 = Morga 10.
+  // Axilin speed 8 vs Morra speed 10 — not a tie. Let's add speed to Axilin.
+  // haste_wisp gives +1 speed. Two haste_wisps = +2. Axilin 8+2=10 = Morra 10.
   const result = simulateBattle(
-    makeSnapshot('axilin', 'morga',
+    makeSnapshot('axilin', 'morra',
       [item('haste_wisp', 0, 0), item('haste_wisp', 1, 0)],
       []
     ),
     'morga-tiebreak-1'
   );
-  // First action should be Morga (right) due to tie-break
+  // First action should be Morra (right) due to tie-break
   const firstAction = result.events.find((e) => e.type === 'action');
-  assert.equal(firstAction.actorSide, 'right', 'Morga should win speed ties');
+  assert.equal(firstAction.actorSide, 'right', 'Morra should win speed ties');
 });
 
-test('[Req 6-B] base speed breaks ties when Morga is not involved', () => {
+test('[Req 6-B] base speed breaks ties when Morra is not involved', () => {
   // Thalla speed 7 + haste_wisp (+1) = 8 vs Axilin speed 8 — tied at 8
   // Base speed: Thalla 7 < Axilin 8 → Axilin goes first
   const result = simulateBattle(

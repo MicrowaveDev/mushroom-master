@@ -1,3 +1,4 @@
+import { characterId } from '../lib/morra.js';
 import { createMushroomPlayerServicePort } from '@microwavedev/backpack-game-core/server/ports/mushroom/gameplay';
 import { query, withTransaction } from '../db.js';
 import {
@@ -59,11 +60,14 @@ export const {
   getLeaderboard,
   getPlayerState,
   saveLocalTestRun,
-  selectActiveMushroom,
   switchPortrait,
   switchPreset,
   updateSettings
 } = playerServicePort;
+
+export function selectActiveMushroom(playerId, id) {
+  return playerServicePort.selectActiveMushroom(playerId, characterId(id));
+}
 
 // Field inbox projection. Never return invitation tokens or an opponent's run data.
 export async function getChallengeInbox(playerId) {

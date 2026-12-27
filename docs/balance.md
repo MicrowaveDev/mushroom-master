@@ -121,7 +121,7 @@ Presets live in [game-data.js](../app/server/game-data.js) under
 | Lomie (Ломиэ) — defensive | Settling Guard (Оседающий Щит) | Bark Plate |
 | Axilin (Аксилин) — aggressive | Ferment Phial (Ферментная Фляга) | Sporeblade |
 | Kirt (Кирт) — balanced | Measured Strike (Размеренный Удар) | Moss Ring |
-| Morga (Морга) — damage/stun | Flash Cap (Вспышка Шляпки) | Haste Wisp |
+| Morra (Морра) — damage/stun | Flash Cap (Вспышка Шляпки) | Haste Wisp |
 
 Each signature item is a 1×1, price-1 artifact marked `starterOnly: true`
 in `game-data.js`. They are placed at `(0,0)` and `(1,0)` on run start
@@ -133,7 +133,7 @@ items.
 
 - **Lore anchoring.** Each character enters round 1 with a recognizable
   signature that mirrors its active/passive theme (e.g. Lomie's Settling
-  Guard echoes her "Settling Guard" active; Morga's Flash Cap echoes her
+  Guard echoes her "Settling Guard" active; Morra's Flash Cap echoes her
   "Flash Cap" active).
 - **Room to shop.** Two placed items on a 9-cell grid leave seven empty
   cells — the shop loop is still the main round-1 decision.
@@ -192,7 +192,7 @@ shuffledOrder = shuffle(opponentMushroomIds, seed: gameRunId);
 opponentThisRound = shuffledOrder[(roundNumber - 1) % 4];
 ```
 
-This guarantees variety and prevents the player from fighting the same character twice in 4 rounds. Originally opponents were picked by pure RNG per round, which led to "every opponent is Morga" streaks.
+This guarantees variety and prevents the player from fighting the same character twice in 4 rounds. Originally opponents were picked by pure RNG per round, which led to "every opponent is Morra" streaks.
 
 ---
 
@@ -200,7 +200,7 @@ This guarantees variety and prevents the player from fighting the same character
 
 ### Issue #1: Player loses every round from round 1
 
-**Symptom:** Player with default 2-item starter loadout faces Thalla/Morga ghosts with synergistic 2-coin builds. Loses all 5 rounds in a row. Game ends with 0 wins.
+**Symptom:** Player with default 2-item starter loadout faces Thalla/Morra ghosts with synergistic 2-coin builds. Loses all 5 rounds in a row. Game ends with 0 wins.
 
 **Root cause:** Ghost budget scaled to `playerSpent * 0.88` with no grace period or cumulative cap. Starter loadout was only 2 coins (40% of budget).
 
@@ -217,9 +217,9 @@ This guarantees variety and prevents the player from fighting the same character
 
 **Files changed:** [run-service.js](../app/server/services/run-service.js), [player-service.js](../app/server/services/player-service.js), [bot-loadout.js](../app/server/services/bot-loadout.js)
 
-### Issue #2: Ghost opponent was always Morga (or Thalla)
+### Issue #2: Ghost opponent was always Morra (or Thalla)
 
-**Symptom:** Repeated fights against the same mushroom, especially Morga. Felt unfair and predictable.
+**Symptom:** Repeated fights against the same mushroom, especially Morra. Felt unfair and predictable.
 
 **Root cause:** Per-round RNG was picking mushrooms independently, leading to unlucky streaks. Also, DB lookup for existing snapshots didn't filter by target mushroom, so it returned whatever random player's snapshot first.
 

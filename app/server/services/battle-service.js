@@ -1,3 +1,4 @@
+import { readMorraSnapshot } from '../lib/morra.js';
 import { createMushroomBattleServicePort } from '@microwavedev/backpack-game-core/server/ports/mushroom/gameplay';
 import { query } from '../db.js';
 import {
@@ -27,7 +28,7 @@ const battleServicePort = createMushroomBattleServicePort({
   createId,
   dayKey,
   nowIso,
-  parseJson,
+  parseJson: (text, fallback) => readMorraSnapshot(parseJson(text, fallback)),
   effectiveGridHeight,
   validateLoadoutItems,
   normalizeRotation,

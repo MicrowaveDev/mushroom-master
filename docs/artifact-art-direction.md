@@ -292,7 +292,7 @@ One-cell object: compact fang charm.
 
 - Cell A: curved fang, small venom dot, balanced shape.
 
-### Morga's Flash Seed (`morga_flash_seed`) - 2×1
+### Morra's Flash Seed (`morga_flash_seed`) - 2×1
 
 Wide object: bright seed with speed streak.
 

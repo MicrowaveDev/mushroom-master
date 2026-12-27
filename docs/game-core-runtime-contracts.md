@@ -639,7 +639,7 @@ The battle-simulation extraction keeps product combat identity in
 event sequencing, HP/stun/damage flow, speed and base-speed ordering fallback,
 death/step-cap resolution, and final result shape. Mushroom still provides
 snapshot-to-combatant derivation, Mushroom active/passive ability hooks,
-Kirt/Morga ordering hooks, artifact attribution, lore `effectTags`, narration
+Kirt/Morra ordering hooks, artifact attribution, lore `effectTags`, narration
 labels, `STEP_CAP`, `MAX_STUN_CHANCE`, and seeded RNG creation.
 
 Do not move Mushroom ids, names, base stats, artifact catalog data, rewards,

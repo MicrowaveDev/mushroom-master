@@ -180,7 +180,7 @@ test('[Req 11-F] sidebar recipes are reachable from shop and battle screens', as
     username: 'fusion_recipes_runtime',
     name: 'Fusion Recipes Runtime'
   });
-  await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'morga' });
+  await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'morra' });
   await api(request, player.sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
@@ -249,7 +249,7 @@ test('[Req 11-F] mobile recipes sidebar switcher stays docked while recipes scro
     username: 'fusion_recipes_mobile_dock',
     name: 'Fusion Recipes Mobile Dock'
   });
-  await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'morga' });
+  await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'morra' });
   await api(request, player.sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
 
   await page.addInitScript((sessionKey) => {

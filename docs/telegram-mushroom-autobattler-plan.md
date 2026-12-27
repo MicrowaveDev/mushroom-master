@@ -720,7 +720,7 @@ Stat scale for v1:
   - medium: stun chance
   - weak: none
 
-#### 5. Morga
+#### 5. Morra
 
 - style tag: `aggressive`
 - base stats:
@@ -729,7 +729,7 @@ Stat scale for v1:
   - speed: `10`
   - defense: `0`
 - passive: `First Bloom`
-  - Morga's first action each battle gains `+4` bonus damage
+  - Morra's first action each battle gains `+4` bonus damage
 - active skill: `Flash Cap`
   - strike first if speeds are tied this round and gain `+10%` stun chance for this attack
 - intended play pattern:
@@ -746,7 +746,7 @@ Stat scale for v1:
 - `Lomie` teaches armor and survival
 - `Axilin` teaches all-in damage
 - `Kirt` teaches balanced setups
-- `Morga` teaches speed and opening pressure
+- `Morra` teaches speed and opening pressure
 
 #### v1 roster rules
 

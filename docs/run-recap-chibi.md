@@ -1,6 +1,6 @@
 # Run recap illustrations
 
-[Design §12](design-requirements.md#12-run-recap-chibi-illustrations) applies to the finished run. This workflow covers Thalla, Lomie, Axilin, Kirt, Morga, Dalamar and future playable heroes. Ship each pair together. Track unillustrated heroes as pending until their own review passes.
+[Design §12](design-requirements.md#12-run-recap-chibi-illustrations) applies to the finished run. This workflow covers Thalla, Lomie, Axilin, Kirt, Morra, Dalamar and future playable heroes. Ship each pair together. Track unillustrated heroes as pending until their own review passes.
 
 ## Before generating
 

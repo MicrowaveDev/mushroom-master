@@ -68,7 +68,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 | Lomie | Settling Guard (armor: +2 armor) | Bark Plate (+2 armor) |
 | Axilin | Ferment Phial (damage: +2 dmg, +1 spd) | Sporeblade (+3 dmg) |
 | Kirt | Measured Strike (damage: +1 dmg, +1 armor) | Moss Ring (+1 dmg, +1 armor) |
-| Morga | Flash Cap (stun: +6% stun, +1 dmg) | Haste Wisp (+1 spd) |
+| Morra | Flash Cap (stun: +6% stun, +1 dmg) | Haste Wisp (+1 spd) |
 | Dalamar | Entropy Shard (stun: +5% stun, +1 armor) | Shock Puff (+8% stun) |
 
 ---
@@ -164,7 +164,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 ### Step Resolution
 
 - **6-A.** Each step, one combatant acts, then (if alive) the other acts.
-- **6-B.** Action order determined by **speed** stat. Ties broken by: Morga's tie-break passive → base speed → random 50/50.
+- **6-B.** Action order determined by **speed** stat. Ties broken by: Morra's tie-break passive → base speed → random 50/50.
 - **6-C.** **Damage dealt** = `max(1, attacker_attack + buffs − defender_armor)`.
 - **6-D.** Armor-ignore abilities (e.g. Kirt's Clean Strike) reduce effective armor before the formula.
 - **6-E.** **Stun check** after damage: `stunChance = artifact_stun% + ability_bonus%`, capped at **35%** (`MAX_STUN_CHANCE`).
@@ -184,7 +184,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 | **Lomie** | First incoming hit reduced by 3 after armor | Settling Guard: +2 temporary armor for next incoming hit |
 | **Axilin** | Every 3rd successful hit → +3 damage | Ferment Burst: +2 damage, then −1 defense rest of battle |
 | **Kirt** | If not stunned on previous enemy turn → +1 speed | Clean Strike: attack ignores 2 points of enemy armor |
-| **Morga** | First action in battle → +4 damage | Flash Cap: breaks speed ties in her favor, +10% stun chance |
+| **Morra** | First action in battle → +4 damage | Flash Cap: breaks speed ties in her favor, +10% stun chance |
 | **Dalamar** | Each hit permanently reduces enemy defense by 1 (min 0) | Bone of Entropy: normal attack + 15% additive stun chance |
 
 ### Base Stats
@@ -195,7 +195,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 | Lomie | 125 | 9 | 4 | 5 | Defensive |
 | Axilin | 90 | 15 | 8 | 1 | Aggressive |
 | Kirt | 105 | 12 | 6 | 3 | Balanced |
-| Morga | 85 | 13 | 10 | 0 | Aggressive |
+| Morra | 85 | 13 | 10 | 0 | Aggressive |
 | Dalamar | 100 | 10 | 5 | 3 | Control |
 
 ---

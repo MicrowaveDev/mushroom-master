@@ -18,7 +18,7 @@ export const seasonSectionOrder = [
   'Character Achievements'
 ];
 
-const characterOrder = ['thalla', 'lomie', 'axilin', 'kirt', 'morga', 'dalamar'];
+const characterOrder = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
 const characterAccent = Object.fromEntries(characterOrder.map((id) => [id, id]));
 
 export function buildSeasonImageEntries() {

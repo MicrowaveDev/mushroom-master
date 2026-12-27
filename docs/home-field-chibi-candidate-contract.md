@@ -16,7 +16,7 @@ Stage 1 is a one-character proof:
 
 Stage 2 may generate `lomie`, `axilin`, `kirt`, and `dalamar` only after Stage 1 passes mobile readability, identity, alpha, and Home Field preview review.
 
-Stage 3 may add `morga` after her character-design contract is explicit enough for production chibi work. Until then, Morga is not part of the first proof batch.
+Stage 3 includes `morra` under the [current design brief](characters/morra.md). Parallel [ART-SIX](arena-plan.md#art-six) studies do not grant production approval.
 
 ## Quality experiments
 

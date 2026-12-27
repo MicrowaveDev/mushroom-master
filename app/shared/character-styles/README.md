@@ -8,7 +8,7 @@ Open the profile using the game ID and compare it with the current game portrait
 | Ломиэ | [lomie](lomie.json) | [Game portrait](../../../web/public/portraits/lomie/default.png) |
 | Аксилин | [axilin](axilin.json) | [Game portrait](../../../web/public/portraits/axilin/default.png) |
 | Кирт | [kirt](kirt.json) | [Game portrait](../../../web/public/portraits/kirt/default.png) |
-| Морга | [morga](morga.json) | [Game portrait](../../../web/public/portraits/morga/default.png) |
+| Морра | [morra](morra.json) · [Owner brief](../../../docs/characters/morra.md) | [Game portrait](../../../web/public/portraits/morra/default.png) |
 | Даламар | [dalamar](dalamar.json) | [Game portrait](../../../web/public/portraits/dalamar/default.png) |
 
 - `identity` describes the game character’s visible features. Record owner corrections here and keep the [design requirements](../../../docs/design-requirements.md) consistent. Preserve differences between the game portrait and lore where the field contract calls for them.

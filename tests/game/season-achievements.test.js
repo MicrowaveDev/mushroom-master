@@ -160,7 +160,7 @@ test('resolved run completion returns persisted season and newly earned achievem
 
 test('abandoned runs still persist season recap without clear bonus', async () => {
   await freshDb();
-  const { playerId, run } = await bootRun({ telegramId: 91004, username: 'season_abandon', mushroomId: 'morga' });
+  const { playerId, run } = await bootRun({ telegramId: 91004, username: 'season_abandon', mushroomId: 'morra' });
 
   await query(
     `UPDATE game_run_players SET completed_rounds = 3, wins = 2, losses = 1, lives_remaining = 4 WHERE game_run_id = $1 AND player_id = $2`,

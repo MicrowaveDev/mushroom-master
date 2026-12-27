@@ -1230,11 +1230,11 @@
       "status": "missing"
     },
     {
-      "id": "morga",
-      "promptKey": "character_morga_chibi",
-      "sourcePath": ".agent/home-field-workspace/raw/morga_chibi.source.png",
-      "outputPath": "web/public/home-field/characters/morga/spritesheet.png",
-      "publicPath": "/home-field/characters/morga/spritesheet.png",
+      "id": "morra",
+      "promptKey": "character_morra_chibi",
+      "sourcePath": ".agent/home-field-workspace/raw/morra_chibi.source.png",
+      "outputPath": "web/public/home-field/characters/morra/spritesheet.png",
+      "publicPath": "/home-field/characters/morra/spritesheet.png",
       "spritesheet": {
         "width": 512,
         "height": 256,

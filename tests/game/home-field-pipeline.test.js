@@ -1927,7 +1927,7 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
   const { prompts } = JSON.parse(fs.readFileSync(homeFieldPromptsPath, 'utf8'));
   const { style } = JSON.parse(fs.readFileSync(path.join(path.dirname(homeFieldPromptsPath), 'home-field-style-anchor.json')));
   assert.match(style.chibiFit, /hand-drawn.*2.5D.*childlike.*rounded face.*expressive eyes.*half.*60–65%.*excluding accessories.*visible waist.*arms and both legs.*warm dark outline.*80 CSS px.*76–92.*64x64/);
-  const eyes = { thalla: 'golden', lomie: 'violet-blue', axilin: 'dark brown', kirt: 'violet', morga: 'yellow-green', dalamar: 'yellow-green' };
+  const eyes = { thalla: 'golden', lomie: 'violet-blue', axilin: 'dark brown', kirt: 'violet', morra: 'amber', dalamar: 'yellow-green' };
   for (const [hero, color] of Object.entries(eyes)) {
     assert.equal(prompts[`character_${hero}_chibi`].identity, undefined);
     const file = path.join(repoRoot, 'app/shared/character-styles', hero + '.json');

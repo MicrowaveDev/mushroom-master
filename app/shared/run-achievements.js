@@ -10,7 +10,7 @@ const characterAccents = {
   lomie: 'lomie',
   axilin: 'axilin',
   kirt: 'kirt',
-  morga: 'morga',
+  morra: 'morga',
   dalamar: 'dalamar'
 };
 
@@ -53,7 +53,7 @@ function badgeSymbolForAchievement(achievement) {
   }
   if (achievement.characterId === 'thalla') return '✦';
   if (achievement.characterId === 'lomie') return '▣';
-  if (achievement.characterId === 'morga') return '✹';
+  if (achievement.characterId === 'morra') return '✹';
   if (achievement.characterId === 'axilin') return '∴';
   if (achievement.characterId === 'kirt') return '⌁';
   if (achievement.characterId === 'dalamar') return '◌';

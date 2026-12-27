@@ -196,7 +196,7 @@ For palette tooling and cleanup experiments, read [`docs/home-field-chibi-palett
 
 If two exact-prompt image-guided reference attempts fail the same palette/style/status-ornament gate, stop and report the repeated reference-gate blocker instead of spending more blind retries. A third attempt is allowed only after the persisted prompt/helper changes or the user explicitly asks to try anyway. Before generation use view_image on web/public/portraits/thalla/default.png. Record path, SHA-256 and visible identity anchors. Attach that portrait first via referenced_image_paths to built-in image_gen. Stop if viewing or attachment fails. Never guess or use text alone.
 
-For the minimal production-candidate plan, after Thalla passes review, expand only to `lomie` if the composed scene still needs a second chibi; stop there. Full-roster expansion to `lomie`, `axilin`, `kirt`, and `dalamar` belongs to a later non-minimal stage. Keep `morga` deferred until her design contract is explicit enough for production chibi generation.
+For the minimal production-candidate plan, after Thalla passes review, expand only to `lomie` if the composed scene still needs a second chibi; stop there. Full-roster expansion to `lomie`, `axilin`, `kirt`, and `dalamar` belongs to a later non-minimal stage. For parallel concept studies see [ART-SIX](arena-plan.md#art-six). Use the [Morra brief](characters/morra.md) and current portrait for `morra`. Production sheets still require selection and review.
 
 Review evidence for this batch should live under:
 

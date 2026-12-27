@@ -14,7 +14,7 @@ test('[Req 8-A, 8-F] friend codes + challenge accept creates a shared game run',
   const challenger = await createPlayer({ telegramId: 401, username: 'challenger' });
   const invitee = await createPlayer({ telegramId: 402, username: 'invitee' });
 
-  await saveSetup(challenger.player.id, 'morga');
+  await saveSetup(challenger.player.id, 'morra');
   await saveSetup(invitee.player.id, 'lomie');
 
   const inviteeProfile = await getPlayerState(invitee.player.id);

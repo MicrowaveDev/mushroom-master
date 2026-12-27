@@ -272,7 +272,7 @@ test('[Req 14-F] support admin gacha tab can author, validate, and publish a dat
   await expect(page.getByTestId('gacha-packs-table')).toContainText('e2e_gacha_pack');
   await expect(page.getByTestId('gacha-validation')).toContainText('needs work');
 
-  await page.getByTestId('gacha-item-asset').nth(0).fill('portrait.morga.default');
+  await page.getByTestId('gacha-item-asset').nth(0).fill('portrait.morra.default');
   await page.getByTestId('gacha-item-rarity').nth(0).selectOption('common');
   await replaceField(page.getByTestId('gacha-item-weight').nth(0), '100');
   await page.getByTestId('gacha-add-item').click();

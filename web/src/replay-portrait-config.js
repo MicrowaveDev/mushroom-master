@@ -44,8 +44,8 @@ export const replayPortraitConfigByMushroom = {
     default: portraitLayout({ insetLeft: '18px', insetRight: '20px', tailLeft: '45%', imagePosition: '48% 0%', headY: 34 }),
     1: portraitLayout({ top: '66%', insetLeft: '18px', insetRight: '18px', tailLeft: '50%', imagePosition: '50% 100%', faceBottom: 56 })
   },
-  morga: {
-    default: portraitLayout({ top: '8%', insetLeft: '18px', insetRight: '18px', tailLeft: '56%', tailEdge: 'bottom', imagePosition: '54% 8%', faceTop: 34, faceBottom: 54 })
+  morra: {
+    default: portraitLayout({ top: '50%', insetLeft: '18px', insetRight: '18px', tailLeft: '54%', tailEdge: 'top', imagePosition: '54% 0%', headX: 54, headY: 16, faceTop: 9, faceBottom: 26 })
   },
   dalamar: {
     default: portraitLayout({ insetLeft: '18px', insetRight: '18px', tailLeft: '48%', imagePosition: '50% 22%' }),
@@ -70,7 +70,7 @@ const arenaPortraits = {
   'axilin:1': { top: '74%', faceBottom: 65 },
   'kirt:1': { top: '78%', faceBottom: 70 },
   'dalamar:1': { top: '3%', tailEdge: 'bottom', faceTop: 27, faceBottom: 79 },
-  'morga:default': { top: '50%', tailEdge: 'top', faceTop: 9, faceBottom: 39, imagePosition: '54% 0%' },
+  'morra:default': { top: '50%', tailEdge: 'top', faceTop: 9, faceBottom: 39, imagePosition: '54% 0%' },
   'dalamar:default': { imagePosition: '50% 0%' }
 };
 

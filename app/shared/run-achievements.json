@@ -262,7 +262,7 @@
         "criteria": { "minWins": 7, "maxLosses": 2, "minSeasonLevel": "gold", "minSeasonPoints": 70 }
       }
     ],
-    "morga": [
+    "morra": [
       {
         "id": "morga_first_bloom",
         "name": {
@@ -270,8 +270,8 @@
           "en": "First Bloom"
         },
       "lore": {
-          "ru": "Морга вспыхнула первой, и арена это запомнила.",
-          "en": "Morga bloomed first, and the arena remembered."
+          "ru": "Морра вспыхнула первой, и арена это запомнила.",
+          "en": "Morra bloomed first, and the arena remembered."
         },
         "criteria": { "minWins": 1 }
       },
@@ -282,8 +282,8 @@
           "en": "Flash Trail"
         },
       "lore": {
-          "ru": "Быстрый след Морги остался на самой границе зрения.",
-          "en": "Morga's flash trail stayed at the very edge of sight."
+          "ru": "Быстрый след Морры остался на самой границе зрения.",
+          "en": "Morra's flash trail stayed at the very edge of sight."
         },
         "criteria": { "minWins": 3, "lastOutcome": "win", "minSeasonPoints": 25 }
       },
@@ -294,8 +294,8 @@
           "en": "Sunburst Crown"
         },
       "lore": {
-          "ru": "Морга зажгла круг так ярко, что победы легли вокруг неё короной.",
-          "en": "Morga lit the ring so brightly that victories settled around her like a crown."
+          "ru": "Морра зажгла круг так ярко, что победы легли вокруг неё короной.",
+          "en": "Morra lit the ring so brightly that victories settled around her like a crown."
         },
         "criteria": { "minWins": 7, "maxLosses": 2, "minSeasonLevel": "gold", "minSeasonPoints": 70 }
       }

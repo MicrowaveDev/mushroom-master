@@ -676,7 +676,7 @@ test('[Req 3-D, 7-F] bot loadout never injects starterOnly artifacts beyond the 
     artifacts.filter((a) => a.starterOnly).map((a) => a.id)
   );
 
-  for (const mushroomId of ['thalla', 'lomie', 'axilin', 'kirt', 'morga']) {
+  for (const mushroomId of ['thalla', 'lomie', 'axilin', 'kirt', 'morra']) {
     const presetIds = new Set(['starter_bag', ...getStarterPreset(mushroomId).map((p) => p.artifactId)]);
     for (let seed = 0; seed < 25; seed++) {
       const rng = createRng(`bot-starter-${mushroomId}-${seed}`);

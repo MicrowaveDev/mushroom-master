@@ -165,8 +165,8 @@ test('[Req 4-O, 7-D] bot loadout respects coin budget (shop spend + preset)', ()
 });
 
 test('[Req 7-C] createBotGhostSnapshot returns valid snapshot with given mushroom', () => {
-  const snapshot = createBotGhostSnapshot('ghost-seed-1', 'morga', 15);
-  assert.equal(snapshot.mushroomId, 'morga');
+  const snapshot = createBotGhostSnapshot('ghost-seed-1', 'morra', 15);
+  assert.equal(snapshot.mushroomId, 'morra');
   // Loadout must contain at least the 2-item preset + bought items.
   assert.ok(snapshot.loadout.items.length >= 2, `expected at least 2 items (preset), got ${snapshot.loadout.items.length}`);
   assert.equal(snapshot.playerId, null);

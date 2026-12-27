@@ -24,20 +24,20 @@ The Backpack Battles-like fusion layer is live: eligible ingredients fuse after 
 | `riftfang_comet` | A fang plus speed source reads naturally as a pulled comet/rift strike. | Shipped as `amber_fang` + `haste_wisp`; fusion-only, not a normal shop roll. |
 | `biostasis_crown_seed` | Reliquary seal plus triple-knot control escalates into a heavy crown seed. | Shipped as `reliquary_biostasis_seal` + `triple_knot_seed`; fusion-only, not a normal shop roll. |
 | `abyss_bow_knot` | Heartwood bow plus mirror-loop knot becomes a larger bow-knot control relic. | Shipped as `heartwood_splinter_bow` + `mirrorloop_knot`; fusion-only, not a normal shop roll. |
-| `opening_bell_spore` | Afterimage tempo plus first-bloom burst becomes Morga's opening bell. | Shipped as `afterimage_cap` + `first_bloom_cinder`; fusion-only, not a normal shop roll. |
+| `opening_bell_spore` | Afterimage tempo plus first-bloom burst becomes Morra's opening bell. | Shipped as `afterimage_cap` + `first_bloom_cinder`; fusion-only, not a normal shop roll. |
 | `reliquary_ash_crown` | Thalla's biostasis authority crossing Dalamar-style root ash reads as sacred stillness turning funerary. | Shipped as `root_ash_censer` + `reliquary_bone_buckle`; fusion-only, not a normal shop roll. |
 | `portal_vinegar_lens` | Axilin's sour chemistry stabilized through Lomie mirror glass gives a fast cutting lens. | Shipped as `sour_vinegar_ampoule` + `mirrorfloor_shard`; fusion-only, not a normal shop roll. |
 | `deadwind_arrow` | Kirt's spore-burst arrow pinned through Dalamar's dead-city nail becomes a heavier crypt projectile. | Shipped as `spore_burst_arrow` + `dead_city_nail`; fusion-only, not a normal shop roll. |
 | `pressure_bloom_bulwark` | Ferment pressure forced into amber resin blooms outward as armor instead of exploding. | Shipped as `bubbling_grot_bomb` + `amber_resin_shield`; fusion-only, not a normal shop roll. |
-| `snap_lullaby_bell` | Thalla's body-command lullaby plus Morga's opening snap creates a faster control bell. | Shipped as `spore_lullaby_conch` + `snaplight_husk`; fusion-only, not a normal shop roll. |
+| `snap_lullaby_bell` | Thalla's body-command lullaby plus Morra's opening snap creates a faster control bell. | Shipped as `spore_lullaby_conch` + `snaplight_husk`; fusion-only, not a normal shop roll. |
 | `riftpuff_snare` | Lomie rift geometry folds Kirt's rainpuff trap into a route-based snare. | Shipped as `crystal_rift_chime` + `rainpuff_mine`; fusion-only, not a normal shop roll. |
 | `golden_thorn_aegis` | Thalla's golden garden shell accepts Kirt thornhide and becomes a defensive relic that bites on block. | Shipped as `golden_garden_carapace` + `thornhide_scale`; fusion-only, not a normal shop roll. |
 | `soft_ash_hourglass` | Lomie soft-wall geometry holding Dalamar ash snow creates a gentle time trap. | Shipped as `soft_wall_tile` + `spore_snow_globe`; fusion-only, not a normal shop roll. |
 | `ginger_star_compass` | Axilin ginger spark travelling through Lomie star-spore cloth points a fast disruptive route. | Shipped as `ginger_spark_bottle` + `star_spore_sash`; fusion-only, not a normal shop roll. |
-| `memory_flash_tendon` | Thalla body-memory bound into Morga flash tissue turns remembered pain into initiative. | Shipped as `body_memory_splinter` + `flashstep_tendon`; fusion-only, not a normal shop roll. |
+| `memory_flash_tendon` | Thalla body-memory bound into Morra flash tissue turns remembered pain into initiative. | Shipped as `body_memory_splinter` + `flashstep_tendon`; fusion-only, not a normal shop roll. |
 | `porcelain_rotlight_lantern` | Thalla rotlight sealed behind Dalamar porcelain makes a slow-burning damage relic with defensive weight. | Shipped as `rotlight_lantern` + `porcelain_mold_mask`; fusion-only, not a normal shop roll. |
 | `vinegar_gate_chakram` | Axilin blue vinegar forced through Dalamar rustbone key cuts a doorway through armor. | Shipped as `blue_vinegar_chakram` + `rustbone_key`; fusion-only, not a normal shop roll. |
-| `voidflash_pauldron` | Lomie voidglass catching Morga flash turns dodge timing into a radiant shoulder guard. | Shipped as `voidglass_pauldron` + `flashcap_knee_guard`; fusion-only, not a normal shop roll. |
+| `voidflash_pauldron` | Lomie voidglass catching Morra flash turns dodge timing into a radiant shoulder guard. | Shipped as `voidglass_pauldron` + `flashcap_knee_guard`; fusion-only, not a normal shop roll. |
 | `ramaria_throne_snare` | Kirt ramaria growth climbing Dalamar's throne becomes a trap that roots authority itself. | Shipped as `ramaria_snare` + `obsidian_throne_chip`; fusion-only, not a normal shop roll. |
 
 ## Priority Batch
@@ -53,19 +53,19 @@ These 18 are the strongest first implementation wave: broad silhouettes, clear s
 | `lomie_portal_dust_vial` | Portal Dust Vial / Склянка Портальной Пыли | Lomie, Glass Mycelium | stun | 1x1 | 1 | `stunChance +6`, `speed +1` | Tiny vial of violet-green portal dust, white star-spores escaping through a cork. |
 | `axilin_ginger_bite_root` | Ginger Bite Root / Кусающий Имбирный Корень | Axilin, Ginger | damage | 1x1 | 2 | `damage +4`, `speed +1`, `armor -1` | Angry mandrake-like ginger root charm with one bitten side and amber bubbles. |
 | `dalamar_pallid_moth_pin` | Pallid Moth Pin / Булавка Бледной Моли | Dalamar, silent crypt | stun | 1x1 | 1 | `stunChance +8`, `armor +1`, `damage -1` | Porcelain-white moth with black wing veins and green mold sparks. |
-| `morga_first_bloom_spur` | First Bloom Spur / Шпора Первого Цвета | Morga, opener tempo | damage | 1x1 | 2 | `damage +3`, `speed +2`, `armor -1` | Sharp bloom-spur bursting forward with a short flash trail. |
+| `morga_first_bloom_spur` | First Bloom Spur / Шпора Первого Цвета | Morra, opener tempo | damage | 1x1 | 2 | `damage +3`, `speed +2`, `armor -1` | Sharp bloom-spur bursting forward with a short flash trail. |
 | `hyphae_corset_lace` | Hyphae Corset Lace / Шнуровка Гифного Корсета | Thalla, living corset | armor | 2x1 | 2 | `armor +4`, `stunChance +4` | Braided gold-white corset lace, protective and invasive. |
 | `triple_knot_seed` | Triple Knot Seed / Семя Тройного Узла | Lomie, Triple Knot staff | stun | 2x1 | 2 | `stunChance +12`, `speed +1` | Three lattice bulbs joined on one black twig, void glowing through the cells. |
 | `sour_vinegar_ampoule` | Sour Vinegar Ampoule / Ампула Синего Уксуса | Axilin, blue vinegar | damage | 1x1 | 1 | `damage +3`, `armor -1` | Tiny blue-violet acid ampoule with amber stopper and sour vapor. |
 | `rainpuff_mine` | Rainpuff Mine / Мина-Дождевик | Kirt, explosive traps | stun | 2x1 | 2 | `stunChance +16`, `damage -1` | Low puffball mine with a green fuse and violet spore pressure. |
 | `sound_eater_velvet` | Sound-Eater Velvet / Бархат Пожирателя Звука | Dalamar, crypt walls | armor | 2x1 | 2 | `armor +4`, `stunChance +6`, `speed -1` | Folded white mold-velvet pad absorbing a black sound ripple. |
-| `afterimage_cap` | Afterimage Cap / Шляпка-Послеслед | Morga, speed trail | stun | 2x1 | 2 | `stunChance +10`, `speed +2` | A cap smeared into two flash silhouettes across the footprint. |
+| `afterimage_cap` | Afterimage Cap / Шляпка-Послеслед | Morra, speed trail | stun | 2x1 | 2 | `stunChance +10`, `speed +2` | A cap smeared into two flash silhouettes across the footprint. |
 | `bone_cocoon_greaves` | Bone Cocoon Greaves / Поножи Костяного Кокона | Thalla, bone cocoon | armor | 1x2 | 2 | `armor +5`, `speed -1` | Tall bone-white leg armor wrapped with golden mycelium. |
 | `mirrorfloor_shard` | Mirrorfloor Shard / Осколок Зеркального Пола | Lomie, black reflective floor | armor | 1x1 | 1 | `armor +2`, `speed +1` | Black glass shard reflecting cold portal light. |
 | `overpressure_retort` | Overpressure Retort / Перегретая Реторта | Axilin, lab accident | damage | 2x2 | 3 | `damage +9`, `speed +1`, `armor -2` | Bulging amber retort about to pop, one object filling all four cells. |
 | `green_star_sight` | Green Star Sight / Прицел Зеленой Звезды | Kirt, targeting star | damage | 1x1 | 1 | `damage +2`, `speed +1` | Small neon-green sight charm with violet arrow notch. |
 | `ash_library_urn` | Ash Library Urn / Урна Библиотеки Пыли | Dalamar, dust archive | stun | 2x2 | 3 | `stunChance +24`, `armor +3`, `damage -2` | Square ceremonial urn of gray artifact dust, black lid, pale mold seal. |
-| `flashstep_tendon` | Flashstep Tendon / Сухожилие Мгновенного Шага | Morga, initiative | damage | 1x2 | 2 | `damage +4`, `speed +2`, `armor -1` | Vertical living tendon pulled taut, bright flash knots at each end. |
+| `flashstep_tendon` | Flashstep Tendon / Сухожилие Мгновенного Шага | Morra, initiative | damage | 1x2 | 2 | `damage +4`, `speed +2`, `armor -1` | Vertical living tendon pulled taut, bright flash knots at each end. |
 
 ## General Shop Candidates
 
@@ -80,7 +80,7 @@ These are not character-gated. The full 24-item wave below has been promoted int
 | `ferment_sea_pearl` | Fermentation Sea Pearl / Жемчужина Моря Ферментации | amber fermentation seas | 2x2 | 3 | `damage +8`, `speed +1`, `armor -2` | Heavy amber pearl with pressure bubbles and sour green cracks. |
 | `spore_burst_arrow` | Spore-Burst Arrow / Споровзрывная Стрела | Kirt's bio-archery | 2x1 | 2 | `damage +6`, `stunChance +4`, `armor -2` | Chunky arrow pod, violet shaft, green puffball warhead. |
 | `rustbone_key` | Rustbone Key / Ржавокостный Ключ | Dalamar unlocking dead gates | 1x2 | 2 | `damage +4`, `stunChance +5` | Tall black-bone key corroding into ash at the teeth. |
-| `snaplight_husk` | Snaplight Husk / Щелкающая Свето-Шелуха | Morga's quick burst | 2x1 | 2 | `damage +4`, `speed +2`, `armor -1` | Split seed husk mid-snap with a small flash line between halves. |
+| `snaplight_husk` | Snaplight Husk / Щелкающая Свето-Шелуха | Morra's quick burst | 2x1 | 2 | `damage +4`, `speed +2`, `armor -1` | Split seed husk mid-snap with a small flash line between halves. |
 | `amber_needle_swarm` | Amber Needle Swarm / Рой Янтарных Игл | Ygg-Mycel defensive fauna | 2x2 | 3 | `damage +9`, `speed -1`, `armor -2` | Cluster of thick amber stingers orbiting one resin node. |
 | `crownthorn_cleaver` | Crownthorn Cleaver / Колючий Секач Кроны | Thorn Crown branches | 1x2 | 2 | `damage +5`, `armor -1` | Vertical black-branch cleaver with green resin teeth. |
 
@@ -122,7 +122,7 @@ These 18 are normal-shop artifacts, not character-gated, but each one borrows a 
 | --- | --- | --- | ---: | ---: | --- | --- |
 | `heartwood_splinter_bow` | Heartwood Splinter Bow / Лук из Сердцевинной Щепы | Ygg-Mycel heartwood | 2x1 | 2 | `damage +5`, `armor +1` | Horizontal black heartwood bow with green resin string and amber arrowbud. |
 | `blue_vinegar_chakram` | Blue Vinegar Chakram / Чакрам Синего Уксуса | Axilin's blue vinegar | 2x1 | 2 | `damage +5`, `stunChance +5`, `armor -2` | Wide blue-violet vinegar ring with amber stopper nodes and green fizz. |
-| `first_bloom_cinder` | First-Bloom Cinder / Уголек Первого Цвета | Morga's opening burst | 1x1 | 2 | `damage +3`, `speed +2`, `armor -1` | Compact flower-coal with orange cap petals and one flash slash. |
+| `first_bloom_cinder` | First-Bloom Cinder / Уголек Первого Цвета | Morra's opening burst | 1x1 | 2 | `damage +3`, `speed +2`, `armor -1` | Compact flower-coal with orange cap petals and one flash slash. |
 | `dead_city_nail` | Dead City Nail / Гвоздь Мертвого Города | Dalamar dead gates | 1x2 | 2 | `damage +5`, `stunChance +4`, `speed -1` | Tall black-bone nail with ash cap and corroded point. |
 | `golden_spore_mace` | Golden Spore Mace / Булава Золотых Спор | Thalla's royal force | 2x2 | 3 | `damage +8`, `armor +2`, `speed -2` | Heavy golden spore mace with white mycelium haft and cyan biostasis marks. |
 | `riftfang_comet` | Riftfang Comet / Комета Разломного Клыка | Lomie crystal rifts | 2x1 | 2 | `damage +6`, `speed +1`, `armor -1` | Horizontal violet fang-comet with green rift tail. |
@@ -135,7 +135,7 @@ These 18 are normal-shop artifacts, not character-gated, but each one borrows a 
 | `soft_wall_tile` | Soft Wall Tile / Плитка Мягкой Стены | Lomie's passive wall | 2x1 | 2 | `armor +4`, `speed +1` | Wide translucent wall tile with crystal rim and soft bend line. |
 | `ferment_glass_bracer` | Ferment-Glass Bracer / Браслет Ферментного Стекла | Axilin pressure glass | 1x2 | 2 | `armor +4`, `damage +1`, `speed -1` | Tall amber glass bracer with ferment bubbles and pressure chamber. |
 | `thornhide_scale` | Thornhide Scale / Чешуя Терновой Кожи | Kirt's hunting hide | 1x1 | 1 | `armor +3`, `damage +1` | Square black-bark scale with green resin thorn. |
-| `flashcap_knee_guard` | Flashcap Knee Guard / Наколенник Вспышечной Шляпки | Morga evasive armor | 1x2 | 2 | `armor +3`, `speed +2`, `damage -1` | Vertical orange flashcap guard with moss strap and white speed stripe. |
+| `flashcap_knee_guard` | Flashcap Knee Guard / Наколенник Вспышечной Шляпки | Morra evasive armor | 1x2 | 2 | `armor +3`, `speed +2`, `damage -1` | Vertical orange flashcap guard with moss strap and white speed stripe. |
 | `obsidian_throne_chip` | Obsidian Throne Chip / Осколок Обсидианового Трона | Dalamar's throne | 1x2 | 2 | `armor +5`, `stunChance +4`, `speed -1` | Tall black throne shard with white mold crown and ash edge. |
 
 ### Stun And Control
@@ -146,7 +146,7 @@ These 18 are normal-shop artifacts, not character-gated, but each one borrows a 
 | `mirrorloop_knot` | Mirrorloop Knot / Узел Зеркальной Петли | Lomie mirror route | 1x1 | 1 | `stunChance +7`, `speed +1` | Compact black-violet loop knot with green mirror highlight. |
 | `ginger_spark_bottle` | Ginger Spark Bottle / Бутыль Имбирной Искры | Axilin ginger alchemy | 1x2 | 2 | `stunChance +11`, `damage +2`, `armor -1` | Tall ginger-shaped bottle with yellow spark cork and green fizz core. |
 | `abyss_bow_knot` | Abyss Bow Knot / Узел Лука Бездны | Kirt's Black Wind bow | 2x2 | 3 | `stunChance +20`, `damage +3`, `armor -2` | Heavy black-violet bow knot with green resin eye and amber string arcs. |
-| `opening_bell_spore` | Opening Bell Spore / Спора Вступительного Колокола | Morga opener tempo | 2x2 | 3 | `stunChance +18`, `speed +2`, `armor -2` | Bell-shaped orange spore split by a white flash petal. |
+| `opening_bell_spore` | Opening Bell Spore / Спора Вступительного Колокола | Morra opener tempo | 2x2 | 3 | `stunChance +18`, `speed +2`, `armor -2` | Bell-shaped orange spore split by a white flash petal. |
 | `entropy_scepter_tip` | Entropy Scepter Tip / Наконечник Скипетра Энтропии | Dalamar entropy scepter | 1x2 | 2 | `stunChance +14`, `armor +2`, `damage -1` | Tall ash-gray scepter tip with porcelain crown and black shard core. |
 
 ## Character Shop Ladder
@@ -165,8 +165,8 @@ These extend the existing level-5 and level-8 signature items into a proper char
 | `axilin_ginger_overdrive` | Axilin | 16 | damage | 2x2 | 3 | `damage +10`, `speed +1`, `armor -3` | Ginger-processed elixir core, powerful and rude. |
 | `kirt_rainpuff_quiver` | Kirt | 12 | stun | 2x1 | 2 | `stunChance +14`, `damage +3`, `armor -1` | A living quiver packed with explosive puffballs. |
 | `kirt_black_wind_bowchip` | Kirt | 16 | damage | 2x2 | 3 | `damage +8`, `stunChance +8`, `armor -2` | A chipped knot from Black Wind of the Abyss, still pulsing violet. |
-| `morga_afterimage_crown` | Morga | 12 | stun | 2x1 | 2 | `stunChance +10`, `speed +2` | A crown split into several visible positions at once. |
-| `morga_bellstrike_calyx` | Morga | 16 | damage | 2x2 | 3 | `damage +7`, `speed +2`, `armor -2` | A bell-flower that rings only at the beginning of a fight. |
+| `morga_afterimage_crown` | Morra | 12 | stun | 2x1 | 2 | `stunChance +10`, `speed +2` | A crown split into several visible positions at once. |
+| `morga_bellstrike_calyx` | Morra | 16 | damage | 2x2 | 3 | `damage +7`, `speed +2`, `armor -2` | A bell-flower that rings only at the beginning of a fight. |
 | `dalamar_throne_splinter` | Dalamar | 12 | armor | 1x2 | 2 | `armor +5`, `stunChance +5`, `speed -1` | A narrow obsidian throne fragment dusted with white mold. |
 | `dalamar_dead_gate_seal` | Dalamar | 16 | stun | 2x2 | 3 | `stunChance +25`, `armor +2`, `damage -2` | Seal from the Dead City gate, already crumbling into useful dust. |
 

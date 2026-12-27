@@ -691,10 +691,10 @@
       "familyCohesionCheck": "pending"
     },
     {
-      "id": "morga",
+      "id": "morra",
       "verdict": "pending",
       "accepted": false,
-      "reason": "Stage 3 deferred until Thalla Stage 1 proof passes and Morga has a stronger production design contract",
+      "reason": "Stage 3 deferred until Thalla Stage 1 proof passes and the owner selects her field concept",
       "repeatCheck": "not_applicable",
       "connectorCheck": "not_applicable",
       "cleanPreviewCheck": "pending",

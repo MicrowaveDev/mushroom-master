@@ -3575,8 +3575,8 @@
           "en": "Snaplight Husk"
         },
         "description": {
-          "ru": "Шелуха Морги раскрывается щелчком и оставляет после себя только удар.",
-          "en": "Morga husk snaps open and leaves only the strike behind."
+          "ru": "Шелуха Морры раскрывается щелчком и оставляет после себя только удар.",
+          "en": "Morra husk snaps open and leaves only the strike behind."
         },
         "family": "damage",
         "price": 2,
@@ -5449,8 +5449,8 @@
           "en": "First-Bloom Cinder"
         },
         "description": {
-          "ru": "Малый уголь Морги вспыхивает до того, как бой успевает назвать свой первый шаг.",
-          "en": "A small Morga cinder flares before the fight can name its first step."
+          "ru": "Малый уголь Морры вспыхивает до того, как бой успевает назвать свой первый шаг.",
+          "en": "A small Morra cinder flares before the fight can name its first step."
         },
         "family": "damage",
         "price": 2,
@@ -6168,8 +6168,8 @@
           "en": "Flashcap Knee Guard"
         },
         "description": {
-          "ru": "Защита Морги легче щита: она просто оказывается там, где удар уже опоздал.",
-          "en": "Morga guard is lighter than a shield: it is simply where the blow arrives too late."
+          "ru": "Защита Морры легче щита: она просто оказывается там, где удар уже опоздал.",
+          "en": "Morra guard is lighter than a shield: it is simply where the blow arrives too late."
         },
         "family": "armor",
         "price": 2,
@@ -6708,8 +6708,8 @@
           "en": "Opening Bell Spore"
         },
         "description": {
-          "ru": "Колокол Морги звонит только в начале, но эхо хватает на весь обмен ударами.",
-          "en": "Morga bell rings only at the opening, but its echo lasts through the exchange."
+          "ru": "Колокол Морры звонит только в начале, но эхо хватает на весь обмен ударами.",
+          "en": "Morra bell rings only at the opening, but its echo lasts through the exchange."
         },
         "family": "stun",
         "price": 3,
@@ -7254,8 +7254,8 @@
           "en": "Snap-Lullaby Bell"
         },
         "description": {
-          "ru": "Приказ Тхаллы уснуть встречает щелчок Морги и приходит раньше сопротивления.",
-          "en": "Thalla command to sleep meets Morga snap and arrives before resistance can gather."
+          "ru": "Приказ Тхаллы уснуть встречает щелчок Морры и приходит раньше сопротивления.",
+          "en": "Thalla command to sleep meets Morra snap and arrives before resistance can gather."
         },
         "family": "stun",
         "price": 3,
@@ -7709,8 +7709,8 @@
           "en": "Memory-Flash Tendon"
         },
         "description": {
-          "ru": "Память тела Тхаллы дергает сухожилие Морги до того, как боль понимает направление.",
-          "en": "Thalla body memory pulls Morga flash tendon before pain understands the direction."
+          "ru": "Память тела Тхаллы дергает сухожилие Морры до того, как боль понимает направление.",
+          "en": "Thalla body memory pulls Morra flash tendon before pain understands the direction."
         },
         "family": "damage",
         "price": 3,
@@ -7984,8 +7984,8 @@
           "en": "Voidflash Pauldron"
         },
         "description": {
-          "ru": "Пустотное стекло Ломиэ принимает вспышку Морги и делает уклонение частью брони.",
-          "en": "Lomie voidglass accepts Morga flash and turns evasion into armor."
+          "ru": "Пустотное стекло Ломиэ принимает вспышку Морры и делает уклонение частью брони.",
+          "en": "Lomie voidglass accepts Morra flash and turns evasion into armor."
         },
         "family": "armor",
         "price": 3,
@@ -8514,8 +8514,8 @@
       "artifact": {
         "id": "morga_flash_seed",
         "name": {
-          "ru": "Вспышка-Семя Морги",
-          "en": "Morga's Flash Seed"
+          "ru": "Вспышка-Семя Морры",
+          "en": "Morra's Flash Seed"
         },
         "description": null,
         "family": "stun",
@@ -8530,7 +8530,7 @@
         "starterOnly": false,
         "fusionOnly": false,
         "characterItem": {
-          "mushroomId": "morga",
+          "mushroomId": "morra",
           "requiredLevel": 5
         },
         "slotCount": null
@@ -8553,7 +8553,7 @@
           "speed"
         ],
         "tradeoffs": [],
-        "owner": "morga",
+        "owner": "morra",
         "footprintType": "wide",
         "cssClasses": [
           "artifact-role--stun",
@@ -8561,7 +8561,7 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Morga's Flash Seed / Вспышка-Семя Морги\n\n- id: `morga_flash_seed`\n- image: `morga_flash_seed.png`\n- output: `web/public/artifacts/morga_flash_seed.png`\n- footprint: 2x1\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Signature (signature)\n- description: Morga bright flash seed; seed body on the left, light trail and crackle extending right.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Morga's Flash Seed / Вспышка-Семя Морги (morga_flash_seed)\nOutput file after approval: web/public/artifacts/morga_flash_seed.png\nFootprint: 2x1\nDescription: Morga bright flash seed; seed body on the left, light trail and crackle extending right.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "### Morra's Flash Seed / Вспышка-Семя Морры\n\n- id: `morga_flash_seed`\n- image: `morga_flash_seed.png`\n- output: `web/public/artifacts/morga_flash_seed.png`\n- footprint: 2x1\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Signature (signature)\n- description: Morra bright flash seed; seed body on the left, light trail and crackle extending right.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Morra's Flash Seed / Вспышка-Семя Морры (morga_flash_seed)\nOutput file after approval: web/public/artifacts/morga_flash_seed.png\nFootprint: 2x1\nDescription: Morra bright flash seed; seed body on the left, light trail and crackle extending right.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
       "validation": {
         "status": "passed",
         "command": "npm run game:artifacts:validate -- --all",
@@ -9045,8 +9045,8 @@
       "artifact": {
         "id": "morga_first_bloom_spur",
         "name": {
-          "ru": "Шпора Первого Цвета Морги",
-          "en": "Morga's First Bloom Spur"
+          "ru": "Шпора Первого Цвета Морры",
+          "en": "Morra's First Bloom Spur"
         },
         "description": null,
         "family": "damage",
@@ -9062,7 +9062,7 @@
         "starterOnly": false,
         "fusionOnly": false,
         "characterItem": {
-          "mushroomId": "morga",
+          "mushroomId": "morra",
           "requiredLevel": 8
         },
         "slotCount": null
@@ -9087,7 +9087,7 @@
         "tradeoffs": [
           "armor"
         ],
-        "owner": "morga",
+        "owner": "morra",
         "footprintType": "single",
         "cssClasses": [
           "artifact-role--damage",
@@ -9095,7 +9095,7 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Morga's First Bloom Spur / Шпора Первого Цвета Морги\n\n- id: `morga_first_bloom_spur`\n- image: `morga_first_bloom_spur.png`\n- output: `web/public/artifacts/morga_first_bloom_spur.png`\n- footprint: 1x1\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Signature (signature)\n- description: Sharp bloom-spur bursting forward with a short flash trail, chunky flower-thorn silhouette.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Morga's First Bloom Spur / Шпора Первого Цвета Морги (morga_first_bloom_spur)\nOutput file after approval: web/public/artifacts/morga_first_bloom_spur.png\nFootprint: 1x1\nDescription: Sharp bloom-spur bursting forward with a short flash trail, chunky flower-thorn silhouette.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "### Morra's First Bloom Spur / Шпора Первого Цвета Морры\n\n- id: `morga_first_bloom_spur`\n- image: `morga_first_bloom_spur.png`\n- output: `web/public/artifacts/morga_first_bloom_spur.png`\n- footprint: 1x1\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Signature (signature)\n- description: Sharp bloom-spur bursting forward with a short flash trail, chunky flower-thorn silhouette.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Morra's First Bloom Spur / Шпора Первого Цвета Морры (morga_first_bloom_spur)\nOutput file after approval: web/public/artifacts/morga_first_bloom_spur.png\nFootprint: 1x1\nDescription: Sharp bloom-spur bursting forward with a short flash trail, chunky flower-thorn silhouette.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
       "validation": {
         "status": "passed",
         "command": "npm run game:artifacts:validate -- --all",
@@ -9970,8 +9970,8 @@
       "artifact": {
         "id": "morga_afterimage_crown",
         "name": {
-          "ru": "Корона Послеследа Морги",
-          "en": "Morga's Afterimage Crown"
+          "ru": "Корона Послеследа Морры",
+          "en": "Morra's Afterimage Crown"
         },
         "description": {
           "ru": "Корона появляется в двух местах сразу, и противник выбирает неправильное.",
@@ -9989,7 +9989,7 @@
         "starterOnly": false,
         "fusionOnly": false,
         "characterItem": {
-          "mushroomId": "morga",
+          "mushroomId": "morra",
           "requiredLevel": 12
         },
         "slotCount": null
@@ -10012,7 +10012,7 @@
           "speed"
         ],
         "tradeoffs": [],
-        "owner": "morga",
+        "owner": "morra",
         "footprintType": "wide",
         "cssClasses": [
           "artifact-role--stun",
@@ -10020,7 +10020,7 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Morga's Afterimage Crown / Корона Послеследа Морги\n\n- id: `morga_afterimage_crown`\n- image: `morga_afterimage_crown.png`\n- output: `web/public/artifacts/morga_afterimage_crown.png`\n- footprint: 2x1\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Signature (signature)\n- description: Orange flash crown split into left origin and right afterimage, connected by a white speed band.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Morga's Afterimage Crown / Корона Послеследа Морги (morga_afterimage_crown)\nOutput file after approval: web/public/artifacts/morga_afterimage_crown.png\nFootprint: 2x1\nDescription: Orange flash crown split into left origin and right afterimage, connected by a white speed band.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "### Morra's Afterimage Crown / Корона Послеследа Морры\n\n- id: `morga_afterimage_crown`\n- image: `morga_afterimage_crown.png`\n- output: `web/public/artifacts/morga_afterimage_crown.png`\n- footprint: 2x1\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Signature (signature)\n- description: Orange flash crown split into left origin and right afterimage, connected by a white speed band.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Morra's Afterimage Crown / Корона Послеследа Морры (morga_afterimage_crown)\nOutput file after approval: web/public/artifacts/morga_afterimage_crown.png\nFootprint: 2x1\nDescription: Orange flash crown split into left origin and right afterimage, connected by a white speed band.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
       "validation": {
         "status": "passed",
         "command": "npm run game:artifacts:validate -- --all",
@@ -10061,8 +10061,8 @@
       "artifact": {
         "id": "morga_bellstrike_calyx",
         "name": {
-          "ru": "Чашечка Колокольного Удара Морги",
-          "en": "Morga's Bellstrike Calyx"
+          "ru": "Чашечка Колокольного Удара Морры",
+          "en": "Morra's Bellstrike Calyx"
         },
         "description": {
           "ru": "Чашечка звенит только при первом рывке, зато весь бой помнит этот звук.",
@@ -10081,7 +10081,7 @@
         "starterOnly": false,
         "fusionOnly": false,
         "characterItem": {
-          "mushroomId": "morga",
+          "mushroomId": "morra",
           "requiredLevel": 16
         },
         "slotCount": null
@@ -10106,7 +10106,7 @@
         "tradeoffs": [
           "armor"
         ],
-        "owner": "morga",
+        "owner": "morra",
         "footprintType": "block",
         "cssClasses": [
           "artifact-role--damage",
@@ -10114,7 +10114,7 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Morga's Bellstrike Calyx / Чашечка Колокольного Удара Морги\n\n- id: `morga_bellstrike_calyx`\n- image: `morga_bellstrike_calyx.png`\n- output: `web/public/artifacts/morga_bellstrike_calyx.png`\n- footprint: 2x2\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Signature (signature)\n- description: Large orange bell-flower calyx with white flash clapper and red damage petals, filling all quadrants.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Morga's Bellstrike Calyx / Чашечка Колокольного Удара Морги (morga_bellstrike_calyx)\nOutput file after approval: web/public/artifacts/morga_bellstrike_calyx.png\nFootprint: 2x2\nDescription: Large orange bell-flower calyx with white flash clapper and red damage petals, filling all quadrants.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "### Morra's Bellstrike Calyx / Чашечка Колокольного Удара Морры\n\n- id: `morga_bellstrike_calyx`\n- image: `morga_bellstrike_calyx.png`\n- output: `web/public/artifacts/morga_bellstrike_calyx.png`\n- footprint: 2x2\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Signature (signature)\n- description: Large orange bell-flower calyx with white flash clapper and red damage petals, filling all quadrants.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Morra's Bellstrike Calyx / Чашечка Колокольного Удара Морры (morga_bellstrike_calyx)\nOutput file after approval: web/public/artifacts/morga_bellstrike_calyx.png\nFootprint: 2x2\nDescription: Large orange bell-flower calyx with white flash clapper and red damage petals, filling all quadrants.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
       "validation": {
         "status": "passed",
         "command": "npm run game:artifacts:validate -- --all",

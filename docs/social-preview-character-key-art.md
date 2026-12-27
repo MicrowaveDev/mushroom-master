@@ -35,7 +35,7 @@ Use **five foreground heroines** for the strongest first read:
 - **Dalamar** as severe contrast: white/black/ash, entropy scepter, porcelain stillness.
 - **Axilin** as warm chaos: amber, ginger hair, fermentation flasks, alchemist posture.
 
-Use **Morga** only in roster-strip or six-character variants. She is playable and visually energetic, but the older canon design requirements still define the primary circle as five. If included, she should sit on the outer edge as a fast red-orange striker, not steal the central read from Thalla/Lomie/Kirt.
+Use **Morra** in six-character variants. Her oversized black fly agaric, crimson spots, cool blue-black skin and dusty-rose hair distinguish the calm wanderer from the central trio.
 
 ## Composition Requirements
 
@@ -104,7 +104,7 @@ Use case: stylized-concept
 Asset type: character roster social preview
 Primary request: Create a wide six-panel roster artwork for Mushroom Battles, showing six original mushroom-elf heroines in vertical color bands.
 Scene/backdrop: each panel uses a different fungal-biological texture and palette, all tied together by spores and mycelium threads.
-Subject: Thalla gold-white sovereign; Lomie green-indigo portal guide; Kirt black-violet-neon toxic archer; Dalamar white-black ash entropy priestess; Axilin amber ginger alchemist; Morga red-orange fast striker with flash-cap energy.
+Subject: Thalla gold-white sovereign; Lomie green-indigo portal guide; Kirt black-violet-neon toxic archer; Dalamar white-black ash entropy priestess; Axilin amber ginger alchemist; Morra with dusty-rose hair, blue-black skin and a huge black cap with crimson spots.
 Style/medium: polished anime fantasy roster poster, crisp faces, game character promo art.
 Composition/framing: 16:9 wide, six vertical panels, upper-body focus, each character cropped dynamically but readable, no text.
 Lighting/mood: bright collectible roster energy with fungal magic accents.
@@ -147,7 +147,7 @@ Use case: stylized-concept
 Asset type: raw social preview base art variation
 Primary request: Create wide promotional key art for an original fantasy auto-battler called Mushroom Battles, inspired by game event posters where characters arc around a central emblem/title area. Do not copy any existing game/IP; use only the composition idea.
 Scene/backdrop: bright open Mycelium sky-chamber with a pale circular fungal emblem shape in the center, blue-violet spore mist on one side and amber-gold fungal glow on the other, black mycelium branch silhouettes framing the top.
-Subject: original mushroom-elf heroines arranged in a circular action arc around the center: Thalla gold-white sovereign with glowing mycelium, Lomie green-indigo portal guide with broad mushroom cap, Kirt black-violet-neon toxic archer with Ramaria antlers, Dalamar white-black ash entropy priestess, Axilin amber ginger alchemist with flasks, Morga red-orange flash striker.
+Subject: original mushroom-elf heroines arranged in a circular action arc around the center: Thalla gold-white sovereign with glowing mycelium, Lomie green-indigo portal guide with broad mushroom cap, Kirt black-violet-neon toxic archer with Ramaria antlers, Dalamar white-black ash entropy priestess, Axilin amber ginger alchemist with flasks, Morra with dusty-rose hair, blue-black skin and a huge black cap with crimson spots.
 Style/medium: polished stylized game key art, anime-fantasy illustration, dynamic and clean, high readability at thumbnail size.
 Composition/framing: 16:9 wide, characters distributed around the outer thirds and corners, leave a clear central safe area for title overlay, energetic diagonal poses, no text.
 Lighting/mood: bright promotional energy, celebratory, premium, magical spores.
@@ -173,7 +173,7 @@ Use case: stylized-concept
 Asset type: social preview base key art variation
 Primary request: Create ultra-wide roster showdown key art for an original fantasy auto-battler called Mushroom Battles, inspired by crossover showdown posters with many characters standing across the horizon and a strong lower-center title-safe zone. Do not copy any existing game/IP; use only the broad lineup/title-zone composition.
 Scene/backdrop: split fungal battlefield background, amber-gold spore storm on the left, deep blue-violet portal mist on the right, black mycelium roots and giant mushrooms behind, subtle central glow for a future title.
-Subject: six original mushroom-elf heroines in a horizontal lineup: Axilin amber alchemist with ginger hair and potion flasks at left; Dalamar severe white-black ash priestess with entropy scepter; Thalla central gold-white sovereign with glowing mycelium; Kirt dynamic toxic archer with purple hair and green Ramaria antlers; Lomie portal guide with broad green-indigo mushroom cap; Morga red-orange flash striker at right. Distinct silhouettes, elf ears visible where possible.
+Subject: six original mushroom-elf heroines in a horizontal lineup: Axilin amber alchemist with ginger hair and potion flasks at left; Dalamar severe white-black ash priestess with entropy scepter; Thalla central gold-white sovereign with glowing mycelium; Kirt dynamic toxic archer with purple hair and green Ramaria antlers; Lomie portal guide with broad green-indigo mushroom cap; Morra with dusty-rose hair, blue-black skin and a huge black cap with crimson spots at right. Distinct silhouettes, elf ears visible where possible.
 Style/medium: polished stylized anime-fantasy game key art, cinematic, readable faces, premium social banner.
 Composition/framing: 16:9 wide, characters span the width with central figures larger, lower-center area kept open/darker for title overlay, no text.
 Lighting/mood: energetic versus/showdown energy, collectible roster appeal, bright character contrast.

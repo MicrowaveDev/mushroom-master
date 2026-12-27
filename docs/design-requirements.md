@@ -120,6 +120,14 @@ Last verified against source materials: 2026-04-13.
 
 ---
 
+## 9.1. Morra
+
+[Owner description](characters/morra.md) · [Game profile](../app/shared/character-styles/morra.json)
+
+- Morra is an independent wanderer. She admires Dalamar’s work and studies memory. She serves no one. Noxes follow her freely.
+- Preserve blue-black skin, dusty-rose hair, pointed elf ears, a slight smile and a tiny figure beneath a disproportionately large living black fly agaric cap. Track the same round spots across all poses. In daylight they are almost black. In the dark they glow deep crimson before the gills light her face. The glow is steady in calm, pulses with curiosity, intensifies with anger and travels in waves during strong magic.
+- The living sample pouch belongs on the belt. The Black Hyphae Wreath, Silent Forest Bell and Mask of Silence are lore objects. Keep the calm silhouette readable without displaying every artifact at once. Do not reuse the previous flame crest, orange armor or spear.
+
 ## 10. Group Consistency Rules
 
 - **10-A.** The cast must feel like **one coherent set** when shown together, with coordinated world logic and non-overlapping roles.

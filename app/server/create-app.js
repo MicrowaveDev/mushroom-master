@@ -1,3 +1,4 @@
+import { characterId, portraitAssetId } from './lib/morra.js';
 import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
@@ -761,6 +762,13 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
     }
   }));
   app.use(securityHeaders());
+  // Normalize old clients before a route can persist an obsolete hero ID.
+  app.use('/api', (req, _res, next) => {
+    if (req.body?.mushroomId === 'morga') req.body.mushroomId = 'morra';
+    if (req.body?.characterId === 'morga') req.body.characterId = 'morra';
+    next();
+  });
+  app.use('/portraits/morga', express.static(path.join(webPublic, 'portraits/morra')));
   app.use(requestLogger());
   app.use(authenticateRequest);
 
@@ -1497,17 +1505,18 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
             equip: null
           }));
         }
-        const purchase = await purchaseAsset(req.user.id, req.params.assetId, {
+        const assetId = portraitAssetId(req.params.assetId);
+        const purchase = await purchaseAsset(req.user.id, assetId, {
           idempotencyKey: req.header('idempotency-key') || null
         });
-        const equip = req.body?.equip ? await equipAsset(req.user.id, req.params.assetId) : null;
+        const equip = req.body?.equip ? await equipAsset(req.user.id, assetId) : null;
         res.json({ success: true, data: { purchase, equip } });
       }),
       equip: asyncRoute(async (req, res) => {
         if (isWindowFrameId(req.params.assetId)) {
           return frameResponse(res, () => profileFrames.equip(req.user.id, req.params.assetId));
         }
-        res.json({ success: true, data: await equipAsset(req.user.id, req.params.assetId) });
+        res.json({ success: true, data: await equipAsset(req.user.id, portraitAssetId(req.params.assetId)) });
       })
     },
     middleware: {
@@ -1765,13 +1774,13 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
           if (req.user) {
             const row = await dbQuery(
               `SELECT mycelium FROM player_mushrooms WHERE player_id = $1 AND mushroom_id = $2`,
-              [req.user.id, req.params.slug]
+              [req.user.id, characterId(req.params.slug)]
             );
             characterXp = row.rowCount ? row.rows[0].mycelium : 0;
           }
           res.json({
             success: true,
-            data: await getWikiEntry('characters', req.params.slug, characterXp)
+            data: await getWikiEntry('characters', characterId(req.params.slug), characterXp)
           });
         })
       },
@@ -1791,7 +1800,7 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
     requireAuth,
     asyncRoute(async (req, res) => {
       try {
-        const data = await switchPortrait(req.user.id, req.params.id, req.body.portraitId);
+        const data = await switchPortrait(req.user.id, characterId(req.params.id), req.body.portraitId);
         res.json({ success: true, data });
       } catch (err) {
         res.status(err.statusCode || 500).json({ success: false, error: err.message });
@@ -1805,7 +1814,7 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
     requireAuth,
     asyncRoute(async (req, res) => {
       try {
-        const data = await switchPreset(req.user.id, req.params.id, req.body.presetId);
+        const data = await switchPreset(req.user.id, characterId(req.params.id), req.body.presetId);
         res.json({ success: true, data });
       } catch (err) {
         res.status(err.statusCode || 500).json({ success: false, error: err.message });

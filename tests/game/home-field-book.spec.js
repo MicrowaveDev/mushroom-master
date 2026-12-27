@@ -365,7 +365,7 @@ test('[Req 11-F, 14-D] H7 browse character portraits and a related entry with mo
   await page.getByTestId('field-menu').click();
   await page.getByTestId('field-wiki').click();
   await page.getByRole('combobox').selectOption('characters');
-  for (const id of ['axilin','dalamar','kirt','lomie','morga','thalla']) {
+  for (const id of ['axilin','dalamar','kirt','lomie','morra','thalla']) {
     const row = page.getByTestId('book-'+id);
     await row.click();
     await expect(paper(page).locator('.book-portrait')).toBeVisible();

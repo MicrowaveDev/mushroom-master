@@ -268,9 +268,9 @@
       "transparency": "transparent background required",
       "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No noble ranger classicism, no human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no oversized bow that breaks the 64px read. Must remain readable on green field at mobile scale."
     },
-    "character_morga_chibi": {
-      "subject": "transparent-background Home Field chibi spritesheet candidate for Morga, active-roster mushroom-elf flash striker",
-      "details": "STAGE 3 DEFERRED CANDIDATE: do not generate Morga until the Stage 1 Thalla proof passes review and Morga has a stronger production design contract.",
+    "character_morra_chibi": {
+      "subject": "transparent-background Home Field chibi spritesheet candidate for Morra, quiet mushroom-elf wanderer with a living black fly agaric cap",
+      "details": "STAGE 3 DEFERRED CANDIDATE: do not generate Morra until the Stage 1 Thalla proof passes review and the owner selects her field concept.",
       "size": "64x64 per individual frame; final candidate sheet is 512x256",
       "transparency": "transparent background required",
       "constraints": "Candidate-only. No app-facing overwrite, no approval, no accepted=true. No human-only mushroom hat, no missing elf ears when ears are shown, no full scene, no grass background, no text, no UI, no floor plane, no giant glow burst, no loose speed trails that obscure the body. Must remain readable on green field at mobile scale."

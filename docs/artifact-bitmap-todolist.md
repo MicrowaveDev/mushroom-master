@@ -295,7 +295,7 @@ The queue below is kept as workflow scaffolding for `npm run game:artifacts:next
 - [ ] `lomie_crystal_lattice.png` - `lomie_crystal_lattice`, 2x1. Lomie protective crystal lattice; left crystal frame and right crossing lattice complete one pattern.
 - [ ] `axilin_ferment_core.png` - `axilin_ferment_core`, 1x2. Axilin bubbling ferment core; organic glass top, denser glowing liquid below, bubbles rising through both cells.
 - [ ] `kirt_venom_fang.png` - `kirt_venom_fang`, 1x1. Kirt compact venom fang charm; curved fang with a small venom dot.
-- [ ] `morga_flash_seed.png` - `morga_flash_seed`, 2x1. Morga bright flash seed; seed body on the left, light trail and crackle extending right.
+- [ ] `morga_flash_seed.png` - `morga_flash_seed`, 2x1. Morra bright flash seed; seed body on the left, light trail and crackle extending right.
 - [ ] `dalamar_ashen_shard.png` - `dalamar_ashen_shard`, 1x2. Dalamar dark ash shard; broken crown above, tapering shard point and falling gray dust below.
 - [ ] `thalla_golden_veil_pin.png` - `thalla_golden_veil_pin`, 1x1. Sacred gold pin with a small trailing veil and contained pale cyan biostasis glint.
 - [ ] `lomie_portal_dust_vial.png` - `lomie_portal_dust_vial`, 1x1. Tiny vial of violet-green portal dust, white star-spores escaping through a cork, broad glass body.

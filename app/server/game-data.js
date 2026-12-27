@@ -1,3 +1,4 @@
+import { characterId } from './lib/morra.js';
 // Numeric constants live in app/shared/config.js so the client can
 // import the same values without dragging the full game-data artifact/mushroom
 // definitions. We `import` them into local scope AND re-export, so existing
@@ -44,6 +45,7 @@ function findPortraitFilename(mushroomId, variant) {
 }
 
 export function resolvePortraitPath(mushroomId, variant = 'default') {
+  mushroomId = characterId(mushroomId);
   const filename = findPortraitFilename(mushroomId, variant);
   if (!filename) {
     // Missing files are guarded by tests/game/portrait-assets.test.js; in
@@ -665,8 +667,8 @@ export const artifacts = [
     price: 2,
     bonus: { damage: 4, speed: 2, armor: -1 },
     description: {
-      ru: 'Шелуха Морги раскрывается щелчком и оставляет после себя только удар.',
-      en: 'Morga husk snaps open and leaves only the strike behind.'
+      ru: 'Шелуха Морры раскрывается щелчком и оставляет после себя только удар.',
+      en: 'Morra husk snaps open and leaves only the strike behind.'
     },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'damage' },
     loreSource: 'morga-snaplight'
@@ -984,8 +986,8 @@ export const artifacts = [
     price: 2,
     bonus: { damage: 3, speed: 2, armor: -1 },
     description: {
-      ru: 'Малый уголь Морги вспыхивает до того, как бой успевает назвать свой первый шаг.',
-      en: 'A small Morga cinder flares before the fight can name its first step.'
+      ru: 'Малый уголь Морры вспыхивает до того, как бой успевает назвать свой первый шаг.',
+      en: 'A small Morra cinder flares before the fight can name its first step.'
     },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'damage' },
     loreSource: 'morga-first-bloom'
@@ -1105,8 +1107,8 @@ export const artifacts = [
     price: 2,
     bonus: { armor: 3, speed: 2, damage: -1 },
     description: {
-      ru: 'Защита Морги легче щита: она просто оказывается там, где удар уже опоздал.',
-      en: 'Morga guard is lighter than a shield: it is simply where the blow arrives too late.'
+      ru: 'Защита Морры легче щита: она просто оказывается там, где удар уже опоздал.',
+      en: 'Morra guard is lighter than a shield: it is simply where the blow arrives too late.'
     },
     battleEffect: { id: 'flash', trigger: 'block', target: 'actor', statKey: 'armor' },
     loreSource: 'morga-flashcap'
@@ -1197,8 +1199,8 @@ export const artifacts = [
     fusionOnly: true,
     bonus: { stunChance: 18, speed: 2, armor: -2 },
     description: {
-      ru: 'Колокол Морги звонит только в начале, но эхо хватает на весь обмен ударами.',
-      en: 'Morga bell rings only at the opening, but its echo lasts through the exchange.'
+      ru: 'Колокол Морры звонит только в начале, но эхо хватает на весь обмен ударами.',
+      en: 'Morra bell rings only at the opening, but its echo lasts through the exchange.'
     },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'stunChance' },
     loreSource: 'morga-opening-bell'
@@ -1295,8 +1297,8 @@ export const artifacts = [
     fusionOnly: true,
     bonus: { stunChance: 14, damage: 3, speed: 1 },
     description: {
-      ru: 'Приказ Тхаллы уснуть встречает щелчок Морги и приходит раньше сопротивления.',
-      en: 'Thalla command to sleep meets Morga snap and arrives before resistance can gather.'
+      ru: 'Приказ Тхаллы уснуть встречает щелчок Морры и приходит раньше сопротивления.',
+      en: 'Thalla command to sleep meets Morra snap and arrives before resistance can gather.'
     },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'stunChance' },
     loreSource: 'thalla-morga-opening'
@@ -1375,8 +1377,8 @@ export const artifacts = [
     fusionOnly: true,
     bonus: { damage: 5, stunChance: 10, speed: 2, armor: -1 },
     description: {
-      ru: 'Память тела Тхаллы дергает сухожилие Морги до того, как боль понимает направление.',
-      en: 'Thalla body memory pulls Morga flash tendon before pain understands the direction.'
+      ru: 'Память тела Тхаллы дергает сухожилие Морры до того, как боль понимает направление.',
+      en: 'Thalla body memory pulls Morra flash tendon before pain understands the direction.'
     },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'damage' },
     loreSource: 'body-memory-opening-flash'
@@ -1423,8 +1425,8 @@ export const artifacts = [
     fusionOnly: true,
     bonus: { armor: 6, speed: 3, damage: -1 },
     description: {
-      ru: 'Пустотное стекло Ломиэ принимает вспышку Морги и делает уклонение частью брони.',
-      en: 'Lomie voidglass accepts Morga flash and turns evasion into armor.'
+      ru: 'Пустотное стекло Ломиэ принимает вспышку Морры и делает уклонение частью брони.',
+      en: 'Lomie voidglass accepts Morra flash and turns evasion into armor.'
     },
     battleEffect: { id: 'flash', trigger: 'block', target: 'actor', statKey: 'armor' },
     loreSource: 'void-glass-opening-flash'
@@ -1495,14 +1497,14 @@ export const artifacts = [
   },
   {
     id: 'morga_flash_seed',
-    name: { ru: 'Вспышка-Семя Морги', en: 'Morga\'s Flash Seed' },
+    name: { ru: 'Вспышка-Семя Морры', en: 'Morra\'s Flash Seed' },
     family: 'stun',
     width: 2,
     height: 1,
     price: 2,
     bonus: { stunChance: 12, speed: 2 },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'stunChance' },
-    characterItem: { mushroomId: 'morga', requiredLevel: 5 }
+    characterItem: { mushroomId: 'morra', requiredLevel: 5 }
   },
   {
     id: 'dalamar_ashen_shard',
@@ -1562,14 +1564,14 @@ export const artifacts = [
   },
   {
     id: 'morga_first_bloom_spur',
-    name: { ru: 'Шпора Первого Цвета Морги', en: 'Morga\'s First Bloom Spur' },
+    name: { ru: 'Шпора Первого Цвета Морры', en: 'Morra\'s First Bloom Spur' },
     family: 'damage',
     width: 1,
     height: 1,
     price: 2,
     bonus: { damage: 3, speed: 2, armor: -1 },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'damage' },
-    characterItem: { mushroomId: 'morga', requiredLevel: 8 }
+    characterItem: { mushroomId: 'morra', requiredLevel: 8 }
   },
   {
     id: 'dalamar_pallid_moth_pin',
@@ -1706,7 +1708,7 @@ export const artifacts = [
   },
   {
     id: 'morga_afterimage_crown',
-    name: { ru: 'Корона Послеследа Морги', en: 'Morga\'s Afterimage Crown' },
+    name: { ru: 'Корона Послеследа Морры', en: 'Morra\'s Afterimage Crown' },
     family: 'stun',
     width: 2,
     height: 1,
@@ -1717,11 +1719,11 @@ export const artifacts = [
       en: 'The crown appears in two places at once, and the enemy chooses the wrong one.'
     },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'stunChance' },
-    characterItem: { mushroomId: 'morga', requiredLevel: 12 }
+    characterItem: { mushroomId: 'morra', requiredLevel: 12 }
   },
   {
     id: 'morga_bellstrike_calyx',
-    name: { ru: 'Чашечка Колокольного Удара Морги', en: 'Morga\'s Bellstrike Calyx' },
+    name: { ru: 'Чашечка Колокольного Удара Морры', en: 'Morra\'s Bellstrike Calyx' },
     family: 'damage',
     width: 2,
     height: 2,
@@ -1732,7 +1734,7 @@ export const artifacts = [
       en: 'The calyx rings only on the first lunge, but the whole fight remembers the sound.'
     },
     battleEffect: { id: 'flash', trigger: 'hit', target: 'target', statKey: 'damage' },
-    characterItem: { mushroomId: 'morga', requiredLevel: 16 }
+    characterItem: { mushroomId: 'morra', requiredLevel: 16 }
   },
   {
     id: 'dalamar_throne_splinter',
@@ -2170,8 +2172,8 @@ const artifactProductionContent = {
   },
   morga_flash_seed: {
     description: {
-      ru: 'Вспышка-семя Морги раскрывается раньше удара и оставляет противнику поздний ответ.',
-      en: 'Morga flash seed blooms before the hit and leaves the enemy answer late.'
+      ru: 'Вспышка-семя Морры раскрывается раньше удара и оставляет противнику поздний ответ.',
+      en: 'Morra flash seed blooms before the hit and leaves the enemy answer late.'
     },
     loreSource: 'morga-first-bloom'
   },
@@ -2212,8 +2214,8 @@ const artifactProductionContent = {
   },
   morga_first_bloom_spur: {
     description: {
-      ru: 'Шпора первого цвета Морги толкает выпад туда, где защита еще не проснулась.',
-      en: 'Morga first bloom spur drives a lunge where the guard has not awakened.'
+      ru: 'Шпора первого цвета Морры толкает выпад туда, где защита еще не проснулась.',
+      en: 'Morra first bloom spur drives a lunge where the guard has not awakened.'
     },
     loreSource: 'morga-first-bloom'
   },
@@ -2266,8 +2268,8 @@ const artifactProductionContent = {
   },
   flash_cap: {
     description: {
-      ru: 'Вспышка шляпки дает Морге долю секунды, которой хватает на весь бой.',
-      en: 'A flash cap gives Morga a fraction of a second that can last the whole fight.'
+      ru: 'Вспышка шляпки дает Морре долю секунды, которой хватает на весь бой.',
+      en: 'A flash cap gives Morra a fraction of a second that can last the whole fight.'
     },
     loreSource: 'morga-flashcap'
   },
@@ -2439,25 +2441,25 @@ export const mushrooms = [
     }
   },
   {
-    id: 'morga',
-    slug: 'morga',
-    name: { ru: 'Морга', en: 'Morga' },
+    id: 'morra',
+    slug: 'morra',
+    name: { ru: 'Морра', en: 'Morra' },
     styleTag: 'aggressive',
     affinity: { strong: ['damage', 'stun'], medium: [], weak: ['armor'] },
-    imagePath: resolvePortraitPath('morga'),
-    loreSlug: 'morga',
+    imagePath: resolvePortraitPath('morra'),
+    loreSlug: 'morra',
     baseStats: { health: 85, attack: 13, speed: 10, defense: 0 },
     passive: {
       name: { ru: 'Первый Цвет', en: 'First Bloom' },
       description: {
-        ru: 'Первое действие Морги в бою получает +4 урона.',
-        en: 'Morga gains +4 damage on her first action.'
+        ru: 'Первое действие Морры в бою получает +4 урона.',
+        en: 'Morra gains +4 damage on her first action.'
       }
     },
     active: {
       name: { ru: 'Вспышка Шляпки', en: 'Flash Cap' },
       description: {
-        ru: 'В ничьей по скорости Морга ходит первой и получает +10% шанса оглушения для удара.',
+        ru: 'В ничьей по скорости Морра ходит первой и получает +10% шанса оглушения для удара.',
         en: 'Breaks speed ties in her favor and gains +10% stun chance on that attack.'
       }
     }
@@ -2535,7 +2537,7 @@ export function getArtifactPrice(artifact) {
 }
 
 export function getMushroomById(id) {
-  return mushrooms.find((item) => item.id === id) || null;
+  return mushrooms.find((item) => item.id === characterId(id)) || null;
 }
 
 // BAG_* constants re-exported at the top of this file from shared/config.js.
@@ -2569,7 +2571,7 @@ export const STARTER_PRESETS = {
   lomie:   ['settling_guard',  'bark_plate'],
   axilin:  ['ferment_phial',   'sporeblade'],
   kirt:    ['measured_strike', 'moss_ring'],
-  morga:   ['flash_cap',       'haste_wisp'],
+  morra:   ['flash_cap',       'haste_wisp'],
   dalamar: ['entropy_shard',   'shock_puff']
 };
 
@@ -2596,7 +2598,7 @@ export const STARTER_PRESET_VARIANTS = {
     { id: 'aggressive', requiredLevel: 5,  name: { ru: 'Агрессия', en: 'Aggressive' }, items: ['measured_strike', 'spore_needle'] },
     { id: 'control',    requiredLevel: 10, name: { ru: 'Контроль', en: 'Control'    }, items: ['measured_strike', 'shock_puff'] }
   ],
-  morga: [
+  morra: [
     { id: 'default',  requiredLevel: 0,  name: { ru: 'Стандарт',  en: 'Standard' }, items: ['flash_cap', 'haste_wisp'] },
     { id: 'burst',    requiredLevel: 5,  name: { ru: 'Вспышка',   en: 'Burst'    }, items: ['flash_cap', 'spore_needle'] },
     { id: 'lockdown', requiredLevel: 10, name: { ru: 'Оглушение', en: 'Lockdown' }, items: ['flash_cap', 'glimmer_cap'] }
@@ -2632,8 +2634,8 @@ export const PORTRAIT_VARIANTS = {
     { id: 'default', cost: 0,   path: resolvePortraitPath('kirt', 'default'), name: { ru: 'Базовый',   en: 'Default'   } },
     { id: '1',       cost: 500, path: resolvePortraitPath('kirt', '1'),       name: { ru: 'Вариант 1', en: 'Variant 1' } }
   ],
-  morga: [
-    { id: 'default', cost: 0, path: resolvePortraitPath('morga', 'default'), name: { ru: 'Базовый', en: 'Default' } }
+  morra: [
+    { id: 'default', cost: 0, path: resolvePortraitPath('morra', 'default'), name: { ru: 'Базовый', en: 'Default' } }
   ],
   dalamar: [
     { id: 'default', cost: 0,    path: resolvePortraitPath('dalamar', 'default'), name: { ru: 'Базовый',   en: 'Default'   } },

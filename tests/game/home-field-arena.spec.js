@@ -213,7 +213,7 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
   await page.clock.pauseAt(new Date(start));
   const cards = [];
   let count = 0;
-  for (const id of ['thalla','lomie','kirt','axilin','morga','dalamar']) {
+  for (const id of ['thalla','lomie','kirt','axilin','morra','dalamar']) {
     hero = id;
     for (portrait of progression[id].portraits) {
       actor = count++ % 2 ? 'left' : 'right';

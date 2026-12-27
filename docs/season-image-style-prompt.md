@@ -67,7 +67,7 @@ Use the character's mushroom palette as the medallion accent, then a small motif
 - lomie — moss / cream, soft wall plate, stone-breath rim, or rounded bark bastion.
 - axilin — fermented purple-grey / cream, bubbling phial, storm spore, or cauldron starburst.
 - kirt — warm rust / olive, fang, measured-strike spear-mark, or unbroken rhythm loop.
-- morga — bright spark / cream, flash bloom, trail, or sunburst cap crown.
+- morra — bright spark / cream, flash bloom, trail, or sunburst cap crown.
 - dalamar — ash / muted teal, broken crown shard, veil mote, or hollow null crown.
 
 ## Validation

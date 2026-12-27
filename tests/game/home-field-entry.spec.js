@@ -63,7 +63,7 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await enter.tap();
   const confirm = page.getByTestId('squad-confirm');
   await expect(page.locator('.squad-note')).toContainText('первый забег');
-  for (const id of ['lomie','axilin','kirt','morga','dalamar','thalla']) {
+  for (const id of ['lomie','axilin','kirt','morra','dalamar','thalla']) {
     await page.getByTestId('squad-'+id).tap();
     const portrait = page.locator('.forest-portrait');
     await expect(portrait).toHaveCount(1);

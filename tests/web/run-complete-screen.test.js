@@ -57,7 +57,7 @@ test('run achievements catalogue is split into general and every character list'
   assert.ok(Array.isArray(runAchievements.general));
   assert.ok(runAchievements.general.length >= 3);
 
-  for (const mushroomId of ['thalla', 'lomie', 'axilin', 'kirt', 'morga', 'dalamar']) {
+  for (const mushroomId of ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar']) {
     const list = runAchievements.characters[mushroomId];
     assert.ok(Array.isArray(list), `${mushroomId} achievement list should exist`);
     assert.ok(list.length >= 3, `${mushroomId} should have production-depth lore achievements`);
@@ -206,7 +206,7 @@ test('achievement awarding rolls forward delayed matching achievements', () => {
 
 test('achievement awarding includes late character mastery after early milestones are earned', () => {
   const awarded = getAwardableRunAchievements({
-    mushroomId: 'morga',
+    mushroomId: 'morra',
     endReason: 'max_rounds',
     lastOutcome: 'win',
     wins: 7,

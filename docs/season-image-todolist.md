@@ -62,9 +62,9 @@ The queue below is kept as workflow scaffolding for `npm run game:season:next`. 
 - [x] `kirt_measured_rhythm.png` - `kirt_measured_rhythm`, kirt character achievement. Warm rust-olive medallion with a measured spear-mark glyph.
 - [x] `kirt_clean_path.png` - `kirt_clean_path`, kirt character achievement. Warm rust-olive medallion with a clean fang or arrow-mark glyph.
 - [x] `kirt_unbroken_cadence.png` - `kirt_unbroken_cadence`, kirt character achievement. Warm rust-olive medallion with an unbroken rhythm loop and broad spear notch.
-- [x] `morga_first_bloom.png` - `morga_first_bloom`, morga character achievement. Bright spark-cream medallion with a small bloom flash glyph.
-- [x] `morga_flash_trail.png` - `morga_flash_trail`, morga character achievement. Bright spark-cream medallion with a flash trail streak glyph.
-- [x] `morga_sunburst_crown.png` - `morga_sunburst_crown`, morga character achievement. Bright spark-cream medallion with a sunburst cap crown and one bold flash stroke.
+- [x] `morga_first_bloom.png` - `morga_first_bloom`, morra character achievement. Bright spark-cream medallion with a small bloom flash glyph.
+- [x] `morga_flash_trail.png` - `morga_flash_trail`, morra character achievement. Bright spark-cream medallion with a flash trail streak glyph.
+- [x] `morga_sunburst_crown.png` - `morga_sunburst_crown`, morra character achievement. Bright spark-cream medallion with a sunburst cap crown and one bold flash stroke.
 - [x] `dalamar_ashen_veil.png` - `dalamar_ashen_veil`, dalamar character achievement. Ash-teal medallion with a small veil-mote glyph.
 - [x] `dalamar_entropy_bone.png` - `dalamar_entropy_bone`, dalamar character achievement. Ash-teal medallion with a broken crown-shard glyph.
 - [x] `dalamar_null_crown.png` - `dalamar_null_crown`, dalamar character achievement. Ash-teal medallion with a hollow crown shard and dark quiet center.

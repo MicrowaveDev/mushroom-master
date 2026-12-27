@@ -122,7 +122,7 @@ logic in `battle-engine.resolveAction` reads the rank from a new
 **Cons**
 - **Biggest balance project.** Every rank change shifts the
   mushroom's combat curve, which feeds into `[Req 7-D]` ghost
-  scaling. Maxing Morga's Flash Cap stun from +10% to +15% is
+  scaling. Maxing Morra's Flash Cap stun from +10% to +15% is
   non-trivial.
 - **Needs new column.** `player_mushrooms.skill_rank INT NOT NULL DEFAULT 0`.
   Small but requires a migration.
@@ -156,7 +156,7 @@ Actual presets shipped per mushroom:
 - **Lomie:** Standard (L0), Quick — Settling Guard + Haste Wisp (L5), Hybrid — Settling Guard + Moss Ring (L10)
 - **Axilin:** Standard (L0), Speedy — Ferment Phial + Haste Wisp (L5), Tough — Ferment Phial + Moss Ring (L10)
 - **Kirt:** Standard (L0), Aggressive — Measured Strike + Spore Needle (L5), Control — Measured Strike + Shock Puff (L10)
-- **Morga:** Standard (L0), Burst — Flash Cap + Spore Needle (L5), Lockdown — Flash Cap + Glimmer Cap (L10)
+- **Morra:** Standard (L0), Burst — Flash Cap + Spore Needle (L5), Lockdown — Flash Cap + Glimmer Cap (L10)
 - **Dalamar:** Standard (L0), Defensive — Entropy Shard + Bark Plate (L5), Balanced — Entropy Shard + Moss Ring (L10)
 
 All alternate slots use price-1 items so `getStarterPresetCost()` stays
@@ -264,7 +264,7 @@ Actual variants shipped per mushroom:
 - **Lomie:** default (0), 1.jpg (500 mycelium), 2.jpg (1500 mycelium)
 - **Axilin:** default (0), 1.jpg (500 mycelium)
 - **Kirt:** default (0), 1.jpg (500 mycelium)
-- **Morga:** default only (1 variant — more art to be added)
+- **Morra:** default only (1 variant — more art to be added)
 - **Dalamar:** default (0), photo.jpg (500 mycelium)
 
 Portrait assets at `web/public/portraits/{mushroomId}/` — Vite serves
@@ -282,7 +282,7 @@ them as static files; new art drops in without a build change.
 ```
 Player opens Home screen
   │
-  ├─ Mushroom card has only 1 portrait variant (e.g. Morga)
+  ├─ Mushroom card has only 1 portrait variant (e.g. Morra)
   │    └─ ✎ button is not shown. No action available.
   │
   └─ Mushroom card has 2+ portrait variants
@@ -434,7 +434,7 @@ This pattern is now a project rule in `AGENTS.md` (Backend Scenario vs Unit Test
 - Skill ranks (Option 2) — plan doc required first, separate PR. High balance risk.
 - Affinity promotion (Option 4) — optional cherry-on-top for a later cycle.
 - Prestige / level reset — wait until curve is battle-tested.
-- Morga portrait variants — only `default.png` exists; more art to be added when ready.
+- Morra portrait variants — only `default.png` exists; more art to be added when ready.
 
 ---
 
