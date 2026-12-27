@@ -76,6 +76,10 @@
   color:var(--honey);
   border:none;
 }
+/* A shorter placement panel must not recenter the drop targets. */
+.game-application:has(.workshop) {align-content:start}
+.prep-screen.workshop {margin-top:max(0px, 50dvh - 390px)}
+.workshop .run-hud-coins, .workshop .artifact-inventory-stat-chip {border-radius:8px}
 @media (max-width:860px) {
   .prep-screen.workshop {
     --rail:60px;
@@ -84,7 +88,6 @@
     max-width:480px;
   }
   .workshop .prep-topbar {padding-bottom:6px}
-  .workshop.placing:has(.workshop-tutorial) .prep-loadout-column {padding-block:4px}
   .workshop.placing:has(.workshop-tutorial) .workshop-actions {margin-top:0;padding-block:4px}
   @media (max-height:650px) {
     .prep-screen.workshop {--pitch:clamp(34px, min(11.25vw, calc(9dvh - 1.05rem)), 40px)}
@@ -114,6 +117,7 @@
     --board-gap:3px;
     --artifact-cell-size:calc(var(--pitch) - 3px);
   }
+  .workshop.placing .artifact-inventory-header {order:1}
   .workshop .artifact-inventory-footer {margin-top:5px}
   .workshop .artifact-inventory-footer .artifact-inventory-stat-chip {font:800 .84rem/1.4 var(--woodland-copy)}
   .workshop .artifact-inventory-stat-chip b {color:#ffdc91}
@@ -205,14 +209,14 @@
   .workshop:not(.show-offers) .short-hint {grid-area:3/1;margin:0}
   @media (max-height:650px) {
     /* Keep the first row visible after automatic placement at 125% type. */
-    .workshop:has(.short-hint):not(.learning-loadout) {
-      .run-round-heading {line-height:1.15}
-      .prep-topbar {padding-bottom:2px}
+    .workshop .run-round-heading {line-height:1.15}
+    .workshop .prep-topbar {padding-bottom:2px}
+    .workshop .prep-workspace .prep-loadout-column {padding-block:4px}
+    .workshop:has(.short-hint) {
       .artifact-inventory-footer {margin-top:0}
       .tutorial-popup {margin-top:0}
     }
-    .workshop:has(.short-hint):not(.learning-loadout) .prep-loadout-column {padding-block:4px}
-    .workshop:has(.short-hint):not(.learning-loadout) .workshop-actions {margin-top:0;padding-block:5px}
+    .workshop:has(.short-hint) .workshop-actions {margin-top:0;padding-block:5px}
   }
   .workshop .workshop-tutorial .short-skip {position:static;clip-path:none;width:auto;height:auto}
   .workshop .short-hint .tutorial-popup-primary {display:none}

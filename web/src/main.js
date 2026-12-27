@@ -257,6 +257,7 @@ const App = {
       round: gameRun.receiveChallenge,
       complete: gameRun.loadRunComplete
     });
+    const workshop = ref(null);
     const backpackInteraction = useMushroomBackpackInteraction({
       state,
       interactionState: reactive(createBackpackInteractionState()),
@@ -271,6 +272,7 @@ const App = {
         telegram.impact('light');
         const previous = previousRows.find((row) => row.id === item.id);
         if (action !== 'place' || !previous || previous.x >= 0) return;
+        workshop.value?.confirmPlacement();
         const artifact = gs.getArtifact(item.artifactId);
         if (!artifact) return;
         const events = createArtifactPlacedTutorialEvents({
@@ -289,7 +291,12 @@ const App = {
 
     async function buyRunShopItemWithTutorial(artifactId, placement = null) {
       const artifact = gs.getArtifact(artifactId);
+      const screen = workshop.value;
+      const coins = state.gameRun?.player.coins;
       const bought = await gameRun.buyRunShopItem(artifactId, placement);
+      if (bought && screen && screen === workshop.value) {
+        screen.confirmPurchase(coins, placement);
+      }
       if (bought && artifact) {
         if (artifact.family === 'bag') {
           await tutorial.emit(createBagBoughtTutorialEvent({
@@ -910,6 +917,7 @@ const App = {
     return {
       failedReplay, openArena, Arena, arenaFighter, arenaSpeech, arenaRound,
       useRecap, prepBook, useWorkshop, requestPrepExit, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
+      workshop,
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
       shellScreenRegistry,
@@ -1063,7 +1071,7 @@ const App = {
           </div>
         </section>
 
-        <prep-screen v-else-if="state.screen === 'prep' && state.gameRun"
+        <prep-screen ref="workshop" v-else-if="state.screen === 'prep' && state.gameRun"
           :state="state" :t="t" :interaction="backpackInteraction" :storage-items="storageItems" :builder-totals="builderTotals"
           :render-artifact-figure="renderArtifactFigure" :get-artifact="getArtifact"
           :format-artifact-bonus="formatArtifactBonus" :preferred-orientation="preferredOrientation"

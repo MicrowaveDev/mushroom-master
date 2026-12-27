@@ -49,7 +49,13 @@ export const PrepScreen = {
   watch: {
     'storageItems.length'() { this.$nextTick(this.updateStorageEdges); },
     'state.actionInFlight'(busy) {
-      if (busy || !this.purchase) return;
+      if (busy) {
+        // The controller projects optimistic stats. Read the last painted values
+        // before Vue patches them, then compare only on a successful commit.
+        this.previousStats = new Set(this.statChips().map(chip => chip.textContent));
+        return;
+      }
+      if (!this.purchase) return;
       const { artifactId, previous } = this.purchase;
       this.purchase = null;
       const item = this.storageItems.find(row => row.id === artifactId && !previous.has(row.rowId));
@@ -76,6 +82,28 @@ export const PrepScreen = {
     }
   },
   methods: {
+    statChips() {
+      return Array.from(this.$el.querySelectorAll('.artifact-inventory-footer .artifact-inventory-stat-chip'));
+    },
+    highlight(element) {
+      if (!element?.animate || document.documentElement.classList.contains('reduced-motion') ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      element.animate([
+        { boxShadow: '0 0 9px 3px #ffcf6673, inset 0 0 24px #ffcf666b' },
+        { boxShadow: '0 0 0 0 transparent, inset 0 0 0 transparent' }
+      ], { id: 'workshop-confirm', duration: 540, easing: 'ease-out' });
+    },
+    confirmPurchase(coins, placement) {
+      if (this.state.gameRun.player.coins < coins) this.highlight(this.$el.querySelector('.run-hud-coins'));
+      if (placement) this.confirmPlacement();
+      else this.highlight(this.$refs.storage?.$el.querySelector('.container-item[aria-pressed=true]'));
+    },
+    confirmPlacement() {
+      if (!this.previousStats) return;
+      for (const chip of this.statChips()) {
+        if (!this.previousStats.has(chip.textContent)) this.highlight(chip);
+      }
+    },
     suggestPlacement() {
       this.noRoom = false;
       // Follow autoPlace's row-major order without committing the move.
