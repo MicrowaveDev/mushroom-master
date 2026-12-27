@@ -296,7 +296,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   const {open} = await setup(page,request,['spore_needle','trefoil_sack'],{ tutorialEnabled:true });
   await open();
   const popup = page.getByTestId('tutorial-popup');
-  await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
+  await expect(popup).toContainText(/нажми на товар, чтобы купить|tap an item to buy it/i);
   await expect(popup).toContainText(/в запасе|goes to Stock/i);
   const menu = page.getByTestId('workshop-menu');
   const writes = [];
@@ -308,7 +308,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(page.locator('.workshop-menu header button')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
-  await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
+  await expect(popup).toContainText(/нажми на товар, чтобы купить|tap an item to buy it/i);
   await shot(page,'tutorial-return');
   page.off('request',record);
   expect(writes).toEqual([]);
@@ -316,7 +316,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(page.locator('dialog[open]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('prep-book')).toBeFocused();
-  await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
+  await expect(popup).toContainText(/нажми на товар, чтобы купить|tap an item to buy it/i);
   await page.locator('[data-tutorial-anchor=shop-affordable-artifact]').tap();
   await expect(popup).toContainText(/размести предмет|place your item/i);
   await expect(page.locator('.tutorial-popup-skip')).toHaveCSS('color','rgb(206, 224, 223)');

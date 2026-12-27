@@ -511,7 +511,7 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
 
   const popup = page.getByTestId('tutorial-popup');
   await expect(popup).toBeVisible();
-  await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
+  await expect(popup).toContainText(/нажми на товар, чтобы купить|tap an item to buy it/i);
   const coachmark = popup.locator('.tutorial-popup');
   const anchor = page.locator('[data-tutorial-anchor="shop-affordable-artifact"]').first();
   await expect(coachmark).not.toHaveAttribute('aria-modal', 'true');
@@ -537,7 +537,7 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await expect(popup).toBeHidden();
   await page.goForward();
   await waitForPrepReady(page);
-  await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
+  await expect(popup).toContainText(/нажми на товар, чтобы купить|tap an item to buy it/i);
   await anchor.click();
   await expect(popup).toContainText(/размести предмет|place your item/i);
   await page.goBack();
@@ -572,8 +572,8 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await captureScreenshot(page, screenshotDir, 'tutorial-context-menu.png', { preserveScroll: true, description: 'A selected Storage item opens its rounded context menu directly with Move, Rotate, Storage, Auto-place, priced Sell. The menu fits the viewport; coins are above Wins.' });
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-auto-place').click();
-  await expect(popup).toContainText(/предметы действуют сами|items act on their own/i);
-  await expect(popup).toContainText(/готов|ready/i);
+  await expect(popup).toContainText(/предметы в рюкзаке действуют сами|items in your backpack work automatically/i);
+  await expect(page.locator('.prep-ready-btn')).toContainText(/Начать бой|Start battle/i);
   const battleGrid = page.locator('[data-tutorial-anchor="backpack"]');
   await expect(battleGrid).toBeVisible();
   await expect(shop).toBeVisible();
@@ -598,7 +598,7 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await waitForPrepReady(page);
   await expect(popup).toBeVisible();
   await expect(popup).toContainText(
-    /купи первый предмет|buy your first item|размести предмет|place your item|предметы сражаются сами|items fight automatically/i
+    /нажми на товар, чтобы купить|tap an item to buy it|размести предмет|place your item|предметы сражаются сами|items fight automatically/i
   );
   await expect.poll(async () => (
     await api(request, player.sessionKey, '/api/bootstrap')

@@ -69,7 +69,10 @@ Step 1: Auth Screen
   Above the fold (mobile):
     - Illustrated wordmark switches between Мицелиум and Mycelium with RU / EN at top right, Telegram at the bottom.
     - The two illustrations alternate on new visits, starting with A.
-      Only the illustration moves vertically. Reduced motion keeps it still.
+      The campfire sparks, lantern and spores follow the moving camp art.
+      In the valley the village lights and gate pulse with passing spores.
+      The wordmark and controls fade in once. After sign-in the first
+      location fades in. Reduced motion keeps the scene and controls still.
       Language changes, Telegram code and cancellation preserve the scene.
       When storage is denied, keep the current visit usable in memory.
     - Telegram code replaces the sign-in controls. Cancel, Escape, browser Back
@@ -667,8 +670,14 @@ Step 3: Battle replay
     - Standalone: navigate back to home
 
 Round rewards · H11 · Flow B and Flow C
-  On the last battle of the current run, the stopped arena stays behind a
-  single reward dialog. Back, Escape and Telegram Back collapse it. Open the
+  The first replay explains automatic attacks, damage, pause and speed.
+  Dismiss the tip for this step. Skipping training in the workshop also
+  suppresses the replay and reward tips.
+  After each round both fighters and their health remain above the result.
+  Win, defeat and draw have distinct titles and colors. Only wins sparkle.
+  Show remaining lives when supplied. Separate round results from run end.
+  The server has already applied rewards. The first tip explains mycelium.
+  Choose equipment on the next visit to the workshop. Back, Escape and Telegram Back collapse it. Open the
   log, then use Show result to return. Battle Summary expands inside the
   dialog. The solo level meter uses the live response when available.
   Continue once to the workshop (fusion before tutorial), or to the actual
