@@ -18,13 +18,14 @@ test.beforeEach(async ({page}) => {
   expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
 });
 
-async function setup(page, request, offers, tutorialEnabled = false) {
+async function setup(page, request, offers, { tutorialEnabled = false, beforeStart } = {}) {
   await resetDevDb(request);
   page.setDefaultTimeout(6500);
   const user = await createSession(request, { telegramId: 9101, username:'smith', tutorialEnabled });
   const call = (url, method, data) => api(request, user.sessionKey, url, method, data);
   await call('/api/active-character','PUT',{ mushroomId:'thalla' });
   await page.addInitScript(key => localStorage.setItem('sessionKey',key),user.sessionKey);
+  await beforeStart?.(call);
   const run = await call('/api/game-run/start','POST',{mode:'solo'});
   const force = artifactIds => call('/api/dev/game-run/'+run.id+'/force-shop','POST',{artifactIds});
   await force(offers);
@@ -53,6 +54,69 @@ async function reachable(page, selector) {
   expect(r.y+r.height).toBeLessThanOrEqual(page.viewportSize().height);
   expect(Math.min(r.height,r.width)).toBeGreaterThanOrEqual(44);
 }
+
+test('[Req 1-G, 8-A] H9 pending invitation during solo workshop can only be declined', async ({page,request}) => {
+  const inbox = '/api/friends/challenges';
+  const offers = ['spore_needle','trefoil_sack','root_shell'];
+  let invitation;
+  const {open,current,call} = await setup(page,request,offers,{
+    // A player can start solo after receiving an invite, but cannot be invited mid-run.
+    async beforeStart(call) {
+      const sender = await createSession(request,{ telegramId:9102, username:'cedar', name:'Cedar' });
+      const send = (url, method, data) => api(request,sender.sessionKey,url,method,data);
+      await send('/api/active-character','PUT',{ mushroomId:'thalla' });
+      const {player} = await call('/api/bootstrap');
+      await send('/api/friends/add-by-code','POST',{ friendCode:player.friendCode });
+      invitation = await send(inbox,'POST',{ friendPlayerId:player.id });
+    }
+  });
+  await open();
+  const run = await current();
+  const workshopUrl = page.url();
+  const menu = page.getByTestId('workshop-menu');
+  const shop = () => page.locator('.shop-item').evaluateAll(nodes => nodes.map(el => el.dataset.artifactId));
+  expect(await shop()).toEqual(offers);
+  expect(await call(inbox)).toMatchObject({
+    active:true, invitations:[{ id:invitation.id, incoming:true, busy:false }]
+  });
+  const posts = [];
+  page.on('request', req => {
+    const path = new URL(req.url()).pathname;
+    if (req.method() === 'POST' && (path.startsWith(inbox) || path === '/api/game-run/challenge')) posts.push(path);
+  });
+  for (const name of ['friends','notifications']) {
+    await menu.tap();
+    await page.getByTestId('workshop-'+name).tap();
+    const panel = page.locator('[data-page='+name+']:visible');
+    await expect(panel.locator('.grove-invite')).toContainText('Cedar');
+    await expect(panel).toContainText(/закончить текущую игру|finish their current game/);
+    await expect(panel.locator('[data-accept]')).toBeDisabled();
+    const decline = panel.locator('[data-decline]');
+    await expect(decline).toBeEnabled();
+    if (name === 'friends') {
+      await expect(panel.locator('.friend-roster-entry')).toBeDisabled();
+    } else {
+      await decline.tap();
+      await expect(panel.locator('.grove-invite')).toHaveCount(0);
+    }
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(page).toHaveURL(workshopUrl);
+    expect(await shop()).toEqual(offers);
+  }
+  // With the invitation gone, only the active solo run prevents a new send.
+  await menu.tap();
+  await page.getByTestId('workshop-friends').tap();
+  await expect(page.locator('.friend-roster-entry')).toBeDisabled();
+  await expect(page.locator('.grove-invite')).toHaveCount(0);
+  await page.goBack();
+  await expect(menu).toBeFocused();
+  await expect(page).toHaveURL(workshopUrl);
+  expect(await shop()).toEqual(offers);
+  expect(await current()).toMatchObject({ id:run.id, mode:'solo', status:'active', shopOffer:offers });
+  expect((await call(inbox+'/'+invitation.id)).status).toBe('declined');
+  expect(posts).toEqual([inbox+'/'+invitation.id+'/decline']);
+});
 
 test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offer details', async ({page,request}) => {
   const {open, current} = await setup(page,request,['mycelium_vine','trefoil_sack','birchbark_hook','root_shell','burning_cap']);
@@ -225,7 +289,7 @@ for (const touch of [false,true]) {
 }
 
 test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({page,request})=>{
-  const {open} = await setup(page,request,['spore_needle','trefoil_sack'],true);
+  const {open} = await setup(page,request,['spore_needle','trefoil_sack'],{ tutorialEnabled:true });
   await open();
   const popup = page.getByTestId('tutorial-popup');
   await expect(popup).toContainText(/купи первый предмет|buy your first item/i);
@@ -454,7 +518,7 @@ test('[Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-p
 });
 
 test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer beside vertical storage', async ({page,request}) => {
-  const {open,call} = await setup(page,request,['spore_needle','trefoil_sack','birchbark_hook','root_shell','burning_cap'],true);
+  const {open,call} = await setup(page,request,['spore_needle','trefoil_sack','birchbark_hook','root_shell','burning_cap'],{ tutorialEnabled:true });
   await call('/api/settings','POST',{lang:'ru'});
   await page.addInitScript(()=>localStorage.setItem('mushroomPreferredLang','ru'));
   await open();
