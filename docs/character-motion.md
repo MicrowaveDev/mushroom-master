@@ -51,7 +51,7 @@ The export numbers apply to the diagnostic mapping `[0,1,2,2,3,4,4,5]`. The isol
 
 **Reviewer.** After the blind reading, reopen the diagram and the [comparison packet](#visual-reference). Check the two inputs, hashes, prompt, source, age, proportions, boot leaves and lantern clearance. Record separate [verdicts](#review). Trace each wrist to its shoulder. If the arm changes but the same thigh stays in front, the lantern switches hands, or the legs can only be guessed from colour, hold the batch under the [blind review rules](home-field-chibi-candidate-contract.md#blind-motion-review).
 
-**What the trial showed.** Two blind readers identified the leading leg with moderate confidence at 80 px and low confidence at 68 px. The labelled overlay is for explanation after the reading. The generated pair reversed the fist but repeated the leading thigh and lost the near-side grip in A. Check both even when the arm cue looks right. See the [experiment record](arena-plan.md#thalla-contacts).
+**What the trial showed.** Two blind readers identified the leading leg with moderate confidence at 80 px and low confidence at 68 px. The labelled overlay is for explanation after the reading. The generated pair reversed the fist but repeated the leading thigh and lost the near-side grip in A. Check both even when the arm cue looks right. See the [first experiment](arena-plan.md#thalla-contacts). In the [three-input repeat](arena-plan.md#thalla-third) the near hand held the lantern in both poses, but the near thigh still led twice. Use the [legs-first review](home-field-chibi-candidate-contract.md#opposite-contact-review).
 
 ### Six-phase left profile · study only
 
