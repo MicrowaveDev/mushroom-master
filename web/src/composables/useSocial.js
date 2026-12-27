@@ -81,6 +81,7 @@ export function useSocial(state, goTo) {
     state.challengeSent = null;
     state.challengeRetryRunId = null;
     const current = beginRequest();
+    const token = state.challengeRequest;
     try {
       const challenge = await gameApi().getRoute('friendChallenge', { challengeId });
       if (!current()) return;
@@ -91,6 +92,8 @@ export function useSocial(state, goTo) {
       state.challengeSent = pending && challenge.challengerPlayerId === playerId ? challenge : null;
     } catch (error) {
       if (current()) state.error = error.message || 'Could not load challenge';
+    } finally {
+      if (state.challengeRequest === token) state.challengeRequest = null;
     }
   }
 

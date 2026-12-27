@@ -96,8 +96,13 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
       release();
       await expect(page.getByRole('alert')).toBeVisible();
       await shot(page,width+'-retry');
+      let reads = 0;
+      const countInbox = req => { if (new URL(req.url()).pathname === inbox) reads++; };
+      page.on('request', countInbox);
       await page.getByRole('button',{name:'Повторить'}).click();
       await expect(page.locator('.home-friends-empty')).toBeVisible();
+      page.off('request', countInbox);
+      expect(reads).toBe(1);
       await page.locator('.friends-add-input').fill(code);
       await click(page.locator('.friends-add-submit'));
       await expect(roster).toContainText('Moss');

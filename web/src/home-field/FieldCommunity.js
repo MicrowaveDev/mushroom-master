@@ -230,7 +230,7 @@ export const FieldCommunity = {
           </article>
           <p v-if="notice === 'fieldFriendFailed'" ref="codeError" role="alert">{{ t.fieldFriendFailed }}</p>
           <p v-if="tab === 'friends'" class="grove-own">{{ t.fieldOwnCode }}</p>
-          <FriendsScreen v-if="tab === 'friends'" inbox :state="state" :t="friendLabels" :busy="busy" :can-challenge="canChallenge"
+          <FriendsScreen v-if="tab === 'friends'" :inbox="true" :state="state" :t="friendLabels" :busy="busy" :can-challenge="canChallenge"
             @input="notice = ''" @add-friend="mutate('add', $event)" @challenge-friend="mutate('send', $event)" />
           <ActivityFeed v-else-if="activityGroups?.length || !inbox.invitations.length" :activity-groups="activityGroups" :t="feedLabels" />
           <template v-if="stale">

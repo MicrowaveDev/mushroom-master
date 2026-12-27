@@ -167,6 +167,9 @@ test('invitation loads cannot restore stale routes, account data or closed actio
   await missing;
   assert.equal(state.error, '');
   assert.equal(state.challenge, null);
+  await social.openChallenge('missing');
+  assert.ok(state.error);
+  assert.equal(state.challengeRequest, null);
   await Promise.all([social.openChallenge('old'), social.openChallenge('latest')]);
   assert.equal(state.challenge.id, 'latest');
   await social.openChallenge('closed');
