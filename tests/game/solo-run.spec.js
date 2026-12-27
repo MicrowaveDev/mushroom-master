@@ -62,6 +62,7 @@ async function forceShopAndBuy(page, request, sessionKey, gameRunId, artifactId)
   await page.locator(`.shop-item[data-artifact-id="${artifactId}"]`).click();
   await expect(page.locator(`.artifact-container-zone .container-item[data-artifact-id="${artifactId}"]`))
     .toBeVisible({ timeout: 5000 });
+  await page.getByTestId('workshop-return').click();
 }
 
 test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journey with screenshots', async ({ page, request, baseURL }) => {
@@ -77,9 +78,10 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
 
-  // --- Home screen with "Start Game" button ---
+  // Home uses the same primary action in both rendering states.
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await expect(page.locator('.home')).toBeVisible();
+  await expect(page.getByTestId('home-field')).toBeVisible();
+  await expect(page.getByTestId('field-action')).toContainText(/enter arena|войти на арену/i);
   await assertImagesLoaded(page);
   await saveShot(page, 'solo-01-home-start-game.png');
 
@@ -89,9 +91,9 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
     const url = new URL(request.url());
     if (url.pathname.startsWith('/api/')) startRequests.push(url.pathname);
   });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
-  expect(startRequests).toContain('/api/game-run/start');
+  expect(startRequests.filter(path => path === '/api/game-run/start')).toHaveLength(1);
   expect(startRequests).not.toContain('/api/bootstrap');
   expect(startRequests).not.toContain('/api/app-config');
   expect(startRequests).not.toContain('/api/characters');
@@ -104,7 +106,6 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
   });
   await page.reload({ waitUntil: 'networkidle' });
   await waitForPrepReady(page);
-  const hud = page.locator('.run-hud');
   const roundHeading = page.locator('.run-round-heading');
   await expect(roundHeading).toContainText('1');
   await assertImagesLoaded(page);
@@ -113,18 +114,19 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.locator('.prep-screen .shop-item')).toHaveCount(5);
   await expect(page.locator('.backpack-interaction-rail')).toHaveCount(0);
-  const hudBox = await page.locator('.run-hud').boundingBox();
+  const hudBox = await page.locator('.prep-topbar').boundingBox();
   const containerBox = await page.locator('.artifact-container-zone').boundingBox();
   const inventoryBox = await page.locator('.artifact-inventory-section').boundingBox();
   const shopBox = await page.locator('.artifact-shop').boundingBox();
-  const readyBox = await page.getByRole('button', { name: /ready|готов/i }).boundingBox();
+  const readyBox = await page.locator('.prep-ready-btn').boundingBox();
   expect(hudBox && containerBox && inventoryBox && shopBox && readyBox, 'desktop prep landmarks must have bounding boxes').toBeTruthy();
-  expect(hudBox.y + hudBox.height, 'desktop prep HUD should sit above both workspace columns').toBeLessThanOrEqual(Math.min(containerBox.y, shopBox.y));
-  expect(Math.abs(shopBox.y - containerBox.y), 'desktop prep shop and left column should share a top edge').toBeLessThanOrEqual(8);
+  expect(hudBox.y + hudBox.height, 'desktop prep HUD should sit above both workspace columns').toBeLessThanOrEqual(Math.min(inventoryBox.y, shopBox.y));
+  expect(Math.abs(shopBox.y - inventoryBox.y), 'desktop prep shop and left column should share a top edge').toBeLessThanOrEqual(8);
+  expect(containerBox.y, 'desktop Stock should sit below the backpack').toBeGreaterThanOrEqual(inventoryBox.y + inventoryBox.height);
   expect(shopBox.x, 'desktop prep shop should sit to the right of inventory').toBeGreaterThan(inventoryBox.x + inventoryBox.width);
   expect(readyBox.y + readyBox.height, 'desktop prep Ready button should be visible without scroll').toBeLessThanOrEqual(DESKTOP_VIEWPORT.height);
-  await expect(page.getByRole('button', { name: /ready|готов/i })).toBeVisible();
-  await saveShot(page, 'solo-02-prep-round1-desktop.png', 'Preparation at round1 with five large shop cards including four-row Mycelium Vine mask; compact contextual controls before the board, safe44px left-gutter shortcuts, three shop columns with complete art, and Ready above the1280×800 fold.');
+  await expect(page.locator('.prep-ready-btn')).toBeVisible();
+  await saveShot(page, 'solo-02-prep-round1-desktop.png', 'Preparation at round1 with five large shop cards including four-row Mycelium Vine mask; Stock below the board, shop on the right, and Start battle visible at 1280×800.');
   await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), 'full-shop-desktop.png', {
     description: 'Deterministic five-card offer: four-row Mycelium Vine mask, Trefoil Sack, Birchbark Hook, Root Shell, Burning Cap. Three shop columns preserve full art; controls, board and Ready fit1280×800.'
   });
@@ -142,23 +144,24 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
     await firstShopItem.click();
     await expect(page.locator(`.container-item[data-artifact-id="${firstItemId}"]`)).toHaveCount(1, { timeout: 5000 });
     await saveShot(page, 'solo-03-bought-item-in-container.png');
+    await page.getByTestId('workshop-return').click();
   }
 
-  // Sale lives in the selected item's menu or to the left of the HUD while dragging.
+  // Sale lives in the selected item's menu or replaces the Workshop title while dragging.
   await expect(page.locator('.sell-zone')).toHaveCount(0);
 
-  // --- Signal ready → replay autoplays → inline rewards card ---
+  // --- Signal ready → replay autoplays → reward dialog ---
   // Spec: docs/user-flows.md Flow B Step 3. Post-Ready lands directly on
-  // the replay screen (no intermediate round-result). The rewards card
-  // renders inline once the replay finishes, via the [data-testid="replay-rewards"]
+  // the replay screen (no intermediate round-result). The reward dialog
+  // opens over the arena once the replay finishes, via the [data-testid="replay-rewards"]
   // element inside .replay-layout.
-  await page.getByRole('button', { name: /ready|готов/i }).click();
+  await page.locator('.prep-ready-btn').click();
   await expect(page.locator('.replay-layout')).toBeVisible({ timeout: 30000 });
   await assertAtTop(page);
   await assertImagesLoaded(page);
   await saveShot(page, 'solo-04-round-replay.png');
 
-  // Wait for the replay to finish and the inline rewards card to appear.
+  // Wait for the replay to finish and the reward dialog to appear.
   const replayContinueBtn = page.locator('.replay-result-button-full');
   await expect(replayContinueBtn).toBeVisible({ timeout: 30000 });
   await expect(page.locator('[data-testid="replay-rewards"]')).toBeVisible();
@@ -199,21 +202,22 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
     await saveShot(page, 'solo-07-persisted-after-reload.png');
 
     // --- Play remaining rounds until run completes ---
-    // Subsequent rounds: ready → replay (autoplay + inline rewards) →
+    // Subsequent rounds: ready → replay (autoplay + reward dialog) →
     // Continue → next prep. We don't re-screenshot every round; the
     // canonical capture is round 1.
     for (let round = 0; round < 10; round++) {
       if (!(await page.locator('.prep-screen').isVisible().catch(() => false))) break;
       if (round === 0) await saveShot(page, 'solo-08-mid-round-prep.png');
 
-      await page.getByRole('button', { name: /ready|готов/i }).click();
+      await page.locator('.prep-ready-btn').click();
       // Post-Ready lands on replay (or run-complete directly if run ended).
       const settled = await Promise.race([
         page.locator('.replay-layout').waitFor({ timeout: 30000 }).then(() => 'replay'),
         page.locator('.run-complete-screen').waitFor({ timeout: 30000 }).then(() => 'runComplete')
       ]);
       if (settled === 'runComplete') break;
-      // Wait for replay to finish, then click Continue to advance.
+      // Use the fastest playback for subsequent rounds after checking default autoplay.
+      await page.locator('.arena .replay-speed-btn').last().click();
       await expect(page.locator('.replay-result-button-full')).toBeVisible({ timeout: 30000 });
       await page.locator('.replay-result-button-full').click();
       await expect(page.locator('.prep-screen, .run-complete-screen')).toBeVisible({ timeout: 15000 });
@@ -225,15 +229,17 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
   await expect(page.locator('.run-complete-card')).toBeVisible();
   // Verify the run record and completion actions are displayed.
   const completeCard = page.locator('.run-complete-card');
-  await expect(completeCard.locator('.run-complete-record')).toBeVisible();
-  await expect(completeCard.getByRole('button', { name: /play again|играть снова/i })).toBeVisible();
+  await page.locator('.run-complete-screen .recap-stats').click();
+  await expect(page.locator('.run-complete-screen .recap-record')).toBeVisible();
+  await page.locator('.run-complete-screen .recap-stats').click();
+  await expect(completeCard.getByRole('button', { name: /play again|играть снова|try again|ещё попытка/i })).toBeVisible();
   await expect(completeCard.getByRole('button', { name: /home|домой/i })).toBeVisible();
   await page.waitForTimeout(1400);
   await saveShot(page, 'solo-09-run-complete.png');
 
   // --- Go home ---
   await page.getByRole('button', { name: /home|домой/i }).click();
-  await expect(page.locator('.home')).toBeVisible();
+  await expect(page.getByTestId('home-field')).toBeVisible();
   await saveShot(page, 'solo-10-home-after-run.png');
 });
 
@@ -246,19 +252,20 @@ test('[Req 1-F] solo game run: abandon mid-game with screenshots', async ({ page
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
 
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
   await saveShot(page, 'solo-abandon-01-prep.png');
 
-  await page.getByRole('button', { name: /abandon|покинуть/i }).click();
-  await expect(page.getByRole('dialog', { name: /abandon this run|покинуть партию/i })).toBeVisible();
+  await page.getByTestId('workshop-menu').click();
+  await page.getByTestId('workshop-abandon').click();
+  await expect(page.locator('[data-page=abandon]')).toBeVisible();
   await expect(page.locator('.confirm-penalty')).toContainText(/penalty|штраф/i);
-  await page.getByRole('button', { name: /abandon with penalty|покинуть со штрафом/i }).click();
+  await page.locator('[data-page=abandon] .confirm-danger').click();
   await expect(page.locator('.run-complete-card')).toBeVisible({ timeout: 10000 });
   await saveShot(page, 'solo-abandon-02-confirmed-penalty.png');
   await page.getByRole('button', { name: /home|домой/i }).click();
-  await expect(page.locator('.home')).toBeVisible({ timeout: 10000 });
-  await expect(page.getByRole('button', { name: /resume|продолжить игру/i })).toHaveCount(0);
+  await expect(page.getByTestId('home-field')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId('field-action')).toContainText(/enter arena|войти на арену/i);
   await saveShot(page, 'solo-abandon-03-home-no-resume.png');
 });
 
@@ -278,7 +285,7 @@ test('[Req 5-A, 5-C, 2-B, 12-D] bag activation, expansion, and reload persistenc
 
   // Start a game run
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
 
   // Unified grid: BAG_COLUMNS × BAG_ROWS = 6×6 = 36 cells when no bag has
@@ -352,20 +359,20 @@ test('round transitions: replay → continue → next prep (not home) while live
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
 
   const hud = page.locator('.run-hud');
   const roundHeading = page.locator('.run-round-heading');
   await expect(roundHeading).toContainText('1'); // round 1
 
-  // --- Round 1: signal ready → replay autoplays → inline rewards → Continue → round 2 prep ---
+  // --- Round 1: signal ready → replay autoplays → reward dialog → Continue → round 2 prep ---
   // Spec: docs/user-flows.md Flow B Step 3. Post-Ready lands directly on
-  // the replay screen, which autoplays then renders the rewards card.
-  await page.getByRole('button', { name: /ready|готов/i }).click();
+  // the replay screen, which autoplays then renders the reward dialog.
+  await page.locator('.prep-ready-btn').click();
   await expect(page.locator('.replay-layout')).toBeVisible({ timeout: 30000 });
 
-  // Wait for the replay to finish — the inline rewards card appears alongside
+  // Wait for the replay to finish — the reward dialog appears alongside
   // the Continue button.
   const replayActionBtn = page.locator('.replay-result-button-full');
   await expect(replayActionBtn).toBeVisible({ timeout: 30000 });
@@ -393,7 +400,7 @@ test('round transitions: replay → continue → next prep (not home) while live
   let safetyCounter = 0;
   while (safetyCounter++ < 15) {
     const currentRoundText = await hud.textContent().catch(() => '?');
-    const readyBtn = page.getByRole('button', { name: /ready|готов/i });
+    const readyBtn = page.locator('.prep-ready-btn');
     if (!(await readyBtn.isVisible().catch(() => false))) {
       throw new Error(`No ready button visible on iteration ${safetyCounter}, HUD=${currentRoundText}`);
     }
@@ -536,7 +543,7 @@ test('items, bags, and sell state all survive page reload', async ({ page, reque
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
 
   const bs = await api(request, player.sessionKey, '/api/bootstrap');
@@ -606,7 +613,7 @@ test('[Req 2-F, 2-G, 2-H] unified grid packs bags alongside the base inventory',
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
 
   const bootstrap = await api(request, player.sessionKey, '/api/bootstrap');
@@ -694,7 +701,7 @@ test('[Req 2-F] tetromino-bag mask gaps render visibly (no hidden grid holes)', 
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
 
   const bootstrap = await api(request, player.sessionKey, '/api/bootstrap');
@@ -741,7 +748,7 @@ test('backpack tall bag preview does not overlap its caption', async ({ page, re
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
 
   const bootstrap = await api(request, player.sessionKey, '/api/bootstrap');
@@ -765,7 +772,13 @@ test('backpack tall bag preview does not overlap its caption', async ({ page, re
     });
 
     expect(geometry).not.toBeNull();
-    expect(Math.max(geometry.verticalGap, geometry.horizontalGap), 'tall bag art and caption should be separated by at least4px').toBeGreaterThanOrEqual(4);
+    if (page.viewportSize().width === MOBILE_VIEWPORT.width) {
+      // The narrow Stock rail keeps names for screen readers alongside icon-only buttons.
+      await expect(tallBag).toHaveAccessibleName(/Грибная Лоза|Mycelium Vine/i);
+      await expect(tallBag.locator('.container-item-copy')).toHaveCSS('clip-path', 'inset(50%)');
+    } else {
+      expect(Math.max(geometry.verticalGap, geometry.horizontalGap), 'tall bag art and caption separation').toBeGreaterThanOrEqual(4);
+    }
     expect(geometry.visualFits, 'full tall bag preview should stay inside its card').toBe(true);
   }
 
@@ -789,7 +802,7 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
   await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
   await page.addInitScript((key) => localStorage.setItem('sessionKey', key), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
   const initial = await api(request, player.sessionKey, '/api/bootstrap');
   const runId = initial.activeGameRun.id;
@@ -833,7 +846,7 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
   // Move the bag on the board, grabbing its second cell rather than its
   // anchor. Actual pointer events must keep that grabbed-cell offset.
   await grid.scrollIntoViewIfNeeded();
-  await expect.poll(async () => (await cell(4, 0).boundingBox()).height).toBe(36);
+  await expect(cell(4, 0)).toBeInViewport({ ratio: 1 });
   const from = await cell(4, 0).boundingBox();
   const to = await cell(4, 3).boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -844,8 +857,9 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
   await expect(ghost.locator('.artifact-figure-bitmap')).toHaveCount(1);
   await expect(ghost).toHaveCSS('pointer-events', 'none');
   const visual = await ghost.boundingBox();
-  expect(visual.x + visual.width - 18).toBeCloseTo(to.x + 18, 1);
-  expect(visual.y + 18).toBeCloseTo(to.y + 18, 1);
+  // Workshop sizes cells with viewport units. Chromium rounds pointer coordinates.
+  expect(Math.abs(visual.x + visual.width - (to.x + to.width))).toBeLessThan(1);
+  expect(Math.abs(visual.y - to.y)).toBeLessThan(1);
   await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), `drag-bag-${page.viewportSize().width < 680 ? 'mobile' : 'desktop'}.png`, { preserveScroll: true, description: 'Moss Pouch art follows pointer grabbed at second cell4,0, now at4,3. Snapped valid target cells3,3 and4,3 remain visible; art overlay does not intercept input.' });
   await expect(grid.locator('.artifact-grid-cell--preview-valid')).toHaveCount(2);
   await page.mouse.up();
@@ -913,24 +927,30 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
       const sale = page.getByTestId('backpack-sell-drop-zone');
       await expect(sale).toBeVisible();
       const saleBox = await sale.boundingBox();
-      const hudBox = await page.locator('.run-hud').boundingBox();
+      const hudBox = await page.locator('.run-hud-coins').boundingBox();
       expect(saleBox.x + saleBox.width).toBeLessThanOrEqual(hudBox.x);
-      await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), 'drag-sale-desktop.png', { preserveScroll: true, fullPage: false, description: 'Dragging a Storage item shows its art under the pointer and a priced sale target immediately left of the compact right-aligned HUD; coins precede Wins and Lives.' });
+      await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), 'drag-sale-desktop.png', { preserveScroll: true, fullPage: false, description: 'Dragging a Storage item shows its art under the pointer and a priced sale target replacing the title, clear of the coins and menu.' });
       await page.keyboard.press('Escape');
       await page.mouse.up();
     }
 
     await expect(page.getByTestId('backpack-bag-mode')).toHaveCount(0);
     const board = await grid.boundingBox();
-    const navigation = await page.locator('.game-prep-navigation').boundingBox();
-    expect(navigation.y + navigation.height <= board.y || navigation.x + navigation.width <= board.x).toBe(true);
-    for (const action of ['notifications', 'friends', 'recipes', 'settings']) {
-      const button = page.locator(`.game-prep-navigation .home-action-btn--${action}`);
+    const trigger = page.getByTestId('workshop-menu');
+    const recipe = page.locator('.recipe-trigger');
+    for (const button of [trigger, recipe]) {
+      const box = await button.boundingBox();
+      expect(box.y + box.height <= board.y || box.y >= board.y + board.height).toBe(true);
+    }
+    await trigger.click();
+    for (const button of [trigger, recipe, ...['notifications', 'friends', 'settings'].map(action => page.getByTestId('workshop-' + action))]) {
       await expect(button).toBeVisible();
       const box = await button.boundingBox();
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
     if (name === 'desktop') {
       const grab = await cell(4, 3).boundingBox();
       const destination = await cell(4, 4).boundingBox();
@@ -956,7 +976,7 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
       await page.keyboard.press('Escape');
     }
     await expect(grid.locator('.artifact-grid-cell')).toHaveCount(36);
-    await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), `backpack-${name}.png`, { description: `Confirmed Moss Pouch at3,3; its former contents are in Storage. Invalid item placement was rejected without mutation. ${name === 'desktop' ? 'Idle has no actions toolbar or mode switch; safe left-gutter shortcuts and Ready above fold.' : 'Idle has no actions toolbar; inline shortcuts and full scrollable grid.'}` });
+    await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), `backpack-${name}.png`, { description: `Confirmed Moss Pouch at3,3; its former contents are in Storage. Invalid item placement was rejected without mutation. ${name === 'desktop' ? 'Idle has no actions toolbar or mode switch; Workshop menu and Ready above fold.' : 'Idle has no actions toolbar; Workshop menu and full grid.'}` });
     await assertImagesLoaded(page);
     await assertNoHorizontalOverflow(page);
   }
@@ -975,7 +995,7 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
 
 });
 
-for (const [name, viewport] of [['desktop', DESKTOP_VIEWPORT], ['mobile', MOBILE_VIEWPORT]]) {
+for (const [name, viewport] of [['desktop', DESKTOP_VIEWPORT], ['mobile', MOBILE_VIEWPORT], ['short', { width: 375, height: 440 }]]) {
   test(`[Req 4-AA, 2-H] shop bag drag ${name}: preview price, buy directly and reload`, async ({ page, request, baseURL }) => {
     await resetDevDb(request);
     await page.setViewportSize(viewport);
@@ -983,7 +1003,7 @@ for (const [name, viewport] of [['desktop', DESKTOP_VIEWPORT], ['mobile', MOBILE
     await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
     await page.addInitScript(key => localStorage.setItem('sessionKey', key), player.sessionKey);
     await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-    await page.locator('.home-start-btn').click();
+    await page.getByTestId('field-action').click();
     await waitForPrepReady(page);
     const before = (await api(request, player.sessionKey, '/api/bootstrap')).activeGameRun;
     await api(request, player.sessionKey, `/api/dev/game-run/${before.id}/force-shop`, 'POST', { artifactIds: ['moss_pouch'] });
@@ -992,17 +1012,21 @@ for (const [name, viewport] of [['desktop', DESKTOP_VIEWPORT], ['mobile', MOBILE
     const grid = page.getByTestId('unified-grid');
     const target = grid.locator('[data-cell-x="3"][data-cell-y="3"]');
     const source = page.locator('[data-backpack-shop-id="moss_pouch"] .artifact-grid-board');
-    await source.scrollIntoViewIfNeeded();
+    await source.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const start = await source.boundingBox();
     let touch;
-    if (name === 'mobile') {
+    if (name !== 'desktop') {
       touch = await page.context().newCDPSession(page);
       const previousScroll = await page.evaluate(() => window.scrollY);
       await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: start.x + 5, y: start.y + 5 }] });
       await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 180, y: 30 }] });
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(previousScroll);
-      await expect.poll(async () => { const box = await target.boundingBox(); return box.y >= 100 && box.y + box.height < 630; }).toBe(true);
-      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 180, y: 330 }] });
+      if (name === 'short') {
+        await expect(page.getByTestId('backpack-drag-visual')).toBeVisible();
+        expect(previousScroll).toBeGreaterThan(0);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(previousScroll);
+      }
+      await expect(target).toBeInViewport({ ratio: 1 });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 180, y: viewport.height / 2 }] });
       await expect.poll(() => page.evaluate(() => new Promise(resolve => {
         const before = window.scrollY;
         requestAnimationFrame(() => requestAnimationFrame(() => resolve(window.scrollY === before)));
@@ -1029,7 +1053,7 @@ for (const [name, viewport] of [['desktop', DESKTOP_VIEWPORT], ['mobile', MOBILE
     expect(Number(await cost.evaluate(el => getComputedStyle(el).zIndex))).toBeGreaterThan(Number(await page.getByTestId('backpack-drag-visual').evaluate(el => getComputedStyle(el).zIndex)));
     expect(badge.y + badge.height).toBeLessThan(viewport.height);
     await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), `shop-price-preview-${name}.png`, { preserveScroll: true, fullPage: false,
-      description: `${name}: dragging an unowned shop Moss Pouch onto Backpack3,3 shows its art and a coin debit badge below the target cell right corner. Mobile reaches the board with actual edge autoscroll during held touch.` });
+      description: `${name}: dragging an unowned shop Moss Pouch onto Backpack3,3 shows its art and a coin debit badge below the target cell right corner. Short phones use edge scrolling while holding the item.` });
     if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     else await page.mouse.up();
     await expect(page.getByTestId('backpack-drag-visual')).toHaveCount(0);

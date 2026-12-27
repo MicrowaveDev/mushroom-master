@@ -39,6 +39,7 @@ test('generated artifact bitmap renders in shop and as one continuous placed bag
   await page.goto(`${baseURL}/game-run/${run.id}`, { waitUntil: 'networkidle' });
   await waitForPrepReady(page);
 
+  await expect(page.locator('.workshop')).toBeVisible();
   const shopPiece = page.locator(`.artifact-shop [data-artifact-id="${ARTIFACT_ID}"] .artifact-figure-bitmap`).first();
   await expect(shopPiece).toBeVisible();
   await expect(shopPiece).toHaveCSS('background-image', /static_spore_sac\.png/);
@@ -126,11 +127,17 @@ test('artifact shop cards expose non-color role glyphs for each role', async ({ 
   await page.goto(`${baseURL}/game-run/${run.id}`, { waitUntil: 'networkidle' });
   await waitForPrepReady(page);
 
-  for (const artifact of ROLE_ARTIFACTS) {
-    const card = page.locator(`.artifact-shop .shop-item[data-artifact-id="${artifact.id}"]`);
-    await expect(card).toBeVisible();
-    await expect(card.locator('.artifact-figure-role-glyph')).toHaveAttribute('aria-label', artifact.label);
+  const details = page.locator('.workshop .offer-toggle');
+  for (const expanded of [false, true]) {
+    if (expanded) await details.click();
+    await expect(details).toHaveAttribute('aria-expanded', String(expanded));
+    for (const artifact of ROLE_ARTIFACTS) {
+      const card = page.locator(`.artifact-shop .shop-item[data-artifact-id="${artifact.id}"]`);
+      const glyph = card.locator('.artifact-figure-role-glyph');
+      await expect(card).toBeVisible();
+      await expect(glyph).toBeVisible();
+      await expect(glyph).toHaveAttribute('aria-label', artifact.label);
+    }
+    await saveArtifactShot(page, expanded ? 'shop-role-glyphs-details.png' : 'shop-role-glyphs.png');
   }
-
-  await saveArtifactShot(page, 'shop-role-glyphs.png');
 });
