@@ -139,3 +139,27 @@ test('[Req 15-K] hung reconciliation releases the lock and retries the read befo
   assert.deepEqual(calls, ['/api/game-run/start', '/api/bootstrap', '/api/bootstrap']);
   assert.deepEqual(screens, ['prep']);
 });
+
+test('[Req 15-K] Check run confirms absence without starting again until an explicit retry', async t => {
+  const post = '/api/game-run/start', get = '/api/bootstrap';
+  const { start, calls, state, screens } = setup(t, (url, fresh) => {
+    if (calls.length <= 2) throw Error('offline');
+    if (url === get) return { ...fresh, activeGameRuns: [], activeGameRun: null };
+    return fresh.activeGameRun;
+  });
+
+  await assert.rejects(start(), { unconfirmedStart: true });
+  assert.deepEqual(calls, [post, get]);
+
+  await assert.rejects(start(), error => !error.unconfirmedStart && error.message === 'No active run');
+  assert.deepEqual(calls, [post, get, get]);
+  assert.equal(state.startingRun, false);
+  assert.equal(state.bootstrap.battleLimit.used, 0);
+  assert.deepEqual(screens, []);
+
+  await start();
+  assert.deepEqual(calls, [post, get, get, post]);
+  assert.equal(state.bootstrap.battleLimit.used, 1);
+  assert.deepEqual(screens, ['prep']);
+  assert.equal(state.gameRun.id, 'run-A');
+});

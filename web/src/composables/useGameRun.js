@@ -183,6 +183,8 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     if (unconfirmedStart?.playerId === playerId && unconfirmedStart.heroId === heroId) {
       const recovered = await reconcile();
       if (recovered) return recovered;
+      // Check run is read-only. Only a separate Retry may spend an attempt.
+      throw new Error('No active run');
     }
     let started;
     try {
