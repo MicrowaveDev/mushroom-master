@@ -133,7 +133,8 @@ Last verified against source materials: 2026-04-13.
 [Owner description](characters/corven.md) · [Visual reference](characters/corven-reference.png) · [Artist and reviewer profile](../app/shared/character-styles/corven.json) · [Library portrait](../web/public/portraits/corven/default.png)
 
 - Corven travels alone and plays for lives already drawing to a natural close. Her music accompanies the transition. Show quiet attention and a gentle breath. Avoid the imagery of an executioner or a death cult.
-- Keep the pale face and grey-green eyes visible inside the plum hood. The copper mask follows insect wing veins from the nose to the temples. Preserve the upper arcs, lower forks and hanging drops when the head turns. Repeat the branching veins on the overlapping dry-leaf mantle.
+- The [three-pose reference](characters/corven-poses.png) governs new art. Use cool violet cloth with indigo shadows, sparse copper stitching and leaf veins on the shoulders. From left to right, she plays with both hands, cradles the horn diagonally at rest and carries it bell down while walking. The earlier library portrait retains its original palette.
+- Keep the pale face and grey-green eyes visible inside the violet hood. The copper mask follows insect wing veins from the nose to the temples. Preserve the upper arcs, lower forks and hanging drops when the head turns. Repeat the branching veins on the overlapping dry-leaf mantle.
 - The Black Requiem is a dark chanterelle horn. Its fluted bell releases a thin drift of grey-lilac spores. Echo of Ash is a dim seed-shaped reliquary on her right hip. It holds traces of a place after the music ends. Keep the two objects distinct.
 - For small sprites check the mask, hood and flared bell at 80 px first. Simplify the internal filigree while keeping both eyes and the stepping foot readable. Follow the [motion reference](character-motion.md). Render the portrait on paper and sprite sheets on transparent backgrounds.
 
