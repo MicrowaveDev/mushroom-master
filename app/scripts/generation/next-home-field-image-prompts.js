@@ -549,7 +549,7 @@ function formatAssetPrompt({ asset, promptEntry, anchor, idx, total, fieldContex
   }
   if (sourceBlocked) {
     lines.push('Do not run the recommended producer command while sourceGate is blocked.');
-    lines.push('Generate a fresh 8x4 sheet with portrait-guided built-in image_gen without asking again. Repair remains secondary and requires evidence.');
+    lines.push('Generate fresh direction panels with portrait-guided built-in image_gen without asking again. Repair remains secondary and requires evidence.');
     return lines.join('\n');
   }
   lines.push('Then run the recommended producer command:');

@@ -1706,7 +1706,7 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
   assert.doesNotMatch(result.stdout, /docs\/reference\/home-field\/chibi-style-agent-log-reference\.png/);
   assert.match(result.stdout, /mandatory second image.*SHA-256/);
   assert.match(result.stdout, /never proof sources/);
-  assert.match(result.stdout, /Generate a fresh 8x4 sheet with portrait-guided built-in image_gen without asking again/);
+  assert.match(result.stdout, /Generate fresh direction panels with portrait-guided built-in image_gen without asking again/);
   assert.match(result.stdout, /field-sprite leader/);
   assert.match(result.stdout, /expressive golden eyes/);
   assert.match(result.stdout, /short white hair/);
@@ -2592,7 +2592,17 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.ok(result.stdout.includes(fileSha256(sheet)));
   assert.match(result.stdout, /76–92 CSS px.*52px marker sets no display rule.*Keep 64px frames/);
   assert.match(result.stdout, /independent reviewer.*attachment evidence and mobile likeness/);
-  assert.match(result.stdout, /Fresh portrait-guided prompt: .*512x256.*8 columns by 4 rows/);
+  assert.match(result.stdout, /Export only: 512x256, 8 columns by 4 rows/);
+  const prompts = result.stdout.split('\n').filter(line => line.startsWith('  Panel '));
+  assert.equal(prompts.length, 4);
+  for (const line of prompts) {
+    assert.match(line, /transparent_background: true.*3 columns by 2 rows/);
+    assert.doesNotMatch(line, /512x256|8 columns by 4 rows|32 frames/);
+  }
+  assert.match(prompts[0], /right: .*FAR side/);
+  assert.match(prompts[1], /left: .*NEAR side/);
+  assert.match(prompts[2], /down: .*screen right/);
+  assert.match(prompts[3], /up: .*screen left/);
   assert.match(result.stdout, /Use referenced_image_paths with both inspected inputs in order.*supplied\/.*SHA-256/);
   assert.doesNotMatch(result.stdout, /--source=\S*thalla_tetro_cleaned|Do not use built-in imagegen/);
   assert.match(result.stdout, /Pass the new complete 8x4 local state-sheet source/);

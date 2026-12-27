@@ -254,3 +254,7 @@ When an imagegen requirement changes, update every surface agents will actually 
 - tests that pin the helper output.
 
 Do not rely on a prose-only change when a runnable helper still prints the old rule.
+
+### Thalla direction recovery
+
+Use the [direction panels](home-field-chibi-candidate-contract.md#direction-panels) for fresh Thalla recovery. The printed panel prompt defines the artist canvas. The complete 8×4 sheet is the subsequent packing and validation contract. Keep both portrait references and record all original bytes separately. Do not copy the full-sheet export constraints into an individual panel prompt.

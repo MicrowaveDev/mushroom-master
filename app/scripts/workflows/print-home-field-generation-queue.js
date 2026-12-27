@@ -67,6 +67,14 @@ function loadQueue() {
     if (!style.chibiFit) throw new Error(`Missing identity or style for ${item.id}`);
     Object.assign(recovery, portraitInputs(item.assetId));
     recovery.portraitPrompt = [style.chibiFit, identity, recovery.portraitPrompt].join(' ');
+    const views = {
+      right: 'Face screen RIGHT in profile. Left hand on the FAR side carries the lantern just ahead. Near right arm swings empty.',
+      left: 'Face screen LEFT in profile. Left hand on the NEAR side visibly grips the lantern. Far arm swings empty.',
+      down: 'Front view, walking toward us. Lantern on screen right in her left hand.',
+      up: 'Rear view, walking away. Lantern on screen left in her left hand. Back of head, no face.'
+    };
+    recovery.panelPrompts = Object.fromEntries(Object.entries(views).map(([view, cue]) =>
+      [view, cue + ' ' + recovery.portraitPrompt]));
   }
   return queue;
 }
@@ -230,7 +238,7 @@ function validateSourceGateRecovery(issues, itemId, recovery, queueCommand) {
   if (!/built-in image_gen.*without asking again.*view_image.*SHA-256.*visible identity anchors.*referenced_image_paths.*Portrait first and mandatory.*mandatory second image.*paid APIs/.test(recovery.authorization) ||
       !/transparent_background: true/.test(recovery.portraitPrompt) ||
       /#ff00ff|transparent_background: false/i.test(recovery.portraitPrompt) ||
-      !/8 columns by 4 rows/.test(recovery.portraitPrompt) ||
+      !/3 columns by 2 rows/.test(recovery.portraitPrompt) || /8 columns by 4 rows|512x256/.test(recovery.portraitPrompt) ||
       !/supplied\/.*SHA-256/.test(recovery.saveSource)) {
     issues.push(`${itemId}: recovery requires standing portrait-guided authorization and verified local capture`);
   }
@@ -523,7 +531,8 @@ function printSourceGateRecovery(item) {
   console.log(`  mode: ${recovery.mode}`);
   console.log(`  ${recovery.authorization}`);
   for (const line of portraitInstructions(item.assetId, recovery)) console.log(`  ${line}`);
-  console.log(`  Fresh portrait-guided prompt: ${recovery.portraitPrompt}`);
+  console.log('  Direction panels: docs/home-field-chibi-candidate-contract.md#direction-panels. Copy ONE line after its label. Export only: 512x256, 8 columns by 4 rows.');
+  for (const [view, prompt] of Object.entries(recovery.panelPrompts)) console.log(`  Panel ${view}: ${prompt}`);
   console.log(`  ${recovery.saveSource}`);
   console.log('  For either source, screen blocked and exhausted hashes below first. Stop at each failure. Use the same new path in order:');
   for (const key of ['preflight', 'archiveStale', 'stageLocalSource']) {
