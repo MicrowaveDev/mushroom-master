@@ -146,19 +146,23 @@ export const FieldCommunity = {
             this.$refs.codeError?.scrollIntoView({ block: 'start' });
           }
         }
-        if (action === 'send') await api.postRoute('friendChallenges', {}, { friendPlayerId: value });
-        if (action === 'decline') {
-          await api.postRoute('friendChallengeDecline', { challengeId: value }, {});
-          this.notice = 'challengeStatus_declined';
-        }
-        if (action === 'accept' || action === 'resume') {
-          if (action === 'accept') {
-            const current = await api.getRoute('friendChallenges');
-            if (this.disposed) return;
-            if (current.active || !current.invitations.some(i => i.incoming && i.id === value && !i.busy)) {
-              return await this.load();
+        // A friend or another device may have acted since the last eight-second poll.
+        if (['send', 'accept', 'decline'].includes(action)) {
+          const current = await api.getRoute('friendChallenges');
+          if (this.disposed) return;
+          if (action === 'send') {
+            if (current.active || current.invitations.some(i => i.opponentId === value)) return await this.load();
+            await api.postRoute('friendChallenges', {}, { friendPlayerId: value });
+          } else {
+            const incoming = current.invitations.find(i => i.incoming && i.id === value);
+            if (!incoming || (action === 'accept' && (current.active || incoming.busy))) return await this.load();
+            if (action === 'decline') {
+              await api.postRoute('friendChallengeDecline', { challengeId: value }, {});
+              this.notice = 'challengeStatus_declined';
             }
           }
+        }
+        if (action === 'accept' || action === 'resume') {
           const id = action === 'resume' ? value :
             (await api.postRoute('friendChallengeAccept', { challengeId: value }, {})).id;
           const bootstrap = await challengeBootstrap(api, id);

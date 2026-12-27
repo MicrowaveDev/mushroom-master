@@ -375,3 +375,32 @@ test('[Req 8-A, 8-F] a failed inbox refresh keeps the friend code and suspends a
   await expect(badge).toHaveCount(0);
   await expect(page.locator('.home-empty-hint')).toContainText('Здесь появятся вызовы друзей');
 });
+
+test('[Req 8-A/F] field rechecks stale send and decline before the next inbox poll', async ({page,request}) => {
+  await resetDevDb(request);
+  const a = await createSession(request,{telegramId:6181,name:'Cedar'});
+  const b = await createSession(request,{telegramId:6182,name:'Moss'});
+  const call = (who,route,method,data) => api(request,who.sessionKey,route,method,data);
+  for (const user of [a,b]) await call(user,'/api/active-character','PUT',{mushroomId:'thalla'});
+  await call(a,'/api/friends/add-by-code','POST',{friendCode:(await call(b,'/api/bootstrap')).player.friendCode});
+  await login(page,a.sessionKey);
+  await open(page,'friends');
+  const friend = page.locator('.friend-roster-entry');
+  await expect(friend).toBeEnabled();
+  const writes = [];
+  page.on('request',req=>{
+    if (req.method()==='POST' && new URL(req.url()).pathname.startsWith(inbox)) writes.push(req.url());
+  });
+  const pending = await call(b,inbox,'POST',{friendPlayerId:a.player.id});
+  await friend.click();
+  const decline = page.locator('[data-decline]');
+  await expect(decline).toBeEnabled();
+  expect(writes).toEqual([]);
+  expect((await call(a,inbox)).invitations).toHaveLength(1);
+  // A second device has already answered while this one still shows the invitation.
+  await call(a,inbox+'/'+pending.id+'/decline','POST',{});
+  await decline.click();
+  await expect(decline).toHaveCount(0);
+  await expect(friend).toBeEnabled();
+  expect(writes).toEqual([]);
+});
