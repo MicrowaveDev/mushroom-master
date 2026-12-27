@@ -89,7 +89,7 @@ test('[Req 1-G] startGameRun rejects invalid mode', async () => {
 
 // --- 7h: expired challenge ---
 
-test('[Req 8-F] acceptFriendChallenge rejects expired challenge', async () => {
+test('[Req 8-F] accept and decline reject an expired challenge', async () => {
   await freshDb();
   const playerA = await createPlayer({ telegramId: 5001, username: 'alpha' });
   const playerB = await createPlayer({ telegramId: 5002, username: 'beta' });
@@ -107,6 +107,12 @@ test('[Req 8-F] acceptFriendChallenge rejects expired challenge', async () => {
     () => acceptFriendChallenge(challenge.id, playerB.player.id),
     /expired/i
   );
+  await assert.rejects(declineFriendChallenge(challenge.id, playerA.player.id),
+    /Only the invited player can decline this challenge/);
+  await assert.rejects(declineFriendChallenge(challenge.id, playerB.player.id), /Challenge has expired/);
+  const stored = await query('SELECT status FROM friend_challenges WHERE id = $1', [challenge.id]);
+  assert.equal(stored.rows[0].status, 'pending');
+  assert.equal((await createRunChallenge(playerB.player.id, playerA.player.id)).status, 'pending');
 });
 
 // --- 10e: declineFriendChallenge guards ---

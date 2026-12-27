@@ -78,6 +78,9 @@ test('[Req 1-G] solo before or after an invitation blocks the challenge across h
   for (const [id, hero] of [[playerA, 'kirt'], [playerB, 'thalla']]) {
     const solo = await startGameRun(id, 'solo');
     await selectActiveMushroom(id, hero);
+    await assert.rejects(createRunChallenge(playerB, playerA), id === playerA
+      ? /The invited player already has an active game run/
+      : /You already have an active game run/);
     await assert.rejects(() => acceptFriendChallenge(invitation.id, playerB), /active game run/);
     assert.equal((await getFriendChallenge(invitation.id)).status, 'pending');
     assert.equal((await getGameRun(solo.id, id)).status, 'active');

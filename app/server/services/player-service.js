@@ -1,6 +1,6 @@
 import { characterId } from '../lib/morra.js';
 import { createMushroomPlayerServicePort } from '@microwavedev/backpack-game-core/server/ports/mushroom/gameplay';
-import { query, withTransaction } from '../db.js';
+import { getDb, query, withTransaction } from '../db.js';
 import {
   getMushroomById,
   getTier,
@@ -24,7 +24,7 @@ import {
 } from './asset-service.js';
 import { getWalletState } from './wallet-service.js';
 
-const playerServicePort = createMushroomPlayerServicePort({
+const playerServiceOptions = {
   query,
   withTransaction,
   getMushroomById,
@@ -54,13 +54,59 @@ const playerServicePort = createMushroomPlayerServicePort({
     const { createChallengeRun } = await import('./run-service.js');
     return createChallengeRun(challengerId, inviteeId, challengeId);
   }
-});
+};
+const playerServicePort = createMushroomPlayerServicePort(playerServiceOptions);
+
+async function withInvitationTransaction(work) {
+  const { dialect } = await getDb();
+  return withTransaction(client => {
+    const port = createMushroomPlayerServicePort({
+      ...playerServiceOptions,
+      query: client.query,
+      withTransaction: callback => callback(client)
+    });
+    return work(port, client, dialect === 'postgres' ? ' FOR UPDATE' : '');
+  });
+}
+
+export function createRunChallenge(playerId, inviteePlayerId) {
+  return withInvitationTransaction(async (port, client, lock) => {
+    // Serialize both directions on the friendship. SQLite already uses BEGIN IMMEDIATE.
+    if (lock) {
+      await client.query(
+        `SELECT id FROM friendships WHERE player_low_id = $1 AND player_high_id = $2${lock}`,
+        [playerId, inviteePlayerId].sort()
+      );
+    }
+    // Keep the port's error precedence. A conflict rolls back the uncommitted insert.
+    const challenge = await port.createRunChallenge(playerId, inviteePlayerId);
+    const incoming = await client.query(
+      `SELECT 1 FROM friend_challenges
+       WHERE challenger_player_id = $1 AND invitee_player_id = $2
+         AND challenge_type = 'run' AND status = 'pending' AND expires_at > $3 LIMIT 1`,
+      [inviteePlayerId, playerId, challenge.createdAt]
+    );
+    if (incoming.rowCount) throw new Error('You already have a pending challenge from this player');
+    return challenge;
+  });
+}
+
+export function declineFriendChallenge(challengeId, playerId) {
+  return withInvitationTransaction(async (port, client, lock) => {
+    const pending = await client.query(
+      `SELECT expires_at FROM friend_challenges
+       WHERE id = $1 AND invitee_player_id = $2 AND status = 'pending'${lock}`,
+      [challengeId, playerId]
+    );
+    const expiresAt = pending.rows[0]?.expires_at;
+    if (expiresAt && new Date(expiresAt) <= new Date()) throw new Error('Challenge has expired');
+    return port.declineFriendChallenge(challengeId, playerId);
+  });
+}
 
 export const {
   acceptFriendChallenge,
   addFriendByCode,
-  createRunChallenge,
-  declineFriendChallenge,
   getFriendChallenge,
   getFriends,
   getInventoryReviewSamples,

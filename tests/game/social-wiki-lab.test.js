@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addFriendByCode, acceptFriendChallenge, createRunChallenge, getFriends, getLeaderboard, getPlayerState, saveLocalTestRun } from '../../app/server/services/game-service.js';
-import { getChallengeInbox } from '../../app/server/services/player-service.js';
+import { declineFriendChallenge, getChallengeInbox } from '../../app/server/services/player-service.js';
 import { query } from '../../app/server/db.js';
 import { getWikiEntry, getWikiHome } from '../../app/server/wiki.js';
 import { createPlayer, freshDb, saveSetup } from './helpers.js';
@@ -54,6 +54,25 @@ test('[Req 8-A, 8-F] friend codes + challenge accept creates a shared game run',
   // no rounds have been resolved yet.
   assert.ok(leaderboard.find((entry) => entry.id === challenger.player.id));
   assert.ok(leaderboard.find((entry) => entry.id === invitee.player.id));
+});
+
+test('[Req 15-J] reciprocal invitations stay blocked until the last incoming challenge is declined', async () => {
+  await freshDb();
+  const { player: a } = await createPlayer();
+  const { player: b } = await createPlayer();
+  await addFriendByCode(a.id, b.friend_code);
+
+  // Direct repeats are allowed. A stale inbox must not enable a counter-invitation.
+  const first = await createRunChallenge(a.id, b.id);
+  const second = await createRunChallenge(a.id, b.id);
+  await declineFriendChallenge(first.id, b.id);
+  await assert.rejects(createRunChallenge(b.id, a.id), /pending challenge/);
+  const inbox = await getChallengeInbox(b.id);
+  assert.deepEqual(inbox.invitations.map(invite => invite.id), [second.id]);
+
+  await declineFriendChallenge(second.id, b.id);
+  const reverse = await createRunChallenge(b.id, a.id);
+  assert.equal((await getChallengeInbox(a.id)).invitations[0].id, reverse.id);
 });
 
 test('wiki pages and local ai lab route are available in non-production', async () => {
