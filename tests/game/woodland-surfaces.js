@@ -36,7 +36,7 @@ export async function checkSurfaces(page, request, sessionKey, lang, folder, cur
       await captureScreenshot(page,folder,name+'.png',{fullPage:false,preserveScroll:true,description:name});
       if (current) {
         await expect(page.locator(title)).toHaveCSS('font-family',/Woodland Alegreya/);
-        expect(boxes.length).toBe({ menu:11, workshop:3, arena:5 }[surface]);
+        expect(boxes.length).toBe({ menu:12, workshop:3, arena:5 }[surface]);
         if (surface === 'workshop') {
           const prices = page.locator('.shop-item-price');
           await expect(prices).toHaveCount(5);
@@ -48,7 +48,14 @@ export async function checkSurfaces(page, request, sessionKey, lang, folder, cur
         }
         if (surface === 'arena') {
           const bags = page.locator('.arena-bags-toggle');
-          await expect(bags).toHaveText(lang === 'en' ? 'Backpack' : 'Рюкзак');
+          // A supported pair gets the icon panel. Other solo opponents keep the text controls.
+          if (await page.locator('.arena-full').count()) {
+            await expect(bags).toHaveAccessibleName(lang === 'en' ? 'Backpacks' : 'Рюкзаки');
+            await expect(bags).toHaveAttribute('aria-haspopup', 'dialog');
+            await expect(bags.locator('img')).toBeVisible();
+          } else {
+            await expect(bags).toHaveText(lang === 'en' ? 'Backpack' : 'Рюкзак');
+          }
           const label = await bags.evaluate(button => {
             const range = document.createRange();
             range.selectNodeContents(button);
@@ -91,6 +98,7 @@ export async function checkSurfaces(page, request, sessionKey, lang, folder, cur
   await expect(page.getByTestId('home-field-classic')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(close).toBeFocused();
+  if (current) await expect(page.getByTestId('field-logout')).toHaveAccessibleName(lang === 'en' ? 'Log out' : 'Выйти');
   await capture('menu','.field-index > header h2','.field-index button:visible');
   // Stress the real menu grid without adding test copy to the product.
   const label = page.getByTestId('field-shop');
