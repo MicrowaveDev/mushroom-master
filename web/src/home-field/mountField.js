@@ -185,11 +185,11 @@ class Meadow extends Phaser.Scene {
     let compact;
     let draftScale;
     let pose;
-    const paint = (delta = 0, from = walk.foot, reduced = effects.reduced()) => {
+    const paint = (delta = 0, distance = 0, reduced = effects.reduced()) => {
       const { x, y: logicalY } = walk.foot;
       const y = this.view.worldY(logicalY);
       const thalla = this.game.hero() === 'thalla' && this.textures.exists(draft);
-      pose = thalla ? thallaPose(pose, from, walk, this.view, draftScale, delta, reduced) : null;
+      pose = thalla ? thallaPose(pose, distance, walk, draftScale, delta, reduced) : null;
       const frame = pose?.frame ?? 'player';
       if (delta && player.frame.name === frame && x === player.x && y === player.y) return;
       const zoom = this.view.zoom;
@@ -239,7 +239,7 @@ class Meadow extends Phaser.Scene {
       const { x, y } = walk.foot;
       // Discard catch-up time after a stall instead of jumping across the field.
       const walkDelta = Math.min(delta, 50);
-      walk.update(reduced ? Infinity : walkDelta, this.view);
+      const distance = walk.update(reduced ? Infinity : walkDelta, this.view);
       if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
       if (!this.game.editing && this.view.follow(walk.foot.x, walk.foot.y)) {
@@ -250,7 +250,7 @@ class Meadow extends Phaser.Scene {
       } else if (yard && moved && !this.game.editing) {
         publishGates();
       }
-      paint(walkDelta, { x, y }, reduced);
+      paint(walkDelta, distance, reduced);
       effects.update(delta, reduced, pose?.idle ?? 0, moved || !!walk.target);
     });
     let editCenter;

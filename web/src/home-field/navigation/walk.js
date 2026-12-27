@@ -36,7 +36,11 @@ export function createWalk(map, hero, emit) {
   }
 
   function update(ms, view) {
-    if (pending && pending.heroId !== hero()) return cancel('hero-change');
+    if (pending && pending.heroId !== hero()) {
+      cancel('hero-change');
+      return 0;
+    }
+    let walked = 0;
     let remaining = ms * 0.24;
     while (path.length && remaining > 0) {
       const { x, y } = path[0];
@@ -66,6 +70,8 @@ export function createWalk(map, hero, emit) {
       const start = { x: foot.x, y: foot.y };
       foot.x += (bounded.x - foot.x) * fraction;
       foot.y += (bounded.y - foot.y) * fraction;
+      // Sum clipped sweeps in projected world units, including turns within a tick.
+      if (ms !== Infinity) walked += Math.hypot(foot.x - start.x, (foot.y - start.y) * (band?.scale ?? 1));
       // A rounded remainder can underflow on the next division and stall a detour forever.
       remaining = step === budget ? 0 : remaining - step * cost;
       if (step === distance) path.shift();
@@ -77,8 +83,12 @@ export function createWalk(map, hero, emit) {
       if (entered && (!pending.gate || pending.gate === entered.id)) {
         emit('field-entry', { ...pending, gate: entered.id });
       }
-      if (hit <= 1 || bounded.x !== next.x || bounded.y !== next.y) return cancel('collision');
+      if (hit <= 1 || bounded.x !== next.x || bounded.y !== next.y) {
+        cancel('collision');
+        break;
+      }
     }
+    return walked;
   }
 
   return {

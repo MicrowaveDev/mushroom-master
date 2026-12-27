@@ -19,9 +19,8 @@ test('[Req 15-A] B3 advances all six slots by ground distance at phone and deskt
       const frames = [];
       let pose;
       for (let i = 0; i < fps; i++) {
-        const from = { ...walk.foot };
-        walk.update(1000 / fps, view);
-        pose = thallaPose(pose, from, walk, view, size / 56 / view.zoom, 1000 / fps, false);
+        const distance = walk.update(1000 / fps, view);
+        pose = thallaPose(pose, distance, walk, size / 56 / view.zoom, 1000 / fps, false);
         const travel = (walk.foot.x - map.spawn.x) * view.zoom;
         assert.equal(pose.frame, 26 + Math.floor(travel / (size * 6 / 56) + 1e-9) % 6);
         if (frames.at(-1) !== pose.frame) frames.push(pose.frame);
@@ -38,23 +37,21 @@ test('[Req 15-A] follow, pause and resize preserve fractional progress through a
   const walk = createWalk(field, () => 'thalla', () => {});
   walk.foot.x = 1500;
   walk.steer(1, 0);
-  const start = { ...walk.foot };
-  walk.update(50, phone);
+  const distance = walk.update(50, phone);
   assert.ok(phone.follow(walk.foot.x));
-  const pose = thallaPose(null, start, walk, phone, 4, 50, false);
+  const pose = thallaPose(null, distance, walk, 4, 50, false);
   assert.equal(pose.phase, 0.5);
   assert.ok(phone.pan(-50, 0));
-  assert.deepEqual(thallaPose(pose, walk.foot, walk, phone, 4, 5000, false), pose);
-  assert.deepEqual(thallaPose(pose, walk.foot, walk, desktop, 1.5, 0, false), pose);
+  assert.deepEqual(thallaPose(pose, 0, walk, 4, 5000, false), pose);
+  assert.deepEqual(thallaPose(pose, 0, walk, 1.5, 0, false), pose);
   walk.steer(0, -1);
-  const turn = { ...walk.foot };
-  walk.update(25, desktop);
-  const up = thallaPose(pose, turn, walk, desktop, 1.5, 25, false);
+  const turn = walk.update(25, desktop);
+  const up = thallaPose(pose, turn, walk, 1.5, 25, false);
   assert.equal(up.frame, 11);
   walk.steer(0, 0);
-  const stopped = thallaPose(up, walk.foot, walk, desktop, 1.5, 16, false);
+  const stopped = thallaPose(up, 0, walk, 1.5, 16, false);
   assert.deepEqual(stopped, { frame: 8, idle: 0 });
-  assert.equal(thallaPose(stopped, walk.foot, walk, desktop, 1.5, 600, false).frame, 9);
+  assert.equal(thallaPose(stopped, 0, walk, 1.5, 600, false).frame, 9);
 });
 
 test('[Req 15-G] [Req 15-I] projected gate travel keeps navigation timing, arrival and still pose', () => {
@@ -66,10 +63,10 @@ test('[Req 15-G] [Req 15-I] projected gate travel keeps navigation timing, arriv
     let pose;
     let ticks = 0;
     while (walk.target && ticks < 200) {
-      const from = { ...walk.foot };
-      walk.update(reduced ? Infinity : 25, view);
+      const distance = walk.update(reduced ? Infinity : 25, view);
+      if (reduced) assert.equal(distance, 0);
       ticks++;
-      pose = thallaPose(pose, from, walk, view, 4, 25, reduced);
+      pose = thallaPose(pose, distance, walk, 4, 25, reduced);
       if (walk.target) assert.equal(pose.frame % 8, 2 + Math.floor(ticks / 4) % 6);
     }
     const { approach } = map.hotspots.find(h => h.id === 'arena');
@@ -77,6 +74,46 @@ test('[Req 15-G] [Req 15-I] projected gate travel keeps navigation timing, arriv
     assert.deepEqual(entries, [['field-entry', 'arena']]);
     assert.equal(pose.frame % 8, 0);
     assert.equal(ticks, reduced ? 1 : 107);
-    if (reduced) assert.deepEqual(thallaPose(pose, walk.foot, walk, view, 4, 600, true), pose);
+    if (reduced) assert.deepEqual(thallaPose(pose, 0, walk, 4, 600, true), pose);
   }
+});
+
+test('[Req 15-A] a sharp estate detour advances the same gait in one tick or ten', () => {
+  const field = estateMap(map);
+  const view = camera(390, 844, field);
+  function traverse(parts) {
+    const walk = createWalk(field, () => 'thalla', () => {});
+    walk.move({ x: 1980, y: 1600 });
+    let pose;
+    function tick(ms) {
+      const distance = walk.update(ms, view);
+      pose = thallaPose(pose, distance, walk, 4, ms, false);
+      return distance;
+    }
+    for (let i = 0; i < 27; i++) tick(50);
+    const start = view.project(walk.foot);
+    let total = 0;
+    for (let i = 0; i < parts; i++) total += tick(50 / parts);
+    const end = view.project(walk.foot);
+    assert.ok(Math.hypot(end.x - start.x, end.y - start.y) / view.zoom < 3);
+    assert.ok(Math.abs(total - 12) < 1e-8);
+    return pose;
+  }
+  const whole = traverse(1);
+  const split = traverse(10);
+  assert.equal(whole.frame, 4);
+  assert.equal(split.frame, whole.frame);
+  assert.ok(Math.abs(whole.phase - split.phase) < 1e-8);
+});
+
+test('[Req 15-H] the last sweep counts only travel up to the bush', () => {
+  const view = camera(390, 844);
+  const walk = createWalk(map, () => 'thalla', () => {});
+  Object.assign(walk.foot, { x: 1040, y: 880 });
+  walk.steer(-1, 0);
+  const distance = walk.update(50, view);
+  assert.equal(walk.target, null);
+  assert.ok(distance > 9 && distance < 10);
+  assert.equal(distance, 1040 - walk.foot.x);
+  assert.equal(walk.update(50, view), 0);
 });
