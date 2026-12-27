@@ -159,8 +159,7 @@ Playable Home · Forest Edge paths (FIELD-3, local home-field-test)
   again without walking away. Tap the house, visit Journal, then open and close
   Decorate. Walk back to the fork. The four placements and the hero's position survive
   opening and closing the panels. The first movement dismisses the cue.
-  Start on the Arena sign and resume through the arch. The simulated daily limit
-  explains why entry is locked. Only one start request is sent.
+  Start on the Arena sign and resume through the arch. Prior starts never lock the entrance. Only one start request is sent.
   Run npm run game:home-field:preview -- --scope=forest-edge --check
   Screenshots and manifest live in .agent/tasks/field-2/raw/run-*/
 
@@ -265,7 +264,7 @@ Playable Home · estate walk (BASE-1, isolated home-field-test only)
   [Req 15-B/H/I/R2] Select Thalla and opt in with window.fieldEstate = true before loading /home?field=1.
   Start between two gates. Walk right along the lit branch, reach the empty yard, rotate
   and tap the path. Check the same hero scale at both ends of a walk, the one-step
-  Arena shortcut and its daily limit. Return left, dismiss Journey with Back and enter Arena once.
+  Arena shortcut after ten starts. Return left, dismiss Journey with Back and enter Arena once.
   Without opt-in or an unlocked pilot plot the original clearing and movement limits remain in use.
   Test: PLAYWRIGHT_SPEC=home-field-estate.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/base-8b/raw/estate/{348,390,1440}-{start,edge,yard}.png
@@ -325,7 +324,7 @@ Development checkpoint D (same entry, simulated Arena in controls spec)
   [Req 15-C/G/K] Walk to a gate or focus it and press Enter/Space. The direct Arena
   button over the lower edge uses the same selected-hero decision. The controls spec
   in Playwright injects deferred start/resume mocks and tests retry.
-  [Req 15-D/E] At limit both field actions explain the lock. Classic retains resume.
+  [Req 15-D/E] Both actions can start and resume after ten starts. Keep the fighter picker when there is no selection.
   Missing selection at the Arena opens the classic roster. See Flow A for first login.
   [Req 15-F/J/M] Stats expands above the action buttons. Journey opens a localized dialog.
   Escape or Telegram Back closes the dialog first, then Stats. RU/EN preserves position.
@@ -359,7 +358,7 @@ Development checkpoint E1 (real runs)
   Tap each gate and sign repeatedly under both motion settings. Only a fresh
   backdrop gesture, close or Back dismisses a blocked entrance.
   [Req 15-N] Abandon in prep, confirm, then choose Home on the summary.
-  Check the refreshed balances, daily usage, spawn and restored start action.
+  Check the refreshed balances, spawn and restored start action.
   [Req 15-F/G] Switching via Classic cancels the walk. Journey and public preview never start runs.
   Test: PLAYWRIGHT_SPEC=home-field-playable.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e1/raw/screenshots/{mobile,desktop}-{clean,walk,resume,return}.png
@@ -494,7 +493,7 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - [Req 15-B] Walkable green field with selected mushroom chibi at lower-middle spawn
     - [Req 15-B] Arena entrance (top-right of field) with localized signpost text
     - [Req 15-B] Journey entrance (top-left of field) marked as under construction
-    - Bottom panel with Squad (fighter and level), Wallet (balances) and the Arena button with daily usage and limit or unlimited status.
+    - Bottom panel with Squad (fighter and level), Wallet (balances) and the Arena button without a daily quota.
     - Top right holds Notifications and Menu. Return focus to the visible bell when Notifications closes.
     - Menu shows Journal, Friends, Leaderboard, Shop, Library and Recipes, with Settings, language and Classic below. Journal → Overview shows statistics and run status.
     - A selected fighter sees movement guidance until the first move. Tap the pearl below Thalla. Keep the gate captions separate at 125% and omit the first-pick prompt.
@@ -504,7 +503,7 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - Arena entrance art reflects state:
       - active run exists → Arena CTA reads "Continue Arena" / "Продолжить"
       - no active run → "Enter Arena" / "Войти на арену"
-      - [Req 15-D] daily limit reached → desaturated arch + lock icon + "Daily limit reached"
+      - [Req 15-D] prior starts leave the gate available without a quota indicator
       - [Req 15-E] no active mushroom → desaturated + "?" + "Choose a mushroom"
     - Journey entrance marked “Путешествие · Скоро” / “Journey · Soon”
     - History via Journal, friends and leaderboard via Menu
@@ -518,7 +517,7 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - [Req 15-J] Change language in the menu without replacing the scene or moving the hero.
   Expected:
     - [Req 1-G] Only one active run allowed; Arena CTA toggles between start/resume
-    - [Req 1-H] Rejected if daily limit (10) reached
+    - [Req 1-H] Prior starts do not limit play
     - [Req 15-C] startGameRun('solo') called on activation, navigates to prep screen
     - [Req 15-N] After a run resolves, the user returns here, not the legacy dashboard
   Fallback:
@@ -536,7 +535,6 @@ Step 1a (fallback): Legacy Home Dashboard
     - Active mushroom portrait + level
     - "Начать Игру" / "Start Game" button
     - Spore count
-    - Battle limit (X / 10)
     - Recent game run history (up to 5) — one row per run, not per battle [Req 1-A]
       Each row: player mushroom portrait, run outcome (Победа / Поражение /
       Прерван), record string ({wins}П · {losses}Пр · {rounds} р.), date.
@@ -551,7 +549,7 @@ Step 1a (fallback): Legacy Home Dashboard
   Action: Click "Start Game"
   Expected:
     - [Req 1-G] Only one active run allowed; button disabled if run exists
-    - [Req 1-H] Rejected if daily limit (10) reached
+    - [Req 1-H] Prior starts do not limit play
     - startNewGameRun('solo') called
     - Navigate to prep screen
   Skin picker expected:

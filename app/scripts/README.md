@@ -167,7 +167,7 @@ the house to open Journal or use Decorate to edit. Close the tab to exit.
 
 `--check` runs headlessly. It checks RU/EN, rotation, 125% text, motion
 preferences, both entrances, Journal, the editor, the walk back and solo
-start/resume. A final simulated daily limit checks the locked entrance.
+start/resume. Prior starts do not lock the entrance.
 Each run prints a fresh directory under
 `.agent/tasks/field-2/raw/`. It contains `start.png`, screenshot diagnostics
 and `manifest.json` with the Git revision, placements, Phaser frame geometry

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  getBootstrap,
   createRunChallenge,
   startGameRun,
   selectActiveMushroom,
@@ -14,6 +15,8 @@ import {
   addFriendByCode
 } from '../../app/server/services/game-service.js';
 import { STARTING_LIVES, ROUND_INCOME, CHALLENGE_WINNER_BONUS, MAX_ROUNDS_PER_RUN } from '../../app/server/game-data.js';
+import { dayKey } from '../../app/server/lib/utils.js';
+import { query } from '../../app/server/db.js';
 import { freshDb, createPlayer, saveSetup, seedRunLoadout } from './helpers.js';
 
 const loadout = [
@@ -381,4 +384,21 @@ test('[Req 8-D] challenge ends when one player hits STARTING_LIVES losses', asyn
   const { getActiveGameRun } = await import('../../app/server/services/game-service.js');
   assert.equal(await getActiveGameRun(playerA), null);
   assert.equal(await getActiveGameRun(playerB), null);
+});
+
+test('[Req 1-H] challenges remain available when both friends have passed ten starts', async () => {
+  await freshDb();
+  const { playerA, playerB } = await setupTwoFriends();
+  for (const id of [playerA, playerB]) {
+    await query('INSERT INTO daily_rate_limits (player_id, day_key, battle_starts) VALUES ($1, $2, $3)',
+      [id, dayKey(new Date()), 25]);
+  }
+  const invite = await createRunChallenge(playerA, playerB);
+  const run = await acceptFriendChallenge(invite.id, playerB);
+  for (const id of [playerA, playerB]) {
+    const state = await getBootstrap(id);
+    assert.equal(state.battleLimit.unlimited, true);
+    assert.equal(state.battleLimit.used, 26);
+    assert.ok(state.activeGameRuns.some(active => active.id === run.id));
+  }
 });

@@ -282,7 +282,7 @@ test('bootstrap has null activeGameRun when no run is active', async () => {
   assert.equal(bootstrap.activeGameRun, null);
 });
 
-test('[Req 1-H] daily limit counts game runs started', async () => {
+test('[Req 1-H] solo starts stay unlimited beyond ten and preserve usage', async () => {
   await freshDb();
   const session = await createPlayer();
   await saveSetup(session.player.id, 'thalla', loadout);
@@ -292,8 +292,11 @@ test('[Req 1-H] daily limit counts game runs started', async () => {
     await abandonGameRun(session.player.id, run.id);
   }
 
-  await assert.rejects(
-    () => startGameRun(session.player.id, 'solo'),
-    /Daily battle limit reached/
-  );
+  const next = await startGameRun(session.player.id, 'solo');
+  const bootstrap = await getBootstrap(session.player.id);
+  assert.equal(bootstrap.activeGameRun.id, next.id);
+  assert.equal(bootstrap.battleLimit.used, 11);
+  assert.equal(bootstrap.battleLimit.limit, null);
+  assert.equal(bootstrap.battleLimit.unlimited, true);
+  await assert.rejects(startGameRun(session.player.id, 'solo'), /active game run/);
 });

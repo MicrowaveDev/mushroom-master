@@ -232,30 +232,18 @@ test('clicking the active mushroom on home does not re-save or flash routes', as
   expect(activeCharacterWrites).toBe(0);
 });
 
-// --- Req 1-H: Daily battle limit ---
-
-test('[Req 1-H] daily battle limit rejects game start after 10 runs', async ({ request }) => {
+test('[Req 1-H] API allows an eleventh start and reports no daily cap', async ({ request }) => {
   await resetDevDb(request);
   const player = await createSession(request, { telegramId: 1003, username: 'limit_player', name: 'Limit Player' });
   await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
-
-  // Need a ghost opponent for battles to resolve
-  const ghost = await createSession(request, { telegramId: 1004, username: 'limit_ghost', name: 'Limit Ghost' });
-  await api(request, ghost.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'kirt' });
-
-  // Start and abandon 10 runs to exhaust daily limit
   for (let i = 0; i < 10; i++) {
     const run = await api(request, player.sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
     await api(request, player.sessionKey, `/api/game-run/${run.id}/abandon`, 'POST', {});
   }
-
-  // 11th start should be rejected
-  try {
-    await api(request, player.sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
-    expect(true).toBe(false); // should not reach here
-  } catch (err) {
-    expect(err.message).toMatch(/limit|лимит/i);
-  }
+  const next = await api(request, player.sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
+  const state = await api(request, player.sessionKey, '/api/bootstrap');
+  expect(state.activeGameRun.id).toBe(next.id);
+  expect(state.battleLimit).toMatchObject({ used: 11, limit: null, unlimited: true });
 });
 
 // --- Req 4-L: Non-empty bag cannot be sold ---

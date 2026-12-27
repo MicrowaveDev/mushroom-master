@@ -95,6 +95,11 @@ const gameServicePort = createMushroomGameServicePort({
   isAssetGachaEnabled
 });
 
-export const {
-  getBootstrap
-} = gameServicePort;
+export async function getBootstrap(playerId) {
+  const state = await gameServicePort.getBootstrap(playerId);
+  // Expose an explicit, JSON-safe policy while retaining historical usage.
+  if (state.battleLimit.limit === Number.POSITIVE_INFINITY) {
+    state.battleLimit = { ...state.battleLimit, limit: null, unlimited: true };
+  }
+  return state;
+}

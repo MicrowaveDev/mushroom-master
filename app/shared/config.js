@@ -28,7 +28,8 @@ export const SHOP_REFRESH_EXPENSIVE_COST = 2;
 export const MAX_ROUNDS_PER_RUN = 9;
 export const STARTING_LIVES = 5;
 export const ROUND_INCOME = [5, 5, 5, 6, 6, 7, 7, 8, 8];
-export const DAILY_BATTLE_LIMIT = 10;
+// Shared gameplay ports compare usage to a numeric ceiling. Mushroom has no daily cap.
+export const DAILY_BATTLE_LIMIT = Number.POSITIVE_INFINITY;
 
 // --- Combat ---
 export const MAX_STUN_CHANCE = 35;
