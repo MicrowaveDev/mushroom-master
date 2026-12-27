@@ -1,6 +1,6 @@
 import { FriendsScreen as CoreFriendsScreen } from '@microwavedev/backpack-game-core/vue/pages';
 import { createMushroomGameApiClient } from '../api.js';
-import { awaitingResponse, isPendingChallenge } from '../composables/useSocial.js';
+import { awaitingResponse, checkIncoming, isPendingChallenge } from '../composables/useSocial.js';
 import { buildFriendInviteLink, shareTelegramText } from '../helpers/telegram-links.js';
 
 async function copyText(text) {
@@ -22,10 +22,17 @@ export const FriendsScreen = {
   components: { CoreFriendsScreen },
   props: ['state', 't', 'busy', 'canChallenge', 'inbox'],
   emits: ['add-friend', 'challenge-friend', 'accept-challenge', 'decline-challenge'],
-  data: () => ({ directInbox: null, timer: null }),
-  mounted() {
-    // FieldCommunity already refreshes its own inbox.
-    if (!this.inbox) this.refreshInvitations();
+  data: () => ({ directInbox: null, inboxFailed: false, timer: null }),
+  watch: {
+    // A direct link can resolve after mount or change without leaving Friends.
+    'challenge.id': {
+      immediate: true,
+      handler() {
+        if (this.inbox) return; // FieldCommunity refreshes its own inbox.
+        this.directInbox = null;
+        this.refreshInvitations();
+      }
+    }
   },
   beforeUnmount() {
     clearTimeout(this.timer);
@@ -72,17 +79,24 @@ export const FriendsScreen = {
         !this.directInbox.invitations.some(item => item.opponentId === friend.id);
     },
     async refreshInvitations() {
+      clearTimeout(this.timer);
+      this.inboxFailed = false;
       const { sessionKey, challenge, challengeSent } = this.state;
       try {
         const inbox = await createMushroomGameApiClient(sessionKey).getRoute('friendChallenges');
         if (this.disposed || this.state.sessionKey !== sessionKey || this.state.challengeRequest) return;
+        if (challenge !== this.state.challenge) return;
         this.directInbox = inbox;
-        const closed = item => !isPendingChallenge(item) || !inbox.invitations.some(i => i.id === item.id);
-        if (challenge && challenge === this.state.challenge && closed(challenge)) this.state.challenge = null;
-        if (challengeSent && challengeSent === this.state.challengeSent && closed(challengeSent)) this.state.challengeSent = null;
+        if (challenge) this.state.challenge = checkIncoming(challenge, inbox);
+        if (challengeSent && challengeSent === this.state.challengeSent &&
+            (!isPendingChallenge(challengeSent) || !inbox.invitations.some(i => i.id === challengeSent.id))) {
+          this.state.challengeSent = null;
+        }
       } catch {
-        // Keep the last snapshot. Sends also recheck the inbox before posting.
+        // Keep the last snapshot. Acceptance always rechecks before posting.
+        this.inboxFailed = true;
       } finally {
+        clearTimeout(this.timer);
         if (!this.disposed) this.timer = setTimeout(() => this.refreshInvitations(), 8000);
       }
     },
@@ -103,10 +117,22 @@ export const FriendsScreen = {
       <p role="alert">{{ t.fieldLoadFailed }}</p>
       <button class="primary" @click="$emit('accept-challenge')">{{ t.resumeRun }}</button>
     </div>
+    <article v-if="!inbox && challenge && !directInbox" class="panel">
+      <template v-if="inboxFailed">
+        <p role="alert">{{ t.fieldLoadFailed }}</p>
+        <button class="primary" @click="refreshInvitations">{{ t.fieldReload }}</button>
+      </template>
+      <p v-else role="status">{{ t.loading }}</p>
+    </article>
+    <article v-else-if="!inbox && challenge?.blocked" class="panel">
+      <h3>{{ t.challengeSection }}</h3>
+      <p role="status">{{ t.fieldBusy }}</p>
+      <button class="secondary" :disabled="!!state.challengeRequest" @click="$emit('decline-challenge')">{{ t.declineChallenge }}</button>
+    </article>
     <core-friends-screen :busy="busy || Boolean(state.challengeRetryRunId)" :can-challenge="canInvite"
       :profile="profile"
       :friends="friends"
-      :challenge="inbox ? null : challenge"
+      :challenge="inbox || !directInbox || challenge?.blocked ? null : challenge"
       :labels="labels"
       :build-invite-link="buildInviteLink"
       :copy-text="copyText"

@@ -12,6 +12,13 @@ export function isPendingChallenge(challenge) {
     (!challenge.expiresAt || Date.parse(challenge.expiresAt) > Date.now());
 }
 
+// Busy invitations can still be declined. Closed or expired ones have no actions.
+export function checkIncoming(challenge, inbox) {
+  const item = inbox.invitations.find(i => i.id === challenge.id && i.incoming);
+  if (!item || !isPendingChallenge(challenge)) return null;
+  return { ...challenge, blocked: Boolean(inbox.active || item.busy) };
+}
+
 export function awaitingResponse(state, friendId) {
   return (state.challenge?.challengerPlayerId === friendId && isPendingChallenge(state.challenge)) ||
     (state.challengeSent?.inviteePlayerId === friendId && isPendingChallenge(state.challengeSent));
@@ -116,6 +123,16 @@ export function useSocial(state, goTo) {
     if (!challengeRetryRunId && !canAnswer()) return;
     return writeChallenge(async current => {
       const api = gameApi();
+      if (!challengeRetryRunId) {
+        // Either player could have started a solo run since the last inbox poll.
+        const inbox = await api.getRoute('friendChallenges');
+        if (!current()) return;
+        const checked = checkIncoming(challenge, inbox);
+        if (!checked || checked.blocked) {
+          state.challenge = checked;
+          return;
+        }
+      }
       const runId = challengeRetryRunId ||
         (await api.postRoute('friendChallengeAccept', { challengeId: challenge.id }, {})).id;
       if (!current()) return;

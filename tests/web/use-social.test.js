@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { useSocial } from '../../web/src/composables/useSocial.js';
 
+function incoming(id, busy = false) {
+  return { id, incoming: true, busy };
+}
+
 function jsonResponse(payload) {
   return {
     ok: true,
@@ -49,7 +53,7 @@ test('useSocial routes social and wiki calls through the shared route client', a
   globalThis.fetch = async (url, init) => {
     calls.push({ url, init });
     const inbox = url === '/api/friends/challenges' && init.method === 'GET';
-    return jsonResponse({ success: true, data: inbox ? { invitations: [] } : routes[url] });
+    return jsonResponse({ success: true, data: inbox ? { invitations: state.challenge ? [incoming('challenge_1')] : [] } : routes[url] });
   };
 
   try {
@@ -97,6 +101,7 @@ test('useSocial routes social and wiki calls through the shared route client', a
     '/api/friends/challenges',
     '/api/friends/challenges',
     '/api/friends/challenges/challenge_1',
+    '/api/friends/challenges',
     '/api/friends/challenges/challenge_1/accept',
     '/api/bootstrap',
     '/api/friends/challenges/challenge_1/decline',
@@ -108,16 +113,22 @@ test('useSocial routes social and wiki calls through the shared route client', a
   assert.equal(calls[1].init.method, 'GET');
   assert.equal(calls[2].init.body, JSON.stringify({ friendPlayerId: 'friend_1' }));
   assert.equal(calls[3].init.method, 'GET');
-  assert.equal(calls[4].init.body, JSON.stringify({}));
+  assert.equal(calls[4].init.method, 'GET');
+  assert.equal(calls[5].init.body, JSON.stringify({}));
 });
 
 test('accept retries only bootstrap after a mismatch and ignores a second tap', async (t) => {
   const state = { challenge: { id: 'invite', status: 'pending' }, screen: 'friends' };
   const social = useSocial(state, assert.fail);
+  let checks = 0;
   let accepts = 0;
   let loads = 0;
   let resumed = 0;
   t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url === '/api/friends/challenges') {
+      checks++;
+      return jsonResponse({ success: true, data: { invitations: [incoming('invite')] } });
+    }
     const data = url === '/api/bootstrap'
       ? { activeGameRun: { id: ++loads === 1 ? 'other' : 'shared' } }
       : { id: ++accepts === 1 ? 'shared' : 'duplicate' };
@@ -134,19 +145,30 @@ test('accept retries only bootstrap after a mismatch and ignores a second tap', 
   await social.declineChallenge();
   await social.acceptChallenge(actions);
   assert.equal(state.challenge, null);
-  assert.deepEqual([accepts, loads, resumed, state.error], [1, 2, 1, '']);
+  assert.deepEqual([checks, accepts, loads, resumed, state.error], [1, 1, 2, 1, '']);
 });
 
 test('accept ignores a late response after leaving the invitation or changing accounts', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => jsonResponse({ success: true, data: { id: 'shared' } }));
-  for (const change of [{ screen: 'home' }, { sessionKey: 'other' }, { challenge: null }]) {
-    const challenge = { id: 'invite', status: 'pending' };
-    const state = { challenge, screen: 'friends', sessionKey: 'self', error: '' };
-    const pending = useSocial(state, assert.fail).acceptChallenge({ syncChallenge: assert.fail, resumeChallenge: assert.fail });
-    Object.assign(state, change);
-    await pending;
-    assert.equal(state.error, '');
-    assert.equal(challenge.gameRunId, undefined);
+  let onRequest;
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    onRequest(init.method);
+    const data = init.method === 'GET' ? { invitations: [incoming('invite')] } : { id: 'shared' };
+    return jsonResponse({ success: true, data });
+  });
+  for (const stage of ['GET', 'POST']) {
+    for (const change of [{ screen: 'home' }, { sessionKey: 'other' }, { challenge: null }]) {
+      const challenge = { id: 'invite', status: 'pending' };
+      const state = { challenge, screen: 'friends', sessionKey: 'self', error: '' };
+      const requests = [];
+      onRequest = method => {
+        requests.push(method);
+        if (method === stage) Object.assign(state, change);
+      };
+      await useSocial(state, assert.fail).acceptChallenge({ syncChallenge: assert.fail, resumeChallenge: assert.fail });
+      assert.deepEqual(requests, stage === 'GET' ? ['GET'] : ['GET', 'POST']);
+      assert.equal(state.error, '');
+      assert.equal(challenge.gameRunId, undefined);
+    }
   }
 });
 
@@ -226,6 +248,9 @@ test('[Req 8-A] accepting and declining the same invitation are mutually exclusi
   const calls = [];
   t.mock.method(globalThis, 'fetch', async url => {
     calls.push(url);
+    if (url === '/api/friends/challenges') {
+      return jsonResponse({ success: true, data: { invitations: [incoming('id')] } });
+    }
     const data = url === '/api/bootstrap' ? { activeGameRun: { id: 'run' } } : { id: 'run' };
     return jsonResponse({ success: true, data });
   });
@@ -236,7 +261,7 @@ test('[Req 8-A] accepting and declining the same invitation are mutually exclusi
     calls.length = 0;
     const pending = accept ? social.acceptChallenge(actions) : social.declineChallenge();
     await Promise.all([pending, social.declineChallenge(), social.acceptChallenge(actions)]);
-    assert.deepEqual(calls, accept ? ['/api/friends/challenges/id/accept', '/api/bootstrap'] : ['/api/friends/challenges/id/decline']);
+    assert.deepEqual(calls, accept ? ['/api/friends/challenges', '/api/friends/challenges/id/accept', '/api/bootstrap'] : ['/api/friends/challenges/id/decline']);
     assert.equal(state.challenge, null);
   }
 });
@@ -271,4 +296,35 @@ test('[Req 8-F] a link expiring while open cannot be accepted or declined', asyn
     assert.equal(state.challenge, null);
   }
   assert.equal(requests, 0);
+});
+
+test('[Req 1-G, 8-F] recheck both players on accept and keep only a pending decline', async t => {
+  let inbox;
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    calls.push([init.method, url]);
+    return jsonResponse({ success: true, data: inbox });
+  });
+  for (const [active, busy] of [[true, false], [false, true], [true, true]]) {
+    inbox = { active, invitations: [incoming('invite', busy)] };
+    const state = { challenge: { id: 'invite', status: 'pending' } };
+    const social = useSocial(state, assert.fail);
+    calls.length = 0;
+    await social.acceptChallenge({});
+    assert.equal(state.challenge.blocked, true);
+    await social.declineChallenge();
+    assert.deepEqual(calls, [
+      ['GET', '/api/friends/challenges'],
+      ['POST', '/api/friends/challenges/invite/decline']
+    ]);
+    assert.equal(state.challenge, null);
+  }
+  for (const invitations of [[], [incoming('other')], [{ id: 'invite', incoming: false }]]) {
+    inbox = { invitations };
+    const state = { challenge: { id: 'invite', status: 'pending' } };
+    calls.length = 0;
+    await useSocial(state, assert.fail).acceptChallenge({});
+    assert.equal(state.challenge, null);
+    assert.deepEqual(calls, [['GET', '/api/friends/challenges']]);
+  }
 });

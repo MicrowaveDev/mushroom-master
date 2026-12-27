@@ -415,6 +415,53 @@ for (const pilot of [false, true]) {
       expect(current.player.coins).toBe(activeGameRun.player.coins);
     });
 
+    test('[Req 1-G, 8-A] busy player on an invitation link can decline but not accept', async ({ page, request }) => {
+      const sender = await player(request, 9719, 'birch');
+      const receiver = await player(request, 9720, 'cedar');
+      const { player: profile } = await receiver.call('/api/bootstrap');
+      await sender.call('/api/friends/add-by-code', 'POST', { friendCode: profile.friendCode });
+      await login(page, receiver, pilot);
+      const posts = [];
+      page.on('request', req => {
+        const path = new URL(req.url()).pathname;
+        if (req.method() === 'POST' && path.startsWith('/api/friends/challenges')) posts.push(path);
+      });
+      const accept = page.getByRole('button', { name: /принять вызов|accept challenge/i });
+      const decline = page.getByRole('button', { name: /отклонить|decline/i });
+      const busy = page.getByText(/закончить текущую игру|finish their current game/i);
+      for (const owner of [receiver, sender]) {
+        const invite = await sender.call('/api/friends/challenges', 'POST', { friendPlayerId: receiver.player.id });
+        const link = '/friends/' + invite.id;
+        const path = '/api/friends/challenges/' + invite.id;
+        if (owner === sender) {
+          await page.goto(link);
+          await expect(accept).toBeEnabled();
+        }
+        const run = await owner.call('/api/game-run/start', 'POST', { mode: 'solo' });
+        if (owner === receiver) await page.goto(link);
+        else await accept.tap(); // The previous snapshot still showed both players as free.
+        await expect(busy).toBeVisible();
+        await expect(accept).toHaveCount(0);
+        await expect(decline).toBeEnabled();
+        await expect(page).toHaveURL(link);
+        await assertNoHorizontalOverflow(page);
+        await captureScreenshot(page, 'tmp/port-invites', mode + (owner === sender ? '-sender' : '-receiver') + '-busy.png', {
+          fullPage: false, description: 'Pending direct invitation, one player has an active solo run'
+        });
+        expect((await receiver.call(path)).status).toBe('pending');
+        await decline.tap();
+        await expect(decline).toHaveCount(0);
+        await page.reload();
+        await expect(page.locator('.friend-roster-entry')).toBeVisible();
+        await expect(accept).toHaveCount(0);
+        await expect(decline).toHaveCount(0);
+        expect((await receiver.call(path)).status).toBe('declined');
+        expect(posts.splice(0)).toEqual([path + '/decline']);
+        expect((await owner.call('/api/bootstrap')).activeGameRun.id).toBe(run.id);
+        await owner.call('/api/game-run/' + run.id + '/abandon', 'POST', {});
+      }
+    });
+
     test('[Req 8-A, 15-B, 15-J] profile share and incoming challenge links', async ({ page, request, browser, baseURL }) => {
       const sender = await player(request, 9703, 'pine');
       const receiver = await player(request, 9704, 'birch');
