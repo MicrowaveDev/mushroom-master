@@ -1059,7 +1059,7 @@ dialog.arena-panel:has(.arena-backpacks) {
   box-shadow: none;
   background: radial-gradient(ellipse, #200e1ad9, #24121e75 42%, transparent 72%);
 }
-.arena-result .round-sheet[data-tone=loss] h2::after { background-image: url(./woodland/drooping-cap.svg); }
+.arena-result .round-sheet[data-tone=loss] h2::after { background-image: url(./woodland/fallen-mushroom.svg); }
 .arena-result .round-sheet[data-tone=draw] h2::after { background-image: url(./woodland/grey-caps.svg); }
 .arena-result .round-sheet > header button {
   display: grid;
