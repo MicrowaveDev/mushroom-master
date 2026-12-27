@@ -10,6 +10,7 @@ Open the profile using the game ID and compare it with the current game portrait
 | Кирт | [kirt](kirt.json) | [Game portrait](../../../web/public/portraits/kirt/default.png) |
 | Морра | [morra](morra.json) · [Owner brief](../../../docs/characters/morra.md) | [Game portrait](../../../web/public/portraits/morra/default.png) |
 | Даламар | [dalamar](dalamar.json) | [Game portrait](../../../web/public/portraits/dalamar/default.png) |
+| Корвен · Library | [corven](corven.json) · [Owner brief](../../../docs/characters/corven.md) · [Reference](../../../docs/characters/corven-reference.png) | [Library portrait](../../../web/public/portraits/corven/default.png) |
 
 - `identity` describes the game character’s visible features. Record owner corrections here and keep the [design requirements](../../../docs/design-requirements.md) consistent. Preserve differences between the game portrait and lore where the field contract calls for them.
 - `chibi` describes how to simplify or animate that character. General proportions and rendering rules live in [the common style](../home-field/home-field-style-anchor.json).

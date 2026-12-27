@@ -898,7 +898,7 @@ integration commit.
   resolution, death and step-cap end conditions, and result/event shaping.
 - `mushroom-master` owns Mushroom combat identity and product hooks:
   combatant derivation from snapshots/catalog data, active/passive abilities,
-  Kirt and Morga special ordering, artifact attribution, lore `effectTags`,
+  Kirt and Morra special ordering, artifact attribution, lore `effectTags`,
   narration labels, `STEP_CAP`, `MAX_STUN_CHANCE`, and seeded RNG creation.
 - Existing `simulateBattle(snapshot, seed)` remains the public Mushroom
   service API, so `run-service.js`, `game-service.js`, and current tests do not

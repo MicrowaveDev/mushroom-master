@@ -63,6 +63,13 @@ test('wiki pages and local ai lab route are available in non-production', async 
   assert.ok(wikiHome.glossary.length >= 1);
   assert.ok(wikiHome.glossary.find((entry) => entry.slug === 'spore'));
 
+  const corven = await getWikiEntry('characters', 'corven', 0);
+  assert.equal(wikiHome.characters.find(entry => entry.slug === 'corven')?.imagePath, '/portraits/corven/default.png');
+  assert.match(corven.markdown, /Чёрный Реквием/);
+  assert.match(corven.markdown, /Эхо Пепла/);
+  assert.ok(corven.sections.every(section => !section.locked));
+  assert.ok(corven.relatedEntries.some(entry => entry.slug === 'morra'));
+
   const wikiEntry = await getWikiEntry('characters', 'thalla');
   assert.match(wikiEntry.markdown, /Тхалла/);
   assert.equal(typeof wikiEntry.html, 'string');

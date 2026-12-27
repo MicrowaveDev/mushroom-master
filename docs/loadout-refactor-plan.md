@@ -47,7 +47,7 @@ The current loadout system has accumulated significant technical debt from overl
 | # | Symptom | Root cause |
 |---|---------|------------|
 | 1 | Player loses all 5 rounds with a 2-item starter against synergistic ghosts | Starter loadout was manually set, didn't use bot's affinity weighting. Fixed in [balance.md #1](./balance.md). |
-| 2 | Thalla always fights Morga (or Thalla vs Thalla) | Ghost snapshot lookup didn't filter by target mushroom; random RNG streaks. Fixed with round-robin. |
+| 2 | Thalla always fights Morra (or Thalla vs Thalla) | Ghost snapshot lookup didn't filter by target mushroom; random RNG streaks. Fixed with round-robin. |
 | 3 | Battle ends at "step 12" with both sides alive | `STEP_CAP = 12` too low; replay log said "X wins" without explaining step-cap tiebreak. Fixed by raising to 120 + endReason. |
 | 4 | "Loadout exceeds 5-coin budget" error in round 2+ | `saveArtifactLoadout` used fixed `MAX_ARTIFACT_COINS` regardless of accumulated round income. Fixed with round-scaled budget. |
 | 5 | Items placed in bag rows → "Artifact placement is out of bounds" | Bags modeled client-side as grid expansion, but server validated against `INVENTORY_ROWS`. Fixed by unifying bag model. |

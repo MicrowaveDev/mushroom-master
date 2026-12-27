@@ -320,7 +320,7 @@ bullet below):
 - Hookable battle simulation is extracted: deterministic step iteration, action
   ordering, action/skip event sequencing, HP/stun/damage resolution, death and
   step-cap ending, and result shaping now live in `backpack-game-core`.
-  Mushroom combatant derivation, active/passive ability hooks, Kirt/Morga
+  Mushroom combatant derivation, active/passive ability hooks, Kirt/Morra
   ordering hooks, artifact attribution, lore `effectTags`, narration labels,
   constants, seeded RNG creation, persistence, rewards, and rating stay local.
 - Provider-driven loadout validation is extracted: flat-grid bounds and
@@ -5080,7 +5080,7 @@ stayed local.
 - Mushroom owns all product hooks:
   - snapshot-to-combatant derivation from Mushroom catalog data,
   - active and passive ability behavior,
-  - Kirt and Morga ordering hooks,
+  - Kirt and Morra ordering hooks,
   - artifact attribution and lore `effectTags`,
   - narration labels,
   - `STEP_CAP`, `MAX_STUN_CHANCE`, and seeded RNG creation.
