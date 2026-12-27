@@ -13,6 +13,15 @@ async function installSession(page, sessionKey) {
   }, sessionKey);
 }
 
+async function openWallet(page) {
+  // The Classic footer moves as the initial ranking and fonts load.
+  await expect(page.locator('.home-leaderboard-row--self')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const buy = page.locator('.home-wallet-buy');
+  await buy.click();
+  await expect(buy).toHaveAttribute('aria-expanded', 'true');
+}
+
 async function grantWallet(request, playerId, amount) {
   const response = await request.post('/api/admin/support/actions/wallet-grant', {
     headers: supportHeaders,
@@ -132,8 +141,7 @@ test('[Req 4-Z] wallet shop lists bundles, opens external checkout, and shows fa
   });
 
   await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
-  await page.locator('.home-wallet-buy').click();
+  await openWallet(page);
   await expect(page.locator('.home-wallet-shop')).toBeVisible();
   await expect(page.locator('.home-wallet-bundle')).toHaveCount(9);
   await expect(page.locator('.home-wallet-links a[href="https://support.example/pay"]')).toBeVisible();
@@ -179,8 +187,7 @@ test('[Req 4-Z] Telegram invoice completion refreshes the wallet balance', async
   });
 
   await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
-  await page.locator('.home-wallet-buy').click();
+  await openWallet(page);
   await expect(page.locator('.home-wallet-bundle')).toHaveCount(3);
   await page.locator('.home-wallet-bundle', { hasText: 'Telegram Stars' }).first().click();
   await expect(page.locator('.home-wallet-shop-status')).toHaveText(/Checkout opened/i);
