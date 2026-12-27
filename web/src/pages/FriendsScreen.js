@@ -112,19 +112,19 @@ export const FriendsScreen = {
     }
   },
   template: `
-    <p v-if="!inbox && state.challengeSent" class="panel" role="status">{{ t.fieldSent }}</p>
-    <div v-if="!inbox && state.challengeRetryRunId" class="panel">
+    <p v-if="!inbox && state.challengeSent" class="panel direct-invite" role="status">{{ t.fieldSent }}</p>
+    <div v-if="!inbox && state.challengeRetryRunId" class="panel direct-invite">
       <p role="alert">{{ t.fieldLoadFailed }}</p>
       <button class="primary" @click="$emit('accept-challenge')">{{ t.resumeRun }}</button>
     </div>
-    <article v-if="!inbox && challenge && !directInbox" class="panel">
+    <article v-if="!inbox && challenge && !directInbox" class="panel direct-invite">
       <template v-if="inboxFailed">
         <p role="alert">{{ t.fieldLoadFailed }}</p>
         <button class="primary" @click="refreshInvitations">{{ t.fieldReload }}</button>
       </template>
       <p v-else role="status">{{ t.loading }}</p>
     </article>
-    <article v-else-if="!inbox && challenge?.blocked" class="panel">
+    <article v-else-if="!inbox && challenge?.blocked" class="panel direct-invite">
       <h3>{{ t.challengeSection }}</h3>
       <p role="status">{{ t.fieldBusy }}</p>
       <button class="secondary" :disabled="!!state.challengeRequest" @click="$emit('decline-challenge')">{{ t.declineChallenge }}</button>

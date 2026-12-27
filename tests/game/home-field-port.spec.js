@@ -443,6 +443,7 @@ for (const pilot of [false, true]) {
         await expect(busy).toBeVisible();
         await expect(accept).toHaveCount(0);
         await expect(decline).toBeEnabled();
+        expect((await decline.boundingBox()).height).toBeGreaterThanOrEqual(44);
         await expect(page).toHaveURL(link);
         await assertNoHorizontalOverflow(page);
         await captureScreenshot(page, 'tmp/port-invites', mode + (owner === sender ? '-sender' : '-receiver') + '-busy.png', {
@@ -460,6 +461,15 @@ for (const pilot of [false, true]) {
         expect((await owner.call('/api/bootstrap')).activeGameRun.id).toBe(run.id);
         await owner.call('/api/game-run/' + run.id + '/abandon', 'POST', {});
       }
+
+      // Another device declines after the page opens, before the next refresh.
+      const last = await sender.call('/api/friends/challenges', 'POST', { friendPlayerId: receiver.player.id });
+      await page.goto('/friends/' + last.id);
+      await expect(decline).toBeEnabled();
+      await receiver.call('/api/friends/challenges/' + last.id + '/decline', 'POST', {});
+      await decline.tap();
+      await expect(decline).toHaveCount(0);
+      expect(posts).toEqual([]);
     });
 
     test('[Req 8-A, 15-B, 15-J] profile share and incoming challenge links', async ({ page, request, browser, baseURL }) => {

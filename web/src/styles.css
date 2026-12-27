@@ -89,3 +89,6 @@
 /* Keep the friend's name visible without advertising an unavailable action. */
 .friend-roster-entry:disabled { cursor: default; }
 .friend-roster-entry:disabled span { display: none; }
+
+.direct-invite { margin-block-end: 12px; }
+.direct-invite button { min-height: 44px; }
