@@ -98,6 +98,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   }
 
   function clearSessionState() {
+    state.entryFighter = null;
     bootstrapRevision++;
     if (ownsSession(state.sessionKey)) authStorage.removeItem('sessionKey');
     state.bootstrapFailed = false;
@@ -245,6 +246,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
 
   async function refreshBootstrap() {
     const key = state.sessionKey;
+    state.entryFighter = null;
     const revision = ++bootstrapRevision;
     walletRevision++;
     const current = () => revision === bootstrapRevision && ownsSession(key);
@@ -266,6 +268,11 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
       const bootstrap = await gameApi(key).getRoute('bootstrap');
       if (!current()) return false;
       applyBootstrapData(bootstrap);
+      // Only this revision's accepted profile may appear during the remaining reads.
+      const id = bootstrap.activeCharacterId ?? bootstrap.activeMushroomId ?? 'thalla';
+      if ((bootstrap.characters ?? bootstrap.mushrooms)?.some(hero => hero.id === id)) {
+        state.entryFighter = id;
+      }
       for (const name of ['friends', 'leaderboard', 'wikiHome']) {
         await loadHomeList(name, revision);
         if (!current()) return false;
@@ -344,6 +351,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     } finally {
       if (loadingTimer) clearTimeout(loadingTimer);
       if (current()) {
+        state.entryFighter = null;
         state.loading = false;
         state.showLoading = false;
       }
@@ -475,6 +483,7 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
   async function logout() {
     clearAuthPoll();
     const sessionKey = state.sessionKey;
+    state.entryFighter = null;
     bootstrapRevision++;
     state.bootstrapFailed = false;
     state.loading = state.showLoading = true;

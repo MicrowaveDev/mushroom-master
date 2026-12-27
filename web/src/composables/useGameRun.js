@@ -1,4 +1,5 @@
 import { getBackpackLoadoutRevision } from '@microwavedev/backpack-game-core/modules/loadout';
+import { authStorage } from './authStorage.js';
 import { mushroomBackpackRows } from './useBackpackInteraction.js';
 import { createMushroomGameApiClient } from '../api.js';
 import { getArtifactPrice } from '../artifacts/grid.js';
@@ -209,7 +210,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       const playerId = bootstrap?.player?.id;
       const { fieldHeroId } = options;
       const current = () => !fieldHeroId || (
-        state.sessionKey === sessionKey && localStorage.getItem('sessionKey') === sessionKey &&
+        state.sessionKey === sessionKey && authStorage.getItem('sessionKey') === sessionKey &&
         state.bootstrap === bootstrap && bootstrap.player?.id === playerId &&
         (bootstrap.activeCharacterId || bootstrap.activeMushroomId) === fieldHeroId
       );

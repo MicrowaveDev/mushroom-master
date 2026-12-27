@@ -61,6 +61,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 - **3-C.** Preset items are **free** — they do not cost coins from round income.
 - **3-D.** Preset items **never appear in shop rolls** or ghost loadouts (filtered by `starterOnly` flag).
 - **3-E.** Ghost opponents **also receive** their character's preset on top of bought items.
+- **3-F.** First selection shows six portraits in three columns and two rows, the preview chibi, name and a short combat trait. On wide screens place the chibi beside the choices. Arrow keys or taps preview without saving. A labelled dialog shows role, four base stats and both skills. Escape closes it and restores focus. Only explicit confirmation from either view saves and starts one solo run. Keep the preview on save failure. After a successful save, reconcile an uncertain start with the server. Resume a committed run, offer a read-only check if verification fails, or let the player retry the start without saving again once the server confirms no run. Warn about a still meadow only when the choice makes a difference.
 
 | Mushroom | Signature item | Existing item |
 |---|---|---|
@@ -326,6 +327,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 ## 12. Disconnection & Reconnection
 
 - **12-A.** If a player disconnects, they see a reconnection popup on return.
+  During session restoration show the clearing without a fighter until the current session’s profile is verified. Then use its active fighter or Thalla if unselected. Never delay navigation to show the transition. Respect reduced motion, preserve the requested destination and offer retry or logout on transport failure.
 - **12-B.** If combat completes while disconnected, the player is advanced to the result phase on reconnect.
 - **12-C.** Challenge runs with no ready/unready activity for `CHALLENGE_IDLE_TIMEOUT_MS` (5 minutes) are auto-abandoned by the server. Both players are notified via SSE.
 - **12-D.** Shop offer, loadout, and all run state are server-authoritative and survive page refreshes.

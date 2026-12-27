@@ -4,8 +4,8 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const folder = path.join(repoRoot, '.agent/tasks/home-field-h12/raw/frames');
-test.use({ hasTouch: true, viewport: { width: 375, height: 667 }, reducedMotion: 'reduce' });
+const folder = process.env.ENTRY_FRAMES || path.join(repoRoot, '.agent/tasks/home-field-h12/raw/frames');
+test.use({ hasTouch: true, viewport: { width: 375, height: 667 } });
 
 async function shot(page, name) {
   await assertImagesLoaded(page);
@@ -14,6 +14,7 @@ async function shot(page, name) {
 }
 
 test.beforeEach(async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await resetDevDb(request);
   await page.route('https://**', r => r.abort());
   await page.addInitScript(() => {
@@ -54,7 +55,7 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await expect(page.locator('.entry-pick')).toBeVisible();
   await shot(page, 'selection-insets');
   const confirm = page.getByTestId('squad-confirm');
-  await expect(page.locator('.squad-note')).toContainText('первый забег');
+  await expect(page.locator('.squad-actions .squad-note')).toBeEmpty();
   for (const id of ['lomie','axilin','kirt','morra','dalamar','thalla']) {
     await page.getByTestId('squad-'+id).tap();
     const portrait = page.locator('.pick-stage img');
@@ -70,7 +71,9 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   }
   expect(writes).toEqual([]);
   await page.getByTestId('squad-thalla').focus();
-  for (let i=0; i<6; i++) await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.pick-info')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(confirm).toBeFocused();
   await page.route('**/api/game-run/start', async r => {
     await expect(page.getByTestId('first-run-starting')).toHaveClass(/entry/);
@@ -174,7 +177,7 @@ test('[Req 15-A, 15-L] missing roster retry, unsupported first pick and forced r
   await shot(page,'empty');
   await page.locator('.entry-empty button').tap();
   await page.getByTestId('squad-kirt').tap();
-  await expect(page.locator('.squad-note')).toContainText('без анимации');
+  await expect(page.locator('.squad-actions .squad-note')).toContainText('без анимации');
   await page.getByTestId('squad-confirm').tap();
   await expect(page.getByTestId('prep-ready')).toBeAttached();
   await expect(page.locator('.workshop')).toBeVisible();
@@ -195,9 +198,17 @@ test('[Req 15-A, 15-L] a pending bootstrap never authorizes a first pick, includ
   await page.addInitScript(key => localStorage.setItem('sessionKey', key), sessionKey);
   const starts = [];
   page.on('request', r => { if (/active-character|game-run\/start/.test(r.url())) starts.push(r.url()); });
+  const stage = () => page.locator('.pick-stage').evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const scene = getComputedStyle(el.closest('.game-application'), '::before');
+    return { x: rect.x, bottom: rect.bottom, height: rect.height, background: scene.background };
+  });
   for (const returning of [false, true]) {
+    const prefix = returning ? 'morra' : 'thalla';
+    await page.setViewportSize(returning ? { width: 1280, height: 800 } : { width: 390, height: 844 });
+    let before;
     // The second navigation has a cached empty selection but a real active hero.
-    if (returning) await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+    if (returning) await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'morra' });
     let release;
     const hold = new Promise(resolve => { release = resolve; });
     await page.route('**/api/friends', async route => { await hold; await route.continue(); }, { times: 1 });
@@ -205,13 +216,68 @@ test('[Req 15-A, 15-L] a pending bootstrap never authorizes a first pick, includ
     await page.goto('/characters?field=1');
     await reached;
     try {
-      await expect(page.locator('.entry.route-loading-screen')).toHaveCount(1);
+      await expect(page.getByTestId('app-loading')).toBeVisible();
+      const hero = page.locator('.entry-bridge img');
+      await expect(hero).toHaveAttribute('data-fighter', returning ? 'morra' : 'thalla');
+      await expect(hero).toHaveCSS('animation-name', 'none');
+      await expect(hero).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.entry-bridge .panel')).toHaveCount(0);
+      await shot(page, 'bridge-' + prefix);
+      before = await stage();
       await expect(page.locator('.entry-pick, .onboarding-card, .character-card, canvas')).toHaveCount(0);
     } finally {
       release();
     }
     await expect(page.locator('.entry-pick')).toBeVisible();
     await expect(page.getByTestId('squad-confirm')).toHaveCount(1);
+    await shot(page, 'picked-' + prefix);
+    await expect(page.getByTestId('squad-confirm')).toBeInViewport({ ratio: 1 });
+    const after = await stage();
+    console.log(prefix, { before, after });
+    expect(after.background).toEqual(before.background);
+    for (const key of ['x', 'bottom', 'height']) expect(Math.abs(after[key] - before[key])).toBeLessThan(1);
   }
   expect(starts).toEqual([]);
+});
+
+test('[Req 12-A, 3-F] slow sign-in shows only the clearing until verification, then resumes the saved run', async ({ page, request }) => {
+  const { sessionKey } = await createSession(request, {});
+  await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'lomie' });
+  await api(request, sessionKey, '/api/settings', 'POST', { reducedMotion: true, lang: 'en' });
+  const run = await api(request, sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/api/auth/web', route => route.fulfill({ json: { success: true, data: { sessionKey } } }));
+  let verify, finish;
+  const profile = new Promise(resolve => { verify = resolve; });
+  const lists = new Promise(resolve => { finish = resolve; });
+  await page.route('**/api/bootstrap', async r => { await profile; await r.continue(); }, { times: 1 });
+  await page.route('**/api/friends', async r => { await lists; await r.continue(); }, { times: 1 });
+  await page.goto('/auth');
+  await page.locator('.auth-more').tap();
+  const background = () => page.locator('.game-application').evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+  expect(await background()).not.toContain('edge_left_forest');
+  await page.locator('.auth-actions .secondary').tap();
+  try {
+    await expect(page.getByTestId('app-loading')).toBeVisible();
+    await expect(page.locator('.entry-bridge img, .route-loading-card, .entry-pick, .workshop')).toHaveCount(0);
+    expect(await background()).toContain('hero-clearing-mobile');
+    await expect(page.locator('.entry-spores')).toBeVisible();
+    await shot(page, 'bridge-waiting');
+    verify();
+    const hero = page.locator('.entry-bridge img');
+    await expect(hero).toHaveAttribute('data-fighter', 'lomie');
+    await expect(hero).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('.entry-spores')).toBeHidden();
+    await expect(page.locator('.entry-bridge h2')).toContainText('Loading');
+    await page.setViewportSize({ width: 1440, height: 800 });
+    expect(await background()).toMatch(/hero-clearing(?!-mobile)/);
+    await expect(hero).toBeInViewport({ ratio: 1 });
+    await shot(page, 'bridge-wide');
+  } finally {
+    verify();
+    finish();
+  }
+  await expect(page.locator('.workshop')).toBeVisible();
+  expect(page.url()).toContain('/game-run/' + run.id);
 });

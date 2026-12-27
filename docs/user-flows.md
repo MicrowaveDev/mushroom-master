@@ -98,16 +98,23 @@ Step 1: Auth Screen
 
 Step 2: Character Select
   Screen: characters → FirstPick.js → FieldSquad.js on first selection
-  E2E: home-field-entry.spec.js, coverage-gaps.spec.js (first-pick-mobile and first-pick-desktop)
+  E2E: first-pick.spec.js, home-field-entry.spec.js, coverage-gaps.spec.js (first-pick-mobile and first-pick-desktop)
   A verified new session opens selection directly. Legacy /onboarding links
   resolve to selection or the returning player's normal destination.
-  Preview the selected fighter, role and abilities. Switching between six
-  thumbnails only changes the preview. Escape must not confirm a selection.
-  The incoming scene fades in after sign-in. Respect both motion preferences.
+  While waiting, show the clearing. Only a fresh profile can reveal the
+  current fighter or Thalla when unselected. Skip any remaining animation
+  when ready. Respect both motion preferences. Retry or log out on failure.
+  [Req 3-F] Tap a portrait or use arrow keys in the 3×2 grid to preview
+  the chibi, name and combat trait without saving. Tab to Stats and skills
+  for role, base stats and both skills. Escape returns focus to the opener.
+  Either Start run button confirms the same preview.
   Confirm Start run once. [Req 3-A] The first selection seeds two starter
   items and starts a solo run in the Workshop (Flow B Step 2).
   An empty or unavailable roster offers retry. Do not start a run from a
   failed save or an unconfirmed preview.
+  If the fighter was saved but the start failed, show the saved fighter
+  and Retry start. A lost reply triggers a server check. Resume an existing
+  run or offer Check run while the result is unknown. Never repeat the save.
   Returning players open Heroes from the Home portrait. Selecting another
   fighter preserves the previous fighter's progress and stays on Home.
   Back from a direct roster link returns a player with a selection to Home.

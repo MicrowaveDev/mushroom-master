@@ -1,6 +1,6 @@
 import { authStorage } from './composables/authStorage.js';
 import { loadArena, ReplayScreen as Arena } from './home-field/replay-layout.js';
-import { FirstPick } from './home-field/FirstPick.js';
+import { FirstPick, pose } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
 import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
@@ -122,6 +122,8 @@ const App = {
       showLoading: !authStorage.getItem('sessionKey'),
       bootstrapReady: false,
       retryFighter: null,
+      entryFighter: null,
+      authBackdrop: null,
       bootstrapFailed: false,
       mobileHomeActionsMode: authStorage.getItem('mobileHomeActionsMode') || 'auto',
       error: '',
@@ -178,6 +180,7 @@ const App = {
       pendingAbandonPenalty: -2,
       pendingAbandonNetPoints: -2,
       startingFirstRun: false,
+      firstRunFailure: null,
       startingRun: false,
       actionInFlight: false,
       opponentReady: false,
@@ -331,39 +334,45 @@ const App = {
     async function saveCharacter(mushroomId) {
       if (state.startingFirstRun) return;
       const session = state.sessionKey;
-      state.error = '';
+      const retryStart = state.firstRunFailure?.heroId === mushroomId &&
+        state.bootstrap?.activeMushroomId === mushroomId && !state.gameRun;
       const expectedFirstPick = !state.bootstrap?.activeMushroomId;
-      if (expectedFirstPick) {
+      state.error = '';
+      if (expectedFirstPick || retryStart) {
         state.startingFirstRun = true;
         state.screen = 'firstRunStarting';
         state.menuOpen = false;
+        state.firstRunFailure = null;
         await new Promise((resolve) => requestAnimationFrame(resolve));
         await new Promise((resolve) => requestAnimationFrame(resolve));
       }
       try {
         if (state.sessionKey !== session) return;
-        const result = await auth.saveCharacter(mushroomId);
-        if (state.sessionKey !== session) return;
-        state.retryFighter = result.failed && expectedFirstPick ? mushroomId : null;
-        if (result.failed) {
-          if (expectedFirstPick) gs.goTo('characters');
-          return;
-        }
-        if (result.wasFirstPick && !state.gameRun) {
-          // The first save deliberately skips a bootstrap. Project the confirmed
-          // hero now so the workshop applies the same fallback as a reload.
+        if (!retryStart) {
+          const result = await auth.saveCharacter(mushroomId);
+          if (state.sessionKey !== session) return;
+          state.retryFighter = result.failed && expectedFirstPick ? mushroomId : null;
+          if (result.failed) return;
+          if (!result.wasFirstPick || state.gameRun) {
+            gs.goTo('home');
+            return true;
+          }
+          // First save skips bootstrap. Project the confirmed choice before
+          // starting so recovery can verify the same player and fighter.
           state.bootstrap.activeCharacterId = mushroomId;
           state.bootstrap.activeMushroomId = mushroomId;
-          // First-pick branch: a brand-new player should not have to discover
-          // "Start Game" on the home screen. Auto-start a solo run; the run
-          // creates its own prep screen with the starter preset already seeded.
-          await gameRun.startNewGameRun('solo', { skipTransition: true });
-        } else {
-          // Re-pick branch: existing player switching mushroom. Don't clobber
-          // an active run by auto-starting a new one.
-          gs.goTo('home');
         }
-        return true;
+        try {
+          await gameRun.startNewGameRun('solo', {
+            fieldHeroId: mushroomId, skipTransition: true, throwOnError: true
+          });
+          return true;
+        } catch (error) {
+          if (state.sessionKey === session && state.screen === 'firstRunStarting') {
+            state.firstRunFailure = { heroId: mushroomId, check: !!error.unconfirmedStart };
+          }
+          return false;
+        }
       } finally {
         state.startingFirstRun = false;
         if (state.screen === 'firstRunStarting') gs.goTo('characters');
@@ -731,11 +740,15 @@ const App = {
         [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }
       );
     }
-    watch(() => state.sessionKey, () => { state.retryFighter = null; });
+    watch(() => state.sessionKey, () => {
+      state.retryFighter = null;
+      state.firstRunFailure = null;
+    });
     watch(shellAuthStatus, status => {
-      if (status === 'authenticated') revealScene();
+      if (status === 'authenticated' && !firstPick.value) revealScene();
     }, { flush: 'post' });
     watch(() => state.screen, async (screen, oldScreen) => {
+      if (screen !== 'characters') state.firstRunFailure = null;
       if (screen !== 'prep') backpackInteraction.cancel();
       if (oldScreen === 'replay' && screen !== 'replay') replay.stopReplay();
       if (screen !== oldScreen) {
@@ -766,6 +779,7 @@ const App = {
       // A different account must not inherit a private deep link or live scene.
       state.bootstrapReady = false;
       state.loading = state.showLoading = true;
+      state.entryFighter = null;
       window.location.replace('/');
     }
 
@@ -885,7 +899,7 @@ const App = {
       buyRunShopItem: buyRunShopItemWithTutorial,
       autoPlaceFromContainer: autoPlaceFromContainerWithTutorial,
       shellScreenRegistry,
-      entryTheme, firstPick,
+      entryTheme, firstPick, pose,
       shellAuthStatus,
       shellNavigationItems,
       shellLabels,
@@ -933,13 +947,20 @@ const App = {
             <button class="secondary" data-testid="bootstrap-logout" @click="handleLogout">{{ t.logout }}</button>
           </div>
         </section>
-        <section v-else-if="state.loading && state.showLoading" :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="app-loading">
-          <div class="route-loading-card panel">
-            <span class="route-loading-spinner" aria-hidden="true"></span>
-            <h2>{{ t.title }}</h2>
-          </div>
+        <section v-else-if="!state.sessionKey" class="entry route-loading-screen entry-boot" data-testid="app-loading">
+          <h2 role="status">{{ t.loading }}</h2>
         </section>
-        <section v-else :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="app-pending" aria-hidden="true"></section>
+        <section v-else class="entry entry-layout route-loading-screen entry-bridge"
+          :style="state.authBackdrop ? { '--auth-backdrop': 'url(' + state.authBackdrop + ')' } : null"
+          :data-testid="state.loading && state.showLoading ? 'app-loading' : 'app-pending'">
+          <div class="entry-spores" aria-hidden="true">
+            <i v-for="i in 18" :key="i" :style="{ left: (5 + i * 37 % 91) + '%', top: (25 + i * 29 % 53) + '%', animationDelay: -i * .7 + 's' }"></i>
+          </div>
+          <div class="pick-stage" v-if="state.entryFighter">
+            <img :key="state.entryFighter" :src="pose(state.entryFighter)" alt="" :data-fighter="state.entryFighter">
+          </div>
+          <h2 v-if="state.loading && state.showLoading" role="status">{{ state.entryFighter && !state.gameRun && ['auth','characters','home','onboarding'].includes(state.screen) ? t.entryMeadow : t.loading }}</h2>
+        </section>
       </template>
 
       <template #unauthenticated>
@@ -948,6 +969,7 @@ const App = {
           v-else
           class="entry"
           :state="state" :t="t" :is-local-dev-auth-enabled="isLocalDevAuthEnabled"
+          @scene="state.authBackdrop = $event"
           @login-telegram="loginViaTelegram"
           @login-browser="loginViaBrowserCode"
           @login-dev="loginViaDevSession"

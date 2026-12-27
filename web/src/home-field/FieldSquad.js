@@ -7,7 +7,7 @@ export const FieldSquad = {
   props: ['standalone', 'state', 'page', 'actions', 't'],
   emits: ['back', 'skins', 'shop'],
   data() {
-    return { preview: this.page.entry || this.state.bootstrap.activeCharacterId || this.state.bootstrap.activeMushroomId || (this.standalone ? null : 'thalla'), skin: null, pending: false, failed: false };
+    return { preview: this.page.entry || this.state.bootstrap.activeCharacterId || this.state.bootstrap.activeMushroomId || 'thalla', skin: null, pending: false, failed: false };
   },
   computed: {
     labels() { return squadCopy[this.state.lang]; },
@@ -23,10 +23,23 @@ export const FieldSquad = {
     selected() { return this.skins.find(p => p.id === (this.skin ?? this.equipped)); },
     note() {
       if (this.failed) return this.labels.failed;
-      if (this.firstPick && this.standalone) return this.warning ? this.t.entryStatic : this.t.entryHint;
+      if (this.standalone) {
+        const warning = this.warning && this.hasAnimatedChoice;
+        if (this.firstPick || this.current) return warning ? this.labels.warning : '';
+        return this.labels.switchHint(this.active.name[this.state.lang], warning);
+      }
       if (this.current) return this.labels.hint;
       if (this.active) return this.labels.switchHint(this.active.name[this.state.lang], this.warning);
       return this.warning ? this.labels.warning : this.labels.hint;
+    },
+    caption() {
+      if (this.pending) return this.labels.choosing;
+      if (this.failed) return this.t.fieldReload;
+      if (this.firstPick && this.standalone) return this.t.entryStart;
+      return this.current ? this.labels.done : this.labels.choose;
+    },
+    hasAnimatedChoice() {
+      return this.roster.some(({ id }) => fieldMode({ ...this.state.bootstrap, activeCharacterId: id, activeMushroomId: id }) === 'field');
     },
     warning() {
       const id = this.hero.id;
@@ -36,6 +49,16 @@ export const FieldSquad = {
   },
   methods: {
     skinName,
+    move(event) {
+      if (!this.standalone || this.pending) return;
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const index = (this.roster.indexOf(this.hero) + step + this.roster.length) % this.roster.length;
+      this.preview = this.roster[index].id;
+      this.failed = false;
+      event.currentTarget.children[index].focus();
+    },
     forSale(item) {
       if (!item || item.unlocked || !item.purchaseAvailable || item.id === this.equipped) return false;
       const price = item.price ?? item.cost;
@@ -85,19 +108,22 @@ export const FieldSquad = {
         </div>
       </div>
       <template v-if="!fitting">
-        <div class="squad-row" role="group" :aria-label="t.fieldSquad">
+        <div class="squad-row" role="group" :aria-label="t.fieldSquad" @keydown="move">
           <button v-for="h in roster" :key="h.id" class="squad-face" :data-testid="'squad-' + h.id"
-            :aria-pressed="hero.id === h.id" :aria-current="h.id === active?.id"
+            :tabindex="standalone && h.id !== hero.id ? -1 : 0" :aria-pressed="hero.id === h.id" :aria-current="h.id === active?.id"
             :title="h.name[state.lang]" :aria-label="h.name[state.lang]" :disabled="pending" @click="preview = h.id; failed = false">
             <span :class="h.id"><img :src="h.imagePath" alt=""></span>
             <b v-if="standalone ? h.id === hero.id : h.id === active?.id" aria-hidden="true">✓</b>
           </button>
         </div>
-        <p class="squad-note" :role="failed ? 'alert' : 'status'">{{ note }}</p>
-        <div class="squad-actions">
-          <button v-if="!standalone" :disabled="pending" data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
+        <slot v-if="standalone" name="details" :hero="hero" :labels="labels" :note="note" :failed="failed"
+          :pending="pending" :confirm="confirm" :reserve="firstPick && hasAnimatedChoice"
+          :caption="caption"/>
+        <p v-else class="squad-note" :role="failed ? 'alert' : 'status'">{{ note }}</p>
+        <div v-if="!standalone" class="squad-actions">
+          <button :disabled="pending" data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
           <button class="squad-gold" data-testid="squad-confirm" :disabled="pending" @click="confirm">
-            {{ pending ? labels.choosing : failed ? t.fieldReload : firstPick && standalone ? t.entryStart : current ? labels.done : labels.choose }}
+            {{ caption }}
           </button>
         </div>
       </template>

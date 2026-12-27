@@ -4,12 +4,12 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const frames = path.join(repoRoot, '.agent/tasks/intro-pick/raw/screenshots');
+const frames = process.env.ENTRY_FRAMES || path.join(repoRoot, '.agent/tasks/intro-pick/raw/screenshots');
 const heroes = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
 test.use({ hasTouch: true });
 
 for (const lang of ['ru', 'en']) {
-  test(`[Req 3-A] First fighter preview and confirmation · ${lang}`, async ({ page, request }) => {
+  test(`[Req 3-A, 3-F] First fighter preview and confirmation · ${lang}`, async ({ page, request }) => {
     await resetDevDb(request);
     const { sessionKey } = await createSession(request, {});
     await api(request, sessionKey, '/api/settings', 'POST', { lang });
@@ -29,12 +29,28 @@ for (const lang of ['ru', 'en']) {
     const pose = page.locator('.pick-stage img');
     const start = page.getByTestId('squad-confirm');
     await expect(page.getByTestId('squad-thalla')).toBeFocused();
-    await expect(page.locator('.entry-pick button')).toHaveCount(7);
+    const faces = page.locator('.entry-pick .squad-face');
+    const info = page.locator('.pick-info');
+    const dialog = page.getByRole('dialog');
+    await expect(faces).toHaveCount(6);
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByTestId('squad-kirt')).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.getByTestId('squad-axilin')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(info).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('dd')).toHaveText(['90', '15', '1', '8']);
+    await expect(dialog.locator('strong')).toHaveCount(2);
+    await page.keyboard.press('Escape');
+    await expect(info).toBeFocused();
+    await expect(dialog).toHaveCount(0);
     await expect(start).toHaveText(lang === 'ru' ? 'Начать забег' : 'Start run');
     await expect(pose).toHaveCSS('animation-name', 'pick-breathe');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(pose).toHaveCSS('animation-name', 'none');
-    for (const [width, height] of [[320,568],[375,667],[390,844],[1280,800],[1440,900]]) {
+    for (const [width, height] of [[320,568],[375,667],[390,844],[1280,800],[1440,800],[1440,900]]) {
       console.log('First pick', lang, width);
       await page.setViewportSize({ width, height });
       await page.evaluate(() => document.fonts.ready);
@@ -44,18 +60,35 @@ for (const lang of ['ru', 'en']) {
         await face.tap();
         await expect(face).toHaveAttribute('aria-pressed', 'true');
         await expect(pose).toHaveAttribute('alt', await face.getAttribute('aria-label'));
-        await expect(page.locator('.pick-details strong')).toHaveCount(2);
+        await expect(page.locator('.pick-summary h3')).toHaveText(await face.getAttribute('aria-label'));
+        await expect(page.locator('.pick-summary p')).not.toBeEmpty();
+        await expect(info).toBeInViewport({ ratio: 1 });
+        if (id === 'thalla') {
+          await info.tap();
+          await expect(dialog.locator('strong').first()).toBeVisible();
+          await captureScreenshot(page, frames, `${lang}-${width}-${height}-details.png`, { fullPage: false, description: 'Stats and skills' });
+          await dialog.locator('.pick-close').tap();
+          await expect(info).toBeFocused();
+        }
         await assertImagesLoaded(page);
         await assertNoHorizontalOverflow(page);
         expect(await pose.evaluate(img => img.naturalWidth)).toBeGreaterThan(256);
-        await captureScreenshot(page, frames, `${lang}-${width}-${id}.png`, {
-          fullPage: false, description: `First choice · ${id} · ${lang} · ${width} · skills and start`
+        await captureScreenshot(page, frames, `${lang}-${width}-${height}-${id}.png`, {
+          fullPage: false, description: `First choice · ${id} · ${lang} · ${width} · summary and start`
         });
         const bounds = await face.boundingBox();
-        positions.push(bounds.y);
-        expect(bounds.width).toBeGreaterThanOrEqual(44);
+        positions.push((await faces.first().boundingBox()).y);
+        expect(bounds.width).toBeGreaterThanOrEqual(60);
+        await expect(face).toBeInViewport({ ratio: 1 });
+        const grid = await faces.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect()));
+        expect(grid[0].y).toBe(grid[2].y);
+        expect(grid[3].y).toBe(grid[5].y);
+        expect(grid[3].y).toBeGreaterThan(grid[0].bottom);
+        expect(grid[1].x).toBeGreaterThan(grid[0].right);
+        expect(grid[4].x).toBe(grid[1].x);
         const stage = await pose.boundingBox();
-        expect(stage.y + stage.height).toBeLessThan(bounds.y);
+        if (width < 740) expect(stage.y + stage.height).toBeLessThan(bounds.y);
+        else expect(stage.x + stage.width).toBeLessThan(bounds.x);
         await expect(start).toBeInViewport({ ratio: 1 });
         await start.click({ trial: true });
       }
@@ -68,7 +101,8 @@ for (const lang of ['ru', 'en']) {
       }
     }
     expect(writes).toEqual([]);
-    await start.press('Enter');
+    await info.click();
+    await dialog.locator('.squad-gold').press('Enter');
     await expect(page.locator('.workshop')).toBeVisible();
     expect(writes).toEqual(['/api/active-character', '/api/game-run/start']);
   });
@@ -107,3 +141,53 @@ test('A failed first save retains the fighter. Returning with Done or Escape nev
   expect(choices).toEqual(['morra', 'morra']);
   expect(starts).toHaveLength(1);
 });
+
+for (const failure of ['503', 'lost response', 'lost response and check']) {
+  test(`[Req 3-F, 15-K] saved first fighter recovers from ${failure} without a duplicate start`, async ({ page, request }) => {
+    await resetDevDb(request);
+    const { sessionKey } = await createSession(request, {});
+    const lang = failure === '503' ? 'ru' : 'en';
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.addInitScript(({ sessionKey, lang }) => {
+      localStorage.setItem('sessionKey', sessionKey);
+      localStorage.setItem('mushroomPreferredLang', lang);
+    }, { sessionKey, lang });
+    await page.route('https://**', route => route.abort());
+    await page.goto('/characters');
+    await page.getByTestId('squad-kirt').tap();
+    const writes = [];
+    let committed;
+    page.on('request', req => {
+      if (/active-character|game-run\/start/.test(req.url())) writes.push(req.method());
+    });
+    if (failure === 'lost response and check') {
+      await page.route('**/api/bootstrap', route => route.abort(), { times: 1 });
+    }
+    await page.route('**/api/game-run/start', async route => {
+      if (failure === '503') return route.fulfill({ status: 503, json: { success: false, error: 'Offline' } });
+      committed = (await (await route.fetch()).json()).data.id;
+      await route.abort();
+    }, { times: 1 });
+    await page.getByTestId('squad-confirm').tap();
+    const retry = page.getByTestId('first-run-retry');
+    if (failure !== 'lost response') {
+      await expect(retry).toBeFocused();
+      await expect(retry).toHaveText(lang === 'ru' ? 'Повторить запуск' : 'Check run');
+      await expect(page.getByRole('alert')).toContainText(lang === 'ru' ? 'Боец выбран' : 'Fighter saved');
+      await expect(page.locator('.pick-recovery h2')).toHaveText(lang === 'ru' ? 'Кирт' : 'Kirt');
+      await expect(page.locator('.pick-recovery .secondary')).toBeInViewport({ ratio: 1 });
+      await assertImagesLoaded(page);
+      await assertNoHorizontalOverflow(page);
+      await captureScreenshot(page, frames, `recover-${lang}.png`, { fullPage: false, description: failure });
+      expect(writes).toEqual(['PUT', 'POST']);
+      await retry.press('Enter');
+    }
+    await expect(page.locator('.workshop')).toBeVisible();
+    const fresh = await api(request, sessionKey, '/api/bootstrap');
+    expect(fresh.activeGameRun.mushroomId).toBe('kirt');
+    expect(fresh.activeGameRuns).toHaveLength(1);
+    expect(page.url()).toContain('/game-run/' + fresh.activeGameRun.id);
+    if (failure !== '503') expect(fresh.activeGameRun.id).toBe(committed);
+    expect(writes).toEqual(failure === '503' ? ['PUT', 'POST', 'POST'] : ['PUT', 'POST']);
+  });
+}

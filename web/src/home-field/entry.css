@@ -65,121 +65,231 @@
   margin: 4px auto;
   overflow-wrap: anywhere;
 }
-.game-application:has(.entry-pick)::before {
-  background: #102a24 url(./woodland/hero-clearing.webp) 50% 46% / cover no-repeat;
+/* Own both layers here so the recap's forest edges never bleed into entry. */
+.game-application:has(.entry-bridge, .entry-boot) { background: #091d24; }
+.game-application:has(.entry:where(:not(.mushroom-auth-screen, .entry-boot)))::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(#041e22ab, transparent 30%, transparent 42%, #041f20d9 62%, #031e20 98%),
+    #102a24 url(./woodland/hero-clearing-mobile.webp) center 40% / cover no-repeat;
 }
-.game-application:has(.entry-pick)::after {
-  background: linear-gradient(#041e22c9, transparent 22%, transparent 40%, #031e20cc 57%, #031e20fa 90%);
-  mask-image: none;
-}
-.entry.entry-pick[data-page=squad] {
-  --view: min(100dvh, var(--tg-viewport-height, 100dvh));
-  width: min(100%, 520px);
-  min-height: calc(var(--view) - var(--ft) - var(--fb));
-  margin: auto;
-  padding: 0 6px;
-  overflow: visible;
-  gap: clamp(5px, 2dvh - 6px, 18px);
-  text-align: center;
-  font: 600 clamp(.875rem, 2dvh, 1.125rem)/1.25 'Woodland Nunito', Arial, sans-serif;
-}
-.entry.entry-pick[data-page=squad] > h2 {
-  margin-top: max(0px, 4dvh - var(--ft));
+.entry-bridge { position: relative; }
+.entry-bridge h2 {
+  position: absolute;
+  bottom: 9dvh;
+  width: 100%;
+  font: 800 clamp(22px,3.6dvh,36px)/1.15 'Woodland Alegreya', Georgia, serif;
   color: var(--cream);
-  font-size: clamp(1.6rem, 4.6dvh, 3rem);
-  text-shadow: 0 2px 4px #102127;
+  text-shadow: 0 2px 4px #001418;
 }
-.entry-pick .pick-stage {
-  flex: 1 1 auto;
-  min-height: 132px;
-  max-height: calc(var(--view) * .37 - var(--ft));
+.entry-spores { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .entry-bridge::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    background: var(--auth-backdrop, none) center / cover no-repeat;
+  }
+  html:not(.reduced-motion) .entry-spores { display: block; position: absolute; inset: 0; }
+  .entry-spores i {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fffadd;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 2px #ffc04d;
+    animation: entry-rise 4s infinite linear;
+  }
+  html:not(.reduced-motion) .entry-bridge img,
+  html:not(.reduced-motion) .entry-pick > :not(.pick-stage, dialog) { animation: entry-arrive .18s ease-out; }
+  html:not(.reduced-motion) .game-application:has(.entry-bridge)::before {
+    mask-image: linear-gradient(black 50%, transparent 70%);
+    mask-size: 100% 200%;
+    animation: entry-reveal .38s ease-out;
+  }
+  html:not(.reduced-motion) .entry-pick .pick-stage img { animation: pick-breathe 3.6s ease-in-out infinite; }
+}
+@keyframes entry-rise {
+  from { opacity: 0; transform: translateY(10dvh); }
+  45% { opacity: .9; }
+  to { opacity: 0; transform: translateY(-12dvh); }
+}
+@keyframes entry-arrive { from { opacity: 0; } }
+@keyframes entry-reveal { from { mask-position: 0 100%; } to { mask-position: 0 0; } }
+@keyframes pick-breathe { 50% { transform: scaleY(1.018) rotate(.6deg); } }
+
+.entry.entry-layout:is(.entry-pick, .entry-bridge) {
+  /* Same stage and ground line before and after the roster becomes interactive. */
+  --available: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb));
+  --controls: clamp(450px, 40dvh + 166px, 535px);
+  --title: clamp(26px,4.2dvh,38px);
+  --face: clamp(60px,9dvh,76px);
+  display: grid;
+  grid-template-rows: minmax(calc(1.1 * var(--title)),auto) max(100px, var(--available) - var(--controls)) 1fr auto auto;
+  justify-items: stretch;
+  align-items: center;
+  width: min(100%, 510px);
+  min-height: var(--available);
+  margin: auto;
+  padding: 1.6dvh 6px 6px;
+  overflow: visible;
+  gap: clamp(5px,1.4dvh,16px);
+  text-align: center;
+  font: 700 1rem/1.26 'Woodland Nunito', Arial, sans-serif;
+}
+.entry.entry-pick[data-page=squad] > h2, .entry-pick .pick-summary h3 {
+  margin: 0;
+  color: var(--cream);
+  font: 800 var(--title)/1.1 'Woodland Alegreya', Georgia, serif;
+  text-shadow: 0 2px 6px #041e22;
+}
+.entry-layout .pick-stage {
+  grid-area: 2/1;
+  align-self: stretch;
+  min-height: 100px;
   position: relative;
 }
 .pick-stage::before {
   content: '';
   position: absolute;
-  inset: auto 20% -2% 20%;
-  height: 12%;
-  background: radial-gradient(ellipse, #180f0ade, transparent 70%);
+  inset: auto 20% -4%;
+  height: 13%;
+  background: radial-gradient(closest-side, #261707b8, transparent);
 }
 .pick-stage img {
   position: absolute;
   inset: auto 0 0;
-  margin: auto;
   height: 100%;
-  max-width: 100%;
+  width: 100%;
   object-fit: contain;
   object-position: bottom;
   transform-origin: 50% 97%;
 }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.reduced-motion) .pick-stage img { animation: pick-breathe 3.6s ease-in-out infinite; }
-}
-@keyframes pick-breathe {
-  50% { transform: scaleY(1.018) rotate(.6deg); }
-}
-.entry-pick[data-page=squad] .squad-row[role=group] {
-  grid-template-columns: repeat(6,minmax(0,1fr));
-  gap: clamp(6px, 2vw, 14px);
+.entry-pick.field-panel[data-page=squad] .squad-row[role=group] {
+  grid-template-columns: repeat(3,var(--face));
+  gap: clamp(10px,1.7dvh,18px) clamp(18px,6vw,32px);
   padding: 5px 0;
-  width: min(100%, max(294px, 55dvh));
-  align-self: center;
+  justify-content: center;
 }
-.entry-pick.field-panel button.squad-face { width: 100%; }
-.entry-pick .pick-details {
-  order: 1;
-  display: grid;
-  --detail-gap: clamp(4px, 1dvh, 12px);
-  gap: var(--detail-gap);
-  text-wrap: pretty;
+.entry-pick.field-panel .squad-row button.squad-face { width: var(--face); box-shadow: 0 3px 8px #001c2088; }
+.entry-pick.field-panel .squad-row button.squad-face[aria-pressed=true] { box-shadow: 0 0 0 4px var(--honey); }
+.entry-pick.field-panel .squad-row button.squad-face:focus-visible { outline-offset: 5px; }
+.entry-pick .squad-face b {
+  right: -4px;
+  background: var(--honey);
+  color: #062524;
+  width: 23px;
+  font: 900 17px/23px sans-serif;
+  border: none;
 }
-.pick-details h3 {
-  margin: 0;
-  font: 700 clamp(1.5rem, 3.7dvh, 2.4rem)/1.1 'Woodland Alegreya', Georgia, serif;
-  color: var(--honey);
-}
-.pick-details h3 span { color: var(--cream); font-size: .75em; }
-.pick-details dl {
-  display: grid;
-  grid-template-columns: repeat(4,1fr);
-  margin: 0;
-  font-size: .88em;
-  color: var(--mist);
-}
-.pick-details dl div { display: flex; flex-direction: column-reverse; }
-.pick-details dd { margin: 0; color: var(--cream); font: bold 1.35em/1.1 DigitsSerif, Georgia, serif; }
-/* Reserve room for the longest skill pair so switching heroes keeps the
-   portrait targets still. Let enlarged text grow beyond this space. */
-.pick-skills {
-  display: grid;
-  align-content: center;
-  gap: var(--detail-gap);
-  min-height: calc(5lh + var(--detail-gap));
-  text-align: left;
-}
-@media (max-width: 430px) {
-  .pick-skills { min-height: calc(6lh + var(--detail-gap)); }
-}
-.pick-details strong { color: var(--honey); }
-.entry-pick.field-panel .squad-note {
-  order: 2;
-  min-height: 0;
-  font-size: .91em;
+.entry-pick .pick-summary h3 { color: var(--honey); }
+.entry-pick .pick-summary p {
+  margin: 5px auto 0;
+  max-width: 340px;
+  min-height: 2lh;
+  text-wrap: balance;
+  text-shadow: 0 2px 5px #031918;
 }
 .entry-pick .squad-actions {
-  order: 3;
   grid-template-columns: 1fr;
-  width: min(100%, 360px);
-  align-self: center;
-  margin-bottom: max(4px, 3dvh - var(--fb));
+  justify-items: center;
+  gap: 5px;
 }
-.entry.entry-pick .squad-actions button.squad-gold {
+.entry-pick.field-panel .squad-note { min-height: 1.3em; font-size: .85em; margin-bottom: 4px; }
+.pick-details .pick-warning { margin-top: 12px; color: var(--mist); }
+.entry.entry-pick[data-page=squad] button.pick-info,
+.entry.entry-pick[data-page=squad] button.pick-close {
+  background: transparent;
+  border: none;
+  color: #c0ead7;
+  font: inherit;
+}
+.pick-info span { font: 26px/1 sans-serif; vertical-align: middle; margin-left: 6px; }
+.entry.entry-pick[data-page=squad] button.squad-gold {
+  width: min(100%,360px);
   background: var(--honey);
   border: none;
   box-shadow: none;
-  min-height: clamp(46px, 6.6dvh, 62px);
-  font: 800 1.2rem/1.2 'Woodland Nunito', Arial, sans-serif;
+  min-height: 54px;
+  font: 900 1.1875rem/1.2 'Woodland Nunito', Arial, sans-serif;
 }
-@media (max-aspect-ratio: 4/5) {
-  .game-application:has(.entry-pick)::before { background-image: url(./woodland/hero-clearing-mobile.webp); }
+.entry-pick dialog.pick-details {
+  width: min(420px,100% - var(--fl) - var(--fr));
+  max-height: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb));
+  inset: var(--ft) var(--fr) var(--fb) var(--fl);
+  margin: auto;
+  padding: 24px 16px;
+  border: 1px solid #568278;
+  border-radius: 22px;
+  background: #092f30;
+  color: var(--cream);
+  overscroll-behavior: contain;
 }
+.pick-details::backdrop { background: #021719c9; }
+.entry.entry-pick[data-page=squad] button.pick-close {
+  position: absolute;
+  top: 9px;
+  right: 6px;
+  width: 46px;
+  font-size: 26px;
+}
+.pick-details h3, .pick-details strong {
+  color: var(--honey);
+  font: 800 21px/1.15 'Woodland Alegreya', Georgia, serif;
+  display: block;
+  margin: 0 0 4px;
+}
+.pick-details h3 { font-size: 25px; padding-right: 32px; }
+.pick-details dl {
+  display: flex;
+  justify-content: space-between;
+  margin: 20px 0;
+  font-size: .8125rem;
+  color: #c0ead7;
+}
+.pick-details dl div { display: flex; flex-direction: column-reverse; }
+.pick-details dd { margin: 0; color: var(--cream); font: bold 22px/1.1 DigitsSerif, Georgia, serif; }
+.pick-skills { text-align: left; }
+.pick-skills small { color: #c0ead7; }
+.pick-skills p + p { margin-top: 16px; }
+.pick-details .squad-gold { margin: 16px auto 0; }
+@media (max-height:690px), (max-width:355px) {
+  .entry.entry-layout:is(.entry-pick, .entry-bridge) { --controls: clamp(390px, 32dvh + 190px, 465px); gap: 6px; font-size: .875rem; }
+  .entry.entry-pick[data-page=squad] button.squad-gold { min-height: 46px; }
+  .entry-pick .squad-actions { gap: 0; }
+}
+@media (min-width:740px) and (min-height:550px) {
+  .game-application:has(.entry-layout)::before {
+    background: linear-gradient(90deg, transparent 24%, #041e22bb 55%, #031e20ef 95%),
+      #102a24 url(./woodland/hero-clearing.webp) 95% 27% / max(150vw,165dvh) auto no-repeat;
+  }
+  .entry.entry-layout:is(.entry-pick, .entry-bridge) {
+    --face: min(11.8dvh,11vw,100px);
+    width: min(100%,1240px);
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto;
+    align-content: center;
+    gap: clamp(12px,3.2dvh,36px);
+    padding: 0 3vw;
+    font-size: 1.125rem;
+  }
+  .entry-bridge h2 { width: 46%; right: 3%; bottom: auto; }
+  .entry.entry-pick[data-page=squad] > h2 { font-size: clamp(32px,5dvh,48px); }
+  .entry-layout .pick-stage { grid-area: 1/1/5/2; height: 52dvh; align-self: center; margin-bottom: 9dvh; }
+  .entry-pick.field-panel[data-page=squad] .squad-row[role=group] { gap: 22px 3vw; }
+  .entry-pick .pick-summary p { max-width: 390px; }
+}
+.entry.panel.pick-recovery {
+  display: grid;
+  width: min(100%, 360px);
+  margin: auto;
+  padding: 18px;
+  gap: 12px;
+  text-align: center;
+  font: 700 1rem/1.3 'Woodland Nunito', Arial, sans-serif;
+}
+.pick-recovery img { height: min(32dvh, 240px); width: 100%; object-fit: contain; }
+.pick-recovery p { margin: 0; text-wrap: balance; }

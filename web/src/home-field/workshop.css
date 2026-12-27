@@ -12,7 +12,7 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
   isolation: isolate;
 }
 .game-application:has(.workshop, .arena, .recap, .entry) .app-header { display: none; }
-.game-application:has(.workshop, .arena, .recap, .entry)::before, .game-application:has(.recap, .entry)::after {
+.game-application:has(.workshop, .arena, .recap)::before, .game-application:has(.recap)::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -21,10 +21,10 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 .game-application:has(.workshop, .arena)::before {
   background: #211a2d url(./woodland/arena-cavern.png) center / cover no-repeat;
 }
-.game-application:has(.recap, .entry)::before {
+.game-application:has(.recap)::before {
   background: #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
 }
-.game-application:has(.recap, .entry)::after {
+.game-application:has(.recap)::after {
   background: #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
   mask-image: linear-gradient(to right, transparent 32%, black 68%);
 }
@@ -489,11 +489,11 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 
 /* The lantern and mushrooms sit in the exposed forest beyond the glass. */
 @media (max-width: 860px) and (min-height: 768px) {
-  .game-application:has(.recap, .entry)::before {
+  .game-application:has(.recap)::before {
     background: url(/home-field/props/mushroom_cluster_small_amber.png) left 12px bottom 0 / 7dvh no-repeat,
       #294826 url(/home-field/terrain/edge_left_forest_01.png) left center / cover;
   }
-  .game-application:has(.recap, .entry)::after {
+  .game-application:has(.recap)::after {
     background: url(/home-field/props/mycelium_lantern_amber.png) right 18px top 0 / 9dvh no-repeat,
       #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
   }

@@ -19,7 +19,7 @@ export const AuthScreen = {
   name: 'MushroomAuthScreen',
   components: { DriftingBackground, SceneLights, CoreAuthScreen, GoogleIdentityButton },
   props: ['state', 't', 'isLocalDevAuthEnabled'],
-  emits: ['login-telegram', 'login-browser', 'login-dev', 'cancel-telegram-code'],
+  emits: ['scene', 'login-telegram', 'login-browser', 'login-dev', 'cancel-telegram-code'],
   computed: {
     googleAuthEnabled() {
       return Boolean(this.state.appConfig.googleAuthEnabled && this.state.appConfig.googleClientId && !globalThis.Telegram?.WebApp);
@@ -58,6 +58,7 @@ export const AuthScreen = {
       this.$nextTick(() => this.$el.querySelector('.auth-code-open')?.focus());
     }
   },
+  mounted() { this.$emit('scene', this.background); },
   beforeUnmount() { this.releaseCode(); },
   methods: {
     popCode(event) {
