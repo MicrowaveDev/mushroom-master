@@ -856,7 +856,7 @@ const App = {
       tutorial.reset(state.bootstrap?.settings?.tutorial);
     }
 
-    const acceptChallenge = () => social.acceptChallenge(replay.autoplayReplay);
+    const acceptChallenge = () => social.acceptChallenge(fieldActions);
     const store = useCustomization(state, auth.refreshWallet, { inlineFeedback: true });
     const fieldActions = {
       logout: handleLogout,

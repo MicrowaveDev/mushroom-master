@@ -1,5 +1,6 @@
 import { ActivityFeed } from '@microwavedev/backpack-game-core/vue/components';
 import { createMushroomGameApiClient } from '../api.js';
+import { challengeBootstrap } from '../composables/useSocial.js';
 import { FriendsScreen } from '../pages/FriendsScreen.js';
 import { LeaderboardScreen } from '../pages/LeaderboardScreen.js';
 import { SettingsScreen } from '../pages/SettingsScreen.js';
@@ -160,10 +161,7 @@ export const FieldCommunity = {
           }
           const id = action === 'resume' ? value :
             (await api.postRoute('friendChallengeAccept', { challengeId: value }, {})).id;
-          // Acceptance returns a shared run, not a battle. Use the viewer-scoped
-          // bootstrap for offers, loadout and the existing prep SSE lifecycle.
-          const bootstrap = await api.getRoute('bootstrap');
-          if (bootstrap.activeGameRun?.id !== id) throw Error();
+          const bootstrap = await challengeBootstrap(api, id);
           if (!this.disposed) {
             this.actions.syncChallenge(bootstrap);
             this.actions.resumeChallenge();

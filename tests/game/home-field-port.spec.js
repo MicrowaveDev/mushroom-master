@@ -315,6 +315,25 @@ for (const pilot of [false, true]) {
         await expect(peer).toHaveURL(home);
         await expect(homeView(peer)).toBeVisible();
         expect((await receiver.call('/api/friends/challenges/' + challenge.id)).status).toBe('pending');
+
+        await peer.goto(link);
+        const accepts = [], battles = [], streams = [];
+        peer.on('request', req => {
+          const path = new URL(req.url()).pathname;
+          if (path === '/api/friends/challenges/' + challenge.id + '/accept') accepts.push(req.method());
+          if (path.startsWith('/api/battles/')) battles.push(path);
+          if (path.endsWith('/events')) streams.push(path);
+        });
+        const accepted = peer.waitForResponse('**/api/friends/challenges/' + challenge.id + '/accept');
+        await peer.getByRole('button', { name: /принять вызов|accept challenge/i }).click();
+        expect((await accepted).ok()).toBe(true);
+        const active = (await receiver.call('/api/bootstrap')).activeGameRun;
+        expect(active?.mode).toBe('challenge');
+        await expect(peer).toHaveURL('/game-run/' + active.id);
+        await waitForPrepReady(peer);
+        await expect.poll(() => streams).toContain('/api/game-run/' + active.id + '/events');
+        expect(accepts).toEqual(['POST']);
+        expect(battles).toEqual([]);
       } finally {
         await peer.close();
       }
