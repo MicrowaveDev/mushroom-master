@@ -713,6 +713,7 @@ function printInactiveMethods(item) {
 }
 
 function printItem(item, opts) {
+  if (item.reviewContext) console.log(item.reviewContext);
   console.log(`=== ${item.displayTitle || item.id} ===`);
   console.log(`id: ${item.id}`);
   console.log(`asset: ${item.assetId} (${item.assetType})`);

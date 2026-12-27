@@ -1581,6 +1581,8 @@ test('[home-field] chibi proof blocks failed local source before candidate comma
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /# Home Field .* Next Local-Source Chibi Batch/);
+  assert.match(result.stdout, /Requested proofs: 1/);
+  assert.match(result.stdout, /Historical source only.*No regeneration is pending for this release/);
   assert.match(result.stdout, /Generation mode: chibi active-roster candidate root/);
   assert.match(result.stdout, /thalla \(character\)/);
   assert.match(result.stdout, /Blocked local-source chibi proof: do not produce a candidate from the current source hash/);
@@ -2475,6 +2477,7 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /Home Field Generation Queue/);
   assert.match(result.stdout, /Thalla Home Field chibi Stage 1 proof/);
+  assert.match(result.stdout, /Historical source only.*No regeneration is pending for this release/);
   assert.match(result.stdout, /thalla-stage1-chibi-proof/);
   assert.match(result.stdout, /Minimal launcher prompt:/);
   assert.match(result.stdout, /use the printed queue results to generate what is needed/);

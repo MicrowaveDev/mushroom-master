@@ -4,6 +4,7 @@
   "items": [
     {
       "id": "thalla-stage1-chibi-proof",
+      "reviewContext": "Historical source only. The owner accepted a different field sheet for the client (docs/arena-plan.md#release-roster). No regeneration is pending for this release. Keep this old source blocked. Use recovery only for an explicitly requested new study.",
       "displayTitle": "Thalla Home Field chibi Stage 1 proof",
       "assetId": "thalla",
       "assetType": "character",

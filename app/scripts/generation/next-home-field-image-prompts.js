@@ -816,7 +816,9 @@ function main() {
   if (objectCandidate) console.log('Generation mode: object-layer candidate root');
   if (chibiCandidate) console.log('Generation mode: chibi active-roster candidate root');
   if (terrainCandidate) console.log('Generation mode: terrain-family candidate root');
-  console.log(`Pending assets: ${pending.length}; emitting: ${slice.length}`);
+  const context = chibiCandidate && slice.some(asset => asset.id === 'thalla') && chibiQueueItem()?.reviewContext;
+  if (context) console.log(context);
+  console.log(`${context ? 'Requested proofs' : 'Pending assets'}: ${pending.length}; emitting: ${slice.length}`);
   if (pending.length === 0) {
     console.log('');
     console.log('All home-field assets are present. Nothing to generate.');
