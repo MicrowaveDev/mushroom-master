@@ -3955,9 +3955,9 @@ test('[home-field] pack a reviewed Thalla grid without overwriting originals or 
     manifest[view] = { file: path.basename(file), sha256: fileSha256(file) };
   }
   const input = path.join(temp, 'panels.json');
-  function run(data) {
+  function run(data, ...options) {
     fs.writeFileSync(input, JSON.stringify(data));
-    return spawnSync(process.execPath, ['app/scripts/workflows/pack-thalla-panels.js', input, name], { cwd: repoRoot, encoding: 'utf8' });
+    return spawnSync(process.execPath, ['app/scripts/workflows/pack-thalla-panels.js', input, name, ...options], { cwd: repoRoot, encoding: 'utf8' });
   }
   assert.match(run({ ...manifest, up: manifest.down }).stderr, /repeated panel/);
   assert.match(run({ ...manifest, down: { ...manifest.down, sha256: 'changed' } }).stderr, /Changed/);
@@ -3981,6 +3981,52 @@ test('[home-field] pack a reviewed Thalla grid without overwriting originals or 
     }
   }
   assert.match(run(manifest).stderr, /EEXIST/);
+  const supplied = path.join(repoRoot, '.agent/home-field-workspace/supplied', name);
+  t.after(() => fs.rmSync(supplied, { recursive: true, force: true }));
+  assert.match(run(manifest, '--handoff').stderr, /Review hash mismatch/);
+  const handed = run({ ...manifest, reviewedSha256: sha256 }, '--handoff');
+  assert.equal(handed.status, 0, handed.stderr);
+  assert.equal(fileSha256(path.join(supplied, 'source.png')), sha256);
+  const altered = readPngRgba(path.join(temp, 'down.png'));
+  const updateAlpha = alpha => {
+    altered.rgba[3] = alpha;
+    const file = path.join(temp, 'edge.png');
+    fs.writeFileSync(file, encodeDeterministicPng(altered));
+    return { ...manifest, down: { file, sha256: fileSha256(file) } };
+  };
+  assert.match(run(updateAlpha(4), '--handoff').stderr, /Nonempty source padding/);
+  assert.match(run(updateAlpha(1), '--handoff').stderr, /Review hash mismatch/);
+  // The down pose is centred at x=32, two pixels to the right of its source.
+  // Alpha 1 in the pilot margin may be removed, never alpha 2 or visible art.
+  const sourceOffset = (16 * altered.width + 2) * 4;
+  for (const alpha of [1, 2]) {
+    const suffix = name + '-alpha-' + alpha;
+    const review = path.join(path.dirname(out), suffix);
+    const target = path.join(path.dirname(supplied), suffix);
+    t.after(() => {
+      for (const dir of [review, target]) fs.rmSync(dir, { recursive: true, force: true });
+    });
+    altered.rgba.set([12, 45, 80, alpha], sourceOffset);
+    const noisy = updateAlpha(0);
+    const pack = (...args) => spawnSync(process.execPath, [
+      'app/scripts/workflows/pack-thalla-panels.js', input, suffix, ...args
+    ], { cwd: repoRoot, encoding: 'utf8' });
+    fs.writeFileSync(input, JSON.stringify(noisy));
+    assert.equal(pack().status, 1);
+    const reviewedSha256 = fileSha256(path.join(review, 'review.png'));
+    fs.writeFileSync(input, JSON.stringify({ ...noisy, reviewedSha256 }));
+    const result = pack('--handoff');
+    if (alpha === 1) {
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(fileSha256(path.join(target, 'source.png')), sha256);
+      const report = JSON.parse(fs.readFileSync(path.join(target, 'source.json')));
+      assert.deepEqual(report.padding.exported, [16 * 512 + 4]);
+    } else {
+      assert.match(result.stderr, /exceeds pilot crop|Nonempty frame padding/);
+      assert.equal(fs.existsSync(target), false);
+    }
+  }
+  assert.equal(fileSha256(png), sha256);
   for (const script of [chibiPreflightScriptPath, path.join(repoRoot, 'app/scripts/workflows/stage-home-field-chibi-local-source.js')]) {
     const blocked = spawnSync(process.execPath, [script, '--source=' + png], { encoding: 'utf8' });
     assert.notEqual(blocked.status, 0);
