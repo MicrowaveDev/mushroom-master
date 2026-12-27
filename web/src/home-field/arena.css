@@ -431,6 +431,9 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   font: 800 .875rem/1.1 var(--woodland-copy);
 }
 .arena-response {
+  align-self: end;
+  background: linear-gradient(90deg, transparent, #12121ca6 18% 82%, transparent);
+  margin-bottom: clamp(4px, 1.5dvh, 12px);
   grid-column: 1 / -1;
   text-align: center;
   font-size: .875rem;
@@ -442,7 +445,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 }
 .arena-response strong { display: block; }
 .arena-response strong::first-line { color: var(--cream); }
-.arena-scene:has(.arena-response) { grid-template-rows: auto 1fr; }
+.arena-scene:has(.arena-response) { grid-template-rows: 1fr auto; }
 .arena-scene:has(.arena-response) .arena-lane { grid-template-rows: 1fr auto auto var(--tile); }
 .arena-scene:has(.arena-response) .arena-tags { padding-bottom: 14px; }
 .arena-scene:has(.arena-response) .arena-talk:empty { display: none; }

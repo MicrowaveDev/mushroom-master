@@ -904,6 +904,9 @@ for (const lang of ['ru','en']) {
         expect(y+h/2).toBeCloseTo(buttons[0][1]+buttons[0][3]/2);
       }
       await expect(response).toBeInViewport({ratio:1});
+      const caption = await response.boundingBox();
+      const quote = await scene.locator('.arena-quote').boundingBox();
+      expect(quote.y - caption.y - caption.height).toBeLessThanOrEqual(24);
       const boxes=await page.locator('.arena-hud,.arena-response,.arena-tags,.arena-quote,.arena-bonuses > span,.arena-loss,.arena-actor,.arena-stage button:visible').evaluateAll(nodes=>nodes.map(el=>{
         const {left,right,top,bottom}=el.getBoundingClientRect();
         return {name:el.className,left,right,top,bottom};
