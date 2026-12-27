@@ -550,7 +550,7 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await expect(popup).toBeVisible();
   await expect(popup).toContainText(/размести предмет|place your item/i);
   await expect(popup.locator('.tutorial-popup-body')).toBeVisible();
-  await expect(popup.locator('.tutorial-popup-skip')).toBeInViewport({ ratio: 1 });
+  await expect(popup.locator('.hint-options')).toBeInViewport({ ratio: 1 });
   const storageItem = page.locator('[data-tutorial-anchor="storage-item"]').first();
   await expect(storageItem).toBeVisible();
   await storageItem.click();
@@ -573,12 +573,13 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-auto-place').click();
   await expect(popup).toContainText(/предметы в рюкзаке действуют сами|items in your backpack work automatically/i);
-  await expect(page.locator('.prep-ready-btn')).toContainText(/Начать бой|Start battle/i);
+  await expect(page.locator('.prep-ready-btn')).toContainText(/В бой|Fight/i);
   const battleGrid = page.locator('[data-tutorial-anchor="backpack"]');
   await expect(battleGrid).toBeVisible();
   await expect(shop).toBeVisible();
   await expect(page.locator('#tutorial-title-automatic_artifacts')).toBeVisible();
   await page.locator('.prep-ready-btn').click({ trial: true });
+  await popup.locator('.hint-options').click();
   await popup.locator('.tutorial-popup-skip').click();
   await expect(popup).toBeHidden();
 
@@ -603,6 +604,7 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await expect.poll(async () => (
     await api(request, player.sessionKey, '/api/bootstrap')
   ).settings.tutorial.replayPending).toBe(false);
+  await popup.locator('.hint-options').click();
   await popup.locator('.tutorial-popup-skip').click();
   await expect(popup).toBeHidden();
 });

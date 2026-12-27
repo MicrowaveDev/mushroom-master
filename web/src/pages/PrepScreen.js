@@ -1,4 +1,4 @@
-import { illustrations } from '../home-field/FieldWindow.js';
+import { artifactBitmapPath } from '../artifacts/render.js';
 import { BAG_COLUMNS, BAG_ROWS } from '../constants.js';
 import { shapePrepScreenViewState } from '@microwavedev/backpack-game-core/client-view-model';
 import { BackpackInteractionControls, PrepScreen as CorePrepScreen } from '@microwavedev/backpack-game-core/vue/components';
@@ -39,7 +39,7 @@ export const PrepScreen = {
     PrepActions,
     FusionReveal
   },
-  data: () => ({ illustrations, menuOpen: false, expanded: false, atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false }),
+  data: () => ({ menuOpen: false, expanded: false, atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false }),
   mounted() {
     this.storageResize = new ResizeObserver(this.updateStorageEdges);
     this.storageResize.observe(this.$refs.storage.$el);
@@ -160,6 +160,11 @@ export const PrepScreen = {
     selectedStorageItem() {
       return this.storageItems.find(row => String(row.rowId) === this.interaction.state.selectedId);
     },
+    placingItem() {
+      const item = this.selectedStorageItem;
+      if (!this.placingId || !item) return null;
+      return { name: item.name?.[this.state.lang] || item.name?.en || item.id, image: artifactBitmapPath(item) };
+    },
     placingBag() {
       return this.placingId && this.storageItems.some(row => String(row.rowId) === this.placingId && row.family === 'bag');
     },
@@ -190,7 +195,7 @@ export const PrepScreen = {
   },
   template: `
     <core-prep-screen
-      :root-class="['prep-screen', 'mushroom-prep-screen', 'workshop', { 'in-stock': selectedStorageItem, 'recover-stock': !selectedStorageItem && ['place_artifact','place_bag'].includes(tutorialStep?.id), 'learning-loadout': (placingId || ['buy_first_item','place_artifact','place_bag'].includes(tutorialStep?.id)), 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
+      :root-class="['prep-screen', 'mushroom-prep-screen', 'workshop', { 'in-stock': selectedStorageItem, 'recover-stock': !selectedStorageItem && ['place_artifact','place_bag'].includes(tutorialStep?.id), 'show-offers': expanded, placing: !!placingId, 'placing-bag': placingBag }]"
       :ready="!!state.bootstrapReady"
       :round-label="t.round"
       :round-number="state.gameRun.currentRound"
@@ -203,7 +208,7 @@ export const PrepScreen = {
           <workshop-menu @visibility="menuOpen = $event" :t="t" :window-ready="windowReady" :busy="state.actionInFlight"
             @panel="(name, origin) => $emit('panel', name, origin)" @home="$emit('home')" @abandon="$emit('abandon')" />
         </div>
-        <strong class="run-round-heading">{{ t.prepareRound }}&nbsp;{{ state.gameRun.currentRound }}</strong>
+        <strong class="run-round-heading">{{ t.round }}&nbsp;{{ state.gameRun.currentRound }}</strong>
       </template>
       <template #hud>
         <run-hud :state="state" :t="t" :interaction="interaction" />
@@ -256,13 +261,11 @@ export const PrepScreen = {
 
       <template #shop>
         <workshop-tutorial v-if="tutorialStep && !menuOpen" :step="tutorialStep" :lang="state.lang"
-          :placing="!!placingId" :selected="selectedStorageItem" :no-room="noRoom"
+          :placing="!!placingId" :item="placingItem" :selected="selectedStorageItem" :no-room="noRoom"
           @dismiss="$emit('dismiss-step')" @skip="$emit('skip-tutorial')" />
-        <div v-if="placingId" class="workshop-placement" data-backpack-context-action>
-          <button ref="auto" data-testid="workshop-auto" :disabled="interaction.isBusy()"
-            @click="interaction.autoPlace()">{{ state.lang === 'ru' ? 'Авторазмещение' : t.backpackInteraction.autoPlace }}</button>
-          <button data-testid="workshop-return" :disabled="interaction.isBusy()"
-            @click="interaction.cancel()">{{ state.lang === 'ru' ? 'В магазин' : 'Back to shop' }}</button>
+        <div v-if="placingItem && !tutorialStep" class="placement-item">
+          <img :src="placingItem.image" alt="">
+          <strong>{{ placingItem.name }}</strong>
         </div>
         <button v-if="!placingId && !emptyShop" ref="details" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
           {{ expanded ? t.hideOffers : t.showOffers }}
@@ -284,10 +287,20 @@ export const PrepScreen = {
 
       <template #actions>
         <div class="workshop-actions">
+          <div v-if="placingId" class="workshop-placement" data-backpack-context-action>
+            <button data-testid="workshop-return" :disabled="interaction.isBusy()" @click="interaction.cancel()">
+              <img src="/ui/workshop/shop.svg" alt="">{{ t.shop }}
+            </button>
+            <button ref="auto" data-testid="workshop-auto" :disabled="interaction.isBusy()"
+              :aria-label="state.lang === 'ru' ? 'Авторазмещение' : t.backpackInteraction.autoPlace"
+              @click="interaction.autoPlace()">
+              <img src="/ui/workshop/auto.svg" alt="">{{ state.lang === 'ru' ? 'Авто' : 'Auto' }}
+            </button>
+          </div>
           <button data-testid="prep-book" data-book-trigger class="recipe-trigger"
             :class="{ 'fusion-available': hasFusionCandidates }" :disabled="!windowReady"
             @click="$emit('panel', 'recipes', $event.currentTarget)">
-            <img :src="illustrations.recipes" alt="">{{ t.fieldRecipes }}
+            <img src="/ui/workshop/book.svg" alt="">{{ t.fieldRecipes }}
           </button>
           <prep-actions
             :state="state"

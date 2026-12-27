@@ -73,6 +73,26 @@ for (const [width, height, lang, reduced, tutorialEnabled] of [
     await expect(coins).toHaveText(/^4 /);
     await expect(page.locator('.container-item[aria-pressed=true]')).toBeVisible();
     const bought = await check('bought');
+    const dock = page.locator('.workshop-actions');
+    const controls = dock.locator('button:visible');
+    await expect(controls).toHaveCount(4);
+    const boxes = await controls.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect()));
+    for (const [i, box] of boxes.entries()) {
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.top).toBe(boxes[0].top);
+      if (i) expect(box.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+    }
+    const itemName = page.locator(width > 860 ? '.container-item-copy strong' : '.placement-item strong');
+    await expect(itemName).toBeVisible();
+    await expect(itemName).toHaveText(/Spore Needle|Споровая Игла/i);
+    if (width === 375) {
+      await page.locator('.hint-options').press('Enter');
+      await expect(page.locator('.tutorial-popup-close')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#workshop-hints')).toBeHidden();
+      await expect(auto).toBeVisible();
+    }
     if (width === 430) {
       await page.route('**/api/artifact-loadout', route => route.abort(), { times: 1 });
       const failed = page.waitForEvent('requestfailed', req => req.url().endsWith('/api/artifact-loadout'));

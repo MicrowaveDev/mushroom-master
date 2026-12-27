@@ -167,7 +167,7 @@ export async function tutorialJourney(page, request, lang, {before = false, fiel
     await menu.waitFor({state:'hidden'});
     await step.waitFor();
     await page.locator('.tutorial-popup--inline').waitFor();
-    await reachable(page.locator('.tutorial-popup-close'));
+    await reachable(page.locator('.hint-options'));
     await shot('restored');
     assert(!((await play('/api/bootstrap')).settings.tutorial.seenStepIds.includes('place_artifact')));
     await activate(item);
@@ -176,6 +176,7 @@ export async function tutorialJourney(page, request, lang, {before = false, fiel
     await page.locator('.tutorial-popup--inline').waitFor();
     // The shortest workshop scrolls under its fixed action row.
     if (width === 375) await page.locator('.tutorial-popup').evaluate(el=>el.scrollIntoView({block:'center'}));
+    await activate(page.locator('.hint-options'));
     await reachable(page.locator('.tutorial-popup-skip'));
     await shot('placed');
     const skipped = page.waitForResponse(r=>r.url().endsWith('/api/settings') &&

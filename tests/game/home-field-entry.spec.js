@@ -85,8 +85,8 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
   await confirm.press('Enter');
   await expect(page.locator('.workshop')).toBeVisible();
   await expect(page.getByTestId('tutorial-popup')).toBeVisible();
-  const skip = page.locator('.tutorial-popup-skip');
-  await expect.poll(async () => (await skip.boundingBox()).y + 46 <= (await page.locator('.workshop-actions').boundingBox()).y).toBe(true);
+  const hints = page.locator('.hint-options');
+  await expect.poll(async () => (await hints.boundingBox()).y + 46 <= (await page.locator('.workshop-actions').boundingBox()).y).toBe(true);
   await page.locator('.tutorial-popup').evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished)));
   await shot(page, 'tutorial');
   await page.locator('[data-tutorial-anchor=shop-affordable-artifact]').first().scrollIntoViewIfNeeded();
@@ -97,7 +97,8 @@ test('[Req 3-A, 12-D, 15-L] retry, preview, first run, reload and returning sele
     return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
   })).toBe(true);
   await shot(page, 'tutorial-shop');
-  await skip.tap();
+  await hints.tap();
+  await page.locator('.tutorial-popup-skip').tap();
   await expect(page.getByTestId('tutorial-popup')).toBeHidden();
   const key = await page.evaluate(() => localStorage.getItem('sessionKey'));
   const current = async () => (await api(request,key,'/api/bootstrap')).activeGameRun;

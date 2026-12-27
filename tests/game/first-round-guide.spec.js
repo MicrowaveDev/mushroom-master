@@ -103,6 +103,7 @@ test('Skipping the workshop tutorial survives reload and silences the first figh
   await waitForPrepReady(page);
   const saved = page.waitForResponse(r => r.url().endsWith('/api/settings') &&
     r.request().postDataJSON()?.tutorial?.disabled);
+  await page.locator('.hint-options').tap();
   await page.locator('.tutorial-popup-skip').tap();
   expect((await saved).ok()).toBe(true);
   await page.reload();

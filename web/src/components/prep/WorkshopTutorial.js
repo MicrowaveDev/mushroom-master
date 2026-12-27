@@ -12,8 +12,8 @@ const copy = {
     bagTitle: 'Расширь поле',
     move: 'Нажми на свободную клетку в рюкзаке.',
     moveBag: 'Выбери место за пределами рюкзака.',
-    item: 'Нажми на свободную клетку или выбери «Авторазмещение».',
-    bag: 'Нажми за пределами рюкзака или выбери «Авторазмещение».',
+    item: 'Выбери свободную клетку или «Авто».',
+    bag: 'Нажми за пределами рюкзака или выбери «Авто».',
     full: 'Нет места. Вернись в магазин и освободи клетки в рюкзаке.',
     automatic_artifacts: 'Предметы в рюкзаке действуют сами.'
   },
@@ -26,8 +26,8 @@ const copy = {
     bagTitle: 'Expand your backpack',
     move: 'Tap a free cell in the backpack.',
     moveBag: 'Choose a space outside the backpack.',
-    item: 'Tap a free cell or choose Auto place.',
-    bag: 'Tap outside the backpack or choose Auto place.',
+    item: 'Tap a free cell or choose Auto.',
+    bag: 'Tap outside the backpack or choose Auto.',
     full: 'No room. Go back to the shop and free up space.',
     automatic_artifacts: 'Items in your backpack work automatically.'
   }
@@ -35,7 +35,7 @@ const copy = {
 
 export const WorkshopTutorial = {
   name: 'WorkshopTutorial',
-  props: ['step', 'lang', 'placing', 'selected', 'noRoom'],
+  props: ['step', 'lang', 'placing', 'item', 'selected', 'noRoom'],
   emits: ['dismiss', 'skip'],
   data: () => ({ direction: '' }),
   computed: {
@@ -101,6 +101,7 @@ export const WorkshopTutorial = {
       (cell || goal)?.focus({ preventScroll: true });
     },
     escape(event) {
+      if (this.$refs.options?.matches(':popover-open')) return;
       if (event.key === 'Escape' && !this.selected && !event.defaultPrevented) this.$emit('dismiss');
     },
     reveal() {
@@ -125,13 +126,19 @@ export const WorkshopTutorial = {
         'first-offer': step.id === 'buy_first_item' && !selected }" data-testid="tutorial-popup" data-backpack-context-action>
       <section ref="hint" class="tutorial-popup" aria-live="polite" :aria-labelledby="'tutorial-title-' + step.id">
         <h2 class="tutorial-popup-title" :id="'tutorial-title-' + step.id">{{ title }}</h2>
-        <button type="button" class="tutorial-popup-close" :aria-label="step.closeLabel" @click="$emit('dismiss')">×</button>
-        <p class="tutorial-popup-body" :id="'tutorial-body-' + step.id">{{ body }}</p>
+        <div class="tutorial-popup-body" :class="{ 'placement-item': item }" :id="'tutorial-body-' + step.id">
+          <img v-if="item" :src="item.image" alt="">
+          <div><strong v-if="item">{{ item.name }}</strong>{{ body }}</div>
+        </div>
         <div class="tutorial-popup-actions">
           <button v-if="direction" type="button" class="tutorial-scroll" data-testid="tutorial-scroll"
             :aria-label="scrollLabel" :title="scrollLabel" @click="scrollToGoal">{{ direction === 'up' ? '↑' : '↓' }}</button>
           <button v-if="!selected && !step.actionRequired" type="button" class="tutorial-popup-primary" @click="$emit('dismiss')">{{ step.primaryLabel }}</button>
-          <button type="button" class="tutorial-popup-skip" @click="$emit('skip')"><span class="skip-label">{{ step.skipLabel }}</span><span class="short-skip" aria-hidden="true">{{ lang === 'ru' ? 'Пропустить' : 'Skip' }}</span></button>
+          <button type="button" class="hint-options" popovertarget="workshop-hints">{{ lang === 'ru' ? 'Подсказки' : 'Hints' }} ▾</button>
+          <div ref="options" id="workshop-hints" popover="auto" @keydown.esc.stop>
+            <button type="button" class="tutorial-popup-close" autofocus @click="$emit('dismiss')">{{ lang === 'ru' ? 'Скрыть подсказку' : 'Hide hint' }}</button>
+            <button type="button" class="tutorial-popup-skip" @click="$emit('skip')">{{ step.skipLabel }}</button>
+          </div>
         </div>
       </section>
     </div>

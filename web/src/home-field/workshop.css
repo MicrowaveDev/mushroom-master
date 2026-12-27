@@ -599,23 +599,6 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   box-shadow: inset 0 0 0 2px #c78226;
   background: var(--woodland-gold);
 }
-.workshop .workshop-placement {
-  display: grid;
-  align-self: start;
-  grid-template-columns: 1.45fr 1fr;
-  gap: 6px;
-  padding-block: 4px;
-}
-.workshop .workshop-placement button {
-  background: #144c40;
-  border: 1px solid var(--line);
-  color: var(--cream);
-  border-radius: 14px;
-  padding: 4px;
-  min-height: 46px;
-  overflow-wrap: anywhere;
-  font: 800 var(--woodland-action)/1.2 var(--woodland-copy);
-}
 .workshop.placing .container-item[aria-pressed=true] { outline: 3px solid var(--honey); }
 .workshop.placing:not(.placing-bag) .artifact-grid-cell--base-inv:not(.artifact-grid-cell--occupied,.artifact-grid-cell--preview) {
   background: #ffe6a0;
@@ -678,7 +661,7 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 
 /* Reserve the first shop row for the current goal. */
 .workshop .prep-shop-column > [data-tutorial-host]:empty { display: none; }
-.workshop .workshop-placement { grid-area: 2 / 1; }
+.workshop .workshop-placement { display: contents; }
 .workshop .workshop-tutorial { grid-area: 1 / 1; margin-bottom: 6px; }
 .workshop .workshop-tutorial .tutorial-popup {
   border-radius: 14px;

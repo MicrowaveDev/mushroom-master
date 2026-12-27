@@ -136,8 +136,8 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
         document.querySelector(selector).getBoundingClientRect().toJSON()));
     expect(nav.y).toBeGreaterThanOrEqual(30);
     expect(nav.y+nav.height).toBeLessThan(board.y);
-    await expect(page.locator('.prep-ready-btn')).toContainText(/Начать бой|Start battle/);
-    await expect(page.locator('.run-round-heading')).toHaveText(/(Подготовка к раунду|Prepare for round)\s1/);
+    await expect(page.locator('.prep-ready-btn')).toContainText(/В бой|Fight/);
+    await expect(page.locator('.run-round-heading')).toHaveText(/(Раунд|Round)\s1/);
     const ready = await page.locator('.prep-ready-btn').boundingBox();
     expect(ready.y + ready.height).toBeLessThanOrEqual(height-18);
     for (const s of ['.prep-ready-btn','.recipe-trigger','.workshop-menu-trigger','.offer-toggle','.artifact-shop-header button']) await reachable(page,s);
@@ -333,6 +333,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await shot(page,'selection');
   await page.getByTestId('backpack-auto-place').tap();
   await expect(popup).toContainText(/предметы сражаются сами|items fight automatically/i);
+  await page.locator('.hint-options').tap();
   await page.locator('.tutorial-popup-skip').tap();
   await expect(popup).toBeHidden();
   await page.locator('.shop-item[data-artifact-id=trefoil_sack]').tap();
@@ -571,7 +572,7 @@ test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer bes
       const r = await price.boundingBox();
       expect(r.y+r.height).toBeLessThanOrEqual(bottom);
     }
-    await reachable(page,'.tutorial-popup-skip');
+    await reachable(page,'.hint-options');
     await reachable(page,'.prep-ready-btn');
     expect(await page.evaluate(()=>scrollY)).toBe(0);
   }

@@ -109,7 +109,10 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
           expect(await page.evaluate(()=>window.peak)).toBe(1);
         }
         const bag = mode === 'bag';
-        if (bag) await page.locator('.tutorial-popup-close').press('Enter');
+        if (bag) {
+          await page.locator('.hint-options').press('Enter');
+          await page.locator('.tutorial-popup-close').press('Enter');
+        }
         await page.locator('.shop-item[data-artifact-id='+(bag?'trefoil_sack':'spore_needle')+']').tap();
         const place = step(bag?'place_bag':'place_artifact');
         await expect(place).toBeVisible();
@@ -193,6 +196,7 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
         }
         if (mode === 'auto' || mode === 'restore') {
           const saved = page.waitForResponse(r=>r.url().endsWith('/api/settings') && r.request().postDataJSON()?.tutorial?.disabled);
+          await page.locator('.hint-options').tap();
           await page.locator('.tutorial-popup-skip').tap();
           expect((await saved).ok()).toBe(true);
           await page.reload({waitUntil:'networkidle'});

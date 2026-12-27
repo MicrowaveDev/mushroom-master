@@ -93,17 +93,6 @@
   .prep-screen.workshop .prep-workspace .artifact-shop { gap: 2px; }
 }
 
-.workshop.placing .workshop-placement [data-testid=workshop-auto] {
-  background: var(--woodland-gold);
-  color: var(--woodland-ink);
-  border-color: var(--honey);
-}
-.workshop.placing .workshop-actions .prep-ready-btn {
-  color: var(--mist);
-  background: var(--pine);
-  border: 1px solid var(--line);
-  box-shadow: none;
-}
 .workshop.placing .artifact-container-items .container-item { flex-basis: 100%; }
 .arena .journal-duel .replay-speed-btn--active {
   background: #325d49;
