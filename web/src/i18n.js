@@ -275,7 +275,7 @@ export const messages = {
     runCompleteKicker: 'Итог партии',
     runCompleteClearedTitle: 'Мицелий удержан',
     runCompleteEliminatedTitle: 'Партия завершена',
-    runCompleteClearedText: 'Ты прошла все раунды и забрала полный бонус.',
+    runCompleteClearedText: 'Все раунды пройдены. Бонус получен полностью.',
     runCompleteEliminatedText: 'Жизни закончились, но найденные ресурсы остаются с тобой.',
     runCompleteAbandonedText: 'Партия прервана досрочно.',
     runWinRate: 'Винрейт',
