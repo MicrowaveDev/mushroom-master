@@ -182,7 +182,8 @@
   background: radial-gradient(ellipse at 50% 0%, #fff2ac, transparent 80%), linear-gradient(#ffc457, #f3a030);
   box-shadow: inset 0 2px 1px #fff4b9, inset 0 -4px 3px #b7602059, 0 3px #774214;
   min-height: 54px;
-  padding: 5px 10px;
+  /* Two 22px lines plus padding and borders stay within the 54px action. */
+  padding: 3px 10px;
   gap: clamp(8px, 4vw, 18px);
   font: 800 1.25rem/1.1 var(--hud-heading);
   color: #46200b;
