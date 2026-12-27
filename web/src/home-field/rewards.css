@@ -226,7 +226,6 @@
   .live-recap-frame .recap .recap-chibi { top: 3%; height: 80%; }
   .live-recap-frame .recap .reward-values { padding-block: 6px 4px; }
   .live-recap-frame .recap .run-season-card { padding-block: 3px; gap: 1px; }
-  .live-recap-frame .recap .run-complete-action.primary { flex: 1.5; }
 }
 @media (max-height: 500px) {
   .recap.run-complete-screen { --scene: 100px; }
@@ -242,6 +241,26 @@
   font: 700 1rem/1.3 var(--woodland-copy);
 }
 .recap .recap-count { display: flex; align-items: center; gap: 8px; }
+.recap-all-new .run-achievement-new { display: none; }
+.recap .run-achievement-copy { min-width: 0; overflow-wrap: anywhere; }
+.recap:not(.recap-all-new) .run-achievement-copy { gap: 3px; }
+.recap-reading .run-season-card .recap-awards { padding-left: 22px; }
+.recap-reading .recap-count {
+  margin-inline: auto;
+  color: var(--honey);
+  font: 700 clamp(1rem, 5.25vw, 1.3125rem)/1.2 var(--woodland-copy);
+  gap: 6px;
+  text-align: center;
+}
+.recap-reading .recap-count::before,
+.recap-reading .recap-count::after {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 19px;
+  background: currentColor;
+  clip-path: polygon(50% 0,63% 35%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 35%);
+}
 .recap .recap-medals { display: inline-flex; }
 .recap .recap-medals .achievement-badge { width: 28px; height: 28px; }
 .recap.run-complete-screen--cleared .recap-awards { color: var(--honey); }
@@ -301,11 +320,22 @@
 .recap .run-achievement:nth-child(n+3) { animation-delay: .24s; }
 .recap .run-achievement .achievement-badge { width: 54px; height: 54px; }
 .recap .run-achievement-new { color: var(--honey); font-size: .8125rem; background: none; }
-.recap .run-complete-actions { order: 5; flex-shrink: 0; padding-top: 10px; flex-wrap: nowrap; }
+.recap .run-complete-actions {
+  order: 5;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+  padding-top: 10px;
+}
 .recap .run-complete-action {
   min-height: 48px;
   min-width: 46px;
-  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
   border-radius: 16px;
   margin: 0;
   padding: 6px;
@@ -315,6 +345,15 @@
   font: 700 1.0625rem/1.3 var(--woodland-copy);
   animation: none;
 }
+.recap .run-complete-action.primary::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath d='M3 4v6h6M3 10a9 9 0 1 1 1 7'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.recap .run-complete-action.primary:focus-visible { outline-color: var(--pine); }
 .recap :focus-visible { outline: var(--game-focus) var(--mist); outline-offset: -2px; }
 /* Flush labels and clipped scroll regions have no room for an inset rectangle. */
 .recap :is(.run-season-card button, .run-season-card a, summary, .recap-breakdown, .run-achievements):focus-visible {

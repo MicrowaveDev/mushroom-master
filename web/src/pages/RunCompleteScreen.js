@@ -46,10 +46,12 @@ export const RunCompleteScreen = {
     atFloor() {
       return this.seasonSummary.points === 0 && this.seasonSummary.runPoints < 0;
     },
+    allAwardsNew() {
+      return this.earnedAchievements.length > 0 && this.earnedAchievements.every(item => item.isNew);
+    },
     awardsLabel() {
       const total = this.earnedAchievements.length;
-      const fresh = this.earnedAchievements.filter(item => item.isNew).length;
-      const forms = fresh === total ? this.t.recapNewAwards : this.t.recapAwards;
+      const forms = this.allAwardsNew ? this.t.recapNewAwards : this.t.recapAwards;
       const plural = new Intl.PluralRules(this.state.lang || 'en').select(total);
       return total + ' ' + forms[plural];
     },
@@ -215,7 +217,7 @@ export const RunCompleteScreen = {
         title: this.titleText,
         reason: this.reasonText,
         primaryLabel: this.outcomeTone === 'eliminated' ? this.t.recapRetry : this.t.playAgain,
-        secondaryLabel: firstRunCopy(this.state.lang).home,
+        secondaryLabel: this.t.home,
         season: {
           id: this.seasonSummary.id,
           kicker: this.t.seasonLevel,
@@ -369,7 +371,7 @@ export const RunCompleteScreen = {
   },
   template: `
     <CoreRunCompleteScreen
-      :summary="summary" class="recap" :class="{ 'recap-reading': reading }" :aria-busy="state.startingRun"
+      :summary="summary" class="recap" :class="{ 'recap-reading': reading, 'recap-all-new': allAwardsNew }" :aria-busy="state.startingRun"
       :inert="state.startingRun"
       @primary="$emit('play-again')"
       @secondary="home"

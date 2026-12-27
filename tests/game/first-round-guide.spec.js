@@ -74,7 +74,7 @@ for (const [width, height, lang] of [[348,620,'en'], [375,667,'ru'], [1280,800,'
     await css('.confirm-danger').tap();
     const meadow = lang==='ru'?'На поляну':'Back to meadow';
     const home = css('.recap .secondary');
-    await expect(home).toContainText(lang==='ru'?'Домой на поляну':'Home to the meadow');
+    await expect(home).toHaveText(lang==='ru'?'Домой':'Home');
     await expect(css('.recap-stats')).toBeVisible();
     await css('.recap').evaluate(el => Promise.all(el.getAnimations({subtree:true})
       .filter(a => a.effect.getTiming().iterations === 1)

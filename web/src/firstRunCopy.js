@@ -1,7 +1,6 @@
 const copy = {
   ru: {
     toWorkshop: 'В мастерскую', toRecap: 'К итогам забега', of: 'из', backToRewards: 'К наградам',
-    home: 'Домой на поляну',
     title: 'Итог забега',
     buy: 'Нажми на товар, чтобы купить',
     battle: 'Бой идёт сам. Урон виден над целью. Попробуй паузу или смени скорость.',
@@ -12,7 +11,6 @@ const copy = {
   },
   en: {
     toWorkshop: 'To workshop', toRecap: 'Run recap', of: 'of', backToRewards: 'Rewards',
-    home: 'Home to the meadow',
     title: 'Run recap',
     buy: 'Tap an item to buy it',
     battle: 'Fighters attack automatically. Damage appears above the target. Pause or change speed below.',

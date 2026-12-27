@@ -173,7 +173,13 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
   await expect(toggle).toBeFocused();
   await page.keyboard.press('Space');
   await expect(toggle).toHaveAttribute('aria-expanded','true');
-  await expect(page.locator('.run-achievement-new').nth(1)).toBeVisible();
+  await expect(toggle).toContainText(/новых достижения/);
+  await expect(page.locator('.run-achievement-new:visible')).toHaveCount(0);
+  await expect(page.locator('.run-achievement h3').nth(1)).toBeVisible();
+  const [retry, home] = await page.locator('.recap .run-complete-action').evaluateAll(
+    els => els.map(el => el.getBoundingClientRect()));
+  expect(retry.width / home.width).toBeCloseTo(2, 1);
+  expect(retry.height).toBe(home.height);
   const last=page.locator('.run-achievement').last();
   await last.evaluate(el=>el.scrollIntoView({block:'end'}));
   await expect(last).toBeInViewport({ratio:0.99});
