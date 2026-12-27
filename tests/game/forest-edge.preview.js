@@ -107,11 +107,10 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
 
   const ui = id => page.getByTestId(id);
   const stage = ui('home-field-stage');
-  const ready = async (locked = false) => {
+  const ready = async () => {
     await expect(stage).toHaveAttribute('aria-busy', 'false', { timeout: 15000 });
     await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].children.getByName('veil').alpha)).toBe(0);
-    if (locked) await expect(ui('field-action')).toBeDisabled();
-    else await expect(ui('field-action')).toBeEnabled();
+    await expect(ui('field-action')).toBeEnabled();
   };
   await page.goto('/home');
   await ready();
@@ -142,9 +141,8 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
       yard: 'After walking east and south, the trail ends at the lantern beside the house',
       editor: 'Yard A editor with the installed house, lantern, bench and moss',
       return: 'Back at the fork after visiting the yard, first movement hint dismissed',
-      'arena-message': 'Arena at the daily limit, with a way back to the meadow',
       'journey-message': 'Closed Journey and a way back to the meadow',
-      'daily-limit': 'Simulated daily limit, locked Arena and 10/10 battles'
+      'resume': 'Continue the active run after ten starts'
     }[name] || 'First visit, both signs and movement hint at ' + name;
     await captureScreenshot(page, output, name + '.png', { description });
     expect(JSON.parse(await readFile(path.join(output, name + '.json')))).toMatchObject({
@@ -183,7 +181,7 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
       expect(starts).toEqual([]);
     };
     await expect(ui('field-hint')).toHaveText('Коснись травы, чтобы идти');
-    await expect(ui('field-action')).toContainText('0 / 10');
+    await expect(ui('field-action')).toHaveText('Войти на арену');
     const initial = await hero();
     const style = await page.addStyleTag({ content: 'html { font-size: 125% !important }' });
     const enlargedSizes = [[348, 620], [620, 348], [480, 320], [320, 480]];
@@ -299,7 +297,7 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.reload();
     await ready();
-    console.log('Arena right sign edge, arch on resume, left sign edge at daily limit');
+    console.log('Arena right sign edge, arch on resume, resume with stale usage');
     const started = page.waitForResponse('**/api/game-run/start');
     await tapBoard(ui('gate-arena'), true);
     const response = await started;
@@ -322,35 +320,25 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
         await route.fulfill({ response, json });
       }, { times: 1 });
       await page.goto('/home');
-      await ready(true);
-      await expect(ui('gate-arena')).toHaveAccessibleName('Дневной лимит исчерпан');
-      await expect(ui('field-action')).toContainText('10 / 10');
+      await ready();
+      await expect(ui('gate-arena')).toHaveAccessibleName('Продолжить');
+      await expect(ui('field-action')).toHaveText('Продолжить');
       await expect.poll(() => page.locator('html').evaluate(el => el.classList.contains('reduced-motion'))).toBe(reduced);
-      if (reduced) await shot('daily-limit');
-      // Browser touch on aria-disabled explains the limit. Playwright's
-      // locator.tap would wait for the control to become enabled.
-      const board = await ui('gate-arena').locator('.forest-board').boundingBox();
-      await page.touchscreen.tap(board.x + 4, board.y + board.height / 2);
-      await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
-      await page.keyboard.press('Escape');
-      await expect(ui('gate-arena')).toBeFocused();
-      for (const id of ['arena', 'journey']) {
-        const gate = ui('gate-' + id);
-        for (let i = 0; i < 8; i++) {
-          const rect = await (i % 2 ? gate : gate.locator('.forest-board')).boundingBox();
-          await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
-          await expect(page.locator('#field-message')).toContainText(id === 'arena' ? 'Сегодня нельзя' : 'в разработке');
-          if (i === 0 && reduced) await shot(id + '-message');
-          if (i === 0) await page.touchscreen.tap(4, 4);
-          else if (i === 1) await page.goBack();
-          else await page.keyboard.press('Escape');
-          await expect(gate).toBeFocused();
-        }
+      if (reduced) await shot('resume');
+      const gate = ui('gate-journey');
+      for (let i = 0; i < 8; i++) {
+        const rect = await (i % 2 ? gate : gate.locator('.forest-board')).boundingBox();
+        await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        await expect(page.locator('#field-message')).toContainText('в разработке');
+        if (i === 0 && reduced) await shot('journey-message');
+        if (i === 0) await page.touchscreen.tap(4, 4);
+        else if (i === 1) await page.goBack();
+        else await page.keyboard.press('Escape');
+        await expect(gate).toBeFocused();
       }
-      await ui('field-action').press('Enter');
-      await expect(page.locator('#field-message')).toContainText('Сегодня нельзя');
-      await page.keyboard.press('Escape');
-      await expect(ui('field-action')).toBeFocused();
+      if (reduced) await tapBoard(ui('gate-arena'), false);
+      else await ui('field-action').press('Enter');
+      await waitForPrepReady(page);
     }
     expect(starts).toEqual(['solo']);
   }

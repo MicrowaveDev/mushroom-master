@@ -376,10 +376,13 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   await page.goto(`${baseURL}/home`);
   await page.waitForSelector('.home');
   debugLog('capturing home');
-  // [Req 1-H] daily battle limit visible, [Req 4-D] start-run button present
+  // [Req 1-H] no daily quota beside the wallet, [Req 4-D] start-run button present
   await page.locator('.home-mushroom-row').first().waitFor({ timeout: 5000 });
   await expect(page.locator('.home-mushroom-row')).toHaveCount(6);
   await expect(page.locator('.home-start-btn')).toBeVisible();
+  await expect(page.locator('.home-start-btn')).toBeEnabled();
+  await expect(page.locator('.home-wallet-footer')).toBeVisible();
+  await expect(page.locator('.home-run-footer > span:visible')).toHaveCount(1);
   await assertImagesLoaded(page);
   await saveShot(page, '02-home.png');
   // Capture stats-popover interaction state.

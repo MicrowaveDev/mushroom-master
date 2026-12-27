@@ -22,7 +22,7 @@ export function createWalk(map, hero, emit) {
     cancel('redirect');
     sequence = requestId;
     pending = { requestId, gate, heroId: hero() };
-    // A deliberate repeat after dismissing Soon or the limit dialog may
+    // A deliberate repeat after dismissing the Journey dialog may
     // start inside the trigger, even exactly on its zero-distance target.
     if (map.trails && gate && map.hotspots.some(h => h.id === gate && inside(foot, h.rect))) {
       occupied = gate;

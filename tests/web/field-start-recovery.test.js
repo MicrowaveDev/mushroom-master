@@ -18,7 +18,7 @@ function setup(t, respond) {
     id: 'run-A', mode: 'solo', status: 'active', player: { playerId: 'A' }, mushroomId: 'thalla',
     shopOffer: ['one'], loadoutItems: [], rounds: []
   };
-  const snapshot = { ...state.bootstrap, activeGameRuns: [run], activeGameRun: run, battleLimit: { used: 4, limit: 10 } };
+  const snapshot = { ...state.bootstrap, activeGameRuns: [run], activeGameRun: run, battleLimit: { used: 4, limit: null, unlimited: true } };
   const calls = [], screens = [];
   t.mock.method(globalThis, 'fetch', async (url, { signal }) => {
     calls.push(url);

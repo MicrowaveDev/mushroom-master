@@ -171,7 +171,6 @@ export const HomeField = !fieldBuild ? null : {
         return this.openDrawer('journey', origin);
       }
       if (gate !== 'arena') return;
-      if (this.arena.locked) return this.openDrawer('limit', origin);
       if (!this.hero) return this.$emit('picker');
       const heroId = this.heroId;
       // Take the lock before invoking an injected action, including synchronous mocks.
@@ -275,7 +274,7 @@ export const HomeField = !fieldBuild ? null : {
   },
   template: `
     <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
-      <div class="field-window" :inert="editing" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-locked': arena.locked, 'field-empty': !hero }">
+      <div class="field-window" :inert="editing" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-empty': !hero }">
         <div ref="stage" data-testid="home-field-stage" :aria-busy="!ready" style="height:100%"></div>
         <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
           :style="{ left: houseCue.x + 'px', top: houseCue.y + 'px' }">
@@ -288,7 +287,7 @@ export const HomeField = !fieldBuild ? null : {
         <button type="button" v-for="gate in editing ? [] : targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
           :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
           :aria-label="gate.id === 'arena' ? action : journey"
-          :aria-disabled="busy || (gate.id === 'arena' && arena.locked)"
+          :aria-disabled="busy"
           @keydown.enter="$event.repeat && $event.preventDefault()" @click="!$event.detail && activate(gate.id)"
           :style="{ left: gate.x + 'px', top: gate.y + 'px', width: gate.width + 'px', height: gate.height + 'px' }">
           <span v-if="gate.board" :class="gate.board" :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">
@@ -347,9 +346,8 @@ export const HomeField = !fieldBuild ? null : {
           <div class="field-actions" :class="{ 'with-base': canEdit }">
             <div data-tutorial-host="home"></div>
             <button class="field-main" @keydown.enter="$event.repeat && $event.preventDefault()" data-testid="field-action" :disabled="busy"
-              :aria-disabled="arena.locked" aria-labelledby="field-command" aria-describedby="field-daily" @click="activate('arena', $event.currentTarget)">
+              @click="activate('arena', $event.currentTarget)">
               <span id="field-command">{{ failed ? t[failed] : action }}</span>
-              <small id="field-daily"><span class="daily-label">{{ t.fieldBattles }}</span><span class="daily-short">{{ t.fieldUsedShort }}</span> <b>{{ arena.allowance || t.unlimited }}</b></small>
             </button>
             <button v-if="canEdit" ref="build" class="base-open" data-testid="base-open" :disabled="!ready || busy || skipping" @click="edit()">{{ copy.open }}</button>
           </div>

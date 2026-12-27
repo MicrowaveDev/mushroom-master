@@ -39,7 +39,7 @@ test('useGameRun routes run mutations through the shared route client', async ()
       artifacts,
       activeGameRun: null,
       activeGameRuns: [],
-      battleLimit: { used: 0, limit: 5 }
+      battleLimit: { used: 10, limit: 10 }
     },
     gameRun: null,
     gameRunRounds: [],
@@ -101,6 +101,7 @@ test('useGameRun routes run mutations through the shared route client', async ()
     );
 
     await gameRun.startNewGameRun('solo', { skipTransition: true });
+    assert.equal(state.bootstrap.battleLimit.used, 11);
     await gameRun.persistRunLoadout();
     await gameRun.signalReady();
     await gameRun.refreshRunShop();
@@ -246,7 +247,7 @@ test('useGameRun applies shared game-run response patches', async () => {
       artifacts,
       activeGameRun: null,
       activeGameRuns: [],
-      battleLimit: { used: 0, limit: 5 }
+      battleLimit: { used: 0, limit: null, unlimited: true }
     },
     gameRun: null,
     gameRunRounds: [],

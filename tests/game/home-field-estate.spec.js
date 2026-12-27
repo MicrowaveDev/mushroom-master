@@ -8,16 +8,10 @@ import { captureScreenshot } from './screenshot-capture.js';
 const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw/estate');
 test.use({ hasTouch: true });
 
-async function open(page, request, expanded, locked = false) {
+async function open(page, request, expanded) {
   await resetDevDb(request);
   const user = await createSession(request, { telegramId: 6571, username: 'estate', name: 'Estate' });
   await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
-  if (locked) await page.route('**/api/bootstrap', async route => {
-    const response = await route.fetch();
-    const json = await response.json();
-    json.data.battleLimit = { used: 10, limit: 10 };
-    await route.fulfill({ response, json });
-  });
   await page.addInitScript(({ key, expanded }) => {
     localStorage.sessionKey = key;
     window.fieldEstate = expanded;
@@ -151,10 +145,10 @@ for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
   });
 }
 
-test('[Req 15-D/J/M] locked shortcut and menu preserve yard position', async ({ page, request }) => {
+test('[Req 15-C/J/M] Arena shortcut and menu preserve yard position', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const stage = await open(page, request, true, true);
+  const stage = await open(page, request, true);
   const mid = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1306, y: 760 }));
   await page.touchscreen.tap(mid.x, mid.y);
   await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x)).toBeCloseTo(1306, 1);
@@ -195,26 +189,23 @@ test('[Req 15-D/J/M] locked shortcut and menu preserve yard position', async ({ 
   expect(before.foot.x).toBe(2408);
   const button = await page.getByTestId('field-action').boundingBox();
   await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
-  await expect(page.getByRole('dialog')).toContainText('Сегодня нельзя');
-  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => window.battles)).toBe(1);
   await page.getByTestId('field-menu').tap();
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('field-action')).toContainText('Battles');
-  expect(await page.evaluate(() => window.battles)).toBe(0);
+  await expect(page.getByTestId('field-action')).toHaveText('Enter Arena');
+  expect(await page.evaluate(() => window.battles)).toBe(1);
   expect((await sample(stage)).foot).toEqual(before.foot);
-  await captureScreenshot(page, raw, '390-en.png', { description: 'Daily limit after closing the menu in the yard' });
+  await captureScreenshot(page, raw, '390-en.png', { description: 'Arena after closing the menu in the yard' });
   await expect(page.getByTestId('gate-arena')).toHaveCount(0);
   const via = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1840, y: 760 }));
   await page.touchscreen.tap(via.x, via.y);
   await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x)).toBeCloseTo(1840, 1);
   const arena = page.getByTestId('gate-arena');
-  await expect(arena).toHaveAttribute('aria-disabled', 'true');
+  await expect(arena).toBeEnabled();
   const arch = await arena.boundingBox();
   await page.touchscreen.tap(arch.x + arch.width / 2, arch.y + arch.height / 2);
-  await expect(page.getByRole('dialog')).toBeVisible();
-  expect(await page.evaluate(() => window.battles)).toBe(0);
-  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => window.battles), { timeout: 15000 }).toBe(2);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 

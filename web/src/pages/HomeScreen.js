@@ -11,6 +11,11 @@ import { HomeField } from '../home-field/HomeField.js';
 // A first-round run already exists even before its first completed battle.
 const CoreHomeScreen = {
   extends: BaseHomeScreen,
+  // Classic also receives cached bootstraps with a finite daily limit.
+  computed: {
+    battleLimitReached() { return false; },
+    battleLimitText() { return ''; }
+  },
   methods: {
     activeRunActionLabel(hero) {
       return hero?.activeRun ? this.t.resumeRun : this.t.startRun;
@@ -128,8 +133,8 @@ export const HomeScreen = {
       if (opener) this.$nextTick(() => this.$refs.meadow?.$refs[opener]?.focus({ preventScroll: true }));
     },
     async performArena(intent, depart) {
-      const { hero, run, locked } = arenaState(this.normalizedState.bootstrap);
-      if (!this.policy.immersive || this.state.startingRun || locked ||
+      const { hero, run } = arenaState(this.normalizedState.bootstrap);
+      if (!this.policy.immersive || this.state.startingRun ||
           !hero || hero.id !== intent.heroId || run?.id !== intent.run?.id) {
         throw new Error('Arena selection changed');
       }

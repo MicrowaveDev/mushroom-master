@@ -170,7 +170,7 @@
   align-items: center;
 }
 .field-dock .field-info .field-values img { display: block; width: 24px; height: 24px; }
-.field-dock .field-info .field-values b, .field-dock .field-main small b {
+.field-dock .field-info .field-values b {
   font: 800 1rem/1.2 var(--hud-copy);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -188,22 +188,12 @@
   font: 800 1.25rem/1.1 var(--hud-heading);
   color: #46200b;
 }
-.field-dock .field-actions .field-main small {
-  border: none;
-  background: #663915;
-  color: #fff0c2;
-  border-radius: 9px;
-  padding: 5px 9px;
-  font: 700 .75rem/1.4 var(--hud-copy);
-}
-.field-dock .field-main small b { font-size: inherit; margin-left: 2px; }
-.field-dock .field-actions .field-main:is([aria-disabled=true],:disabled) {
+.field-dock .field-actions .field-main:disabled {
   color: #f2f4dd;
   background: linear-gradient(#557563, #375548);
   border-color: #799582;
   box-shadow: 0 3px #0a1c14;
 }
-.field-dock .field-actions .field-main:is([aria-disabled=true],:disabled) small { background: #15382b; }
 .field-dock .field-main:active { transform: translateY(2px); }
 @container (max-width: 23rem) {
   .field-dock .field-info .field-values { gap: 8px; padding-left: 9px; }
@@ -308,11 +298,8 @@
   margin-right: 4px;
 }
 .field-dock .field-long-values::after { display: none; }
-.daily-short { display: none; }
 @media (max-height: 500px) {
-  .field-dock .daily-short { display: inline; }
-  .field-dock .daily-label, .field-dock .field-info button::after { display: none; }
-  .field-dock .field-actions .field-main small { min-width: max-content; padding: 2px 4px; }
+  .field-dock .field-info button::after { display: none; }
 }
 @container (max-width: 20rem) {
   .field-dock .field-info button::after { display: none; }

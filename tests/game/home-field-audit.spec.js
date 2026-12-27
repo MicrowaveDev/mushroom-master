@@ -92,7 +92,8 @@ for (const touch of [true, false]) test.describe(touch ? 'touch' : 'keyboard', (
     await expect(stage).toHaveAttribute('aria-busy', 'false');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(menu).toHaveAccessibleName('Menu');
-    await expect(action).toHaveAccessibleDescription(/Battles/);
+    await expect(action).toHaveAccessibleDescription('');
+    await expect(action).toHaveText('Enter Arena');
     await expect(hint).toHaveCount(0);
     await shot('reload');
     await activate(id('gate-journey'));
@@ -109,6 +110,15 @@ for (const touch of [true, false]) test.describe(touch ? 'touch' : 'keyboard', (
     await expect(hint).toHaveCount(0);
     expect(starts).toEqual(['solo']);
     await shot('return');
+    await activate(menu);
+    await activate(id('home-field-classic'));
+    const resume = page.locator('.home-roster-action-buttons .primary');
+    await expect(resume).toHaveText('Resume Game');
+    await expect(page.locator('.home-run-footer > span:visible')).toHaveCount(1);
+    await expect(page.locator('.home-wallet-footer')).toBeVisible();
+    await activate(resume);
+    await waitForPrepReady(page);
+    expect(starts).toEqual(['solo']);
   });
 });
 

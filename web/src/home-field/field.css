@@ -102,12 +102,11 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   transform: none;
   overflow: visible;
 }
-.field-locked .field-gate--arena, .field-empty .field-gate--arena {
+.field-empty .field-gate--arena {
   backdrop-filter: saturate(.55);
   border-radius: 50% 50% 16% 16%;
 }
-.field-empty .field-gate--arena::before,
-.field-locked .field-gate--arena::before {
+.field-empty .field-gate--arena::before {
   content: '?';
   margin: auto;
   color: white;
@@ -115,13 +114,6 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   background: #382f25;
   border-radius: 50%;
   padding: 5px 10px;
-}
-.field-locked .field-gate--arena { backdrop-filter: grayscale(.9) brightness(.65); }
-.field-locked .field-gate--arena::before {
-  content: '';
-  width: 26px;
-  height: 30px;
-  background: #382f25 url(./woodland/lock.svg) center / 22px no-repeat;
 }
 .field-shell button:focus-visible { outline: 3px solid #237365; outline-offset: 2px; }
 .field-shell .field-gate:focus-visible { outline-color: #fff4b6; }
@@ -170,13 +162,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   min-height: 56px;
   font: bold 19px "Source Serif 4", Georgia, serif;
 }
-.field-main small {
-  border-left: 1px solid #87562b;
-  padding-left: 9px;
-  font: bold 13px Arial, sans-serif;
-  white-space: nowrap;
-}
-.field-hud .field-main[aria-disabled=true], .field-hud .field-main:disabled { background: #ede2c6; }
+.field-hud .field-main:disabled { background: #ede2c6; }
 .field-dialog {
   --ink: #382819;
   --surface: #fff2d5;
@@ -414,7 +400,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   border-radius: 50%;
 }
 /* Light reading surface retains contrast for existing embedded pages. */
-.field-dialog:not(.journal-open, .field-large) .field-panel:not([data-page=journey], [data-page=limit], [data-page=menu], [data-page=shop], [data-page=preview], [data-page=wallet], [data-page=checkout], [data-page=squad], [data-page=skins], :has(> .grove)) {
+.field-dialog:not(.journal-open, .field-large) .field-panel:not([data-page=journey], [data-page=menu], [data-page=shop], [data-page=preview], [data-page=wallet], [data-page=checkout], [data-page=squad], [data-page=skins], :has(> .grove)) {
   background: #faf4df;
   color: var(--ink);
   margin: 6px;

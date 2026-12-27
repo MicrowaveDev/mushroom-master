@@ -1,4 +1,10 @@
 @import '@microwavedev/backpack-game-core/vue/styles.css';
+
+/* Classic core always renders the quota span beside the wallet. */
+.home-run-footer > span:not(.home-wallet-footer):has(> strong:empty) {
+  display: none;
+}
+
 .mushroom-auth-screen .auth-actions {
   width: 100%;
   max-width: 400px;

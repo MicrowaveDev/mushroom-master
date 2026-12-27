@@ -140,11 +140,9 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     state.bootstrap.activeGameRun = run;
     state.bootstrap.activeGameRuns = activeGameRuns;
     if (state.bootstrap.battleLimit) {
-      const currentUsed = Number(state.bootstrap.battleLimit.used || 0) + 1;
-      const limit = Number(state.bootstrap.battleLimit.limit || currentUsed);
       state.bootstrap.battleLimit = {
         ...state.bootstrap.battleLimit,
-        used: Math.min(limit, currentUsed)
+        used: Number(state.bootstrap.battleLimit.used || 0) + 1
       };
     }
   }

@@ -1,26 +1,27 @@
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
-import { api, createSession, resetDevDb } from './e2e-helpers.js';
-import { captureScreenshot } from './screenshot-capture.js';
+import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
+import { assertImagesLoaded, captureScreenshot } from './screenshot-capture.js';
 
 const shots = path.join(repoRoot, '.agent/tasks/home-field-g3/raw/controls');
 const sizes = { mobile: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
 
-async function open(page, request, { size = 'mobile', active, locked, empty } = {}) {
+async function open(page, request, { size = 'mobile', active, empty } = {}) {
   await resetDevDb(request);
   const user = await createSession(request, { telegramId: 6404, username: 'controls', name: 'Controls' });
   await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+  const run = active && await api(request, user.sessionKey, '/api/game-run/start', 'POST', { mode: 'solo' });
   await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
     const b = json.data;
     if (empty) b.activeCharacterId = b.activeMushroomId = null;
-    b.battleLimit = { used: locked ? 10 : 3, limit: 10 };
+    // A cached response from before the cap was removed must not lock either Home.
+    b.battleLimit = { used: 10, limit: 10 };
     b.wallet = { ...b.wallet, balances: { soft_coin: 29 } };
     Object.assign(b.progression.thalla, { level: 4, mycelium: 17, progressionCurrency: 17, wins: 6 });
-    b.activeGameRuns = [{ id: 13, mushroomId: 'another' }];
-    if (active) b.activeGameRuns.push({ id: 42, mushroomId: 'thalla', completedRounds: 2 });
+    b.activeGameRuns.unshift({ id: 13, mushroomId: 'another' });
     await route.fulfill({ response, json });
   });
   await page.addInitScript(key => {
@@ -57,7 +58,7 @@ async function open(page, request, { size = 'mobile', active, locked, empty } = 
     if (path.startsWith('/api/')) requests.push(path);
   });
   return {
-    stage, requests, action: page.getByTestId('field-action'), gate: page.getByTestId('gate-arena'),
+    stage, requests, run, action: page.getByTestId('field-action'), gate: page.getByTestId('gate-arena'),
     calls: () => page.evaluate(() => window.calls),
     entry: (heroId = 'thalla') => stage.evaluate((el, heroId) =>
       el.fieldGame.events.emit('field-entry', { gate: 'arena', heroId, requestId: 1 }), heroId)
@@ -79,11 +80,11 @@ async function capture(page, name, description) {
 for (const size of Object.keys(sizes)) {
   test('[Req 15-B] [Req 15-C] [Req 15-G] [Req 15-K] HUD and simultaneous Arena actions ' + size, async ({ page, request }) => {
     const active = size === 'desktop';
-    const { stage, action, gate, calls, requests, entry } = await open(page, request, { size, active });
+    const { stage, action, gate, calls, requests, entry, run } = await open(page, request, { size, active });
     await page.addStyleTag({ content: ':root { --tg-content-safe-area-inset-top: 18px; --tg-safe-area-inset-bottom: 20px; }' });
     await expect(page.locator('.field-hero')).toContainText('Тхалла');
     await expect(page.locator('.field-hero small')).toHaveText('Уровень 4');
-    await expect(page.locator('.field-info b, #field-daily b')).toHaveText(['17', '29', '3 / 10']);
+    await expect(page.locator('.field-info b')).toHaveText(['17', '29']);
     await expect(action).toHaveAccessibleName(active ? 'Продолжить' : 'Войти на арену');
     await expect(gate).toHaveAccessibleName(await action.locator('#field-command').innerText());
     const boxes = [];
@@ -106,7 +107,7 @@ for (const size of Object.keys(sizes)) {
     await expect(action).toHaveAccessibleName('Запуск…');
     await gate.press('Space');
     await entry();
-    const expected = active ? { type: 'resume-run', heroId: 'thalla', run: expect.objectContaining({ id: 42 }) }
+    const expected = active ? { type: 'resume-run', heroId: 'thalla', run: expect.objectContaining({ id: run.id }) }
       : { type: 'start-run', heroId: 'thalla', mode: 'solo' };
     expect(await calls()).toEqual([expected]);
     await page.evaluate(() => window.fail());
@@ -175,7 +176,7 @@ for (const size of Object.keys(sizes)) {
     await expect(menu).toBeFocused();
     await expect(page.locator('.app-header')).toBeHidden();
     await expect(page.locator('.field-hero')).toContainText('Thalla');
-    await expect(page.locator('#field-daily')).toContainText('Battles');
+    await expect(page.getByTestId('field-action')).toHaveText('Enter Arena');
     await expect(page.getByTestId('field-action')).toHaveAccessibleName('Enter Arena');
     await expect(page.getByTestId('gate-journey')).toHaveText('Journey · Soon');
     requests.length = 0;
@@ -223,29 +224,33 @@ test('[Req 15-A] [Req 15-E] no selection opens the classic picker', async ({ pag
 });
 
 for (const active of [false, true]) {
-  test('[Req 15-D] daily cap suppresses both paths, active=' + active, async ({ page, request }) => {
-    const { stage, action, gate, calls, entry, requests } = await open(page, request, { locked: true, active });
-    await expect(action).toBeDisabled();
-    await expect(gate).toBeDisabled();
-    await expect(gate).toHaveAccessibleName('Дневной лимит исчерпан');
-    await expect(action).toHaveAccessibleName('Дневной лимит исчерпан');
-    await expect(page.locator('.field-info b, #field-daily b').last()).toHaveText('10 / 10');
-    await capture(page, 'locked-' + (active ? 'active' : 'new'), 'Daily limit locks the portal and shortcut.');
-    await simultaneous(stage, action);
-    await expect(page.getByRole('dialog')).toContainText('Сегодня нельзя');
-    await page.keyboard.press('Escape');
-    await entry();
-    await expect(page.getByRole('dialog')).toContainText('Сегодня нельзя');
-    await page.keyboard.press('Escape');
-    expect(await calls()).toEqual([]);
-    expect(requests).toEqual([]);
+  test('[Req 1-H] [Req 15-D] stale usage allows Arena and Classic, active=' + active, async ({ page, request }) => {
+    const { stage, action, gate, calls, requests, run } = await open(page, request, { active });
+    const size = active ? 'desktop' : 'mobile';
+    await page.setViewportSize(active ? { width: 1280, height: 800 } : { width: 375, height: 667 });
+    await expect(action).toHaveText(active ? 'Продолжить' : 'Войти на арену');
+    await expect(action).toBeEnabled();
+    await expect(gate).toBeEnabled();
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].children.getByName('veil').alpha)).toBe(0);
+    await capture(page, 'arena-' + size, 'Arena without a quota after ten starts.');
     await page.getByTestId('field-menu').click();
     await page.getByTestId('home-field-classic').click();
     const classic = page.locator('.home-roster-action-buttons .primary');
-    if (active) {
-      await expect(classic).toBeEnabled();
-      await expect(classic).toHaveText('Продолжить игру');
-    } else await expect(classic).toBeDisabled();
+    await expect(classic).toBeEnabled();
+    await expect(classic).toHaveText(active ? 'Продолжить игру' : 'Начать Игру');
+    await expect(page.locator('.home-wallet-footer')).toBeVisible();
+    await expect(page.locator('.home-run-footer > span:visible')).toHaveCount(1);
+    await expect(page.locator('.home-limit-hint')).toHaveCount(0);
+    await expect(page.getByTestId('home-start-run')).toHaveCount(active ? 0 : 1);
+    await expect(page.getByTestId(active ? 'home-resume-run' : 'home-start-run')).toBeEnabled();
+    await assertImagesLoaded(page);
+    await capture(page, 'classic-' + size, 'Classic with wallet and no daily quota.');
+    await classic.click();
+    await waitForPrepReady(page);
+    if (active) expect(new URL(page.url()).pathname).toBe('/game-run/' + run.id);
+    expect(requests.filter(path => path === '/api/game-run/start')).toHaveLength(active ? 0 : 1);
+    expect(await calls()).toEqual([]);
   });
 }
 

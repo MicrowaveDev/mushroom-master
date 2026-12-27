@@ -47,7 +47,7 @@ export const FieldWindow = {
         ...this.entries, playerCard: this.t.fieldPlayerProfile, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         preview: this.state.lang === 'ru' ? 'Примерка' : 'Preview', wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         record: this.t.gameSummaryTitle, playback: [this.t.journalReplay, entry?.numberLabel].filter(Boolean).join(' · '),
-        journey: this.t.homeJourneyExit, limit: this.t.homeArenaDailyLimit
+        journey: this.t.homeJourneyExit
       }[this.pages.at(-1)?.tab || this.top];
     }
   },
@@ -86,10 +86,10 @@ export const FieldWindow = {
     this.telegram?.hide();
   },
   methods: {
-    // Reduced motion can open either gate sheet between a gate tap and its synthetic click.
+    // Reduced motion can open the Journey sheet between a gate tap and its synthetic click.
     // Only a new press on this backdrop should dismiss the sheet.
     backdropClick(event) {
-      if (['journey', 'limit'].includes(this.top) && event.target === event.currentTarget &&
+      if (this.top === 'journey' && event.target === event.currentTarget &&
           event.detail && this.backdropPress !== event.currentTarget) {
         event.stopImmediatePropagation();
       }
@@ -289,7 +289,7 @@ export const FieldWindow = {
             </div>
           </dl>
         </article>
-        <FieldPage v-else-if="!['profile','record','playback','journey','limit'].includes(page.name)"
+        <FieldPage v-else-if="!['profile','record','playback','journey'].includes(page.name)"
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
           :get-artifact="getArtifact"
@@ -306,11 +306,11 @@ export const FieldWindow = {
           :get-mushroom="getMushroom" :portrait-position="portraitPosition" :get-artifact="getArtifact"
           :actions="actions" @play="(id, origin) => open('playback', origin, id)" @home="home"
           @focus-start="$refs.sheet?.focusStart()" />
-        <template v-if="page.name === 'journey' || page.name === 'limit'">
+        <template v-if="page.name === 'journey'">
           <div class="field-route">
-            <img :src="page.name === 'journey' ? '/artifacts/ginger_star_compass.png' : illustrations.profile" alt="">
-            <h3 v-if="page.name === 'journey'">{{ t.fieldClosed }}</h3>
-            <p id="field-message">{{ page.name === 'journey' ? t.homeJourneyUnderConstruction : t.fieldLimit }}</p>
+            <img src="/artifacts/ginger_star_compass.png" alt="">
+            <h3>{{ t.fieldClosed }}</h3>
+            <p id="field-message">{{ t.homeJourneyUnderConstruction }}</p>
           </div>
           <button class="squad-gold" @click="back">{{ pages.length > 1 ? t.fieldToJournal : t.fieldMeadow }}</button>
         </template>

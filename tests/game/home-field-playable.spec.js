@@ -109,8 +109,8 @@ for (const [size, viewport] of Object.entries(sizes)) {
       expect(b.activeMushroomId).toBe('thalla');
       const stats = b.progression.thalla;
       const balances = [String(stats.progressionCurrency ?? stats.mycelium),
-        String(b.wallet.balances.soft_coin), b.battleLimit.used + ' / ' + b.battleLimit.limit];
-      await expect(page.locator('.field-info b, #field-daily b')).toHaveText(balances);
+        String(b.wallet.balances.soft_coin)];
+      await expect(page.locator('.field-info b')).toHaveText(balances);
       await expect(action).toHaveAccessibleName('Войти на арену');
       const spawn = await foot();
       expect(spawn).toMatchObject(map.spawn);
@@ -157,7 +157,7 @@ test('[Req 15-K] rejected shortcut releases lock and retries once', async ({ pag
   console.log('Shortcut requests', mutations, 'first rejected with 409, retry reached prep');
 });
 
-test('[Req 15-D] [Req 15-K] switch mid-walk, Journey and public preview stay inert', async ({ page, request }) => {
+test('[Req 15-F] [Req 15-K] switch mid-walk, Journey and public preview stay inert', async ({ page, request }) => {
   const { stage, foot, gate, mutations } = await open(page, request);
   await stage.evaluate(el => el.fieldGame.events.emit('field-entry', { gate: 'arena', heroId: 'another' }));
   await page.getByTestId('gate-journey').press('Enter');

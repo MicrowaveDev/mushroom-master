@@ -11,10 +11,6 @@
   padding: 2px;
   font-size: clamp(15px, 1rem, 19px);
 }
-.field-dock .field-actions.with-base .field-main small {
-  padding: 0 4px;
-  font-size: clamp(11px, .7rem, 14px);
-}
 .field-dock .with-base button.base-open, .base-editor .base-actions button {
   font: 800 clamp(14px, .84rem, 18px)/1.2 var(--hud-copy);
   padding: 4px 8px;
