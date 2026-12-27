@@ -22,64 +22,95 @@ export function useSocial(state, goTo) {
     }
   }
 
-  async function challengeFriend(friendPlayerId, { stay = false } = {}) {
+  // goTo and popstate invalidate challengeRequest, including same-screen navigation.
+  // A new account or route must not wait on the previous viewer's mutation.
+  let pendingWrite;
+  function beginRequest() {
+    const { sessionKey, screen, challenge } = state;
+    const token = Symbol();
+    state.challengeRequest = token;
+    return () => state.sessionKey === sessionKey && state.screen === screen &&
+      state.challengeRequest === token && state.challenge === challenge;
+  }
+
+  async function writeChallenge(operation) {
+    if (pendingWrite?.()) return;
+    const current = beginRequest();
+    pendingWrite = current;
     try {
-      state.challenge = await gameApi().postRoute('friendChallenges', {}, { friendPlayerId });
-      if (!stay) goTo('friends', { challenge: state.challenge.id });
+      await operation(current);
     } catch (error) {
-      state.error = error.message || 'Could not send challenge';
+      if (current()) state.error = error.message || 'Challenge unavailable';
+    } finally {
+      if (pendingWrite === current) pendingWrite = null;
     }
   }
 
+  function challengeFriend(friendPlayerId, { stay = false } = {}) {
+    if (state.challengeRetryRunId) return;
+    return writeChallenge(async current => {
+      const sent = await gameApi().postRoute('friendChallenges', {}, { friendPlayerId });
+      if (!current()) return;
+      state.challenge = null;
+      state.error = '';
+      if (!stay) goTo('friends', { challenge: sent.id });
+      state.challengeSent = true;
+    });
+  }
+
   async function openChallenge(challengeId, options = {}) {
-    const { sessionKey } = state;
-    const request = Symbol();
-    state.challengeRequest = request;
-    const current = () => state.sessionKey === sessionKey && state.challengeRequest === request;
+    state.challenge = null;
+    state.challengeSent = false;
+    state.challengeRetryRunId = null;
+    const current = beginRequest();
     try {
       const challenge = await gameApi().getRoute('friendChallenge', { challengeId });
       if (!current()) return;
-      state.challenge = challenge.status === 'pending' ? challenge : null;
+      const playerId = state.bootstrap?.player?.id;
+      const pending = playerId && challenge.status === 'pending' &&
+        (!challenge.expiresAt || Date.parse(challenge.expiresAt) > Date.now());
+      state.challenge = pending && challenge.inviteePlayerId === playerId ? challenge : null;
       goTo('friends', { challenge: challengeId }, options.routeOptions || {});
+      state.challengeSent = Boolean(pending && challenge.challengerPlayerId === playerId);
     } catch (error) {
       if (current()) state.error = error.message || 'Could not load challenge';
     }
   }
 
-  let accepting = false;
-  async function acceptChallenge(actions) {
-    const { challenge, sessionKey, screen } = state;
-    if (!challenge || accepting) return;
-    const current = () => state.sessionKey === sessionKey && state.challenge === challenge && state.screen === screen;
-    accepting = true;
-    try {
+  function declineChallenge() {
+    if (!state.challenge) return;
+    return writeChallenge(async current => {
+      await gameApi().postRoute('friendChallengeDecline', { challengeId: state.challenge.id }, {});
+      if (current()) state.challenge = null;
+    });
+  }
+
+  function acceptChallenge(actions) {
+    const { challenge, challengeRetryRunId } = state;
+    if (!challenge && !challengeRetryRunId) return;
+    return writeChallenge(async current => {
       const api = gameApi();
-      // Retrying a failed bootstrap must not submit an accepted invitation twice.
-      if (!challenge.gameRunId) {
-        const run = await api.postRoute('friendChallengeAccept', { challengeId: challenge.id }, {});
+      const runId = challengeRetryRunId ||
+        (await api.postRoute('friendChallengeAccept', { challengeId: challenge.id }, {})).id;
+      if (!current()) return;
+      // The server already accepted. A failed refresh can only retry bootstrap.
+      let bootstrap;
+      try {
+        bootstrap = await challengeBootstrap(api, runId);
+      } catch {
         if (!current()) return;
-        challenge.gameRunId = run.id;
+        state.challenge = null;
+        if (state.screen !== 'friends') goTo('friends');
+        state.challengeRetryRunId = runId;
+        return;
       }
-      const bootstrap = await challengeBootstrap(api, challenge.gameRunId);
       if (!current()) return;
       state.error = '';
       state.challenge = null;
+      state.challengeRetryRunId = null;
       actions.syncChallenge(bootstrap);
       actions.resumeChallenge();
-    } catch (error) {
-      if (current()) state.error = error.message || 'Could not accept challenge';
-    } finally {
-      accepting = false;
-    }
-  }
-
-  async function declineChallenge() {
-    if (!state.challenge) return;
-    try {
-      state.challenge = await gameApi().postRoute('friendChallengeDecline', { challengeId: state.challenge.id }, {});
-    } catch (error) {
-      state.error = error.message || 'Could not decline challenge';
-    }
+    });
   }
 
   async function openWiki(section, slug) {

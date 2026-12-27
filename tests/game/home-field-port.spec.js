@@ -420,6 +420,33 @@ for (const pilot of [false, true]) {
           const { player } = await b.call('/api/bootstrap');
           await a.call('/api/friends/add-by-code', 'POST', { friendCode: player.friendCode });
         }
+        // The sender can share/reopen the link but cannot answer it.
+        await page.goto('/friends');
+        const sent = page.waitForResponse(r => r.url().endsWith('/api/friends/challenges') && r.request().method() === 'POST');
+        await page.locator('.friend-roster-entry').first().click();
+        const outgoing = (await (await sent).json()).data;
+        const actions = p => p.getByRole('button', { name: /принять вызов|accept challenge|отклонить|decline/i });
+        const confirmation = page.getByText(/вызов отправлен|challenge sent/i);
+        await expect(page).toHaveURL('/friends/' + outgoing.id);
+        await expect(actions(page)).toHaveCount(0);
+        await expect(confirmation).toBeInViewport();
+        await assertNoHorizontalOverflow(page);
+        await captureScreenshot(page, 'tmp/port-invites', mode + '-sent.png', {
+          fullPage: false, description: 'Outgoing challenge confirmation without incoming actions'
+        });
+        await page.reload();
+        await expect(confirmation).toBeVisible();
+        await expect(actions(page)).toHaveCount(0);
+
+        await peer.goto('/friends/' + outgoing.id);
+        await expect(actions(peer)).toHaveCount(2);
+        await peer.getByRole('button', { name: /отклонить|decline/i }).click();
+        await expect(actions(peer)).toHaveCount(0);
+        await navigate(peer, home);
+        await expect(homeView(peer)).toBeVisible();
+        await expect(actions(peer)).toHaveCount(0);
+        expect((await receiver.call('/api/friends/challenges/' + outgoing.id)).status).toBe('declined');
+
         const challenge = await sender.call('/api/game-run/challenge', 'POST', { friendPlayerId: receiver.player.id });
         const link = '/friends/' + challenge.id;
         await peer.goto(link);
@@ -438,11 +465,24 @@ for (const pilot of [false, true]) {
           if (path.startsWith('/api/battles/')) battles.push(path);
           if (path.endsWith('/events')) streams.push(path);
         });
+        await expect(peer.getByRole('button', { name: /принять вызов|accept challenge/i })).toBeVisible();
+        if (!pilot) await peer.route('**/api/bootstrap', route => route.abort(), { times: 1 });
         const accepted = peer.waitForResponse('**/api/friends/challenges/' + challenge.id + '/accept');
         await peer.getByRole('button', { name: /принять вызов|accept challenge/i }).click();
         expect((await accepted).ok()).toBe(true);
         const active = (await receiver.call('/api/bootstrap')).activeGameRun;
         expect(active?.mode).toBe('challenge');
+        if (!pilot) {
+          const resume = peer.getByRole('button', { name: /продолжить игру|resume game/i });
+          await expect(resume).toBeVisible();
+          await expect(actions(peer)).toHaveCount(0);
+          await resume.click({ trial: true });
+          await assertNoHorizontalOverflow(peer);
+          await captureScreenshot(peer, 'tmp/port-invites', 'retry.png', {
+            fullPage: false, description: 'Accepted challenge retries loading without a second acceptance'
+          });
+          await resume.click();
+        }
         await expect(peer).toHaveURL('/game-run/' + active.id);
         await waitForPrepReady(peer);
         await expect.poll(() => streams).toContain('/api/game-run/' + active.id + '/events');

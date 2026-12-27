@@ -122,6 +122,9 @@ export function useAuth(state, goTo, telegram = useTelegramWebApp()) {
     state.fusionRevealQueue = [];
     state.currentBattle = null;
     state.challenge = null;
+    state.challengeRequest = null;
+    state.challengeSent = false;
+    state.challengeRetryRunId = null;
     state.pendingReconnectBattleId = null;
     state.menuOpen = false;
   }

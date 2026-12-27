@@ -67,7 +67,12 @@ export const FriendsScreen = {
     }
   },
   template: `
-    <core-friends-screen :busy="busy" :can-challenge="canChallenge"
+    <p v-if="!inbox && state.challengeSent" class="panel" role="status">{{ t.fieldSent }}</p>
+    <div v-if="!inbox && state.challengeRetryRunId" class="panel">
+      <p role="alert">{{ t.fieldLoadFailed }}</p>
+      <button class="primary" @click="$emit('accept-challenge')">{{ t.resumeRun }}</button>
+    </div>
+    <core-friends-screen :busy="busy || Boolean(state.challengeRetryRunId)" :can-challenge="canChallenge"
       :profile="profile"
       :friends="friends"
       :challenge="inbox ? null : challenge"
