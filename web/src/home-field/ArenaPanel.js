@@ -7,16 +7,10 @@ import { artifactBitmapPath } from '../artifacts/render.js';
 import { breakdown } from './duel/feedback.js';
 
 const Face = {
-  inject: ['arena', 'replayView'],
+  inject: ['arena'],
   props: ['side'],
   computed: {
-    portrait() {
-      const snapshot = this.arena.state.currentBattle.snapshots[this.side];
-      return this.replayView.buildReplayFighter(snapshot.characterId || snapshot.mushroomId, {
-        portraitId: snapshot.portraitId || snapshot.activePortrait,
-        imagePath: snapshot.imagePath
-      });
-    }
+    portrait() { return this.arena.portrait(this.side); }
   },
   template: `
     <span class="log-face" :data-side="side" :title="arena.names[side]">
@@ -86,7 +80,7 @@ export default {
     },
     open(panel, origin, row) {
       if (this.panel) return;
-      this.arena.playback.stopReplay();
+      this.arena.pause();
       this.origin = origin;
       if (panel === 'bags') this.bagSide = 'left';
       this.expanded = row?.replayIndex ?? null;

@@ -1,15 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { build } from 'vite';
 import { repoRoot } from '../../app/shared/repo-root.js';
 
-// Keep the expected orientations independent of the registry. A new approved
+// Keep the expected orientations independent of the registry. A new reviewed
 // view must change both, and must never enable a partially supported pairing.
 const heroes = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
-const approved = ['thalla/lomie'];
+const expected = heroes.flatMap(left => heroes.map(right => left + '/' + right));
+const dir = path.join(repoRoot, 'web/src/home-field/duel');
+const sources = JSON.parse(readFileSync(path.join(dir, 'sources.json')));
 
 for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
-  test('[Req 13-E, 15-L] ' + mode + ' loads only complete, approved arena pairs', async ({ page }) => {
+  test('[Req 13-E, 15-L] ' + mode + ' loads only complete default arena pairs', async ({ page }) => {
     // Bundle only the real loader and its PNG imports, without a test hook in the game.
     const [bundle] = await build({
       root: repoRoot, configFile: false, publicDir: false, mode, logLevel: 'error',
@@ -23,9 +27,18 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       const snapshot = characterId => ({ characterId, portraitId: 'default' });
       const load = (left, right) => window.arena.loadArenaSheets({ left, right });
       const supported = [];
+      const urls = {};
+      const remember = (key, sheet) => {
+        if (urls[key] && urls[key] !== sheet.src) throw Error(key);
+        urls[key] = sheet.src;
+      };
       for (const left of ids) {
         for (const right of ids) {
-          if (await load(snapshot(left), snapshot(right))) supported.push(left + '/' + right);
+          const pair = await load(snapshot(left), snapshot(right));
+          if (!pair) continue;
+          remember(left + '/left', pair.left);
+          remember(right + '/right', pair.right);
+          supported.push(left + '/' + right);
         }
       }
       // Legacy replays may have only mushroomId and activePortrait. A known
@@ -45,10 +58,32 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       for (const pair of invalid) {
         if (await load(...pair)) unexpected.push(pair);
       }
-      return { supported, legacy: !!(await load(legacy('thalla'), legacy('lomie'))), unexpected };
+      // Foot line for all 60 poses, measured on the decoded browser bitmaps.
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 128;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      for (const [view, url] of Object.entries(urls)) {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        for (let pose = 0; pose < 5; pose++) {
+          ctx.clearRect(0, 0, 128, 128);
+          ctx.drawImage(image, -128 * pose, 0);
+          const pixels = ctx.getImageData(0, 123, 128, 5).data;
+          const last = pixels.findLastIndex((value, i) => i % 4 === 3 && value >= 127);
+          if (last < 0 || last >= 128 * 4) throw Error(view + ' foot line, pose ' + pose);
+        }
+      }
+      return { urls, supported, legacy: !!(await load(legacy('thalla'), legacy('lomie'))), unexpected };
     }, heroes);
-    expect(result.supported).toEqual(mode === 'production' ? [] : approved);
-    expect(result.legacy).toBe(mode !== 'production');
+    expect(result.supported).toEqual(expected);
+    expect(result.legacy).toBe(true);
+    for (const id of heroes) for (const side of ['left', 'right']) {
+      const { file, sha256 } = sources[id][side];
+      const bytes = readFileSync(path.join(dir, file));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256);
+      expect(result.urls[id + '/' + side] === 'data:image/png;base64,' + bytes.toString('base64')).toBe(true);
+    }
     expect(result.unexpected).toEqual([]);
   });
 }

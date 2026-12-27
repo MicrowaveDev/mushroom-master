@@ -324,7 +324,10 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 }
 .journal-duel.arena-stage button.arena-event:focus-visible { outline: 3px solid var(--honey); outline-offset: -3px; }
 
-/* H10 only. Keep the compact Journal and paired portrait fallback intact. */
+/* H10 only. The compact Journal keeps its own layout. */
+/* When the host viewport shrinks, its cached height can lag one resize.
+   The stage already sizes itself against the smaller live viewport. */
+.game-application:has(.arena.arena-full) { align-content: start; }
 .arena.replay-layout.arena-full {
   width: min(100%, 560px);
   margin: auto;
@@ -399,16 +402,29 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 .fighter--right .arena-face { grid-column: 3; }
 .arena-full .duel-fighters .arena-face .fighter-portrait,
 .arena-panel .log-face img {
-  width: 290%;
-  height: 290%;
+  width: var(--crop, 290%);
+  height: var(--crop-height, 290%);
   max-width: none;
   object-fit: cover;
   object-position: var(--fighter-object-position, center top);
-  margin: -9% 0 0 -95%;
+  margin: var(--crop-top, -9%) 0 0 var(--crop-left, -95%);
   /* Smooth fine portrait hatching at phone scale. */
   filter: blur(.5px);
   border-radius: 0;
 }
+/* The doll photos have much more space above the eyes than the illustrations.
+   Keep the same face crop in the HUD, book and backpack. */
+:is(.arena-face,.log-face) img[src*="/1.jpg"] {
+  --crop: 160%;
+  --crop-height: auto;
+  --crop-left: -30%;
+  --crop-top: -77%;
+}
+:is(.arena-face,.log-face) img[src*="/thalla/1.jpg"] { --crop-top: -34%; }
+:is(.arena-face,.log-face) img[src*="/lomie/1.jpg"] { --crop-top: -48%; }
+:is(.arena-face,.log-face) img[src*="/lomie/2.jpg"] { --crop-top: -44%; }
+:is(.arena-face,.log-face) img[src*="/axilin/2.png"] { --crop-top: -48%; }
+:is(.arena-face,.log-face) img[src*="/dalamar/2.png"] { --crop-left: -65%; --crop-top: -28%; }
 .arena-full .arena-hud .fighter-name {
   grid-column: 2 / 4;
   text-align: inherit;
@@ -551,6 +567,18 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   background-size: 500% 100%;
   background-position: var(--idle);
   background-repeat: no-repeat;
+}
+[data-left-bow=true] [data-side=left] .arena-sprite,
+[data-right-bow=true] [data-side=right] .arena-sprite { --return-pose: var(--idle); }
+.arena-stage:is([data-art=loading], [data-art=portraits]) .arena-sprite {
+  background-size: cover;
+  background-position: center top;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #180d16aa;
+}
+.arena-stage:has(.fighter--left img[src*="/1.jpg"]) [data-side=left] .arena-sprite,
+.arena-stage:has(.fighter--right img[src*="/1.jpg"]) [data-side=right] .arena-sprite {
+  background-position: center;
 }
 [data-action=attack] .arena-sprite { background-position: var(--contact); }
 [data-action=guard] .arena-sprite, [data-action=block] .arena-sprite { background-position: var(--guard); }
@@ -701,7 +729,7 @@ dialog.arena-panel {
 @keyframes arena-poses {
   0% { background-position: var(--wind); }
   33% { background-position: var(--contact); }
-  69% { background-position: var(--wind); }
+  69% { background-position: var(--return-pose, var(--wind)); }
   87%, 100% { background-position: var(--idle); }
 }
 @keyframes arena-defend {

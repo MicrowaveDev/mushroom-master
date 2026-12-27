@@ -10,7 +10,8 @@ export default {
   inject: ['replayView'],
   props: ['finished', 'logRows', 'resultCollapsed'],
   emits: ['go-results', 'toggle-result', 'select-log-row'],
-  data() { return { sheets: null }; },
+  // undefined while decoding, null for a stable two-portrait scene.
+  data() { return { sheets: undefined }; },
   computed: {
     t() { return this.replayView.t; },
     round() { return this.replayView.round?.roundNumber || this.replayView.state.currentBattle.roundResult?.roundNumber; },
@@ -21,7 +22,7 @@ export default {
     'replayView.state.currentBattle': {
       immediate: true,
       async handler(battle) {
-        this.sheets = null;
+        this.sheets = undefined;
         if (!battle?.snapshots) return;
         const sheets = await loadArenaSheets(battle.snapshots);
         if (battle === this.replayView.state.currentBattle) this.sheets = sheets;
@@ -32,14 +33,14 @@ export default {
     }
   },
   template: `
-    <section class="arena replay-layout" :class="{ 'arena-full': sheets }">
+    <section class="arena replay-layout arena-full">
       <div :inert="!!result && !resultCollapsed">
         <header>
           <h1>{{ t.fieldArena }}</h1>
           <strong v-if="round">{{ t.round }} {{ round }}</strong>
           <span v-if="step">{{ t.step }} {{ step }}</span>
         </header>
-        <ArenaStage :key="replayView.state.currentBattle.id" :sheets="sheets" :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">
+        <ArenaStage :key="replayView.state.currentBattle.id" :full="true" :pair="sheets" :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">
           <slot name="battle-stage" />
         </ArenaStage>
         <button v-if="finished && !result" class="primary replay-result-button-full" @click="$emit('go-results')">{{ t.home }}</button>

@@ -4,9 +4,8 @@ import { replayContributions } from '../replay/contributions.js';
 import { useReplay } from '../composables/useReplay.js';
 import { formatReplayEvent } from '../replay/format.js';
 
-if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
-  import('./arena.css');
-}
+import './arena.css';
+
 // The simulation has already applied armor. Never infer HP or subtract the
 // attribution chips from damage again, including on a lethal hit.
 function describe(row, names, ru) {
@@ -26,17 +25,22 @@ export default {
   inject: ['replayView'],
   components: { ArenaScene, ArenaPanel },
   provide() { return { arena: this }; },
-  props: ['logRows','finished','sheets'],
+  props: ['logRows','finished','full','pair'],
   emits: ['select-log-row'],
   data() {
     const { state } = this.replayView;
-    return { panel: '', animate: !!state.replayEntrance && state.replayIndex === 0, seeking: false };
+    return { panel: '', awaitingStart: false, animate: !!state.replayEntrance && state.replayIndex === 0, seeking: false };
   },
   created() {
     // Both routes own a single interval on their respective replay state.
     const { state, getMushroom } = this.replayView;
     const { stopReplay, autoplayReplay, timing } = useReplay(state, null, getMushroom);
     this.playback = { stopReplay, autoplayReplay, timing };
+    // Keep event zero for a full interval after decode, including a failed pair.
+    if (this.full && this.pair === undefined && state.replayIndex === 0 && state.replayTimer) {
+      this.awaitingStart = true;
+      stopReplay();
+    }
   },
   mounted() {
     // Listen before RoundRewards, including when a finished battle is reloaded
@@ -46,13 +50,19 @@ export default {
   beforeUnmount() { window.removeEventListener('popstate', this.popPanel, true); },
   computed: {
     t() { return this.replayView.t; },
-    paused() { return !this.finished && !this.replayView.state.replayTimer; },
+    paused() { return !this.finished && !this.awaitingStart && !this.state.replayTimer; },
+    sheets() {
+      if (!this.full) return null; // FieldJournal retains its compact layout.
+      if (this.pair) return this.pair;
+      const portrait = side => ({ src: this.portrait(side).imagePath });
+      return { left: portrait('left'), right: portrait('right') };
+    },
     state() { return this.replayView.state; },
     ru() { return this.state.lang === 'ru'; },
     timing() { return this.playback.timing(); },
     fast() { return this.timing.speed >= 8; },
     motion() {
-      if (!this.animate || this.paused || this.fast || this.timing.delay < 220 ||
+      if (!this.pair || !this.animate || this.paused || this.fast || this.timing.delay < 220 ||
           this.state.bootstrap?.settings?.reducedMotion) return 'still';
       return this.timing.speed >= 4 || this.timing.delay < 450 ? 'short' : 'full';
     },
@@ -89,6 +99,12 @@ export default {
     }
   },
   watch: {
+    pair(value) {
+      if (value !== undefined && this.awaitingStart) {
+        this.awaitingStart = false;
+        this.playback.autoplayReplay();
+      }
+    },
     'state.replayIndex'(index, before) {
       this.animate = !!this.sheets && !this.seeking && index === before + 1;
       this.seeking = false;
@@ -102,6 +118,13 @@ export default {
       if (row) this.$refs.controls.open('log', origin, row);
     },
     popPanel(event) { this.$refs.controls?.pop(event); },
+    portrait(side) {
+      const snapshot = this.state.currentBattle.snapshots[side];
+      return this.replayView.buildReplayFighter(snapshot.characterId || snapshot.mushroomId, {
+        portraitId: snapshot.portraitId || snapshot.activePortrait,
+        imagePath: snapshot.imagePath
+      });
+    },
     nickname(side) {
       const snapshot = this.state.currentBattle.snapshots[side];
       const player = this.state.bootstrap?.player;
@@ -121,9 +144,14 @@ export default {
       this.animate = false;
       this.$emit('select-log-row', { row });
     },
+    pause() {
+      this.awaitingStart = false;
+      this.playback.stopReplay();
+    },
     togglePlayback() {
-      if (this.paused) this.playback.autoplayReplay();
-      else this.playback.stopReplay();
+      if (!this.paused) return this.pause();
+      if (this.full && this.pair === undefined) this.awaitingStart = true;
+      else this.playback.autoplayReplay();
     },
     narration(row) {
       // The roll can succeed on a knockout, but there is no turn to skip.
@@ -144,6 +172,8 @@ export default {
   },
   template: `
     <div class="journal-duel arena-stage" :class="{ 'show-bags': panel === 'bags' }"
+      :data-art="full ? (pair === undefined ? 'loading' : pair ? 'sheets' : 'portraits') : null"
+      :data-left-bow="pair?.left.bow" :data-right-bow="pair?.right.bow"
       :data-fast="fast" :data-paused="paused" :data-target="strike?.targetSide"
       :data-replay-index="logRows[0]?.replayIndex"
       :data-lethal="replayView.activeReplayState?.[replayView.activeEvent?.targetSide]?.currentHealth === 0">

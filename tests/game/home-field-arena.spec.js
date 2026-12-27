@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
-import { captureElementScreenshot, assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
+import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
 
 const replayMs = Number(process.env.VITE_REPLAY_AUTOPLAY_MS || 320);
 const intervalAt8x = (count, index) => Math.max(50, Math.round(replayMs / (8 * replayLongBattleSpeedBoost(count, index))));
@@ -17,9 +17,7 @@ async function shot(page, name) {
 }
 
 test.use({ hasTouch:true, viewport:{ width:375, height:667 } });
-test.beforeEach(async ({page, request}, testInfo) => {
-  // Existing H10 portrait geometry must stay deterministic for random bots.
-  if (!testInfo.title.includes('ARENA-')) await page.route(/\/assets\/lomie-[^/]+\.png$/,r=>r.abort());
+test.beforeEach(async ({page, request}) => {
   await resetDevDb(request);
   page.setDefaultTimeout(8000);
   await page.route('**/api/bootstrap', async route => {
@@ -77,7 +75,7 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
   for(const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
     await page.setViewportSize({width,height});
     await page.clock.runFor(34);
-    const boxes = await page.locator('.arena header,.fighter-portrait,.fighter-hp,.arena-event,.arena button:visible').evaluateAll(nodes=>nodes.map(el=>{
+    const boxes = await page.locator('.arena header,.arena-face,.fighter-hp,.arena button:visible').evaluateAll(nodes=>nodes.map(el=>{
       const {left,top,right,bottom,width,height}=el.getBoundingClientRect();
       return {left,top,right,bottom,width,height,button:el.tagName==='BUTTON',hit:el.contains(document.elementFromPoint(left+width/2,top+height/2))};
     }));
@@ -96,23 +94,21 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
     }
   }
   await page.setViewportSize({width:375,height:667});
-  for (let i=0; i<40 && !(await page.locator('.fighter-speech-bubble').count()); i++) await page.clock.runFor(40);
-  await expect(page.locator('.fighter-speech-bubble')).toBeVisible();
-  await expect(speed.first()).toHaveCSS('background-color','rgb(50, 93, 73)');
+  for (let i=0; i<80 && !(await page.locator('.arena-quote').count()); i++) await page.clock.runFor(40);
+  await expect(page.locator('.arena-quote')).toBeVisible();
+  await expect(speed.first()).toHaveCSS('color','rgb(255, 243, 191)');
   await page.locator('.arena-bags-toggle').tap();
-  await expect(page.locator('.duel-loadout-side:visible')).toHaveCount(2);
+  await expect(page.locator('.bag-switch button')).toHaveCount(2);
   await shot(page,'bags');
+  await page.keyboard.press('Escape');
   await page.locator('.arena-log-toggle').tap();
-  await expect(page.getByTestId('battle-log')).toBeVisible();
-  await expect(page.locator('.duel-loadout-side:visible')).toHaveCount(0);
-  await expect(page.locator('.arena-log')).toBeInViewport();
-  expect((await page.locator('.arena-log').boundingBox()).height).toBeGreaterThan(45);
+  await expect(page.getByTestId('battle-log')).toBeInViewport();
+  await expect(page.locator('.arena-backpacks')).toHaveCount(0);
   await shot(page,'log');
-  const first = page.locator('.arena-log button').last();
-  const text = await first.innerText();
-  await first.press('Enter');
-  await expect(page.locator('.arena-event')).toHaveText(text);
-  await page.locator('.arena-log-toggle').tap();
+  await page.locator('.arena-row').last().press('Enter');
+  await page.locator('.arena-seek').press('Enter');
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','0');
+  await page.locator('.arena-play').tap();
   await page.clock.resume();
   await speed.last().tap();
   await expect(speed.last()).toHaveClass(/active/);
@@ -195,7 +191,7 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
     const action = battle.events.find(e=>e.type==='action');
     const target = actor === 'left' ? 'right' : 'left';
     for (const snapshot of Object.values(battle.snapshots)) {
-      Object.assign(snapshot,{characterId:hero,mushroomId:hero,portraitId:portrait.id,imagePath:portrait.path});
+      Object.assign(snapshot,{characterId:hero,mushroomId:hero,activePortrait:portrait.id,portraitId:portrait.id,imagePath:portrait.path});
     }
     // Force both sides through the same worst-case hit, without attribution.
     const event = {...action,actorSide:actor,targetSide:target,damage:12,blockedDamage:3,stunned:true,
@@ -211,79 +207,56 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
   const start = Date.now();
   await page.clock.install({ time:new Date(start-60000) });
   await page.clock.pauseAt(new Date(start));
-  const cards = [];
+
   let count = 0;
   for (const id of ['thalla','lomie','kirt','axilin','morra','dalamar']) {
     hero = id;
-    for (portrait of progression[id].portraits) {
+    for (const look of progression[id].portraits) {
+      portrait=look;
       actor = count++ % 2 ? 'left' : 'right';
       await page.goto(url);
-      await expect(page.locator('.fighter-speech-bubble')).toBeVisible();
+      const stage=page.locator('.arena-stage');
+      await expect(stage).toHaveAttribute('data-art',portrait.id==='default'?'sheets':'portraits');
       await page.addStyleTag({content:'html {font-size:125% !important}'});
       await page.evaluate(()=>document.fonts.ready);
-      await expect(page.locator('.arena-event')).toContainText(actor==='left'?'→':'←');
-      await expect(page.locator('.arena-event')).toContainText('−12 HP');
-      await expect(page.locator('.arena-event')).toContainText(/Блок 3|3 blocked/);
-      await expect(page.locator('.arena-event')).toContainText(/Оглушение|Stunned/);
-      await expect(page.locator('.duel-attribution')).toHaveCount(0);
-      await expect(page.locator('.fighter--hit .fighter-effect-pop:visible')).toHaveCount(2);
-      const mark = page.locator('.arena-impact');
-      await expect(mark).toHaveText((actor==='left'?'→':'←')+'−12 HP');
-      await expect(mark).toHaveCSS('animation-name','none');
-      const target = await page.locator('.fighter--hit img').boundingBox();
-      const box = await mark.boundingBox();
-      expect(box.y+box.height).toBeLessThan(target.y);
-      expect(Math.abs(box.x+box.width/2-target.x-target.width/2)).toBeLessThan(9);
-      await expect(page.locator('.fighter--acting-now .fighter-portrait-inner')).toHaveCSS('animation-name','none');
-      await shot(page,'cast-'+hero+'-'+portrait.id);
-      await captureElementScreenshot(page,frames,'.fighter--speaking','crop-'+hero+'-'+portrait.id+'.png');
-      cards.push(await page.locator('.fighter--speaking').evaluate(el=>el.outerHTML));
-      for (const fighter of await page.locator('.fighter').all()) {
-        const check = await fighter.evaluate(el=>{
-          const img = el.querySelector('img');
-          const box = img.getBoundingClientRect();
-          const name = el.querySelector('.fighter-name-overlay').getBoundingClientRect();
-          const css = getComputedStyle(el);
-          const face = edge => box.top + box.height * Number(css.getPropertyValue('--portrait-face-'+edge))/100;
-          const bubble = el.querySelector('.fighter-speech-bubble');
-          const rect = (bubble || el.querySelector('.fighter-effect-stack')).getBoundingClientRect();
-          const top = rect.top;
-          const bottom = rect.bottom + (bubble ? 9 : 0);
-          const card = el.getBoundingClientRect();
-          return {fill:getComputedStyle(img).backgroundColor,
-            inside:rect.left>=box.left && rect.right<=box.right && top>=card.top && bottom<=(bubble?box.top:box.bottom),
-            faceClear:top>=face('bottom')+4 || bottom<=face('top')-4, aboveName:bottom<name.top};
-        });
-        expect(check,hero+' '+portrait.id).toEqual({fill:'rgb(250, 244, 223)',inside:true,faceClear:true,aboveName:true});
+      const speaker=stage.locator('.arena-lane[data-side='+actor+']');
+      const target=stage.locator('.arena-lane:not([data-side='+actor+'])');
+      if (portrait.id==='1') {
+        const zoom=await stage.locator('.arena-face').first().evaluate(face=>
+          face.querySelector('img').getBoundingClientRect().width / face.getBoundingClientRect().width);
+        expect(zoom).toBeCloseTo(1.6,1);
+        await expect(speaker.locator('.arena-sprite')).toHaveCSS('background-position','50% 50%');
       }
+      await expect(speaker.locator('.arena-quote')).toBeVisible();
+      await expect(target.locator('.arena-loss')).toHaveText('−12');
+      await expect(target.locator('.arena-loss')).toHaveAccessibleName(/Блок 3|Block 3/);
+      await expect(target.locator('.arena-talk strong')).toBeVisible();
+      await expect(stage.locator('.arena-bonuses > span')).toHaveCount(0);
+      const clear=await stage.evaluate(el=>{
+        const box=(root,sel)=>root.querySelector(sel).getBoundingClientRect();
+        const hud=box(el,'.duel-fighters');
+        return [...el.querySelectorAll('.arena-lane')].every(lane=>{
+          const talk=box(lane,'.arena-talk'), actor=box(lane,'.arena-actor');
+          const bubble=box(lane,'.arena-quote,strong');
+          return hud.bottom<=talk.top+1 && talk.bottom<=actor.top &&
+            Math.abs(bubble.left+bubble.width/2-actor.left-actor.width/2)<3;
+        }) && [...el.querySelectorAll('.arena-hud')].every(card=>{
+          const face=box(card,'.arena-face'), name=box(card,'.fighter-name'), hp=box(card,'.fighter-hp');
+          return name.bottom<=hp.top+1 && (face.right<=name.left || face.left>=name.right);
+        });
+      });
+      expect(clear).toBe(true);
+      await shot(page,'cast-'+hero+'-'+portrait.id);
     }
   }
   expect(count).toBe(15);
   skip = true;
   for(actor of ['left','right']){
     await page.goto(url);
-    await expect(page.locator('.fighter--'+actor+'.fighter--skip .fighter-speech-bubble')).toBeVisible();
+    await expect(page.locator('.arena-lane[data-side='+actor+'] button.arena-quote')).toBeVisible();
+    await expect(page.locator('.arena-loss')).toHaveCount(0);
     await shot(page,'skip-'+actor);
   }
-
-  // Review contact sheet from the rendered cards. Geometry is tested above
-  // in the live phone viewport, before the cards are grouped for comparison.
-  await page.setViewportSize({width:1000,height:1200});
-  await page.evaluate(cards=>{
-    const review=document.createElement('div');
-    review.className='arena';
-    review.style.cssText='position:fixed;inset:0;background:#092e29;z-index:9999';
-    const grid=document.createElement('div');
-    grid.className='journal-duel arena-stage';
-    grid.style.cssText='grid-template-columns:repeat(5,165px);max-width:865px;grid-template-rows:repeat(3,375px);margin:24px auto';
-    grid.innerHTML=cards.map(card=>'<div class="duel-fighters" style="grid-area:auto;grid-template-columns:1fr">'+card+'</div>').join('');
-    review.append(grid);
-    document.body.append(review);
-  },cards);
-  const cast = page.locator('body > .arena .fighter-speech-bubble');
-  await expect(cast).toHaveCount(15);
-  for (const card of await cast.all()) await expect(card).toBeInViewport({ratio:1});
-  await shot(page,'cast-review');
 });
 
 test('[Req 6-G, 13-E/G] pending stun, skipped action and lethal stun roll', async ({page,request})=>{
@@ -311,36 +284,29 @@ test('[Req 6-G, 13-E/G] pending stun, skipped action and lethal stun roll', asyn
   await page.clock.pauseAt(new Date(start));
   await page.goto('/replay/'+lastRound.battleId);
   const stage=page.locator('.arena-stage');
-  const line=page.locator('.arena-event');
-  await expect(line).toContainText('5 HP');
-  const hit=await line.innerText();
+  await expect(stage).toHaveAttribute('data-art',/^(sheets|portraits)$/);
+  const hp=stage.locator('.fighter--right .fighter-hp');
+  await expect(hp).toHaveText(/^5\//);
   const next=async index=>{
     for(let i=0;i<100 && await stage.getAttribute('data-replay-index')!==String(index);i++) await page.clock.runFor(20);
     await expect(stage).toHaveAttribute('data-replay-index',String(index));
   };
   await next(1);
-  await expect(line).toHaveText(hit);
-  const badge=page.locator('.arena-stun[data-side=right]');
+  await expect(hp).toHaveText(/^5\//);
+  const badge=stage.locator('.arena-lane[data-side=right] .arena-talk strong');
   await expect(badge).toHaveText(/Оглушение|Stun/);
-  const rect=await badge.boundingBox();
-  const image = await page.locator('.fighter--right img').boundingBox();
-  expect(rect.y+rect.height).toBeLessThan(image.y);
-  expect(rect.x).toBeGreaterThanOrEqual(image.x);
-  expect(rect.x+rect.width).toBeLessThanOrEqual(image.x+image.width);
-  await expect(line).toBeInViewport({ratio:1});
-  await expect(page.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
+  await expect(stage.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
   await shot(page,'pending');
   await next(2);
   await expect(badge).toHaveCount(0);
-  await expect(line).toContainText(/пропускает|skips/);
+  await expect(stage.locator('.arena-hit')).toHaveAccessibleName(/пропускает|skips/);
   await next(3);
-  await expect(line).toContainText('0 HP');
-  await expect(line).not.toContainText(/оглуш|stun/i);
-  await expect(page.locator('.fighter-effect-pop--stun')).toBeHidden();
+  await expect(hp).toHaveText(/^0\//);
+  await expect(badge).toHaveCount(0);
+  await expect(stage.locator('.arena-hit')).not.toHaveAccessibleName(/оглуш|stun/i);
   await shot(page,'lethal');
-  await page.locator('.arena-log-toggle').tap();
-  await expect(line).not.toContainText(/оглуш|stun/i);
-  await expect(page.locator('.arena-log button').first()).not.toContainText(/оглуш|stun/i);
+  await stage.locator('.arena-log-toggle').tap();
+  await expect(stage.locator('.arena-row').first()).not.toContainText(/оглуш|stun/i);
 });
 
 test('[Req 13-B, 15-L] H10 Classic selection survives resume and Ready', async ({page,request})=>{
@@ -366,7 +332,7 @@ test('[Req 13-B/E/G] pause, change speeds and resume one replay interval', async
   await page.goto('/replay/'+lastRound.battleId);
   expect(new URL(page.url()).search).toBe('');
   const stage = page.locator('.arena-stage');
-  const line = stage.locator('button.arena-event');
+  const line = stage.locator('.arena-play');
   const speeds = stage.locator('.replay-speed-btn');
   await expect(line).toHaveAccessibleName(/^(Пауза|Pause)/);
   await line.press('Space');
@@ -382,18 +348,18 @@ test('[Req 13-B/E/G] pause, change speeds and resume one replay interval', async
   // Check the last millisecond before each tick at both production and CI speed.
   for (const [i,e] of battle.events.entries()) {
     await expect(stage).toHaveAttribute('data-replay-index',String(i));
-    await expect(stage.locator('.arena-impact')).toHaveCount(Number(e.type==='action'));
+    await expect(stage.locator('.arena-loss')).toHaveCount(Number(e.type==='action'));
     await expect(stage.locator('.fighter-effect-pop:visible')).toHaveCount(0);
     if (e.type==='action') {
       await expect(stage).toHaveAttribute('data-target',e.targetSide);
-      await expect(stage.locator('.arena-impact')).toContainText('−'+e.damage+' HP');
+      await expect(stage.locator('.arena-loss')).toContainText(e.damage?'−'+e.damage:/Блок|Block/);
     }
     await page.clock.runFor(intervalAt8x(battle.events.length,i)-1);
     await expect(stage).toHaveAttribute('data-replay-index',String(i));
     await page.clock.runFor(1);
   }
   await page.clock.runFor(2000);
-  await expect(stage.locator('.arena-impact')).toHaveCount(0);
+  await expect(stage.locator('.arena-loss')).toHaveCount(0);
   await expect(line).toHaveCount(0);
 });
 
@@ -424,32 +390,28 @@ test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separ
   await page.setViewportSize({width:348,height:620});
   await page.goto('/replay/'+lastRound.battleId);
   const stage=page.locator('.arena-stage');
-  await expect(stage).toBeVisible();
+  await expect(stage).toHaveAttribute('data-art',/^(sheets|portraits)$/);
   await page.addStyleTag({content:'html {font-size:125% !important}'});
   await page.evaluate(()=>document.fonts.ready);
   for(const [index,side] of [[2,'left'],[6,'right']]){
     for(let i=0;i<100 && await stage.getAttribute('data-replay-index')!==String(index);i++) await page.clock.runFor(20);
     await expect(stage).toHaveAttribute('data-replay-index',String(index));
-    const badge=stage.locator('.arena-stun[data-side='+side+']');
+    const badge=stage.locator('.arena-lane[data-side='+side+'] .arena-talk strong');
     for(const speed of [2,8]){
       await stage.locator('.replay-speed-btn').nth(speed===2?0:2).tap();
       await expect(stage).toHaveAttribute('data-fast',String(speed===8));
-      const mark=stage.locator('.arena-impact');
-      await expect(mark).toHaveText((side==='left'?'←':'→')+'−5 HP');
+      const mark=stage.locator('.arena-loss');
+      await expect(mark).toHaveText('−5');
       await expect(badge).toHaveText(/Оглушение|Stun/);
       const a=await mark.boundingBox(), b=await badge.boundingBox();
-      const img=await stage.locator('.fighter--hit img').boundingBox();
-      expect(a.y+a.height).toBeLessThan(b.y);
-      expect(b.y+b.height).toBeLessThan(img.y);
-      for(const box of [a,b]){
-        expect(box.x).toBeGreaterThanOrEqual(img.x);
-        expect(box.x+box.width).toBeLessThanOrEqual(img.x+img.width);
-      }
+      const img=await stage.locator('.arena-lane[data-side='+side+'] .arena-actor').boundingBox();
+      expect(b.y+b.height).toBeLessThan(a.y);
+      expect(a.y+a.height).toBeLessThanOrEqual(img.y);
       await shot(page,'repeat-'+side+'-'+speed);
     }
     await page.clock.runFor(intervalAt8x(9,index));
     await expect(stage).toHaveAttribute('data-replay-index',String(index+1));
-    await expect(stage.locator('.arena-stun,.fighter-status-badge:visible')).toHaveCount(0);
+    await expect(stage.locator('.arena-talk strong,.fighter-status-badge:visible')).toHaveCount(0);
   }
 });
 
@@ -483,7 +445,7 @@ async function duel(page, request, tagged=false) {
   await page.clock.install({time:new Date(start-60000)});
   await page.clock.pauseAt(new Date(start));
   await page.goto('/replay/'+lastRound.battleId);
-  await expect(page.locator('.arena-scene')).toBeVisible();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
   for(const [side,id] of [['left','thalla'],['right','lomie']]) {
     const src=await page.locator('.arena-lane[data-side='+side+'] .arena-sprite')
       .evaluate(el=>getComputedStyle(el).backgroundImage.slice(5,-2));
@@ -607,36 +569,44 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
 
 test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portraits',async({page,request})=>{
   const battle=await duel(page,request);
-  // A legacy look alias still identifies the approved pair.
+  const stage=page.locator('.arena-stage');
+  const png=/\/assets\/lomie-[^/]+\.png$/;
   delete battle.snapshots.right.portraitId;
   await page.reload();
-  await expect(page.locator('.arena-scene')).toBeVisible();
+  await expect(stage).toHaveAttribute('data-art','sheets');
 
-  const png=/\/assets\/lomie-[^/]+\.png$/;
-  // Decodable, but a 512×256 field sheet cannot stand in for five 128px battle poses.
-  await page.route(png,r=>r.fulfill({path:path.join(repoRoot,'web/src/home-field/dev/thalla-draft.png')}),{times:1});
-  const replaced=page.waitForResponse(png);
-  await page.reload();
-  expect((await replaced).ok()).toBe(true);
-  await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
-  await page.clock.runFor(replayMs);
-  await expect(page.locator('.arena-event')).toBeVisible();
-  await page.locator('.arena-event').tap();
-  await expect(page.locator('.arena-stage')).toHaveAttribute('data-paused','true');
-  await page.locator('.arena-log-toggle').tap();
-  await expect(page.getByTestId('battle-log')).toBeVisible();
-  await expect(page.locator('.arena-scene')).toHaveCount(0);
-
-  await shot(page,'wrong-size-sheet-log');
-
-  // Do not choose one fighter arbitrarily when a replay has conflicting IDs.
+  const portraits=async()=>{
+    await expect(stage).toHaveAttribute('data-art','portraits');
+    await expect(stage.locator('.arena-hud .fighter-portrait')).toHaveCount(2);
+    await expect(stage.locator('.arena-scene .arena-sprite')).toHaveCount(2);
+    for(const sprite of await stage.locator('.arena-sprite').all()) {
+      await expect(sprite).toHaveCSS('background-size','cover');
+      await expect(sprite).toHaveCSS('background-image',/portraits/);
+    }
+    await expect(stage.locator('.arena-event')).toHaveCount(0);
+  };
+  for (const bad of [
+    {path:path.join(repoRoot,'web/src/home-field/dev/thalla-draft.png')},
+    {contentType:'image/png',body:Buffer.from('corrupt')}
+  ]) {
+    await page.route(png,r=>r.fulfill(bad),{times:1});
+    await page.reload();
+    await portraits();
+    await page.clock.runFor(replayMs);
+    await expect(stage).toHaveAttribute('data-replay-index','2');
+    await shot(page,'portrait-hit');
+    await stage.locator('.arena-hit').tap();
+    await expect(stage.locator('.arena-expanded')).toBeVisible();
+    await expect(stage).toHaveAttribute('data-paused','true');
+    await page.keyboard.press('Escape');
+    await stage.locator('.arena-bags-toggle').tap();
+    await stage.locator('.bag-switch button').last().tap();
+    await expect(stage.locator('.bag-view')).toHaveAttribute('data-side','right');
+    await page.keyboard.press('Escape');
+  }
   Object.assign(battle.snapshots.left,{characterId:'thalla',mushroomId:'morra'});
   await page.reload();
-  await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
-  await page.clock.runFor(replayMs);
-  await expect(page.locator('.arena-event')).toBeVisible();
-  await expect(page.locator('.arena-scene')).toHaveCount(0);
-  await shot(page,'conflicting-fighter-ids');
+  await portraits();
   delete battle.snapshots.left.characterId;
   battle.snapshots.left.mushroomId='thalla';
 
@@ -645,18 +615,55 @@ test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portrait
   for(const portraitId of ['default','unknown',null]){
     Object.assign(battle.snapshots.right,{portraitId,activePortrait:portraitId});
     await page.reload();
-    await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
-    await expect(page.locator('.arena-scene')).toHaveCount(0);
+    await portraits();
     expect(misses).toBe(1);
   }
-  for(const [left,right] of [['lomie','thalla'],['thalla','thalla'],['lomie','lomie']]){
-    for(const [side,mushroomId] of [['left',left],['right',right]]){
-      Object.assign(battle.snapshots[side],{mushroomId,portraitId:'default',activePortrait:'default'});
+});
+
+test('[Req 13-E] ARENA-1 slow PNG preserves event zero, pause and timeout',async({page,request})=>{
+  const battle=await duel(page,request);
+  battle.events=battle.events.slice(2);
+  const stage=page.locator('.arena-stage');
+  for(const mode of ['resume','log','timeout']){
+    const timeout=mode==='timeout';
+    let release;
+    const pending=new Promise(resolve=>{release=resolve;});
+    const png=/\/assets\/lomie-[^/]+\.png$/;
+    const started=page.waitForRequest(png);
+    await page.route(png,async route=>{await pending;await route.continue();},{times:1});
+    await page.reload({waitUntil:'domcontentloaded'});
+    await started;
+    await expect(stage).toHaveAttribute('data-art','loading');
+    if(mode==='resume'){
+      await stage.locator('.arena-play').tap();
+      await expect(stage).toHaveAttribute('data-paused','true');
+      await stage.locator('.arena-play').tap();
+      await expect(stage).toHaveAttribute('data-paused','false');
     }
-    await page.reload();
-    await expect(page.locator('.arena .fighter-portrait')).toHaveCount(2);
-    await expect(page.locator('.arena-scene')).toHaveCount(0);
-    expect(misses).toBe(1);
+    await page.clock.runFor(950);
+    await expect(stage).toHaveAttribute('data-replay-index','0');
+    await expect(stage.locator('.arena-hit')).toBeVisible();
+    if(timeout) {
+      await page.clock.runFor(250);
+      await expect(stage).toHaveAttribute('data-art','portraits');
+    } else if(mode==='log') {
+      await stage.locator('.arena-log-toggle').tap();
+      await expect(page.getByTestId('battle-log')).toBeVisible();
+    }
+    const done=page.waitForResponse(png);
+    release();
+    await done;
+    await expect(stage).toHaveAttribute('data-art',timeout?'portraits':'sheets');
+    if(mode==='log'){
+      await page.keyboard.press('Escape');
+      await page.clock.runFor(2000);
+      await expect(stage).toHaveAttribute('data-paused','true');
+      await stage.locator('.arena-play').tap();
+    }
+    await page.clock.runFor(replayMs/2-1);
+    await expect(stage).toHaveAttribute('data-replay-index','0');
+    await page.clock.runFor(1);
+    await expect(stage).toHaveAttribute('data-replay-index','1');
   }
 });
 
@@ -752,9 +759,8 @@ test('[Req 12-B, 13-E] ARENA-2 actual challenge uses equipped default portraits'
   await page.addInitScript(key=>localStorage.setItem('sessionKey',key),a.sessionKey);
   await page.goto('/game-run/'+run.id);
   // Challenge order follows generated participant IDs, not invite order.
-  if(left.mushroomId==='thalla') await expect(page.locator('.arena-scene')).toBeVisible();
-  else await expect(page.locator('.arena-stage .fighter')).toHaveCount(2);
-  await page.locator('.arena-play,button.arena-event').tap();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
+  await page.locator('.arena-play').tap();
   await shot(page,'duel-live-'+left.mushroomId);
 });
 
@@ -780,7 +786,7 @@ test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to w
   await page.clock.pauseAt(new Date(start));
   await page.locator('.prep-ready-btn').tap();
   const scene=page.locator('.arena-scene');
-  await expect(scene).toBeVisible();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
   const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
   await expect(scene).toHaveAttribute('data-intro',String(ms>=220));
   if(ms>=220) await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','arena-arrive');
@@ -790,6 +796,7 @@ test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to w
   await page.locator('.arena-play').tap();
   await expect(scene).toHaveAttribute('data-intro','false');
   await page.reload();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
   await expect(scene).toHaveAttribute('data-intro','false');
   await page.locator('.replay-speed-btn').last().tap();
   await page.clock.runFor(30000);
@@ -881,6 +888,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   const repeated=battle.events[2].artifactAttribution.armor;
   repeated.push({...repeated[1]});
   await page.reload();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
   await expect(scene).toBeVisible();
   await page.clock.runFor(ms*2);
   await expect(lane('right').locator('.arena-bonuses b')).toHaveText('+1');
@@ -896,7 +904,7 @@ test('[Req 6-H, 13-B] ARENA-4 use recorded step-cap winner and draw on reload',a
   for(const winnerSide of ['right',null]){
     battle.events=[start,{...end,winnerSide,endReason:'step_cap',step:150,state:start.state}];
     await page.reload();
-    await expect(scene).toBeVisible();
+    await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
     await page.clock.runFor(1000);
     await expect(page.getByTestId('replay-rewards')).toBeVisible();
     await page.locator('.round-sheet header button').tap();
@@ -1006,7 +1014,7 @@ test('[Req 13-E/G] ARENA-3 read-only inventory masks, rotation and modal Back co
   Object.assign(battle.snapshots.right.loadout.items[1],{x:1,y:2,width:2,height:1,rotated:1});
   battle.events=simulateBattle(battle.snapshots,'seed-0').events;
   await page.reload();
-  await expect(page.locator('.arena-scene')).toBeVisible();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
   await page.evaluate(()=>{
     const handlers=new Set();
     window.Telegram={WebApp:{BackButton:{
@@ -1115,7 +1123,7 @@ test('[Req 13-E/G] ARENA-5 mirrored block, skip, exact event and focus after see
   const result=scene.locator('.arena-hit');
   const book=page.locator('.arena-log-toggle');
   const play=page.locator('.arena-play');
-  await expect(scene).toBeVisible();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
   const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
   await expect(result).toHaveCount(0);
   await page.clock.runFor(ms);
@@ -1163,4 +1171,48 @@ test('[Req 13-E/G] ARENA-5 mirrored block, skip, exact event and focus after see
   await expect(book).toBeFocused();
   await expect(play).toHaveText('▶');
   expect(await page.evaluate(()=>scrollY)).toBe(0);
+});
+
+test('[Req 13-E] ARENA-2 legacy replay restores 36 default pairs and both attacks', async ({page,request})=>{
+  const battle=await duel(page,request);
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const stage=page.locator('.arena-stage');
+  const ids=['thalla','lomie','axilin','kirt','morra','dalamar'];
+  for(const left of ids) for(const right of ids){
+    for(const [side,mushroomId] of Object.entries({left,right})){
+      const snapshot=battle.snapshots[side];
+      delete snapshot.portraitId;
+      Object.assign(snapshot,{mushroomId,displayName:mushroomId});
+    }
+    await page.reload();
+    await expect(stage).toHaveAttribute('data-art','sheets');
+    await expect(stage.locator('.fighter-name')).toHaveText([left,right]);
+    await expect(stage).toHaveAttribute('data-replay-index','0');
+    const scene=stage.locator('.arena-scene');
+    const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
+    await page.clock.runFor(ms);
+    for(const index of [2,3]){
+      await page.clock.runFor(ms);
+      const event=battle.events[index];
+      await expect(stage).toHaveAttribute('data-replay-index',String(index));
+      const actor=scene.locator('[data-action=attack]');
+      await expect(actor).toHaveAttribute('data-side',event.actorSide);
+      await expect(scene.locator('.arena-loss')).toHaveText('−'+event.damage);
+      if(left===right){
+        if(ms>=450){
+          const poses=await actor.locator('.arena-sprite').evaluate((el,ms)=>{
+            const animations=el.closest('.arena-scene').getAnimations({subtree:true});
+            return [0.12,0.77,0.42].map(f=>{
+              for(const animation of animations){animation.pause();animation.currentTime=ms*f;}
+              return getComputedStyle(el).backgroundPositionX;
+            });
+          },ms);
+          expect(poses).toEqual(['25%',left==='kirt'?'0%':'25%','50%']);
+        }
+        await shot(page,'pair-'+left+'-'+event.actorSide);
+      }
+    }
+    expect(battle.events[2].actorSide).not.toBe(battle.events[3].actorSide);
+  }
 });

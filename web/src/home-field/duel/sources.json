@@ -1,0 +1,74 @@
+{
+  "thalla": {
+    "left": {
+      "file": "thalla.png",
+      "source": "arena-art/thalla.png",
+      "sha256": "bee5ded74ddc60c2a793f6d33c0902b11d62128fd4a4dadd5cbd575896d5a38a"
+    },
+    "right": {
+      "file": "thalla-right.png",
+      "source": "next-wave/orientation/thalla/right.png",
+      "sha256": "bc73a6e176454529fedb7f0009fa906369a01f9580938cf3074d94ffb09e900d"
+    }
+  },
+  "lomie": {
+    "left": {
+      "file": "lomie-left.png",
+      "source": "next-wave/orientation/lomie/left.png",
+      "sha256": "5e6551e70b729ad82c89b7308cd613e4be0e052c69ca6f5ae751fd91759640d1"
+    },
+    "right": {
+      "file": "lomie.png",
+      "source": "arena-art/lomie.png",
+      "sha256": "51a991cb6b2c41c5791e9a484fbac40e081c4f2c00823f2676b197684b79ca7f"
+    }
+  },
+  "axilin": {
+    "left": {
+      "file": "axilin-left.png",
+      "source": "motion-wave/axilin/aligned/arena.png",
+      "sha256": "4a44194642e56fc2723309939fa852dc8dd466f7c2078d5ebe0d0189eb93658b"
+    },
+    "right": {
+      "file": "axilin-right.png",
+      "source": "refine-wave/axilin/right.png",
+      "sha256": "6f8fda24baf43cbc45d277c978dc8397ebf594dfa2132eccef0ce7e0c3b96b9a"
+    }
+  },
+  "kirt": {
+    "left": {
+      "file": "kirt-left.png",
+      "source": "motion-wave/kirt/duel/arena.png",
+      "sha256": "6a46330b52ac6dd1090ee1a8d5cc12d47188505568c5e6ff8dc14d01c9d398e5"
+    },
+    "right": {
+      "file": "kirt-right.png",
+      "source": "refine-wave/kirt/right.png",
+      "sha256": "60bc1ee530b643059c2fa54192634fbf584f2176d8dcea4cfe76deee79f6d558"
+    }
+  },
+  "morra": {
+    "left": {
+      "file": "morra-left.png",
+      "source": "motion-wave/morra/arena.png",
+      "sha256": "b4a6a1500dc6492411e4a19fb3fc5bec72c4d06ca4373a323caa11f2ddbdfbe1"
+    },
+    "right": {
+      "file": "morra-right.png",
+      "source": "next-wave/morra/right.png",
+      "sha256": "c97578ba228fbfa75ee78bdfedb67542fe9f973b59aeb64acf631e10bffe0e47"
+    }
+  },
+  "dalamar": {
+    "left": {
+      "file": "dalamar-left.png",
+      "source": "refine-wave/dalamar/left.png",
+      "sha256": "8b30ff2bdb4043eecf2c30eb2fde658c95b0bcc1e4cd770445a771fab122139e"
+    },
+    "right": {
+      "file": "dalamar-right.png",
+      "source": "refine-wave/dalamar/right.png",
+      "sha256": "5162f09c17bd282af412436f1fc2944632b4ded931b9d8b6afb974ef59652a96"
+    }
+  }
+}

@@ -3,7 +3,19 @@
 const poses = ['idle', 'wind', 'contact', 'guard', 'recoil'];
 
 export async function loadArenaSheets(snapshots) {
-  if (import.meta.env.MODE !== 'home-field-test' && import.meta.env.MODE !== 'closed-pilot') return null;
+  // Field admission belongs to the caller. Bound both the lazy chunk and PNGs.
+  let timer;
+  try {
+    return await Promise.race([
+      decodePair(snapshots),
+      new Promise(resolve => { timer = setTimeout(() => resolve(null), 1200); })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function decodePair(snapshots) {
   try {
     const { default: sheets } = await import('./duel/sheets.js');
     const pair = {};
