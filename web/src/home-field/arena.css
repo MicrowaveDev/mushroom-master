@@ -939,3 +939,39 @@ dialog.arena-panel:has(.arena-backpacks) {
 .arena-backpacks :is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled,.artifact-figure-role-glyph) { visibility: hidden; }
 .arena-backpacks .artifact-piece-wrap { animation: none; }
 .arena-backpacks p { font-size: 13px; margin: 0; color: #e8e1c8; }
+
+.round-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cream);
+  font: 600 .875rem/1.3 var(--woodland-copy);
+}
+.round-body .round-hint { margin-top: 10px; }
+.arena .round-hint button {
+  flex: none;
+  padding: 0 4px;
+  background: transparent;
+  border: none;
+  min-height: 46px;
+  min-width: 46px;
+  color: var(--honey);
+  font: inherit;
+  text-decoration: underline;
+}
+.arena-full > div:has(> .round-hint) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(min(100dvh, var(--tg-viewport-height, 100dvh)) - var(--ft) - var(--fb) - 16px);
+}
+.arena-full > div > .round-hint {
+  padding: 4px 10px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: var(--pine);
+}
+.arena-full .round-hint + .arena-stage {
+  min-height: auto;
+  flex: 1;
+  margin: 0;
+}

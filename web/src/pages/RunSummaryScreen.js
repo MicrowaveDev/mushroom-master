@@ -1,3 +1,4 @@
+import { firstRunCopy } from '../firstRunCopy.js';
 import { RunSummaryScreen as CoreRunSummaryScreen } from '@microwavedev/backpack-game-core/vue';
 
 export const RunSummaryScreen = {
@@ -23,7 +24,7 @@ export const RunSummaryScreen = {
           : this.t.runOutcomeAbandoned;
 
       return {
-        title: this.t.gameSummaryTitle,
+        title: firstRunCopy(this.state.lang).title,
         outcome: { key: outcomeKey, label: outcomeLabel },
         character: mushroom ? {
           id: mushroom.id,
@@ -34,7 +35,7 @@ export const RunSummaryScreen = {
         } : null,
         stats: [
           { key: 'wins', label: this.t.wins, value: viewer?.wins || 0 },
-          { key: 'losses', label: this.t.lossesShort, value: viewer?.losses || 0 },
+          { key: 'losses', label: this.t.losses, value: viewer?.losses || 0 },
           { key: 'rounds', label: this.t.roundsCompleted, value: viewer?.completedRounds || 0 }
         ],
         roundsTitle: this.t.rounds,
@@ -52,7 +53,7 @@ export const RunSummaryScreen = {
                 ? this.t.outcomeLoss
                 : this.t.outcomeDraw
           })),
-        homeLabel: this.t.home
+        homeLabel: this.t.fieldMeadow
       };
     }
   },

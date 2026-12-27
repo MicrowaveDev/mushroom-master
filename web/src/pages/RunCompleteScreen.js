@@ -1,3 +1,4 @@
+import { firstRunCopy } from '../firstRunCopy.js';
 import { getEarnedRunAchievements, getRunAchievementsByIds } from '../../../app/shared/run-achievements.js';
 import { getRunSeasonSummary, getSeasonProgressSummary, getSeasonPointsBreakdown } from '../../../app/shared/season-levels.js';
 import { AchievementBadge, RunCompleteScreen as CoreRunCompleteScreen } from '@microwavedev/backpack-game-core/vue/components';
@@ -151,7 +152,7 @@ export const RunCompleteScreen = {
       if (this.wonChallenge) return this.t.outcomeWin;
       if (this.endReason === 'max_rounds') return this.t.runCompleteClearedTitle || this.t.runComplete;
       if (this.endReason === 'max_losses') return this.t.outcomeLoss || this.t.runCompleteEliminatedTitle || this.t.runComplete;
-      return this.t.runComplete;
+      return firstRunCopy(this.state.lang).title;
     },
     reasonText() {
       if (this.wonChallenge && this.endReason === 'max_losses') return this.t.recapWinner;
@@ -214,7 +215,7 @@ export const RunCompleteScreen = {
         title: this.titleText,
         reason: this.reasonText,
         primaryLabel: this.outcomeTone === 'eliminated' ? this.t.recapRetry : this.t.playAgain,
-        secondaryLabel: this.t.home,
+        secondaryLabel: firstRunCopy(this.state.lang).home,
         season: {
           id: this.seasonSummary.id,
           kicker: this.t.seasonLevel,

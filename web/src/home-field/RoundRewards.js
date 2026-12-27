@@ -1,9 +1,10 @@
+import RoundHint from './RoundHint.js';
 import { GameDialog } from '@microwavedev/backpack-game-core/vue/components';
 
 // The public replay layout supplies formatted stats and both fighters' metrics.
 // A same-URL entry lets Back uncover the stopped duel without reloading it.
 export default {
-  components: { GameDialog },
+  components: { RoundHint, GameDialog },
   inject: ['replayView'],
   props: ['resultHero', 'rewardsPanel', 'continueLabel', 'toggleLabel', 'battleSummary', 'resultCollapsed'],
   emits: ['toggle-result', 'go-results'],
@@ -79,6 +80,7 @@ export default {
             '--end': after.next ? after.current / after.next : 1
           }"></i></div>
         </div>
+        <RoundHint step="rewards" />
         <details>
           <summary tabindex="0">{{ battleSummary.title }}</summary>
           <div class="round-comparison">

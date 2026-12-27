@@ -1,3 +1,5 @@
+import { firstRunCopy } from '../../firstRunCopy.js';
+
 // The workshop already shows the selected instance and its illustration.
 // Only the explicit purchase placement mode has a direct auto-place button.
 const copy = {
@@ -13,7 +15,7 @@ const copy = {
     item: 'Нажми на свободную клетку или выбери «Авторазмещение».',
     bag: 'Нажми за пределами рюкзака или выбери «Авторазмещение».',
     full: 'Нет места. Вернись в магазин и освободи клетки в рюкзаке.',
-    automatic_artifacts: 'Предметы действуют сами. Нажми «Готов», чтобы начать бой.'
+    automatic_artifacts: 'Предметы в рюкзаке действуют сами.'
   },
   en: {
     buy_first_item: 'Your purchase goes to Stock.',
@@ -27,7 +29,7 @@ const copy = {
     item: 'Tap a free cell or choose Auto place.',
     bag: 'Tap outside the backpack or choose Auto place.',
     full: 'No room. Go back to the shop and free up space.',
-    automatic_artifacts: 'Items act on their own. Choose Ready to fight.'
+    automatic_artifacts: 'Items in your backpack work automatically.'
   }
 };
 
@@ -39,8 +41,8 @@ export const WorkshopTutorial = {
   computed: {
     scrollLabel() { return (copy[this.lang] || copy.en)[this.direction]; },
     title() {
-      if (!this.selected) return this.step.title;
       const text = copy[this.lang] || copy.en;
+      if (!this.selected) return this.step.id === 'buy_first_item' ? firstRunCopy(this.lang).buy : this.step.title;
       return this.selected.family === 'bag' ? text.bagTitle : text.itemTitle;
     },
     body() {

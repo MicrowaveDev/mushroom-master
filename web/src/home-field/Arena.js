@@ -1,3 +1,4 @@
+import RoundHint from './RoundHint.js';
 import RoundRewards from './RoundRewards.js';
 import './field.css';
 import { loadArenaSheets } from './arena-sheets.js';
@@ -5,7 +6,7 @@ import ArenaStage from './ArenaStage.js';
 
 export default {
   name: 'Arena',
-  components: { RoundRewards, ArenaStage },
+  components: { RoundHint, RoundRewards, ArenaStage },
   inheritAttrs: false,
   inject: ['replayView'],
   props: ['finished', 'logRows', 'resultCollapsed'],
@@ -40,6 +41,7 @@ export default {
           <strong v-if="round">{{ t.round }} {{ round }}</strong>
           <span v-if="step">{{ t.step }} {{ step }}</span>
         </header>
+        <RoundHint v-if="!finished" step="battle" />
         <ArenaStage :key="replayView.state.currentBattle.id" :full="true" :pair="sheets" :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">
           <slot name="battle-stage" />
         </ArenaStage>
