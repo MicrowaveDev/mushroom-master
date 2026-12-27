@@ -165,6 +165,7 @@ const App = {
       gameRun: null,
       gameRunResult: null,
       failedRecap: '',
+      recapRequest: null,
       gameRunRounds: [],
       gameRunSummary: null,
       summaryRequest: null,
@@ -786,6 +787,7 @@ const App = {
         if (state.bootstrapFailed || (state.sessionKey && !state.bootstrap)) return;
         // Some destinations fetch before changing screens.
         state.summaryRequest = null;
+        state.recapRequest = null;
         state.challengeRequest = null;
         state.replayRequest = null;
         const target = parseStartParams();

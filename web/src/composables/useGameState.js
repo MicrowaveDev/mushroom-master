@@ -189,6 +189,8 @@ export function useGameState(state, options = {}) {
     state.challengeRetryRunId = null;
     if (screen !== 'replay') state.replayRequest = null;
     if (screen !== 'runSummary') state.summaryRequest = null;
+    // A round can open its recap directly without fetching it.
+    state.recapRequest = null;
     const applyScreenChange = () => {
       state.screen = screen;
       state.profilePlayerId = screen === 'profile' ? extra.profilePlayerId || null : null;

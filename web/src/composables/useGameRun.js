@@ -386,14 +386,23 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
   }
 
   async function loadRunComplete(runId, options = {}) {
-    if (!runId) return;
+    if (!runId || !state.sessionKey) return;
+    const session = state.sessionKey;
     state.failedRecap = '';
     state.gameRunResult = null;
-    goTo('runComplete', { gameRunId:runId }, { ...options.routeOptions, skipTransition:true });
+    goTo('runComplete', { gameRunId: runId }, { ...options.routeOptions, skipTransition: true });
+    const request = Symbol('recap');
+    state.recapRequest = request;
+    const current = () => state.recapRequest === request && state.sessionKey === session
+      && state.screen === 'runComplete';
     try {
       state.error = '';
       const data = await gameApi().getRoute('gameRun', { gameRunId: runId });
-      if (state.screen !== 'runComplete') return;
+      if (!current()) return;
+      if (data?.id !== runId) {
+        state.failedRecap = runId;
+        return;
+      }
       if (data.status !== 'completed' && data.status !== 'abandoned') {
         state.gameRun = data;
         state.gameRunResult = null;
@@ -405,7 +414,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       state.gameRunResult = viewState.result;
       state.gameRunRounds = viewState.rounds;
     } catch {
-      if (state.screen === 'runComplete') state.failedRecap = runId;
+      if (current()) state.failedRecap = runId;
     }
   }
 
