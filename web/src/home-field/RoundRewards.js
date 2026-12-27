@@ -14,7 +14,15 @@ export default {
   props: ['resultHero', 'rewardsPanel', 'continueLabel', 'toggleLabel', 'battleSummary', 'resultCollapsed'],
   emits: ['toggle-result', 'go-results'],
   inheritAttrs: false,
-  data: () => ({ summaryOpen: false }),
+  // This instance belongs to one battle. Hiding or removing the reward
+  // nodes would otherwise restart their CSS animations on return.
+  data() {
+    return {
+      summaryOpen: false,
+      reveal: !this.resultCollapsed && !document.documentElement.classList.contains('reduced-motion')
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    };
+  },
   computed: {
     copy() { return firstRunCopy(this.replayView.state.lang); },
     seal() { return { win, loss, draw }[this.resultHero.tone]; },
@@ -62,6 +70,10 @@ export default {
       this.mark();
       this.$emit('toggle-result');
     },
+    toggleSummary() {
+      this.reveal = false;
+      this.summaryOpen = !this.summaryOpen;
+    },
     collapse() { this.leave(false); },
     leave(advance) {
       if (this.pending || this.resultCollapsed) return;
@@ -78,6 +90,7 @@ export default {
       }
       if (this.resultCollapsed) return;
       if (this.advance) return this.$emit('go-results');
+      this.reveal = false;
       this.summaryOpen = false;
       this.pending = false;
       this.telegram?.hide();
@@ -89,7 +102,7 @@ export default {
     <button v-if="resultCollapsed" ref="restore" class="restore-result" data-testid="restore-result"
       @click="expand">{{ toggleLabel }} · {{ resultHero.title }}</button>
     <template v-else>
-    <aside class="round-banner" aria-hidden="true" :data-tone="resultHero.tone">
+    <aside class="round-banner" :class="{ reveal }" aria-hidden="true" :data-tone="resultHero.tone">
       <svg class="ribbon" viewBox="0 0 360 112" preserveAspectRatio="none" aria-hidden="true">
       <g stroke="#f4c276" stroke-width="1.5" stroke-linejoin="round">
       <path fill="var(--fold)" d="M66 42L2 52 21 75 4 108 69 95 69 70H291V95L356 108 339 75 358 52 294 42Z"/>
@@ -102,7 +115,7 @@ export default {
       <strong>{{ resultHero.title }}</strong>
       <img :src="seal" alt="">
     </aside>
-    <GameDialog class="field-dialog round-sheet" :class="{ 'round-reading': summaryOpen }"
+    <GameDialog class="field-dialog round-sheet" :class="{ 'round-reading': summaryOpen, reveal }"
       :data-tone="resultHero.tone" :title="summaryOpen ? battleSummary.title : resultHero.title" :close-label="toggleLabel" @back="collapse">
       <template #close>
         <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none">
@@ -147,7 +160,7 @@ export default {
         </div>
       </div>
       <template #actions>
-        <button class="round-details" :aria-expanded="summaryOpen" @click="summaryOpen = !summaryOpen">
+        <button class="round-details" data-testid="round-details" :aria-expanded="summaryOpen" @click="toggleSummary">
           {{ summaryOpen ? copy.backToRewards : battleSummary.title }}
         </button>
         <button class="primary replay-result-button-full" @click="leave(true)">{{ destination }}</button>

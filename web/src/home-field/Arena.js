@@ -53,7 +53,7 @@ export default {
         </ArenaStage>
         <button v-if="finished && !result" class="primary replay-result-button-full" @click="$emit('go-results')">{{ t.home }}</button>
       </div>
-      <RoundRewards v-if="result" v-bind="$attrs" :result-collapsed="resultCollapsed"
+      <RoundRewards v-if="result" :key="replayView.state.currentBattle.id" v-bind="$attrs" :result-collapsed="resultCollapsed"
         @toggle-result="$emit('toggle-result')" @go-results="$emit('go-results')" />
     </section>
   `

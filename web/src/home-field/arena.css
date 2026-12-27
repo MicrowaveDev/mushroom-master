@@ -230,6 +230,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 .arena .round-sheet header button { margin: 0; }
 .arena .round-sheet footer { padding: 0 12px 12px; }
 .arena .round-sheet .primary { font-size: 19px; margin: 0; }
+.arena .round-sheet .primary:is(:hover,:active) { color: var(--cream); }
 .arena .round-sheet .primary:focus-visible { outline-color: #237365; }
 .round-body { overflow: auto; overscroll-behavior: contain; padding: 0 14px; }
 .round-level, .round-comparison { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 14px; }
@@ -241,9 +242,9 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 .arena .restore-result { position: sticky; bottom: var(--fb); width: 100%; border-color: var(--edge); }
 @media (prefers-reduced-motion: no-preference) {
 
-  html:not(.reduced-motion) .round-level i { animation: gain 450ms 280ms backwards; }
-  html:not(.reduced-motion) .round-level i.promotion { animation: promote 950ms 280ms backwards; }
-  html:not(.reduced-motion) .round-level [data-testid] { animation: field-appear 160ms 680ms backwards; }
+  html:not(.reduced-motion) .round-sheet.reveal .round-level i { animation: gain 450ms 280ms backwards; }
+  html:not(.reduced-motion) .round-sheet.reveal .round-level i.promotion { animation: promote 950ms 280ms backwards; }
+  html:not(.reduced-motion) .round-sheet.reveal .round-level [data-testid] { animation: field-appear 160ms 680ms backwards; }
 }
 @keyframes gain { from { transform: scaleX(var(--start)); } }
 @keyframes promote {
@@ -1123,8 +1124,20 @@ dialog.arena-panel:has(.arena-backpacks) {
   text-decoration:underline;
   text-underline-offset:3px;
 }
+.round-details::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 3px 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.round-details[aria-expanded="true"]::after { transform: rotate(225deg); }
 @keyframes round-unfold { from { transform:scaleX(.25); opacity:0; } }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.reduced-motion) .round-banner { animation:round-unfold .4s ease-out backwards; }
-  html:not(.reduced-motion) .round-sheet .reward-values > div { animation:field-appear .24s calc(.28s + var(--order)*.12s) backwards; }
+  html:not(.reduced-motion) .round-details::after { transition: transform 160ms ease-out; }
+  html:not(.reduced-motion) .round-banner.reveal { animation:round-unfold .4s ease-out backwards; }
+  html:not(.reduced-motion) .round-sheet.reveal .reward-values > div { animation:field-appear .24s calc(.28s + var(--order)*.12s) backwards; }
 }
