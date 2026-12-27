@@ -169,7 +169,11 @@
     background:#304951;
     border-radius:10px;
   }
-  .workshop .container-item-visual {--artifact-cell-size:calc(34px / var(--span,1))}
+  /* The shared tall-item margin reserves room for a caption hidden in this rail. */
+  .workshop .container-item .container-item-visual {
+    --artifact-cell-size:calc(34px / var(--span,1));
+    margin-bottom:0;
+  }
   .workshop .prep-loadout-column .storage-scroll {
     grid-area:1/2;
     flex-direction:column;
