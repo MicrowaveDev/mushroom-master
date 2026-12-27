@@ -1,3 +1,5 @@
+import { skinOpensClassic } from './eligibility.js';
+import { squadCopy } from './squad-copy.js';
 import { GachaPackCard } from '@microwavedev/backpack-game-core/vue/components';
 import {
   formatWalletBundlePrice, summarizeWalletPurchaseSurface, summarizeAssetRollPacks,
@@ -62,6 +64,10 @@ export const FieldWallet = {
     skin() {
       const product = this.product;
       return this.state.bootstrap?.progression[product.fighter]?.portraits?.find(p => p.assetId === product.portrait?.assetId);
+    },
+    skinWarning() {
+      return this.order?.portrait && skinOpensClassic(this.state.bootstrap, this.order.fighter, this.order.portrait.id)
+        ? squadCopy[this.state.lang].skinClassic : '';
     },
     changed() {
       const product = this.product;
@@ -227,6 +233,7 @@ export const FieldWallet = {
         <p v-if="order.source && !submitted && !state.walletRefreshFailed">{{ product.detail }} · {{ amount(product.cost) }} · {{ estimate(order.bundle) }}</p>
         <p class="purse-note">{{ t.walletPaymentNote }}</p>
       </template>
+      <p v-if="!submitted && !changed && skinWarning" class="purse-note" role="status">{{ skinWarning }}</p>
       <template v-if="!submitted && !changed && order.cost > spores">
         <p class="purse-note">{{ order.portrait ? labels.separate : labels.separateOther }}</p>
         <button class="squad-gold" data-testid="wallet-topup" :disabled="busy || state.walletRefreshFailed"

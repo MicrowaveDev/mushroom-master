@@ -1,3 +1,5 @@
+import { skinOpensClassic } from './eligibility.js';
+import { squadCopy } from './squad-copy.js';
 import { skinName } from './skin-name.js';
 import { FrameFitting } from './FrameFitting.js';
 import { frameCopy, framePrice, frameStatus } from './frame-copy.js';
@@ -33,6 +35,10 @@ export const FieldCatalog = {
       const item = this.selected;
       const delta = (item.price ?? item.cost) - this.spores;
       return delta > 0 ? this.labels.short + ' ' + framePrice(delta, this.lang) : '';
+    },
+    skinWarning() {
+      return this.canEquip && skinOpensClassic(this.state.bootstrap, this.hero.id, this.selected.id)
+        ? squadCopy[this.lang].skinClassic : '';
     },
     canEquip() { return this.selected?.unlocked && this.selected.id !== this.equipped; },
     frameTitle() { return frameCopy[this.lang].title; },
@@ -143,6 +149,7 @@ export const FieldCatalog = {
         <slot v-if="!preview"/>
         <div v-if="selected" class="skin-command">
           <p v-if="available(selected) && deficit && !state.walletRefreshFailed" class="purse-estimate" role="status">{{ deficit }}</p>
+          <p v-if="skinWarning" role="status" class="purse-note">{{ skinWarning }}</p>
           <p v-if="error" role="alert">{{ labels.retry }}</p>
           <button data-testid="skin-action" :class="{ 'squad-gold': available(selected) || canEquip }"
             :aria-disabled="pending || (!available(selected) && !canEquip)" @click="act($event.currentTarget)">

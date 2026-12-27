@@ -187,7 +187,8 @@ class Meadow extends Phaser.Scene {
     const halo = this.add.image(x, y - 46, 'gold').setAlpha(0.45).setDepth(y - 2);
     const shadow = this.add.ellipse(x, y, 112, 26, 0x213521, 0.36).setName('shadow').setDepth(y - 1);
     const player = this.add.image(x, y, ...(sheet ? [sheet.key, 0] : [marker, 'player'])).setName('player').setOrigin(0.5, 1).setDepth(y);
-    const debug = new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(20000);
+    const debug = (import.meta.env.DEV || import.meta.env.MODE === 'home-field-test') &&
+      new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(20000);
     const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
     const yard = map.camera.followFrom && estateLayer(this, map, walk);
     const effects = this.game.effects = meadowEffects(this, player, gates, sprouts);

@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { build } from 'vite';
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import registry from '../../app/shared/home-field/home-field-assets.json' with { type: 'json' };
 import reviews from '../../docs/home-field-asset-review.json' with { type: 'json' };
@@ -69,15 +71,22 @@ test('[Req 15-S/V/X] release requires all six exact default sheets, even if a re
   }
 });
 
-test('[Req 15-A] a production bundle matches hero and equipped portrait without inheriting pilot access', async () => {
+async function productionModule(name) {
   const [bundle] = await build({
     configFile: false, publicDir: false, mode: 'production', logLevel: 'error',
     define: { 'import.meta.env.FIELD_SHEETS': JSON.stringify([{ id: 'kirt', portraitId: 'default' }]) },
-    build: { write: false, lib: { entry: path.join(repoRoot, 'web/src/home-field/eligibility.js'), formats: ['es'] } }
+    build: { write: false, lib: { entry: path.join(repoRoot, 'web/src/home-field', name + '.js'), formats: ['es'] } }
   });
   const code = bundle.output[0].code;
   assert.doesNotMatch(code, /thalla-draft/);
-  const production = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+  return import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+}
+
+test('[Req 15-A] a production bundle matches hero and equipped portrait without inheriting pilot access', async () => {
+  const production = await productionModule('eligibility');
+  const overrides = { playground: true, pilot: true };
+  assert.equal(production.fieldMode({ ...bootstrap, homeField: { ...homeField, enabled: false } }, overrides), 'classic');
+  assert.equal(production.fieldMode({ ...bootstrap, activeCharacterId: 'thalla' }, overrides), 'classic');
   const selected = { ...bootstrap, activeCharacterId: 'kirt' };
   assert.equal(production.fieldMode(selected), 'field');
   assert.equal(production.fieldSheet(selected).key, 'field-kirt-default');
@@ -86,4 +95,25 @@ test('[Req 15-A] a production bundle matches hero and equipped portrait without 
     { progression: { kirt: { activePortrait: 'default', portraitId: 'alt' } } }]) {
     assert.equal(production.fieldMode({ ...selected, ...patch }), 'classic');
   }
+});
+
+test('[Req 15-A/L] Squad warns before equipping alt and clears the warning on return to default', async () => {
+  const { FieldSquad } = await productionModule('FieldSquad');
+  const portraits = ['default', 'alt'].map(id => ({ id, name: id, unlocked: true, path: '/' + id }));
+  const progress = { activePortrait: 'default', portraitId: 'default', portraits };
+  const state = { lang: 'ru', bootstrap: {
+    ...bootstrap, activeCharacterId: 'kirt', characters: [{ id: 'kirt', name: { ru: 'Кирт', en: 'Kirt' } }],
+    progression: { kirt: progress }
+  } };
+  const render = skin => renderToString(createSSRApp({
+    ...FieldSquad, data() { return { ...FieldSquad.data.call(this), skin }; }
+  }, { state, page: { name: 'skins' }, t: {} }));
+  assert.match(await render('alt'), /откроется Классика[\s\S]*data-testid="skin-equip"/);
+  assert.doesNotMatch(await render('default'), /Классика/);
+  assert.equal(progress.activePortrait, 'default');
+  state.lang = 'en';
+  assert.match(await render('alt'), /will open Classic/);
+  progress.activePortrait = progress.portraitId = 'alt';
+  assert.doesNotMatch(await render('default'), /Classic/);
+  assert.equal(progress.activePortrait, 'alt');
 });

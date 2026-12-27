@@ -2,6 +2,7 @@ const development = import.meta.env?.DEV || import.meta.env?.MODE === 'home-fiel
 export const playground = development && new URLSearchParams(window.location.search).get('field') === '1';
 const pilot = import.meta.env?.MODE === 'closed-pilot' || import.meta.env?.MODE === 'home-field-test';
 const build = { pilot, playground };
+const localOverrides = !import.meta.env?.PROD || import.meta.env?.MODE === 'home-field-test';
 const released = import.meta.env?.FIELD_SHEETS || [];
 
 export function fieldSheet(bootstrap, flags = build) {
@@ -12,7 +13,7 @@ export function fieldSheet(bootstrap, flags = build) {
   const progress = bootstrap.progression?.[id];
   if ((progress?.characterId != null && progress.characterId !== id) ||
       (progress?.mushroomId != null && progress.mushroomId !== id)) return null;
-  const exception = (!import.meta.env?.PROD || pilot) && (flags.pilot || flags.playground);
+  const exception = pilot || (localOverrides && (flags.pilot || flags.playground));
   const portraitId = progress?.activePortrait ?? progress?.portraitId ?? (exception ? 'default' : null);
   if (typeof portraitId !== 'string' || (progress?.portraitId != null && portraitId !== progress.portraitId)) return null;
   // The closed exception predates skin-specific field art. Known portrait
@@ -29,10 +30,21 @@ export function fieldSheet(bootstrap, flags = build) {
 export function fieldMode(bootstrap, flags = build) {
   const config = bootstrap?.homeField;
   if (config?.forceFallback) return 'forced';
-  if (!flags.playground && config?.enabled !== true) return 'classic';
+  if (!(localOverrides && flags.playground) && config?.enabled !== true) return 'classic';
   if (config?.renderer !== 'phaser') return 'classic';
   if ((bootstrap.activeCharacterId ?? bootstrap.activeMushroomId) != null && !fieldSheet(bootstrap, flags)) return 'classic';
   return 'field';
+}
+
+// Preview the exact change the server will return, leaving the live scene alone.
+export function skinOpensClassic(bootstrap, id, portraitId) {
+  if (!id || id !== (bootstrap.activeCharacterId ?? bootstrap.activeMushroomId) || !portraitId) return false;
+  const progress = bootstrap.progression?.[id];
+  if (portraitId === (progress?.activePortrait ?? progress?.portraitId)) return false;
+  return fieldMode({
+    ...bootstrap,
+    progression: { ...bootstrap.progression, [id]: { ...progress, activePortrait: portraitId, portraitId } }
+  }) !== 'field';
 }
 
 export function presentation(state, flags = build) {
@@ -41,7 +53,7 @@ export function presentation(state, flags = build) {
   const canOpen = mode === 'field';
   const immersive = canOpen && !state.classicHome;
   const entry = !state.classicHome && !state.bootstrapReady && !state.bootstrap?.homeField?.forceFallback &&
-    !!(flags.pilot || flags.playground);
+    !!(pilot || (localOverrides && (flags.pilot || flags.playground)));
   return { mode, canOpen, immersive, entry };
 }
 

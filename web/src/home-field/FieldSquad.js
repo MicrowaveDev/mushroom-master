@@ -1,5 +1,5 @@
 import { skinName } from './skin-name.js';
-import { fieldMode } from './eligibility.js';
+import { fieldMode, skinOpensClassic } from './eligibility.js';
 import { squadCopy } from './squad-copy.js';
 
 export const FieldSquad = {
@@ -29,6 +29,7 @@ export const FieldSquad = {
     },
     warning() {
       const id = this.hero.id;
+      if (this.fitting) return skinOpensClassic(this.state.bootstrap, id, this.selected?.id);
       return !this.current && fieldMode({ ...this.state.bootstrap, activeCharacterId: id, activeMushroomId: id }) !== 'field';
     }
   },
@@ -109,7 +110,7 @@ export const FieldSquad = {
           </button>
         </div>
         <p v-if="failed" role="alert">{{ labels.retry }}</p>
-        <p v-else-if="selected" class="squad-note">{{ labels.portrait }}</p>
+        <p v-if="selected" class="squad-note" role="status">{{ warning ? labels.skinClassic : labels.portrait }}</p>
         <button v-if="forSale(selected)" class="squad-gold" data-testid="skin-shop"
           @click="$emit('shop', $event.currentTarget, { fighter: hero.id, skinId: selected.id })">
           {{ labels.shop(selected.price ?? selected.cost) }}
