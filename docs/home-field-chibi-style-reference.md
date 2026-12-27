@@ -23,7 +23,7 @@ Open the [interactive motion reference](character-motion.html) at the [same sour
 
 ### Manual pose prompt
 
-Before writing the request, use the [interactive viewer](character-motion.html) to identify the view and poses. Select [field](character-motion.md#field) or [arena](character-motion.md#arena) first. Give the same section to the reviewer. Use its section link, facing and requested pose descriptions in slot order. Leave out unrelated states.
+Before writing the request, use the [interactive viewer](character-motion.html) to identify the view and poses. Select [field](character-motion.md#field) or [arena](character-motion.md#arena) first. Give the same section to the reviewer. Use its section link, facing and requested pose descriptions in slot order. Leave out unrelated states. For Thalla’s left profile, copy the [contact instructions](character-motion.md#opposite-contacts) into the pose portion of a manual request. Only the artist sees the diagram before the blind reading.
 
 For a local field study, run this from the product root with the actual hero ID. Paste the output **into the image prompt**, then append only the pose and layout instructions. Keep the references and visual rules together. The image model cannot inspect local Markdown. Production sheets still follow the queue.
 

@@ -2607,6 +2607,9 @@ test('[home-field] generation queue printer exposes local-source defaults withou
   assert.match(result.stdout, /Blind review:.*80 CSS px.*without the prompt.*holds 2-3, 5-6.*wrap 7-2/);
   assert.match(prompts[0], /right: .*FAR side/);
   assert.match(prompts[1], /left: .*NEAR side/);
+  assert.match(prompts[1], /cell 2.*behind the torso.*cell 4.*in front of the torso/i);
+  assert.match(result.stdout, /docs\/character-motion.html#contacts.*local only/);
+  assert.match(result.stdout, /Blind review:.*before sharing the key/);
   assert.match(prompts[2], /down: .*screen right/);
   assert.match(prompts[3], /up: .*screen left/);
   assert.match(result.stdout, /Use referenced_image_paths with both inspected inputs in order.*supplied\/.*SHA-256/);

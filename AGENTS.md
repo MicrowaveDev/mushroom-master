@@ -152,6 +152,8 @@ For every character tile batch follow [pattern continuity](docs/home-field-chibi
 
 For every chibi study, sheet, retry and recap, give the artist and reviewer the same [motion and state map](docs/character-motion.md) section, [visual reference](docs/character-motion.html), view and required slots. Follow the [comparison steps](docs/character-motion.md#visual-reference) before generation and again at review. Include the relevant pose instructions in the image request. Keep client-only states out of the sheet.
 
+For Thalla walking left, give the artist the [opposite contacts](docs/character-motion.html#contacts) and [handoff](docs/character-motion.md#opposite-contacts). Send the reviewer only unlabelled candidate poses first. Share the key and normal comparison packet after recording the blind reading. The diagram stays local.
+
 Use the [manual pose prompt](docs/home-field-chibi-style-reference.md#manual-pose-prompt) for hand-written studies. Include the requirements links and their visual instructions in the actual prompt and verify both before generation. For every field chibi and every pose derived from it, including manual studies, retries and handoffs, follow the [silhouette review](docs/home-field-chibi-style-reference.md#silhouette-review) before assessing motion. A blind first impression is a preliminary observation only. Before the verdict the coordinator must give the author and independent reviewer the same references, actual prompt and checks under design §§10-E and 11. Record separate verdicts for proportions, markings and motion. A failed or missing likeness review blocks expansion even if movement improves.
 
 The following queue and 64px requirements apply to **production field sprite proofs**.

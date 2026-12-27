@@ -14,6 +14,7 @@
     <nav aria-label="Сцена">
       <button id="field" aria-pressed="true">Поле</button>
       <button id="arena" aria-pressed="false">Арена</button>
+      <a href="#contacts">Шаг</a>
       <a href="#recap">Итоги ↓</a>
     </nav>
   </header>
@@ -82,6 +83,37 @@
       <a id="link" hidden>Ссылка на кадр</a>
     </section>
   </div>
+  <section id="contacts" aria-labelledby="contact-title">
+    <h2 id="contact-title">Шаг влево · две опоры</h2>
+    <p>Тхалла касается земли пяткой. Сравните, какая нога впереди и куда движется свободная рука.</p>
+    <div class="view">
+      <label>Рост
+        <select id="contact-size">
+          <option value="68">68 px</option>
+          <option value="76">76 px</option>
+          <option value="80" selected>80 px</option>
+          <option value="92">92 px</option>
+          <option value="0">Крупно</option>
+        </select>
+      </label>
+      <label><input id="monochrome" type="checkbox"> Без цвета</label>
+    </div>
+    <div class="contact-stage">
+      <img id="contact-pair" src="reference/home-field/thalla-opposite-contacts.svg" alt="Две позы Тхаллы в профиль при касании земли пяткой. Слева A, справа B.">
+    </div>
+    <details>
+      <summary>Проверить позы A и B</summary>
+      <p>Светлая линия показывает ближнюю ногу от бедра к сапогу.</p>
+      <img class="contact-trace" src="reference/home-field/thalla-opposite-contacts.svg#depth" alt="В A ближняя нога идёт от бедра вправо вниз, в B — влево вниз.">
+      <div class="contact-key">
+        <p><strong>A · правая пятка</strong>Дальняя нога впереди. Ближняя остаётся на носке. Правый кулак за спиной.</p>
+        <p><strong>B · левая пятка</strong>Ближняя нога впереди. Дальняя остаётся на носке. Правый кулак перед грудью.</p>
+      </div>
+      <p>Фонарь остаётся в левой руке. Между ним и сапогом виден просвет. Проверяйте перекрытие голеней даже при одинаковом цвете обуви.</p>
+    </details>
+    <p>Схема для художника. В исходной панели это ячейки 2 и 4 при счёте с нуля. Лицо, костюм и узоры сверяйте с портретом и выбранным рисунком B.</p>
+    <a href="#top">↑ К кадрам</a>
+  </section>
   <section id="recap">
     <h2>Итоги забега</h2>
     <p>Две отдельные иллюстрации. В циклах движения они не используются.</p>

@@ -50,3 +50,30 @@ test('Motion review · compare a field stride and step through a guarded hit off
   await assertImagesLoaded(page);
   await assertNoHorizontalOverflow(page);
 });
+
+test('Motion review · compare left heel contacts offline without the local atlas', async ({ page }) => {
+  await page.route('**/C.png', route => route.abort());
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(pathToFileURL(path.join(repoRoot, 'docs/character-motion.html')).href);
+  await page.locator('a[href="#contacts"]').click();
+  const pair = page.locator('#contact-pair');
+  await pair.evaluate(img => img.decode());
+  await expect(pair).toBeInViewport();
+  await expect(page.locator('.contact-key')).toBeHidden();
+  await expect(page.locator('#contact-size')).toHaveValue('80');
+  for (const height of [80, 68, 76, 92]) {
+    await page.selectOption('#contact-size', String(height));
+    const box = await pair.boundingBox();
+    expect(box.height * 80 / 88).toBeCloseTo(height, 0);
+  }
+  await page.check('#monochrome');
+  await expect(pair).toHaveCSS('filter', 'grayscale(1)');
+  await page.selectOption('#contact-size', '0');
+  await page.locator('#contacts summary').click();
+  await expect(page.locator('.contact-key')).toBeVisible();
+  await page.locator('.contact-trace').evaluate(img => img.decode());
+  await expect(page.locator('.contact-trace')).toHaveAttribute('src', /#depth$/);
+  await assertNoHorizontalOverflow(page);
+  await page.uncheck('#monochrome');
+  await expect(pair).toHaveCSS('filter', 'none');
+});

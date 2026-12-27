@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="192" height="88" viewBox="0 0 192 88">
+<defs>
+<g id="head">
+ <path fill="#dec398" d="M29 30Q20 5 48 5Q67 5 68 23L73 28L66 27L64 35L60 32L55 40L42 39Z"/>
+ <path fill="#d78a51" d="M30 19L49 10L60 25L54 35Q47 44 34 40Q28 38 29 34L27 32L29 30Z"/>
+ <path fill="#fff6e6" d="M25 25Q23 19 30 14L24 11Q30 12 38 7Q48 2 54 6Q64 6 68 20L72 25L65 23L65 28L59 24L54 30Q53 22 46 15Q40 15 34 23L35 17Z"/>
+ <path fill="none" stroke="#cfac88" stroke-width="1.2" d="M31 14Q41 7 51 10Q41 10 36 15M51 11Q60 14 62 22M50 14L54 21"/>
+ <path fill="#db9159" d="M51 28Q57 24 68 23Q60 36 51 35"/>
+ <path fill="#99512e" stroke="none" d="M54 29L63 26L54 33Z"/>
+ <path fill="#fff2cb" d="M31 26Q38 22 39 30Q39 35 33 34Q30 32 31 26"/>
+ <ellipse cx="34.3" cy="30" rx="3.1" ry="4.3" fill="#402018" stroke="none"/>
+ <path stroke="#ffba25" d="M33 32Q34 34 36 32"/>
+ <circle cx="35" cy="28" r="1.1" fill="white" stroke="none"/>
+ <path fill="none" stroke-width="1.1" d="M32 22Q35 20 38 22M32 37Q33 38 34 37"/>
+ <path stroke="#f4ab69" d="M41 33L43 32"/>
+</g>
+<g id="body">
+ <path fill="#fff1d2" d="M43 37L54 38L55 54L60 59Q52 62 37 59L41 54Z"/>
+ <path fill="#df9c38" stroke-width="1" d="M51 40L55 42L41 54L41 50ZM38 57Q50 59 58 56L60 59Q52 62 37 59Z"/>
+ <path fill="#613522" d="M41 51L55 51L56 56L40 56Z"/>
+ <path fill="#ffefcf" d="M51 44Q46 40 41 45L28 45L32 54Q50 55 51 44"/>
+ <g transform="translate(-5 -2)">
+ <path fill="#dd9734" d="M34 46L38 45L41 55L36 57Z"/>
+ <path fill="#d78447" d="M36 55Q33 58 30 55Q26 56 27 51Q28 48 34 49Z"/>
+ <path fill="none" d="M29 54C23 62 36 63 32 55"/>
+ <path fill="#ffb02d" d="M23 60L30 57L37 60L34 62L33 66L30 68L27 66L26 62Z"/>
+ <path fill="#fff6aa" stroke="none" d="M28 62L32 62Q31 70 28 62"/>
+ <path fill="#fff1cc" stroke-width=".8" d="M23 60Q30 53 37 60Q34 63 30 61Q26 63 23 60"/>
+ </g>
+ <path fill="#fff8e9" d="M49 47L43 42Q51 35 60 42L54 46Z"/>
+ <path fill="none" stroke="#bf8041" stroke-width="1" d="M48 42L51 46L52 42M56 42L53 45"/>
+ <path fill="#fff5df" d="M47 46Q53 42 59 46Q54 51 47 46"/>
+ <use xlink:href="#head"/>
+</g>
+<g id="boot">
+ <path fill="#98532c" d="M-5 -9H5L6 4H-10Q-13 3 -11 0Q-10 -2 -5 -2Z"/>
+ <path fill="#db913e" stroke-width="1.2" d="M-6 -10H6V-7H-6Z"/>
+ <path stroke="#ffda74" stroke-width=".85" fill="none" d="M-2 -5V.5"/>
+ <path fill="#ffda74" stroke="none" d="M-2 -4Q-4 -5 -2 -6.6Q0 -5 -2 -4M-2 -2Q-4 -2 -4.5 -4.6Q-2 -4.5 -2 -2M-2 -2Q0 -2 .5 -4.6Q-2 -4.5 -2 -2M-2 .2Q-4 .2 -4.5 -2Q-2 -2 -2 .2M-2 .2Q0 .2 .5 -2Q-2 -2 -2 .2"/>
+ <path d="M-10 3H5" stroke-width="1.1"/>
+</g>
+<g id="farLead">
+ <path fill="#bd793e" d="M48 56L31 66L39 71L55 60Z"/>
+ <use xlink:href="#boot" transform="translate(34 74.4) rotate(21) scale(.86)"/>
+</g>
+<g id="nearTrail">
+ <path fill="#bd793e" d="M40 57Q42 66 53 71L61 62Q57 62 54 56Z"/>
+ <use xlink:href="#boot" transform="translate(63 70.7) rotate(-55) scale(1.1)"/>
+</g>
+<g id="farTrail">
+ <path fill="#bd793e" d="M39 57L52 69L58 61L51 55Z"/>
+ <use xlink:href="#boot" transform="translate(59 69) rotate(-55) scale(.86)"/>
+</g>
+<g id="nearLead">
+ <path fill="#bd793e" d="M46 57Q43 63 33 67L39 72Q55 68 57 57Z"/>
+ <use xlink:href="#boot" transform="translate(36 76.4) rotate(19) scale(1.1)"/>
+</g>
+<g id="fist" fill="#c77440">
+ <path d="M-4 -3Q0 -7 4 -4Q7 -2 5 2Q5 5 1 5Q-4 6 -5 1Z"/>
+ <path d="M0 -3Q-4 1 0 1L2 0" fill="none" stroke-width="1"/>
+</g>
+<symbol id="A" viewBox="0 0 96 88">
+ <g stroke="#3b211c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="#e1bb84" d="M49 41L60 45L70 48L68 56L53 52Z"/>
+ <use xlink:href="#fist" x="72" y="53"/>
+ <use xlink:href="#farLead"/>
+ <use xlink:href="#nearTrail" stroke-width="2.1"/>
+ <use xlink:href="#body"/>
+ </g>
+</symbol>
+<symbol id="B" viewBox="0 0 96 88">
+ <g stroke="#3b211c" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="#e1bb84" d="M48 42L38 43L20 36L18 43L39 50L49 50Z"/>
+ <use xlink:href="#fist" x="15" y="39"/>
+ <use xlink:href="#farTrail"/>
+ <use xlink:href="#nearLead" stroke-width="2.1"/>
+ <use xlink:href="#body"/>
+ </g>
+</symbol>
+</defs>
+<use xlink:href="#A" width="96" height="88"/>
+<use xlink:href="#B" x="96" width="96" height="88"/>
+<style>#depth { display: none } #depth:target { display: inline }</style>
+<g id="depth" fill="none" stroke="#fff4b6" stroke-width="2.3" stroke-linecap="round">
+ <path d="M47 62Q50 66 59 70"/>
+ <path d="M148 62Q143 67 133 70"/>
+</g>
+</svg>

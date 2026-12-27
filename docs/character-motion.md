@@ -34,6 +34,25 @@ For a four-pose side study ask for those four walk beats in order, with the same
 
 The player selects the row by facing and switches between idle and walk. Turning, stopping, arrival, camera movement and reduced motion require no extra cells. The reference viewer uses 600 ms per idle frame and 150 ms per walking frame for inspection. In the field, Thalla keeps the 600 ms idle. Her walk advances one slot per six source pixels of travel relative to a 56 px visible figure. Sum each clipped segment in projected ground units, then divide by the sprite scale. Retain the fraction across turns. Camera motion, resize and reduced-motion travel add no phase. A stop returns to idle. At low frame rates a tick may cross several slots. Keep the travelled distance and the original arrival time. Verify every direction on the field before accepting a complete sheet.
 
+### Opposite contacts
+
+[Open the two contacts](character-motion.html#contacts) or [inspect the vector drawing](reference/home-field/thalla-opposite-contacts.svg). Use this comparison for a repeated lead foot or a repeated fist direction in Thalla’s **left-facing** walk. A heel contact and the next passing pose test weight transfer. They do not demonstrate that the other foot takes the next step.
+
+**Artist.** Both figures face screen left. Keep the lantern in the near left hand with a clear gap above the boot. Keep both boot patterns intact. Use the two lines below in a manual study. For the production panel copy the printed left prompt. Keep the portrait and B as the only image inputs.
+
+| Contact | Source panel, zero-based | Held export, left row | Pose instruction |
+| --- | --- | --- | --- |
+| A | 2, top right | 18–19 | Far right heel leads. Near left toe trails. Empty right fist projects behind the torso on screen right. |
+| B | 4, bottom middle | 21–22 | Near left heel leads. Far right toe trails. Empty right fist projects in front of the torso on screen left. Reverse shin overlap. |
+
+The export numbers apply to the diagnostic mapping `[0,1,2,2,3,4,4,5]`. The isolated pair has no idle or passing poses. Never pack it or use it as evidence of stride timing.
+
+**Coordinator.** Give an independent reviewer only the unlabelled candidate pair at equal scale, first at 80 CSS px, then 76 and 92. Include 68 for the compact field. Do not send this page, the expected answer, artist notes or the prompt before the initial reading. Ask which leg leads by depth, which toe trails, where the empty hand sits relative to the body and where the lantern hangs. Record uncertainty. Repeat without colour to check reliance on shading and verify overlap in the original.
+
+**Reviewer.** After the blind reading, reopen the diagram and the [comparison packet](#visual-reference). Check the two inputs, hashes, prompt, source, age, proportions, boot leaves and lantern clearance. Record separate [verdicts](#review). Trace each wrist to its shoulder. If the arm changes but the same thigh stays in front, the lantern switches hands, or the legs can only be guessed from colour, hold the batch under the [blind review rules](home-field-chibi-candidate-contract.md#blind-motion-review).
+
+**What the trial showed.** Two blind readers identified the leading leg with moderate confidence at 80 px and low confidence at 68 px. The labelled overlay is for explanation after the reading. The generated pair reversed the fist but repeated the leading thigh and lost the near-side grip in A. Check both even when the arm cue looks right. See the [experiment record](arena-plan.md#thalla-contacts).
+
 ### Six-phase left profile · study only
 
 [Open the visual guide](reference/home-field/thalla-six-left.svg). Read each row left to right. The dark limb is the far right one, the orange limb the near left one. The colours identify depth in this diagram only. Keep the hero's own costume and patterns.

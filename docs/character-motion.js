@@ -210,3 +210,12 @@ function openFrame() {
 link.onclick = pause;
 window.addEventListener('hashchange', openFrame);
 if (!openFrame()) scene(false);
+
+// Two 96-unit panels. The standing silhouette spans 80 drawing units.
+byId('contact-size').onchange = event => {
+  const height = Number(event.target.value);
+  byId('contact-pair').style.width = height ? (192 * height / 80) + 'px' : 'min(100%, 768px)';
+};
+byId('monochrome').onchange = event => {
+  byId('contact-pair').style.filter = event.target.checked ? 'grayscale(1)' : '';
+};
