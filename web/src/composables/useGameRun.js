@@ -17,6 +17,24 @@ import {
 } from '@microwavedev/backpack-game-core/client-view-model';
 import { projectLoadoutItems } from './loadout-projection.js';
 
+// Give each field start and recovery read its own deadline. Older WebViews
+// may lack AbortSignal.timeout or leave fetch pending even after abort.
+async function fieldRequest(send) {
+  const controller = new AbortController();
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error('Field request timed out'));
+    }, 8000);
+  });
+  try {
+    return await Promise.race([send({ signal: controller.signal }), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadReplay, feedback = {}) {
   let loadoutSaveQueue = Promise.resolve();
   const haptics = {
@@ -141,7 +159,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     async function reconcile() {
       let fresh;
       try {
-        fresh = await api.getRoute('bootstrap');
+        fresh = await fieldRequest(options => api.getRoute('bootstrap', {}, options));
       } catch (cause) {
         throw Object.assign(new Error('Unconfirmed start', { cause }), { unconfirmedStart: true });
       }
@@ -168,7 +186,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
     let started;
     try {
-      started = await api.postRoute('gameRunStart', {}, { mode: 'solo' });
+      started = await fieldRequest(options => api.postRoute('gameRunStart', {}, { mode: 'solo' }, options));
       if (!started?.id) throw new Error('Missing start response');
     } catch (error) {
       if (!current()) throw error;

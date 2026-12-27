@@ -20,9 +20,9 @@ function setup(t, respond) {
   };
   const snapshot = { ...state.bootstrap, activeGameRuns: [run], activeGameRun: run, battleLimit: { used: 4, limit: 10 } };
   const calls = [], screens = [];
-  t.mock.method(globalThis, 'fetch', async url => {
+  t.mock.method(globalThis, 'fetch', async (url, { signal }) => {
     calls.push(url);
-    const data = await respond(url, snapshot);
+    const data = await respond(url, snapshot, signal);
     return Response.json({ success: true, data });
   });
   const game = useGameRun(state, screen => screens.push(screen));
@@ -90,4 +90,52 @@ test('[Req 15-K] an empty success body also requires a server read', async t => 
   assert.deepEqual(calls, ['/api/game-run/start', '/api/bootstrap']);
   assert.deepEqual(screens, ['prep']);
   assert.equal(state.gameRun.id, 'run-A');
+});
+
+test('[Req 15-K] timed-out POST recovers the committed run and ignores a late response', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const held = Promise.withResolvers();
+  let post;
+  const { start, calls, state, screens } = setup(t, (url, fresh, signal) => {
+    if (!url.endsWith('start')) return fresh;
+    post = signal;
+    return held.promise; // A WebView transport may ignore abort.
+  });
+  const attempt = start();
+  await start();
+  t.mock.timers.tick(7999);
+  assert.equal(state.startingRun, true);
+  assert.deepEqual(calls, ['/api/game-run/start']);
+  t.mock.timers.tick(1);
+  assert.equal(post.aborted, true);
+  await attempt;
+  held.resolve({ id: 'late' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls, ['/api/game-run/start', '/api/bootstrap']);
+  assert.deepEqual(screens, ['prep']);
+  assert.equal(state.gameRun.id, 'run-A');
+  assert.equal(state.startingRun, false);
+});
+
+test('[Req 15-K] hung reconciliation releases the lock and retries the read before any new POST', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const reading = Promise.withResolvers();
+  let reads = 0;
+  const { start, calls, state, screens } = setup(t, (url, fresh, signal) => {
+    if (url.endsWith('start')) throw Error('lost');
+    if (++reads > 1) return fresh;
+    reading.resolve(signal);
+    return new Promise((_, reject) => signal.addEventListener('abort', () => reject(Error('aborted'))));
+  });
+  const attempt = assert.rejects(start(), { unconfirmedStart: true });
+  const signal = await reading.promise;
+  await start();
+  t.mock.timers.tick(8000);
+  assert.equal(signal.aborted, true);
+  await attempt;
+  assert.equal(state.startingRun, false);
+  assert.deepEqual(screens, []);
+  await Promise.all([start(), start()]);
+  assert.deepEqual(calls, ['/api/game-run/start', '/api/bootstrap', '/api/bootstrap']);
+  assert.deepEqual(screens, ['prep']);
 });
