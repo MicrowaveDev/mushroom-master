@@ -38,6 +38,8 @@ Each character still uses the locked Home Field runtime sheet shape:
 
 ## Stage 1 Frame Contract
 
+The [release roster](arena-plan.md#release-roster) records the owner’s one-time allowance for current idle and minor motif variations. Use the exact client SHA-256 values in [the review registry](home-field-asset-review.json). New art and skins require a new review. This acceptance covers client integration only.
+
 Stage 1 proves identity and mobile readability before full animation polish. It still uses all 32 runtime slots, but it does not require all 32 frames to be unique; simple holds/in-betweens are acceptable when the grouped sheet preserves consistency.
 
 Use a grouped-state visual workflow:

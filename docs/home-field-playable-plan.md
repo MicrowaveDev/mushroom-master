@@ -1,5 +1,7 @@
 # Mushroom Battles · Home Field playable launch plan
 
+**Client integration update.** [RELEASE](arena-plan.md#release--действующая-очередь) tracks six approved defaults in the ordinary build behind the disabled server switch. References below to Thalla alone describe closed B3. Device checks and the public rollout decision remain separate.
+
 ## Source of truth
 
 Request (2026-12-12) — review previous attempts with a subagent, decide what to reuse or retire and how to build an attractive, animated 2D home where the player walks on grass and enters portals. Record the plan and have a subagent review it.
