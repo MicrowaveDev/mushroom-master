@@ -94,7 +94,8 @@ test('[Req 1-G, 8-A] H9 pending invitation during solo workshop can only be decl
     const decline = panel.locator('[data-decline]');
     await expect(decline).toBeEnabled();
     if (name === 'friends') {
-      await expect(panel.locator('.friend-roster-entry')).toBeDisabled();
+      await expect(panel.locator('.friend-roster-entry')).toBeEnabled();
+      await expect(panel.locator('[data-send]')).toHaveCount(0);
     } else {
       await decline.tap();
       await expect(panel.locator('.grove-invite')).toHaveCount(0);
@@ -107,7 +108,8 @@ test('[Req 1-G, 8-A] H9 pending invitation during solo workshop can only be decl
   // With the invitation gone, only the active solo run prevents a new send.
   await menu.tap();
   await page.getByTestId('workshop-friends').tap();
-  await expect(page.locator('.friend-roster-entry')).toBeDisabled();
+  await expect(page.locator('.friend-roster-entry')).toBeEnabled();
+  await expect(page.locator('[data-send]')).toHaveCount(0);
   await expect(page.locator('.grove-invite')).toHaveCount(0);
   await page.goBack();
   await expect(menu).toBeFocused();

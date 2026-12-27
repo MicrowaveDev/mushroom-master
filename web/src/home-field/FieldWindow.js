@@ -44,7 +44,7 @@ export const FieldWindow = {
       if (entry?.topup) return this.state.lang === 'ru' ? 'Пополнение' : 'Top up';
       if (entry?.kind === 'buy') return this.state.lang === 'ru' ? 'Цена облика' : 'Skin price';
       return {
-        ...this.entries, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
+        ...this.entries, playerCard: this.t.fieldPlayerProfile, notifications: this.t.notifications, abandon: this.t.abandonConfirmTitle, settings: this.t.settings, menu: this.t.fieldMenu, squad: this.t.fieldSquad, skins: this.t.fieldSkins,
         preview: this.state.lang === 'ru' ? 'Примерка' : 'Preview', wallet: this.t.fieldWallet, checkout: this.t.fieldConfirm, article: this.t.fieldLibrary, artifact: this.t.fieldRecipes,
         record: this.t.gameSummaryTitle, playback: [this.t.journalReplay, entry?.numberLabel].filter(Boolean).join(' · '),
         journey: this.t.homeJourneyExit, limit: this.t.homeArenaDailyLimit
@@ -199,7 +199,7 @@ export const FieldWindow = {
       if (this.pages[depth].entry?.topup && this.pages[depth - 1]?.entry?.item?.art) {
         this.actions.refreshWallet();
       }
-      const origin = this.pages[depth].origin;
+      const { origin, name } = this.pages[depth];
       this.folded = this.folding && depth === 0;
       this.folding = false;
       if (this.folded) this.$refs.sheet.$el.close();
@@ -221,8 +221,14 @@ export const FieldWindow = {
         }
       }
       this.$nextTick(() => {
-        if (origin?.getClientRects().length) origin.focus({ preventScroll: true });
-        else this.$refs.sheet?.focusStart();
+        if (!origin?.getClientRects().length) return this.$refs.sheet?.focusStart();
+        origin.focus({ preventScroll: true });
+        // A new invitation above the roster can move the opener while the card is open.
+        if (name === 'playerCard') {
+          const panel = origin.closest('.field-panel').getBoundingClientRect();
+          const row = origin.getBoundingClientRect();
+          if (row.top < panel.top || row.bottom > panel.bottom) origin.scrollIntoView({ block: 'nearest' });
+        }
       });
     },
     classic() {
@@ -272,10 +278,22 @@ export const FieldWindow = {
         <FieldBook v-else-if="page === book || page === parked[0]" :page="page" :state="state" :actions="actions" :t="t"
           :details="page === parked[0] ? parked.slice(1) : pages.slice(panels.length, portrait ? -1 : undefined)"
           :prep="prep" @read="read" @index="index" @collapse="collapse" />
+        <article v-else-if="page.name === 'playerCard'" class="grove community-grid grove-profile">
+          <h3 dir="auto">{{ page.entry.name }}</h3>
+          <dl>
+            <div v-if="page.entry.rank != null">
+              <dt>{{ t.fieldRankPlace }}</dt><dd>#{{ page.entry.rank }}</dd>
+            </div>
+            <div v-if="page.entry.rating != null">
+              <dt>{{ t.rating }}</dt><dd>{{ page.entry.rating }}</dd>
+            </div>
+          </dl>
+        </article>
         <FieldPage v-else-if="!['profile','record','playback','journey','limit'].includes(page.name)"
           :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups"
           :stats="stats" :spores="spores" :resolve-wallet-surface="resolveWalletSurface"
           :get-artifact="getArtifact"
+          @player-card="(origin, entry) => open('playerCard', origin, entry)"
           @topup="topup" @shop="(origin, entry) => open('shop', origin, entry)" @preview="(origin, entry) => open('preview',origin,entry)"
           @checkout="(origin, entry) => open('checkout', origin, entry)"
           @skins="(id, origin) => open('skins', origin, id)"

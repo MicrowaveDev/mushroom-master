@@ -36,13 +36,13 @@ async function shot(page, name) {
   await expect(dialog.locator('header button:visible')).toHaveCount(1);
   await expect(page.locator('canvas')).toHaveCount(1);
   expect(await page.getByTestId('home-field-stage').evaluate(el => el.fieldGame.isPaused)).toBe(true);
-  await dialog.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  await dialog.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
   await assertImagesLoaded(page);
   await assertNoHorizontalOverflow(page);
   const layout = await dialog.evaluate(el => {
     const box = el.getBoundingClientRect();
-    const panel = el.querySelector('.grove').parentElement;
-    const controls = [...el.querySelectorAll('.grove :is(button, input, select), header button')];
+    const panel = [...el.querySelectorAll('.field-panel')].find(node => node.getClientRects().length);
+    const controls = [el.querySelector('header button'), ...panel.querySelectorAll('button, input, select')];
     const rects = controls.map(c => c.getBoundingClientRect());
     const issues = [];
     controls.forEach((c,i) => {
@@ -106,9 +106,10 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
       await page.locator('.friends-add-input').fill(code);
       await click(page.locator('.friends-add-submit'));
       await expect(roster).toContainText('Moss');
-      await click(roster);
+      await click(page.locator('[data-send]'));
       await expect(page.locator('.grove-invite')).toContainText('Moss');
-      await expect(roster).toBeDisabled();
+      await expect(roster).toBeEnabled();
+      await expect(page.locator('[data-send]')).toHaveCount(0);
       await expect(accept).toHaveCount(0);
       await shot(page,width+'-sent');
       const sent = (await call(b,inbox)).invitations;
@@ -129,7 +130,7 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
         const own = lang === 'ru' ? 'Мой код' : 'My code';
         const other = lang === 'ru' ? 'Код друга' : 'Friend code';
         await expect(page.locator('.grove-own')).toHaveText(own);
-        await expect(page.locator('.friend-roster-entry span')).toBeHidden();
+        await expect(page.locator('[data-send]')).toHaveCount(0);
         await expect(page.locator('.friends-panel + .panel h3')).toHaveText(lang === 'ru' ? 'Друзья' : 'Friends');
         await expect(page.locator('.friends-code-pill')).toHaveAccessibleName(new RegExp(own + ' ' + ownCode));
         await expect(page.locator('.friends-code-label')).toHaveText(other);
@@ -215,7 +216,8 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
       await expect(page.locator('.prep-opponent-waiting')).toBeVisible();
       await home(page);
       await open(page,'friends');
-      await expect(roster).toBeDisabled();
+      await expect(roster).toBeEnabled();
+      await expect(page.locator('[data-send]')).toHaveCount(0);
       await shot(page,width+'-active');
       expect(errors).toEqual([]);
     });
@@ -267,7 +269,8 @@ test('[Req 1-G, 8-A] another fighter owns the challenge, keep selection and expl
   await open(page,'friends');
   await expect(page.locator('[data-other-fighter]')).toContainText('Кирт');
   await expect(page.locator('[data-resume]')).toHaveCount(0);
-  await expect(page.locator('.friend-roster-entry')).toBeDisabled();
+  await expect(page.locator('.friend-roster-entry')).toBeEnabled();
+  await expect(page.locator('[data-send]')).toHaveCount(0);
   await shot(page,'390-ru-other');
   await page.goBack();
   await page.getByRole('dialog').getByText('EN',{exact:true}).click();
@@ -356,7 +359,7 @@ test('[Req 8-A, 8-F] a failed inbox refresh keeps the friend code and suspends a
   await page.keyboard.press('Escape');
   await open(page,'friends');
   await expect(accept).toBeEnabled();
-  await expect(page.locator('.friend-roster-entry span')).toBeHidden();
+  await expect(page.locator('[data-send]')).toHaveCount(0);
   const input = page.locator('.friends-add-input');
   await input.fill('014');
   await page.route('**'+inbox,route=>route.abort(),{times:1});
@@ -385,7 +388,7 @@ test('[Req 8-A/F] field rechecks stale send and decline before the next inbox po
   await call(a,'/api/friends/add-by-code','POST',{friendCode:(await call(b,'/api/bootstrap')).player.friendCode});
   await login(page,a.sessionKey);
   await open(page,'friends');
-  const friend = page.locator('.friend-roster-entry');
+  const friend = page.locator('[data-send]');
   await expect(friend).toBeEnabled();
   const writes = [];
   page.on('request',req=>{
@@ -403,4 +406,122 @@ test('[Req 8-A/F] field rechecks stale send and decline before the next inbox po
   await expect(decline).toHaveCount(0);
   await expect(friend).toBeEnabled();
   expect(writes).toEqual([]);
+});
+
+for (const [width, height, lang] of [[320, 640, 'ru'], [390, 844, 'en'], [375, 667, 'en'], [1280, 800, 'ru']]) {
+  test.describe(width + ' ' + lang, () => {
+    test.use({ viewport: { width, height }, hasTouch: width < 720 });
+    test('[Req 8-A, 15-B, 15-J] read public cards, return to each list and challenge only a friend', async ({ page, request }) => {
+      await resetDevDb(request);
+      const me = await createSession(request, { telegramId: 6201, name: 'Cedar', lang });
+      const friend = await createSession(request, { telegramId: 6202, name: 'Moss', username: 'private_handle' });
+      await createSession(request, { telegramId: 6203, name: 'Birch' });
+      for (const user of [me, friend]) await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+      const { player } = await api(request, friend.sessionKey, '/api/bootstrap');
+      await api(request, me.sessionKey, '/api/friends/add-by-code', 'POST', { friendCode: player.friendCode });
+      await page.addInitScript(locale => localStorage.setItem('mushroomPreferredLang', locale), lang);
+      await login(page, me.sessionKey);
+      await open(page, 'leaderboard');
+      const url = page.url();
+      const prefix = width + '-' + lang + '-public-';
+      const card = page.locator('.grove-profile');
+      const back = page.locator('dialog > header button');
+      const send = page.locator('[data-send]');
+      const posts = [];
+      page.on('request', req => {
+        if (req.method() === 'POST' && new URL(req.url()).pathname === inbox) posts.push(req.postDataJSON());
+      });
+      for (const source of ['leaderboard', 'friends']) {
+        const ranked = source === 'leaderboard';
+        if (!ranked) {
+          await tab(page, source).click();
+          await page.locator('.friends-add-input').fill('123');
+        }
+        const row = page.locator(ranked ? '.leaderboard-row' : '.friend-roster-entry').filter({ hasText: 'Moss' });
+        await expect(row).toHaveAccessibleName(lang === 'ru' ? /Профиль игрока/ : /Player profile/);
+        await expect(send).toHaveCount(ranked ? 0 : 1);
+        await shot(page, prefix + source);
+        const requests = [];
+        const record = req => { if (new URL(req.url()).pathname.startsWith('/api/')) requests.push(req.url()); };
+        page.on('request', record);
+        if (ranked) await row.press('Enter');
+        else await row.click();
+        await expect(back).toBeFocused();
+        await expect(card.locator('h3')).toHaveText(player.name);
+        await expect(card.locator('h3')).toBeInViewport({ ratio: 1 });
+        await expect(card.locator('dl')).toBeInViewport({ ratio: 1 });
+        await expect(card.locator('dd')).toHaveText(ranked ? ['#2', '1000'] : ['1000']);
+        await expect(card.locator('dt')).toHaveText(ranked
+          ? (lang === 'ru' ? ['Место', 'Рейтинг'] : ['Place', 'Rating'])
+          : [lang === 'ru' ? 'Рейтинг' : 'Rating']);
+        await expect(card.locator('button, a')).toHaveCount(0);
+        const html = await card.evaluate(el => el.outerHTML);
+        for (const secret of [player.id, player.friendCode, 'private_handle', '6202', friend.sessionKey]) {
+          expect(html).not.toContain(String(secret));
+        }
+        await shot(page, prefix + source + '-card');
+        if (ranked) await page.keyboard.press('Escape');
+        else await page.evaluate(() => window.telegramBack());
+        await expect(row).toBeFocused();
+        await expect(tab(page, source)).toHaveAttribute('aria-pressed', 'true');
+        await expect(page).toHaveURL(url);
+        page.off('request', record);
+        expect(requests).toEqual([]);
+      }
+      await expect(page.locator('.friends-add-input')).toHaveValue('123');
+      expect(posts).toEqual([]);
+      await send.click();
+      await expect(page.locator('.grove-invite')).toContainText(player.name);
+      await expect(send).toHaveCount(0);
+      await page.locator('.friend-roster-entry').click();
+      await expect(card).toBeVisible();
+      await page.goBack();
+      await expect(page.locator('.friend-roster-entry')).toBeFocused();
+      expect(posts).toEqual([{ friendPlayerId: player.id }]);
+      expect((await api(request, friend.sessionKey, inbox)).invitations).toHaveLength(1);
+    });
+  });
+}
+
+test('[Req 8-A, 15-J] return to a friend after an incoming challenge moves the list, then accept once', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 540 });
+  await resetDevDb(request);
+  const me = await createSession(request, { telegramId: 6211, name: 'Cedar' });
+  const sender = await createSession(request, { telegramId: 6212, name: 'Birch' });
+  const other = await createSession(request, { telegramId: 6213, name: 'Moss' });
+  for (const user of [me, sender, other]) {
+    await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
+    if (user === me) continue;
+    const { player } = await api(request, user.sessionKey, '/api/bootstrap');
+    await api(request, me.sessionKey, '/api/friends/add-by-code', 'POST', { friendCode: player.friendCode });
+  }
+  await login(page, me.sessionKey);
+  await open(page, 'friends');
+  const row = page.locator('.friend-roster-entry').filter({ hasText: 'Moss' });
+  await row.click();
+  await expect(page.locator('.grove-profile')).toContainText('Moss');
+  const invitation = await api(request, sender.sessionKey, inbox, 'POST', { friendPlayerId: me.player.id });
+  const accept = page.locator('[data-accept]');
+  await expect(accept).toHaveCount(1, { timeout: 12000 });
+  await page.keyboard.press('Escape');
+  await expect(row).toBeFocused();
+  await expect(row).toBeInViewport({ ratio: 1 });
+  expect(await row.evaluate(el => el.closest('.field-panel').scrollTop)).toBeGreaterThan(0);
+  await expect(page.locator('[data-send]')).toHaveCount(1);
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  const path = inbox + '/' + invitation.id + '/accept';
+  await page.route('**' + path, async route => { await hold; await route.continue(); });
+  const pending = page.waitForRequest('**' + path);
+  const writes = [];
+  page.on('request', req => { if (new URL(req.url()).pathname === path) writes.push(req.method()); });
+  try {
+    await accept.click();
+    await pending;
+    await expect(row).toBeDisabled();
+    await expect(page.locator('.grove-profile')).toHaveCount(0);
+  } finally { release(); }
+  await waitForPrepReady(page);
+  expect(writes).toEqual(['POST']);
+  await expect(page.locator('dialog')).toHaveCount(0);
 });

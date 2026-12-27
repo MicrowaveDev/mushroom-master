@@ -2,7 +2,6 @@ import { ActivityFeed } from '@microwavedev/backpack-game-core/vue/components';
 import { createMushroomGameApiClient } from '../api.js';
 import { challengeBootstrap } from '../composables/useSocial.js';
 import { FriendsScreen } from '../pages/FriendsScreen.js';
-import { LeaderboardScreen } from '../pages/LeaderboardScreen.js';
 import { SettingsScreen } from '../pages/SettingsScreen.js';
 
 if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || import.meta.env?.MODE === 'closed-pilot') {
@@ -11,8 +10,9 @@ if (import.meta.env?.DEV || import.meta.env?.MODE === 'home-field-test' || impor
 
 export const FieldCommunity = {
   name: 'FieldCommunity',
-  components: { ActivityFeed, FriendsScreen, LeaderboardScreen, SettingsScreen },
+  components: { ActivityFeed, FriendsScreen, SettingsScreen },
   props: ['state', 't', 'actions', 'page', 'activityGroups'],
+  emits: ['player-card'],
   inject: { updateBell: { default: null } },
   data() {
     const draft = this.page.name === 'settings' ? { ...this.state.bootstrap.settings } : null;
@@ -33,6 +33,11 @@ export const FieldCommunity = {
     feedLabels() {
       return { ...this.t, noNotificationsYet: this.state.lang === 'ru'
         ? 'Здесь появятся вызовы друзей' : 'Challenges from friends will appear here' };
+    },
+    // The shared page has one action per friend. Keep its code form and
+    // empty state, and render the two independent field actions below it.
+    friendForm() {
+      return { bootstrap: this.state.bootstrap, appConfig: this.state.appConfig, friends: [] };
     },
     friendLabels() {
       const code = this.t.fieldOwnCode + ' ' + this.player.friendCode;
@@ -118,10 +123,18 @@ export const FieldCommunity = {
         if (ticket === this.generation) this.loading = false;
       }
     },
+    showPlayer(origin, { name, rating, rank }) {
+      // Neither the full list record nor identifiers belong in the window stack.
+      this.$emit('player-card', origin, {
+        name, rating, rank: this.tab === 'leaderboard' ? rank : undefined
+      });
+    },
     canChallenge(friend) {
       return !this.stale && !this.blocked && !this.inbox.invitations.some(i => i.opponentId === friend.id);
     },
     async mutate(action, value) {
+      if (action === 'send' && (this.tab !== 'friends' ||
+          !this.state.friends.some(friend => friend.id === value && this.canChallenge(friend)))) return;
       if (this.busy || (this.stale && action !== 'add')) return;
       this.generation++;
       clearTimeout(this.timer);
@@ -211,7 +224,15 @@ export const FieldCommunity = {
             <strong>{{ t.fieldYou }} · <bdi>{{ player.name }}</bdi></strong>
             <b>{{ player.rating }}</b>
           </div>
-          <LeaderboardScreen v-if="state.leaderboard.length" :state="state" :t="t" :current-player-id="player.id" />
+          <div class="stack" v-if="state.leaderboard.length">
+            <button v-for="row in state.leaderboard" :key="row.id" class="leaderboard-row grove-name"
+              :aria-current="row.id === player.id ? 'true' : undefined"
+              @click="showPlayer($event.currentTarget, row)">
+              <strong>#{{ row.rank }}</strong>
+              <span><bdi>{{ row.name }}</bdi><small class="field-sr">{{ t.fieldPlayerProfile }}</small></span>
+              <span>{{ row.rating }}</span>
+            </button>
+          </div>
           <p v-else>{{ t.fieldNoRanks }}</p>
         </template>
         <template v-else-if="inbox">
@@ -234,8 +255,20 @@ export const FieldCommunity = {
           </article>
           <p v-if="notice === 'fieldFriendFailed'" ref="codeError" role="alert">{{ t.fieldFriendFailed }}</p>
           <p v-if="tab === 'friends'" class="grove-own">{{ t.fieldOwnCode }}</p>
-          <FriendsScreen v-if="tab === 'friends'" :inbox="true" :state="state" :t="friendLabels" :busy="busy" :can-challenge="canChallenge"
-            @input="notice = ''" @add-friend="mutate('add', $event)" @challenge-friend="mutate('send', $event)" />
+          <template v-if="tab === 'friends'">
+            <FriendsScreen :inbox="true" :state="friendForm" :t="friendLabels" :busy="busy"
+              @input="notice = ''" @add-friend="mutate('add', $event)" />
+            <div class="grove-friend" v-for="friend in state.friends" :key="friend.id">
+              <button class="friend-roster-entry grove-name" :disabled="busy" @click="showPlayer($event.currentTarget, friend)">
+                <strong dir="auto">{{ friend.name }}</strong>
+                <small class="field-sr">{{ t.fieldPlayerProfile }}</small>
+              </button>
+              <button v-if="canChallenge(friend)" data-send :disabled="busy"
+                :aria-label="t.createChallenge + ' · ' + friend.name" @click="mutate('send', friend.id)">
+                {{ t.createChallenge }}
+              </button>
+            </div>
+          </template>
           <ActivityFeed v-else-if="activityGroups?.length || !inbox.invitations.length" :activity-groups="activityGroups" :t="feedLabels" />
           <template v-if="stale">
             <p role="alert">{{ t.fieldLoadFailed }}</p>

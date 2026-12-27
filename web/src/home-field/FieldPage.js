@@ -7,7 +7,7 @@ export const FieldPage = {
   components: { FieldWallet, FieldSquad, FieldCommunity },
   props: ['page', 'state', 't', 'actions', 'activityGroups', 'stats', 'spores',
     'resolveWalletSurface', 'getArtifact'],
-  emits: ['back', 'skins', 'checkout', 'shop', 'preview', 'topup'],
+  emits: ['player-card', 'back', 'skins', 'checkout', 'shop', 'preview', 'topup'],
   template: `
     <FieldSquad v-if="page.name === 'squad' || page.name === 'skins'" :page="page"
       :state="state" :actions="actions" :t="t" @back="$emit('back')"
@@ -18,6 +18,7 @@ export const FieldPage = {
       :key="page.name" @topup="$emit('topup')" @shop="origin => $emit('shop', origin)" @preview="(origin, entry) => $emit('preview',origin,entry)"
       @checkout="(origin, entry) => $emit('checkout', origin, entry)" />
     <FieldCommunity v-else-if="['friends','leaderboard','notifications','settings'].includes(page.name)"
+      @player-card="(origin, entry) => $emit('player-card', origin, entry)"
       :page="page" :state="state" :t="t" :actions="actions" :activity-groups="activityGroups" />
     <p v-if="state.error && !['shop','preview','skins','wallet','checkout'].includes(page.name)" role="alert">{{ state.error }}</p>
   `
