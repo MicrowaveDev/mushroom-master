@@ -125,6 +125,7 @@ test('accept retries only bootstrap after a mismatch and ignores a second tap', 
   assert.equal(resumed, 0);
   assert.ok(state.error);
   await social.acceptChallenge(actions);
+  assert.equal(state.challenge, null);
   assert.deepEqual([accepts, loads, resumed, state.error], [1, 2, 1, '']);
 });
 
@@ -139,4 +140,28 @@ test('accept ignores a late response after leaving the invitation or changing ac
     assert.equal(state.error, '');
     assert.equal(challenge.gameRunId, undefined);
   }
+});
+
+test('invitation loads cannot restore stale routes, account data or closed actions', async (t) => {
+  const state = { sessionKey: 'first', challenge: null, error: '' };
+  const routes = [];
+  const social = useSocial(state, (_, params) => routes.push(params.challenge));
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const id = url.split('/').pop();
+    if (id === 'missing') throw Error('missing');
+    return jsonResponse({ success: true, data: { id, status: id === 'closed' ? 'accepted' : 'pending' } });
+  });
+  const first = social.openChallenge('first');
+  state.sessionKey = 'second';
+  await first;
+  const missing = social.openChallenge('missing');
+  state.challengeRequest = null;
+  await missing;
+  assert.equal(state.error, '');
+  assert.equal(state.challenge, null);
+  await Promise.all([social.openChallenge('old'), social.openChallenge('latest')]);
+  assert.equal(state.challenge.id, 'latest');
+  await social.openChallenge('closed');
+  assert.equal(state.challenge, null);
+  assert.deepEqual(routes, ['latest', 'closed']);
 });

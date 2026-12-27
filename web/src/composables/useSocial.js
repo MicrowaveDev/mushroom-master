@@ -32,11 +32,17 @@ export function useSocial(state, goTo) {
   }
 
   async function openChallenge(challengeId, options = {}) {
+    const { sessionKey } = state;
+    const request = Symbol();
+    state.challengeRequest = request;
+    const current = () => state.sessionKey === sessionKey && state.challengeRequest === request;
     try {
-      state.challenge = await gameApi().getRoute('friendChallenge', { challengeId });
+      const challenge = await gameApi().getRoute('friendChallenge', { challengeId });
+      if (!current()) return;
+      state.challenge = challenge.status === 'pending' ? challenge : null;
       goTo('friends', { challenge: challengeId }, options.routeOptions || {});
     } catch (error) {
-      state.error = error.message || 'Could not load challenge';
+      if (current()) state.error = error.message || 'Could not load challenge';
     }
   }
 
@@ -57,6 +63,7 @@ export function useSocial(state, goTo) {
       const bootstrap = await challengeBootstrap(api, challenge.gameRunId);
       if (!current()) return;
       state.error = '';
+      state.challenge = null;
       actions.syncChallenge(bootstrap);
       actions.resumeChallenge();
     } catch (error) {

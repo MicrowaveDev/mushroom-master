@@ -184,6 +184,7 @@ export function useGameState(state, options = {}) {
   }
 
   function goTo(screen, extra = {}, options = {}) {
+    state.challengeRequest = null;
     if (screen !== 'replay') state.replayRequest = null;
     if (screen !== 'runSummary') state.summaryRequest = null;
     const applyScreenChange = () => {

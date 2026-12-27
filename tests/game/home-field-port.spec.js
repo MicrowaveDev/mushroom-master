@@ -448,6 +448,10 @@ for (const pilot of [false, true]) {
         await expect.poll(() => streams).toContain('/api/game-run/' + active.id + '/events');
         expect(accepts).toEqual(['POST']);
         expect(battles).toEqual([]);
+        await peer.goBack();
+        await expect(peer).toHaveURL(link);
+        await expect(peer.getByRole('button', { name: /принять вызов|accept challenge/i })).toHaveCount(0);
+        expect(accepts).toEqual(['POST']);
       } finally {
         await peer.close();
       }

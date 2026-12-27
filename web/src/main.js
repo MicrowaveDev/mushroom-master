@@ -158,6 +158,7 @@ const App = {
       draggingBagId: '',
       draggingSource: '',
       currentBattle: null,
+      challengeRequest: null,
       replayRequest: null,
       replayIndex: 0,
       replayTimer: null,
@@ -842,6 +843,7 @@ const App = {
         if (state.bootstrapFailed || (state.sessionKey && !state.bootstrap)) return;
         // Some destinations fetch before changing screens.
         state.summaryRequest = null;
+        state.challengeRequest = null;
         state.replayRequest = null;
         const target = parseStartParams();
         if (state.sessionKey && target.screen === 'auth') {

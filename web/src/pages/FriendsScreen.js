@@ -28,7 +28,7 @@ export const FriendsScreen = {
       return this.state.friends || [];
     },
     challenge() {
-      return this.state.challenge || null;
+      return this.state.challenge?.status === 'pending' ? this.state.challenge : null;
     },
     labels() {
       return {
