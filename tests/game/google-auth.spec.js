@@ -65,10 +65,10 @@ test('[Flow A] Google browser button and session handoff reach onboarding', asyn
     });
   }
   await google.getByRole('button').click();
-  await expect(page.locator('.onboarding-preview-portrait').first()).toBeVisible();
+  await expect(page.locator('.onboarding-card button')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('sessionKey'))).toBe(session.sessionKey);
   await page.reload();
-  await expect(page.locator('.onboarding-preview-portrait').first()).toBeVisible();
+  await expect(page.locator('.onboarding-card button')).toBeVisible();
 });
 
 test('[Flow A] Google disabled and Telegram contexts hide the Google button', async ({ page }) => {

@@ -14,12 +14,15 @@ async function installSession(page, sessionKey) {
 }
 
 async function openWallet(page) {
-  // The Classic footer moves as the initial ranking and fonts load.
-  await expect(page.locator('.home-leaderboard-row--self')).toBeVisible();
-  await page.evaluate(() => document.fonts.ready);
-  const buy = page.locator('.home-wallet-buy');
-  await buy.click();
-  await expect(buy).toHaveAttribute('aria-expanded', 'true');
+  await page.getByTestId('field-wallet').click();
+  await expect(page.locator('[data-page=wallet]')).toBeVisible();
+}
+
+async function confirmBundle(page, provider) {
+  await page.locator('dialog select').selectOption(provider);
+  await expect(page.locator('.purse-bundles button')).toHaveCount(3);
+  await page.locator('.purse-bundles button').first().click();
+  await page.getByTestId('wallet-confirm').click();
 }
 
 async function grantWallet(request, playerId, amount) {
@@ -142,21 +145,22 @@ test('[Req 4-Z] wallet shop lists bundles, opens external checkout, and shows fa
 
   await page.goto(`${baseURL}/home`);
   await openWallet(page);
-  await expect(page.locator('.home-wallet-shop')).toBeVisible();
-  await expect(page.locator('.home-wallet-bundle')).toHaveCount(9);
-  await expect(page.locator('.home-wallet-links a[href="https://support.example/pay"]')).toBeVisible();
-  await expect(page.locator('.home-wallet-links a[href="https://terms.example/pay"]')).toBeVisible();
+  await expect(page.locator('dialog select option')).toHaveCount(3);
+  await expect(page.locator('.purse-links a[href="https://support.example/pay"]')).toBeVisible();
+  await expect(page.locator('.purse-links a[href="https://terms.example/pay"]')).toBeVisible();
 
-  await page.locator('.home-wallet-bundle', { hasText: 'Telegram Stars' }).first().click();
-  await expect(page.locator('.home-wallet-shop-status')).toHaveText(/Payment expired/i);
+  await confirmBundle(page, 'telegram_stars');
+  await expect(page.locator('.purse-result')).toHaveText(/Payment expired/i);
 
-  await page.locator('.home-wallet-bundle', { hasText: 'BTCPay' }).first().click();
-  await expect(page.locator('.home-wallet-shop-status')).toHaveText(/Checkout opened/i);
+  await page.goBack();
+  await confirmBundle(page, 'btcpay');
+  await expect(page.locator('.purse-result')).toHaveText(/Checkout opened/i);
   await expect.poll(() => page.evaluate(() => window.__walletOpenCalls?.[0]?.url)).toBe('https://checkout.example/invoice-ui');
   await expect.poll(() => page.evaluate(() => window.__walletOpenCalls?.[0]?.target)).toBe('_blank');
 
-  await page.locator('.home-wallet-bundle', { hasText: 'NOWPayments' }).first().click();
-  await expect(page.locator('.home-wallet-shop-status')).toHaveText(/Payment was not completed/i);
+  await page.goBack();
+  await confirmBundle(page, 'nowpayments');
+  await expect(page.locator('.purse-result')).toHaveText(/method unavailable/i);
 });
 
 test('[Req 4-Z] Telegram invoice completion refreshes the wallet balance', async ({ page, request, baseURL }) => {
@@ -189,13 +193,13 @@ test('[Req 4-Z] Telegram invoice completion refreshes the wallet balance', async
   await page.goto(`${baseURL}/home`);
   await openWallet(page);
   await expect(page.locator('.home-wallet-bundle')).toHaveCount(3);
-  await page.locator('.home-wallet-bundle', { hasText: 'Telegram Stars' }).first().click();
-  await expect(page.locator('.home-wallet-shop-status')).toHaveText(/Checkout opened/i);
+  await confirmBundle(page, 'telegram_stars');
+  await expect(page.locator('.purse-result')).toHaveText(/Checkout opened/i);
   await expect.poll(() => page.evaluate(() => window.__telegramInvoiceCalls?.[0]?.invoiceLink))
     .toBe('https://t.me/invoice/e2e-telegram-wallet');
 
   await page.evaluate(() => window.__telegramInvoiceCallback?.('pending'));
-  await expect(page.locator('.home-wallet-shop-status')).toHaveText(/waiting for confirmation/i);
+  await expect(page.locator('.purse-result')).toHaveText(/waiting for confirmation/i);
   expect(telegramIntent).toBeTruthy();
 
   const webhookResponse = await request.post('/api/bot/webhook', {
@@ -223,8 +227,9 @@ test('[Req 4-Z] Telegram invoice completion refreshes the wallet balance', async
   );
   await page.evaluate(() => window.__telegramInvoiceCallback?.('paid'));
   await refreshPromise;
-  await expect(page.locator('.home-wallet-shop-status')).toHaveText(/Payment confirmed/i);
-  await expect(page.locator('.home-wallet-footer > span').first().locator('strong'))
+  await expect(page.locator('.purse-result')).toHaveText(/Payment confirmed/i);
+  await page.goBack();
+  await expect(page.getByTestId('wallet-balance'))
     .toHaveText(String((before.wallet?.balances?.soft_coin || 0) + telegramIntent.walletAmount));
 
   const after = await api(request, player.sessionKey, '/api/bootstrap');
@@ -245,21 +250,25 @@ test('[Req 4-Y, 14-F] buying an active mushroom skin equips it without changing 
   expect(targetPortrait).toBeTruthy();
 
   await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
-  await page.locator('.home-roster-change-skin').click();
-  const swatch = page.locator(`.home-portrait-swatch[data-portrait-id="${targetPortrait.id}"]`);
+  await openWallet(page);
+  await page.getByTestId('wallet-skins').click();
+  const swatch = page.locator(`[data-skin="${targetPortrait.id}"]`);
   await expect(swatch).toBeVisible();
-  await expect(swatch).toHaveClass(/home-portrait-swatch--buyable/);
+  await expect(swatch.locator('.skin-cost')).toBeVisible();
   const purchaseResponsePromise = page.waitForResponse((response) =>
     response.url().includes(`/api/assets/${encodeURIComponent(targetPortrait.assetId)}/purchase`)
   );
   await swatch.click();
+  await page.getByTestId('skin-action').click();
+  await page.getByTestId('wallet-confirm').click();
   const purchaseResponse = await purchaseResponsePromise;
   expect(purchaseResponse.status()).toBe(200);
   const purchaseJson = await purchaseResponse.json();
   expect(purchaseJson.success).toBe(true);
-  await expect(swatch).toHaveClass(/home-portrait-swatch--active/);
-  await expect(swatch).not.toHaveClass(/home-portrait-swatch--locked/);
+  await expect(page.locator('.purse-result')).toHaveText('Skin purchased and equipped.');
+  await page.goBack();
+  await expect(swatch).toHaveAttribute('aria-current', 'true');
+  await expect(swatch.locator('.skin-cost')).toHaveCount(0);
 
   const after = await api(request, player.sessionKey, '/api/bootstrap');
   expect(after.progression.thalla.activePortrait).toBe(targetPortrait.id);
@@ -310,6 +319,8 @@ test('[Req 14-F] skin picker presents roll-only packs separately from direct-buy
       }
       return portrait;
     });
+    json.data.assetAcquisition.gachaEnabled = true;
+    json.data.wallet.balances.soft_coin = 100;
     json.data.assetPacks = [
       {
         id: 'season_1_portraits',
@@ -402,28 +413,30 @@ test('[Req 14-F] skin picker presents roll-only packs separately from direct-buy
   });
 
   await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
-  await page.locator('.home-roster-change-skin').click();
-  const rollableSwatch = page.locator(`.home-portrait-swatch--rollable[data-portrait-id="${rollPortrait.id}"]`);
+  await openWallet(page);
+  await page.getByTestId('wallet-skins').click();
+  const rollableSwatch = page.locator(`[data-skin="${rollPortrait.id}"]`);
   await expect(rollableSwatch).toBeVisible();
-  await expect(page.locator(`.home-portrait-swatch--buyable[data-portrait-id="${directPortrait.id}"]`)).toBeVisible();
-  await expect(page.locator('.home-pack-detail')).toContainText('Season 1 Portrait Pack');
-  await expect(page.locator('.home-pack-detail')).toContainText('2 skins');
-  await expect(page.locator('.home-pack-detail')).toContainText('opens 2');
-  await expect(page.locator('.home-pack-detail')).toContainText('Duplicates: 5');
-  await expect(page.locator('.home-pack-detail')).toContainText('Burn 5 Common');
-  await expect(page.locator('.home-pack-detail')).toContainText(/Odds:.*Common 70%.*Rare 30%/);
-  await expect(page.locator('.home-pack-detail')).toContainText('Guarantee: 1 Rare+');
-  await expect(page.locator('.home-pack-detail')).toContainText('Epic+ guaranteed next open');
+  await expect(page.locator(`[data-skin="${directPortrait.id}"] .skin-cost`)).toBeVisible();
+  await expect(page.locator('.purse-pack')).toContainText('Season 1 Portrait Pack');
+  await expect(page.locator('.purse-pack')).toContainText('2 skins');
+  await expect(page.locator('.purse-pack')).toContainText('opens 2');
+  await expect(page.locator('.purse-pack')).toContainText('Duplicates: 5');
+  await expect(page.locator('.purse-pack')).toContainText('Burn 5 Common');
+  await expect(page.locator('.purse-pack')).toContainText(/Odds:.*Common 70%.*Rare 30%/);
+  await expect(page.locator('.purse-pack')).toContainText('Guarantee: 1 Rare+');
+  await expect(page.locator('.purse-pack')).toContainText('Epic+ guaranteed next open');
   const rollResponsePromise = page.waitForResponse((response) =>
     response.url().includes('/api/assets/packs/season_1_portraits/roll')
   );
-  await rollableSwatch.click();
+  await expect(rollableSwatch.locator('.skin-cost')).toHaveCount(0);
+  await page.locator('[data-pack-id=season_1_portraits] [data-pack-action=roll]').click();
+  await page.getByTestId('wallet-confirm').click();
   const rollResponse = await rollResponsePromise;
   expect(rollResponse.status()).toBe(200);
-  await expect(page.getByTestId('home-pack-roll-result')).toContainText('2 skins unlocked');
-  await expect(page.getByTestId('home-pack-roll-result')).toContainText('Rare');
-  await expect(page.getByTestId('home-pack-roll-result')).toContainText('Common');
+  await expect(page.locator('.purse-result')).toContainText('2 skins unlocked');
+  await expect(page.locator('.purse-result')).toContainText('Rare');
+  await expect(page.locator('.purse-result')).toContainText('Common');
 });
 
 test('[Req 14-F] skin picker shows complete, future, and expired pack states', async ({ page, request, baseURL }) => {
@@ -454,6 +467,8 @@ test('[Req 14-F] skin picker shows complete, future, and expired pack states', a
       }
       return portrait;
     });
+    json.data.assetAcquisition.gachaEnabled = true;
+    json.data.wallet.balances.soft_coin = 100;
     json.data.assetPacks = [
       {
         id: 'complete_pack',
@@ -516,11 +531,11 @@ test('[Req 14-F] skin picker shows complete, future, and expired pack states', a
   });
 
   await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
-  await page.locator('.home-roster-change-skin').click();
-  await expect(page.locator('.home-pack-detail', { hasText: 'Complete Pack' })).toContainText('All 2 skins owned.');
-  await expect(page.locator('.home-pack-detail', { hasText: 'Capped Copy Pack' })).toContainText('Copy limit reached for 1 skins.');
-  await expect(page.locator('.home-pack-detail', { hasText: 'Capped Copy Pack' })).toContainText('Duplicates: 1');
-  await expect(page.locator('.home-pack-detail', { hasText: 'Future Pack' })).toContainText('Pack opens later.');
-  await expect(page.locator('.home-pack-detail', { hasText: 'Expired Pack' })).toContainText('Pack ended.');
+  await openWallet(page);
+  await page.getByTestId('wallet-skins').click();
+  await expect(page.locator('.purse-pack', { hasText: 'Complete Pack' })).toContainText('All skins owned.');
+  await expect(page.locator('.purse-pack', { hasText: 'Capped Copy Pack' })).toContainText('Copy limit reached for 1 skins.');
+  await expect(page.locator('.purse-pack', { hasText: 'Capped Copy Pack' })).toContainText('Duplicates: 1');
+  await expect(page.locator('.purse-pack', { hasText: 'Future Pack' })).toContainText('Pack opens later.');
+  await expect(page.locator('.purse-pack', { hasText: 'Expired Pack' })).toContainText('Pack ended.');
 });

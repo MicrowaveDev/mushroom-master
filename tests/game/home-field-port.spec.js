@@ -18,10 +18,10 @@ async function login(page, session, pilot) {
       sessionStorage.setItem('signedIn', '1');
     }
   }, session.sessionKey);
-  if (pilot) await page.route('**/api/bootstrap', async route => {
+  await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
-    if (json.data?.homeField) json.data.homeField.enabled = true;
+    if (json.data?.homeField) json.data.homeField.enabled = pilot;
     await route.fulfill({ response, json });
   });
 }
@@ -35,9 +35,9 @@ async function navigate(page, url) {
 }
 
 for (const pilot of [false, true]) {
-  const mode = pilot ? 'pilot' : 'Classic';
+  const mode = pilot ? 'pilot' : 'static';
   const home = '/home';
-  const homeView = page => pilot ? page.getByTestId('home-field-stage') : page.locator('.home');
+  const homeView = page => page.getByTestId(pilot ? 'home-field-stage' : 'field-static');
 
   test.describe('MIGRATION-2 ' + mode, () => {
     test.beforeEach(async ({ request }) => resetDevDb(request));
@@ -49,8 +49,8 @@ for (const pilot of [false, true]) {
       page.on('request', r => { if (r.url().endsWith('/api/auth/logout')) posts.push(r.method()); });
       await page.goto(home);
       await expect(homeView(page)).toBeVisible();
-      await (pilot ? page.getByTestId('field-menu') : page.locator('.menu-toggle')).tap();
-      const logout = page.getByTestId(pilot ? 'field-logout' : 'menu-logout');
+      await page.getByTestId('field-menu').tap();
+      const logout = page.getByTestId('field-logout');
       await expect(logout).toHaveAccessibleName(/выйти|log out/i);
       await expect(logout).toBeInViewport({ ratio: 1 });
       if (pilot) {
@@ -90,7 +90,7 @@ for (const pilot of [false, true]) {
       await page.goto(path);
       await waitForPrepReady(page);
       await expect(page).toHaveURL(path);
-      await expect(page.locator('.workshop')).toHaveCount(pilot ? 1 : 0);
+      await expect(page.locator('.workshop')).toHaveCount(1);
       const current = async () => (await me.call('/api/bootstrap')).activeGameRun;
       const coins = (await current()).player.coins;
       const refresh = page.locator('.artifact-shop-header button');
@@ -109,7 +109,7 @@ for (const pilot of [false, true]) {
       for (const [url, view] of [
         ['/run-complete/' + run.id, page.getByTestId('run-complete')],
         ['/run-summary/' + run.id, page.getByTestId('run-summary')],
-        ['/replay/' + lastRound.battleId, page.locator(pilot ? '.arena .fighter-hp' : '.replay-layout').first()]
+        ['/replay/' + lastRound.battleId, page.locator('.arena .fighter-hp').first()]
       ]) {
         await page.goto(url);
         await expect(view).toBeVisible();
@@ -174,7 +174,7 @@ for (const pilot of [false, true]) {
         if (r.url().includes('/api/battles/')) reads.push(new URL(r.url()).pathname);
       });
       await page.goto('/game-run/' + run.id);
-      await expect(page.locator(pilot ? '.arena .fighter-hp' : '.replay-layout').first()).toBeVisible();
+      await expect(page.locator('.arena .fighter-hp').first()).toBeVisible();
       await expect(page).toHaveURL('/replay/' + lastRound.battleId);
       expect(reads).toEqual(['/api/battles/' + lastRound.battleId]);
     });
@@ -258,7 +258,7 @@ for (const pilot of [false, true]) {
       }
       await expect(page).toHaveURL(link);
       await retry.tap();
-      await expect(page.locator(pilot ? '.arena .fighter-hp' : '.replay-layout').first()).toBeVisible();
+      await expect(page.locator('.arena .fighter-hp').first()).toBeVisible();
       await expect(page).toHaveURL(link);
       await page.route(endpoint, route => route.abort(), { times: 1 });
       await page.reload();

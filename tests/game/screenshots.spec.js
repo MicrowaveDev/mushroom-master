@@ -91,22 +91,13 @@ async function expectStackedWithoutOverlap(page, upperSelector, lowerSelector, l
 }
 
 async function captureWalletSurface(page, name) {
-  await expect(page.locator('.home-wallet-shop')).toBeVisible();
-  await expectInsideViewport(page.locator('.home-wallet-shop'), `wallet shop ${name}`);
+  const panel = page.locator('dialog[open]');
+  await expect(panel).toBeVisible();
+  await panel.evaluate(el => Promise.all(el.getAnimations().map(anim => anim.finished)));
+  await expectInsideViewport(panel, name);
   await assertImagesLoaded(page);
   await assertNoHorizontalOverflow(page);
-  await captureElementScreenshot(page, screenshotDir, '.home-wallet-shop', name);
-}
-
-async function captureSkinPackSurface(page, name) {
-  await expect(page.locator('.home-mushroom-picker')).toBeVisible();
-  await expectStackedWithoutOverlap(page, '.home-portrait-swatches', '.home-pack-details', `skin pack ${name}`);
-  if (await page.getByTestId('home-pack-roll-result').count()) {
-    await expectStackedWithoutOverlap(page, '.home-pack-details', '[data-testid="home-pack-roll-result"]', `skin pack result ${name}`);
-  }
-  await assertImagesLoaded(page);
-  await assertNoHorizontalOverflow(page);
-  await captureElementScreenshot(page, screenshotDir, '.home-mushroom-picker', name);
+  await captureElementScreenshot(page, screenshotDir, 'dialog[open]', name);
 }
 
 test('[Req 4-Z, 14-F] wallet and pack state screenshots have stable layout', async ({ page, request, baseURL }) => {
@@ -121,13 +112,16 @@ test('[Req 4-Z, 14-F] wallet and pack state screenshots have stable layout', asy
   ]) {
     await page.setViewportSize(viewport);
     await page.goto(`${baseURL}/home`);
-    await page.waitForSelector('.home');
-    await page.locator('.home-wallet-buy').click();
-    await expect(page.locator('.home-wallet-bundle')).toHaveCount(9);
-    await expect(page.locator('.home-wallet-links a[href="https://support.example/pay"]')).toBeVisible();
-    await expect(page.locator('.home-wallet-links a[href="https://terms.example/pay"]')).toBeVisible();
-    await page.locator('.home-wallet-bundle', { hasText: 'NOWPayments' }).first().click();
-    await expect(page.locator('.home-wallet-shop-status')).toHaveText(/Payment was not completed/i);
+    await page.getByTestId('field-wallet').click();
+    await expect(page.locator('dialog select option')).toHaveCount(3);
+    await expect(page.locator('.purse-bundles button')).toHaveCount(3);
+    await expect(page.locator('.purse-links a[href="https://support.example/pay"]')).toBeVisible();
+    await expect(page.locator('.purse-links a[href="https://terms.example/pay"]')).toBeVisible();
+    await page.locator('dialog select').selectOption('nowpayments');
+    await captureWalletSurface(page, `02e-home-wallet-bundles-${suffix}.png`);
+    await page.locator('.purse-bundles button').first().click();
+    await page.getByTestId('wallet-confirm').click();
+    await expect(page.locator('.purse-result')).toHaveText(/method unavailable/i);
     await captureWalletSurface(page, `02e-home-wallet-shop-${suffix}.png`);
   }
 
@@ -163,6 +157,8 @@ test('[Req 4-Z, 14-F] wallet and pack state screenshots have stable layout', asy
       }
       return portrait;
     });
+    json.data.assetAcquisition.gachaEnabled = true;
+    json.data.wallet.balances.soft_coin = 100;
     json.data.assetPacks = [
       {
         id: 'active_pack',
@@ -298,25 +294,30 @@ test('[Req 4-Z, 14-F] wallet and pack state screenshots have stable layout', asy
   ]) {
     await page.setViewportSize(viewport);
     await page.goto(`${baseURL}/home`);
-    await page.waitForSelector('.home');
-    await page.locator('.home-roster-change-skin').click();
-    const rollableSwatch = page.locator(`.home-portrait-swatch--rollable[data-portrait-id="${rollPortrait.id}"]`);
+    await page.getByTestId('field-wallet').click();
+    await page.getByTestId('wallet-skins').click();
+    const rollableSwatch = page.locator(`[data-skin="${rollPortrait.id}"]`);
     await expect(rollableSwatch).toBeVisible();
-    await expect(page.locator('.home-pack-detail', { hasText: 'Active Odds Pack' })).toContainText(/Odds:.*Common 70%.*Rare 30%/);
-    await expect(page.locator('.home-pack-detail', { hasText: 'Active Odds Pack' })).toContainText('Guarantee: 1 Rare+');
-    await expect(page.locator('.home-pack-detail', { hasText: 'Active Odds Pack' })).toContainText('Epic+ pity in 3 opens');
-    await expect(page.locator('.home-pack-detail', { hasText: 'Complete Pack' })).toContainText('All 1 skins owned.');
-    await expect(page.locator('.home-pack-detail', { hasText: 'Capped Copy Pack' })).toContainText('Copy limit reached for 1 skins.');
-    await expect(page.locator('.home-pack-detail', { hasText: 'Capped Copy Pack' })).toContainText('Duplicates: 1');
-    await expect(page.locator('.home-pack-detail', { hasText: 'Future Pack' })).toContainText('Pack opens later.');
-    await expect(page.locator('.home-pack-detail', { hasText: 'Expired Pack' })).toContainText('Pack ended.');
+    await expect(page.locator('.purse-pack', { hasText: 'Active Odds Pack' })).toContainText(/Odds:.*Common 70%.*Rare 30%/);
+    await expect(page.locator('.purse-pack', { hasText: 'Active Odds Pack' })).toContainText('Guarantee: 1 Rare+');
+    await expect(page.locator('.purse-pack', { hasText: 'Active Odds Pack' })).toContainText('Epic+ pity in 3 opens');
+    await expect(page.locator('.purse-pack', { hasText: 'Complete Pack' })).toContainText('All skins owned.');
+    await expect(page.locator('.purse-pack', { hasText: 'Capped Copy Pack' })).toContainText('Copy limit reached for 1 skins.');
+    await expect(page.locator('.purse-pack', { hasText: 'Capped Copy Pack' })).toContainText('Duplicates: 1');
+    await expect(page.locator('.purse-pack', { hasText: 'Future Pack' })).toContainText('Pack opens later.');
+    await expect(page.locator('.purse-pack', { hasText: 'Expired Pack' })).toContainText('Pack ended.');
     const rollResponsePromise = page.waitForResponse((response) =>
       response.url().includes('/api/assets/packs/active_pack/roll')
     );
-    await rollableSwatch.click();
+    await expectStackedWithoutOverlap(page, '.skin-grid', '.purse-pack', 'Packs follow the skin grid');
+    const roll = page.locator('[data-pack-id=active_pack] [data-pack-action=roll]');
+    await roll.scrollIntoViewIfNeeded();
+    await captureWalletSurface(page, `02f-home-pack-offers-${suffix}.png`);
+    await roll.click();
+    await page.getByTestId('wallet-confirm').click();
     await rollResponsePromise;
-    await expect(page.getByTestId('home-pack-roll-result')).toContainText(/2 skins unlocked|Открыто образов: 2/);
-    await captureSkinPackSurface(page, `02f-home-pack-states-${suffix}.png`);
+    await expect(page.locator('.purse-result')).toContainText(/2 skins unlocked|Открыто образов: 2/);
+    await captureWalletSurface(page, `02f-home-pack-states-${suffix}.png`);
   }
 });
 
@@ -374,25 +375,16 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.setViewportSize(MOBILE_VIEWPORT);
   await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
   debugLog('capturing home');
-  // [Req 1-H] no daily quota beside the wallet, [Req 4-D] start-run button present
-  await page.locator('.home-mushroom-row').first().waitFor({ timeout: 5000 });
-  await expect(page.locator('.home-mushroom-row')).toHaveCount(6);
-  await expect(page.locator('.home-start-btn')).toBeVisible();
-  await expect(page.locator('.home-start-btn')).toBeEnabled();
-  await expect(page.locator('.home-wallet-footer')).toBeVisible();
-  await expect(page.locator('.home-run-footer > span:visible')).toHaveCount(1);
-  await assertImagesLoaded(page);
+  await expect(page.getByTestId('field-action')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('field-action')).toBeEnabled();
+  await expect(page.getByTestId('field-wallet')).toBeVisible();
   await saveShot(page, '02-home.png');
-  // Capture stats-popover interaction state.
-  const firstStats = page.locator('.home-mushroom-stats').first();
-  if (await firstStats.count()) {
-    await firstStats.click({ force: true });
-    await page.locator('.home-mushroom-stats--open .home-mushroom-stats-popover').first().waitFor({ timeout: 2000 });
-    await saveShot(page, '02-home-stats-popover.png');
-    await page.locator('body').click({ position: { x: 5, y: 5 } });
-  }
+  await page.getByTestId('field-squad').click();
+  await expect(page.locator('.squad-row button')).toHaveCount(6);
+  await expect(page.locator('.squad-summary')).toBeVisible();
+  await saveShot(page, '02-home-stats-popover.png');
+
   await page.goto(`${baseURL}/profile`);
   await page.waitForSelector('.profile-screen');
   await expect(page.locator('.achievement-journal')).toBeVisible();
@@ -432,55 +424,29 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   await saveShot(page, '02d-fusion-lab-reveal.png');
 
   await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
   await page.setViewportSize(DESKTOP_VIEWPORT);
-  await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
-  await expect(page.locator('.home-action-btn--friends').first()).toBeVisible();
-  await page.locator('.home-action-btn--friends').first().click();
-  await expect(page.locator('.home-social-sidebar')).toBeVisible();
-  await expect(page.locator('.home-friend-code')).toBeVisible();
-  await page.keyboard.press('Escape').catch(() => {});
-  await page.locator('.home-social-backdrop').click();
-  await expect(page.locator('.leaderboard-panel')).toBeVisible();
-  await expect(page.locator('.home-wallet-buy')).toBeVisible();
+  await page.getByTestId('field-menu').click();
+  await page.getByTestId('field-friends').click();
+  await expect(page.locator('.friends-code-pill')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('field-wallet')).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await saveShot(page, '02-home-desktop.png');
 
-  // Skin picker coverage: use the roster action panel to expand the active
-  // mushroom skin picker. Asserts that the unowned-state restyle (faded
-  // portrait + centered wallet price pill) actually renders — added 2026-04-23 because no prior spec
-  // exercised the home roster picker expanded state.
-  debugLog('capturing skin picker (desktop)');
-  const customizeBtn = page.locator('.home-roster-change-skin').first();
-  await customizeBtn.waitFor({ timeout: 5000 });
-  await customizeBtn.click();
-  await page.locator('.home-mushroom-picker').first().waitFor({ timeout: 5000 });
-  // At least one locked swatch should render: players start with 0 wallet
-  // balance and no paid portrait ownership, so any paid portrait is unowned.
-  await expect(page.locator('.home-portrait-swatch--locked').first()).toBeVisible();
-  await expect(page.locator('.home-swatch-price').first()).toBeVisible();
-  await saveShot(page, '02b-home-skin-picker-desktop.png');
-  await page.setViewportSize(MOBILE_VIEWPORT);
-  await page.goto(`${baseURL}/home`);
-  await page.waitForSelector('.home');
-  const customizeBtnMobile = page.locator('.home-roster-change-skin').first();
-  await customizeBtnMobile.waitFor({ timeout: 5000 });
-  await customizeBtnMobile.click();
-  await page.locator('.home-mushroom-picker').first().waitFor({ timeout: 5000 });
-  debugLog('capturing skin picker (mobile)');
-  await saveShot(page, '02b-home-skin-picker.png');
-
-  await page.goto(`${baseURL}/characters`);
-  await page.waitForSelector('.character-card');
-  debugLog('capturing characters');
-  await assertImagesLoaded(page);
-  await saveShot(page, '03-characters.png');
-  await page.setViewportSize(DESKTOP_VIEWPORT);
-  await page.goto(`${baseURL}/characters`);
-  await page.waitForSelector('.character-card');
-  await expect(page.locator('.character-card')).toHaveCount(6);
-  await saveShot(page, '03-characters-desktop.png');
-  await page.setViewportSize(MOBILE_VIEWPORT);
+  for (const [viewport, suffix] of [[DESKTOP_VIEWPORT, '-desktop'], [MOBILE_VIEWPORT, '']]) {
+    await page.setViewportSize(viewport);
+    await page.goto(`${baseURL}/home`);
+    await page.getByTestId('field-wallet').click();
+    await page.getByTestId('wallet-skins').click();
+    await expect(page.locator('.skin-tile .skin-cost').first()).toBeVisible();
+    await expect(page.locator('.skin-tile[aria-current=true]')).toHaveCount(1);
+    await saveShot(page, `02b-home-skin-picker${suffix}.png`);
+    await page.goto(`${baseURL}/characters`);
+    await expect(page.locator('.squad-row button')).toHaveCount(6);
+    await expect(page.getByTestId('squad-confirm')).toBeVisible();
+    await saveShot(page, `03-characters${suffix}.png`);
+  }
 
   await page.goto(`${baseURL}/bubble-review`);
   await page.waitForSelector('.bubble-review-stage');
@@ -540,83 +506,39 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   // by solo-run.spec.js (`solo-02-prep-round1`).
 
   await page.goto(`${baseURL}/replay/${ghostBattle.id}`);
-  await page.waitForSelector('.replay-log');
-  debugLog('entered replay screen', { battleId: ghostBattle.id });
-  await expect(page.locator('.duel-loadout-status')).toBeVisible();
-  await expect(page.locator('.duel-role-summary')).toHaveCount(2);
-  expect(await page.locator('.duel-role-chip').count()).toBeGreaterThan(0);
-  await expect(page.locator('.fighter-speech-bubble')).toHaveCount(0);
-  // [Req 2-F] 2 fighters × unified BAG_COLUMNS×BAG_ROWS (6×6) grid = 72 cells.
-  // The replay screen runs both loadouts through prepareGridProps so the
-  // grid matches the prep screen exactly; with no bags activated maxBottom
-  // floors at BAG_ROWS=6, giving 36 cells per fighter.
-  await expect(page.locator('.fighter-inline-inventory .artifact-grid-cell')).toHaveCount(72);
-  debugLog('waiting for active fighter bubble');
-  await expect(page.locator('.fighter-speech-bubble')).toHaveCount(1, { timeout: 5000 });
-  await expect(page.locator('.fighter-speech-bubble').first()).toContainText(/^(I |Я |Использую |I'm )/i);
-  await expect(page.locator('.fighter-speech-part').first()).toBeVisible();
-  await expect(page.locator('.fighter-effect-pop').first()).toBeAttached({ timeout: 5000 });
-  const effectOverlayFailures = await page.locator('.fighter').evaluateAll((fighters) => fighters.map((fighter) => {
-    let effect = fighter.querySelector('.fighter-effect-stack');
-    const badges = fighter.querySelector('.fighter-status-badges');
-    if (effect && window.getComputedStyle(effect).display === 'none') effect = null;
-    if (!effect && !badges) return null;
-    const portrait = fighter.querySelector('.fighter-portrait');
-    const name = fighter.querySelector('.fighter-name-overlay');
-    const hp = fighter.querySelector('.fighter-hp-wrap');
-    const bubble = fighter.querySelector('.fighter-speech-bubble');
-    const label = fighter.querySelector('.fighter-name')?.textContent?.trim() || 'unknown';
-    if (!portrait || !name || !hp) return `${label}: missing fighter geometry landmarks`;
-    const portraitRect = portrait.getBoundingClientRect();
-    const nameRect = name.getBoundingClientRect();
-    const hpRect = hp.getBoundingClientRect();
-    const bubbleRect = bubble?.getBoundingClientRect();
-    const style = window.getComputedStyle(fighter);
-    const faceTop = Number(style.getPropertyValue('--portrait-face-top')) || 18;
-    const faceBottom = Number(style.getPropertyValue('--portrait-face-bottom')) || 38;
-    const faceTopLine = portraitRect.top + portraitRect.height * (faceTop / 100);
-    const faceBottomLine = portraitRect.top + portraitRect.height * (faceBottom / 100);
-    const faceBand = {
-      top: faceTopLine,
-      bottom: faceBottomLine,
-      left: portraitRect.left,
-      right: portraitRect.right
-    };
-    const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    const checks = [];
-    if (effect) {
-      const effectRect = effect.getBoundingClientRect();
-      checks.push(
-        [effectRect.left >= portraitRect.left - 1 && effectRect.right <= portraitRect.right + 1, 'effect pop leaves portrait bounds'],
-        [effectRect.bottom < nameRect.top, 'effect pop overlaps name overlay'],
-        [!overlaps(effectRect, hpRect), 'effect pop overlaps HP meter'],
-        [!overlaps(effectRect, faceBand), 'effect pop overlaps configured face band']
-      );
-      if (bubbleRect) {
-        checks.push([!overlaps(effectRect, bubbleRect), 'effect pop overlaps speech bubble']);
-      }
-    }
-    if (badges) {
-      const badgeRect = badges.getBoundingClientRect();
-      checks.push(
-        [badgeRect.left >= portraitRect.left - 1 && badgeRect.right <= portraitRect.right + 1, 'status badge leaves portrait bounds'],
-        [badgeRect.bottom < nameRect.top, 'status badge overlaps name overlay'],
-        [!overlaps(badgeRect, hpRect), 'status badge overlaps HP meter'],
-        [!overlaps(badgeRect, faceBand), 'status badge overlaps configured face band']
-      );
-      if (bubbleRect) {
-        checks.push([!overlaps(badgeRect, bubbleRect), 'status badge overlaps speech bubble']);
-      }
-    }
-    const failed = checks.filter(([ok]) => !ok).map(([, message]) => message);
-    return failed.length ? `${label}: ${failed.join('; ')}` : null;
-  }).filter(Boolean));
-  expect(effectOverlayFailures).toEqual([]);
-  await expect(page.locator('.duel-attribution')).toBeVisible();
-  expect(await page.locator('.duel-attribution-chip').count()).toBeGreaterThan(0);
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-art', 'sheets');
+  await expect(page.locator('.arena .fighter-hp')).toHaveCount(2);
+  await expect(page.locator('.arena-sprite')).toHaveCount(2);
+  await expect(page.locator('.arena-stage[data-target]')).toBeVisible();
+  await page.locator('.arena-play').click();
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-paused', 'true');
+  await expect(page.locator('.arena-bonuses img').first()).toBeVisible();
+  await expect(page.locator('.arena-loss').first()).toBeVisible();
+  const overlap = await page.locator('.arena-stage').evaluate(stage => {
+    const overlays = [...stage.querySelectorAll('.arena-tags, .arena-quote, .arena-loss, .arena-bonuses')];
+    const protectedElements = stage.querySelectorAll('.arena-face, .fighter-hp, .arena-play');
+    return overlays.some(node => {
+      const a = node.getBoundingClientRect();
+      return Array.from(protectedElements).some(el => {
+        const b = el.getBoundingClientRect();
+        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      });
+    });
+  });
+  expect(overlap).toBe(false);
+  await page.locator('.arena-bags-toggle').click();
+  for (const side of ['left', 'right']) {
+    await page.locator('.bag-switch button').nth(side === 'left' ? 0 : 1).click();
+    await expect(page.locator(`.bag-view[data-side="${side}"] .artifact-grid-cell`)).toHaveCount(36);
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('.arena-log-toggle').click();
+  await expect(page.locator('.arena-history .arena-row[data-event=action]').first()).toBeVisible();
+  await page.keyboard.press('Escape');
   debugLog('capturing replay');
   await assertImagesLoaded(page);
   await saveShot(page, '06-replay.png');
+  await page.locator('.arena-play').click();
 
   // [Req 13-D] standalone replay (outside run) shows "Домой" button, not "Продолжить"
   await expect(page.getByRole('button', { name: /Home|Домой/i })).toBeVisible({ timeout: 40000 });

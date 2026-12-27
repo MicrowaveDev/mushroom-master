@@ -28,7 +28,7 @@ test('[Flow A] onboarding screen shows for new player without active mushroom', 
   const characters = await request.get('/api/characters');
   const characterJson = await characters.json();
   expect(characterJson.success).toBe(true);
-  await expect(page.locator('.onboarding-preview-portrait')).toHaveCount(characterJson.data.mushrooms.length);
+  await expect(page.locator('.onboarding-card button')).toBeVisible();
 
   await page.setViewportSize({ width: 375, height: 667 });
   await assertImagesLoaded(page);
@@ -40,8 +40,9 @@ test('[Flow A] onboarding screen shows for new player without active mushroom', 
 
   await page.setViewportSize({ width: 375, height: 667 });
   // Click continue → should navigate to characters screen
-  await page.getByRole('button', { name: /start|начать/i }).click();
-  await expect(page.locator('.character-card').first()).toBeVisible({ timeout: 5000 });
+  await page.locator('.onboarding-card button').click();
+  await expect(page.getByTestId('squad-thalla')).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('.squad-row button')).toHaveCount(characterJson.data.mushrooms.length);
 });
 
 test('[Flow A] auth screen catalog claims match live public data', async ({ page, request, baseURL }) => {
@@ -98,10 +99,10 @@ test('[Flow A] local dev session recovers stale run-complete URL without run id'
   const localSessionButton = page.locator('.auth-actions .ghost');
   await expect(localSessionButton).toContainText(/локальная сессия|local session/i);
   await localSessionButton.click();
-  await expect(page.locator('.home')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId('home-field')).toBeVisible({ timeout: 10000 });
 
   await page.goto(`${baseURL}/run-complete`, { waitUntil: 'networkidle' });
-  await expect(page.locator('.home')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId('home-field')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('[data-testid="run-complete-loading"]')).toHaveCount(0);
   await expect(page).toHaveURL(/\/home$/);
 });
@@ -114,14 +115,14 @@ test('[Flow A] menu logout clears the current session and returns to auth', asyn
 
   await page.setViewportSize(MOBILE_VIEWPORT);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await expect(page.locator('.home')).toBeVisible({ timeout: 10000 });
-  await page.locator('.menu-toggle').click();
-  await expect(page.locator('.nav-sidebar')).toBeVisible();
-  await expect(page.getByTestId('menu-logout')).toContainText(/выйти|log out/i);
-  const logoutBox = await page.getByTestId('menu-logout').boundingBox();
+  await expect(page.getByTestId('home-field')).toBeVisible({ timeout: 10000 });
+  await page.getByTestId('field-menu').click();
+  await expect(page.locator('dialog .field-links')).toBeVisible();
+  await expect(page.getByTestId('field-logout')).toContainText(/выйти|log out/i);
+  const logoutBox = await page.getByTestId('field-logout').boundingBox();
   expect(logoutBox?.y).toBeLessThan(667);
   await saveShot(page, 'menu-logout.png');
-  await page.getByTestId('menu-logout').click();
+  await page.getByTestId('field-logout').click();
 
   await expect(page.locator('.auth-screen')).toBeVisible({ timeout: 10000 });
   await expect(page).toHaveURL(/\/auth$/);
@@ -159,8 +160,8 @@ test('[Flow A Step 3] first mushroom pick auto-starts solo run and lands on prep
   await expect(page.locator('.onboarding-screen')).toBeVisible({ timeout: 5000 });
 
   // Click "Continue" on onboarding → characters screen.
-  await page.getByRole('button', { name: /start|начать/i }).click();
-  await expect(page.locator('.character-card').first()).toBeVisible({ timeout: 5000 });
+  await page.locator('.onboarding-card button').click();
+  await expect(page.getByTestId('squad-thalla')).toBeVisible({ timeout: 5000 });
 
   await page.route('**/api/game-run/start', async (route) => {
     await page.waitForTimeout(250);
@@ -168,12 +169,12 @@ test('[Flow A Step 3] first mushroom pick auto-starts solo run and lands on prep
   }, { times: 1 });
 
   // Click the first character card (first-pick branch).
-  await page.locator('.character-card').first().click();
+  await page.getByTestId('squad-confirm').click();
   await expect(page.locator('[data-testid="first-run-starting"]')).toBeVisible({ timeout: 3000 });
-  await expect(page.locator('.character-card')).toHaveCount(0);
+  await expect(page.locator('.squad-row button')).toHaveCount(0);
   await page.waitForTimeout(80);
   await expect(page.locator('[data-testid="first-run-starting"]')).toBeVisible();
-  await expect(page.locator('.character-card')).toHaveCount(0);
+  await expect(page.locator('.squad-row button')).toHaveCount(0);
 
   // Should land on prep screen directly — NOT home — because wasFirstPick=true
   // auto-starts a solo game run (docs/user-flows.md Flow A Step 3).
@@ -196,14 +197,16 @@ test('[Flow A Step 3] re-pick (existing player switching mushroom) goes to home,
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/characters`, { waitUntil: 'networkidle' });
-  await expect(page.locator('.character-card').first()).toBeVisible({ timeout: 5000 });
+  await expect(page.getByTestId('squad-thalla')).toBeVisible({ timeout: 5000 });
 
   // Click a different mushroom card (re-pick branch — activeMushroomId already set).
   // Pick the second card to switch away from Thalla.
-  await page.locator('.character-card').nth(1).click();
+  await page.getByTestId('squad-lomie').click();
+  await page.getByTestId('squad-confirm').click();
+  await expect(page.getByTestId('field-squad')).toContainText(/Ломиэ|Lomie/i);
 
   // Should land on home screen, NOT prep — no auto-start for re-pick.
-  await expect(page.locator('.home')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId('home-field')).toBeVisible({ timeout: 10000 });
   // No active prep screen should appear.
   await expect(page.locator('.prep-screen')).toHaveCount(0);
 });
@@ -221,11 +224,13 @@ test('clicking the active mushroom on home does not re-save or flash routes', as
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await expect(page.locator('.home')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByTestId('home-field')).toBeVisible({ timeout: 5000 });
 
-  await page.locator('.home-mushroom-row--active').click();
+  await page.getByTestId('field-squad').click();
+  await page.getByTestId('squad-thalla').click();
+  await page.getByTestId('squad-confirm').click();
 
-  await expect(page.locator('.home')).toBeVisible();
+  await expect(page.getByTestId('home-field')).toBeVisible();
   await expect(page.locator('[data-testid="first-run-starting"]')).toHaveCount(0);
   await expect(page.locator('.prep-screen')).toHaveCount(0);
   await expect(page).toHaveURL(/\/home$/);
@@ -260,7 +265,7 @@ test('[Req 4-L] cannot sell a bag that has items in it', async ({ page, request,
 
   // Start game run
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await expect(page.locator('.prep-screen')).toBeVisible();
   await waitForPrepReady(page);
 
@@ -330,7 +335,7 @@ test('[Req 4-F, 12-D] game run state and shop offer survive page reload', async 
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await expect(page.locator('.prep-screen')).toBeVisible();
 
   // Snapshot ALL state before reload: HUD, coins, shop artifact IDs
@@ -372,9 +377,9 @@ test('[Req 10-A, 13-C] post-Ready lands on replay with rewards, Continue label, 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
 
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await expect(page.locator('.prep-screen')).toBeVisible();
-  await page.getByRole('button', { name: /ready|готов/i }).click();
+  await page.locator('.prep-ready-btn').click();
 
   // Ready lands DIRECTLY on the replay screen — no round-result screen.
   await expect(page.locator('.replay-layout')).toBeVisible({ timeout: 30000 });
@@ -389,15 +394,12 @@ test('[Req 10-A, 13-C] post-Ready lands on replay with rewards, Continue label, 
   const btnText = await replayBtn.textContent();
   expect(btnText.trim()).toMatch(/continue|продолжить/i);
 
-  const sheetToggle = page.locator('.replay-sheet-toggle');
-  const sheetBefore = await page.locator('.replay-result-sheet').boundingBox();
-  await expect(sheetToggle).toHaveAttribute('aria-expanded', 'true');
-  await sheetToggle.click();
-  await expect(sheetToggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('.replay-result-overlay')).toHaveClass(/replay-result-overlay--collapsed/);
-  await page.waitForTimeout(350);
-  const sheetAfter = await page.locator('.replay-result-sheet').boundingBox();
-  expect(sheetAfter.y).toBeGreaterThan(sheetBefore.y + 100);
+  await page.locator('.round-sheet header button').click();
+  await expect(page.locator('.round-sheet')).toHaveCount(0);
+  await expect(page.getByTestId('restore-result')).toBeFocused();
+  await page.getByTestId('restore-result').click();
+  await expect(replayBtn).toBeVisible();
+  await expect(page.getByTestId('restore-result')).toHaveCount(0);
 
   // [Req 10-A] Verify rating changed after the round (via API)
   const bootAfter = await api(request, player.sessionKey, '/api/bootstrap');
@@ -439,20 +441,7 @@ test('[Req 13-D] post-replay button shows "Home" for standalone replay from hist
 
 // --- Replay-rewards visual regression: .stat-grid must actually render as a grid ---
 
-test('replay rewards stat-grid resolves to display:grid (not stacked vertical list)', async ({ page, request, baseURL }) => {
-  // Regression guard for a subtle staleness bug: the CSS rules for
-  // `.stat-grid` / `.stat` were originally scoped under a dead
-  // `.player-summary` parent in web/src/styles.css. ReplayScreen and
-  // RunCompleteScreen both render `<dl class="stat-grid">` at the top
-  // level, so the rules never applied and the stats collapsed into an
-  // unstyled vertical <dl>.
-  //
-  // Even after the source was patched, the bug persisted for a full
-  // session because web/dist/assets/index-*.css wasn't regenerated —
-  // express serves dist, so the browser kept loading the old CSS. This
-  // test is the hard-failure guard: assert the browser-computed style
-  // actually resolves to display:grid at the live page. A missing rule,
-  // a scoped rule, a stale dist, or a renamed class will all fail here.
+test('replay rewards use aligned value grids in the result sheet', async ({ page, request, baseURL }) => {
   await resetDevDb(request);
   const player = await createSession(request, { telegramId: 1070, username: 'stat_grid_guard', name: 'Stat Grid Guard' });
   await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
@@ -463,35 +452,24 @@ test('replay rewards stat-grid resolves to display:grid (not stacked vertical li
 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await expect(page.locator('.prep-screen')).toBeVisible();
-  await page.getByRole('button', { name: /ready|готов/i }).click();
+  await page.locator('.prep-ready-btn').click();
 
   // Ready → replay. Wait for the inline rewards card to appear.
   await expect(page.locator('.replay-layout')).toBeVisible({ timeout: 30000 });
   const rewards = page.locator('[data-testid="replay-rewards"]');
   await expect(rewards).toBeVisible({ timeout: 30000 });
 
-  // The rewards card renders two <dl class="stat-grid"> blocks: one for
-  // round rewards, one for run totals. Both must resolve to grid.
-  const statGrids = rewards.locator('.stat-grid');
-  const count = await statGrids.count();
-  expect(count).toBeGreaterThanOrEqual(1);
-
-  for (let i = 0; i < count; i++) {
-    const display = await statGrids.nth(i).evaluate((el) => getComputedStyle(el).display);
-    expect(
-      display,
-      `.stat-grid #${i} resolved to "${display}" instead of "grid" — CSS rule missing, scoped wrong, or dist bundle stale (run npm run game:build)`
-    ).toBe('grid');
+  const row = rewards.locator('.reward-values');
+  await expect(row).toHaveCSS('display', 'flex');
+  const metrics = row.locator(':scope > div');
+  expect(await metrics.count()).toBeGreaterThanOrEqual(2);
+  for (const cell of await metrics.all()) {
+    await expect(cell).toHaveCSS('display', 'grid');
+    await expect(cell.locator('b')).toBeVisible();
+    await expect(cell.locator('small')).toBeVisible();
   }
-
-  // Sanity: at least one .stat child inside renders as a flex column with
-  // a background, confirming the full stat-card rule cascade landed, not
-  // just the grid container.
-  const firstStat = rewards.locator('.stat-grid .stat').first();
-  const statDisplay = await firstStat.evaluate((el) => getComputedStyle(el).display);
-  expect(statDisplay).toBe('flex');
 });
 
 // --- Flow G: Settings ---
@@ -507,31 +485,28 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await api(request, player.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
-  await expect(page.getByTestId('tutorial-popup')).toContainText(/выбери персонажа|choose a character/i);
   for (const [name, viewport] of [
     ['mobile', { width: 375, height: 667 }],
     ['desktop', { width: 1280, height: 800 }]
   ]) {
     await page.setViewportSize(viewport);
-    const homeTip = page.getByTestId('tutorial-popup').locator('.tutorial-popup');
-    await expect(homeTip).toHaveAttribute('data-placement', 'home');
-    if (name === 'mobile') await expect(page.locator('.home-bottom-actions')).toBeHidden();
-    const [tip, roster] = await Promise.all([homeTip.boundingBox(), page.locator('.home-roster-panel').boundingBox()]);
-    expect(tip.y).toBeGreaterThanOrEqual(roster.y + roster.height);
+    // A selected hero already has a single Arena action on the meadow.
+    await expect(page.getByTestId('tutorial-popup')).toHaveCount(0);
+    await expect(page.getByTestId('field-action')).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('field-action').click({ trial: true });
     await saveShot(page, `tutorial-home-${name}.png`);
   }
 
-  await page.locator('.menu-toggle').click();
-  await page.locator('.nav-sidebar button[data-screen-id="settings"]').click();
-  await expect(page).toHaveURL(/\/settings$/);
+  await page.getByTestId('field-menu').click();
+  await page.getByTestId('field-settings').click();
   await expect(page.getByTestId('tutorial-popup')).toBeHidden();
-  await page.goBack();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/home$/);
-  await expect(page.getByTestId('tutorial-popup')).toContainText(/выбери персонажа|choose a character/i);
-  await page.locator('.home-start-btn').click();
+  await page.getByTestId('field-action').click();
   await waitForPrepReady(page);
 
-  await expect(page.locator('[data-tutorial-anchor="storage"]')).toContainText(/хранилище|storage/i);
+  await expect(page.locator('[data-tutorial-anchor="storage"]')).toContainText(/запас|stock|хранилище|storage/i);
   await expect(page.locator('[data-tutorial-anchor="backpack"]')).toContainText(/рюкзак|backpack/i);
 
   const popup = page.getByTestId('tutorial-popup');
@@ -546,22 +521,14 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
     ['desktop', { width: 1280, height: 800 }]
   ]) {
     await page.setViewportSize(viewport);
-    await expect(coachmark).toHaveAttribute('data-placement', 'above-shop');
-    await expect.poll(async () => {
-      const [tip, store] = await Promise.all([coachmark.boundingBox(), shop.boundingBox()]);
-      return tip.y + tip.height <= store.y;
-    }).toBe(true);
+    await expect(page.locator('#tutorial-title-buy_first_item')).toBeVisible();
     await anchor.scrollIntoViewIfNeeded();
     await anchor.click({ trial: true });
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(async () => {
+      const [tip, actions] = await Promise.all([coachmark.boundingBox(), page.locator('.workshop-actions').boundingBox()]);
+      return tip.y + tip.height <= actions.y;
+    }).toBe(true);
     await assertImagesLoaded(page);
-    if (name === 'desktop') {
-      const [storageBox, backpackBox] = await Promise.all([
-        page.locator('[data-tutorial-anchor="storage"]').boundingBox(),
-        page.locator('.artifact-inventory-section').boundingBox()
-      ]);
-      expect(backpackBox.y - storageBox.y - storageBox.height).toBeLessThanOrEqual(14);
-    }
     await captureScreenshot(page, screenshotDir, `tutorial-above-shop-${name}.png`);
   }
 
@@ -582,49 +549,36 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   await waitForPrepReady(page);
   await expect(popup).toBeVisible();
   await expect(popup).toContainText(/размести предмет|place your item/i);
-  const illustratedCoachmark = popup.locator('.tutorial-popup--with-image');
-  await expect(illustratedCoachmark).toBeVisible();
-  const [imageBox, bodyBox, actionsBox] = await Promise.all([
-    illustratedCoachmark.locator('.tutorial-popup-image').boundingBox(),
-    illustratedCoachmark.locator('.tutorial-popup-body').boundingBox(),
-    illustratedCoachmark.locator('.tutorial-popup-actions').boundingBox()
-  ]);
-  expect(bodyBox.x).toBeGreaterThanOrEqual(imageBox.x + imageBox.width);
-  expect(actionsBox.y).toBeGreaterThanOrEqual(Math.max(
-    imageBox.y + imageBox.height,
-    bodyBox.y + bodyBox.height
-  ));
+  await expect(popup.locator('.tutorial-popup-body')).toBeVisible();
+  await expect(popup.locator('.tutorial-popup-skip')).toBeInViewport({ ratio: 1 });
   const storageItem = page.locator('[data-tutorial-anchor="storage-item"]').first();
   await expect(storageItem).toBeVisible();
   await storageItem.click();
-  await expect(popup).toContainText(/размести предмет|place your item/i);
+  await expect(popup).toBeHidden();
   await expect(page.getByTestId('backpack-sell')).toBeVisible();
   const [coin, wins, menu] = await Promise.all([
     page.locator('[data-tutorial-anchor="run-coins"]').boundingBox(), page.locator('.run-hud-progress').boundingBox(),
     page.getByTestId('backpack-context-menu').boundingBox()
   ]);
-  expect(coin.x + coin.width).toBeLessThanOrEqual(wins.x);
-  const hudBox = await page.locator('.run-hud').boundingBox();
+  expect(coin.y + coin.height).toBeLessThanOrEqual(wins.y + 1);
   const topbarBox = await page.locator('.prep-topbar').boundingBox();
-  expect(hudBox.width).toBeLessThan(topbarBox.width / 2);
-  expect(Math.abs(hudBox.x + hudBox.width - topbarBox.x - topbarBox.width)).toBeLessThan(2);
+  for (const hudItem of [coin, wins]) {
+    expect(hudItem.x).toBeGreaterThanOrEqual(topbarBox.x - 1);
+    expect(hudItem.x + hudItem.width).toBeLessThanOrEqual(topbarBox.x + topbarBox.width + 1);
+  }
   expect(menu.x).toBeGreaterThanOrEqual(0);
   expect(menu.x + menu.width).toBeLessThanOrEqual(page.viewportSize().width);
   expect(menu.y + menu.height).toBeLessThanOrEqual(page.viewportSize().height);
-  await captureScreenshot(page, screenshotDir, 'tutorial-context-menu.png', { preserveScroll: true, description: 'A selected Storage item opens its rounded context menu directly with Move, Rotate, Storage, Auto-place, priced Sell. The menu fits the viewport; coins are before Wins.' });
+  await captureScreenshot(page, screenshotDir, 'tutorial-context-menu.png', { preserveScroll: true, description: 'A selected Storage item opens its rounded context menu directly with Move, Rotate, Storage, Auto-place, priced Sell. The menu fits the viewport; coins are above Wins.' });
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-auto-place').click();
-  await expect(popup).toContainText(/предметы сражаются сами|items fight automatically/i);
-  await expect(popup).toContainText(/ещё один предмет|another item/i);
+  await expect(popup).toContainText(/предметы действуют сами|items act on their own/i);
+  await expect(popup).toContainText(/готов|ready/i);
   const battleGrid = page.locator('[data-tutorial-anchor="backpack"]');
   await expect(battleGrid).toBeVisible();
   await expect(shop).toBeVisible();
-  await expect(coachmark).toHaveAttribute('data-placement', 'above-shop');
-  const [tipBox, shopBox] = await Promise.all([coachmark.boundingBox(), shop.boundingBox()]);
-  expect(tipBox.y + tipBox.height).toBeLessThanOrEqual(shopBox.y);
-  await expect.poll(async () => popup.locator('.tutorial-popup-skip').evaluate((element) => (
-    getComputedStyle(element).backgroundColor
-  ))).toBe('rgba(0, 0, 0, 0)');
+  await expect(page.locator('#tutorial-title-automatic_artifacts')).toBeVisible();
+  await page.locator('.prep-ready-btn').click({ trial: true });
   await popup.locator('.tutorial-popup-skip').click();
   await expect(popup).toBeHidden();
 
@@ -695,15 +649,14 @@ test('[Req 13-B] game run history → run summary → round battle replay', asyn
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
 
-  // The home "Игры" section lists game runs (one row per run, per Req 1-A).
-  // Clicking a run opens the run summary screen, which lists the per-round
-  // battles inside that run; each round links to its battle replay. This
-  // drill-down satisfies Req 13-B (replays accessible from history).
-  const runEntry = page.locator('.home-run-item').first();
+  await page.getByTestId('field-menu').click();
+  await page.getByTestId('field-profile').click();
+  await page.getByTestId('journal-History').click();
+  const runEntry = page.getByTestId('journal-list').locator(`[data-run="${run.id}"]`);
   await expect(runEntry).toBeVisible({ timeout: 5000 });
   await runEntry.click();
-  const roundEntry = page.locator('.run-summary-round-item').first();
+  const roundEntry = page.locator('dialog [data-round]').first();
   await expect(roundEntry).toBeVisible({ timeout: 5000 });
   await roundEntry.click();
-  await expect(page.locator('.replay-layout')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.arena-stage')).toBeVisible({ timeout: 15000 });
 });

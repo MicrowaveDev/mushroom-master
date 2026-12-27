@@ -32,13 +32,16 @@ test('[fusion] prep highlights ingredients and next shop entry reveals fused res
   await expect(page.locator('.shop-item--fusion-candidate')).toHaveCount(2);
   await expect(page.locator('.shop-item--fusion-candidate[data-artifact-id="sporeblade"]')).toBeVisible();
   await expect(page.locator('.shop-item--fusion-candidate[data-artifact-id="mirrorloop_knot"]')).toBeVisible();
-  const bottomRecipes = page.locator('.game-bottom-actions .home-action-btn--recipes.home-action-btn--fusion-candidate');
+  const bottomRecipes = page.locator('.recipe-trigger.fusion-available');
   await expect(bottomRecipes).toBeVisible();
   await bottomRecipes.click();
-  await expect(page.getByTestId('sidebar-recipes-panel')).toBeVisible();
-  await expect(page.locator('.home-sidebar-switcher .home-action-btn--recipes.home-action-btn--fusion-candidate')).toBeVisible();
-  await page.locator('.home-social-close').click();
-  await expect(page.getByTestId('sidebar-recipes-panel')).toHaveCount(0);
+  await expect(page.locator('.field-book')).toBeVisible();
+  await page.getByTestId('book-recipes').click();
+  await page.getByRole('combobox').selectOption('fusion');
+  await expect(page.getByTestId('book-portal_cut_sickle')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.field-book')).toHaveCount(0);
+  await expect(bottomRecipes).toBeFocused();
 
   const boughtBlade = await api(request, player.sessionKey, `/api/game-run/${run.id}/buy`, 'POST', {
     artifactId: 'sporeblade'
@@ -74,9 +77,9 @@ test('[fusion] prep highlights ingredients and next shop entry reveals fused res
   await expect(page.locator('.container-item--fusion-pending')).toHaveCount(0);
   await expect(page.locator('.artifact-piece-wrap--fusion-pending[data-artifact-id="sporeblade"]')).toBeVisible();
   await expect(page.locator('.artifact-piece-wrap--fusion-pending[data-artifact-id="mirrorloop_knot"]')).toBeVisible();
-  await expect(page.locator('.game-bottom-actions .home-action-btn--recipes.home-action-btn--fusion-candidate')).toBeVisible();
+  await expect(page.locator('.recipe-trigger.fusion-available')).toBeVisible();
 
-  await page.getByRole('button', { name: /ready|готов/i }).click();
+  await page.locator('.prep-ready-btn').click();
   const replayContinue = page.locator('.replay-result-button-full');
   await expect(replayContinue).toBeVisible({ timeout: 30000 });
   await replayContinue.click();
@@ -93,7 +96,7 @@ test('[fusion] prep highlights ingredients and next shop entry reveals fused res
   await expect(page.locator('.artifact-container-zone .container-item[data-artifact-id="mirrorloop_knot"]')).toHaveCount(0);
 });
 
-test('[Req 11-F] sidebar recipes screen lists fusion artifacts', async ({ page, request, baseURL }) => {
+test('[Req 11-F] field library and recipes links list fusion artifacts', async ({ page, request, baseURL }) => {
   await resetDevDb(request);
   await page.setViewportSize(MOBILE_VIEWPORT);
 
@@ -107,9 +110,12 @@ test('[Req 11-F] sidebar recipes screen lists fusion artifacts', async ({ page, 
   await page.addInitScript((sessionKey) => localStorage.setItem('sessionKey', sessionKey), player.sessionKey);
   await page.goto(`${baseURL}/home`, { waitUntil: 'networkidle' });
 
-  await page.locator('.menu-toggle').click();
-  await page.locator('.nav-sidebar-list').getByRole('button', { name: /recipes|рецепты/i }).click();
-
+  await page.getByTestId('field-menu').click();
+  await page.getByTestId('field-wiki').click();
+  await page.getByTestId('book-recipes').click();
+  await page.getByRole('combobox').selectOption('fusion');
+  await expect(page.getByTestId('book-portal_cut_sickle')).toBeVisible();
+  await page.goto('/recipes');
   await expect(page.locator('.recipes-screen')).toBeVisible();
   await expect(page.locator('[data-testid="recipe-card"]')).toHaveCount(0);
   await expect(page.locator('[data-testid="artifact-catalog-browser"]')).toBeVisible();
@@ -171,7 +177,7 @@ test('[fusion] local animation lab demonstrates every recipe with the production
   expect(revealResultAspect).toBeGreaterThan(1.7);
 });
 
-test('[Req 11-F] sidebar recipes are reachable from shop and battle screens', async ({ page, request, baseURL }) => {
+test('[Req 11-F] workshop recipes remain available after battle without obscuring rewards', async ({ page, request, baseURL }) => {
   await resetDevDb(request);
   await page.setViewportSize(DESKTOP_VIEWPORT);
 
@@ -187,60 +193,50 @@ test('[Req 11-F] sidebar recipes are reachable from shop and battle screens', as
   await page.goto(`${baseURL}/prep`, { waitUntil: 'networkidle' });
   await waitForPrepReady(page);
 
-  const gameActionRail = page.locator('.game-prep-navigation, .game-social-action-rail');
-  await expect(gameActionRail).toBeVisible();
-  await expect(gameActionRail.locator('.home-action-btn--recipes')).toBeVisible();
-  await gameActionRail.locator('.home-action-btn--recipes').click();
-
-  const socialSidebar = page.locator('.home-social-sidebar');
-  await expect(socialSidebar).toBeVisible();
-  await expect(page.getByTestId('sidebar-recipes-panel')).toBeVisible();
-  await expect(page.getByTestId('sidebar-recipe-card')).toHaveCount(expectedFusionRecipeCount);
-  await expect(page.locator('[data-result-artifact-id="portal_cut_sickle"]')).toBeVisible();
-  await expect(page.locator('.home-sidebar-recipe-artifact[data-artifact-id="amber_fang"] .artifact-grid-board--catalog')).toBeVisible();
-  await expect(page.locator('.home-sidebar-recipe-artifact[data-artifact-id="amber_fang"] [data-artifact-height="2"]')).toBeVisible();
-  const resultBitmap = page.locator('[data-result-artifact-id="portal_cut_sickle"] .home-sidebar-recipe-artifact--result .artifact-figure-bitmap');
-  await expect(resultBitmap).toBeVisible();
-  await expect(resultBitmap).toHaveCSS('background-image', /portal_cut_sickle\.png/);
-  await expect(page.locator('[data-result-artifact-id="portal_cut_sickle"] .artifact-stat-summary')).toBeVisible();
-  await expect(page.locator('[data-result-artifact-id="portal_cut_sickle"] .artifact-inventory-stat-chip')).toHaveCount(3);
-  await expect(page.locator('[data-result-artifact-id="portal_cut_sickle"] .artifact-stat-summary .artifact-role-glyph--damage')).toBeVisible();
-  await expect(page.locator('[data-result-artifact-id="portal_cut_sickle"] .artifact-stat-summary .artifact-inventory-stat-chip--positive')).toHaveCount(2);
-  await expect(page.locator('[data-result-artifact-id="portal_cut_sickle"] .artifact-stat-summary .artifact-inventory-stat-chip--negative')).toHaveCount(1);
-  await expect(page.locator('[data-result-artifact-id="portal_cut_sickle"] .artifact-stat-summary .artifact-inventory-stat-chip--zero')).toHaveCount(0);
+  await page.getByTestId('prep-book').click();
+  await page.getByTestId('book-recipes').click();
+  await page.getByRole('combobox').selectOption('fusion');
+  const list = page.locator('.book-list:visible');
+  await expect(list.getByRole('button')).toHaveCount(expectedFusionRecipeCount);
+  const recipe = page.getByTestId('book-portal_cut_sickle');
+  await expect(recipe.locator('img').first()).toHaveAttribute('src', /portal_cut_sickle\.png$/);
+  await expect(recipe.locator('.book-mini')).toHaveCount(2);
+  await recipe.click();
+  const detail = page.getByTestId('book-artifact').filter({ visible: true });
+  await expect(detail.locator('.book-hero img')).toHaveAttribute('src', /portal_cut_sickle\.png$/);
+  await expect(detail.getByTestId('book-ingredients').getByRole('button')).toHaveCount(2);
+  const stats = detail.locator('.book-stat strong');
+  await expect(stats).toHaveCount(3);
+  const values = await stats.allTextContents();
+  expect(values.filter(text => text.includes('+'))).toHaveLength(2);
+  expect(values.filter(text => /[−-]/.test(text))).toHaveLength(1);
   for (const [name, viewport] of [['desktop', DESKTOP_VIEWPORT], ['mobile', MOBILE_VIEWPORT]]) {
     await page.setViewportSize(viewport);
     await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), `recipes-${name}.png`, {
-      description: 'Recipes sidebar opened from preparation shortcut; shared configured component lists all fusion recipes with localized role glyphs and signed stats.'
+      description: 'Workshop library with ingredients and signed recipe stats.'
     });
     await assertImagesLoaded(page);
     await assertNoHorizontalOverflow(page);
   }
   await page.setViewportSize(DESKTOP_VIEWPORT);
-  await page.locator('.home-social-close').click();
-  await expect(socialSidebar).toHaveCount(0);
+  await page.getByTestId('book-collapse').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
 
-  await page.getByRole('button', { name: /ready|готов/i }).click();
+  await page.locator('.prep-ready-btn').click();
   const replayContinue = page.locator('.replay-result-button-full');
   await expect(replayContinue).toBeVisible({ timeout: 30000 });
-
-  await expect(gameActionRail).toBeVisible();
-  await gameActionRail.locator('.home-action-btn--recipes').click();
-  await expect(socialSidebar).toBeVisible();
-  await expect(page.getByTestId('sidebar-recipes-panel')).toBeVisible();
-  const sidebarStacksAboveBattleResult = await page.evaluate(() => {
-    const sidebar = document.querySelector('.home-social-sidebar');
-    const overlay = document.querySelector('.replay-result-overlay');
-    const sidebarZ = Number.parseInt(getComputedStyle(sidebar).zIndex, 10);
-    const overlayZ = Number.parseInt(getComputedStyle(overlay).zIndex, 10);
-    return sidebarZ > overlayZ;
-  });
-  expect(sidebarStacksAboveBattleResult).toBe(true);
-
-  await expect(page.getByTestId('sidebar-recipe-card')).toHaveCount(expectedFusionRecipeCount);
+  await expect(page.getByTestId('prep-book')).toHaveCount(0);
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  await replayContinue.click();
+  await waitForPrepReady(page);
+  await page.getByTestId('prep-book').click();
+  await expect(page.locator('.field-book')).toBeVisible();
+  await page.getByTestId('book-recipes').click();
+  await page.getByRole('combobox').selectOption('fusion');
+  await expect(list.getByRole('button')).toHaveCount(expectedFusionRecipeCount);
 });
 
-test('[Req 11-F] mobile recipes sidebar switcher stays docked while recipes scroll', async ({ page, request, baseURL }) => {
+test('[Req 11-F] mobile library tabs stay docked while recipes scroll', async ({ page, request, baseURL }) => {
   await resetDevDb(request);
   await page.setViewportSize(MOBILE_VIEWPORT);
 
@@ -259,31 +255,20 @@ test('[Req 11-F] mobile recipes sidebar switcher stays docked while recipes scro
   await page.goto(`${baseURL}/prep`, { waitUntil: 'networkidle' });
   await waitForPrepReady(page);
 
-  const bottomRecipes = page.locator('.game-bottom-actions.home-bottom-actions--visible .home-action-btn--recipes');
-  await expect(bottomRecipes).toBeVisible();
-  await bottomRecipes.click();
-
-  await expect(page.getByTestId('sidebar-recipes-panel')).toBeVisible();
-  await expect(page.getByTestId('sidebar-recipe-card')).toHaveCount(expectedFusionRecipeCount);
-
-  const dockMetrics = await page.evaluate(() => {
-    const sidebar = document.querySelector('.home-social-sidebar');
-    const switcher = document.querySelector('.home-sidebar-switcher--bottom');
-    if (!sidebar || !switcher) throw new Error('recipes sidebar dock was not rendered');
-
-    const before = switcher.getBoundingClientRect();
-    sidebar.scrollTop = sidebar.scrollHeight;
-    const after = switcher.getBoundingClientRect();
-    return {
-      sidebarContainsSwitcher: sidebar.contains(switcher),
-      beforeTop: before.top,
-      afterTop: after.top,
-      afterBottom: after.bottom,
-      viewportHeight: window.innerHeight
-    };
+  await page.getByTestId('prep-book').click();
+  await page.getByTestId('book-recipes').click();
+  await page.getByRole('combobox').selectOption('fusion');
+  const list = page.locator('.book-list:visible');
+  await expect(list.getByRole('button')).toHaveCount(expectedFusionRecipeCount);
+  const dock = page.locator('.book-index nav');
+  const before = await dock.boundingBox();
+  const scrolled = await list.evaluate(el => {
+    el.scrollTop = el.scrollHeight;
+    return el.scrollTop;
   });
-
-  expect(dockMetrics.sidebarContainsSwitcher).toBe(false);
-  expect(Math.abs(dockMetrics.beforeTop - dockMetrics.afterTop)).toBeLessThanOrEqual(1);
-  expect(Math.abs(dockMetrics.afterBottom - dockMetrics.viewportHeight)).toBeLessThanOrEqual(1);
+  expect(scrolled).toBeGreaterThan(0);
+  await expect(dock).toBeInViewport({ ratio: 1 });
+  expect(Math.abs((await dock.boundingBox()).y - before.y)).toBeLessThanOrEqual(1);
+  await page.getByTestId('book-wiki').click();
+  await expect(page.getByTestId('book-thalla')).toBeVisible();
 });

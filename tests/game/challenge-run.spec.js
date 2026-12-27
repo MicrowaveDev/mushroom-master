@@ -250,7 +250,7 @@ test('[Req 1-F, 8-A] challenge mode: abandon by one player ends for both + scree
 
   // --- Player A's home shows no resume button ---
   await page.goto(`${baseURL}/home`, { waitUntil: 'load' });
-  await expect(page.locator('.home')).toBeVisible();
+  await expect(page.getByTestId('home-field')).toBeVisible();
   await expect(page.getByRole('button', { name: /resume|продолжить игру/i })).toHaveCount(0);
   await saveShot(page, 'challenge-abandon-02-home-no-resume.png');
 });
