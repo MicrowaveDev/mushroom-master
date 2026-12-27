@@ -140,6 +140,7 @@ for (const pilot of [false, true]) {
       await page.locator('.run-summary-round-item').first().tap();
       await expect(page).toHaveURL('/replay/' + lastRound.battleId);
       await page.locator('.replay-speed-btn').last().tap();
+      await expect(page.locator('.replay-speed-btn').last()).toHaveClass(/--active/);
       const finish = page.locator('.replay-result-button-full');
       await expect(finish).toBeVisible({ timeout: 30000 });
       await expect(finish).toHaveText(/Домой|Home/);

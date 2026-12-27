@@ -483,6 +483,7 @@ const App = {
     const historyReplay = reactive({
       lang: toRef(state, 'lang'),
       replayIndex: toRef(state, 'replayIndex'),
+      replaySpeed: toRef(state, 'replaySpeed'),
       currentBattle: computed(() => ({ ...state.currentBattle, roundResult: null }))
     });
     watch(() => arenaLayout.value && arenaRound.value && state.gameRun.status === 'completed', final => {

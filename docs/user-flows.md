@@ -1047,11 +1047,11 @@ Step 2: Standalone Replay
   Screen: replay → ReplayScreen.js
   Sees:
     - Full replay (same as Flow B Step 3)
-    - No gameRun active
+    - No active run, or a different run still in preparation. No rewards from that run.
   Action: Watch to end
   Expected:
     - [Req 13-A] Button shows "Домой" / "Home" (NOT "Continue")
-  Action: Click "Home" → navigate to home
+  Action: Click "Home" → return home with the current run and shop offer intact
 ```
 
 ---
