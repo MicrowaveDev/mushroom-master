@@ -62,7 +62,8 @@ export const FieldSquad = {
   },
   template: `
     <template v-if="hero">
-      <div class="squad-lead">
+      <slot v-if="standalone" name="preview" :hero="hero" :labels="labels"/>
+      <div v-else class="squad-lead">
         <img class="forest-portrait" :key="hero.id + (selected?.path || '')"
           :src="selected?.path || progress.activePortraitUrl || hero.imagePath" :alt="hero.name[state.lang]">
         <div class="squad-summary" aria-live="polite">
@@ -89,13 +90,12 @@ export const FieldSquad = {
             :aria-pressed="hero.id === h.id" :aria-current="h.id === active?.id"
             :title="h.name[state.lang]" :aria-label="h.name[state.lang]" :disabled="pending" @click="preview = h.id; failed = false">
             <span :class="h.id"><img :src="h.imagePath" alt=""></span>
-            <b v-if="h.id === active?.id" aria-hidden="true">✓</b>
+            <b v-if="standalone ? h.id === hero.id : h.id === active?.id" aria-hidden="true">✓</b>
           </button>
         </div>
         <p class="squad-note" :role="failed ? 'alert' : 'status'">{{ note }}</p>
         <div class="squad-actions">
-          <button v-if="standalone" @click="$emit('back')">{{ t.fieldBack }}</button>
-          <button v-else :disabled="pending" data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
+          <button v-if="!standalone" :disabled="pending" data-testid="squad-skins" @click="$emit('skins', hero.id, $event.currentTarget)">{{ t.fieldSkins }}</button>
           <button class="squad-gold" data-testid="squad-confirm" :disabled="pending" @click="confirm">
             {{ pending ? labels.choosing : failed ? t.fieldReload : firstPick && standalone ? t.entryStart : current ? labels.done : labels.choose }}
           </button>

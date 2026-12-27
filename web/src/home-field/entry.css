@@ -69,7 +69,7 @@
   background: #faf4df;
   transform: none;
 }
-.entry.entry-pick, .entry.entry-empty { margin: auto; max-width: 548px; }
+.entry.entry-empty { margin: auto; max-width: 548px; }
 .entry.entry-empty button { margin: 16px auto 0; }
 .entry .squad-actions button { min-height: 46px; }
 .entry .route-loading-spinner { animation: none; width: 80px; height: 80px; border: 0; background: url(./woodland/friends.png) center / contain no-repeat; }
@@ -86,5 +86,123 @@
   .entry .onboarding-preview { order: -1; }
   .entry .onboarding-preview-roster { grid-template-columns: repeat(6,1fr); gap: 5px; }
   .entry .onboarding-preview-portrait { border-radius: 9px; }
-  .entry.entry-pick { padding: 12px; }
+}
+
+.game-application:has(.entry-pick)::before {
+  background: #102a24 url(./woodland/hero-clearing.webp) 50% 46% / cover no-repeat;
+}
+.game-application:has(.entry-pick)::after {
+  background: linear-gradient(#041e22c9, transparent 22%, transparent 40%, #031e20cc 57%, #031e20fa 90%);
+  mask-image: none;
+}
+.entry.entry-pick[data-page=squad] {
+  --view: min(100dvh, var(--tg-viewport-height, 100dvh));
+  width: min(100%, 520px);
+  min-height: calc(var(--view) - var(--ft) - var(--fb));
+  margin: auto;
+  padding: 0 6px;
+  overflow: visible;
+  gap: clamp(5px, 2dvh - 6px, 18px);
+  text-align: center;
+  font: 600 clamp(.875rem, 2dvh, 1.125rem)/1.25 'Woodland Nunito', Arial, sans-serif;
+}
+.entry.entry-pick[data-page=squad] > h2 {
+  margin-top: max(0px, 4dvh - var(--ft));
+  color: var(--cream);
+  font-size: clamp(1.6rem, 4.6dvh, 3rem);
+  text-shadow: 0 2px 4px #102127;
+}
+.entry-pick .pick-stage {
+  flex: 1 1 auto;
+  min-height: 132px;
+  max-height: calc(var(--view) * .37 - var(--ft));
+  position: relative;
+}
+.pick-stage::before {
+  content: '';
+  position: absolute;
+  inset: auto 20% -2% 20%;
+  height: 12%;
+  background: radial-gradient(ellipse, #180f0ade, transparent 70%);
+}
+.pick-stage img {
+  position: absolute;
+  inset: auto 0 0;
+  margin: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  transform-origin: 50% 97%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .pick-stage img { animation: pick-breathe 3.6s ease-in-out infinite; }
+}
+@keyframes pick-breathe {
+  50% { transform: scaleY(1.018) rotate(.6deg); }
+}
+.entry-pick[data-page=squad] .squad-row[role=group] {
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: clamp(6px, 2vw, 14px);
+  padding: 5px 0;
+  width: min(100%, max(294px, 55dvh));
+  align-self: center;
+}
+.entry-pick.field-panel button.squad-face { width: 100%; }
+.entry-pick .pick-details {
+  order: 1;
+  display: grid;
+  --detail-gap: clamp(4px, 1dvh, 12px);
+  gap: var(--detail-gap);
+  text-wrap: pretty;
+}
+.pick-details h3 {
+  margin: 0;
+  font: 700 clamp(1.5rem, 3.7dvh, 2.4rem)/1.1 'Woodland Alegreya', Georgia, serif;
+  color: var(--honey);
+}
+.pick-details h3 span { color: var(--cream); font-size: .75em; }
+.pick-details dl {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  margin: 0;
+  font-size: .88em;
+  color: var(--mist);
+}
+.pick-details dl div { display: flex; flex-direction: column-reverse; }
+.pick-details dd { margin: 0; color: var(--cream); font: bold 1.35em/1.1 DigitsSerif, Georgia, serif; }
+/* Reserve room for the longest skill pair so switching heroes keeps the
+   portrait targets still. Let enlarged text grow beyond this space. */
+.pick-skills {
+  display: grid;
+  align-content: center;
+  gap: var(--detail-gap);
+  min-height: calc(5lh + var(--detail-gap));
+  text-align: left;
+}
+@media (max-width: 430px) {
+  .pick-skills { min-height: calc(6lh + var(--detail-gap)); }
+}
+.pick-details strong { color: var(--honey); }
+.entry-pick.field-panel .squad-note {
+  order: 2;
+  min-height: 0;
+  font-size: .91em;
+}
+.entry-pick .squad-actions {
+  order: 3;
+  grid-template-columns: 1fr;
+  width: min(100%, 360px);
+  align-self: center;
+  margin-bottom: max(4px, 3dvh - var(--fb));
+}
+.entry.entry-pick .squad-actions button.squad-gold {
+  background: var(--honey);
+  border: none;
+  box-shadow: none;
+  min-height: clamp(46px, 6.6dvh, 62px);
+  font: 800 1.2rem/1.2 'Woodland Nunito', Arial, sans-serif;
+}
+@media (max-aspect-ratio: 4/5) {
+  .game-application:has(.entry-pick)::before { background-image: url(./woodland/hero-clearing-mobile.webp); }
 }
