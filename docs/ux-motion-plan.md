@@ -1,0 +1,11 @@
+# Feedback and transitions in the first run
+
+Baseline 93e1131d. A player on a phone should see what changed after spending coins, finishing a fight or moving to a new location. The coordinator owns integration and this document. Three independent sessions own the following changes and their focused regression checks.
+
+| Task | Scope and acceptance | Status |
+| --- | --- | --- |
+| MOTION-1 | Workshop purchase and placement. Keep the first cell at a stable Y through selection, purchase and placement (baseline 112 → 134 → 112 at 375×667). Briefly highlight confirmed spend, reserve destination and changed bonus. No false confirmation on failure or repeat on unrelated renders. Keep drag and tap usable. | In progress |
+| MOTION-2 | Round rewards. Reveal medals and fill progress once per result. Summary, collapse and reopen preserve final values. The next result gets a fresh reveal. Rotate disclosure chevrons where applicable. Keep actual awards unchanged. | In progress |
+| MOTION-3 | Hero selection, first workshop and meadow ↔ arena entrance. Keep the chosen hero visible while starting, remove the old mushroom interstitial and handle failure. Switch portraits or chibis without flashing an unloaded image. Try a short 160–220 ms scene fade. Retain navigation, back and focus. | In progress |
+
+Use existing transitions and assets. Respect reduced motion, keep state immediate, avoid extra timers blocking input and preserve RU and EN. No new continuous decoration on auth or battle. Verify at phone size, including a narrow screen, and check interruption, keyboard and reduced motion. Review combined changes, run regression tests and build before handoff.
