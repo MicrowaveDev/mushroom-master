@@ -32,7 +32,7 @@ One transparent 512×256 sheet. Four rows of eight 64×64 cells. Zero-based rows
 
 For a four-pose side study ask for those four walk beats in order, with the same camera and scale. Shorten the stride if the torso or legs lengthen. Check feet and knees independently of prop sway. A study does not authorize a full sheet.
 
-The player selects the row by facing and switches between idle and walk. Turning, stopping, arrival, camera movement and reduced motion require no extra cells. Preview the actual loops at 600 ms per idle frame and 150 ms per walking frame. Verify every direction on the field before accepting a complete sheet.
+The player selects the row by facing and switches between idle and walk. Turning, stopping, arrival, camera movement and reduced motion require no extra cells. The reference viewer uses 600 ms per idle frame and 150 ms per walking frame for inspection. In the field, Thalla keeps the 600 ms idle. Her walk advances one slot per six source pixels of travel relative to a 56 px visible figure. Sum each clipped segment in projected ground units, then divide by the sprite scale. Retain the fraction across turns. Camera motion, resize and reduced-motion travel add no phase. A stop returns to idle. At low frame rates a tick may cross several slots. Keep the travelled distance and the original arrival time. Verify every direction on the field before accepting a complete sheet.
 
 ### Six-phase left profile · study only
 
@@ -51,7 +51,7 @@ Use one 3×2 walk-only study. Keep the left hand attached to the lantern at the 
 
 ### Right-facing stride study · local only
 
-Compare planted-foot positions in screen pixels under actual camera zoom, including the wrap from slot 7 to 2. At 240 world units/s, six equal frames move the ground 216 units over 900 ms. The two experimental strips cover 144 units. Each inserted passing pose splits one 150 ms interval. Use [75, 75, 150] twice for Thalla `bc4edf8e` and [150, 75, 75] twice for Lomie `3d3fd14d`, in milliseconds. These timings apply only to the named studies. Keep the approved sheet cadence. Check silhouette at 76/80/92 CSS px and clipping at both field edges with responsive zoom, including 320×568.
+Compare planted-foot positions in screen pixels under actual camera zoom, including the wrap from slot 7 to 2. In the original fixed-time study at 240 world units/s, six equal frames move the ground 216 units over 900 ms. The two experimental strips cover 144 units. Each inserted passing pose splits one 150 ms interval. Use [75, 75, 150] twice for Thalla `bc4edf8e` and [150, 75, 75] twice for Lomie `3d3fd14d`, in milliseconds. These timings apply only to the named studies. Keep the approved sheet cadence. Check silhouette at 76/80/92 CSS px and clipping at both field edges with responsive zoom, including 320×568.
 
 At desktop zoom the 600 ms study still slides. Compare a phase driven by screen distance against the fixed interval before producing other views. At 1440×900, the measured cycle length in CSS px was 67.5 × visible height / 116 for Thalla and 73 × visible height / 116 for Lomie. The shortest poses can disappear at 30 Hz. Record skipped poses, total travel time and stance on arrival. Do not slow the player or silently change the live timing contract to make a study pass.
 

@@ -528,7 +528,7 @@ The home screen is a walkable in-game field hub (see [`docs/home-field-ingame-pl
 
 - **15-F.** Label Journey as coming soon in both languages. Tapping the Journey entrance opens the **under-construction modal** with the `homeJourneyUnderConstruction` localized message. No backend call fires. Telegram BackButton closes the modal. Journey requires a fresh backdrop press to dismiss. Keep a direct return to the opener.
 
-- **15-G.** Walking the chibi into the Arena hotspot AABB declared in `home-field-map.json` surfaces the **same Arena CTA** as tapping the DOM button (idempotent activation through both paths).
+- **15-G.** Walking the chibi into the Arena hotspot AABB declared in `home-field-map.json` surfaces the **same Arena CTA** as tapping the DOM button (idempotent activation through both paths). In the field, advance Thalla’s walking cycle by the projected ground distance actually covered relative to her rendered size, including bends within an update. Preserve phase through turns. Camera movement and resizing alone must not advance the cycle. Keep the route, arrival timing and reduced-motion behaviour unchanged.
 
 - **15-H.** The chibi cannot pass through any **collision AABB** declared in `home-field-map.json`. On a stop-on-collision event the chibi's `target` is cleared and `facing` updates to the closest cardinal direction.
 
