@@ -25,6 +25,7 @@ const t = {
   achievementsEarned: 'Achievements earned',
   seasonLevel: 'Season level',
   seasonPoints: 'points',
+  recapPoints: { one: 'point', other: 'points' },
   seasonPointsToNext: 'points to',
   seasonMaxLevel: 'Season peak',
   seasonPeakRank: 'Peak rank',
@@ -121,13 +122,9 @@ test('run complete recap uses final result stats and last battle details', () =>
   assert.equal(vm.livesRemaining, 0);
   assert.equal(vm.hasBonus, true);
   assert.equal(vm.lastRoundOutcomeLabel, 'Defeat');
-  assert.equal(vm.lastRoundRewardText, '+1 Spore');
+  assert.deepEqual(vm.lastRound.rewards, { spore: 1, mycelium: 0 });
   assert.deepEqual(vm.runTotals, { spore: 28, mycelium: 53 });
-  assert.equal(vm.runEarnedText, '+28 Spore · +53 Mycelium');
-  assert.deepEqual(vm.roundTimeline.map((round) => round.icon), ['🏆', '💔', '🏆', '💔', '💔', '💔']);
   assert.equal(vm.summary.title, 'Defeat');
-  assert.deepEqual(vm.summary.timeline.map((round) => round.tone), ['win', 'loss', 'win', 'loss', 'loss', 'loss']);
-  assert.equal(vm.summary.earnings.value, '+28 Spore · +53 Mycelium');
   assert.equal(vm.summary.season.id, 'bronze');
   assert.ok(vm.earnedAchievements.some((achievement) => achievement.id === 'thalla_spore_echo'));
   assert.ok(vm.earnedAchievements.some((achievement) => achievement.id === 'season_bronze_spore' && achievement.type === 'season'));
@@ -272,7 +269,7 @@ test('run complete recap handles max-round clears and challenge bonus maps', () 
   assert.equal(vm.seasonSummary.id, 'bronze');
   assert.deepEqual(vm.bonus, { spore: 40, mycelium: 15 });
   assert.equal(vm.lastRoundOutcomeLabel, 'Victory');
-  assert.equal(vm.lastRoundRewardText, '+3 Spore / +2 Mycelium');
+  assert.deepEqual(vm.lastRound.rewards, { spore: 3, mycelium: 2 });
   assert.ok(vm.earnedAchievements.some((achievement) => achievement.id === 'season_bronze_spore'));
   assert.ok(vm.earnedAchievements.some((achievement) => achievement.id === 'perfect_circle'));
 });
@@ -310,7 +307,9 @@ test('run complete recap prefers persisted season and achievement unlocks', () =
   assert.equal(vm.seasonSummary.runPoints, 15);
   assert.equal(vm.seasonSummary.totalPoints, 145);
   assert.equal(vm.seasonSummary.leveledUp, true);
-  assert.equal(vm.seasonBreakdownText, 'Wins +14 / Losses -2 / Full clear +3');
+  assert.equal(vm.seasonBreakdown.winsPoints, 14);
+  assert.equal(vm.seasonBreakdown.lossesPenalty, -2);
+  assert.equal(vm.seasonBreakdown.clearBonus, 3);
   assert.deepEqual(vm.earnedAchievements.map((achievement) => achievement.id), ['season_diamond_node', 'perfect_circle']);
 });
 

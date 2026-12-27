@@ -1,6 +1,6 @@
 # Mushroom Battles · Home Field playable launch plan
 
-**Client integration update.** [RELEASE](arena-plan.md#release--действующая-очередь) tracks six approved defaults in the ordinary build behind the disabled server switch. References below to Thalla alone describe closed B3. Device checks and the public rollout decision remain separate.
+**Client integration update.** [RELEASE](arena-plan.md#release--действующая-очередь) tracks six approved defaults in the ordinary build behind the disabled server switch. References below to Thalla alone describe closed B3. The owner moved removal of Classic ahead of device checks. Historical rollout steps below are superseded by §15-L and the release checks. Public rollout remains a separate decision.
 
 ## Source of truth
 
@@ -68,8 +68,8 @@ Rough effort for one hero is 10–18 working days across prototype (1–2), comp
 
 Before implementation read [game requirements §15](game-requirements.md#15-home-field-hub) and [design requirements §11](design-requirements.md#11-home-field-chibi-requirements). They govern behavior and art. Prefix tests with the relevant requirement ID, for example `[Req 15-B]`.
 
-1. **Eligibility and recovery (15-A, E, L)** — the enabled flag is global. Pilot only in a closed environment, with production disabled. Before import check forced fallback first, then enabled, supported renderer and selected hero approval. An unapproved selected hero uses classic Home during the pilot. With no selection show the hub with locked Arena and a picker action. Recheck on roster changes. Verify both eligible and ineligible accounts and rollback after fresh bootstrap.
-   - On schema, atlas, critical art (hero, base grass or gate), renderer failure after Canvas fallback, forced rollback or a 5-second startup timeout, discard late callbacks, destroy partial scenes and restore classic Home on the same route. Log `home_field_fallback` with the original reason taxonomy. Keep classic working through at least one release after general availability.
+1. **Eligibility and recovery (15-A, E, L)** — keep one Home interface. Before importing Phaser check the forced switch, enabled flag, renderer and current hero sheet. Without a supported look, keep static Home. With no selection, Arena opens the picker. Recheck after a roster change. Use a closed environment for device testing.
+   - On schema, atlas, critical art (hero, grass or gate), renderer failure after Canvas fallback, forced recovery or a 5-second startup timeout, discard late callbacks and destroy partial scenes. Retain the HUD and same run on the current route. Verify `home_field_fallback` reasons and retry without a new start. A disabled flag or unsupported look is a normal static state.
    - Skip failed decorative assets and log `home_field_asset_failed` with ID and path. Test missing decoration separately from missing gate.
 2. **Run safety (15-C–H, K, M–N)** — freeze the hero ID for an interaction. Cancel on hero change. Resolve the selected hero's active run again at entry. Restore it to `state.gameRun` before resume or emit `start-run` with `solo` when eligible. Drop duplicate taps, keypresses and simultaneous collision events while starting. Test rejection and retry. On collision clear target and face the closest cardinal direction.
    - **Unlimited starts** — §1-H and §15-D permit start and resume regardless of prior starts. Verify both Arena actions and friend challenges without a quota indicator.

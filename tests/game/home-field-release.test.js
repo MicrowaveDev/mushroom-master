@@ -12,7 +12,7 @@ import registry from '../../app/shared/home-field/home-field-assets.json' with {
 import reviews from '../../docs/home-field-asset-review.json' with { type: 'json' };
 import { encodeDeterministicPng } from '../../app/scripts/lib/bitmap-image-toolkit.js';
 import { releaseSheets } from '../../app/scripts/lib/home-field-release.js';
-import { fieldMode, presentation } from '../../web/src/home-field/eligibility.js';
+import { fieldMode } from '../../web/src/home-field/eligibility.js';
 import { arenaState } from '../../web/src/home-field/ui/arena.js';
 
 const ids = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
@@ -25,13 +25,13 @@ const bootstrap = {
 test('[Req 15-A/L] ordinary build at 0/6 opens only without a selection and respects rollback', () => {
   const sheets = releaseSheets([], [], repoRoot);
   assert.deepEqual(sheets, []);
-  assert.equal(presentation({ sessionKey: 'test', bootstrapReady: true, bootstrap }).immersive, true);
+  assert.equal(fieldMode(bootstrap), 'field');
   assert.equal(arenaState(bootstrap).label, 'homeArenaPickMushroom');
   for (const activeCharacterId of [...ids, 'corven', 'unknown', ['thalla'], '']) {
-    assert.equal(fieldMode({ ...bootstrap, activeCharacterId }), 'classic');
+    assert.equal(fieldMode({ ...bootstrap, activeCharacterId }), 'static');
   }
   for (const patch of [{ enabled: false }, { renderer: 'unknown' }]) {
-    assert.equal(fieldMode({ ...bootstrap, homeField: { ...homeField, ...patch } }), 'classic');
+    assert.equal(fieldMode({ ...bootstrap, homeField: { ...homeField, ...patch } }), 'static');
   }
   assert.equal(fieldMode({ ...bootstrap, homeField: { enabled: false, forceFallback: true } }), 'forced');
 });
@@ -118,15 +118,15 @@ async function productionModule(name) {
 test('[Req 15-A] a production bundle matches hero and equipped portrait without inheriting pilot access', async () => {
   const production = await productionModule('eligibility');
   const overrides = { playground: true, pilot: true };
-  assert.equal(production.fieldMode({ ...bootstrap, homeField: { ...homeField, enabled: false } }, overrides), 'classic');
-  assert.equal(production.fieldMode({ ...bootstrap, activeCharacterId: 'thalla' }, overrides), 'classic');
+  assert.equal(production.fieldMode({ ...bootstrap, homeField: { ...homeField, enabled: false } }, overrides), 'static');
+  assert.equal(production.fieldMode({ ...bootstrap, activeCharacterId: 'thalla' }, overrides), 'static');
   const selected = { ...bootstrap, activeCharacterId: 'kirt' };
   assert.equal(production.fieldMode(selected), 'field');
   assert.equal(production.fieldSheet(selected).key, 'field-kirt-default');
   for (const patch of [{ activeCharacterId: 'thalla' }, { activeMushroomId: 'thalla' }, { characters: [] },
     { progression: {} }, { progression: { kirt: { characterId: 'thalla', activePortrait: 'default' } } }, { progression: { kirt: { activePortrait: 'alt' } } },
     { progression: { kirt: { activePortrait: 'default', portraitId: 'alt' } } }]) {
-    assert.equal(production.fieldMode({ ...selected, ...patch }), 'classic');
+    assert.equal(production.fieldMode({ ...selected, ...patch }), 'static');
   }
 });
 
@@ -141,12 +141,12 @@ test('[Req 15-A/L] Squad warns before equipping alt and clears the warning on re
   const render = skin => renderToString(createSSRApp({
     ...FieldSquad, data() { return { ...FieldSquad.data.call(this), skin }; }
   }, { state, page: { name: 'skins' }, t: {} }));
-  assert.match(await render('alt'), /откроется Классика[\s\S]*data-testid="skin-equip"/);
-  assert.doesNotMatch(await render('default'), /Классика/);
+  assert.match(await render('alt'), /поляна будет без анимации[\s\S]*data-testid="skin-equip"/);
+  assert.doesNotMatch(await render('default'), /Классика|поляна будет без анимации/);
   assert.equal(progress.activePortrait, 'default');
   state.lang = 'en';
-  assert.match(await render('alt'), /will open Classic/);
+  assert.match(await render('alt'), /meadow will be still/);
   progress.activePortrait = progress.portraitId = 'alt';
-  assert.doesNotMatch(await render('default'), /Classic/);
+  assert.doesNotMatch(await render('default'), /Classic|meadow will be still/);
   assert.equal(progress.activePortrait, 'alt');
 });

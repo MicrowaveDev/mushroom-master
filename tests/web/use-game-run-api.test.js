@@ -318,6 +318,8 @@ test('useGameRun applies shared game-run response patches', async () => {
     await gameRun.startNewGameRun('solo');
     await gameRun.signalReady();
     await gameRun.continueToNextRound();
+    state.screen = 'runComplete';
+    state.params = { gameRunId: 'run_done' };
     await gameRun.loadRunComplete('run_done', { routeOptions: { replace: true } });
   } finally {
     globalThis.fetch = previousFetch;
@@ -335,7 +337,7 @@ test('useGameRun applies shared game-run response patches', async () => {
   assert.deepEqual(navigation, [
     { screen: 'prep', extra: {}, options: { skipTransition: false } },
     { screen: 'prep', extra: undefined, options: undefined },
-    { screen: 'runComplete', extra: { gameRunId: 'run_done' }, options: { replace: true } }
+    { screen: 'runComplete', extra: { gameRunId: 'run_done' }, options: { replace: true, skipTransition: true } }
   ]);
   assert.deepEqual(calls.map((call) => `${call.init.method} ${call.url}`), [
     'POST /api/game-run/start',

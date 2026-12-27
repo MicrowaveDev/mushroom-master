@@ -2,13 +2,13 @@
  * Server-side config for the Home Field hub.
  *
  * Exposes the small block included in /api/bootstrap so the client knows whether to
- * mount the Phaser hub or fall back to the legacy dashboard, and so the renderer can
+ * mount Phaser or keep the same controls on static Home, and so the renderer can
  * cache-bust asset fetches via the assetVersion query string.
  *
  * Env vars:
- *   HOME_FIELD_ENABLED         "true" => hub enabled (default "false" for v1 rollout)
+ *   HOME_FIELD_ENABLED         "true" => interactive scene enabled (default "false")
  *   HOME_FIELD_RENDERER        "phaser" only valid value for v1 (default "phaser")
- *   HOME_FIELD_FORCE_FALLBACK  "true" => emergency kill switch; client renders legacy
+ *   HOME_FIELD_FORCE_FALLBACK  "true" => force static Home without disabling the game
  *
  * assetVersion is computed once at module load from sha1 of the two source JSONs.
  */

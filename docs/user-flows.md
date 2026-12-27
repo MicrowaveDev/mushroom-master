@@ -19,10 +19,10 @@ E2E tests must capture screenshots at the **mobile viewport** for each major scr
 
 | Screen | What to verify on desktop |
 |---|---|
-| `home` | Side columns are present: `.friends-panel` and `.leaderboard-panel` visible without scroll |
+| `home` | One full-width Home with Menu and Squad in reach. Check both gates when walking is available and the same Arena action when the scene cannot load. |
 | `home-field-preview` | Tile grid has 28 cells; Arena, Journey, and chibi are inside the stage and inside the mobile safe frame on mobile |
 | `prep` | Cohesive two-column workspace: backpack+inventory column and shop column are side-by-side with aligned column top edges (tutorial guidance reserves space above the shop); HUD is above both columns; Ready button visible without scroll |
-| `characters` | All roster cards visible in the grid without scroll |
+| `characters` | On first selection compare the preview with the six thumbnails and reach Back and Start run without horizontal scrolling. |
 | `auth` | All login buttons + language toggle visible without scroll (no button cut off below fold) |
 
 All other screens: mobile-only is sufficient — desktop shows the same content, just wider.
@@ -49,45 +49,26 @@ Steps marked `(not yet captured)` need e2e coverage added.
 
 Requirement IDs (e.g. `[Req 1-A]`) link to [game-requirements.md](./game-requirements.md).
 
-Last verified against code: 2026-04-13.
+The flows below describe the single client interface. Earlier captures document their original revisions. Browser checks do not establish device acceptance or a public release.
 
 ---
 
 ## Flow A: First Launch (New Player)
 
 ```
-H12 · Closed pilot and explicit local equivalent (#11)
-  [Req 3-A, 12-D, 15-L] The following overrides the Classic presentation below.
-  Start at / without flags in the closed build or /?field=1 in development.
-  Before bootstrap the static forest, painted house and catalog never start Phaser.
-  Telegram code replaces the welcome card. Cancel, Escape and browser or Telegram
-  Back restore sign-in. Failed login keeps the provider actions available for retry.
-  After bootstrap the normal field eligibility and Classic preference apply.
-  A new player sees three steps and six portraits. Choose a fighter opens a
-  preview with stats and six thumbnails. Back returns to the introduction.
-  Preview does not save. Start run confirms once and immediately starts solo.
-  Thalla enters the workshop with a bag, two preset items and purchase guidance.
-  Other fighters show a Classic warning before confirmation. Returning players
-  resume their own progress. A later switch never auto-starts another run.
-  Test: PLAYWRIGHT_SPEC=home-field-entry.spec.js npm run game:test:e2e
-  Captures: .agent/tasks/home-field-h12/raw/pilot/closed-pilot-{auth,intro,pick}-{375,390,1440}-{ru,en}.png
-  Recovery and tutorial: .agent/tasks/home-field-h12/raw/entry/
-
+[Req 3-A, 12-D, 15-L] Open / with no query flags. Until bootstrap verifies
+the session, keep private progress hidden and do not initialize Phaser.
+Use the same introduction and fighter selection with or without a canvas.
+E2E: home-field-entry.spec.js, session-recovery.spec.js
 Step 1: Auth Screen
   Screen: auth → AuthScreen.js
   Screenshot: screenshots/01-auth-gate.png, screenshots/01-auth-gate-desktop.png
   E2E: screenshots.spec.js — auth gate screenshot + `assertImagesLoaded`
   Above the fold (mobile):
-    - Navbar title "Мицелиум: автобаттлер"
-    - Hero heading "Арена грибов ждёт"
-    - 3 overlapping character portraits
-    - Tagline + feature list (3 bullets)
-    - First login button partially visible
-  Desktop note: All login buttons + language toggle visible without scroll
+    - Welcome, language switch and sign-in actions against a static forest
+    - Telegram code replaces the welcome card. Cancel, Escape, browser Back
+      or Telegram Back restores sign-in. A failed login allows another attempt.
   Sees:
-    - Navbar title "Мицелиум: автобаттлер"
-    - Hero heading "Арена грибов ждёт" / "The mushroom arena awaits"
-    - Language toggle (RU / EN)
     - Telegram login; official Google login when configured in a regular browser
     - Google login hidden inside Telegram and when disabled
     - Browser code / dev login only in development
@@ -108,32 +89,23 @@ Step 2: Onboarding
   E2E: coverage-gaps.spec.js — onboarding flow + dual-viewport screenshots
   Condition: No activeMushroomId in bootstrap
   Above the fold (mobile):
-    - Walkthrough heading + first step description
-    - Mushroom roster preview (2-3 portraits)
-  Sees:
-    - 3-step walkthrough (pick mushroom → build loadout → battle)
-    - Mushroom roster preview
+    - Three steps covering fighter choice, loadout and battle
+    - Roster preview and the action to choose a fighter
   Action: Click continue
   Expected: Navigate to characters screen
 
 Step 3: Character Select
-  Screen: characters → CharactersScreen.js
-  Screenshot: screenshots/03-characters.png, screenshots/03-characters-desktop.png
-  Above the fold (mobile):
-    - First 2 mushroom cards in 2-column grid (portrait, name, style tag, stats)
-  Desktop note: All roster cards visible in wider grid without scroll
-  Sees:
-    - One card per mushroom in the roster (portrait, name, style tag, HP/ATK/SPD stats)
-  Action: Click a mushroom card (e.g. Thalla)
-  Expected:
-    - [Req 3-A] selectActiveMushroom seeds the 2-item starter preset
-    - **First-pick branch (no prior activeMushroomId):** auto-start a solo
-      game run and navigate directly to Flow B Step 2 (prep round 1).
-      Rationale: a brand-new player should not have to discover "Start Game"
-      on the home screen — picking their first mushroom IS starting the game.
-    - **Re-pick branch (existing player switching mushroom):** navigate to
-      home screen so the player can resume / start a run intentionally. Does
-      NOT auto-start a run (that would clobber an existing active run).
+  Screen: characters → FirstPick.js → FieldSquad.js on first selection
+  Preview a fighter's portrait, name, role and stats. Switch among six
+  thumbnails without saving. Back returns to the introduction.
+  Confirm Start run once. [Req 3-A] The first selection seeds two starter
+  items and starts a solo run in the Workshop (Flow B Step 2).
+  An empty or unavailable roster offers retry. Do not start a run from a
+  failed save or an unconfirmed preview.
+  Returning players open Squad from the Home portrait. Selecting another
+  fighter preserves the previous fighter's progress and stays on Home.
+  Back from a direct roster link returns a player with a selection to Home.
+  A later switch never automatically starts a run.
 ```
 
 ---
@@ -141,11 +113,11 @@ Step 3: Character Select
 ## Flow B: Solo Game Run (Main Loop)
 
 ```
-H23 · Current closed pilot (#11)
-  Use authenticated /home without query flags. The historical development
-  checkpoints below describe their original revisions. Follow Step 1 for
-  today's HUD and menu. Verify the integrated journey in ui-h23/raw/gallery.html
-  under .agent/tasks and the registered home-field-start-recovery,
+Current Home and Workshop
+  Use authenticated /home without query flags. See Step 1 and Step 1a
+  for the two rendering states of the same Home. The development studies
+  below use isolated fixtures. Test normal entry, a lost start response,
+  navigation and tutorial recovery in home-field-entry, home-field-start-recovery,
   home-field-navigation and home-field-tutorial-pilot Playwright specs.
 
 Playable Home · Forest Edge paths (FIELD-3, local home-field-test)
@@ -201,7 +173,7 @@ Playable Home · local Glade simulation (BASE-10, isolated home-field-test)
   Lose the purchase response and the first check. Leave with Back. Arena remains reachable.
   Return through Shop → Glade → Review purchase, even after switching languages. Check purchase
   reads the plot without another charge. A slow check can be dismissed. Check again on return.
-  Switching to Classic and reopening the field in the same session also preserves the pending check.
+  Returning to the plot in the same session preserves the pending check.
   Only after confirmed absence can the player explicitly buy again at the displayed price if affordable.
   Ignore late responses from the previous session. If another tab takes the cell or places the bench,
   show the current plot and the bench in stock or at its confirmed location. Never move it automatically.
@@ -294,8 +266,8 @@ Playable Home G4 · first movement
 
 Playable Home G2 (supersedes the earlier card layout)
   Entry: authenticated /home?field=1 on Vite dev or isolated Playwright.
-  [Req 15-B/J] Canvas edge to edge. Safe menu, RU/EN, profile and balances above,
-  both labeled gates and hero in the meadow, Stats, Arena and Classic below as overlays.
+  [Req 15-B/J] Edge-to-edge canvas. Notifications and Menu sit at the top.
+  Both labeled gates and the hero share the meadow. Squad, balances and Arena occupy the bottom dock.
   Resize, rotate, change insets and locale. Keep the canvas and position, check no scroll,
   ground coverage, walk depth, sprite bounds, gate hit areas and projected clicks.
   Test: PLAYWRIGHT_SPEC=home-field-camera.spec.js npm run game:test:e2e
@@ -304,10 +276,10 @@ Playable Home G2 (supersedes the earlier card layout)
 
 Development checkpoint A2 (separate from the pilot below)
   Entry: authenticated /home?field=1 on Vite dev or the isolated Playwright test build.
-  [Req 15-B] One resizing Phaser canvas, both localized gates and a red mushroom development marker.
-  [Req 15-L] Use classic start unmounts the scene. Open meadow remounts it.
-  Background pauses updates. Leaving while the lazy import is pending cancels mounting.
-  Classic /home, public /home-field-preview and unauthenticated entry load no Phaser chunk.
+  [Req 15-B/L] One resizing Phaser canvas and two localized gates.
+  Backgrounding pauses updates. Leaving while an import is pending cancels
+  mounting. A static Home, public /home-field-preview and unauthenticated
+  entry do not need a Phaser canvas. See Step 1a for retry.
   Test: PLAYWRIGHT_SPEC=home-field-lifecycle.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-a2/raw/screenshots/lifecycle-{mobile,desktop}.png
 
@@ -325,9 +297,9 @@ Development checkpoint D (same entry, simulated Arena in controls spec)
   button over the lower edge uses the same selected-hero decision. The controls spec
   in Playwright injects deferred start/resume mocks and tests retry.
   [Req 15-D/E] Both actions can start and resume after ten starts. Keep the fighter picker when there is no selection.
-  Missing selection at the Arena opens the classic roster. See Flow A for first login.
-  [Req 15-F/J/M] Stats expands above the action buttons. Journey opens a localized dialog.
-  Escape or Telegram Back closes the dialog first, then Stats. RU/EN preserves position.
+  With no selection, Arena opens Squad. See Flow A for first login.
+  [Req 15-F/J/M] Journal → Overview shows stats. Journey opens a localized
+  dialog. Escape or Telegram Back unwinds one level. RU/EN preserves position.
   Test: PLAYWRIGHT_SPEC=home-field-controls.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-d/raw/screenshots/{hud,stats,journey}-{mobile,desktop}.png
   E1 interface: .agent/tasks/home-field-d/handoff.md
@@ -336,7 +308,7 @@ Development checkpoint E2a-dev (same authenticated entry as E1)
   [Req 15-A/G/I] Select Thalla. Check the lantern, idle and walk, reverse and stop.
   On the same screen, walking down, up and diagonally covers the same visible distance per second as walking sideways. A stalled frame advances at most 50 ms.
   Either reduced-motion preference freezes the sprite and skips travel animation.
-  Since H2, switching to another hero stays in Classic even in the playground. Draft gait remains open in #12.
+  Changing fighters rechecks sheet availability and preserves the selected fighter's game.
   Test: PLAYWRIGHT_SPEC=home-field-thalla.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e2a-dev/raw/screenshots/{mobile,desktop}-{idle,walk,reverse,stop}.png
 
@@ -346,7 +318,7 @@ Development checkpoint E2a (same entry, isolated closed-pilot art exception)
   face down and wait for a blink. Shadows follow the feet. Either motion preference skips
   the introduction, ambient motion, ripple and transition and snaps to reachable positions.
   [Req 15-K/L] Journey rustles after dismissal. Arena brightens on successful entry. Back from prep
-  returns to one meadow with a short arrival. Classic stops all effects.
+  returns to one meadow with a short arrival. Disposing the scene stops all effects.
   Test: PLAYWRIGHT_SPEC=home-field-effects.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e2a/raw/screenshots/{mobile,desktop}-*.png
 
@@ -359,38 +331,35 @@ Development checkpoint E1 (real runs)
   backdrop gesture, close or Back dismisses a blocked entrance.
   [Req 15-N] Abandon in prep, confirm, then choose Home on the summary.
   Check the refreshed balances, spawn and restored start action.
-  [Req 15-F/G] Switching via Classic cancels the walk. Journey and public preview never start runs.
+  [Req 15-F/G] Switching via Squad cancels the walk. Journey and public preview never start runs.
   Test: PLAYWRIGHT_SPEC=home-field-playable.spec.js npm run game:test:e2e
   Screenshots: .agent/tasks/home-field-e1/raw/screenshots/{mobile,desktop}-{clean,walk,resume,return}.png
 
 Closed pilot E2b (authenticated /home, issue #11)
   Build with npm run game:build -- --mode closed-pilot. Serve tmp/closed-pilot/dist only in isolation.
   [Req 15-A/E] With HOME_FIELD_ENABLED=true and renderer phaser, Thalla B opens the field.
-  No selection opens a locked Arena with a picker. Other heroes stay on Classic.
-  Switch via Classic to recheck eligibility. The query alone cannot enable the pilot.
-  [Req 15-L] HOME_FIELD_FORCE_FALLBACK=true wins on fresh bootstrap before import.
-  Missing critical art, bad schema, failed renderer or five-second startup timeout
-  restore Classic on /home. A missing prop is skipped. Ordinary builds exclude the playable scene.
+  Without a selection Arena offers the picker. In this build other heroes
+  use static Home. Switch via Squad to check access again. A query alone
+  cannot enable the closed build. Ordinary builds use the registered roster.
+  [Req 15-L] Test renderer recovery as described in Step 1a.
   Test: PLAYWRIGHT_SPEC=home-field-recovery.spec.js npm run game:test:e2e
-  Screenshots: .agent/tasks/home-field-e2b/raw/screenshots/{mobile,desktop}-{field,classic}.png
   For repeat runs preserving evidence, use .agent/tasks/home-field-e2b/isolated.sh via bash.
 
 H2 · Field windows (#11)
-  In the closed pilot use /home with the server enabled. In local development opt in at
-  /home?field=1 after sign-in. Ordinary builds always use Classic.
+  Open authenticated /home with the scene enabled and again with static Home.
   [Req 15-B/J/M] Menu → Journal → Overview shows the current player and statistics.
   Open Journey. Back restores focus to Journey. Switch to Awards, expand a group
   and scroll. Switch to Overview and back to Awards. Preserve the scroll position.
   Browser Back, Telegram Back, Escape, the single header action and backdrop unwind
   one level each. A reload returns to Home. Direct /profile remains standalone.
   [Req 15-G/K/L] Cancel pending paths on entry and freeze the field until final dismissal.
-  Classic tears down the scene. Reopen is available only for an eligible roster.
+  In static mode open and dismiss the same windows without mounting a scene.
   Test: PLAYWRIGHT_SPEC=home-field-windows.spec.js npm run game:test:e2e
   Local captures: .agent/tasks/home-field-h2/raw/windows/
   Contract and isolated reruns: .agent/tasks/home-field-h2/handoff.md
 
 H3 · Field navigation (#11)
-  [Req 15-B/J/M] On the eligible field, tap the portrait for Squad or the balances
+  [Req 15-B/J/M] On Home, tap the portrait for Squad or the balances
   for Wallet. Menu opens Journal (see Flow E), Friends, Leaderboard,
   Shop, Library, Recipes and Settings. Open Notifications next to Menu.
   Change RU/EN without leaving Home. On a visible meadow the bell indicates
@@ -403,13 +372,13 @@ H3 · Field navigation (#11)
   invitation before allowing a repeat acceptance.
   Open a library entry or recipe. Back restores its list, then the menu, then
   the same field. Keep the hero still, return focus and preserve the active game.
-  Classic uses localized roles and offers Resume even before the first battle. Reopen the field and resume the same run.
+  Resume an existing game even before the first battle. Confirm its run ID is unchanged.
   Test: PLAYWRIGHT_SPEC=home-field-navigation.spec.js npm run game:test:e2e
   Captures: .agent/tasks/home-field-h3/raw/navigation/{390,1440}-{ru,en}-*.png
   Isolation and pilot checks: .agent/tasks/home-field-h3/handoff.md
 
 H7 · Book (#11)
-  [Req 11-E/F, 15-B/J/K] From the eligible field choose Menu → Library or
+  [Req 11-E/F, 15-B/J/K] From Home choose Menu → Library or
   Recipes. In preparation use the Recipes shortcut. Switch between both
   indexes, search by title or ingredient and narrow the category. Check the full
   category name and count at 375 px, including Персонажи · 6. Only All
@@ -432,10 +401,10 @@ H7 · Book (#11)
   Captures and H9 rerun: .agent/tasks/home-field-h7/handoff.md
 
 H3a · Woodland glass (#11)
-  [Req 15-B/J/M] In a closed pilot open /home with Thalla. The HUD shows a cropped
+  [Req 15-B/J/M] Open /home with Thalla. The HUD shows a cropped
   portrait, two balances, Menu and the Arena action. Open Menu by touch, then
   keyboard. Tab through Journal, Friends, Leaderboard, Shop, Library,
-  Recipes, Settings, RU, EN, Classic and Close. Escape returns to Menu on the HUD.
+  Recipes, Settings, RU, EN and Close. Escape returns to Menu on the HUD.
   Notifications opens next to Menu on the meadow.
   Test: PLAYWRIGHT_SPEC=home-field-navigation.spec.js npm run game:test:e2e
   Captures and glass tokens: .agent/tasks/home-field-h3a/handoff.md
@@ -446,16 +415,17 @@ H4 · Squad and skins (#11)
   Skins opens inside the same window. Only unlocked skins can be equipped, and
   equipping a skin does not select its fighter. Back cancels an unconfirmed
   preview one level at a time. Done returns unchanged. Select confirms a switch
-  after the Classic warning. Wait for the save, retry failures in Squad and
+  in Squad. Wait for the save, retry failures in Squad and
   preserve the original fighter on failure. Open a purchasable skin in Shop
   with the same fighter and selection. Back restores the preview.
-  Choosing Thalla again restores access to her own
-  game. An existing player never starts another game by changing fighters.
+  A fighter or equipped skin without an eligible field sheet uses static Home.
+  Its portrait, progress and Arena action remain available. Selecting Thalla
+  again restores her own game. No switch starts a new game.
   Test: PLAYWRIGHT_SPEC=home-field-squad.spec.js npm run game:test:e2e
   Captures: .agent/tasks/home-field-h4/raw/frames/ and raw/pilot/390-thalla.png
 
 H8 · Wallet and permanent skins (#11)
-  [Req 4-X/Y/Z, 14-F, 15-J] On the pilot meadow, tap either balance.
+  [Req 4-X/Y/Z, 14-F, 15-J] On Home, tap either balance.
   Mycelium is fighter progress. Spore stays in the profile across runs.
   The item shop accepts only run coins. Choose a payment method and bundle
   to review the provider, amount and price. Back cancels before confirmation.
@@ -485,30 +455,33 @@ H18.4 · Results frames (#11)
   window-frames.test.js and .agent/tasks/home-field-h18-4/live.mjs
   Captures: .agent/tasks/home-field-h18-4/raw/gallery.html
 
-Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
-  Screen: home → HomeScreen.js → HomeField.js → mountField.js (Phaser canvas)
-  Plan: docs/home-field-ingame-plan.md
+Step 1: Home
+  Screen: home → HomeScreen.js → HomeField.js
+  [Req 15-A/L] Both rendering states share one HUD and the same run actions.
+  With the scene enabled, the Phaser renderer uses the selected fighter's
+  approved sheet. Check all six default fighters in the ordinary build.
+  The closed B3 build has its own Thalla sheet. See docs/arena-plan.md.
   Playable controls: docs/home-field-playable-plan.md (G3), home-field-controls.spec.js and home-field-camera.spec.js
   Local captures: .agent/tasks/home-field-g3/raw/screenshots/{390,1440}.png
   Layout preview: /home-field-preview → HomeFieldPreviewScreen.js
   Layout preview screenshot: screenshots/home-field-preview/home-field-preview-mobile.png, screenshots/home-field-preview/home-field-preview-desktop.png
   Layout preview E2E: home-field-preview.spec.js — asserts 7x4 tile composition, object-layer placement, mobile safe-frame containment, and non-overlap.
-  Above the fold (mobile, 390x844):
+  Above the fold with the renderer available (mobile, 390x844):
     - [Req 15-B] Walkable green field with selected mushroom chibi at lower-middle spawn
     - [Req 15-B] Arena entrance (top-right of field) with localized signpost text
     - [Req 15-B] Journey entrance (top-left of field) marked as under construction
     - Bottom panel with Squad (fighter and level), Wallet (balances) and the Arena button without a daily quota.
     - Top right holds Notifications and Menu. Return focus to the visible bell when Notifications closes.
-    - Menu shows Journal, Friends, Leaderboard, Shop, Library and Recipes, with Settings, language and Classic below. Journal → Overview shows statistics and run status.
-    - A selected fighter sees movement guidance until the first move. Tap the pearl below Thalla. Keep the gate captions separate at 125% and omit the first-pick prompt.
+    - Menu offers Journal, Friends, Leaderboard, Shop, Library, Recipes, Settings and language. Journal → Overview shows statistics and run status.
+    - A selected fighter sees movement guidance until the first move. Keep gate captions separate at 125% text size.
   Sees:
     - [Req 15-A] Selected mushroom chibi at spawn (idle animation)
     - [Req 15-B] Both Arena and Journey entrances visible inside mobile safe frame
-    - Arena entrance art reflects state:
+    - The Arena action follows the selected fighter:
       - active run exists → Arena CTA reads "Continue Arena" / "Продолжить"
       - no active run → "Enter Arena" / "Войти на арену"
       - [Req 15-D] prior starts leave the gate available without a quota indicator
-      - [Req 15-E] no active mushroom → desaturated + "?" + "Choose a mushroom"
+      - [Req 15-E] no active mushroom → choose a fighter before starting
     - Journey entrance marked “Путешествие · Скоро” / “Journey · Soon”
     - History via Journal, friends and leaderboard via Menu
   Actions and outcomes:
@@ -520,42 +493,35 @@ Step 1: Home Field Hub (gated by HOME_FIELD_ENABLED)
     - Escape, browser Back or Telegram Back restores the previous view and focus. Tap the backdrop to dismiss.
     - [Req 15-J] Change language in the menu without replacing the scene or moving the hero.
   Expected:
-    - [Req 1-G] Only one active run allowed; Arena CTA toggles between start/resume
+    - [Req 1-G] Resume the selected fighter's existing run. Never start a duplicate.
     - [Req 1-H] Prior starts do not limit play
-    - [Req 15-C] startGameRun('solo') called on activation, navigates to prep screen
-    - [Req 15-N] After a run resolves, the user returns here, not the legacy dashboard
-  Fallback:
-    - [Req 15-L] If HOME_FIELD_FORCE_FALLBACK=true or hub assets fail to load, the legacy dashboard renders on the same route. The legacy composition is described under "Legacy home dashboard (fallback)" below.
+    - [Req 15-C] Starting solo opens round 1. Continuing restores the saved Workshop.
+    - [Req 15-N] Returning Home after the run refreshes progress and balances.
 
-Step 1a (fallback): Legacy Home Dashboard
-  Screen: home → HomeScreen.js (legacy path; rendered when HOME_FIELD_ENABLED=false or HOME_FIELD_FORCE_FALLBACK=true or [Req 15-L] hub init failed)
-  Above the fold (mobile):
-    - Active mushroom portrait + level
-    - "Начать Игру" / "Start Game" button (or "Продолжить игру" / resume if active run)
-    - Spore count
-    - First 1-2 game run history entries
-  Desktop note: Friends list + leaderboard also visible (side columns)
-  Sees:
-    - Active mushroom portrait + level
-    - "Начать Игру" / "Start Game" button
-    - Spore count
-    - Recent game run history (up to 5) — one row per run, not per battle [Req 1-A]
-      Each row: player mushroom portrait, run outcome (Победа / Поражение /
-      Прерван), record string ({wins}П · {losses}Пр · {rounds} р.), date.
-      Click → run summary screen, which lists per-round battles each linking
-      to its own replay (preserves [Req 13-B] battle-history accessibility).
-    - Friends list (up to 3) + challenge buttons
-    - Leaderboard (top 5)
-    - Skin picker opened from "Change skin" shows direct-buy swatches, roll-only
-      pack swatches, pack odds/guarantees/pity, duplicate counts for
-      duplicate-enabled packs, and a Burn action only when enough spare copies
-      can be exchanged.
-  Action: Click "Start Game"
-  Expected:
-    - [Req 1-G] Only one active run allowed; button disabled if run exists
-    - [Req 1-H] Prior starts do not limit play
-    - startNewGameRun('solo') called
-    - Navigate to prep screen
+Step 1a: Static Home and renderer recovery
+  [Req 15-L] Open /home with HOME_FIELD_ENABLED=false, a renderer other
+  than phaser, HOME_FIELD_FORCE_FALLBACK=true or an unsupported selection.
+  Keep the Home HUD over a static backdrop. Verify field-static, field-retry
+  and no canvas. No user preference is needed to enter or leave this state.
+  Repeat with an invalid map, a missing or corrupted required asset, an
+  unavailable renderer and a five-second startup timeout. A missing optional
+  prop alone may be skipped. Check home_field_fallback with the corresponding
+  reason forced, schema, atlas, webgl or timeout. Discard late scene callbacks.
+  Verify Menu, Notifications, Squad, Wallet and the primary Arena action
+  remain usable. Walking and plot editing require a working scene.
+  Try recovery. Respect current server restrictions and selected appearance.
+  A successful retry restores a single scene without starting a game.
+  A persistent restriction leaves the actions available on the same route.
+  Test with no run and with an active run. A new start sends one request.
+  Resume preserves the same ID, shop offers and backpack with zero starts.
+  Open Workshop, Arena and the recap in both states. Old replay links and
+  Journal must continue to work during renderer failure.
+  E2E: home-field-recovery.spec.js, home-field-lifecycle.spec.js,
+  home-field-controls.spec.js, home-field-port.spec.js
+
+  Shop checks in either state (H8):
+    - Direct purchases, pack odds, guarantees, pity and duplicate counts follow the enabled catalog.
+    - Only offer exchange when spare copies meet the configured threshold.
   Skin picker expected:
     - Default packs stop rolling when all unique skins are owned.
     - Duplicate-enabled packs can still roll owned skins as extra copies, and
@@ -569,12 +535,12 @@ Step 2: Prep Screen (Round N)
   Screen: prep → PrepScreen.js
   Screenshot: screenshots/run/solo-02-prep-round1.png and screenshots/run/solo-02-prep-round1-desktop.png (round 1), screenshots/run/solo-05-prep-round2.png (round 2)
   Condition: state.gameRun exists
-  Closed pilot [Req 2-A/F/H, 4-D/E/F/G/AA, 11-E/F, 15-K]:
+  Workshop [Req 2-A/F/H, 4-D/E/F/G/AA, 11-E/F, 15-K]:
     - From the meadow, enter Arena or resume the same run. The full-screen
       Workshop replaces the field, site header and navigation. No Phaser canvas
       remains. The Workshop and full-screen battle share the C2 cavern
       with its gate centered behind the panel. Entry and final results keep
-      the forest. Classic, unsupported heroes and rollback retain the regular prep.
+      the forest. The Workshop also opens from static Home.
     - The first row shows Workshop, run coins and Menu. Round, wins and lives
       occupy the second row. The menu opens Notifications, Friends, Settings
       and End run with a penalty. Before confirming, compare run points before and after
@@ -601,27 +567,21 @@ Step 2: Prep Screen (Round N)
       After reload, open the purchased item in Storage and choose Move
       (Переместить) or Auto place. Skip persists. Friends and battle playback
       never share the screen with a second tutorial popup.
-  Above the fold (Classic mobile):
-    - Round HUD: "Раунд N" / "Round N"
-    - Stats HUD: Coins C, Wins W, Lives L
-    - Container zone header
-    - Top portion of inventory grid (first 1-2 rows)
-  Below fold on Classic mobile (scroll required):
-    - Full inventory grid, shop items, Ready/Abandon buttons
+  Above the fold on mobile, check the header, board, Storage strip and bottom controls.
   Desktop note: HUD above a cohesive two-column workspace; backpack + inventory on the left and shop on the right with aligned column top edges (tutorial guidance reserves space above the shop); Ready button visible without scroll
   Sees:
     - Round HUD: "Раунд N" / "Round N"
     - Stats HUD: Coins C, Wins W, Lives L
-    - Season-rank stakes line: current run points and projected abandon result
+    - The abandonment confirmation shows the projected rank penalty.
     - [Req 2-A, 2-F] Unified grid, `BAG_COLUMNS = 6` wide — the base inventory occupies the top-left 3×3 (9 cells) and is always visible; the remaining cells are empty bag area (faint dashed borders, drop targets for bag chips). With no extra bags activated, at least 36 cells render.
     - [Req 3-A, 3-B] Round 1: 2 preset items at base-inventory (0,0) and (1,0)
     - Container zone (purchased but unplaced items)
     - [Req 4-D] Shop with 5 items + prices
     - [Req 4-G] Refresh button with cost label (1 or 2 coins)
-    - During item drag, a priced sale target replaces the Workshop title. In Classic it appears to the left of the run HUD.
-    - "Готов" / "Ready" button
-    - "Покинуть" / "Abandon" in Menu (direct button in Classic)
-  Action: Buy items from shop (click to Storage, or drag directly to Backpack), arrange on grid, click "Ready"
+    - During item drag, a priced sale target replaces the Workshop title.
+    - Start battle for solo or Ready for challenges
+    - End run in Menu
+  Action: Buy items, arrange them and start the battle.
   Expected:
     - [Req 4-AA] A shop drag shows art under the grabbed point and a coin debit label below the target cell right corner. A valid drop buys and places in one operation; rejected/canceled drops spend nothing. Holding the finger near a viewport edge scrolls the page during drag; release stops scrolling. Reload preserves the purchased placement.
     - [Req 4-E] Coins deducted per item price on buy
@@ -632,13 +592,16 @@ Step 2: Prep Screen (Round N)
     - Tapping an item or bag in Storage or Backpack selects its exact instance and opens a single-column context menu without mutation. Move keeps it selected for a destination cell; Rotate, Auto-place, Storage and permitted priced Sell are in the menu. Outside input and Escape dismiss it.
     - Pointer drag shows the artifact or bag artwork under the grabbed point, preserves the grabbed cell, previews the whole footprint, and persists a valid drop immediately. Invalid drops leave the original placement unchanged and explain the conflicting cells.
     - [Req 2-H] Drag a bag by an empty usable cell; an occupied cell grabs its item. Tap alone does not move a bag. The starter bag is fixed. A bag label provides an accessible selection fallback even when full. Successful moves put every whole item intersecting its old mask into Storage in one save; invalid drops, no-op drops and cancellation change nothing. Preview highlights affected items and shows their count before release.
-    - Idle has no action toolbar or items/bags switch. Selection opens a floating menu with consistent line icons and no Cancel button; it stays within the viewport without shifting the board. Drag hides the menu. Dragging into Storage returns an item; the sale target to the left of the compact HUD shows its refund before release. Escape or input outside the menu cancels selection.
+    - Selection opens a floating menu within the viewport. Dragging into Storage returns an item. The sale target shows its refund before release. Escape or outside input cancels selection.
     - A single item may span adjacent bags when every footprint cell is covered and empty.
     - Placement, rotation and removal persist across reload; failed saves roll back the client position. A stale loadout revision reloads the authoritative run and its Storage instead of overwriting another write. Existing persisted bag dimensions remain part of that revision, even when the rendered mask has a different physical orientation.
     - signalReady() called → POST /api/game-run/:id/ready
     - Navigate to replay screen (automatic)
 
-H10 · Closed pilot Arena (#11)
+Step 3: Battle replay
+  Screen: replay → ReplayScreen.js → Arena.js
+  [Req 6-I, 7-C] The server resolves combat. Solo ghosts use a character
+  preset and purchased items. Playback and seeking never change the result.
   [Req 12-B, 13-B–G] Ready or a missed challenge opens the full arena.
   Read round and step above the duel. With both battle sheets available,
   two rows show portraits, nicknames (hero names when absent), roles and
@@ -669,46 +632,12 @@ H10 · Closed pilot Arena (#11)
   E2E: home-field-arena.spec.js, home-field-journal.spec.js
   Captures: .agent/tasks/home-field-h10/raw/{pilot,arena}/
 
-Step 3: Battle Replay (Classic, auto-shown after ready)
-  Screen: replay → ReplayScreen.js
-  Screenshot: screenshots/run/solo-04-round-replay.png
-  Condition: Post-Ready lands directly on the replay screen. Navigated by
-  useGameRun.signalReady (solo) or useSSE.round_result handler (challenge).
-  This is the PRIMARY post-battle screen — the player sees the battle
-  play out, then a rewards card appears inline when the replay finishes.
-  There is NO intermediate round-result screen.
-  Above the fold (mobile):
-    - Battle stage (two fighter cards with portraits, names, HP bars)
-    - Speed controls (▶ ▶▶ ▶▶▶)
-  Below fold on mobile (scroll required):
-    - Combat event log entries
-    - Inline rewards card (appears when replay finishes, in-run only)
-    - Continue/Home button (appears after replay finishes)
-  Desktop note: Battle stage + rewards card + button visible without scroll
-  Sees (while replay plays):
-    - Two fighter cards (left = player, right = opponent)
-    - Each card: mushroom portrait, name, HP bar (current / max)
-    - Side-anchored combat feedback: acting portrait lunge, target hit/block/stun feedback, lore artifact effect labels, and damage/status labels on the affected portrait rather than detached center text.
-    - Active speech bubble is anchored inside the speaking fighter's portrait and reads as character speech, not a detached caption. It must not cover or crowd the configured face/head band or the name overlay; preferred placement is near the head with visible breathing room between the head and bubble tail. Above-head placement is allowed when that portrait has clear space above the character.
-    - [Req 7-C] Ghost opponent has its own character preset + bought items
-    - Replay speed controls (▶ ▶▶ ▶▶▶)
-    - Step-by-step combat log (scrollable, clickable entries)
-    - [Req 6-I] Combat fully server-resolved, replay is read-only
-  Sees (when replay finishes, in-run only — data-testid="replay-rewards"):
-    - Round outcome heading (Victory / Defeat) — pops in first
-    - [Req 9-A] Per-round reward breakdown (spore + mycelium) — fades up next, staggered
-    - [Req 10-A] Solo: rating delta from this round — last item in the stat row
-    - [Req 14-E] Rank progress block (data-testid="replay-rank") — appears
-      after the stats. Shows the active mushroom's tier badge, level number,
-      and a progress bar that animates from `progressBefore.current` toward
-      `progressAfter.current` (per [Req 14-E]).
-    - [Req 14-E] Level-up flash (data-testid="level-up-toast") when
-      `levelAfter > levelBefore`: bar fills to 100%, flashes "Level N!",
-      then resets and refills toward the new level's progress.
-    - [Req 14-E] Tier-change toast (data-testid="tier-change-toast") when
-      `progressBefore.tier !== progressAfter.tier` — shows the new tier badge.
-    - Running totals (wins, lives, coins) are intentionally NOT shown on
-      this card — they appear on the next prep HUD right after Continue.
+  When the current round ends, inspect the reward dialog (replay-rewards).
+    - [Req 9-A, 10-A] Outcome, spores, mycelium and solo rating change when present
+    - [Req 14-E] With progression data, replay-rank shows tier, level and
+      progress. Verify level-up-toast and tier-change-toast on promotion.
+    - Expand the battle summary and compare both fighters. Continue once.
+    - Wins, lives and coins appear on the next Workshop HUD.
   Sees (when abandoning from prep):
     - [Req 1-F] A confirmation dialog explains the season-rank penalty
     - Cancel closes the dialog and keeps the player on prep
@@ -722,15 +651,14 @@ Step 3: Battle Replay (Classic, auto-shown after ready)
       onReplayFinish (single label covers both mid-run and final-battle cases)
     - [Req 13-D] Standalone replay, including while preparing a different run (Flow E):
       button shows "Домой" / "Home", no rewards card, preserve the current offer
-    - Bubble-review evidence includes both a cast-wide screenshot and deterministic per-character screenshots for every portrait variant, with JSON sidecars. Reviewers should inspect the per-character crops when tuning portrait/bubble config.
-  Action: Click "Continue" or "Home"
+  Action: Use the available Continue or Home control
   Expected:
     - Mid-run: continueToNextRound() called → next round prep
     - [Req 11-E] If the completed round produced artifact fusions, the next prep entry shows the fusion reveal first and blocks prep edits until it completes.
     - Run ended: navigate to runComplete
     - Standalone: navigate back to home
 
-Closed pilot · H11 · Flow B and Flow C
+Round rewards · H11 · Flow B and Flow C
   On the last battle of the current run, the stopped arena stays behind a
   single reward dialog. Back, Escape and Telegram Back collapse it. Open the
   log, then use Show result to return. Battle Summary expands inside the
@@ -739,13 +667,18 @@ Closed pilot · H11 · Flow B and Flow C
   /run-complete/:gameRunId screen after the final round. Reload in the same
   tab can recover that final replay before Continue. Standalone history has
   no continuation or awards. Journal Back keeps its record and scroll.
-  The pilot recap leads with outcome, mycelium, spores and rank progress.
+Step 4: Run complete
+  Screen: runComplete → RunCompleteScreen.js
+  [Req 1-E/F, 9-B/E/F/G] Check completion at maximum losses or rounds and
+  confirmed abandonment. The recap leads with outcome, mycelium, spores
+  and rank progress. Check completion bonuses against the settled total.
   The upper corners follow the results panel in all three outcomes and when
   reading details (14-I). Mushroom Edge is the default. Bootstrap restores an
   eligible saved profile choice across fighters and devices. On failure show
   Mushroom Edge then plain trim. Keep the controls and disclosure available,
-  leave the saved choice alone and retry the artwork on re-entry. Returning to
-  Classic removes the frame. Signing out discards the profile. In the live shop A and B remain preview-only. See .agent/tasks/home-field-h18-3/raw/gallery.html.
+  leave the saved choice alone and retry the artwork on re-entry. Signing out
+  clears the local profile. In the live shop A and B remain preview-only.
+  See .agent/tasks/home-field-h18-3/raw/gallery.html.
   After defeat, a red heading, Watch last battle (if available) and Try
   again lead back into play. A clear or challenge win highlights earnings,
   badge previews and Home in gold. Early exit stays neutral. Play again
@@ -785,39 +718,14 @@ Local results frame study (A1, Req 14-I, outside live navigation)
   profile changes occur. The live Shop and Wallet remain separate until A4.
   E2E: PLAYWRIGHT_SPEC=home-field-frame.spec.js npm run game:test:e2e
 
-Step 4: Run Complete (run ended, Classic layout)
-  Screen: runComplete → RunCompleteScreen.js
-  Screenshot: screenshots/run/solo-09-run-complete.png
-  Condition: run status = 'completed' or 'abandoned'
-  Above the fold (mobile + desktop):
-    - Verdict, season rank, final stats, and primary reward context are visible
-    - Extra achievements may extend the card; vertical page scroll is allowed
-  Sees:
-    - Lore-styled verdict heading and end reason for max_losses, max_rounds, or abandon
-    - [Req 1-E] End reason matches: max_losses (0 lives) or max_rounds (9 rounds)
-    - Final stats: total wins, rounds completed, losses, win rate
-    - [Req 9-E/F] Season rank card: Bronze / Silver / Gold / Diamond, rank points, peak rank, progress toward next rank
-    - Season rule hint: first 7 wins count for rank; season rewards use peak rank
-    - Season progress fill animates; when the run crosses a season rank upward, the season card performs a short level-up emphasis animation; when penalties drop the rank, the card uses a subdued penalty state
-    - [Req 9-B] Completion bonus (if any) based on total wins — spore + mycelium
-    - Last battle summary with outcome and reward text when lastRound data exists
-    - [Req 9-G] Lore achievements earned this run, including general and character-specific entries when criteria match
-    - Achievement entries render as compact cards, not full-width rows, even when only one achievement appears
-    - Newly earned achievements reveal one by one and show a "New" marker; matched achievements already owned from older runs show an earned marker
-    - If no achievements match, a quiet empty achievement state appears instead of a blank gap
-    - The recap reveals in order: verdict first, season meter, rewards/survival, achievements, then the "Домой" / "Home" button settles in
-    - "Домой" / "Home" button
-  Action: Click "Home"
-  Expected:
-    - state.gameRun cleared to null
-    - Navigate to home screen — player sees updated mushroom progression,
-      spore total, season rank/progress, recent achievements, and run-history entry for the just-completed run
+  After Home, verify the ended game is cleared and the updated run history,
+  season progress and achievements are available in Journal.
 ```
 
 ```
 Step 5: Achievement Journal
   Screen: profile → ProfileScreen.js
-  Shared link (Classic and pilot, signed in):
+  Shared link (signed in):
     - /profile and the player's own link show their profile.
     - Another player's link keeps its URL through reload and shows a localized
       unavailable notice and Home action instead of a roster or share button.
@@ -832,11 +740,11 @@ Step 5: Achievement Journal
     - Earned badges with lore text
     - Locked badges with locked state and hidden lore details
     - Group counters showing earned / total
-  Action: Open from nav profile item or home season card journal link
+  Action: Open /profile directly or follow your own profile link.
   Expected:
     - Uses server-persisted `bootstrap.season.achievements`
     - Does not fabricate earned state from client-only recap data
-    - Home season card can open this screen through the achievement journal link
+    - On Home use Menu → Journal → Awards to inspect badges without leaving Home.
     - Mobile layout remains a single readable column with no horizontal scroll
 ```
 
@@ -844,7 +752,7 @@ Step 5: Achievement Journal
 Step 6: Fusion Recipes
   Screen: recipes → RecipesScreen.js
   Screenshot: screenshots/02c-recipes.png, screenshots/02c-recipes-desktop.png
-  E2E: fusion-ui.spec.js — sidebar recipe navigation; screenshots.spec.js — dual-viewport recipes capture
+  E2E: fusion-ui.spec.js, home-field-book.spec.js and screenshots.spec.js
   Above the fold (mobile):
     - Recipes heading
     - First fusion recipe card
@@ -853,30 +761,28 @@ Step 6: Fusion Recipes
     - [Req 11-F] All recipes from `app/shared/artifact-fusions.js`
     - Ingredient names
     - Result name, localized description, and visible stats
-  Action: Open from sidebar Recipes item
+  Action: Open /recipes directly.
   Expected:
-    - Menu closes and routes to `recipes`
+    - Direct links open the standalone list. Menu → Recipes opens the book on Home.
     - Recipe cards render without broken artifact visuals or horizontal overflow
 ```
 
-**Flow B summary** (canonical post-2026-04-14):
+**Flow B summary**
 ```
 home → start game → prep round 1 → ready → replay (autoplay) →
   ↳ replay finishes → rewards and Continue →
   ↳ continue → prep round 2 → ready → replay → ... →
   ↳ run complete (max losses or max rounds) → home
 
-Ready opens playback. When the battle ends, rewards appear inline in Classic
-or in the pilot dialog over the arena. A single Continue button advances
-to the next prep round or routes to runComplete (via onReplayFinish)
-when the run ended.
+Ready opens playback. Rewards appear in a dialog over the stopped arena.
+Continue advances to the next Workshop or opens the final recap.
 ```
 
 ---
 
 ## Flow C: Challenge Mode
 
-In the closed pilot open Menu → Friends, Leaderboard or Notifications.
+Open Friends or Leaderboard from Menu, or Notifications from the bell.
 The three tabs share one window. The ranking shows your name and rating
 even outside the top 100. In Friends, copy My code or share its invite
 link. Enter a different player's code under Friend code. Invalid entries
@@ -900,7 +806,7 @@ Step 1: Send Challenge
 Step 2: Accept Challenge (other player)
   Screen: home → HomeScreen.js
   Sees:
-    - Pending challenge banner with Accept / Decline buttons
+    - Incoming challenge in Friends or Notifications with Accept and Decline
   Action: Click "Accept"
   Expected:
     - [Req 8-A] Shared game run created for both players
@@ -919,7 +825,7 @@ Step 3: Challenge Prep
     - Round resolves when both ready → replay
 
 Step 4: Challenge Resolution
-  Same as Flow B Step 3 (replay autoplay + inline rewards card), except:
+  Same as Flow B Step 3 (replay autoplay and reward dialog), except:
     - [Req 8-D] If one player hits 5 losses, the other wins
     - [Req 8-E] Rating updated once at run end (batch Elo), not per round
     - [Req 9-C] Winner receives +10 spore, +5 mycelium bonus
@@ -930,87 +836,12 @@ Step 4: Challenge Resolution
 
 ---
 
-## Flow D: Legacy Single Battle (DEPRECATED)
+## Flow D: Retired single-battle entry
 
-**Status:** **DEPRECATED — UNREACHABLE FROM UI as of 2026-04-12.** All entry
-points have been removed:
-- The character-select screen no longer routes to `artifacts` (it auto-starts
-  a game run on first pick, see Flow A Step 3).
-- The navbar `artifacts` button has been removed.
-- `ResultsScreen.js` was already orphaned (zero `goTo('results')` callers; the
-  legacy replay-finish path has long routed to `home` instead).
-
-The legacy code (`ArtifactsScreen.js`, `BattlePrepScreen.js`,
-`ResultsScreen.js`, `POST /api/battles`, `saveArtifactLoadout`, the
-`player_artifact_loadouts` table, and the `battleRewardTable` for `[Req 9-D]`)
-remains in the repo for one more cycle so the deletion can land as a single
-focused PR with the migration. Schedule it as a follow-up — see gap analysis
-item #16.
-
-If a tool or test still reaches the `artifacts` screen, that's a bug, not
-intended behavior.
-
-```
-Step 1: Home Screen
-  Action: Select mushroom → navigate to artifacts screen
-
-Step 2: Artifacts Screen (Legacy Shop)
-  Screen: artifacts → ArtifactsScreen.js
-  Screenshot: screenshots/04-artifacts.png
-  Above the fold (mobile):
-    - Coin budget display (5 coins)
-    - Container header + items
-    - Top of inventory grid (1-2 rows)
-  Below fold on mobile (scroll required):
-    - Full grid, shop section, Save button
-  Desktop note: Inventory + shop visible side-by-side; Save button visible
-  Sees:
-    - 5-coin budget display
-    - Container + inventory grid
-    - Legacy shop (reroll costs from budget, not round income)
-    - "Сохранить" / "Save" button
-  Action: Arrange loadout, click "Save"
-  Expected: Navigate to battle prep
-
-Step 3: Battle Prep
-  Screen: battle → BattlePrepScreen.js
-  Screenshot: screenshots/05-battle-prep.png
-  Above the fold (mobile + desktop):
-    - Mushroom portrait + name + stats
-    - Loadout grid with stat totals
-    - "Start Battle" button visible
-    - Compact screen; no scroll needed on either viewport
-  Sees:
-    - Active mushroom portrait + stats
-    - Current loadout grid with stat totals
-    - "Начать битву" / "Start Battle" button
-  Action: Click "Start Battle"
-  Expected:
-    - POST /api/battles → ghost or real opponent matched
-    - Navigate to replay screen
-
-Step 4: Legacy Replay
-  Screen: replay → ReplayScreen.js
-  Sees: Same as Flow B Step 3
-  Action: Watch to end, click "Home"
-  Expected: Navigate to results screen
-
-Step 5: Legacy Results
-  Screen: results → ResultsScreen.js
-  Screenshot: screenshots/07-results.png
-  Above the fold (mobile):
-    - Two fighter outcome cards (names, outcome tags)
-    - Fighter portraits partially visible
-  Below fold on mobile (scroll required):
-    - Full stats, reward details, Home button
-  Desktop note: Both cards + rewards + Home button visible without scroll
-  Sees:
-    - Two fighter cards with outcome
-    - [Req 9-D] Legacy rewards: win +10 spore / +100 mycelium
-    - Speech bubble from winner
-    - "Домой" / "Home" button
-  Action: Click "Home" → navigate to home
-```
+The old standalone shop, battle preparation and results screens have no
+entry point. Start solo through Flow B or accept a challenge through Flow C.
+Previously recorded battles remain accessible through Flow E. Opening a
+recording must never start another battle or credit its rewards again.
 
 ---
 
@@ -1078,8 +909,8 @@ Step 2: Player reopens app
       No private cached screen is shown before session verification.
     - refreshBootstrap detects activeGameRun
     - [Req 12-B] If combat completed while away (challenge mode), the
-      missed battleId is loaded and the player lands on the replay
-      screen with the rewards card already visible.
+      missed battle opens in the Arena. Continue after the reward dialog.
+      A previously acknowledged round must not interrupt the next preparation.
     - [Req 11-E] If that missed transition produced artifact fusions, the reveal is still queued after replay continue.
     - Navigate to prep (if mid-round) or replay (if round resolved)
 
@@ -1096,12 +927,12 @@ Step 3: Challenge idle timeout
 
 ## Flow G: Settings
 
-In the closed pilot Menu → Settings opens above the paused field.
-Language, replay tutorial, reduced motion, battle speed and mobile controls
-remain reachable on the short sheet. Save posts settings without a bootstrap
+Menu → Settings opens over Home and pauses movement when the scene is active.
+Language, replay tutorial, reduced motion and battle speed remain reachable
+on the short sheet. Save posts settings without a bootstrap
 refresh. Changing language saves only language. Back discards an unsaved
 battle speed even after changing language. Failed saves preserve the draft
-and offer retry. Mobile controls are device-local. A scheduled tutorial waits until prep. Back restores menu focus.
+and offer retry. A scheduled tutorial waits until prep. Back restores menu focus.
 Reload and reopen Settings to verify the saved values (home-field-community.spec.js).
 
 ```
@@ -1114,7 +945,7 @@ Step 1: Open Settings
     - Battle speed dropdown (1x / 2x)
     - Save button
   Action: Change settings, click Save
-  Expected: Settings persisted, refreshBootstrap called
+  Expected: Reopen Settings and verify the saved preferences.
 ```
 
 ---
@@ -1239,39 +1070,34 @@ Step 5: Export And Import Fixture
 |---|---|---|
 | `auth` | AuthScreen.js | App launch (no session) |
 | `onboarding` | OnboardingScreen.js | First login (no mushroom) |
-| `home` | HomeScreen.js | Login, run complete, character re-pick |
-| `characters` | CharactersScreen.js | Onboarding, home |
+| `home` | HomeScreen.js and HomeField.js | Login, run complete, character re-pick. Shared actions with or without a canvas. |
+| `characters` | FirstPick.js and FieldSquad.js | First choice after onboarding or direct roster route |
 | `prep` | PrepScreen.js | First-pick auto-start, continue round, resume |
-| `replay` | ReplayScreen.js | Post-Ready (primary post-battle screen; autoplays then shows inline rewards card), history entry click, reconnection |
+| `replay` | ReplayScreen.js and Arena.js | Ready, history link, reconnection. Only the current round offers rewards and Continue. |
 | `runComplete` | RunCompleteScreen.js | Run ends (any reason) |
-| `history` | (inline main.js) | Home |
-| `friends` | FriendsScreen.js | Home |
-| `leaderboard` | LeaderboardScreen.js | Home |
-| `settings` | SettingsScreen.js | Menu |
+| `history` | HistoryScreen | Direct history route |
+| `runSummary` | RunSummaryScreen.js | History entry or shared run link |
+| `profile` | ProfileScreen.js | Direct profile link |
+| `friends` | FriendsScreen.js | Direct friends route |
+| `leaderboard` | LeaderboardScreen.js | Direct leaderboard route |
+| `settings` | SettingsScreen.js | Direct settings route |
 | `supportAdmin` | SupportAdminScreen.js | `/support-admin` internal route |
-| `wiki` | WikiScreen.js | Menu |
+| `wiki` | WikiScreen.js | Direct library route |
 | `wiki-detail` | WikiDetailScreen.js | Wiki entry click |
-| `recipes` | RecipesScreen.js | Menu |
-| ~~`artifacts`~~ | ~~ArtifactsScreen.js~~ | **DEPRECATED — no entry points (Flow D)** |
-| ~~`battle`~~ | ~~BattlePrepScreen.js~~ | **DEPRECATED — no entry points (Flow D)** |
-| ~~`results`~~ | ~~ResultsScreen.js~~ | **DEPRECATED — no entry points (Flow D)** |
-| ~~`roundResult`~~ | ~~RoundResultScreen.js~~ | **DELETED 2026-04-14 — rewards card now rendered inline on the replay screen** |
+| `recipes` | RecipesScreen.js | Direct recipes route |
 
-Preparation tutorial guidance appears in the right workspace column above the shop,
-with a stacked layout on mobile. A warm tinted background, accent border and
+Home menu actions use FieldWindow on the current route. The separate routes
+above preserve existing links. Round rewards open inside the Arena.
+
+Preparation tutorial guidance sits in the Workshop alongside the offers or placement controls. A warm tinted background, accent border and
 left accent stripe distinguish guidance from gameplay panels. It must reserve space instead of overlapping
 shop cards. Dismiss, skip, purchases and placement continue advancing the tutorial.
 
-On the pilot field, opening a window defers the current hint until the last
+On Home, opening a window defers the current hint until the last
 page closes. After returning from challenge prep, the hint leaves Continue
 reachable. In the workshop, opening the item menu defers the placement hint.
 Escape restores the same step. Auto-place advances it. See home-field-tutorial.spec.js.
 
-First-run Home guidance asks the player to choose a character and start a battle.
-It appears below the roster panel and its Start Game button and completes on entering preparation. Tutorial steps
-are scoped to their screen: leaving preparation hides its guidance without
-marking it seen; browser Back/Forward restores the same unfinished step.
-
-On mobile, floating social shortcuts are hidden while Home tutorial guidance is
-visible so they cannot cover its heading; normal shortcut behavior resumes when
-the guidance is dismissed.
+Tutorial steps are scoped to their screen. Leaving preparation hides guidance
+without marking it seen. Browser Back and Forward restore the unfinished step.
+On Home the Arena action stays reachable. Only a working scene teaches walking.

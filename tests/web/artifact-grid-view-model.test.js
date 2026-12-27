@@ -64,6 +64,7 @@ test('[artifact-grid] fighter card keeps the Mushroom compatibility prop over co
 
 test('[artifact-grid] storage zone keeps Mushroom compatibility over core', () => {
   const labels = StorageZone.computed.labels.call({
+    state: { lang: 'en' }, storageItems: [],
     t: {
       storage: 'Storage',
       bagSlots: 'slots',
@@ -76,7 +77,7 @@ test('[artifact-grid] storage zone keeps Mushroom compatibility over core', () =
   const emitted = [];
 
   assert.deepEqual(labels, {
-    title: 'Storage',
+    title: 'Stock · 0',
     bagSlots: 'slots',
     empty: 'Buy an artifact',
     pendingTitle: 'Pending fusion',
@@ -163,12 +164,13 @@ test('[artifact-grid] prep HUD keeps Mushroom compatibility over core', () => {
   const hudPlayer = RunHud.computed.player.call({
     state: { gameRun: { player: { coins: 4, wins: 1, livesRemaining: 3 } } }
   });
-  const labels = RunHud.computed.labels.call({ t: { wins: 'Wins', lives: 'Lives' } });
-  const currency = RunHud.computed.runCurrency.call({ player: hudPlayer });
-
-  assert.deepEqual(labels, { wins: 'Wins', lives: 'Lives' });
-  assert.deepEqual(currency, { amount: 4, icon: '\uD83E\uDE99' });
-  assert.match(RunHud.template, /currency-class="run-hud-item run-hud-coins"/);
+  const balance = (coins, lang) => RunHud.computed.balance.call({ player: { coins }, state: { lang } });
+  assert.equal(balance(hudPlayer.coins, 'en'), '4 coins');
+  assert.equal(balance(1, 'en'), '1 coin');
+  assert.equal(balance(22, 'ru'), '22 монеты');
+  assert.equal(RunHud.computed.lives.call({ player: hudPlayer }), 3);
+  assert.match(RunHud.template, /run-hud-item run-hud-coins/);
+  assert.match(RunHud.template, /player.wins/);
 });
 
 test('[Req 4-J] backpack menu sells only the selected instance and respects cancellation', async () => {
@@ -284,6 +286,7 @@ test('[artifact-grid] shop zone shapes offer rows through the shared core helper
     runRefreshCost: 3,
     getArtifact: (id) => catalog.get(id),
     getArtifactPrice: (artifact) => artifact?.price || 0,
+    slotLabel: ShopZone.methods.slotLabel,
     artifactName: ShopZone.methods.artifactName,
     artifactDescription: ShopZone.methods.artifactDescription,
     formatArtifactBonus: (artifact) => artifact?.bonus?.damage
@@ -298,7 +301,7 @@ test('[artifact-grid] shop zone shapes offer rows through the shared core helper
   assert.deepEqual(rows[0].previewOrientation, { width: 1, height: 2 });
   assert.deepEqual(rows[0].statRows, [{ key: 'damage', label: 'Damage', value: '+2', positive: true }]);
   assert.equal(rows[1].isBag, true);
-  assert.equal(rows[1].slotCount, 4);
+  assert.equal(rows[1].slotCount, '4 slots');
   assert.equal(rows[1].unavailable, true);
 
   const wrapperContext = {
@@ -316,10 +319,10 @@ test('[artifact-grid] shop zone shapes offer rows through the shared core helper
   assert.deepEqual(ShopZone.computed.labels.call(wrapperContext), {
     title: 'Shop',
     refresh: 'Refresh',
-    refreshPricePrefix: '\uD83E\uDE99',
-    pricePrefix: '\uD83E\uDE99 ',
+    refreshPricePrefix: '',
+    pricePrefix: '',
     characterItem: 'Character',
-    bagSlots: 'slots'
+    bagSlots: ''
   });
   assert.equal(ShopZone.computed.refreshDisabled.call(wrapperContext), true);
   assert.match(ShopZone.template, /:show-sell-zone="false"/);

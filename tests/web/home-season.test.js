@@ -3,6 +3,8 @@ import test from 'node:test';
 import { HomeScreen as CoreHomeScreen } from '@microwavedev/backpack-game-core/vue/pages';
 import { WalletPanel } from '@microwavedev/backpack-game-core/vue/components';
 import { HomeScreen as MushroomHomeScreen } from '../../web/src/pages/HomeScreen.js';
+import { getSeasonProgressSummary } from '../../app/shared/season-levels.js';
+import { getRunAchievementsByIds, getNextRunAchievementHint } from '../../app/shared/run-achievements.js';
 import { messages } from '../../web/src/i18n.js';
 
 function viewModel(state, extra = {}, component = CoreHomeScreen) {
@@ -10,13 +12,13 @@ function viewModel(state, extra = {}, component = CoreHomeScreen) {
     state,
     t: messages[state.lang || 'en']
   };
-  const homeAdapters = MushroomHomeScreen.data().homeAdapters;
+  // Exercise the shared core contract without importing that screen into the player client.
   const vm = {
     state: MushroomHomeScreen.computed.normalizedState.call(wrapper),
     t: MushroomHomeScreen.computed.normalizedText.call(wrapper),
-    getSeasonProgressSummary: homeAdapters.getSeasonProgressSummary,
-    getAchievementsByIds: homeAdapters.getRunAchievementsByIds,
-    getNextAchievementHint: homeAdapters.getNextRunAchievementHint,
+    getSeasonProgressSummary,
+    getAchievementsByIds: getRunAchievementsByIds,
+    getNextAchievementHint: getNextRunAchievementHint,
     ...extra
   };
   for (const [key, method] of Object.entries(component.methods || {})) {
