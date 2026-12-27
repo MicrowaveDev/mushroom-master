@@ -43,7 +43,12 @@ async function open(page, request, mobile, debug = false) {
     });
   });
   const calls = [];
-  page.on('request', r => { if (r.url().includes('/api/')) calls.push(new URL(r.url()).pathname); });
+  page.on('request', r => {
+    const { pathname } = new URL(r.url());
+    // HomeField refreshes the bell every 8 s, even when the player stands still.
+    if (r.method() === 'GET' && pathname === '/api/friends/challenges') return;
+    if (pathname.startsWith('/api/')) calls.push(r.method() + ' ' + pathname);
+  });
   const handle = await stage.elementHandle();
   const wait = condition => page.waitForFunction(condition, handle, { timeout: 7000 });
   await wait(el => el.trace.frames.length > 0);
