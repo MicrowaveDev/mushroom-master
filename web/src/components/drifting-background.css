@@ -6,7 +6,7 @@
   z-index: -1;
 }
 
-.drifting-background > img {
+.drifting-background > :is(img, .drifting-overlay) {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -15,7 +15,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .drifting-background > img {
+  html:not(.reduced-motion) .drifting-background > :is(img, .drifting-overlay) {
     /* Overscan exceeds the travel at both ends, including fractional pixels. */
     top: -2%;
     height: 104%;

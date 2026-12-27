@@ -1,0 +1,34 @@
+.scene-lights {
+  position: absolute;
+  width: max(100cqw, 100cqh * 1402 / 1122);
+  height: max(100cqh, 100cqw * 1122 / 1402);
+  left: var(--scene-x);
+  top: var(--scene-y);
+  transform: translate(calc(-1 * var(--scene-x)), calc(-1 * var(--scene-y)));
+}
+.camp-lantern { animation: auth-glow 2.3s ease-in-out infinite alternate; }
+.camp-fire { animation: auth-glow .87s ease-in-out infinite alternate; }
+.valley-light { animation: auth-glow 3s ease-in-out infinite alternate; }
+.valley-gate { animation: auth-glow 3.7s ease-in-out infinite alternate; }
+.camp-ember { animation: auth-ember 3s ease-out infinite; }
+.scene-spore { animation: auth-spore 12s ease-in-out infinite; }
+
+@keyframes auth-glow {
+  0% { opacity: .16; }
+  38% { opacity: .61; }
+  53% { opacity: .42; }
+  100% { opacity: .92; }
+}
+@keyframes auth-ember {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  45% { transform: translate(calc(-.45 * var(--wind)), calc(.55 * var(--rise))); }
+  68% { opacity: .85; }
+  100% { opacity: 0; transform: translate(var(--wind), var(--rise)); }
+}
+@keyframes auth-spore {
+  0%, 100% { opacity: 0; }
+  32% { opacity: .8; }
+  60% { opacity: .48; transform: translate(var(--wind), -38px); }
+  100% { transform: translate(calc(.6 * var(--wind)), -76px); }
+}

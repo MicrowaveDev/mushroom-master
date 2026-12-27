@@ -2,6 +2,7 @@ import { AuthScreen as CoreAuthScreen } from '@microwavedev/backpack-game-core/v
 import { GoogleIdentityButton } from '@microwavedev/backpack-game-core/vue/components';
 import { DriftingBackground } from '../components/DriftingBackground.js';
 import { authStorage } from '../composables/authStorage.js';
+import { SceneLights } from './auth/SceneLights.js';
 import sceneA from './auth/a.webp';
 import sceneC from './auth/c.webp';
 import logoRu from './auth/logo-ru.webp';
@@ -16,7 +17,7 @@ function nextScene() {
 
 export const AuthScreen = {
   name: 'MushroomAuthScreen',
-  components: { DriftingBackground, CoreAuthScreen, GoogleIdentityButton },
+  components: { DriftingBackground, SceneLights, CoreAuthScreen, GoogleIdentityButton },
   props: ['state', 't', 'isLocalDevAuthEnabled'],
   emits: ['login-telegram', 'login-browser', 'login-dev', 'cancel-telegram-code'],
   computed: {
@@ -97,7 +98,9 @@ export const AuthScreen = {
   },
   template: `
     <section class="mushroom-auth-screen" :lang="state.lang" @keydown="keydown">
-      <DriftingBackground :src="background" :data-scene="scene" />
+      <DriftingBackground :src="background" :data-scene="scene">
+        <SceneLights :camp="scene === 'a'" />
+      </DriftingBackground>
       <core-auth-screen v-if="state.authCode" :labels="labels" :auth-code="state.authCode"
         @cancel-auth-code="cancelCode" />
       <div v-else class="auth-screen">

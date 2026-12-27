@@ -138,8 +138,8 @@
 }
 .mushroom-auth-screen .auth-actions button:is(.secondary, .ghost) { font-size: 14px; padding: 5px; }
 
-.drifting-background[data-scene=a] img { object-position: center 78%; }
-.drifting-background[data-scene=c] img { object-position: center 77%; }
+.drifting-background[data-scene=a] { --scene-x: 50%; --scene-y: 78%; }
+.drifting-background[data-scene=c] { --scene-x: 50%; --scene-y: 77%; }
 @media (max-aspect-ratio: 1/1) {
   .mushroom-auth-screen .auth-screen { padding-top: max(48px, 12dvh - var(--ft)); }
   .drifting-background[data-scene=a] {
@@ -148,21 +148,21 @@
     transform: translateY(-40%);
     mask-image: linear-gradient(transparent 9%, black 24%, black 80%, transparent 92%);
   }
-  .drifting-background[data-scene=a] img { object-position: 54% 40%; }
-  .drifting-background[data-scene=c] img { object-position: 52% 70%; }
+  .drifting-background[data-scene=a] { --scene-x: 54%; --scene-y: 40%; }
+  .drifting-background[data-scene=c] { --scene-x: 52%; --scene-y: 70%; }
 }
 @media (max-height: 700px) {
   .mushroom-auth-screen .auth-screen {
     padding-bottom: max(0px, 1.6dvh - var(--fb));
   }
   .mushroom-auth-screen .auth-actions { --login-height: 47px; row-gap: 4px; }
-  .drifting-background[data-scene] img { object-position: center 95%; }
+  .drifting-background[data-scene] { --scene-x: 50%; --scene-y: 95%; }
 }
 @media (min-aspect-ratio: 5/4) {
   .mushroom-auth-screen .auth-screen { padding-top: max(0px, 3dvh - var(--ft)); }
   .mushroom-auth-screen .auth-title { width: 52dvh; }
-  .drifting-background[data-scene=c] img { object-position: center 60%; }
-  .drifting-background[data-scene=a] img { object-position: center 67%; }
+  .drifting-background[data-scene=c] { --scene-x: 50%; --scene-y: 60%; }
+  .drifting-background[data-scene=a] { --scene-x: 50%; --scene-y: 67%; }
 }
 @media (min-aspect-ratio: 17/10) {
   .drifting-background[data-scene] {
@@ -174,3 +174,23 @@
 @media (max-aspect-ratio: 1/2) {
   .drifting-background[data-scene=a] { mask-image: linear-gradient(transparent 11%, black 24%, black 76%, transparent 88%); }
 }
+
+/* Mirror object-fit: cover and object-position in the drifting image box. */
+.drifting-background[data-scene] img { object-position: var(--scene-x) var(--scene-y); }
+.drifting-background[data-scene] .drifting-overlay { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .drifting-background[data-scene] .drifting-overlay {
+    display: block;
+    container-type: size;
+    mix-blend-mode: screen;
+  }
+  html:not(.reduced-motion) .mushroom-auth-screen .auth-title {
+    animation: auth-appear 650ms ease-out;
+  }
+  html:not(.reduced-motion) .mushroom-auth-screen .auth-actions {
+    animation: auth-appear 520ms 100ms ease-out backwards;
+  }
+}
+@keyframes auth-appear { from { opacity: .15; } }
+/* A keyboard user can arrive before the fade completes. */
+.mushroom-auth-screen .auth-actions:focus-within { opacity: 1 !important; }
