@@ -362,7 +362,7 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   await saveShot(page, '01-auth-gate.png');
   await assertImagesLoaded(page);
   await expect(page.locator('.entry .auth-portrait')).toHaveCount(1);
-  await expect(page.locator('.auth-portrait[data-character-id="house"]')).toBeVisible();
+  await expect(page.locator('.auth-portrait[data-character-id="mushrooms"]')).toBeVisible();
   await expect(page.locator('.auth-title')).toBeVisible();
   await page.setViewportSize(DESKTOP_VIEWPORT);
   await expect(page.getByRole('button', { name: /Telegram/i })).toBeVisible();
@@ -505,13 +505,24 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   // single-battle flow on 2026-04-13. The current prep flow is captured
   // by solo-run.spec.js (`solo-02-prep-round1`).
 
+  // Freeze the first attack with an item before inspecting the action overlays.
+  const start = Date.now();
+  await page.clock.install({ time: new Date(start - 60000) });
+  await page.clock.pauseAt(new Date(start));
+  const battleRequests = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/battles/' + ghostBattle.id) battleRequests.push(request.method());
+  });
   await page.goto(`${baseURL}/replay/${ghostBattle.id}`);
   await expect(page.locator('.arena-stage')).toHaveAttribute('data-art', 'sheets');
   await expect(page.locator('.arena .fighter-hp')).toHaveCount(2);
   await expect(page.locator('.arena-sprite')).toHaveCount(2);
-  await expect(page.locator('.arena-stage[data-target]')).toBeVisible();
+  const attack = page.locator('.arena-stage[data-target]:has(.arena-bonuses img):has(.arena-loss)');
+  for (let i = 0; i < 200 && !(await attack.count()); i++) await page.clock.runFor(40);
+  await expect(attack).toBeVisible();
   await page.locator('.arena-play').click();
   await expect(page.locator('.arena-stage')).toHaveAttribute('data-paused', 'true');
+  await page.clock.resume();
   await expect(page.locator('.arena-bonuses img').first()).toBeVisible();
   await expect(page.locator('.arena-loss').first()).toBeVisible();
   const overlap = await page.locator('.arena-stage').evaluate(stage => {
@@ -526,15 +537,31 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
     });
   });
   expect(overlap).toBe(false);
+  const stage = page.locator('.arena-stage');
+  const index = await stage.getAttribute('data-replay-index');
+  const expectPausedAttack = async () => {
+    await expect(stage).toHaveAttribute('data-replay-index', index);
+    await expect(stage).toHaveAttribute('data-paused', 'true');
+    expect(battleRequests).toEqual(['GET']);
+  };
   await page.locator('.arena-bags-toggle').click();
   for (const side of ['left', 'right']) {
     await page.locator('.bag-switch button').nth(side === 'left' ? 0 : 1).click();
-    await expect(page.locator(`.bag-view[data-side="${side}"] .artifact-grid-cell`)).toHaveCount(36);
+    await expect(page.locator(`.bag-view[data-side="${side}"] .artifact-grid-cell--base-inv`)).toHaveCount(9);
   }
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expectPausedAttack();
   await page.locator('.arena-log-toggle').click();
   await expect(page.locator('.arena-history .arena-row[data-event=action]').first()).toBeVisible();
-  await page.keyboard.press('Escape');
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expectPausedAttack();
+  await page.goForward();
+  await expectPausedAttack();
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expectPausedAttack();
   debugLog('capturing replay');
   await assertImagesLoaded(page);
   await saveShot(page, '06-replay.png');
