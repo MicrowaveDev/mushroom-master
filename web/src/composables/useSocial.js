@@ -7,6 +7,16 @@ export async function challengeBootstrap(api, runId) {
   return bootstrap;
 }
 
+export function isPendingChallenge(challenge) {
+  return challenge?.status === 'pending' &&
+    (!challenge.expiresAt || Date.parse(challenge.expiresAt) > Date.now());
+}
+
+export function awaitingResponse(state, friendId) {
+  return (state.challenge?.challengerPlayerId === friendId && isPendingChallenge(state.challenge)) ||
+    (state.challengeSent?.inviteePlayerId === friendId && isPendingChallenge(state.challengeSent));
+}
+
 export function useSocial(state, goTo) {
   function gameApi() {
     return createMushroomGameApiClient(state.sessionKey);
@@ -36,6 +46,7 @@ export function useSocial(state, goTo) {
   async function writeChallenge(operation) {
     if (pendingWrite?.()) return;
     const current = beginRequest();
+    const token = state.challengeRequest;
     pendingWrite = current;
     try {
       await operation(current);
@@ -43,42 +54,54 @@ export function useSocial(state, goTo) {
       if (current()) state.error = error.message || 'Challenge unavailable';
     } finally {
       if (pendingWrite === current) pendingWrite = null;
+      if (state.challengeRequest === token) state.challengeRequest = null;
     }
   }
 
   function challengeFriend(friendPlayerId, { stay = false } = {}) {
-    if (state.challengeRetryRunId) return;
+    if (state.challengeRetryRunId || awaitingResponse(state, friendPlayerId)) return;
     return writeChallenge(async current => {
-      const sent = await gameApi().postRoute('friendChallenges', {}, { friendPlayerId });
+      // The sidebar and a second tab may not know about the latest invitation.
+      const api = gameApi();
+      const inbox = await api.getRoute('friendChallenges');
+      if (!current() || inbox.active) return;
+      const existing = inbox.invitations.find(item => item.opponentId === friendPlayerId);
+      if (existing) return openChallenge(existing.id);
+      const sent = await api.postRoute('friendChallenges', {}, { friendPlayerId });
       if (!current()) return;
       state.challenge = null;
       state.error = '';
       if (!stay) goTo('friends', { challenge: sent.id });
-      state.challengeSent = true;
+      state.challengeSent = sent;
     });
   }
 
   async function openChallenge(challengeId, options = {}) {
     state.challenge = null;
-    state.challengeSent = false;
+    state.challengeSent = null;
     state.challengeRetryRunId = null;
     const current = beginRequest();
     try {
       const challenge = await gameApi().getRoute('friendChallenge', { challengeId });
       if (!current()) return;
       const playerId = state.bootstrap?.player?.id;
-      const pending = playerId && challenge.status === 'pending' &&
-        (!challenge.expiresAt || Date.parse(challenge.expiresAt) > Date.now());
+      const pending = playerId && isPendingChallenge(challenge);
       state.challenge = pending && challenge.inviteePlayerId === playerId ? challenge : null;
       goTo('friends', { challenge: challengeId }, options.routeOptions || {});
-      state.challengeSent = Boolean(pending && challenge.challengerPlayerId === playerId);
+      state.challengeSent = pending && challenge.challengerPlayerId === playerId ? challenge : null;
     } catch (error) {
       if (current()) state.error = error.message || 'Could not load challenge';
     }
   }
 
+  function canAnswer() {
+    if (isPendingChallenge(state.challenge)) return true;
+    state.challenge = null;
+    return false;
+  }
+
   function declineChallenge() {
-    if (!state.challenge) return;
+    if (!canAnswer()) return;
     return writeChallenge(async current => {
       await gameApi().postRoute('friendChallengeDecline', { challengeId: state.challenge.id }, {});
       if (current()) state.challenge = null;
@@ -87,7 +110,7 @@ export function useSocial(state, goTo) {
 
   function acceptChallenge(actions) {
     const { challenge, challengeRetryRunId } = state;
-    if (!challenge && !challengeRetryRunId) return;
+    if (!challengeRetryRunId && !canAnswer()) return;
     return writeChallenge(async current => {
       const api = gameApi();
       const runId = challengeRetryRunId ||

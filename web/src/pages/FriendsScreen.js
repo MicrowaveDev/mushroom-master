@@ -1,4 +1,6 @@
 import { FriendsScreen as CoreFriendsScreen } from '@microwavedev/backpack-game-core/vue/pages';
+import { createMushroomGameApiClient } from '../api.js';
+import { awaitingResponse, isPendingChallenge } from '../composables/useSocial.js';
 import { buildFriendInviteLink, shareTelegramText } from '../helpers/telegram-links.js';
 
 async function copyText(text) {
@@ -20,6 +22,15 @@ export const FriendsScreen = {
   components: { CoreFriendsScreen },
   props: ['state', 't', 'busy', 'canChallenge', 'inbox'],
   emits: ['add-friend', 'challenge-friend', 'accept-challenge', 'decline-challenge'],
+  data: () => ({ directInbox: null, timer: null }),
+  mounted() {
+    // FieldCommunity already refreshes its own inbox.
+    if (!this.inbox) this.refreshInvitations();
+  },
+  beforeUnmount() {
+    clearTimeout(this.timer);
+    this.disposed = true;
+  },
   computed: {
     profile() {
       return this.state.bootstrap?.player || {};
@@ -55,6 +66,26 @@ export const FriendsScreen = {
     }
   },
   methods: {
+    canInvite(friend) {
+      if (this.canChallenge) return this.canChallenge(friend);
+      return this.directInbox && !this.directInbox.active && !awaitingResponse(this.state, friend.id) &&
+        !this.directInbox.invitations.some(item => item.opponentId === friend.id);
+    },
+    async refreshInvitations() {
+      const { sessionKey, challenge, challengeSent } = this.state;
+      try {
+        const inbox = await createMushroomGameApiClient(sessionKey).getRoute('friendChallenges');
+        if (this.disposed || this.state.sessionKey !== sessionKey || this.state.challengeRequest) return;
+        this.directInbox = inbox;
+        const closed = item => !isPendingChallenge(item) || !inbox.invitations.some(i => i.id === item.id);
+        if (challenge && challenge === this.state.challenge && closed(challenge)) this.state.challenge = null;
+        if (challengeSent && challengeSent === this.state.challengeSent && closed(challengeSent)) this.state.challengeSent = null;
+      } catch {
+        // Keep the last snapshot. Sends also recheck the inbox before posting.
+      } finally {
+        if (!this.disposed) this.timer = setTimeout(() => this.refreshInvitations(), 8000);
+      }
+    },
     buildInviteLink(profile) {
       return buildFriendInviteLink({
         friendCode: profile.friendCode,
@@ -72,7 +103,7 @@ export const FriendsScreen = {
       <p role="alert">{{ t.fieldLoadFailed }}</p>
       <button class="primary" @click="$emit('accept-challenge')">{{ t.resumeRun }}</button>
     </div>
-    <core-friends-screen :busy="busy || Boolean(state.challengeRetryRunId)" :can-challenge="canChallenge"
+    <core-friends-screen :busy="busy || Boolean(state.challengeRetryRunId)" :can-challenge="canInvite"
       :profile="profile"
       :friends="friends"
       :challenge="inbox ? null : challenge"

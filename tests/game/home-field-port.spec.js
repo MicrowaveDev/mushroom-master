@@ -378,7 +378,7 @@ for (const pilot of [false, true]) {
       expect(current.player.coins).toBe(activeGameRun.player.coins);
     });
 
-    test('[Req 8-A, 15-B] profile share and incoming challenge links', async ({ page, request, browser, baseURL }) => {
+    test('[Req 8-A, 15-B, 15-J] profile share and incoming challenge links', async ({ page, request, browser, baseURL }) => {
       const sender = await player(request, 9703, 'pine');
       const receiver = await player(request, 9704, 'birch');
       const owner = (await sender.call('/api/bootstrap')).player;
@@ -420,32 +420,45 @@ for (const pilot of [false, true]) {
           const { player } = await b.call('/api/bootstrap');
           await a.call('/api/friends/add-by-code', 'POST', { friendCode: player.friendCode });
         }
+        const other = await player(request, 9706, 'oak');
+        const otherCode = (await other.call('/api/bootstrap')).player.friendCode;
+        await sender.call('/api/friends/add-by-code', 'POST', { friendCode: otherCode });
+        const roster = (p, name) => p.locator('.friend-roster-entry').filter({ hasText: name });
         // The sender can share/reopen the link but cannot answer it.
         await page.goto('/friends');
         const sent = page.waitForResponse(r => r.url().endsWith('/api/friends/challenges') && r.request().method() === 'POST');
-        await page.locator('.friend-roster-entry').first().click();
+        await roster(page, 'birch').click();
         const outgoing = (await (await sent).json()).data;
         const actions = p => p.getByRole('button', { name: /принять вызов|accept challenge|отклонить|decline/i });
         const confirmation = page.getByText(/вызов отправлен|challenge sent/i);
         await expect(page).toHaveURL('/friends/' + outgoing.id);
         await expect(actions(page)).toHaveCount(0);
         await expect(confirmation).toBeInViewport();
+        await expect(roster(page, 'birch')).toBeDisabled();
+        await expect(roster(page, 'birch').locator('span')).toBeHidden();
+        await expect(roster(page, 'oak')).toBeEnabled();
+        await expect(roster(page, 'oak').locator('span')).toBeVisible();
         await assertNoHorizontalOverflow(page);
         await captureScreenshot(page, 'tmp/port-invites', mode + '-sent.png', {
           fullPage: false, description: 'Outgoing challenge confirmation without incoming actions'
         });
         await page.reload();
         await expect(confirmation).toBeVisible();
+        await expect(roster(page, 'birch')).toBeDisabled();
         await expect(actions(page)).toHaveCount(0);
 
         await peer.goto('/friends/' + outgoing.id);
         await expect(actions(peer)).toHaveCount(2);
+        await expect(roster(peer, 'pine')).toBeDisabled();
         await peer.getByRole('button', { name: /отклонить|decline/i }).click();
         await expect(actions(peer)).toHaveCount(0);
         await navigate(peer, home);
         await expect(homeView(peer)).toBeVisible();
         await expect(actions(peer)).toHaveCount(0);
         expect((await receiver.call('/api/friends/challenges/' + outgoing.id)).status).toBe('declined');
+        await expect(roster(page, 'birch')).toBeEnabled({ timeout: 16000 });
+        await expect(confirmation).toHaveCount(0);
+        await expect(roster(page, 'birch').locator('span')).toBeVisible();
 
         const challenge = await sender.call('/api/game-run/challenge', 'POST', { friendPlayerId: receiver.player.id });
         const link = '/friends/' + challenge.id;
