@@ -12,6 +12,7 @@ Open the profile using the game ID and compare it with the current game portrait
 | Даламар | [dalamar](dalamar.json) | [Game portrait](../../../web/public/portraits/dalamar/default.png) |
 | Корвен · Library | [corven](corven.json) · [Owner brief](../../../docs/characters/corven.md) · [Original](../../../docs/characters/corven-reference.png) · [Current palette and poses](../../../docs/characters/corven-poses.png) · [Selected chibi B](../../../docs/reference/home-field/corven/B.png) | [Library portrait](../../../web/public/portraits/corven/default.png) |
 
+- [Default pose roles](../../../docs/arena-plan.md#pose-map) are assigned by review. Use the portrait and profile for identity. Ask the owner about genuine changes to the design, not about gestures.
 - `identity` describes the game character’s visible features. Record owner corrections here and keep the [design requirements](../../../docs/design-requirements.md) consistent. Preserve differences between the game portrait and lore where the field contract calls for them.
 - `chibi` describes how to simplify or animate that character. General proportions and rendering rules live in [the common style](../home-field/home-field-style-anchor.json).
 - Keep distinctive pattern landmarks in `identity` and pose instructions in `chibi`. Link each available visual reference here, including [Lomië’s default cap](../../../docs/reference/home-field/lomie-cap.png). Review each skin separately under design §10-E.

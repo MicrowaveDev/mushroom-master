@@ -12,6 +12,9 @@ Use this map for all heroes and skins. It describes the slots the game consumes.
 
 ## Handoff
 
+Use the [pose map](arena-plan.md#pose-map) for reviewed default looks. Idle is a gesture reference. Never infer a new skin from a stance or use a concept as a runtime frame. Keep the existing production attachments.
+
+
 Give the artist and independent reviewer the same section link, hero ID, skin, view, required slots in order, reference paths and SHA-256 hashes. Specify whether the job is a short study or a complete export. Follow the [manual prompt and comparison procedure](home-field-chibi-style-reference.md#manual-pose-prompt) for sprite studies. Keep the existing attachment order. This document is text guidance.
 
 In the actual image request include the section path and spell out only the relevant poses, anchors and layout. The model cannot open repository links. For a study use only the requested subset. For sprite jobs set `transparent_background: true`, inspect raw alpha and keep ground shadows, particles, UI, arrows and text out of the art. Preserve the same face, head size, costume markings, accessory hand and foot baseline.
