@@ -1,3 +1,4 @@
+import { thallaPose } from './thallaPose.js';
 import { clearing } from './clearing.js';
 import { meadowEffects } from './effects.js';
 import { radius } from '../../../app/shared/home-field/geometry.js';
@@ -18,7 +19,6 @@ export { unlocked, change, saveBase } from './base/state.js';
 
 // Dev, test and explicitly approved closed build only. Draft gait tracked in #12.
 const draft = 'thalla-draft';
-const rows = { down: 0, up: 1, left: 2, right: 3 };
 
 const marker = 'mushroom_cap_red_spotted';
 // Trim transparent padding for hit testing. Map gate coordinates are visual
@@ -185,16 +185,12 @@ class Meadow extends Phaser.Scene {
     let compact;
     let draftScale;
     let pose;
-    let elapsed = 0;
-    const paint = (delta = 0, moving = false, reduced = false) => {
+    const paint = (delta = 0, from = walk.foot, reduced = effects.reduced()) => {
       const { x, y: logicalY } = walk.foot;
       const y = this.view.worldY(logicalY);
       const thalla = this.game.hero() === 'thalla' && this.textures.exists(draft);
-      const row = rows[walk.foot.facing];
-      const next = thalla ? row * 8 + (moving ? 2 : 0) : null;
-      elapsed = reduced || next !== pose ? 0 : elapsed + delta;
-      pose = next;
-      const frame = thalla ? pose + Math.floor(elapsed / (moving ? 150 : 600)) % (moving ? 6 : 2) : 'player';
+      pose = thalla ? thallaPose(pose, from, walk, this.view, draftScale, delta, reduced) : null;
+      const frame = pose?.frame ?? 'player';
       if (delta && player.frame.name === frame && x === player.x && y === player.y) return;
       const zoom = this.view.zoom;
       field.classList.toggle('field-thalla', thalla);
@@ -254,8 +250,8 @@ class Meadow extends Phaser.Scene {
       } else if (yard && moved && !this.game.editing) {
         publishGates();
       }
-      paint(walkDelta, !reduced && moved && !!walk.target, reduced);
-      effects.update(delta, reduced, elapsed, moved || !!walk.target);
+      paint(walkDelta, { x, y }, reduced);
+      effects.update(delta, reduced, pose?.idle ?? 0, moved || !!walk.target);
     });
     let editCenter;
     function frameCenter(view) {
@@ -310,7 +306,7 @@ class Meadow extends Phaser.Scene {
         if (frame) this.game.events.emit('base-layout', bounds);
       }
       paint();
-      effects.update(0, effects.reduced(), elapsed);
+      effects.update(0, effects.reduced(), pose?.idle ?? 0);
       // Anchor both cues to the projected spawn. In shallow landscapes use
       // the grass left of the hero instead of the strip above the action.
       const feet = view.project(map.spawn);
