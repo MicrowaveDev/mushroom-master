@@ -795,9 +795,9 @@ const App = {
           gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true });
           return;
         }
-        // RoundRewards owns same-URL history. Never fetch the finished battle
-        // again while its sheet is folding or advancing to the workshop.
-        if (inArena.value && arenaRound.value && target.replay === state.currentBattle?.id) return;
+        // Arena panels and rewards share the replay URL. Reopening the same
+        // battle on Back or Forward would reset the paused event and playback.
+        if (inArena.value && target.replay && target.replay === state.currentBattle?.id) return;
         if (useRecap.value && ['game-run','replay','prep'].includes(target.screen)) {
           handleRunComplete();
           return;
