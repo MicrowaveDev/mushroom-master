@@ -200,7 +200,9 @@ for (const [name, failure] of Object.entries({
 
 test('[Req 15-L] retry restores the animated field without starting or replacing the active run', async ({ page, request }) => {
   const active = await setupActive(page, request);
-  await page.route(/arena_mushroom_arch\.png\?/, route => route.abort(), { times: 1 });
+  // The loader may retry a failed image before declaring the scene unavailable.
+  const gate = /arena_mushroom_arch\.png\?/;
+  await page.route(gate, route => route.abort());
   await page.goto('/home');
   await staticField(page, 'atlas');
   await page.getByTestId('field-menu').click();
@@ -211,6 +213,7 @@ test('[Req 15-L] retry restores the animated field without starting or replacing
   await expect(page.getByTestId('field-profile')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('field-menu')).toBeFocused();
+  await page.unroute(gate);
   await page.getByTestId('field-retry').click();
   await ready(page);
   await expect(page.locator('canvas')).toHaveCount(1);

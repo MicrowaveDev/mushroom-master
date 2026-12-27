@@ -52,11 +52,12 @@ for (const touch of [true, false]) test.describe(touch ? 'touch' : 'keyboard', (
       await page.touchscreen.tap(ring.x + ring.width / 2, ring.y + ring.height / 2);
     } else await page.keyboard.down('ArrowRight');
     await expect(hint).toHaveCount(0);
+    // Measure the first actual step, excluding PNG encoding and disk I/O.
+    const axis = touch ? 'y' : 'x';
+    await expect.poll(async () => (await foot())[axis]).toBeGreaterThan(origin[axis]);
+    expect(Date.now() - t0).toBeLessThan(5000);
     await shot('step');
     if (!touch) await page.keyboard.up('ArrowRight');
-    const axis = touch ? 'y' : 'x';
-    expect((await foot())[axis]).toBeGreaterThan(origin[axis]);
-    expect(Date.now() - t0).toBeLessThan(5000);
     for (const second of [2, 3, 4, 5]) {
       await at(second * 1000);
       await shot(second + 's');

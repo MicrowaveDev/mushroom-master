@@ -192,7 +192,7 @@ test('[Req 15-J/M] switch to a static meadow and restore Thalla’s own run', as
 test('[Req 15-B] onboarding first pick starts exactly once', async ({ page, request }) => {
   const { writes } = await seed(page, request, 'ru', true);
   await page.goto('/');
-  await page.getByRole('button', { name: /start|начать/i }).click();
+  await page.getByRole('button', { name: 'Выбери бойца', exact: true }).click();
   await expect(page.getByTestId('squad-thalla')).toBeFocused();
   expect(writes).toEqual([]);
   await page.getByTestId('squad-confirm').click();
