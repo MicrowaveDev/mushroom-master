@@ -24,6 +24,7 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
 }
 .game-application:has(.field-shell) .app-header { display: none; }
 .field-shell {
+  background: #101e28;
   position: fixed;
   inset: 0;
   height: min(100dvh, var(--tg-viewport-height, 100dvh));

@@ -1,10 +1,11 @@
+import { HeroPreview } from './HeroPreview.js';
 import { FieldSquad } from './FieldSquad.js';
 
 // Approved south-facing idle, packed before the field sheet's 64px resize.
 export function pose(id) { return new URL(`./pick/${id}.png`, import.meta.url).href; }
 
 export const FirstPick = {
-  components: { FieldSquad },
+  components: { FieldSquad, HeroPreview },
   props: ['state', 't', 'actions'],
   emits: ['back'],
   computed: {
@@ -13,11 +14,19 @@ export const FirstPick = {
       return id && this.state.bootstrap.mushrooms.find(hero => hero.id === id);
     }
   },
+  watch: {
+    'state.startingFirstRun': {
+      flush: 'post',
+      handler(starting) {
+        if (starting) this.telegram?.hide();
+        else this.focusChoice();
+      }
+    }
+  },
   mounted() {
     this.telegram = window.Telegram?.WebApp?.BackButton;
     this.telegram?.onClick(this.back);
-    if (this.state.bootstrap?.activeMushroomId) this.telegram?.show();
-    this.$el.querySelector('[aria-pressed=true], [data-testid=first-run-retry]')?.focus({ preventScroll: true });
+    this.focusChoice();
   },
   beforeUnmount() {
     this.telegram?.offClick(this.back);
@@ -25,7 +34,12 @@ export const FirstPick = {
   },
   methods: {
     pose,
+    focusChoice() {
+      if (this.state.bootstrap?.activeMushroomId) this.telegram?.show();
+      this.$el.querySelector('[aria-pressed=true], [data-testid=first-run-retry]')?.focus({ preventScroll: true });
+    },
     back() {
+      if (this.state.startingFirstRun) return;
       if (this.$refs.details?.open) this.$refs.details.close();
       else if (this.state.bootstrap?.activeMushroomId) this.$emit('back');
     },
@@ -48,12 +62,17 @@ export const FirstPick = {
       </button>
       <button class="secondary" @click="back">{{ t.fieldMeadow }}</button>
     </section>
-    <section v-else class="entry entry-layout entry-pick field-panel" data-page="squad" @keydown.esc.prevent="back">
-      <h2>{{ t.entryPick }}</h2>
+    <section v-else class="entry entry-layout entry-pick field-panel" data-page="squad"
+      :data-testid="state.startingFirstRun ? 'first-run-starting' : null" @keydown.esc.prevent="back">
+      <h2>{{ state.startingFirstRun ? t.startingRun : t.entryPick }}</h2>
       <field-squad :standalone="true" :page="{ name: 'squad', entry: state.retryFighter }" @back="back" :state="state" :t="t" :actions="actions">
         <template #preview="{ hero }">
           <div class="pick-stage">
-            <img :key="hero.id" :src="pose(hero.id)" :alt="hero.name[state.lang]">
+            <hero-preview :confirmed="state.startingFirstRun" :src="pose(hero.id)" :hero="hero" :lang="state.lang" />
+          </div>
+          <div v-if="state.startingFirstRun" class="pick-summary pick-start" role="status">
+            <h3>{{ hero.name[state.lang] }}</h3>
+            <span class="field-sr">{{ t.startingRun }}</span>
           </div>
         </template>
         <template #details="{ hero, labels, pending, caption, confirm, failed, note, reserve }">

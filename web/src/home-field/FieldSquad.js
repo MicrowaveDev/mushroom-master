@@ -67,6 +67,8 @@ export const FieldSquad = {
     async confirm() {
       if (this.pending) return;
       if (this.current) return this.$emit('back');
+      // FirstPick owns the whole pending screen and restores focus on failure.
+      if (this.standalone && this.firstPick) return this.actions.saveCharacter(this.hero.id);
       this.failed = false;
       this.pending = true;
       const saved = await this.actions.saveCharacter(this.hero.id);
@@ -87,8 +89,9 @@ export const FieldSquad = {
     <template v-if="hero">
       <slot v-if="standalone" name="preview" :hero="hero" :labels="labels"/>
       <div v-else class="squad-lead">
-        <img class="forest-portrait" :key="hero.id + (selected?.path || '')"
-          :src="selected?.path || progress.activePortraitUrl || hero.imagePath" :alt="hero.name[state.lang]">
+        <!-- Reuse the image so the browser keeps its current bitmap while the next portrait loads. -->
+        <img class="forest-portrait"
+          :src="selected?.path || progress.activePortraitUrl || hero.imagePath" :alt="hero.name[state.lang]" />
         <div class="squad-summary" aria-live="polite">
           <small v-if="!fitting" :class="{ 'squad-preview': !current }">{{ current ? labels.active : labels.viewing }}</small>
           <h3>{{ hero.name[state.lang] }}</h3>
@@ -107,7 +110,7 @@ export const FieldSquad = {
           </template>
         </div>
       </div>
-      <template v-if="!fitting">
+      <template v-if="!fitting && !(standalone && state.startingFirstRun)">
         <div class="squad-row" role="group" :aria-label="t.fieldSquad" @keydown="move">
           <button v-for="h in roster" :key="h.id" class="squad-face" :data-testid="'squad-' + h.id"
             :tabindex="standalone && h.id !== hero.id ? -1 : 0" :aria-pressed="hero.id === h.id" :aria-current="h.id === active?.id"
@@ -127,7 +130,7 @@ export const FieldSquad = {
           </button>
         </div>
       </template>
-      <template v-else>
+      <template v-else-if="fitting">
         <div class="squad-skins">
           <button v-for="p in skins" :key="p.id" :data-testid="'skin-' + p.id"
             :aria-pressed="selected?.id === p.id" :disabled="pending || (!p.unlocked && !forSale(p))" @click="skin = p.id; failed = false">

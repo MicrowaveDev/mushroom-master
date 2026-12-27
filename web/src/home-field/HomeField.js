@@ -61,6 +61,18 @@ export const HomeField = {
     }
   },
   watch: {
+    road: {
+      flush: 'post',
+      handler(road, previous, onCleanup) {
+        if (document.documentElement.classList.contains('reduced-motion') ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // Only the scenery fades. The dock, history and focus switch immediately.
+        const fade = this.$refs.stage.parentElement.animate?.(
+          [{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }
+        );
+        onCleanup(() => fade?.cancel());
+      }
+    },
     drawer: 'scheduleBell',
     editing: 'scheduleBell',
     offerLantern(show) { this.field?.guide(!!show); },

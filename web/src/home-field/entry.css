@@ -104,13 +104,13 @@
     animation: entry-rise 4s infinite linear;
   }
   html:not(.reduced-motion) .entry-bridge img,
-  html:not(.reduced-motion) .entry-pick > :not(.pick-stage, dialog) { animation: entry-arrive .18s ease-out; }
+  html:not(.reduced-motion) .entry-pick > :not(.pick-stage, .pick-start, dialog) { animation: entry-arrive .18s ease-out; }
   html:not(.reduced-motion) .game-application:has(.entry-bridge)::before {
     mask-image: linear-gradient(black 50%, transparent 70%);
     mask-size: 100% 200%;
     animation: entry-reveal .38s ease-out;
   }
-  html:not(.reduced-motion) .entry-pick .pick-stage img { animation: pick-breathe 3.6s ease-in-out infinite; }
+  html:not(.reduced-motion) .entry-pick .pick-stage > img { animation: pick-breathe 3.6s ease-in-out infinite; }
 }
 @keyframes entry-rise {
   from { opacity: 0; transform: translateY(10dvh); }
@@ -159,7 +159,7 @@
   height: 13%;
   background: radial-gradient(closest-side, #261707b8, transparent);
 }
-.pick-stage img {
+.pick-stage > img {
   position: absolute;
   inset: auto 0 0;
   height: 100%;
@@ -185,6 +185,16 @@
   font: 900 17px/23px sans-serif;
   border: none;
 }
+/* Reuse the roster crop if Start outruns the selected pose. */
+.pick-stage .pick-portrait {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(90%, 220px);
+  aspect-ratio: 1;
+  margin: auto;
+  border-radius: 50%;
+}
+.entry-pick .pick-start { align-self: start; margin-top: 1rem; }
 .entry-pick .pick-summary h3 { color: var(--honey); }
 .entry-pick .pick-summary p {
   margin: 5px auto 0;

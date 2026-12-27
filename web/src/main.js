@@ -209,7 +209,7 @@ const App = {
     // Cached player data can arrive before fresh eligibility. Only the
     // non-interactive loading theme and auth are allowed during that gap.
     const firstPick = computed(() => state.bootstrapReady &&
-      state.screen === 'characters');
+      (state.screen === 'characters' || state.screen === 'firstRunStarting'));
     const entryTheme = computed(() => !state.bootstrapReady || firstPick.value || state.startingFirstRun);
     const gs = useGameState(state, {
       // A document cross-fade would superimpose the roster on the new portrait.
@@ -350,8 +350,6 @@ const App = {
         state.screen = 'firstRunStarting';
         state.menuOpen = false;
         state.firstRunFailure = null;
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        await new Promise((resolve) => requestAnimationFrame(resolve));
       }
       try {
         if (state.sessionKey !== session) return;
@@ -1011,14 +1009,7 @@ const App = {
         </PrepBook>
       <home-field-preview-screen v-if="state.screen === 'home-field-preview'" />
       <template v-else>
-        <section v-if="state.screen === 'firstRunStarting' || state.startingFirstRun" :class="{ entry: entryTheme }" class="route-loading-screen" data-testid="first-run-starting" role="status">
-          <div class="route-loading-card panel">
-            <span class="route-loading-spinner" aria-hidden="true"></span>
-            <h2>{{ t.startingRun }}</h2>
-          </div>
-        </section>
-
-        <section v-else-if="firstPick && !state.bootstrap.mushrooms?.length"
+        <section v-if="firstPick && !state.bootstrap.mushrooms?.length"
           class="entry entry-empty panel" role="status">
           <h2>{{ t.fieldLoadFailed }}</h2>
           <button class="primary" @click="refreshBootstrap()">{{ t.entryRetry }}</button>
@@ -1031,7 +1022,7 @@ const App = {
           :portrait-position="portraitPosition"
         />
 
-        <first-pick v-else-if="state.screen === 'characters' && firstPick"
+        <first-pick v-else-if="firstPick"
           :state="state" :t="t" :actions="fieldActions" @back="goTo('home', {}, { replaceHistory: true })" />
 
         <section v-else-if="state.screen === 'bubble-review' && isLocalDevAuthEnabled" class="stack bubble-review-screen">
