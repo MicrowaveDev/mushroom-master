@@ -768,11 +768,13 @@ async function desktopLayout(page) {
     for (const [i, el] of elements.entries()) {
       const r = rect(el);
       const hit = document.elementFromPoint(r.x+r.width/2, r.y+r.height/2);
-      const coveredBoard = el.matches('.artifact-inventory-grid') && hit?.closest('.workshop-tutorial:not(.guide-placement)');
+      const emptyStock = el.matches('.artifact-container-zone:has(.artifact-container-empty)');
+      const coveredBoard = (emptyStock || el.matches('.artifact-inventory-grid')) && hit?.closest('.workshop-tutorial:not(.guide-placement)');
       if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth ||
           !el.contains(hit) && !coveredBoard && !el.matches('.artifact-shop-header')) problems.push(el.className);
       for (const other of elements.slice(i+1)) {
-        // Only a non-placement guide can cover the lower board.
+        // The shop guide may extend over decorative empty slots.
+        if (emptyStock && other.matches('.guide-shop')) continue;
         if (el.matches('.artifact-inventory-grid') && other.matches('.workshop-tutorial:not(.guide-placement)')) continue;
         const q = rect(other);
         if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom)
@@ -921,4 +923,83 @@ test('[Req 2-G, 4-E/G] desktop workshop shows long names, hints and affordable r
   await refresh.click();
   await expect(page.locator('.shop-item')).toHaveCount(5);
   await expect(page.locator('.empty-offers,.purchased-slot')).toHaveCount(0);
+});
+
+test('[Req 4-E/G] shop guide follows the affordable offer through list, refresh and placement', async ({page,request}) => {
+  const {open,call,force} = await setup(page,request,
+    ['birchbark_hook','spore_needle','trefoil_sack','moss_pouch','root_shell'], {
+      tutorialEnabled:true,
+      beforeStart:async call => {
+        await call('/api/active-character','PUT',{mushroomId:'dalamar'});
+        await call('/api/settings','POST',{lang:'ru',reducedMotion:false});
+      }
+    });
+  await page.addInitScript(()=>localStorage.setItem('mushroomPreferredLang','ru'));
+  await page.setViewportSize({width:1280,height:800});
+  await open();
+  const tip = page.getByTestId('tutorial-popup');
+  const target = page.locator('[data-guide-target]');
+  const refresh = page.locator('[data-tutorial-anchor=shop-refresh]');
+  async function check(id, frame) {
+    await expect(target).toHaveAttribute('data-artifact-id',id);
+    await expect(tip).toContainText(await target.locator('.shop-item-name').textContent());
+    await expect(target).toHaveAttribute('aria-describedby',/tutorial-body-/);
+    await shot(page,frame);
+    await expect(target.locator('.shop-item-price')).toBeInViewport({ratio:1});
+    for (const selector of ['[data-guide-target]','.offer-toggle',
+      '[data-tutorial-anchor=shop-refresh]','.prep-ready-btn','.guide-dismiss']) await reachable(page,selector);
+    const box = await tip.boundingBox();
+    const card = await target.boundingBox();
+    if (page.viewportSize().width > 860) {
+      expect(box.x+box.width).toBeLessThan(card.x);
+      expect(box.y).toBeGreaterThanOrEqual((await page.locator('.artifact-inventory-grid').boundingBox()).y-5);
+      expect(Math.abs(box.y+box.height/2-card.y-card.height/2)).toBeLessThan(50);
+    } else {
+      expect(box.y+box.height).toBeLessThan((await refresh.boundingBox()).y);
+    }
+  }
+  await check('spore_needle','guide-first');
+  await expect(target).toHaveCSS('animation-name','none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.getByTestId('hint-dismiss').click();
+  await check('birchbark_hook','guide-desktop');
+  await expect(target).toHaveCSS('animation-iteration-count','2');
+  await page.locator('.offer-toggle').click();
+  await check('birchbark_hook','guide-desktop-list');
+  await page.setViewportSize({width:861,height:650});
+  const list = page.locator('.artifact-shop-items');
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await page.getByTestId('tutorial-scroll').click();
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport({ratio:0.99});
+  await page.setViewportSize({width:375,height:667});
+  await check('birchbark_hook','guide-mobile-list');
+  await page.locator('.offer-toggle').click();
+  await check('birchbark_hook','guide-mobile');
+
+  // Keep the real refresh cost and server state. Replace only the random draw.
+  async function reroll(artifactIds) {
+    await page.route('**/refresh-shop',async route=>{
+      const response = await route.fetch();
+      const json = await response.json();
+      await force(artifactIds);
+      json.data.shopOffer = artifactIds;
+      await route.fulfill({response,json});
+    },{times:1});
+    await refresh.click();
+  }
+  await reroll(['spore_needle']);
+  await expect(tip).toHaveCount(0);
+  await expect(target).toHaveCount(0);
+  expect((await call('/api/bootstrap')).settings.tutorial.seenStepIds).not.toContain('bags_add_space');
+  await reroll(['spore_needle','trefoil_sack','moss_pouch']);
+  await check('trefoil_sack','guide-return');
+  await reroll(['birchbark_hook','moss_pouch']);
+  await check('moss_pouch','guide-affordable');
+  await expect(page.locator('[data-artifact-id=birchbark_hook].shop-item')).toHaveAttribute('aria-disabled','true');
+  await target.press('Enter');
+  await expect(page.locator('#tutorial-title-place_bag')).toBeVisible();
+  await expect(target).toHaveCount(0);
+  await page.getByTestId('workshop-auto').click();
+  await expect(page.locator('#tutorial-title-place_bag')).toHaveCount(0);
 });

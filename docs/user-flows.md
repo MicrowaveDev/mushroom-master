@@ -586,9 +586,9 @@ Step 2: Prep Screen (Round N)
       copy of a starter item. Choose a cell or Auto place. Back to shop
       cancels placement and keeps the purchase. Select the item for the
       usual Move, Rotate, Auto place and Sell actions.
-    - The current fighter introduces the shop above the bonuses. An affordable
-      artifact is highlighted. Ready remains available with a quieter outline
-      until placement. Closing the hint dismisses one step, Skip ends training.
+    - The current fighter names the first affordable non-bag offer. The bag
+      hint names the first affordable bag. Only that card is highlighted.
+      Ready remains available with a quieter outline until placement. Closing the hint dismisses one step, Skip ends training.
       After purchase read the hint beside the board or below it. Use the up arrow
       for hidden cells. Escape closes the item menu and restores the hint.
       After placement, suggest buying and packing more items before Fight
@@ -1125,9 +1125,16 @@ Home menu actions use FieldWindow on the current route. The separate routes
 above preserve existing links. Round rewards open inside the Arena.
 
 The workshop guide uses the run fighter’s name and first-pick illustration in
-the selected language. During purchase and after placement, the light speech
-bubble covers the lower board and keeps the bonuses, offers and Fight button
-visible. Tapping the bubble must never activate an item underneath it.
+the selected language. Shop hints sit above the shop on phones and beside
+the target row on desktop. They may cover empty stock slots. Check the
+named offer, price, refresh, list toggle and Fight remain reachable in grid
+and list views. Switching offers, scrolling and resizing keep the highlight
+and accessible description on the same target. Two gold pulses settle into
+a static outline. Either reduced-motion preference skips the pulses.
+When no qualifying offer remains, defer the hint without marking it read
+or blocking other steps. Placement takes priority. After placement the
+guide returns to the lower board above the bonuses. Tapping the bubble
+must never activate an item underneath it.
 During placement the guide moves over the inactive shop on desktop or above
 the action row on phones. Check both the free cells and Auto. Neither the
 grid nor the offers should move when the hint changes or disappears.

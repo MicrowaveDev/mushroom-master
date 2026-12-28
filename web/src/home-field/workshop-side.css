@@ -32,12 +32,6 @@
   box-shadow:inset 0 0 0 2px #c78226;
   background:var(--woodland-gold, linear-gradient(#ffe6a0,#ffba53));
 }
-.workshop:not(.show-offers):has(.first-offer) [data-tutorial-anchor=shop-affordable-artifact]:not([data-tutorial-anchor=shop-affordable-artifact] ~ *) {
-  background:radial-gradient(ellipse,#ad7d354f,transparent 70%);
-  border-radius:12px;
-  outline:1px solid #edc57d;
-  outline-offset:-1px;
-}
 /* A shorter placement panel must not recenter the drop targets. */
 .game-application:has(.workshop) {align-content:start}
 .prep-screen.workshop {margin-top:max(0px, 50dvh - 390px)}

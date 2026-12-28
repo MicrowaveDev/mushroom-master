@@ -316,6 +316,7 @@ export const PrepScreen = {
 
       <template #shop>
         <workshop-tutorial v-if="tutorialStep && !menuOpen && !interaction.state.dragVisual"
+          :coins="state.gameRun.player.coins" :offers="state.gameRunShopOffer" :expanded="expanded" :busy="state.actionInFlight"
           :hero="tutorialHero" :reduced-motion="state.bootstrap.settings?.reducedMotion"
           :step="tutorialStep" :can-buy-more="canBuyMore" :lang="state.lang" :battle-label="state.gameRun.mode === 'solo' ? t.startBattle : t.ready"
           :placing="!!placingId" :item="placingItem" :selected="selectedStorageItem" :no-room="noRoom"

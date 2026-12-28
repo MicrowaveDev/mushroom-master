@@ -222,3 +222,21 @@
   25%,65% {opacity:1}
   to {opacity:0;transform:translateY(calc(-.23 * var(--portrait)))}
 }
+
+.workshop .prep-shop-column [data-guide-target] {
+  border-radius:12px;
+  box-shadow:inset 0 0 0 2px #edc57d,inset 0 0 18px #efae442e;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .workshop .guide-shop:not(.guide-still) ~ .artifact-shop [data-guide-target] {
+    animation:guide-offer 1.1s ease-in-out 2;
+  }
+}
+@keyframes guide-offer {
+  50% {box-shadow:inset 0 0 0 2px #fff3bc,inset 0 0 28px #ffbd5b77,0 0 9px #ffcf7566}
+}
+@media (min-width:861px) {
+  .workshop:has(.artifact-container-empty) .workshop-tutorial.guide-shop {
+    right:100%;
+  }
+}

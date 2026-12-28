@@ -272,7 +272,13 @@ for (const [hero, width, height, lang] of [
       const box = await tip.boundingBox();
       const actions = await page.locator('.workshop-actions').boundingBox();
       expect(box.y + box.height).toBeLessThanOrEqual(actions.y);
-      if (step !== 'place_artifact') expect(box.y+box.height).toBeLessThanOrEqual(before.y+before.height);
+      if (step === 'buy_first_item') {
+        const target = page.locator('[data-guide-target]');
+        await expect(target).toHaveCSS('animation-name','none');
+        const card = await target.boundingBox();
+        if (width <= 860) expect(box.y+box.height).toBeLessThan((await page.locator('.artifact-shop-header').boundingBox()).y);
+        else expect(box.x+box.width).toBeLessThan(card.x);
+      } else if (step !== 'place_artifact') expect(box.y+box.height).toBeLessThanOrEqual(before.y+before.height);
       else if (width <= 860) {
         const stats = await page.locator('.artifact-inventory-footer').boundingBox();
         expect(box.y).toBeGreaterThanOrEqual(stats.y+stats.height);

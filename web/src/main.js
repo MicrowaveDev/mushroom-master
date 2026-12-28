@@ -1,9 +1,10 @@
+import { syncShopHints } from './components/prep/shopHints.js';
 import { prepareSaleFlight } from './components/prep/sale-flight.js';
 import { authStorage } from './composables/authStorage.js';
 import { loadArena, ReplayScreen as Arena } from './home-field/replay-layout.js';
 import { FirstPick, pose } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
-import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch } from 'vue/dist/vue.esm-bundler.js';
+import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch, watchEffect } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
 import './home-field/field.css';
 import { createMushroomGameApiClient, parseStartParams } from './api.js';
@@ -472,6 +473,7 @@ const App = {
     const prepBook = ref(null);
     const useWorkshop = computed(() => state.screen === 'prep' && !!state.gameRun);
     const windowOpen = ref(false);
+    watchEffect(() => syncShopHints(tutorial.state, state, gs));
     const tutorialStep = computed(() => {
       // Unmount the popup (including its document Escape listener), not the
       // tutorial session, while a dialog or battle owns focus.
