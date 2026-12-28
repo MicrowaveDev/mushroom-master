@@ -6,11 +6,13 @@ Canonical per-artifact purpose, motivation, type, and visual intent live in [art
 
 ## Production workflow
 
-1. Use `npm run game:artifacts:next` to discover missing files. For revisions select IDs from the current review, even when the queue is empty. Follow the [revision stages](artifact-orchestration.md) for pilot selection and approval.
+1. Use `npm run game:artifacts:next` to discover missing files. For existing IDs use `npm run game:artifacts:next -- --ids=living_bark_latch,moss_pouch` with the IDs selected for review. Follow the [revision stages](artifact-orchestration.md) for pilot selection and approval.
 2. Prepare the [per-ID brief](artifact-image-reference.md#shared-contract) and [style inputs](artifact-image-style-prompt.md) before using local imagegen. Preserve historical prompts verbatim. If a printed prompt requests a keyed background, replace that instruction in the new request and record what was actually sent. Never use paid APIs, procedural drawings or UI captures as replacement art.
 3. Keep each attempt under the ignored `.agent/artifact-image-workspace/`. Preserve original exports in `raw/`, fitted candidates in `processed/` and comparison evidence and decisions in `review/`, versioned by ID and attempt. Keep the active source at `raw/{artifact_id}.source.png` for freshness checks. Record source, baseline and candidate paths, SHA-256, Git revision for archived inputs, processing steps and review results. Keep rejected versions separate.
 4. Complete [visual acceptance](#visual-acceptance) in isolation before integrating the exact accepted bytes into `web/public/artifacts/{artifact_id}.png`. Repeat the checks against the integrated build. Only publish provenance for reviewed hashes. Preserve actual prompt, source history, reviewer, decision and date per ID. An automated pass or a previous version's approval cannot confer owner approval.
 5. Run [validation](#validation), `node --test tests/web/artifact-render.test.js`, `npm run game:artifacts:provenance:check`, `npm run game:artifacts:validate -- --all`, both [review sheets](#review-sheet), `npm run game:artifacts:sheet -- --validate-only` and `npm run game:test:screens`. Inspect the results.
+
+After acceptance, run `npm run game:artifacts:provenance:generate -- --reviews=.agent/artifact-image-workspace/review/reviews.json`. Supply a JSON array with one record per changed ID. Each record requires `id`, `decision` (approved), `reviewer`, `decidedAt` (YYYY-MM-DD), `note` and `sha256` for the integrated PNG. For restores include `gitSha` (full source commit). For new artwork provide `raw` (source path), `rawSha256` and the actual `prompt`. Preserve the historical metadata for unchanged art.
 
 For fusion-catalog waves, finish with:
 
@@ -29,7 +31,7 @@ At revision `39abdf3d`, 14 fusion PNGs exceed this target. Preserve approved ori
 
 - Decode the source before fitting. Require real transparent margins and intended gaps, visible subject pixels and an intact outline. Reject fake transparency, edge contact or clipped art. Reselect or regenerate an incomplete raw. Only reframe a complete source.
 - Fit once from the best original, preserving proportions, with high-quality alpha-aware resampling and lossless PNG encoding. Keep antialiased edges and interior contrast. Avoid repeated resizing, nearest-neighbor fitting, smoothing, quantization and blanket sharpening. Keep `game:artifacts:normalize-detail` out of routine production. Test any proposed correction on a separate copy against the untouched version.
-- Use `npm run game:artifacts:produce -- <ids>` only with a compatible source mode and isolated destination. A converter that always keys magenta or overwrites public files cannot stage native-alpha candidates. Reserve explicit chroma removal for documented legacy keyed raws. Never key an RGBA export or reprocess an intact archived PNG just to restore it.
+- Run `npm run game:artifacts:produce -- --fit living_bark_latch` to fit a native-alpha source once, or omit `--fit` to stage the exact bytes for comparison. Each call creates a separate candidate folder under `processed/`. Only use `--archive-chroma` for inspecting legacy keyed sources. Never key an RGBA export.
 - Follow the [shape grammar](artifact-image-style-prompt.md#shape-grammar). Keep a continuous silhouette across cells and allow organic overhang into placement holes. Reserve `--allow-clipped-source`, `--organic-mask`, `--force-cell-mask`, `--strict-mask-transparency` and `--no-fit` for diagnostics.
 
 ## Visual acceptance
@@ -154,7 +156,7 @@ Until the image set is explicitly approved for production, the script writes loc
 .agent/tasks/artifact-image-system/phase-1/raw/thumbnail-review.png
 ```
 
-Check the sheet against the [required sizes](#visual-acceptance). Supplement missing views locally, including 38px if the sheet only covers 32/48/64px. Inspect transparent, prep/grid and grayscale views. It also shows role, shine, footprint, and warning markers derived from the shared visual classification metadata.
+Check the sheet against the [required sizes](#visual-acceptance). The sheet checks rendered widths of 32, 38, 48 and 64 CSS pixels before capture. Inspect transparent, prep/grid and grayscale views. It also shows role, shine, footprint, and warning markers derived from the shared visual classification metadata.
 
 ## Production Image Queue
 

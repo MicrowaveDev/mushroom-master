@@ -22,7 +22,7 @@ const defaultOutPath = path.join(
   'thumbnail-review.png'
 );
 
-const THUMBNAIL_SIZES = [32, 48, 64];
+const THUMBNAIL_SIZES = [32, 38, 48, 64];
 const SCREENSHOT_TILE_HEIGHT = 1400;
 const SECTION_CHUNK_SIZE = 8;
 function parseArgs(argv) {
@@ -50,7 +50,7 @@ function chunkSection([section, items]) {
 
 function renderSizeSet(artifact, dataUrl, className = '') {
   return THUMBNAIL_SIZES.map((size) => `
-    <span class="thumbnail thumbnail--${size} ${className}" style="width: ${size * 4}px; height: ${size * 4}px;">
+    <span class="thumbnail thumbnail--${size} ${className}">
       <span
         class="thumbnail-image"
         style="width: ${size}px; height: ${size}px; background-image: url('${dataUrl}');"
@@ -163,7 +163,7 @@ function renderHtml(sections, { showHeader = true } = {}) {
       }
       .size-set {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(${THUMBNAIL_SIZES.length}, 1fr);
         gap: 6px;
         align-items: end;
       }
@@ -172,15 +172,15 @@ function renderHtml(sections, { showHeader = true } = {}) {
         display: grid;
         place-items: center;
         margin: 0 auto;
-        image-rendering: pixelated;
+        width: 100%;
+        height: 100px;
+        padding-bottom: 16px;
       }
       .thumbnail-image {
         display: block;
         background-repeat: no-repeat;
         background-position: center;
         background-size: contain;
-        transform: scale(4);
-        transform-origin: center;
         filter:
           drop-shadow(0 5px 7px rgba(76, 52, 27, 0.16))
           drop-shadow(0 1px 1px rgba(255, 255, 255, 0.5));
@@ -248,7 +248,7 @@ function renderHtml(sections, { showHeader = true } = {}) {
     <main class="sheet">
       ${showHeader ? `
         <h1 class="sheet-title">Artifact Thumbnail Review</h1>
-        <p class="sheet-note">Deterministic local evidence: transparent, real prep/grid cell background, grayscale, and role/shine warning labels at 32px, 48px, and 64px.</p>
+        <p class="sheet-note">Deterministic local evidence: transparent, real prep/grid cell background, grayscale, and role/shine warning labels at ${THUMBNAIL_SIZES.join(" / ")} CSS px.</p>
       ` : ''}
       ${sections.map(([section, items]) => {
         const visual = artifactVisualClassification(items[0]);
@@ -282,6 +282,12 @@ async function main() {
       const page = await browser.newPage();
       await page.setViewport({ width: 1560, height: 1800, deviceScaleFactor: 1 });
       await page.setContent(renderHtml([section], { showHeader: index === 0 }), { waitUntil: 'load', timeout: 0 });
+      const invalid = await page.evaluate(() => Array.from(document.querySelectorAll('.thumbnail-image')).some(el => {
+        const { width, height, left, right } = el.getBoundingClientRect();
+        const box = el.closest('.review-condition').getBoundingClientRect();
+        return width !== parseInt(el.style.width, 10) || width !== height || left < box.left || right > box.right;
+      }));
+      if (invalid) throw new Error('Review thumbnails must render at the labelled size inside their column');
       const height = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
       await page.setViewport({ width: 1560, height: Math.min(height, SCREENSHOT_TILE_HEIGHT), deviceScaleFactor: 1 });
       sectionScreenshots.push(await captureTallPage({ page, width: 1560, height, tileHeight: SCREENSHOT_TILE_HEIGHT }));
