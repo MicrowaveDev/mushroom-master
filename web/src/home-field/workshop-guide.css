@@ -38,8 +38,43 @@
   width:calc(var(--portrait) * 1.4);
   max-width:none;
   left:calc(var(--portrait) * -1.12);
-  filter:drop-shadow(0 4px 3px #08151988);
+  filter:drop-shadow(0 0 3px #ffd878);
 }
+/* Behind both the portrait and the opaque bubble, outside the live region. */
+.workshop .guide-glow {
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  width:calc(1.95 * var(--portrait));
+  height:calc(2.12 * var(--portrait));
+  left:calc(-.38 * var(--portrait));
+  bottom:calc(-.26 * var(--portrait));
+}
+.workshop .guide-glow::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse closest-side,#ffe39fd9 20%,#ffba3a77 48%,#ffb22922 70%,transparent);
+}
+.workshop .guide-spore {
+  position:absolute;
+  width:8px;
+  height:8px;
+  margin:-4px;
+  background:radial-gradient(circle,#fff9ac 1px,transparent 1.7px);
+}
+.workshop .guide-spore:nth-child(-n+3) {
+  background:radial-gradient(circle,#fffddd 1px,#ffbb32 1.6px,transparent 4px);
+}
+.workshop .guide-spore:nth-child(1) {left:23%;top:60%;--phase:-1s}
+.workshop .guide-spore:nth-child(2) {left:36%;top:20%;--phase:-3.2s}
+.workshop .guide-spore:nth-child(3) {left:65%;top:69%;--phase:-2s}
+.workshop .guide-spore:nth-child(4) {left:25%;top:35%;--phase:-.3s}
+.workshop .guide-spore:nth-child(5) {left:61%;top:15%;--phase:-1.6s}
+.workshop .guide-spore:nth-child(6) {left:18%;top:52%;--phase:-3.8s}
+.workshop .guide-spore:nth-child(7) {left:30%;top:74%;--phase:-2.6s}
+.workshop .guide-spore:nth-child(8) {left:66%;top:57%;--phase:-4.4s}
+.workshop .guide-spore:nth-child(9) {left:64%;top:25%;--phase:-.7s}
 .workshop .guide-heading,.workshop .tutorial-popup-actions {
   display:flex;
   align-items:center;
@@ -137,6 +172,18 @@
   .workshop .guide-placement .tutorial-popup-body {margin:2px 0 3px}
 }
 @media (prefers-reduced-motion:no-preference) {
-  .workshop .workshop-tutorial:not(.guide-still) .tutorial-popup {animation:guide-enter 150ms ease-out}
+  .workshop .workshop-tutorial:not(.guide-still) :is(.tutorial-popup,.guide-glow) {animation:guide-enter 220ms ease-out}
+  .workshop .workshop-tutorial:not(.guide-still) .guide-glow::before {
+    animation:guide-shimmer 3.6s ease-in-out infinite;
+  }
+  .workshop .workshop-tutorial:not(.guide-still) .guide-spore {
+    animation:guide-rise 4.8s linear var(--phase) infinite;
+  }
 }
 @keyframes guide-enter {from {opacity:0;transform:translateY(4px)}}
+@keyframes guide-shimmer {50% {opacity:.82}}
+@keyframes guide-rise {
+  from {opacity:0;transform:translateY(calc(.23 * var(--portrait)))}
+  25%,65% {opacity:1}
+  to {opacity:0;transform:translateY(calc(-.23 * var(--portrait)))}
+}

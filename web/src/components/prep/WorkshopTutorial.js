@@ -148,6 +148,9 @@ export const WorkshopTutorial = {
     <div class="workshop-tutorial tutorial-popup--inline" :class="{
         'first-offer': step.id === 'buy_first_item' && !selected, 'guide-placement': selected,
         'guide-still': reducedMotion }" data-testid="tutorial-popup" data-backpack-context-action>
+      <span v-if="hero" class="guide-glow" aria-hidden="true">
+        <span v-for="n in 9" :key="n" class="guide-spore"></span>
+      </span>
       <section ref="hint" class="tutorial-popup" aria-live="polite" :aria-labelledby="'tutorial-title-' + step.id">
         <img v-if="hero" class="guide-hero" :src="pose(hero.id)" alt="">
         <div class="guide-heading">
