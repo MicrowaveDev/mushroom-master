@@ -611,3 +611,161 @@ for (const lang of ['ru','en']) {
     }
   });
 }
+
+async function desktopLayout(page) {
+  const layout = await page.evaluate(() => {
+    const rect = el => el.getBoundingClientRect();
+    const box = el => {
+      const {x,y,width,height} = rect(el);
+      return [x,y,width,height];
+    };
+    const problems = [];
+    const elements = [...document.querySelectorAll(
+      '.artifact-inventory-grid,.artifact-inventory-footer,.artifact-container-zone,.artifact-shop-header,' +
+      '.shop-item,.purchased-slot,.workshop-tutorial,.workshop-actions button:not(.ghost)'
+    )].filter(el => el.offsetWidth);
+    for (const [i, el] of elements.entries()) {
+      const r = rect(el);
+      if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth ||
+          !el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2)) &&
+          !el.matches('.artifact-shop-header')) problems.push(el.className);
+      for (const other of elements.slice(i+1)) {
+        const q = rect(other);
+        if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom)
+          problems.push([el.className,other.className]);
+      }
+    }
+    const cards = [...document.querySelectorAll('.shop-item')].map(el => {
+      const [art,name,price,tags] = ['visual','name','price','tags'].map(part => rect(el.querySelector('.shop-item-'+part)));
+      const r = rect(el);
+      if (art.bottom > name.top || name.bottom > price.top || price.bottom > tags.top ||
+          tags.bottom > r.bottom || name.left < r.left || name.right > r.right) problems.push(el.innerText);
+      return [el.dataset.artifactId, box(el)];
+    });
+    const fixed = ['.artifact-inventory-grid','.artifact-container-zone','.recipe-trigger','.prep-ready-btn']
+      .map(selector => box(document.querySelector(selector)));
+    return {fixed,cards,problems,scrollY};
+  });
+  expect(layout.problems).toEqual([]);
+  expect(layout.scrollY).toBe(0);
+  return layout;
+}
+
+for (const [width,height] of [[1024,768],[1280,800],[1440,900]]) {
+  test('[Req 2-A, 4-D/E/F] desktop workshop keeps remaining offers in place from five to zero at '+width, async ({page,request}) => {
+    await page.setViewportSize({width,height});
+    const ids = ['spore_needle','mirrorfloor_shard','sporeblade','glimmer_cap','trophy_helm_plate'];
+    const {open,current} = await setup(page,request,ids);
+    await open();
+    await page.evaluate(() => document.fonts.ready);
+    const start = await desktopLayout(page);
+    expect(new Set(start.cards.map(([,box]) => box[0])).size).toBe(3);
+    expect(new Set(start.cards.map(([,box]) => box[1])).size).toBe(2);
+    const remaining = new Map(start.cards);
+    const auto = page.getByTestId('workshop-auto');
+    const refresh = page.locator('[data-tutorial-anchor=shop-refresh]');
+    const check = async () => {
+      const layout = await desktopLayout(page);
+      expect(layout.fixed).toEqual(start.fixed);
+      expect(layout.cards).toEqual([...remaining]);
+      await expect(page.locator('.purchased-slot')).toHaveCount(remaining.size ? 5-remaining.size : 0);
+    };
+    await shot(page,'desktop-'+width+'-5');
+    for (const id of [ids[1],ids[0],...ids.slice(2)]) {
+      await page.locator('[data-backpack-shop-id="'+id+'"]').click();
+      await expect(auto).toBeFocused();
+      remaining.delete(id);
+      await expect(refresh).toBeDisabled();
+      await check();
+      if (remaining.size === 4) {
+        const second = page.locator('.shop-item').first();
+        await expect(second).toHaveAttribute('aria-disabled','true');
+        const box = await second.boundingBox();
+        await page.mouse.click(box.x+box.width/2, box.y+box.height/2);
+        await page.mouse.down();
+        const [x,y] = start.fixed[0];
+        await page.mouse.move(x+20,y+20,{steps:5});
+        await expect(page.getByTestId('backpack-drag-visual')).toHaveCount(0);
+        await page.mouse.up();
+        await expect(page.locator('.container-item[aria-pressed=true]')).toHaveCount(1);
+        expect((await current()).shopOffer).toEqual([...remaining.keys()]);
+        await shot(page,'desktop-'+width+'-placing');
+      }
+      await auto.press('Enter');
+      await expect(auto).toHaveCount(0);
+      await expect(page.locator('.container-item')).toHaveCount(0);
+      await check();
+      if ([4,1,0].includes(remaining.size)) await shot(page,'desktop-'+width+'-'+remaining.size);
+    }
+    await expect(page.locator('.empty-offers')).toContainText(/Не хватает|Not enough/);
+    await expect(refresh).toBeDisabled();
+    expect((await current()).shopOffer).toEqual([]);
+  });
+}
+
+test('[Req 4-D/E/G] desktop workshop keeps duplicate purchases in stock and resets slots on reload and refresh', async ({page,request}) => {
+  await page.setViewportSize({width:1024,height:768});
+  const {open,current} = await setup(page,request,['spore_needle','opening_bell_spore','spore_needle']);
+  await open();
+  const needles = page.locator('[data-backpack-shop-id=spore_needle]');
+  const back = page.getByTestId('workshop-return');
+  const refresh = page.locator('[data-tutorial-anchor=shop-refresh]');
+  await expect(page.locator('.purchased-slot')).toHaveCount(0);
+  await page.route('**/buy', route => route.abort(), {times:1});
+  await needles.last().press('Enter');
+  await expect(page.getByTestId('error-notification')).toBeVisible();
+  await expect(page.locator('.purchased-slot')).toHaveCount(0);
+  await expect(needles).toHaveCount(2);
+  await needles.last().press('Enter');
+  await back.click();
+  await expect(needles).toHaveCount(1);
+  await expect(page.locator('.purchased-slot')).toHaveCount(1);
+  expect((await current()).shopOffer).toEqual(['opening_bell_spore','spore_needle']);
+  await page.reload();
+  await waitForPrepReady(page);
+  await expect(page.locator('.container-item')).toHaveCount(1);
+  await expect(page.locator('.purchased-slot')).toHaveCount(0);
+  await needles.click();
+  await back.click();
+  await expect(page.locator('.container-item')).toHaveCount(2);
+  await expect(page.locator('.purchased-slot')).toHaveCount(1);
+  await reachable(page,'[data-testid=storage-next]');
+  const stored = page.locator('.container-item');
+  await expect(stored.last()).toBeInViewport({ratio:0.99});
+  await page.getByTestId('storage-prev').click();
+  await expect(stored.first()).toBeInViewport({ratio:0.99});
+  await page.getByTestId('storage-next').click();
+  await expect(stored.last()).toBeInViewport({ratio:0.99});
+  await refresh.click();
+  await expect(page.locator('.shop-item')).toHaveCount(5);
+  await expect(page.locator('.purchased-slot')).toHaveCount(0);
+  await expect(page.locator('.container-item')).toHaveCount(2);
+});
+
+test('[Req 2-G, 4-E/G] desktop workshop shows long names, hints and affordable refresh after the last purchase', async ({page,request}) => {
+  await page.setViewportSize({width:861,height:768});
+  const {open,force} = await setup(page,request,[
+    'spore_needle','opening_bell_spore','thalla_first_host_locket','memory_flash_tendon','ginger_star_compass'
+  ],{tutorialEnabled:true});
+  await open();
+  await expect(page.getByTestId('tutorial-popup')).toBeVisible();
+  await expect(page.locator('.shop-item-name').nth(1)).toContainText(/Вступительного|Opening/i);
+  await desktopLayout(page);
+  await shot(page,'desktop-long-names');
+  await force(['spore_needle']);
+  await page.reload();
+  await waitForPrepReady(page);
+  await expect(page.locator('.shop-item')).toHaveCount(1);
+  await expect(page.locator('.purchased-slot')).toHaveCount(0);
+  await page.locator('.shop-item').click();
+  await expect(page.getByTestId('workshop-auto')).toBeFocused();
+  await desktopLayout(page);
+  await page.getByTestId('workshop-return').click();
+  await expect(page.locator('.empty-offers')).toContainText(/Обнови|Refresh/);
+  const refresh = page.locator('[data-tutorial-anchor=shop-refresh]');
+  await expect(refresh).toBeEnabled();
+  await shot(page,'desktop-empty-refresh');
+  await refresh.click();
+  await expect(page.locator('.shop-item')).toHaveCount(5);
+  await expect(page.locator('.empty-offers,.purchased-slot')).toHaveCount(0);
+});

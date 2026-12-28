@@ -12,11 +12,12 @@ export const ShopZone = {
   props: [
     'state', 't', 'runRefreshCost', 'getArtifact',
     'getArtifactPrice', 'preferredOrientation', 'formatArtifactBonus',
-    'fusionCandidateShopArtifactIds'
+    'fusionCandidateShopArtifactIds', 'placing', 'slots'
   ],
   emits: ['buy-run-item', 'refresh-shop'],
   computed: {
     shopItemRows() {
+      const positions = this.slots?.flatMap((id, i) => id ? [i] : []);
       return shapeShopItemRows({
         offer: this.state.gameRunShopOffer,
         getArtifact: this.getArtifact,
@@ -25,9 +26,10 @@ export const ShopZone = {
         formatArtifactBonus: this.formatArtifactBonus
       }).map((row) => ({
         ...row,
+        position: positions?.[row.index],
         // The shared tag appends a single fixed suffix. Format variable plurals here.
         slotCount: row.isBag ? this.slotLabel(row.slotCount) : row.slotCount,
-        unavailable: row.unavailable || !!this.state.actionInFlight,
+        unavailable: this.placing || row.unavailable || !!this.state.actionInFlight,
         name: this.artifactName(row.artifact),
         description: this.artifactDescription(row.artifact)
       }));
@@ -43,7 +45,7 @@ export const ShopZone = {
       };
     },
     refreshDisabled() {
-      return !!this.state.actionInFlight || (this.state.gameRun.player?.coins || 0) < this.runRefreshCost;
+      return this.placing || !!this.state.actionInFlight || (this.state.gameRun.player?.coins || 0) < this.runRefreshCost;
     }
   },
   methods: {
@@ -107,6 +109,10 @@ export const ShopZone = {
       const artifactId = row?.artifactId || row;
       const orientation = this.previewOrientation(row);
       return {
+        style: { order: row.position },
+        // A drag from a locked card must not end as an outside click
+        // on the board and cancel the purchase being placed.
+        onPointerdown: this.placing ? event => event.currentTarget.setPointerCapture(event.pointerId) : null,
         'aria-label': this.offerLabel(row),
         'data-artifact-id': artifactId,
         'data-fusion-candidate': this.isFusionCandidate(artifactId) ? 'true' : null,
@@ -128,6 +134,13 @@ export const ShopZone = {
       @refresh="$emit('refresh-shop')"
       @buy="$emit('buy-run-item', $event.artifactId)"
     >
+      <template #sell-zone>
+        <template v-for="(id, position) in slots" :key="position">
+          <span v-if="!id" class="purchased-slot" :style="{ order: position }">
+            {{ state.lang === 'ru' ? 'Куплено' : 'Purchased' }}
+          </span>
+        </template>
+      </template>
       <template #visual="{ row }">
         <artifact-grid-board
           class="shop-item-visual"

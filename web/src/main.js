@@ -293,9 +293,10 @@ const App = {
       const artifact = gs.getArtifact(artifactId);
       const screen = workshop.value;
       const coins = state.gameRun?.player.coins;
+      const slots = screen?.offerSlots;
       const bought = await gameRun.buyRunShopItem(artifactId, placement);
       if (bought && screen && screen === workshop.value) {
-        screen.confirmPurchase(coins, placement);
+        screen.confirmPurchase(coins, placement, slots, artifactId);
       }
       if (bought && artifact) {
         if (artifact.family === 'bag') {

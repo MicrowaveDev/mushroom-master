@@ -21,7 +21,7 @@ E2E tests must capture screenshots at the **mobile viewport** for each major scr
 |---|---|
 | `home` | One full-width Home with Menu and Heroes in reach. Check both gates when walking is available and the same Arena action when the scene cannot load. |
 | `home-field-preview` | Tile grid has 28 cells; Arena, Journey, and chibi are inside the stage and inside the mobile safe frame on mobile |
-| `prep` | Cohesive two-column workspace: backpack+inventory column and shop column are side-by-side with aligned column top edges (tutorial guidance reserves space above the shop); HUD is above both columns; Ready button visible without scroll |
+| `prep` | Cohesive two-column workspace: backpack+inventory column and shop column are side-by-side with aligned column top edges (desktop hints sit below the board); HUD is above both columns; Ready button visible without scroll |
 | `characters` | On first selection compare the preview with the six thumbnails and reach Back and Start run without horizontal scrolling. |
 | `auth` | Telegram, configured Google, language toggle and any disclosure fit without scroll |
 
@@ -559,8 +559,8 @@ Step 2: Prep Screen (Round N)
       remains. The Workshop and full-screen battle share the C2 cavern
       with its gate centered behind the panel. Entry and final results keep
       the forest. The Workshop also opens from static Home.
-    - The first row shows Workshop, run coins and Menu. Round, wins and lives
-      occupy the second row. The menu opens Notifications, Friends, Settings
+    - On phones the first row shows Workshop, run coins and Menu. Round, wins and lives
+      occupy the second row. Desktop combines both rows. The menu opens Notifications, Friends, Settings
       and End run with a penalty. Before confirming, compare run points before and after
       the penalty. Cancel keeps the run and coins and returns focus to Menu.
       Recipes and Start battle (Ready in challenges) stay at the bottom. Minimize the book
@@ -568,7 +568,13 @@ Step 2: Prep Screen (Round N)
     - On phones the 6×6 board has a vertical Storage strip on its right
       (Запас / Stock). Empty slots are decorative. When the strip fills,
       scroll vertically or use its arrows. Lives are shown as hearts.
-      Desktop retains the horizontal Storage row and the shop on the right.
+      Above 860px the shop stays visible on the right with horizontal Storage
+      below it. Compact offers keep their size and position through purchases.
+      Three columns fit a shop at least 430px wide. Only purchases confirmed
+      on this visit leave a Purchased marker. Reload or refresh starts with
+      the current offers. An empty shop explains whether refresh is affordable.
+      During placement the shop cannot sell or refresh. Back to shop and Auto
+      appear below the board without moving Recipes or Start battle.
       On phones all five prices fit below their icons during first purchase.
       Role badges stay inside the top right of each item. Details expands
       names, effects and stats. Refresh shows the current price. Drag
@@ -586,7 +592,7 @@ Step 2: Prep Screen (Round N)
       (Переместить) or Auto place. Skip persists. Friends and battle playback
       never share the screen with a second tutorial popup.
   Above the fold on mobile, check the header, board, Storage strip and bottom controls.
-  Desktop note: HUD above a cohesive two-column workspace; backpack + inventory on the left and shop on the right with aligned column top edges (tutorial guidance reserves space above the shop); Ready button visible without scroll
+  Desktop note: HUD above a cohesive two-column workspace; backpack + inventory on the left and shop on the right with aligned column top edges (desktop hints sit below the board); Ready button visible without scroll
   Sees:
     - Round HUD: "Раунд N" / "Round N"
     - Stats HUD: Coins C, Wins W, Lives L

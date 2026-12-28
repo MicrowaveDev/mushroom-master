@@ -39,13 +39,22 @@ export const PrepScreen = {
     PrepActions,
     FusionReveal
   },
-  data: () => ({ menuOpen: false, expanded: false, atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false }),
+  data: () => ({
+    desktop: false, receipt: null, menuOpen: false, expanded: false,
+    atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false
+  }),
   mounted() {
+    this.desktopQuery = matchMedia('(min-width: 861px)');
+    this.syncDesktop();
+    this.desktopQuery.addEventListener('change', this.syncDesktop);
     this.storageResize = new ResizeObserver(this.updateStorageEdges);
     this.storageResize.observe(this.$refs.storage.$el);
     this.updateStorageEdges();
   },
-  beforeUnmount() { this.storageResize?.disconnect(); },
+  beforeUnmount() {
+    this.desktopQuery.removeEventListener('change', this.syncDesktop);
+    this.storageResize?.disconnect();
+  },
   watch: {
     'storageItems.length'() { this.$nextTick(this.updateStorageEdges); },
     'state.actionInFlight'(busy) {
@@ -82,6 +91,7 @@ export const PrepScreen = {
     }
   },
   methods: {
+    syncDesktop() { this.desktop = this.desktopQuery.matches; },
     statChips() {
       return Array.from(this.$el.querySelectorAll('.artifact-inventory-footer .artifact-inventory-stat-chip'));
     },
@@ -93,7 +103,20 @@ export const PrepScreen = {
         { boxShadow: '0 0 0 0 transparent, inset 0 0 0 transparent' }
       ], { id: 'workshop-confirm', duration: 540, easing: 'ease-out' });
     },
-    confirmPurchase(coins, placement) {
+    confirmPurchase(coins, placement, slots, artifactId) {
+      // The server removes the first matching ID, including for direct drops.
+      // Keep gaps only for this exact confirmed offer. Reloads and rerolls
+      // supply a fresh array, with no history to infer from the item count.
+      const offer = this.state.gameRunShopOffer;
+      const index = slots.indexOf(artifactId);
+      if (index >= 0 && slots.length <= 5) {
+        const next = slots.slice();
+        next[index] = null;
+        const remaining = next.filter(Boolean);
+        if (remaining.length === offer.length && remaining.every((id, i) => id === offer[i])) {
+          this.receipt = { offer, slots: next };
+        }
+      }
       if (this.state.gameRun.player.coins < coins) this.highlight(this.$el.querySelector('.run-hud-coins'));
       if (placement) this.confirmPlacement();
       else this.highlight(this.$refs.storage?.$el.querySelector('.container-item[aria-pressed=true]'));
@@ -151,6 +174,10 @@ export const PrepScreen = {
     }
   },
   computed: {
+    offerSlots() {
+      const offer = this.state.gameRunShopOffer;
+      return this.receipt?.offer === offer ? this.receipt.slots : offer;
+    },
     emptyShop() { return !this.state.gameRunShopOffer?.length; },
     emptyShopHint() {
       const refresh = this.state.gameRun.player.coins >= this.runRefreshCost;
@@ -267,11 +294,15 @@ export const PrepScreen = {
           <img :src="placingItem.image" alt="">
           <strong>{{ placingItem.name }}</strong>
         </div>
-        <button v-if="!placingId && !emptyShop" ref="details" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
+        <button v-if="(desktop || !placingId) && !emptyShop" ref="details"
+          :data-backpack-context-action="placingId ? 'placing' : null" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
           {{ expanded ? t.hideOffers : t.showOffers }}
         </button>
-        <p v-if="emptyShop && !placingId" class="empty-offers" role="status">{{ emptyShopHint }}</p>
-        <shop-zone ref="refreshArea" v-if="!placingId"
+        <p v-if="emptyShop && (desktop || !placingId)" class="empty-offers" role="status">{{ emptyShopHint }}</p>
+        <shop-zone ref="refreshArea" v-if="desktop || !placingId"
+          :placing="!!placingId"
+          :slots="desktop && !expanded && !emptyShop ? offerSlots : null"
+          :data-backpack-context-action="placingId ? 'placing' : null"
           :state="state"
           :t="t"
           :run-refresh-cost="runRefreshCost"
@@ -289,7 +320,7 @@ export const PrepScreen = {
         <div class="workshop-actions">
           <div v-if="placingId" class="workshop-placement" data-backpack-context-action>
             <button data-testid="workshop-return" :disabled="interaction.isBusy()" @click="interaction.cancel()">
-              <img src="/ui/workshop/shop.svg" alt="">{{ t.shop }}
+              <img src="/ui/workshop/shop.svg" alt="">{{ desktop && state.lang === 'ru' ? 'В магазин' : t.shop }}
             </button>
             <button ref="auto" data-testid="workshop-auto" :disabled="interaction.isBusy()"
               :aria-label="state.lang === 'ru' ? 'Авторазмещение' : t.backpackInteraction.autoPlace"
