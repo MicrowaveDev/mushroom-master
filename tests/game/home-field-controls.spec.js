@@ -43,7 +43,7 @@ async function open(page, request, { size = 'mobile', active, empty } = {}) {
   await page.goto('/home?field=1');
   if (empty) {
     // Initial auth sends unselected accounts to selection. Exercise Home via history.
-    await expect(page.getByRole('heading', { name: 'Добро пожаловать, боец' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Выбери бойца' })).toBeVisible();
     await page.evaluate(() => {
       history.pushState({}, '', '/home?field=1');
       window.dispatchEvent(new PopStateEvent('popstate'));
