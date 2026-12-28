@@ -1028,3 +1028,25 @@ test('[Req 4-E/G] shop guide follows the affordable offer through list, refresh 
   await page.getByTestId('workshop-auto').click();
   await expect(page.locator('#tutorial-title-place_bag')).toHaveCount(0);
 });
+
+test('[Req 4-E] second shop row clears actions after placement with wrapped bonuses', async ({page,request}) => {
+  const {open} = await setup(page,request,
+    ['spore_needle','birchbark_hook','root_shell','sporeblade','burning_cap'], {
+      tutorialEnabled:true,
+      beforeStart:async call => {
+        await call('/api/active-character','PUT',{mushroomId:'dalamar'});
+        await call('/api/settings','POST',{lang:'ru'});
+      }
+    });
+  await page.addInitScript(()=>localStorage.setItem('mushroomPreferredLang','ru'));
+  await page.setViewportSize({width:320,height:568});
+  await open();
+  await page.locator('.shop-item[data-artifact-id=spore_needle]').click();
+  await page.getByTestId('workshop-auto').click();
+  for (const [width,height] of [[320,568],[375,667]]) {
+    await page.setViewportSize({width,height});
+    await expect(page.locator('.shop-item')).toHaveCount(4);
+    const last = await page.locator('.shop-item').last().boundingBox();
+    expect(last.y + last.height).toBeLessThanOrEqual((await page.locator('.workshop-actions').boundingBox()).y);
+  }
+});

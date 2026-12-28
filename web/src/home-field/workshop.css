@@ -417,14 +417,14 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 6px;
+    gap: 4px 6px;
     /* Leave room for the HUD, bonuses, shop header and sticky actions. */
-    --offer-height: clamp(50px, (100dvh - var(--ft) - var(--fb) - var(--board) - 266px) / 2, 78px);
+    --offer-height: clamp(50px, (100dvh - var(--ft) - var(--fb) - var(--board) - 272px) / 2, 78px);
     --price-width: clamp(35px, 10.7vw, 42px);
   }
   @media (max-height:650px) {
     .workshop:not(.show-offers) .prep-workspace .artifact-shop-items {
-      --offer-height: clamp(50px, (100dvh - var(--ft) - var(--fb) - var(--board) - 241px) / 2, 74px);
+      --offer-height: clamp(50px, (100dvh - var(--ft) - var(--fb) - var(--board) - 247px) / 2, 74px);
     }
   }
   .workshop:not(.show-offers) .prep-workspace .shop-item {
@@ -446,7 +446,7 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
     gap: 3px;
   }
   .workshop:not(.show-offers) .shop-item-visual {
-    --art: min(100cqi - var(--price-width), var(--offer-height) - 9px);
+    --art: min(100cqi - var(--price-width), var(--offer-height) - 8px);
     --artifact-cell-size: calc((var(--art) + 2px) / var(--span) - 2px);
   }
   .workshop:not(.show-offers) .shop-item .artifact-figure-role-glyph {

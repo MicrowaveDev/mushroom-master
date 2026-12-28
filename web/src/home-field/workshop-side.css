@@ -181,6 +181,11 @@
   .workshop.placing .artifact-inventory-header {order:1}
   .workshop .artifact-inventory-footer {margin-top:5px}
   .workshop .artifact-inventory-footer .artifact-inventory-stat-chip {font:800 .84rem/1.4 var(--woodland-copy)}
+  @media (max-height: 740px) {
+    /* Keep a wrapped second line of bonuses clear of the two shop rows. */
+    .workshop .artifact-inventory-footer .artifact-inventory-stats {row-gap:1px}
+    .workshop .artifact-inventory-footer .artifact-inventory-stat-chip {line-height:1.15}
+  }
   .workshop .artifact-inventory-stat-chip b {color:#ffdc91}
   .workshop .prep-loadout-column .artifact-container-zone {
     grid-area:1/2;
