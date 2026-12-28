@@ -60,10 +60,20 @@
   inset-inline: 33%;
 }
 .mushroom-auth-screen .auth-title {
+  position: relative;
   width: min(86vw, 100%, 46dvh, 610px);
   margin: 0;
   filter: drop-shadow(0 3px 3px #20130c99);
   pointer-events: none;
+}
+.auth-title .auth-domain {
+  position: absolute;
+  top: 94%;
+  left: 0;
+  width: 100%;
+  filter: drop-shadow(0 2px 2px #00131c);
+  font: normal 800 40px 'Woodland Alegreya', Georgia, serif;
+  letter-spacing: 1.25px;
 }
 .auth-title img {
   display: block;
@@ -160,9 +170,9 @@
 }
 @media (min-aspect-ratio: 5/4) {
   .mushroom-auth-screen .auth-screen { padding-top: max(0px, 3dvh - var(--ft)); }
-  .mushroom-auth-screen .auth-title { width: 52dvh; }
+  .mushroom-auth-screen .auth-title { width: 45dvh; }
   .drifting-background[data-scene=c] { --scene-x: 50%; --scene-y: 60%; }
-  .drifting-background[data-scene=a] { --scene-x: 50%; --scene-y: 67%; }
+  .drifting-background[data-scene=a] { --scene-x: 50%; --scene-y: 58%; }
 }
 @media (min-aspect-ratio: 17/10) {
   .drifting-background[data-scene] {

@@ -24,6 +24,9 @@ test('[Flow A] opening sign-in alternates scenes while controls stay still', asy
       await expect(login).toBeInViewport({ ratio: 1 });
       await login.click({ trial: true, timeout: 5000 });
       await page.mouse.move(0, 0);
+      const domain = page.locator('.auth-title .auth-domain text');
+      await expect(domain).toHaveText('mushroombattles.com');
+      await expect(domain).toBeInViewport({ ratio: 1 });
       const controls = page.locator('.auth-lang-row, .auth-title, .auth-cta');
       const boxes = () => controls.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
       const before = await boxes();
