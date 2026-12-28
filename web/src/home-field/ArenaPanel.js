@@ -5,7 +5,6 @@ import { ArtifactGridBoard } from '../components/ArtifactGridBoard.js';
 import { prepareGridProps, projectLoadoutItems } from '../composables/loadout-projection.js';
 import { artifactBitmapPath } from '../artifacts/render.js';
 import { breakdown } from './duel/feedback.js';
-import './chronicle.css';
 
 const Face = {
   inject: ['arena'],
