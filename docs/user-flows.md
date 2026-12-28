@@ -559,8 +559,8 @@ Step 2: Prep Screen (Round N)
       remains. The Workshop and full-screen battle share the C2 cavern
       with its gate centered behind the panel. Entry and final results keep
       the forest. The Workshop also opens from static Home.
-    - On phones the first row shows Workshop, run coins and Menu. Round, wins and lives
-      occupy the second row. Desktop combines both rows. The menu opens Notifications, Friends, Settings
+    - On phones Workshop sits above the round and win count on the left.
+      Coins sit above five life hearts on the right, with a separate full-height menu button. Desktop combines both rows. The menu opens Notifications, Friends, Settings
       and End run with a penalty. Before confirming, compare run points before and after
       the penalty. Cancel keeps the run and coins and returns focus to Menu.
       Recipes and Start battle (Ready in challenges) stay at the bottom. Minimize the book

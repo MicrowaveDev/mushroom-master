@@ -134,6 +134,17 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
     const [nav,board] = await page.evaluate(() =>
       ['.game-prep-navigation','[data-testid="unified-grid"]'].map(selector =>
         document.querySelector(selector).getBoundingClientRect().toJSON()));
+    if (width <= 860) {
+      const [round,wins,coins,lives] = await page.evaluate(() =>
+        ['.run-round-heading','.run-hud-progress','.run-hud-coins','[data-tutorial-anchor=run-lives]']
+          .map(selector => document.querySelector(selector).getBoundingClientRect().toJSON()));
+      expect(round.right).toBeLessThanOrEqual(wins.left);
+      expect(wins.right).toBeLessThanOrEqual(lives.left);
+      expect(coins.bottom).toBeLessThanOrEqual(lives.top);
+      expect(lives.right).toBeLessThanOrEqual(nav.left);
+      expect(nav.height).toBeGreaterThanOrEqual(60);
+      await expect(page.locator('.life-hearts svg')).toHaveCount(5);
+    }
     expect(nav.y).toBeGreaterThanOrEqual(30);
     expect(nav.y+nav.height).toBeLessThan(board.y);
     await expect(page.locator('.prep-ready-btn')).toContainText(/В бой|Fight/);
