@@ -8,6 +8,7 @@
 @import './book.css';
 @import './workshop.css';
 @import './workshop-side.css';
+@import './workshop-guide.css';
 @import './woodland-inventory.css';
 @import './entry.css';
 /* Keep shell chrome and the play rectangle on the same inset contract. */

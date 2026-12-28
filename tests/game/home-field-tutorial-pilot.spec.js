@@ -69,8 +69,7 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
             document.documentElement.style.setProperty('--tg-content-safe-area-inset-top', '24px');
             document.documentElement.style.setProperty('--tg-safe-area-inset-bottom', '12px');
           });
-          // The compact first hint sits below the products. At larger type
-          // the offers should still be directly usable without a scroll cue.
+          // Enlarging the type must keep offers directly usable below the guide.
           await shot('scroll');
           const offer = page.locator('.shop-item').first();
           await expect(id('tutorial-scroll')).toHaveCount(0);
@@ -229,5 +228,84 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
         expect(errors).toEqual([]);
       });
     }
+  });
+}
+
+for (const [hero, width, height, lang] of [
+  ['morra',320,568,'ru'], ['axilin',320,568,'en'], ['kirt',348,620,'ru'], ['dalamar',320,568,'ru'],
+  ['thalla',390,844,'en'], ['lomie',861,768,'ru'], ['dalamar',1280,800,'en']
+]) {
+  test('[Req 2-G, 4-E] workshop guide follows ' + hero + ' ' + width, async ({page,request}) => {
+    await page.setViewportSize({width,height});
+    await resetDevDb(request);
+    const {sessionKey} = await createSession(request, {telegramId:10411,tutorialEnabled:true});
+    const call = (...args) => api(request,sessionKey,...args);
+    await call('/api/active-character','PUT',{mushroomId:hero});
+    await call('/api/settings','POST',{lang,reducedMotion:true});
+    const run = await call('/api/game-run/start','POST',{mode:'solo'});
+    await call('/api/dev/game-run/'+run.id+'/force-shop','POST',{
+      artifactIds:['spore_needle','mirrorfloor_shard','sporeblade','glimmer_cap','trophy_helm_plate']
+    });
+    const data = await call('/api/bootstrap');
+    const name = data.mushrooms.find(row=>row.id===hero).name[lang];
+    await page.addInitScript(([key,locale])=>{
+      localStorage.setItem('sessionKey',key);
+      localStorage.setItem('mushroomPreferredLang',locale);
+    },[sessionKey,lang]);
+    await page.goto('/prep',{waitUntil:'networkidle'});
+    await waitForPrepReady(page);
+    const tip = page.getByTestId('tutorial-popup');
+    const grid = page.locator('.artifact-inventory-grid');
+    const before = await grid.boundingBox();
+    const shot = async step => {
+      await expect(page.locator('#tutorial-title-'+step)).toBeVisible();
+      await expect(tip.locator('.guide-heading')).toContainText(name);
+      await expect(tip.locator('.guide-hero')).toHaveAttribute('src',new RegExp(hero+'[-.]'));
+      await expect(tip.locator('.tutorial-popup')).toHaveCSS('animation-name','none');
+      await reachable(tip.locator('.hint-options'));
+      await reachable(tip.getByTestId('hint-dismiss'));
+      await reachable(tip.locator('.tutorial-popup-actions button').last());
+      await reachable(page.locator('.prep-ready-btn'));
+      await assertImagesLoaded(page);
+      await assertNoHorizontalOverflow(page);
+      expect(await grid.boundingBox()).toEqual(before);
+      const box = await tip.boundingBox();
+      const actions = await page.locator('.workshop-actions').boundingBox();
+      expect(box.y + box.height).toBeLessThanOrEqual(actions.y);
+      if (step !== 'place_artifact') expect(box.y+box.height).toBeLessThanOrEqual(before.y+before.height);
+      else if (width <= 860) {
+        const stats = await page.locator('.artifact-inventory-footer').boundingBox();
+        expect(box.y).toBeGreaterThanOrEqual(stats.y+stats.height);
+      } else expect(box.x).toBeGreaterThanOrEqual(before.x+before.width);
+      await captureScreenshot(page,folder,hero+'-'+width+'-'+step+'.png',{fullPage:false,preserveScroll:true,description:hero+' '+step});
+    };
+    await shot('buy_first_item');
+    const title = tip.locator('.tutorial-popup-title');
+    await title.click();
+    await expect(page.getByTestId('backpack-context-menu')).toHaveCount(0);
+    await expect(title).toBeVisible();
+    await page.locator('.shop-item').first().click();
+    await shot('place_artifact');
+    if (hero === 'dalamar' && width > 860) {
+      const row = await page.locator('.container-item').first().boundingBox();
+      await page.mouse.move(row.x+row.width/2,row.y+row.height/2);
+      await page.mouse.down();
+      await page.mouse.move(row.x-40,row.y+60,{steps:5});
+      await expect(page.getByTestId('backpack-sell-drop-zone')).toBeVisible();
+      await expect(tip).toHaveCount(0);
+      expect(await grid.boundingBox()).toEqual(before);
+      await page.mouse.move(2,2);
+      await page.mouse.up();
+      await expect(tip).toBeVisible();
+      expect(await grid.boundingBox()).toEqual(before);
+      await page.locator('.container-item').click();
+      await page.getByTestId('backpack-auto-place').click();
+    } else {
+      await page.getByTestId('workshop-auto').click();
+    }
+    await shot('automatic_artifacts');
+    await tip.getByTestId('hint-dismiss').click();
+    await expect(tip).toBeHidden();
+    expect(await grid.boundingBox()).toEqual(before);
   });
 }

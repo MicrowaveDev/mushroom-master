@@ -333,7 +333,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(popup).toContainText(/нажми на товар, чтобы купить|tap an item to buy it/i);
   await page.locator('[data-tutorial-anchor=shop-affordable-artifact]').tap();
   await expect(popup).toContainText(/размести предмет|place your item/i);
-  await expect(page.locator('.tutorial-popup-skip')).toHaveCSS('color','rgb(206, 224, 223)');
+  await reachable(page,'.guide-skip');
   await shot(page,'tutorial');
   await expect(page.locator('.container-item')).toHaveAttribute('aria-pressed','true');
   await expect(page.getByTestId('workshop-auto')).toBeVisible();
@@ -760,10 +760,13 @@ async function desktopLayout(page) {
     )].filter(el => el.offsetWidth);
     for (const [i, el] of elements.entries()) {
       const r = rect(el);
+      const hit = document.elementFromPoint(r.x+r.width/2, r.y+r.height/2);
+      const coveredBoard = el.matches('.artifact-inventory-grid') && hit?.closest('.workshop-tutorial:not(.guide-placement)');
       if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth ||
-          !el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2)) &&
-          !el.matches('.artifact-shop-header')) problems.push(el.className);
+          !el.contains(hit) && !coveredBoard && !el.matches('.artifact-shop-header')) problems.push(el.className);
       for (const other of elements.slice(i+1)) {
+        // Only a non-placement guide can cover the lower board.
+        if (el.matches('.artifact-inventory-grid') && other.matches('.workshop-tutorial:not(.guide-placement)')) continue;
         const q = rect(other);
         if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom)
           problems.push([el.className,other.className]);

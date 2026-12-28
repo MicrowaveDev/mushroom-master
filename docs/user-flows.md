@@ -21,7 +21,7 @@ E2E tests must capture screenshots at the **mobile viewport** for each major scr
 |---|---|
 | `home` | One full-width Home with Menu and Heroes in reach. Check both gates when walking is available and the same Arena action when the scene cannot load. |
 | `home-field-preview` | Tile grid has 28 cells; Arena, Journey, and chibi are inside the stage and inside the mobile safe frame on mobile |
-| `prep` | Cohesive two-column workspace: backpack+inventory column and shop column are side-by-side with aligned column top edges (desktop hints sit below the board); HUD is above both columns; Ready button visible without scroll |
+| `prep` | Cohesive two-column workspace: backpack+inventory column and shop column are side-by-side with aligned column top edges; HUD is above both columns; Ready button visible without scroll |
 | `characters` | On first selection compare the preview with the six thumbnails and reach Back and Start run without horizontal scrolling. |
 | `auth` | Telegram, configured Google, language toggle and any disclosure fit without scroll |
 
@@ -584,16 +584,16 @@ Step 2: Prep Screen (Round N)
       copy of a starter item. Choose a cell or Auto place. Back to shop
       cancels placement and keeps the purchase. Select the item for the
       usual Move, Rotate, Auto place and Sell actions.
-    - On phones the first training hint sits under the offers. An affordable
+    - The current fighter introduces the shop above the bonuses. An affordable
       artifact is highlighted. Ready remains available with a quieter outline
       until placement. Closing the hint dismisses one step, Skip ends training.
-      After purchase read the hint above placement actions. Use the up arrow
+      After purchase read the hint beside the board or below it. Use the up arrow
       for hidden cells. Escape closes the item menu and restores the hint.
       After reload, open the purchased item in Storage and choose Move
       (Переместить) or Auto place. Skip persists. Friends and battle playback
       never share the screen with a second tutorial popup.
   Above the fold on mobile, check the header, board, Storage strip and bottom controls.
-  Desktop note: HUD above a cohesive two-column workspace; backpack + inventory on the left and shop on the right with aligned column top edges (desktop hints sit below the board); Ready button visible without scroll
+  Desktop note: HUD above a cohesive two-column workspace; backpack + inventory on the left and shop on the right with aligned column top edges; Ready button visible without scroll
   Sees:
     - Round HUD: "Раунд N" / "Round N"
     - Stats HUD: Coins C, Wins W, Lives L
@@ -1120,9 +1120,18 @@ Step 5: Export And Import Fixture
 Home menu actions use FieldWindow on the current route. The separate routes
 above preserve existing links. Round rewards open inside the Arena.
 
-Preparation tutorial guidance sits in the Workshop alongside the offers or placement controls. A warm tinted background, accent border and
-left accent stripe distinguish guidance from gameplay panels. It must reserve space instead of overlapping
-shop cards. Dismiss, skip, purchases and placement continue advancing the tutorial.
+The workshop guide uses the run fighter’s name and first-pick illustration in
+the selected language. During purchase and after placement, the light speech
+bubble covers the lower board and keeps the bonuses, offers and Fight button
+visible. Tapping the bubble must never activate an item underneath it.
+During placement the guide moves over the inactive shop on desktop or above
+the action row on phones. Check both the free cells and Auto. Neither the
+grid nor the offers should move when the hint changes or disappears.
+Dragging hides the guide until drop or cancellation. Hints opens a separate
+menu. Close dismisses one step, Skip disables training and the replay setting
+can restart it. Reduced motion disables the entrance animation. Check the
+six fighters in home-field-tutorial-pilot.spec.js, including two bonus rows,
+the narrow 320px layout and both languages.
 
 On Home, opening a window defers the current hint until the last
 page closes. After returning from challenge prep, the hint leaves Continue

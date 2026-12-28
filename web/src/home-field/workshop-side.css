@@ -38,46 +38,6 @@
   outline:1px solid #edc57d;
   outline-offset:-1px;
 }
-.workshop .workshop-tutorial .tutorial-popup {
-  margin-top:4px;
-  display:flex;
-  align-items:center;
-  padding:0;
-  background:none;
-  border:none;
-  box-shadow:none;
-  gap:3px;
-}
-.workshop .workshop-tutorial .tutorial-popup-title {
-  flex:1;
-  color:var(--cream);
-  font:800 .86rem/1.25 var(--woodland-copy);
-  padding:0;
-  margin:0;
-}
-.workshop .workshop-tutorial .tutorial-popup-actions {margin:0;gap:0;flex-wrap:nowrap}
-.workshop .workshop-tutorial .tutorial-popup :is(.tutorial-popup-skip,.tutorial-popup-close) {
-  position:static;color:var(--mist);padding:0;border:none;background:none;box-shadow:none;
-}
-
-.workshop .workshop-tutorial:not(.short-hint) .tutorial-popup {
-  display:grid;
-  grid-template-columns:1fr auto;
-  row-gap:0;
-  padding-bottom:6px;
-}
-.workshop .workshop-tutorial:not(.short-hint) .tutorial-popup-body {
-  grid-area:2/1/3/-1;
-  color:var(--mist);
-  padding:0;
-  font:600 .9rem/1.3 var(--woodland-copy);
-}
-.workshop .workshop-tutorial .tutorial-popup button:focus-visible {outline-color:var(--honey)}
-.workshop .workshop-tutorial .tutorial-popup .tutorial-scroll {
-  background:transparent;
-  color:var(--honey);
-  border:none;
-}
 /* A shorter placement panel must not recenter the drop targets. */
 .game-application:has(.workshop) {align-content:start}
 .prep-screen.workshop {margin-top:max(0px, 50dvh - 390px)}
@@ -201,13 +161,10 @@
     .workshop .prep-topbar {--heart-size:17px}
     .workshop .run-progress-group {font-size:13px}
   }
-  .workshop.placing:has(.workshop-tutorial) .workshop-actions {margin-top:0;padding-block:4px}
   @media (max-height:650px) {
     .prep-screen.workshop {--pitch:clamp(34px, min(11.25vw, calc(9dvh - 1.05rem)), 40px)}
   }
-  .workshop:not(.placing) .artifact-inventory-header,
-  .workshop.placing:has(.workshop-tutorial) .artifact-inventory-header,
-  .workshop .short-hint .tutorial-popup-body {
+  .workshop:not(.placing) .artifact-inventory-header {
     position:absolute;
     width:1px;
     height:1px;
@@ -280,20 +237,12 @@
   .workshop .prep-workspace .shop-item-price {font-size:.9rem}
   .prep-screen.workshop .workshop-actions {grid-template-columns:1fr 1.55fr;margin-top:6px;padding:6px 0 10px}
   .workshop .prep-shop-column .artifact-shop-header strong {font:700 1.19rem/1.2 var(--woodland-heading)}
-  .workshop .workshop-tutorial .tutorial-popup-skip {min-width:72px}
-  .workshop:not(.show-offers) .short-hint {grid-area:3/1;margin:0}
   @media (max-height:650px) {
     /* Keep the first row visible after automatic placement at 125% type. */
     .workshop .run-round-heading {line-height:1.15}
     .workshop .prep-topbar {padding-bottom:2px}
     .workshop .prep-workspace .prep-loadout-column {padding-block:4px}
-    .workshop:has(.short-hint) {
-      .artifact-inventory-footer {margin-top:0}
-      .tutorial-popup {margin-top:0}
-    }
-    .workshop:has(.short-hint) .workshop-actions {margin-top:0;padding-block:5px}
   }
-  .workshop .short-hint .tutorial-popup-primary {display:none}
   .workshop .artifact-container-count {min-width:18px;height:18px;font-size:12px;padding:0 3px}
   .workshop .artifact-container-header strong {font:inherit}
   .workshop.show-offers .prep-workspace .shop-item {--preview-width:66px}
@@ -353,11 +302,6 @@
   /* Stock already displays the illustration and name beside the grid. */
   .workshop .prep-shop-column > .placement-item,
   .workshop .placement-item :is(img,strong) {display:none}
-  .workshop .short-hint .tutorial-popup-body {display:none}
-  .workshop .workshop-tutorial .tutorial-popup-title {font-size:1.04rem}
-  .workshop .workshop-tutorial .tutorial-popup-primary {color:var(--cream)}
-  .workshop .workshop-tutorial .tutorial-popup-skip {padding:0 6px}
-  .workshop .workshop-tutorial .tutorial-popup-actions {flex-wrap:wrap}
   .workshop .workshop-actions::before,.workshop .prep-topbar::before {background:transparent}
   .workshop .artifact-inventory-footer .artifact-inventory-stat-chip {font:800 .96rem/1.4 var(--woodland-copy)}
 }
@@ -536,26 +480,18 @@
 .workshop .placement-item {display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
 .workshop .placement-item img {width:60px;height:60px;object-fit:contain}
 .workshop .placement-item strong {display:block;color:var(--honey);font-size:1rem;margin-bottom:4px}
-.workshop.placing .workshop-tutorial .tutorial-popup-title {font:700 1.3rem/1.15 var(--woodland-heading);color:var(--honey)}
-.workshop .workshop-tutorial .hint-options {background:none;border:none;box-shadow:none;padding:0;color:var(--mist);font:800 .8125rem var(--woodland-copy)}
-#workshop-hints {padding:8px 16px;border:1px solid var(--edge);background:#173631;border-radius:16px;margin:auto}
-#workshop-hints::backdrop {background:#04181c70}
-#workshop-hints button {display:block;width:100%;font:700 1rem var(--woodland-copy);min-height:44px}
 @media (max-width:860px) {
   .prep-screen.workshop:not(.show-offers) {
     min-height:min(780px, min(100dvh,var(--tg-viewport-height,100dvh)) - var(--ft) - var(--fb));
     grid-template-rows:auto 1fr auto;
   }
   .workshop:not(.show-offers) .prep-workspace {grid-template-rows:auto 1fr;align-items:stretch}
-  .workshop:not(.show-offers) .prep-shop-column:has(.short-hint) {grid-template-rows:auto auto 1fr}
-  .workshop .short-hint {align-self:end}
   .prep-screen.workshop.placing .workshop-actions {padding-bottom:10px}
   .workshop.placing .prep-shop-column {align-content:stretch;grid-template-rows:1fr}
-  .workshop.placing .workshop-tutorial .tutorial-popup {height:100%;grid-template-rows:auto 1fr}
   .workshop .workshop-actions .prep-ready-btn {font-size:1.0625rem}
   @media (max-height:610px) {
     .prep-screen.workshop {padding-top:3px}
-    .workshop.placing .workshop-actions button:not(.ghost),.workshop .workshop-tutorial .hint-options {font-size:.75rem}
+    .workshop.placing .workshop-actions button:not(.ghost) {font-size:.75rem}
   }
 }
 
@@ -604,21 +540,6 @@
     position:relative;
     container-type:inline-size;
   }
-  .workshop .prep-workspace:has(.workshop-tutorial) {min-height:calc(var(--shop-height) + 110px)}
-  /* The hint shares the unused space below the board. It must not move
-     either row of offers when the tutorial advances after a purchase. */
-  .workshop .prep-shop-column .workshop-tutorial {
-    position:absolute;
-    grid-area:auto;
-    right:calc(100% + var(--rail) + 19px);
-    bottom:0;
-    width:var(--board-column);
-    max-height:66px;
-    overflow:auto;
-  }
-  .workshop .workshop-tutorial .tutorial-popup {margin:0;padding:0;border:none}
-  .workshop .workshop-tutorial:not(.short-hint) .tutorial-popup {padding:0}
-  .workshop .workshop-tutorial:not(.short-hint) .tutorial-popup-actions {grid-row:1;grid-column:2}
   .workshop .prep-shop-column .artifact-shop {align-self:start}
   .workshop.show-offers .prep-workspace .artifact-shop-items {
     max-height:calc(var(--shop-height) - 60px);

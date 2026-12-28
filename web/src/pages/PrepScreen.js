@@ -201,6 +201,10 @@ export const PrepScreen = {
       if (this.state.lang === 'ru') return refresh ? 'Товары закончились. Обнови магазин.' : 'Товары закончились. Не хватает монет на обновление.';
       return refresh ? 'Sold out. Refresh the shop.' : 'Sold out. Not enough coins to refresh.';
     },
+    tutorialHero() {
+      const id = this.state.gameRun.player.mushroomId ?? this.state.gameRun.mushroomId ?? this.state.bootstrap.activeMushroomId;
+      return this.state.bootstrap.mushrooms.find(hero => hero.id === id);
+    },
     selectedStorageItem() {
       return this.storageItems.find(row => String(row.rowId) === this.interaction.state.selectedId);
     },
@@ -304,7 +308,9 @@ export const PrepScreen = {
       </template>
 
       <template #shop>
-        <workshop-tutorial v-if="tutorialStep && !menuOpen" :step="tutorialStep" :lang="state.lang"
+        <workshop-tutorial v-if="tutorialStep && !menuOpen && !interaction.state.dragVisual"
+          :hero="tutorialHero" :reduced-motion="state.bootstrap.settings?.reducedMotion"
+          :step="tutorialStep" :lang="state.lang" :battle-label="state.gameRun.mode === 'solo' ? t.startBattle : t.ready"
           :placing="!!placingId" :item="placingItem" :selected="selectedStorageItem" :no-room="noRoom"
           @dismiss="$emit('dismiss-step')" @skip="$emit('skip-tutorial')" />
         <div v-if="placingItem && !tutorialStep" class="placement-item">

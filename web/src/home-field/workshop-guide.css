@@ -1,0 +1,142 @@
+/* Anchor to the shop boundary without adding a grid row. During placement
+   the board is the target and the shop is unavailable. */
+.workshop .prep-shop-column { position:relative }
+.workshop .workshop-tutorial {
+  --portrait:clamp(54px,17vw,80px);
+  position:absolute;
+  grid-area:auto;
+  z-index:3;
+  left:0;
+  width:min(100%,440px);
+  padding-left:var(--portrait);
+  box-sizing:border-box;
+  pointer-events:none;
+}
+
+@media (min-width:861px) {
+  .workshop .workshop-tutorial:not(.guide-placement) {
+    left:auto;
+    right:calc(100% + var(--rail) + 18px);
+    width:var(--board-column);
+  }
+  .workshop .guide-placement { left:6%; width:min(90%,460px) }
+}
+.workshop .workshop-tutorial .tutorial-popup {
+  pointer-events:auto;
+  padding:0 16px 0 20px;
+  overflow:visible;
+  background:linear-gradient(110deg,#fff3ca,#ffe5ad);
+  color:#423020;
+  border:2px solid #623e2a;
+  box-shadow:0 0 0 1px #f4cd83,0 8px 18px #06151888;
+  border-radius:24px 24px 24px 6px;
+  animation:none;
+}
+.workshop .guide-hero {
+  position:absolute;
+  bottom:4px;
+  width:calc(var(--portrait) * 1.4);
+  max-width:none;
+  left:calc(var(--portrait) * -1.12);
+  filter:drop-shadow(0 4px 3px #08151988);
+}
+.workshop .guide-heading,.workshop .tutorial-popup-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:0 -8px 0 0;
+  gap:2px;
+}
+.workshop .guide-heading {
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:#90431d;
+  font:850 .78rem/1.1 var(--woodland-copy);
+}
+.workshop .workshop-tutorial .tutorial-popup-title {
+  color:#4b2819;
+  padding:0;
+  margin:0;
+  font:820 1.42rem/1.06 var(--woodland-heading);
+  text-wrap:balance;
+}
+.workshop .tutorial-popup-body {margin:5px 0 8px;font:680 .94rem/1.25 var(--woodland-copy)}
+.workshop .guide-heading .placement-item,
+.workshop .guide-heading .placement-item strong {display:inline;color:inherit;font:inherit;margin:0}
+.workshop .tutorial-popup-actions {border-top:1px solid #86562848;margin-left:-7px}
+.workshop .workshop-tutorial button {
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  min-width:44px;
+  padding:0 7px;
+  gap:5px;
+  background:none;
+  border:none;
+  box-shadow:none;
+  border-radius:12px;
+  color:#613620;
+  font:800 .86rem/1.15 var(--woodland-copy);
+}
+.workshop .guide-heading .guide-dismiss {font:26px Georgia; margin-right:-5px}
+.workshop .hint-options img {width:21px;height:21px}
+.workshop .tutorial-popup-primary {flex:0 1 auto}
+.workshop .workshop-tutorial button:hover {background:#86562814}
+.workshop .workshop-tutorial button:focus-visible {outline-color:#237365}
+#workshop-hints {
+  padding:16px;
+  border:1px solid #dcb476;
+  background:#173631;
+  color:var(--honey);
+  border-radius:20px;
+  margin:auto;
+  text-align:center;
+  font:800 1.3rem var(--woodland-heading);
+  pointer-events:auto;
+}
+#workshop-hints::backdrop {background:#04181c85}
+#workshop-hints button {
+  position:static;
+  margin-top:8px;
+  opacity:1;
+  background:#234b42;
+  color:var(--cream);
+  width:100%;
+  font-size:1rem;
+}
+#workshop-hints button:focus-visible {outline-color:var(--honey)}
+@media (max-width:860px) {
+  /* The bubble already explains placement. Keep the header's geometry. */
+  .workshop:has(.guide-placement) .artifact-inventory-header {visibility:hidden}
+  .workshop:has(.guide-placement) .prep-shop-column {border-top-color:transparent}
+}
+@media (max-width:500px), (min-width:861px) and (max-width:1020px) {
+  .workshop .workshop-tutorial {--portrait:clamp(48px,16vw,64px)}
+  .workshop .workshop-tutorial .tutorial-popup {padding:0 12px 0 15px}
+  .workshop .workshop-tutorial .tutorial-popup-title {font-size:1.24rem}
+  .workshop .tutorial-popup-body {font-size:.875rem;margin:3px 0 5px}
+  .workshop .workshop-tutorial button {padding:0 5px;font-size:.81rem}
+  .workshop .guide-heading {font-size:.72rem}
+  .workshop .guide-heading .guide-dismiss {font-size:24px}
+}
+@media (max-width:360px), (max-height:640px) {
+  .workshop .workshop-tutorial .tutorial-popup-title {font-size:17px}
+  .workshop .tutorial-popup-body {font-size:13px}
+  .workshop .workshop-tutorial .tutorial-popup-actions button {font-size:13px}
+  .workshop .guide-heading {font-size:11px}
+}
+/* On short phones share the close target across both heading lines so
+   two rows of bonuses fit above the guide. Keep the 44px touch target. */
+@media (max-width:860px) and (max-height:640px) {
+  .workshop .guide-placement .guide-heading {padding:8px 34px 3px 0;letter-spacing:normal}
+  .workshop .guide-placement .placement-item {text-transform:none;font-size:12px}
+  .workshop .guide-placement .guide-dismiss {position:absolute;top:0;right:4px}
+  .workshop .guide-placement .tutorial-popup-title {padding-right:28px}
+  .workshop .guide-placement .tutorial-popup-body {margin:2px 0 3px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .workshop .workshop-tutorial:not(.guide-still) .tutorial-popup {animation:guide-enter 150ms ease-out}
+}
+@keyframes guide-enter {from {opacity:0;transform:translateY(4px)}}

@@ -560,7 +560,9 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
     page.locator('[data-tutorial-anchor="run-coins"]').boundingBox(), page.locator('.run-hud-progress').boundingBox(),
     page.getByTestId('backpack-context-menu').boundingBox()
   ]);
-  expect(coin.y + coin.height).toBeLessThanOrEqual(wins.y + 1);
+  // This part of the journey is on desktop. Coins share the HUD row with wins.
+  expect(wins.x + wins.width).toBeLessThanOrEqual(coin.x);
+  expect(Math.abs((coin.y + coin.height / 2) - (wins.y + wins.height / 2))).toBeLessThan(2);
   const topbarBox = await page.locator('.prep-topbar').boundingBox();
   for (const hudItem of [coin, wins]) {
     expect(hudItem.x).toBeGreaterThanOrEqual(topbarBox.x - 1);
@@ -569,10 +571,10 @@ test('[Flow G] first-run tutorial can be skipped and replayed once from settings
   expect(menu.x).toBeGreaterThanOrEqual(0);
   expect(menu.x + menu.width).toBeLessThanOrEqual(page.viewportSize().width);
   expect(menu.y + menu.height).toBeLessThanOrEqual(page.viewportSize().height);
-  await captureScreenshot(page, screenshotDir, 'tutorial-context-menu.png', { preserveScroll: true, description: 'A selected Storage item opens its rounded context menu directly with Move, Rotate, Storage, Auto-place, priced Sell. The menu fits the viewport; coins are above Wins.' });
+  await captureScreenshot(page, screenshotDir, 'tutorial-context-menu.png', { preserveScroll: true, description: 'A selected Storage item opens its rounded context menu directly with Move, Rotate, Storage, Auto-place, priced Sell. The menu fits the viewport; coins and wins share the desktop HUD row.' });
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-auto-place').click();
-  await expect(popup).toContainText(/предметы в рюкзаке действуют сами|items in your backpack work automatically/i);
+  await expect(popup).toContainText(/Нажми «В бой»|Tap Fight/i);
   await expect(page.locator('.prep-ready-btn')).toContainText(/В бой|Fight/i);
   const battleGrid = page.locator('[data-tutorial-anchor="backpack"]');
   await expect(battleGrid).toBeVisible();
