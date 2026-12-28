@@ -520,6 +520,7 @@
     padding-block:8px 12px;
   }
   @media (max-width:950px) {
+    .workshop-bonuses:has(> :nth-child(4)) {--bonus-icon:18px;--bonus-gap:3px;--bonus-size:14px}
     .prep-screen.workshop {
       --board-column:clamp(290px,calc(100vw - 570px),340px);
       --rail:78px;

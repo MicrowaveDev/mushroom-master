@@ -49,7 +49,7 @@ test('[Req 6-K] replay attribution groups resolve artifact names and values', ()
     ]),
     [
       ['damage', 'Damage', 2, [['spore_needle', 'Spore Needle', 2]]],
-      ['stunChance', 'Stun', 8, [['shock_puff', 'Shock Puff', 8]]],
+      ['stunChance', 'Stun chance', 8, [['shock_puff', 'Shock Puff', 8]]],
       ['armor', 'Armor', 2, [['bark_plate', 'Bark Plate', 2]]]
     ]
   );

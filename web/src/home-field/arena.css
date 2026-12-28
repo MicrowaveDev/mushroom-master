@@ -549,6 +549,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 }
 .arena-lane:has(.arena-loss) .arena-bonuses > span:nth-child(2) { grid-column: 3; }
 .arena-bonuses img { display: block; width: 34px; height: 34px; object-fit: contain; margin: auto; filter: drop-shadow(0 2px 2px #18081c); }
+.arena-bonuses .stat-icon { width: 16px; height: 16px; margin-right: 2px; vertical-align: middle; }
 .arena-bonuses b { display: block; }
 .arena-full .arena-stage button.arena-hit {
   margin: 0;

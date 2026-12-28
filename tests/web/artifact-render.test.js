@@ -97,10 +97,10 @@ test('rectangular bags use displayed landscape bag shape for bitmap fallback ren
 
 test('artifact figures expose UI-driven role glyphs for each role', () => {
   const examples = [
-    { id: 'spore_needle', family: 'damage', label: 'Damage role' },
-    { id: 'bark_plate', family: 'armor', label: 'Armor role' },
-    { id: 'shock_puff', family: 'stun', label: 'Stun role' },
-    { id: 'moss_pouch', family: 'bag', label: 'Bag role' }
+    { id: 'spore_needle', family: 'damage', label: 'Damage' },
+    { id: 'bark_plate', family: 'armor', label: 'Armor' },
+    { id: 'shock_puff', family: 'stun', label: 'Stun chance' },
+    { id: 'moss_pouch', family: 'bag', label: 'Bag' }
   ];
 
   for (const example of examples) {

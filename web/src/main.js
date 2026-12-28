@@ -4,7 +4,7 @@ import { authStorage } from './composables/authStorage.js';
 import { loadArena, ReplayScreen as Arena } from './home-field/replay-layout.js';
 import { FirstPick, pose } from './home-field/FirstPick.js';
 import { FieldWindow } from './home-field/FieldWindow.js';
-import { ref, createApp, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch, watchEffect } from 'vue/dist/vue.esm-bundler.js';
+import { ref, createApp, provide, reactive, computed, defineAsyncComponent, onMounted, onUnmounted, nextTick, watch, watchEffect } from 'vue/dist/vue.esm-bundler.js';
 import './styles.css';
 import './home-field/field.css';
 import { createMushroomGameApiClient, parseStartParams } from './api.js';
@@ -213,6 +213,7 @@ const App = {
     const firstPick = computed(() => state.bootstrapReady &&
       (state.screen === 'characters' || state.screen === 'firstRunStarting'));
     const entryTheme = computed(() => !state.bootstrapReady || firstPick.value || state.startingFirstRun);
+    provide('artifactLang', computed(() => state.lang));
     const gs = useGameState(state, {
       // A document cross-fade would superimpose the roster on the new portrait.
       shouldAnimate: () => !motionTracker.getValue() && !entryTheme.value

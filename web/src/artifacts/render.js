@@ -1,3 +1,4 @@
+import { STAT_LABELS } from './labels.js';
 import { shapeArtifactTileDisplay } from '@microwavedev/backpack-game-core/client-view-model';
 import { artifactVisualClassification } from '../../../app/shared/artifact-visual-classification.js';
 import { getBagShape } from '../../../app/shared/bag-shape.js';
@@ -308,22 +309,18 @@ export function artifactBitmapPath(artifact) {
   return bitmapId ? `/artifacts/${bitmapId}.png` : '';
 }
 
-export function artifactRoleGlyphLabel(role) {
-  const labels = {
-    damage: 'Damage role',
-    armor: 'Armor role',
-    stun: 'Stun role',
-    bag: 'Bag role'
-  };
-  return labels[role?.id] || 'Artifact role';
+export function artifactRoleGlyphLabel(role, lang = 'en') {
+  if (role?.id === 'bag') return lang === 'ru' ? 'Сумка' : 'Bag';
+  const key = role?.id === 'stun' ? 'stunChance' : role?.id;
+  return STAT_LABELS[lang]?.[key] || (lang === 'ru' ? 'Предмет' : 'Artifact');
 }
 
-export function renderArtifactRoleGlyph(visual, className = '') {
+export function renderArtifactRoleGlyph(visual, className = '', lang = 'en') {
   return `
     <span
       class="artifact-role-glyph artifact-role-glyph--${visual.role.id} ${className}"
-      aria-label="${artifactRoleGlyphLabel(visual.role)}"
-      title="${artifactRoleGlyphLabel(visual.role)}"
+      aria-label="${artifactRoleGlyphLabel(visual.role, lang)}"
+      title="${artifactRoleGlyphLabel(visual.role, lang)}"
     >
       <span aria-hidden="true"></span>
     </span>
@@ -334,7 +331,7 @@ function shapeForArtifact(artifact) {
   return artifact?.family === 'bag' ? getBagShape(artifact) : null;
 }
 
-export function renderArtifactFigure(artifact, displayWidth, displayHeight) {
+export function renderArtifactFigure(artifact, displayWidth, displayHeight, lang = 'en') {
   if (!artifact) {
     return '';
   }
@@ -344,7 +341,7 @@ export function renderArtifactFigure(artifact, displayWidth, displayHeight) {
     shapeForArtifact,
     visualForArtifact: artifactVisualClassification,
     imageForArtifact: artifactBitmapPath,
-    roleGlyphLabel: artifactRoleGlyphLabel
+    roleGlyphLabel: role => artifactRoleGlyphLabel(role, lang)
   });
   const cells = tile.cells.map((cell) => `<div class="${cell.className}"></div>`).join('');
   const gridStyle = [

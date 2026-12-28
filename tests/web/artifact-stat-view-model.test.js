@@ -38,6 +38,6 @@ test('[artifact-stats] formats stat summary chips through the shared entry DTO',
   })), [
     { id: 'damage', label: 'Damage', text: '+2', sign: 'positive', hasRole: true },
     { id: 'speed', label: 'Speed', text: '-1', sign: 'negative', hasRole: false },
-    { id: 'stunChance', label: 'Stun', text: '+5%', sign: 'positive', hasRole: true }
+    { id: 'stunChance', label: 'Stun chance', text: '+5%', sign: 'positive', hasRole: true }
   ]);
 });

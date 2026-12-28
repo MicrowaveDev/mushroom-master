@@ -8,10 +8,10 @@ const screenshotDir = path.join(repoRoot, '.agent/tasks/telegram-autobattler-v1/
 const ARTIFACT_ID = 'static_spore_sac';
 const STARTER_ARTIFACT_ID = 'spore_needle';
 const ROLE_ARTIFACTS = [
-  { id: 'spore_needle', label: /damage role/i },
-  { id: 'bark_plate', label: /armor role/i },
-  { id: 'shock_puff', label: /stun role/i },
-  { id: 'moss_pouch', label: /bag role/i }
+  { id: 'spore_needle', label: 'Урон' },
+  { id: 'bark_plate', label: 'Броня' },
+  { id: 'shock_puff', label: 'Шанс оглушения' },
+  { id: 'moss_pouch', label: 'Сумка' }
 ];
 
 async function saveArtifactShot(page, name) {

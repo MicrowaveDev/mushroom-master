@@ -989,6 +989,11 @@ for (const lang of ['ru','en']) {
     const response=scene.locator('.arena-response');
     const expected=lang==='ru'?'Ломиэ · Спора Пустотного Кокона Заморозка при блоке · Цель — Тхалла':'Lomie · Void Cocoon Spore Freeze on block · Target — Thalla';
     await expect(response).toHaveText(expected);
+    const chance = scene.locator('.stat-icon[data-stat=stunChance]');
+    await expect(chance).toHaveAccessibleName(lang==='ru'?'Шанс оглушения':'Stun chance');
+    await expect(chance).not.toHaveCSS('background-image','none');
+    await expect(scene.locator('.arena-bonuses')).toHaveCount(2);
+    await expect(scene.locator('.arena-bonuses > span')).toHaveText(['+8','+9%','+3','+2']);
     for(const [width,height] of [[320,568],[375,667],[390,844],[1280,800]]){
       await page.setViewportSize({width,height});
       await shot(page,lang+width);

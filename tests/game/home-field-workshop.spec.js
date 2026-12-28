@@ -1154,12 +1154,16 @@ test('[Req 4-E/G] last bag stays marked past other offers, then coins guide the 
   }
 });
 
-test('[Req 2-A, 4-E, 15-K] STATS-2 inspect backpack bonuses while buying and placing', async ({page,request}) => {
-  const {open} = await setup(page, request,
-    ['green_star_sight','birchbark_hook','root_shell','sporeblade','burning_cap'], { mushroomId:'dalamar' });
+for (const lang of ['ru','en']) test('[Req 2-A, 4-E, 15-K] STATS-2 STATS-3 inspect backpack bonuses while buying and placing · '+lang, async ({page,request}) => {
+  const ru = lang === 'ru';
+  const labels = ru ? ['Урон','Броня','Скорость','Шанс оглушения'] : ['Damage','Armor','Speed','Stun chance'];
+  const {open,call} = await setup(page, request,
+    ['green_star_sight','birchbark_hook','root_shell','sporeblade','shock_puff'], { mushroomId:'dalamar' });
   await page.setViewportSize({width:320,height:568});
+  await call('/api/settings','POST',{lang});
+  await page.addInitScript(locale=>localStorage.setItem('mushroomPreferredLang',locale),lang);
   await open();
-  const summary = page.getByRole('group', {name:'Бонусы рюкзака'});
+  const summary = page.getByRole('group', {name:ru?'Бонусы рюкзака':'Backpack bonuses'});
   const buttons = summary.getByRole('button');
   const tip = summary.getByRole('tooltip');
   await expect(buttons).toHaveCount(2);
@@ -1167,20 +1171,31 @@ test('[Req 2-A, 4-E, 15-K] STATS-2 inspect backpack bonuses while buying and pla
   const auto = page.getByTestId('workshop-auto');
   await expect(auto).toBeFocused();
   await buttons.last().tap();
-  await expect(tip).toHaveText('Оглушение');
+  await expect(tip).toHaveText(labels[3]);
   await page.keyboard.press('Escape');
   await expect(tip).toBeHidden();
   await auto.tap();
   await expect(buttons).toHaveText(['+2','+1','+1','+13%']);
   await expect(page.locator('.run-hud-coins')).toHaveText(/^4 /);
   await expect(page.locator('.artifact-inventory-grid .cell')).toHaveCount(36);
-  const names = ['Урон +2','Броня +1','Скорость +1','Оглушение +13%'];
+  const names = ['+2','+1','+1','+13%'].map((value,i)=>labels[i]+' '+value);
+  const art = await summary.locator('.stat-icon').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundImage));
+  expect(new Set(art).size).toBe(4);
+  expect(art).not.toContain('none');
+  for (const [role,index] of [['damage',0],['armor',1],['stun',3]]) {
+    const badges = page.locator('.workshop .artifact-role-glyph--'+role);
+    await expect(badges.first()).toHaveAttribute('title',labels[index]);
+    for (const badge of await badges.all()) {
+      await expect(badge.locator('span')).toHaveCSS('background-image',art[index]);
+      expect(await badge.evaluate(el=>getComputedStyle(el.firstElementChild,'::before').content)).toBe('none');
+    }
+  }
   for (const [i,name] of names.entries()) await expect(buttons.nth(i)).toHaveAccessibleName(name);
   for (const [width,height] of [[320,568],[375,667],[1280,800]]) {
-    console.log('STATS-2', width, height);
+    const stem = 'stats-'+lang+'-'+width;
     await page.setViewportSize({width,height});
     await page.mouse.move(0,0);
-    await shot(page,'stats-'+width+'-closed');
+    await shot(page,stem+'-closed');
     const layout = () => page.locator('.artifact-inventory-grid,.workshop-bonuses,.shop-item-price,.workshop-actions')
       .evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
     const before = await layout();
@@ -1219,32 +1234,54 @@ test('[Req 2-A, 4-E, 15-K] STATS-2 inspect backpack bonuses while buying and pla
     }
     await reachable(page,'.prep-ready-btn');
     const activate = button => width > 860 ? button.click() : button.tap();
-    for (const [i,name] of names.entries()) {
+    for (const [i,label] of labels.entries()) {
       const button = buttons.nth(i);
       await reachable(page,'.workshop-bonus:nth-child('+(i+1)+') button');
       await activate(button);
-      await expect(tip).toHaveText(name.split(' ')[0]);
+      await expect(tip).toHaveText(label);
       await expect(tip).toBeInViewport({ratio:1});
       await expect(button).toHaveAttribute('aria-expanded','true');
     }
     await page.mouse.move(0,0);
-    await shot(page,'stats-'+width+'-open');
+    await shot(page,stem+'-open');
     expect(await layout()).toEqual(before);
     await activate(buttons.last());
     await expect(tip).toHaveCount(0);
+    await buttons.nth(2).focus();
+    await page.keyboard.press('Tab');
+    await expect(buttons.last()).toBeFocused();
+    await expect(buttons.last()).toHaveCSS('outline-style','solid');
+    await expect(tip).toHaveText(labels[3]);
+    const hint = await tip.boundingBox();
+    expect(hint.y + hint.height).toBeLessThanOrEqual((await buttons.last().boundingBox()).y);
+    await shot(page,stem+'-focus');
+    await page.keyboard.press('Escape');
+    await expect(buttons.last()).toBeFocused();
     await activate(buttons.first());
     await page.locator('.workshop-title h2').click();
     await expect(tip).toHaveCount(0);
   }
+  await page.setViewportSize({width:861,height:768});
+  const offer = page.locator('.shop-item[data-artifact-id=shock_puff]');
+  const chance = offer.locator('.artifact-stat-chip');
+  await expect(chance).toHaveText(labels[3]+' +8%');
+  await buttons.nth(2).focus();
+  await page.keyboard.press('Tab');
+  await expect(tip).toHaveText(labels[3]);
+  await shot(page,'stats-'+lang+'-861');
+  const card = await offer.boundingBox();
+  const stat = await chance.boundingBox();
+  expect(stat.x).toBeGreaterThanOrEqual(card.x);
+  expect(stat.x+stat.width).toBeLessThanOrEqual(card.x+card.width);
   await buttons.first().focus();
   await page.keyboard.press('Tab');
   await expect(buttons.nth(1)).toBeFocused();
-  await expect(tip).toHaveText('Броня');
+  await expect(tip).toHaveText(labels[1]);
   await page.keyboard.press('Escape');
   await expect(tip).toHaveCount(0);
   await expect(buttons.nth(1)).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(tip).toHaveText('Броня');
+  await expect(tip).toHaveText(labels[1]);
   await page.keyboard.press('Space');
   await expect(tip).toHaveCount(0);
 });

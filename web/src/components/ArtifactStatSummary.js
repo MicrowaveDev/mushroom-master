@@ -1,3 +1,4 @@
+import { STAT_LABELS } from '../artifacts/labels.js';
 import { ArtifactStatSummary as CoreArtifactStatSummary } from '@microwavedev/backpack-game-core/vue/components';
 import { ARTIFACT_ROLE_CLASSES } from '../../../app/shared/artifact-visual-classification.js';
 
@@ -7,21 +8,6 @@ const STAT_DEFINITIONS = [
   { id: 'speed', sourceKey: 'speed', roleId: null },
   { id: 'stunChance', sourceKey: 'stunChance', roleId: 'stun', suffix: '%' }
 ];
-
-const STAT_LABELS = {
-  ru: {
-    damage: 'Урон',
-    armor: 'Броня',
-    speed: 'Скорость',
-    stunChance: 'Оглушение'
-  },
-  en: {
-    damage: 'Damage',
-    armor: 'Armor',
-    speed: 'Speed',
-    stunChance: 'Stun'
-  }
-};
 
 function hasEntries(value) {
   return value && typeof value === 'object' && Object.keys(value).length > 0;

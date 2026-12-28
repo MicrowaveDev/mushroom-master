@@ -3,7 +3,7 @@ import { FighterCard } from './FighterCard.js';
 import { ArtifactGridBoard } from './ArtifactGridBoard.js';
 import { prepareGridProps } from '../composables/loadout-projection.js';
 import { replayFighterEffects } from '../replay/effects.js';
-import { replayContributions } from '../replay/contributions.js';
+import { contributionValue, replayContributions } from '../replay/contributions.js';
 import { artifactVisualClassification } from '../../../app/shared/artifact-visual-classification.js';
 
 export const ReplayDuel = {
@@ -108,8 +108,7 @@ export const ReplayDuel = {
       });
     },
     attributionValueText(group) {
-      const suffix = group.key === 'stunChance' ? '%' : '';
-      return `+${group.total}${suffix}`;
+      return contributionValue(group.key, group.total);
     }
   },
   template: `

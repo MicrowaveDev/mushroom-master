@@ -1,3 +1,4 @@
+import { contributionValue } from '../replay/contributions.js';
 import { effectLine, fxFor, taggedEffects } from './duel/feedback.js';
 import { artifactBitmapPath } from '../artifacts/render.js';
 
@@ -84,8 +85,9 @@ export default {
         .flatMap(group => group.items.map(item => ({
           icon: artifactBitmapPath(this.replayView.getArtifact(item.artifactId)),
           name: item.name,
-          text: (group.key === 'stunChance' ? (this.replayView.state.lang === 'ru' ? 'Шанс' : 'Chance') : group.label) +
-            ' +' + item.value + (group.key === 'stunChance' ? '%' : '')
+          stat: group.key,
+          label: group.label,
+          text: contributionValue(group.key, item.value)
         })));
     }
   },
@@ -109,7 +111,8 @@ export default {
         </div>
         <div class="arena-bonuses">
           <span v-for="(item,i) in bonuses[side].slice(0,2)" :key="i">
-            <img :src="item.icon" :alt="item.name">{{ item.text }}
+            <img :src="item.icon" :alt="item.name">
+            <i class="stat-icon" :data-stat="item.stat" role="img" :aria-label="item.label" :title="item.label"></i>{{ item.text }}
             <b v-if="i === 1 && bonuses[side].length > 2">+{{ bonuses[side].length - 2 }}</b>
           </span>
         </div>

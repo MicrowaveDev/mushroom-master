@@ -44,3 +44,19 @@
 
 .direct-invite { margin-block-end: 12px; }
 .direct-invite button { min-height: 44px; }
+
+/* The role badge, workshop total and combat contribution share one illustration. */
+[data-stat="damage"], .artifact-role-glyph--damage { --stat-art: url('./artifacts/icons/damage.svg'); }
+[data-stat="armor"], .artifact-role-glyph--armor { --stat-art: url('./artifacts/icons/armor.svg'); }
+[data-stat="speed"] { --stat-art: url('./artifacts/icons/speed.svg'); }
+[data-stat="stunChance"], .artifact-role-glyph--stun { --stat-art: url('./artifacts/icons/stunChance.svg'); }
+.stat-icon,
+.artifact-role-glyph:is(.artifact-role-glyph--damage, .artifact-role-glyph--armor, .artifact-role-glyph--stun) > span {
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  background: var(--stat-art) center / contain no-repeat;
+  transform: none;
+}
+.artifact-role-glyph:is(.artifact-role-glyph--damage, .artifact-role-glyph--armor, .artifact-role-glyph--stun) > span::before,
+.artifact-role-glyph--damage > span::after { content: none; }

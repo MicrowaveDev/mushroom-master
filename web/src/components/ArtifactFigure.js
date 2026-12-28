@@ -118,6 +118,7 @@ function shapeForArtifact(artifact) {
 
 export const ArtifactFigure = {
   name: 'ArtifactFigure',
+  inject: { artifactLang: { default: 'en' } },
   props: {
     artifact: { type: Object, default: null },
     displayWidth: { type: Number, default: 0 },
@@ -135,7 +136,7 @@ export const ArtifactFigure = {
       shapeForArtifact,
       visualForArtifact: artifactVisualClassification,
       imageForArtifact: artifactBitmapPath,
-      roleGlyphLabel: artifactRoleGlyphLabel
+      roleGlyphLabel: role => artifactRoleGlyphLabel(role, this.artifactLang)
     });
 
     return h(ArtifactTile, {

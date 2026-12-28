@@ -1,5 +1,5 @@
 import { BATTLE_EFFECTS } from '@microwavedev/backpack-game-core/client';
-import { replayContributions } from '../../replay/contributions.js';
+import { contributionValue, replayContributions } from '../../replay/contributions.js';
 
 const labels = {
   burn: ['Ожог', 'Burn'],
@@ -52,10 +52,8 @@ export function breakdown(row, getArtifact, lang) {
   const items = [];
   for (const group of replayContributions(row, getArtifact, lang)) {
     const owner = group.key === 'armor' ? row.targetSide : row.actorSide;
-    const chance = group.key === 'stunChance';
-    const stat = chance ? (lang === 'ru' ? 'Шанс оглушения' : 'Stun chance') : group.label;
     for (const item of group.items) {
-      items.push({ ...item, owner, stat: stat + ' +' + item.value + (chance ? '%' : '') });
+      items.push({ ...item, owner, stat: group.label + ' ' + contributionValue(group.key, item.value) });
     }
   }
   for (const tag of effects) {

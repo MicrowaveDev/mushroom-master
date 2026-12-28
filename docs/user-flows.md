@@ -588,6 +588,9 @@ Step 2: Prep Screen (Round N)
       Role badges stay inside the top right of each item. The list button beside Shop reveals
       names, effects and stats. The grid button restores compact cards. Refresh shows the current price. Drag
       directly to the grid or tap to buy.
+    - [STATS-3] Match shop and backpack role badges to the summary sword
+      (damage), shield (armor) and purple spiral with a gold star (stun chance).
+      Speed uses a light wing on a boot. Tab shows a rounded focus outline.
     - [STATS-2] Below the board, show nonzero backpack bonuses in one row
       at all widths. Each button pairs a colored icon with a signed value
       (including % for stun). Its accessible name includes the localized stat
@@ -652,6 +655,10 @@ Step 3: Battle replay
   HP above the fighters. Speech points to the speaker, damage to the
   target and contributions to their owners. Otherwise both fighters use
   the portrait layout with names and HP below.
+  [STATS-3] Under each contributing item, pair the matching stat icon with
+  the signed value. The spiral and percentage mean Шанс оглушения / Stun chance.
+  The log spells out the chance. Only an applied stun gets the separate
+  Оглушение / Stun status on a living target.
   The full scene has one row with Play/Pause, 2×, 4×, 8×, book and bag.
   The book opens Battle log. Tap damage or Block above the target, or the
   skipped fighter’s speech bubble, to open the same dialog with that exact

@@ -1,3 +1,4 @@
+import { STAT_LABELS } from '../artifacts/labels.js';
 import { computed, nextTick } from 'vue/dist/vue.esm-bundler.js';
 import {
   formatArtifactBonusEntries,
@@ -254,15 +255,9 @@ export function useGameState(state, options = {}) {
     }
   }
 
-  function artifactStatLabels() {
-    return state.lang === 'ru'
-      ? { damage: 'Урон', armor: 'Броня', speed: 'Скорость', stunChance: 'Оглушение' }
-      : { damage: 'Damage', armor: 'Armor', speed: 'Speed', stunChance: 'Stun' };
-  }
-
   function formatArtifactBonus(artifact) {
     return formatArtifactBonusEntries(artifact, {
-      labels: artifactStatLabels()
+      labels: STAT_LABELS[state.lang]
     });
   }
 
@@ -275,7 +270,7 @@ export function useGameState(state, options = {}) {
     return formatCoreLoadoutStatsText({
       items: loadout.items,
       artifacts: state.bootstrap?.artifacts || [],
-      labels: artifactStatLabels()
+      labels: STAT_LABELS[state.lang]
     });
   }
 
@@ -479,6 +474,7 @@ export function useGameState(state, options = {}) {
     loadoutStatsText, portraitPosition, portraitPositionFor, portraitPathFor,
     replayBubbleStyle, sampleBubbleText, portraitReviewItems, portraitReviewGroups, buildReplayFighter,
     resultSpeech, describeReplay, describeRun, artifactGridStyle,
-    getArtifactPrice, renderArtifactFigure, buildOccupancy, preferredOrientation
+    getArtifactPrice, renderArtifactFigure: (artifact, width, height) => renderArtifactFigure(artifact, width, height, state.lang),
+    buildOccupancy, preferredOrientation
   };
 }
