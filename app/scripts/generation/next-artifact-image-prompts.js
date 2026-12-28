@@ -108,7 +108,6 @@ Lore: ${artifact.loreSource || 'Mycelium'} — ${artifact.description?.en || ref
 Purpose: ${reference.motivation}
 Visual target: ${reference.target}
 Footprint: ${size}
-Description: ${description}
 Shape rule: ${shapeRule(artifact)}
 
 Style: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: ${familyLanguage(artifact.family)}.

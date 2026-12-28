@@ -26,9 +26,11 @@ const THUMBNAIL_SIZES = [32, 38, 48, 64];
 const SCREENSHOT_TILE_HEIGHT = 1400;
 const SECTION_CHUNK_SIZE = 8;
 function parseArgs(argv) {
+  const blind = argv.includes('--blind');
   const outArg = argv.find((arg) => arg.startsWith('--out='));
   return {
-    outPath: outArg ? path.resolve(outArg.slice('--out='.length)) : defaultOutPath
+    blind,
+    outPath: outArg ? path.resolve(outArg.slice('--out='.length)) : blind ? defaultOutPath.replace('.png', '-blind.png') : defaultOutPath
   };
 }
 
@@ -60,7 +62,7 @@ function renderSizeSet(artifact, dataUrl, className = '') {
   `).join('');
 }
 
-function renderArtifactRow(artifact) {
+function renderArtifactRow(artifact, blind) {
   const visual = artifactVisualClassification(artifact);
   const dataUrl = artifactImageDataUrl(artifact);
   const warnings = warningCodesForArtifact(visual);
@@ -82,7 +84,8 @@ function renderArtifactRow(artifact) {
         <div class="condition-title">Grayscale</div>
         <div class="size-set cell-bg">${renderSizeSet(artifact, dataUrl, 'thumbnail--gray')}</div>
       </div>
-      <div class="review-condition review-condition--labels">
+      ${blind ? `<div class="review-condition"><div class="condition-title">Dimmed shop</div>
+        <div class="size-set dimmed">${renderSizeSet(artifact, dataUrl)}</div></div>` : `<div class="review-condition review-condition--labels">
         <div class="condition-title">${escapeHtml(artifact.id)}</div>
         <div class="label-grid">
           <span>role</span><strong>${escapeHtml(visual.role.label)}</strong>
@@ -90,11 +93,11 @@ function renderArtifactRow(artifact) {
           <span>footprint</span><strong>${escapeHtml(artifactFootprintLabel(artifact))}</strong>
         </div>
         <div class="warning-list">${warningHtml}</div>
-      </div>
+      </div>`}
     </div>`;
 }
 
-function renderHtml(sections, { showHeader = true } = {}) {
+function renderHtml(sections, { showHeader = true, blind } = {}) {
   return `<!doctype html>
 <html>
   <head>
@@ -188,6 +191,11 @@ function renderHtml(sections, { showHeader = true } = {}) {
       .thumbnail--gray .thumbnail-image {
         filter: grayscale(1) contrast(1.04) drop-shadow(0 5px 7px rgba(76, 52, 27, 0.16));
       }
+      .dimmed { background: #193438; color: white; }
+      .dimmed .thumbnail-image { filter: saturate(.5); opacity: .7; }
+      .dimmed small { color: white; }
+      .blind .section-title { display: none; }
+      .blind .artifact-row { border-color: transparent; }
       .thumbnail small {
         position: absolute;
         left: 4px;
@@ -245,10 +253,10 @@ function renderHtml(sections, { showHeader = true } = {}) {
     </style>
   </head>
   <body>
-    <main class="sheet">
+    <main class="sheet ${blind ? "blind" : ""}">
       ${showHeader ? `
         <h1 class="sheet-title">Artifact Thumbnail Review</h1>
-        <p class="sheet-note">Deterministic local evidence: transparent, real prep/grid cell background, grayscale, and role/shine warning labels at ${THUMBNAIL_SIZES.join(" / ")} CSS px.</p>
+        <p class="sheet-note">Deterministic local evidence: transparent, real prep/grid cell background, grayscale, and ${blind ? "dimmed shop" : "role/shine warning labels"} at ${THUMBNAIL_SIZES.join(" / ")} CSS px.</p>
       ` : ''}
       ${sections.map(([section, items]) => {
         const visual = artifactVisualClassification(items[0]);
@@ -258,7 +266,7 @@ function renderHtml(sections, { showHeader = true } = {}) {
         return `
           <section class="section" style="--section-color: ${sectionColor};">
             <h2 class="section-title">${escapeHtml(section)}</h2>
-            ${items.map(renderArtifactRow).join('')}
+            ${items.map(item => renderArtifactRow(item, blind)).join('')}
           </section>`;
       }).join('')}
     </main>
@@ -267,7 +275,7 @@ function renderHtml(sections, { showHeader = true } = {}) {
 }
 
 async function main() {
-  const { outPath } = parseArgs(process.argv.slice(2));
+  const { outPath, blind } = parseArgs(process.argv.slice(2));
   const sections = buildArtifactSections();
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
@@ -281,7 +289,7 @@ async function main() {
     for (const [index, section] of chunks.entries()) {
       const page = await browser.newPage();
       await page.setViewport({ width: 1560, height: 1800, deviceScaleFactor: 1 });
-      await page.setContent(renderHtml([section], { showHeader: index === 0 }), { waitUntil: 'load', timeout: 0 });
+      await page.setContent(renderHtml([section], { showHeader: index === 0, blind }), { waitUntil: 'load', timeout: 0 });
       const invalid = await page.evaluate(() => Array.from(document.querySelectorAll('.thumbnail-image')).some(el => {
         const { width, height, left, right } = el.getBoundingClientRect();
         const box = el.closest('.review-condition').getBoundingClientRect();
