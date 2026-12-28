@@ -1,5 +1,6 @@
 import { replayLongBattleSpeedBoost } from '@microwavedev/backpack-game-core/client-view-model';
 import { createHash } from 'node:crypto';
+import { PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
 import { simulateBattle } from '../../app/server/services/battle-engine.js';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
@@ -178,11 +179,20 @@ test('[Req 13-B/D] H10 reload, unavailable data and standalone Home', async ({pa
   await expect(page.getByTestId('home-field-stage')).toBeVisible();
 });
 
-test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attribution', async ({page,request})=>{
+for (const art of ['sheets', 'portraits']) {
+  test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attribution · '+art,
+    async ({page,request}) => checkCast(page, request, art));
+}
+
+async function checkCast(page, request, art) {
   const {call,route} = await solo(page,request);
   const {lastRound} = await call(route+'/ready','POST',{});
   const {progression} = await call('/api/bootstrap');
   const url = '/replay/'+lastRound.battleId;
+  const heroes = Object.keys(PORTRAIT_VARIANTS);
+  if (art === 'portraits') {
+    await page.route(new RegExp('/assets/('+heroes.join('|')+')-[^/]+[.]png$'), route => route.abort());
+  }
   let actor, hero, portrait, skip = false;
   await page.route('**/api/battles/*', async r=>{
     const response = await r.fetch();
@@ -209,23 +219,27 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
   await page.clock.pauseAt(new Date(start));
 
   let count = 0;
-  for (const id of ['thalla','lomie','kirt','axilin','morra','dalamar']) {
+  for (const id of heroes) {
     hero = id;
     for (const look of progression[id].portraits) {
       portrait=look;
       actor = count++ % 2 ? 'left' : 'right';
       await page.goto(url);
       const stage=page.locator('.arena-stage');
-      await expect(stage).toHaveAttribute('data-art',portrait.id==='default'?'sheets':'portraits');
+      await expect(stage).toHaveAttribute('data-art',art);
       await page.addStyleTag({content:'html {font-size:125% !important}'});
       await page.evaluate(()=>document.fonts.ready);
       const speaker=stage.locator('.arena-lane[data-side='+actor+']');
       const target=stage.locator('.arena-lane:not([data-side='+actor+'])');
+      for (const face of await stage.locator('.arena-face img').all()) {
+        await expect(face).toHaveAttribute('src',portrait.path);
+      }
+      await expect(stage.locator('.arena-face img')).toHaveCount(2);
       if (portrait.id==='1') {
         const zoom=await stage.locator('.arena-face').first().evaluate(face=>
           face.querySelector('img').getBoundingClientRect().width / face.getBoundingClientRect().width);
         expect(zoom).toBeCloseTo(1.6,1);
-        await expect(speaker.locator('.arena-sprite')).toHaveCSS('background-position','50% 50%');
+        if (art==='portraits') await expect(speaker.locator('.arena-sprite')).toHaveCSS('background-position','50% 50%');
       }
       await expect(speaker).toHaveAttribute('data-action','attack');
       await expect(target.locator('.arena-loss')).toHaveText('−12');
@@ -246,7 +260,7 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
         });
       });
       expect(clear).toBe(true);
-      await shot(page,'cast-'+hero+'-'+portrait.id);
+      await shot(page,art+'-cast-'+hero+'-'+portrait.id);
     }
   }
   expect(count).toBe(15);
@@ -255,9 +269,9 @@ test('[Req 13-E/G] H10 configured cast, mirrored hits, skip and legacy attributi
     await page.goto(url);
     await expect(page.locator('.arena-lane[data-side='+actor+'] button.arena-quote')).toBeVisible();
     await expect(page.locator('.arena-loss')).toHaveCount(0);
-    await shot(page,'skip-'+actor);
+    await shot(page,art+'-skip-'+actor);
   }
-});
+}
 
 test('[Req 6-G, 13-E/G] pending stun, skipped action and lethal stun roll', async ({page,request})=>{
   const {call,route} = await solo(page,request);
@@ -1435,4 +1449,45 @@ test('[Req 13-C] FIN: corrupt final strip leaves only its own fighter idle', asy
   const idle = page.locator('[data-result=loss] .arena-sprite');
   await expect(idle).toHaveCSS('background-size','500% 100%');
   await expect(idle).toHaveCSS('background-position-x','0%');
+});
+
+test('[Req 13-C/E] H10 legacy portraits survive playback, log, bags and final poses', async ({page,request}) => {
+  const battle = await duel(page,request);
+  const stage = page.locator('.arena-stage');
+  const end = battle.events.at(-1);
+  battle.events = [...battle.events.slice(0,4), end];
+  for (const [width,height,dalamar] of [[375,667,'default'],[1280,800,'2']]) {
+    await page.setViewportSize({width,height});
+    const paths = { left:PORTRAIT_VARIANTS.dalamar.find(p => p.id === dalamar).path, right:PORTRAIT_VARIANTS.kirt.find(p => p.id === '1').path };
+    for (const side of ['left','right']) {
+      const snapshot = battle.snapshots[side];
+      delete snapshot.portraitId;
+      Object.assign(snapshot, {
+        mushroomId: side === 'left' ? 'dalamar' : 'kirt',
+        activePortrait: side === 'left' ? dalamar : '1',
+        imagePath: paths[side]
+      });
+    }
+    await page.reload();
+    await expect(stage).toHaveAttribute('data-art','sheets');
+    await expect(stage).toHaveAttribute('data-right-bow','true');
+    await page.clock.runFor(replayMs);
+    for (const side of ['left','right']) {
+      await expect(stage.locator('.fighter--'+side+' .arena-face img')).toHaveAttribute('src',paths[side]);
+    }
+    await shot(page,'legacy-'+width);
+    for (const button of ['log','bags']) {
+      await stage.locator('.arena-'+button+'-toggle').click();
+      for (const side of ['left','right']) {
+        await expect(stage.locator('.log-face[data-side='+side+'] img').first()).toHaveAttribute('src',paths[side]);
+      }
+      await shot(page,'legacy-'+width+'-'+button);
+      await page.keyboard.press('Escape');
+    }
+    await stage.locator('.arena-play').click();
+    await page.clock.runFor(2000);
+    await expect(page.locator('.round-sheet')).toBeVisible();
+    await expect(stage.locator('.arena-lane[data-final=true]')).toHaveCount(2);
+    await shot(page,'legacy-'+width+'-final');
+  }
 });

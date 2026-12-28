@@ -1,3 +1,5 @@
+import { replayPortraitConfigByMushroom } from '../replay-portrait-config.js';
+
 // Register only reviewed orientations here. Five 128px cells, foot line y=124:
 // idle, wind-up, contact, guard, recoil. A side never implies a CSS mirror.
 const poses = ['idle', 'wind', 'contact', 'guard', 'recoil'];
@@ -15,18 +17,26 @@ export async function loadArenaSheets(snapshots) {
   }
 }
 
+export function arenaSheetFor(sheets, snapshot, side) {
+  const id = snapshot?.characterId ?? snapshot?.mushroomId;
+  if (typeof id !== 'string' || (snapshot.mushroomId != null && snapshot.mushroomId !== id)) return null;
+  const look = snapshot.portraitId ?? snapshot.activePortrait;
+  if (typeof look !== 'string' || (snapshot.activePortrait != null && snapshot.activePortrait !== look)) return null;
+  if (!Object.hasOwn(replayPortraitConfigByMushroom, id) ||
+      !Object.hasOwn(replayPortraitConfigByMushroom[id], look)) return null;
+  // Only a missing registration can use the base drawing. Decode errors
+  // on a registered orientation still invalidate the whole pair.
+  const views = sheets[id]?.[look];
+  return views && Object.hasOwn(views, side) ? views[side] : sheets[id]?.default?.[side];
+}
+
 async function decodePair(snapshots) {
   try {
     const { default: sheets } = await import('./duel/sheets.js');
     const pair = {};
     for (const side of ['left', 'right']) {
-      const snapshot = snapshots[side];
-      const id = snapshot.characterId ?? snapshot.mushroomId;
-      if (typeof id !== 'string' || (snapshot.mushroomId != null && snapshot.mushroomId !== id)) return null;
-      const look = snapshot.portraitId ?? snapshot.activePortrait;
-      if (typeof look !== 'string' || (snapshot.activePortrait != null && snapshot.activePortrait !== look)) return null;
-      const sheet = sheets[id]?.[look]?.[side];
-      if (!sheet) return null;
+      const sheet = arenaSheetFor(sheets, snapshots[side], side);
+      if (!sheet?.src) return null;
       pair[side] = { ...sheet };
     }
     await Promise.all(Object.values(pair).map(async sheet => {

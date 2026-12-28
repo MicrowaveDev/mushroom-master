@@ -16,15 +16,15 @@ export function fieldSheet(bootstrap, flags = build) {
   const exception = pilot || (localOverrides && (flags.pilot || flags.playground));
   const portraitId = progress?.activePortrait ?? progress?.portraitId ?? (exception ? 'default' : null);
   if (typeof portraitId !== 'string' || (progress?.portraitId != null && portraitId !== progress.portraitId)) return null;
-  // The closed exception predates skin-specific field art. Known portrait
-  // changes there leave the same B3 scene mounted.
+  if (portraitId !== 'default' && (!portraitId || !Array.isArray(progress?.portraits) ||
+      !progress.portraits.some(p => p?.id === portraitId))) return null;
   if (exception) {
-    const known = Array.isArray(progress?.portraits) && progress.portraits.some(p => p?.id === portraitId);
-    if (id !== 'thalla' || (portraitId !== 'default' && !known)) return null;
+    if (id !== 'thalla') return null;
     return { id, pilot: true, key: 'thalla-draft', width: 48, visibleHeight: 56, footY: 62 };
   }
-  const sheet = released.find(row => row.id === id && row.portraitId === portraitId);
-  return sheet ? { ...sheet, key: 'field-' + id + '-' + portraitId, width: 64 } : null;
+  const find = look => released.find(row => row.id === id && row.portraitId === look);
+  const sheet = find(portraitId) ?? find('default');
+  return sheet ? { ...sheet, key: 'field-' + id + '-' + sheet.portraitId, width: 64 } : null;
 }
 
 export function fieldMode(bootstrap, flags = build) {

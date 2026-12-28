@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { build } from 'vite';
+import { PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
 import { repoRoot } from '../../app/shared/repo-root.js';
 
 // Keep the expected orientations independent of the registry. A new reviewed
@@ -13,7 +14,7 @@ const dir = path.join(repoRoot, 'web/src/home-field/duel');
 const sources = JSON.parse(readFileSync(path.join(dir, 'sources.json')));
 
 for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
-  test('[Req 13-E, 15-L] ' + mode + ' loads only complete default arena pairs', async ({ page }) => {
+  test('[Req 13-E, 15-L] ' + mode + ' loads complete arena pairs for every known portrait', async ({ page }) => {
     // Bundle only the real loader and its PNG imports, without a test hook in the game.
     const [bundle] = await build({
       root: repoRoot, configFile: false, publicDir: false, mode, logLevel: 'error',
@@ -23,7 +24,7 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       }
     });
     await page.addScriptTag({ content: bundle.output[0].code });
-    const result = await page.evaluate(async ids => {
+    const result = await page.evaluate(async ({ ids, variants }) => {
       const snapshot = characterId => ({ characterId, portraitId: 'default' });
       const load = (left, right) => window.arena.loadArenaSheets({ left, right });
       const supported = [];
@@ -46,7 +47,10 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       // alias alone is valid, but contradictory fields cannot identify a pair.
       const legacy = mushroomId => ({ mushroomId, activePortrait: 'default' });
       const invalid = [
-        [snapshot('unknown'), snapshot('lomie')],
+        ...['unknown', 'constructor', 'corven', ''].map(id => [snapshot(id), snapshot('lomie')]),
+        ...['constructor', '', '2', 1, null].map(portraitId => [snapshot('thalla'), { characterId: 'kirt', portraitId }]),
+        [legacy('kirt'), { mushroomId: 'morra', activePortrait: '1' }],
+        [{ ...snapshot('kirt'), activePortrait: '1' }, legacy('lomie')],
         [{ characterId: 'thalla' }, snapshot('lomie')],
         [{ ...snapshot('thalla'), activePortrait: 'alt' }, snapshot('lomie')],
         [legacy('thalla'), { mushroomId: 'lomie', activePortrait: 'alt' }],
@@ -58,6 +62,14 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       const unexpected = [];
       for (const pair of invalid) {
         if (await load(...pair)) unexpected.push(pair);
+      }
+      for (const id of ids) for (const { id: portraitId } of variants[id]) {
+        const pair = await load({ characterId: id, portraitId }, { mushroomId: id, activePortrait: portraitId });
+        if (!pair) throw Error(id + ':' + portraitId);
+        for (const side of ['left', 'right']) {
+          const key = id + '/' + side;
+          if (pair[side].src !== urls[key] || pair[side].finals !== urls[key + '/finals']) throw Error(key);
+        }
       }
       // Measure both strips at native scale and exercise the independent fallback.
       const canvas = document.createElement('canvas');
@@ -84,7 +96,7 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       await window.arena.prepareFinalPose(pair.right);
       if (!pair.right.finalReady) throw Error('Final art unavailable');
       return { urls, supported, legacy: !!(await load(legacy('thalla'), legacy('lomie'))), unexpected };
-    }, heroes);
+    }, { ids: heroes, variants: PORTRAIT_VARIANTS });
     expect(result.supported).toEqual(expected);
     expect(result.legacy).toBe(true);
     for (const id of heroes) for (const side of ['left', 'right']) {

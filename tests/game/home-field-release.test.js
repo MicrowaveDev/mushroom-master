@@ -12,6 +12,7 @@ import registry from '../../app/shared/home-field/home-field-assets.json' with {
 import reviews from '../../docs/home-field-asset-review.json' with { type: 'json' };
 import { encodeDeterministicPng } from '../../app/scripts/lib/bitmap-image-toolkit.js';
 import { releaseSheets } from '../../app/scripts/lib/home-field-release.js';
+import { PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
 import { fieldMode } from '../../web/src/home-field/eligibility.js';
 import { arenaState } from '../../web/src/home-field/ui/arena.js';
 
@@ -104,10 +105,11 @@ test('[Req 15-S/V/X] release requires all six exact default sheets, even if a re
   }
 });
 
-async function productionModule(name) {
+async function productionModule(name, sheets = [{ id: 'kirt', portraitId: 'default' }]) {
   const [bundle] = await build({
     configFile: false, publicDir: false, mode: 'production', logLevel: 'error',
-    define: { 'import.meta.env.FIELD_SHEETS': JSON.stringify([{ id: 'kirt', portraitId: 'default' }]) },
+    define: { 'import.meta.env.FIELD_SHEETS': JSON.stringify(sheets),
+      'import.meta.env.ROAD_POSES': JSON.stringify({ kirt: '/kirt.png' }) },
     build: { write: false, lib: { entry: path.join(repoRoot, 'web/src/home-field', name + '.js'), formats: ['es'] } }
   });
   const code = bundle.output[0].code;
@@ -130,9 +132,35 @@ test('[Req 15-A] a production bundle matches hero and equipped portrait without 
   }
 });
 
-test('[Req 15-A/L] Squad warns before equipping alt and clears the warning on return to default', async () => {
+test('[Req 15-A/L] known portraits keep the released scene and road hero unless an exact sheet exists', async () => {
+  const sheets = releaseSheets(registry.characters, reviews.assets, repoRoot, true);
+  const production = await productionModule('eligibility', sheets);
+  const selected = (id, activePortrait) => ({
+    ...bootstrap, activeCharacterId: id, progression: { [id]: { activePortrait, portraits: PORTRAIT_VARIANTS[id] } }
+  });
+  for (const [id, portraits] of Object.entries(PORTRAIT_VARIANTS)) {
+    const base = selected(id, 'default');
+    for (const portrait of portraits) {
+      const current = selected(id, portrait.id);
+      assert.equal(production.fieldMode(current), 'field');
+      assert.deepEqual(production.fieldSheet(current), production.fieldSheet(base));
+      assert.equal(production.usesStaticMeadow(base, id, portrait.id), false);
+    }
+  }
+  for (const look of ['2', 'constructor', 1, '', null, undefined]) {
+    assert.equal(production.fieldMode(selected('kirt', look)), 'static');
+  }
+  assert.equal(production.fieldMode(selected('morra', '1')), 'static');
+  const kirt = selected('kirt', '1');
+  const { ArenaRoad } = await productionModule('ArenaRoad', sheets);
+  assert.match(await renderToString(createSSRApp(ArenaRoad, { bootstrap: kirt })), /src="\/kirt.png"/);
+  const exact = await productionModule('eligibility', [...sheets, { id: 'kirt', portraitId: '1' }]);
+  assert.equal(exact.fieldSheet(kirt).key, 'field-kirt-1');
+});
+
+test('[Req 15-A/L] Squad warns only when the meadow will be static', async () => {
   const { FieldSquad } = await productionModule('FieldSquad');
-  const portraits = ['default', 'alt'].map(id => ({ id, name: id, unlocked: true, path: '/' + id }));
+  const portraits = ['default', '1'].map(id => ({ id, name: id, unlocked: true, path: '/' + id }));
   const progress = { activePortrait: 'default', portraitId: 'default', portraits };
   const state = { lang: 'ru', bootstrap: {
     ...bootstrap, activeCharacterId: 'kirt', characters: [{ id: 'kirt', name: { ru: 'Кирт', en: 'Kirt' } }],
@@ -141,12 +169,16 @@ test('[Req 15-A/L] Squad warns before equipping alt and clears the warning on re
   const render = skin => renderToString(createSSRApp({
     ...FieldSquad, data() { return { ...FieldSquad.data.call(this), skin }; }
   }, { state, page: { name: 'skins' }, t: {} }));
-  assert.match(await render('alt'), /поляна будет без анимации[\s\S]*data-testid="skin-equip"/);
+  assert.doesNotMatch(await render('1'), /поляна будет без анимации/);
+  state.bootstrap.homeField = { ...homeField, forceFallback: true };
+  assert.match(await render('1'), /поляна будет без анимации[\s\S]*data-testid="skin-equip"/);
   assert.doesNotMatch(await render('default'), /Классика|поляна будет без анимации/);
   assert.equal(progress.activePortrait, 'default');
   state.lang = 'en';
-  assert.match(await render('alt'), /meadow will be still/);
-  progress.activePortrait = progress.portraitId = 'alt';
+  assert.match(await render('1'), /meadow will be still/);
+  state.bootstrap.homeField = homeField;
+  assert.doesNotMatch(await render('1'), /meadow will be still/);
+  progress.activePortrait = progress.portraitId = '1';
   assert.doesNotMatch(await render('default'), /Classic|meadow will be still/);
-  assert.equal(progress.activePortrait, 'alt');
+  assert.equal(progress.activePortrait, '1');
 });

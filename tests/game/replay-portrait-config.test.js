@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { arenaSheetFor } from '../../web/src/home-field/arena-sheets.js';
 import { PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
 import {
   defaultReplayPortraitConfig,
@@ -9,11 +10,13 @@ import {
 
 const REQUIRED_FIELDS = ['top', 'insetLeft', 'insetRight', 'tailLeft', 'imagePosition'];
 
-test('replay portrait config covers every character portrait variant', () => {
+test('[Req 13-E] replay portrait config matches every character portrait variant exactly', () => {
+  assert.deepEqual(Object.keys(replayPortraitConfigByMushroom).sort(), Object.keys(PORTRAIT_VARIANTS).sort());
   for (const [mushroomId, variants] of Object.entries(PORTRAIT_VARIANTS)) {
     const config = replayPortraitConfigByMushroom[mushroomId];
     assert.ok(config, `${mushroomId}: missing replay portrait config`);
 
+    assert.deepEqual(Object.keys(config).sort(), variants.map(v => v.id).sort());
     for (const variant of variants) {
       const layout = config[variant.id];
       assert.ok(layout, `${mushroomId}/${variant.id}: missing replay portrait config`);
@@ -39,4 +42,16 @@ test('replay portrait config covers every character portrait variant', () => {
 test('replayPortraitConfig falls back to the character default, then global default', () => {
   assert.equal(replayPortraitConfig('thalla', 'missing'), replayPortraitConfigByMushroom.thalla.default);
   assert.equal(replayPortraitConfig('unknown', 'default'), defaultReplayPortraitConfig);
+});
+
+test('[Req 13-E] a dedicated orientation takes priority even when its file is unusable', () => {
+  const base = { left: { src: 'base-left' }, right: { src: 'base-right' } };
+  const exact = { left: { src: 'exact-left' } };
+  const sheets = { kirt: { default: base, 1: exact } };
+  const snapshot = { characterId: 'kirt', portraitId: '1' };
+  assert.equal(arenaSheetFor(sheets, snapshot, 'left'), exact.left);
+  assert.equal(arenaSheetFor(sheets, snapshot, 'right'), base.right);
+  exact.left = { src: '' };
+  assert.equal(arenaSheetFor(sheets, snapshot, 'left'), exact.left);
+  assert.equal(arenaSheetFor(sheets, { ...snapshot, portraitId: 'constructor' }, 'left'), null);
 });

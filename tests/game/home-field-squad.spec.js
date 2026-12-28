@@ -235,6 +235,7 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     expect(bought.portraits.find(p => p.id === target.id).unlocked).toBe(true);
     await open(page);
     const canvas = await page.locator('canvas').elementHandle();
+    const foot = () => page.getByTestId('home-field-stage').evaluate(el => ({ ...el.fieldGame.scene.scenes[0].walk.foot }));
     const shop = page.getByTestId('field-shop');
     const tile = page.locator('[data-page=shop] [data-skin="'+target.id+'"]');
     const menu = page.getByTestId('field-menu');
@@ -249,6 +250,7 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     await view.click();
     await expect(page.locator('.catalog-preview [data-testid=skin-action]')).toHaveText(/Надеть|Equip/);
     await expect(page.getByRole('dialog')).toHaveCount(1);
+    await expect(page.getByRole('dialog')).not.toContainText(/без анимации|meadow will be still/);
     await shot(page,width+'-catalog-owned','Owned skin in catalog before equipping in Squad');
     await page.keyboard.press('Escape');
     await expect(view).toBeFocused();
@@ -256,7 +258,13 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     await expect(shop).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(menu).toBeFocused();
+    await page.locator('.field-window').focus();
+    const spawn = await foot();
+    await page.keyboard.down('ArrowLeft');
+    await expect.poll(async () => (await foot()).x).toBeLessThan(spawn.x);
+    await page.keyboard.up('ArrowLeft');
     await page.getByTestId('field-squad').click();
+    const stopped = await foot();
     const skins = page.getByTestId('squad-skins');
     const equip = page.getByTestId('skin-equip');
     await skins.click();
@@ -266,6 +274,7 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     await expect(equip).toBeEnabled();
     await expect(page.locator('.squad-skins button:disabled')).toHaveCount(unavailable.length);
     await expect(equip).toBeInViewport({ratio:1});
+    await expect(page.getByRole('dialog')).not.toContainText(/без анимации|meadow will be still/);
     await shot(page,width+'-skins','Thalla · owned preview, equipped default and locked skin');
     await page.goBack();
     await expect(skins).toBeFocused();
@@ -290,6 +299,7 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     await expect(page.locator('.forest-portrait:visible')).toHaveAttribute('src',target.path);
     await shot(page,width+'-equipped','Thalla · new skin equipped in Squad');
     expect(await canvas.evaluate(c => c.isConnected)).toBe(true);
+    expect(await foot()).toEqual(stopped);
     expect(writes).toEqual(Array(2).fill('/api/mushroom/thalla/portrait'));
     expect((await call('/api/bootstrap')).progression.thalla.activePortrait).toBe(target.id);
     await page.reload();
@@ -299,6 +309,12 @@ for (const [width,height,lang] of [[375,667,'ru'],[390,844,'en'],[1440,900,'ru']
     await expect(tile).toContainText(lang === 'ru' ? 'Надет' : 'Equipped');
     await expect(tile).toHaveAttribute('aria-current','true');
     await shot(page,width+'-catalog-equipped','Equipped in Squad and reflected in the catalog after reload');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('field-action').click();
+    await expect(page.locator('.road-hero img')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.field-face img')).toHaveAttribute('src',target.path);
+    await shot(page,width+'-road-equipped','Arena road with the saved portrait and pilot sprite');
     const final = await call('/api/bootstrap');
     expect(final.activeMushroomId).toBe('thalla');
     expect(final.wallet.balances.soft_coin).toBe(snapshot.wallet.balances.soft_coin);

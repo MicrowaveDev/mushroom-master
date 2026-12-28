@@ -438,7 +438,11 @@ H4 · Heroes and skins (#11)
   in Heroes. Wait for the save, retry failures in Heroes and
   preserve the original fighter on failure. Open a purchasable skin in Shop
   with the same fighter and selection. Back restores the preview.
-  A fighter or equipped skin without an eligible field sheet uses static Home.
+  [Req 15-A/L] Preview a known alternative in Heroes and Shop. When the same
+  sheet remains available, expect no still-meadow warning. Equip it and check
+  the new portrait in Heroes and Home, the unchanged position and canvas,
+  then reload and check the portrait and hero on the arena road.
+  An invalid selection or a fighter without an eligible sheet uses static Home.
   Its portrait, progress and Arena action remain available. Selecting Thalla
   again restores her own game. No switch starts a new game.
   Test: PLAYWRIGHT_SPEC=home-field-squad.spec.js npm run game:test:e2e
@@ -479,7 +483,8 @@ Step 1: Home
   Screen: home → HomeScreen.js → HomeField.js
   [Req 15-A/L] Both rendering states share one HUD and the same run actions.
   With the scene enabled, the Phaser renderer uses the selected fighter's
-  approved sheet. Check all six default fighters in the ordinary build.
+  approved sheet. Check all six fighters and their listed portraits in the ordinary
+  build. Prefer the selected portrait’s sheet, then that fighter’s default.
   The closed B3 build has its own Thalla sheet. See docs/arena-plan.md.
   Playable controls: docs/home-field-playable-plan.md (G3), home-field-controls.spec.js and home-field-camera.spec.js
   Local captures: .agent/tasks/home-field-g3/raw/screenshots/{390,1440}.png
@@ -661,7 +666,13 @@ Step 3: Battle replay
   gets the matching fire, frost or biostasis icon, including retaliation
   against the attacker. The shield shows blocked damage and the red number
   shows HP lost. A full block shows just the shield and amount.
-  If a battle sheet is unavailable, both fighters use portraits.
+  [Req 13-E] Replay an older battle after changing portraits. Check both
+  recorded portraits in the header, log and bags, including looks the viewer
+  does not own. For each known look without a dedicated drawing use the same
+  fighter’s default sheet for that side through the final pose. Check two
+  alternatives together and Dalamar default against Kirt 1. For invalid or
+  conflicting IDs, a missing sheet, a broken PNG or a timeout, check both
+  portraits, framing, speech and playback in the fallback scene.
   [STATS-3] Under each contributing item, pair the matching stat icon with
   the signed value. The spiral and percentage mean Шанс оглушения / Stun chance.
   The log spells out the chance. Only an applied stun gets a separate
