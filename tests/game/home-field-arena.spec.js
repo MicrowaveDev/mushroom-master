@@ -105,7 +105,7 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
   await expect(page.getByTestId('battle-log')).toBeInViewport();
   await expect(page.locator('.arena-backpacks')).toHaveCount(0);
   await shot(page,'log');
-  await page.locator('.arena-row').last().press('Enter');
+  await page.locator('.turn-stamp select').selectOption('0');
   await page.locator('.arena-seek').press('Enter');
   await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','0');
   await page.locator('.arena-play').tap();
@@ -306,7 +306,7 @@ test('[Req 6-G, 13-E/G] pending stun, skipped action and lethal stun roll', asyn
   await expect(stage.locator('.arena-hit')).not.toHaveAccessibleName(/оглуш|stun/i);
   await shot(page,'lethal');
   await stage.locator('.arena-log-toggle').tap();
-  await expect(stage.locator('.arena-row').first()).not.toContainText(/оглуш|stun/i);
+  await expect(stage.locator('.arena-expanded')).not.toContainText(/оглуш|stun/i);
 });
 
 test('[Req 13-B, 15-L] H10 static field keeps Workshop and Arena on resume and Ready', async ({page,request})=>{
@@ -423,7 +423,7 @@ test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separ
     }
     await badge.tap();
     await expect(stage.locator('.arena-expanded')).toContainText(/Оглушение|Stun/);
-    await expect(stage.locator('.arena-row[aria-expanded=true]')).not.toHaveAttribute('aria-current','true');
+    await expect(stage.locator('.arena-expanded')).not.toHaveAttribute('aria-current','true');
     await page.keyboard.press('Escape');
     await expect(badge).toBeFocused();
     await stage.locator('.arena-play').tap();
@@ -534,7 +534,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
   await expect(stage.locator('.arena-backpacks .artifact-inventory-grid')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await stage.locator('.arena-log-toggle').tap();
-  await stage.locator('.arena-row').last().press('Enter');
+  await stage.locator('.turn-stamp select').selectOption('0');
   await stage.locator('.arena-seek').press('Enter');
   await expect(stage).toHaveAttribute('data-replay-index','0');
   await expect(details).toBeHidden();
@@ -759,7 +759,7 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   await line.tap();
   await speed.first().tap();
   await stage.locator('.arena-log-toggle').tap();
-  await stage.locator('.arena-row[data-event=action]').last().tap();
+  await stage.locator('.turn-stamp select').selectOption('2');
   await stage.locator('.arena-seek').tap();
   await expect(stage).toHaveAttribute('data-replay-index','2');
   await expect(scene).toHaveAttribute('data-motion','still');
@@ -875,8 +875,8 @@ test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to w
     for(const other of controls.slice(i+1))expect(r.right<=other.left || other.right<=r.left).toBe(true);
   }
   await page.locator('.arena-log-toggle').tap();
-  await expect(page.locator('.arena-row')).toHaveCount(battle.events.length);
-  await page.locator('.arena-row[data-event=action]').first().tap();
+  await expect(page.locator('.turn-stamp option')).toHaveCount(battle.events.length);
+  await page.locator('.turn-stamp select').selectOption(await page.locator('option[data-event=action]').first().getAttribute('value'));
   await expect(page.locator('.arena-expanded')).toHaveCount(1);
   await expect(page.locator('.arena-seek,.arena-play,.arena-hit')).toHaveCount(0);
   await page.goBack();
@@ -932,18 +932,21 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
   const details=page.locator('.arena-history');
   await expect(details).toContainText('125 → 119 HP');
-  await expect(details.locator('[data-trigger=block]')).toContainText('Заморозка при блоке');
+  await expect(details.locator('[data-trigger=block]')).toContainText('Заморозка');
+  await details.locator('[data-kind=biostasis].arena-gear').tap();
   await expect(details).toContainText('Шанс оглушения +9%');
+  await expect(details).toContainText('Оглушение не сработало');
+  await page.locator('.whole-turn').tap();
+  await expect(details.locator('[data-kind=biostasis].arena-gear')).toBeFocused();
   await page.keyboard.press('Escape');
   await page.locator('.arena-log-toggle').tap();
-  const log=page.locator('.arena-row');
-  await expect(log).toHaveCount(3);
-  await expect(page.locator('.arena-expanded')).toHaveCount(0);
-  await log.first().tap();
-  await expect(details.locator('[data-trigger=block]')).toContainText('Заморозка при блоке');
-  await log.last().tap();
-  await expect(page.locator('.arena-expanded')).toHaveCount(1);
-  await expect(log.first()).toHaveAttribute('aria-expanded','false');
+  const log=page.locator('.turn-stamp select');
+  await expect(log.locator('option')).toHaveCount(3);
+  await expect(log).toHaveValue('2');
+  await expect(details.locator('[data-trigger=block]')).toContainText('Заморозка');
+  await log.selectOption('0');
+  await expect(details.locator('.arena-expanded')).toHaveAttribute('data-event','battle_start');
+  await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','2');
   await page.keyboard.press('Escape');
   await page.locator('.arena-play').tap();
   await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
@@ -965,6 +968,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await page.clock.runFor(ms*2);
   await expect(lane('right').locator('.arena-bonuses b')).toHaveText('+1');
   await page.locator('.arena-hit').tap();
+  await details.locator('[data-owner=right]').tap();
   await expect(details.getByAltText('Кора-Пластина')).toHaveCount(2);
 });
 
@@ -1071,10 +1075,26 @@ for (const lang of ['ru','en']) {
       await expect(response).toBeInViewport({ratio:1});
       const openers=scene.locator('[data-effect],.arena-bonuses button,.arena-block');
       await expect(openers).toHaveCount(8);
+      await response.tap();
+      const card=page.locator('.turn-card');
+      await expect(card).toHaveAttribute('data-effect','freeze');
+      await expect(card.locator('.turn-target')).toContainText(lang==='ru'?'Тхалла':'Thalla');
+      await expect(card.locator('.turn-source')).toContainText(lang==='ru'?'Спора Пустотного Кокона':'Void Cocoon Spore');
+      await expect(card.locator('p')).toContainText(lang==='ru'?'Ломиэ блокирует':'Lomie blocks');
+      await shot(page,lang+width+'-freeze');
+      await page.locator('.whole-turn').tap();
+      await expect(page.locator('.arena-expanded')).toContainText(/Споровый Хлыст|Spore Lash/);
+      await page.goBack();
+      await expect(response).toBeFocused();
       if(width===320) for(const origin of await openers.all()){
+        const effect=await origin.evaluate(el=>el.dataset.effect || ({'+8':'burn','+9%':'biostasis','+3':'freeze'})[el.innerText.trim()]);
         await origin.tap();
+        if(effect){
+          await expect(card).toHaveAttribute('data-effect',effect);
+          if(effect==='biostasis') await expect(card).toContainText(/Шанс оглушения \+9%|Stun chance \+9%/);
+          await page.locator('.whole-turn').press('Enter');
+        }
         await expect(page.locator('.arena-expanded')).toContainText(/Споровый Хлыст|Spore Lash/);
-        await expect(page.locator('.arena-expanded')).toContainText(/Шанс оглушения \+9%|Stun chance \+9%/);
         await page.keyboard.press('Escape');
         await expect(origin).toBeFocused();
       }
@@ -1102,19 +1122,37 @@ for (const lang of ['ru','en']) {
           const text=await dialog.innerText();
           expect(text).not.toMatch(/ЖАР|УЗЫ|ИНЕЙ|BIND|FROST/);
           const counter=dialog.locator('[data-trigger=block]');
-          await expect(counter).toContainText(lang==='ru'?'Заморозка при блоке':'Freeze on block');
-          await expect(counter.locator('img')).toHaveCount(3);
-          expect(await counter.locator('img').evaluateAll(imgs=>imgs.map(img=>img.alt))).toEqual(
-            lang==='ru'?['Ломиэ','Спора Пустотного Кокона','Тхалла']:['Lomie','Void Cocoon Spore','Thalla']);
-          await expect(dialog.locator('.arena-gear')).toHaveCount(4);
-          await expect(dialog.locator('.arena-row[data-event=action] .log-face')).toHaveCount(2);
+          await expect(counter).toContainText(lang==='ru'?'Заморозка':'Freeze');
+          await expect(counter).toContainText(lang==='ru'?'Тхалла':'Thalla');
+          await expect(dialog.locator('.arena-gear')).toHaveCount(3);
+          await expect(dialog.locator('.arena-expanded .log-face')).toHaveCount(2);
           expect(await dialog.locator('img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth>0))).toBe(true);
-          expect(await dialog.locator('article').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
           expect(text.match(/−6 HP/g)).toHaveLength(1);
           await expect(counter).toBeInViewport({ratio:1});
-          expect(text.indexOf(lang==='ru'?'Заморозка':'Freeze')).toBeLessThan(text.indexOf(lang==='ru'?'Урон +8':'Damage +8'));
+          expect(await dialog.locator('article').evaluate(el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight)).toBe(true);
+          const seek=dialog.locator('.arena-seek');
+          await expect(seek).toBeInViewport({ratio:1});
+          const beforeExpand=await seek.boundingBox();
+          await dialog.locator('[data-owner=right]').tap();
+          await expect(dialog.locator('.turn-bonus')).toContainText(lang==='ru'?'Кора-Пластина':'Bark Plate');
+          await expect(seek).toBeInViewport({ratio:1});
+          expect((await seek.boundingBox()).height).toBe(beforeExpand.height);
+          expect(await seek.evaluate(el=>{
+            const box=el.getBoundingClientRect();
+            const body=el.closest('dialog').querySelector('article').getBoundingClientRect();
+            return body.bottom<=box.top && el.contains(document.elementFromPoint(box.x+box.width/2, box.y+box.height/2));
+          })).toBe(true);
         }else if(panel==='log'){
-          await expect(dialog.locator('.arena-expanded')).toHaveCount(0);
+          await expect(dialog.locator('.arena-expanded')).toHaveAttribute('aria-current','true');
+          const picker=dialog.locator('select');
+          await expect(picker).toHaveValue('2');
+          await expect(dialog).not.toContainText('1×');
+          await expect(dialog).toContainText(lang==='ru'?'Сила удара · 19':'Attack power · 19');
+          await picker.press('1');
+          await expect(dialog.locator('.arena-expanded')).toHaveAttribute('data-event','battle_start');
+          await picker.selectOption('2');
+          await expect(dialog.locator('.arena-expanded')).toHaveAttribute('data-event','action');
+          await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','2');
         }else{
           await expect(dialog.locator('.artifact-inventory-grid')).toHaveCount(1);
           await expect(dialog.locator('.bag-switch button')).toHaveCount(2);
@@ -1284,10 +1322,10 @@ test('[Req 13-E/G] ARENA-5 mirrored block, skip, exact event and focus after see
   await expect(scene.locator('.arena-loss')).toHaveCount(0);
   await shot(page,'skip-result');
   await result.press('Space');
-  const current=page.locator('.arena-row[aria-expanded=true]');
+  const current=page.locator('.arena-expanded');
   await expect(current).toHaveAttribute('data-event','skip');
   await expect(current).toHaveAttribute('aria-current','true');
-  await page.locator('.arena-row[data-event=action]').first().tap();
+  await page.locator('.turn-stamp select').selectOption(await page.locator('option[data-event=action]').first().getAttribute('value'));
   await page.locator('.arena-seek').tap();
   await expect(stage).toHaveAttribute('data-replay-index','3');
   await expect(result).toBeFocused();
@@ -1295,7 +1333,7 @@ test('[Req 13-E/G] ARENA-5 mirrored block, skip, exact event and focus after see
   await result.press('Enter');
   await expect(current).toHaveAttribute('aria-current','true');
   await expect(current).toContainText('Блок 13');
-  await page.locator('.arena-row').last().tap();
+  await page.locator('.turn-stamp select').selectOption('0');
   await page.locator('.arena-seek').tap();
   await expect(stage).toHaveAttribute('data-replay-index','0');
   await expect(result).toHaveCount(0);

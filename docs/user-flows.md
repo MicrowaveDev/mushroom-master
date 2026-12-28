@@ -663,11 +663,15 @@ Step 3: Battle replay
   spiral without a percentage above a living target. It stays until the
   skipped turn, which has its own speech bubble.
   The full scene has one row with Play/Pause, 2×, 4×, 8×, book and bag.
-  The book opens Battle log. Tap an item, effect, shield, damage or skip bubble to open
-  the event in the same dialog. The expanded action names the attack,
-  items and triggers and shows their owners and targets. A pending stun
-  opens the hit that applied it. No result button appears at start, step changes or end.
-  Expand one row at a time.
+  Tap the selected speed again for 1× on this replay only. Play/Pause shows 1×.
+  The book opens the current event in the battle chronicle. Use the round/turn
+  selector to inspect any recorded event without moving playback. The line
+  shows the attack, block, recorded HP and effects grouped by their trigger.
+  Open attack or defence for item contributions. Tap an effect or its item
+  on the arena to see its source, trigger and target. Whole turn returns to
+  the same event. A shield, damage or skip bubble opens its event directly.
+  A pending stun opens the hit that applied it. No result button appears at
+  start, step changes or end.
   The bag opens a read-only grid. Switch between the two portraits to
   compare equipment. Both dialogs pause the replay without moving the arena. Close, Escape or Back returns focus to the invoker.
   If a seek removed the opener, focus the new result or the book without scrolling.
@@ -679,7 +683,7 @@ Step 3: Battle replay
   reaction. The number appears at contact. Effect icons persist on pause and with reduced motion.
   At 4× the lunge is shorter. At effective 8× or faster
   only the current hit remains. The log retains every event.
-  Use the seek action in an expanded row to jump to a recorded event.
+  Use the fixed footer to jump to the selected event.
   After completion the log is read-only. Collapse the result to inspect it.
   The current run shows a collapsible reward dialog with the next destination over the stopped battle.
   Standalone links offer Home. An unavailable entry offers Retry and Home.

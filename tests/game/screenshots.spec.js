@@ -553,7 +553,7 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expectPausedAttack();
   await page.locator('.arena-log-toggle').click();
-  await expect(page.locator('.arena-history .arena-row[data-event=action]').first()).toBeVisible();
+  await expect(page.locator('.arena-history .arena-expanded[data-event=action]').first()).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expectPausedAttack();

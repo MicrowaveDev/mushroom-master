@@ -53,7 +53,7 @@ export function breakdown(row, getArtifact, lang) {
   for (const group of replayContributions(row, getArtifact, lang)) {
     const owner = group.key === 'armor' ? row.targetSide : row.actorSide;
     for (const item of group.items) {
-      items.push({ ...item, owner, stat: group.label + ' ' + contributionValue(group.key, item.value) });
+      items.push({ ...item, owner, statKey: group.key, stat: group.label + ' ' + contributionValue(group.key, item.value) });
     }
   }
   for (const tag of effects) {

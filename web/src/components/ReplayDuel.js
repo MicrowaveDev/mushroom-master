@@ -20,6 +20,7 @@ export const ReplayDuel = {
     replayIndex: { type: Number, default: 0 },
     statusText: { type: String, default: '' },
     replaySpeed: { type: Number, default: 1 },
+    speedOptions: Array,
     speedBoost: { type: Number, default: 1 },
     lang: { type: String, default: 'en' }
   },
@@ -53,6 +54,16 @@ export const ReplayDuel = {
     },
     healthLoss() {
       return this.arena?.healthLoss;
+    },
+    allowNormalSpeed() {
+      return !!this.arena?.sheets && !this.arena.finished;
+    },
+    displayedSpeeds() {
+      if (!this.allowNormalSpeed) return this.speedOptions;
+      const hint = this.arena.ru ? 'нажмите ещё раз для 1×' : 'press again for 1×';
+      return [2, 4, 8].map(speed => ({
+        speed, label: speed + '×' + (speed === this.replaySpeed ? ' · ' + hint : '')
+      }));
     },
     replayLabels() {
       return {
@@ -119,6 +130,7 @@ export const ReplayDuel = {
       :status-text="statusText"
       :replay-speed="replaySpeed"
       :speed-boost="speedBoost"
+      :speed-options="displayedSpeeds"
       :left-grid-props="leftGridProps"
       :right-grid-props="rightGridProps"
       :left-role-summary="leftRoleSummary"
@@ -127,7 +139,7 @@ export const ReplayDuel = {
       :right-visual-effects="rightVisualEffects"
       :attribution-groups="activeAttributionGroups"
       :labels="replayLabels"
-      @set-speed="$emit('set-speed', $event)"
+      @set-speed="$emit('set-speed', allowNormalSpeed && $event === replaySpeed ? 1 : $event)"
     >
       <template v-if="arena" #speed-icon="{ item }">{{ item.speed }}×</template>
       <template #fighter="{ fighter, side, acting, visualEffects }">

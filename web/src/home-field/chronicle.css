@@ -1,0 +1,159 @@
+dialog.arena-panel.chronicle[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(95vw, 380px);
+  max-height: calc(100dvh - var(--ft) - var(--fb) - 12px);
+  background: radial-gradient(ellipse at top, #285447, #0d2925 80%);
+  box-shadow: inset 0 0 0 3px #110c1940, 0 9px 22px #08051099;
+  font: 800 14px/1.26 var(--woodland-copy);
+  padding: 0 12px 12px;
+}
+.arena-panel.chronicle > header {
+  flex: none;
+  position: relative;
+  justify-content: center;
+  padding: 12px 36px 0;
+  text-align: center;
+  border: none;
+}
+.arena-panel.chronicle header button {
+  position: absolute;
+  top: 3px;
+  right: -9px;
+  width: 46px;
+  height: 46px;
+  z-index: 1;
+}
+.turn-stamp {
+  display: block;
+  flex: none;
+  position: relative;
+  text-align: center;
+  padding: 3px 0 10px;
+  font-size: 13px;
+  color: #fff4d8;
+}
+.turn-stamp select {
+  position: absolute;
+  inset: -10px 38px auto;
+  width: calc(100% - 76px);
+  height: 46px;
+  opacity: 0;
+  cursor: pointer;
+}
+.turn-stamp:focus-within, .chronicle button:focus-visible { outline: 2px solid #ffe394; outline-offset: -2px; }
+.arena-panel.chronicle article {
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+.chronicle .arena-history h3 {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin: 6px 0;
+  font: 800 16px/1.12 var(--woodland-heading);
+}
+.arena-history h3::before, .arena-history h3::after {
+  content: '';
+  flex: 1 0 10px;
+  height: 1px;
+  opacity: .7;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.arena-history h3::after { transform: rotate(180deg); }
+.chronicle .turn-node, .turn-bonus, .turn-target, .turn-source, .turn-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+.chronicle .turn-node {
+  width: 100%;
+  min-height: 61px;
+  position: relative;
+  justify-content: flex-start;
+  padding: 4px 2px;
+  text-align: left;
+  border-radius: 12px;
+}
+.chronicle button.turn-node:hover { background: #ffe49512; }
+.turn-node::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 24px;
+  width: 3px;
+  background: #b99b62;
+}
+.turn-node:first-child::before, h3 + .turn-node::before { top: 50%; }
+.turn-node:last-child::before, .turn-node:has(+ h3)::before { bottom: 50%; }
+.turn-medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(#534051,#1b1524);
+  border: 2px solid #dfb86e;
+  box-shadow: 0 2px 4px #0b111a;
+}
+.turn-icon { display: block; width: 32px; height: 32px; background: center/contain no-repeat; }
+.turn-icon[data-kind=shield] { background-image: url('./duel/shield.svg'); }
+.turn-icon[data-kind=damage] { background-image: url('../artifacts/icons/damage.svg'); }
+.turn-icon[data-kind=burn] { background-image: url('./duel/burn.svg'); }
+.turn-icon[data-kind=biostasis] { background-image: url('./duel/biostasis.svg'); }
+.turn-icon[data-kind=freeze] { background-image: url('./duel/freeze.svg'); }
+.turn-node strong, .turn-source strong { color: #ffde99; font: 800 17px/1.1 var(--woodland-heading); }
+.turn-node small, .turn-bonus small { display: block; font-size: 13px; margin-top: 3px; }
+.turn-node b { color: #ff9c8b; }
+.turn-node[aria-expanded]::after {
+  content: '+';
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  background: #193b34;
+  color: #ffdf91;
+  border: 1px solid;
+  border-radius: 50%;
+  width: 15px;
+  text-align: center;
+  font: 900 14px/15px var(--woodland-copy);
+}
+.turn-node[aria-expanded=true]::after { content: '−'; }
+.turn-node[data-kind=burn] strong { color: #ffb284; }
+.turn-node[data-kind=biostasis] strong { color: #ecc0ff; }
+.turn-node[data-kind=freeze] strong { color: #9edfff; }
+.turn-node > :last-child { margin-left: auto; }
+.chronicle .log-face { width: 41px; height: 41px; outline: 2px solid #f7cc80; }
+.chronicle .arena-gear > img, .turn-bonus img { flex: none; width: 38px; height: 38px; object-fit: contain; }
+.turn-other, .turn-bonus { padding: 6px; background: #0a211f; border-radius: 12px; text-align: center; }
+.turn-target, .turn-source { padding: 9px 2px; }
+.turn-source img { width: 60px; height: 60px; object-fit: contain; }
+.turn-source strong { max-width: 178px; font-size: 19px; color: inherit; }
+.turn-card p, .turn-card small { text-align: center; display: block; margin: 10px 0; }
+.turn-stat { padding: 6px; font-size: 13px; }
+.turn-stat i.stat-icon { width: 22px; height: 22px; }
+.turn-actions { flex: none; padding-top: 12px; }
+.chronicle .turn-actions button {
+  width: 100%;
+  min-height: 46px;
+  background: linear-gradient(#ffe69e,#e9a549);
+  border-radius: 13px;
+  color: #472113;
+  border: 1px solid #ffe49a;
+  box-shadow: inset 0 -3px #ab582b66,0 2px 4px #16082355;
+  font: 800 18px/1.1 var(--woodland-heading);
+}
+.chronicle .turn-actions button:focus-visible { outline-color: #442215; outline-offset: -5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .turn-motion > div { animation: turn-open .18s ease-out; }
+  @keyframes turn-open { from { transform: translateY(3px); } }
+}

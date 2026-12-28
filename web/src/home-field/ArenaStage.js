@@ -120,9 +120,9 @@ export default {
     paused() { this.animate = false; }
   },
   methods: {
-    showEvent(origin, index) {
+    showEvent(origin, index, effect, owner) {
       const row = this.logRows.find(item => item.replayIndex === index);
-      if (row) this.$refs.controls.open('log', origin, row);
+      if (row) this.$refs.controls.open('log', origin, row, effect, owner);
     },
     popPanel(event) { this.$refs.controls?.pop(event); },
     portrait(side) {

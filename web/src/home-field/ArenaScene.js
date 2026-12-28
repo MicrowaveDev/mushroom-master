@@ -47,7 +47,7 @@ export default {
     active(side) {
       return this.motion === 'full' ? fxFor(this.event, side, this.effects).join(' ') : '';
     },
-    inspect(e) { this.$emit('show-event', e.currentTarget, this.index); },
+    inspect(e, effect, owner) { this.$emit('show-event', e.currentTarget, this.index, effect, owner); },
     inspectStun(e, side) {
       // A pending stun may belong to a prior hit, including across step boundaries.
       const source = this.arena.logRows.find(row => row.type === 'action' && row.targetSide === side && row.stunned);
@@ -83,6 +83,7 @@ export default {
       if (!this.hit) return [];
       return this.groups.filter(group => (group.key === 'armor' ? this.hit.targetSide : this.hit.actorSide) === side)
         .flatMap(group => group.items.map(item => ({
+          effect: this.effects.find(tag => tag.owner === side && tag.sourceArtifactId === item.artifactId),
           icon: artifactBitmapPath(this.replayView.getArtifact(item.artifactId)),
           name: item.name,
           stat: group.key,
@@ -97,7 +98,7 @@ export default {
         :data-action="action(side)" :data-final="result(side) && sheets[side].finalReady">
         <div class="arena-bonuses">
           <button v-for="(item,i) in bonuses[side].slice(0,2)" :key="i" type="button" aria-haspopup="dialog"
-            :aria-label="[names[side], item.name, item.label, item.text].join(' · ')" @click="inspect">
+            :aria-label="[names[side], item.name, item.label, item.text].join(' · ')" @click="inspect($event, item.effect, item.effect ? null : side)">
             <img :src="item.icon" :alt="item.name">
             <i class="stat-icon" :data-stat="item.stat" role="img" :aria-label="item.label" :title="item.label"></i>{{ item.text }}
             <b v-if="i === 1 && bonuses[side].length > 2">+{{ bonuses[side].length - 2 }}</b>
@@ -121,7 +122,7 @@ export default {
         </div>
         <div class="arena-tags">
           <button v-for="id in received(side)" :key="id" type="button" :data-effect="id"
-            :aria-label="effectTitle(id,side)" aria-haspopup="dialog" @click="inspect"><i aria-hidden="true"></i></button>
+            :aria-label="effectTitle(id,side)" aria-haspopup="dialog" @click="inspect($event, { id, targetSide: side })"><i aria-hidden="true"></i></button>
           <button v-if="stunned(side)" type="button" class="arena-stunned" aria-haspopup="dialog"
             :aria-label="names[side] + ' · ' + replayView.t.artifactFamily_stun" @click="inspectStun($event,side)"
             :data-new-stun="hit?.targetSide === side && hit.stunned">

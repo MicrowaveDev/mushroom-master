@@ -39,24 +39,26 @@ test('[Req 13-E/G] slow down the first fight, return to workshop and restore the
   const stage = page.locator('.arena-stage');
   const play = stage.locator('.arena-play');
   const active = stage.locator('.replay-speed-btn--active');
-  const once = page.getByTestId('replay-once');
+  const seek = stage.locator('.arena-seek');
   const log = stage.locator('.arena-log-toggle');
   await expect(active).toHaveText('2×');
   await expect(stage).toHaveAttribute('data-art', /sheets|portraits/);
   await log.tap();
-  await expect(once).toHaveAccessibleName(/1×/);
-  await expect(once).toHaveCSS('border-top-style', 'solid');
+  await expect(page.getByTestId('battle-log')).not.toContainText('1×');
   for (const viewport of [narrow, MOBILE_VIEWPORT, DESKTOP_VIEWPORT]) {
     await page.setViewportSize(viewport);
     await page.clock.runFor(34);
-    await expect(once).toBeInViewport({ ratio: 1 });
-    expect((await once.boundingBox()).height).toBeGreaterThanOrEqual(46);
+    await expect(seek).toBeInViewport({ ratio: 1 });
+    expect((await seek.boundingBox()).height).toBeGreaterThanOrEqual(46);
     await capture(page, 'log-' + viewport.width);
   }
-  await once.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(log).toBeFocused();
+  await expect(active).toHaveAccessibleName(/1×/);
+  await active.press('Enter');
   await expect(play).toHaveAccessibleName(/(Продолжить|Resume).*1×/);
   await expect(play).toContainText('1×');
-  await expect(log).toBeFocused();
+  await expect(stage.locator('.replay-speed-btn').first()).toBeFocused();
   await expect(active).toHaveCount(0);
   for (const viewport of [DESKTOP_VIEWPORT, MOBILE_VIEWPORT, narrow]) {
     await page.setViewportSize(viewport);
@@ -91,9 +93,8 @@ test('[Req 13-E/G] slow down the first fight, return to workshop and restore the
     await saved;
     await expect(active).toHaveText(speed + '×');
   }
-  await log.tap();
-  await once.tap();
-  await expect(log).toBeFocused();
+  await active.tap();
+  await expect(play).toContainText('1×');
   await play.tap();
   await page.clock.runFor(replayMs * 200);
   await expect(page.getByTestId('replay-rewards')).toBeVisible();
@@ -102,15 +103,14 @@ test('[Req 13-E/G] slow down the first fight, return to workshop and restore the
   await page.locator('.round-sheet header button').tap();
   await log.tap();
   await expect(page.getByTestId('battle-log')).toBeVisible();
-  await expect(once).toHaveCount(0);
+  await expect(seek).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.getByTestId('restore-result').tap();
   await page.locator('.replay-result-button-full').tap();
   await waitForPrepReady(page);
   await page.locator('.prep-ready-btn').tap();
   await expect(active).toHaveText('4×');
-  await log.tap();
-  await once.tap();
+  await active.tap();
   await expect(play).toContainText('1×');
   await page.reload();
   await expect(active).toHaveText('4×');
