@@ -117,9 +117,44 @@
 }
 .workshop .guide-heading .guide-dismiss {font:26px Georgia; margin-right:-5px}
 .workshop .hint-options img {width:21px;height:21px}
-.workshop .tutorial-popup-primary {flex:0 1 auto}
 .workshop .workshop-tutorial button:hover {background:#86562814}
 .workshop .workshop-tutorial button:focus-visible {outline-color:#237365}
+/* Keep the honey face inside the guide's existing 44px touch target. */
+.workshop .workshop-tutorial button.tutorial-popup-primary {
+  position:relative;
+  isolation:isolate;
+  flex:0 1 auto;
+  min-width:clamp(88px,26vw,106px);
+  margin-right:6px;
+  padding-inline:8px;
+  background:none;
+  color:#4e290e;
+  cursor:pointer;
+  font-weight:900;
+}
+.workshop .tutorial-popup-primary::after {
+  content:"";
+  position:absolute;
+  inset:5px 0 7px;
+  z-index:-1;
+  background:linear-gradient(#ffe69a,#ffb443);
+  border:1px solid #b46518;
+  border-radius:11px;
+  box-shadow:inset 0 2px #fff3bd,0 3px #994510;
+}
+.workshop .workshop-tutorial button.tutorial-popup-primary:focus-visible {
+  outline:2px solid #155a83;
+  outline-offset:-2px;
+}
+@media (hover:hover) {
+  .workshop .tutorial-popup-primary:hover::after {filter:brightness(1.08)}
+}
+.workshop .workshop-tutorial button.tutorial-popup-primary:active {padding-top:4px}
+.workshop .tutorial-popup-primary:active::after {
+  translate:0 2px;
+  box-shadow:none;
+  filter:brightness(.91);
+}
 #workshop-hints {
   padding:16px;
   border:1px solid #dcb476;
