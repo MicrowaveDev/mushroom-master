@@ -1,0 +1,21 @@
+{
+  "screenshot": "retry-320.png",
+  "description": "After an invalid cell tap, the rejection menu and the footer Auto action are both visible.",
+  "viewport": {
+    "width": 320,
+    "height": 568
+  },
+  "headings": [
+    "Мастерская"
+  ],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "scrollHeight": 568,
+    "clientHeight": 568,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

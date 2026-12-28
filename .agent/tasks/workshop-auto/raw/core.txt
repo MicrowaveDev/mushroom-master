@@ -1,0 +1,74 @@
+ok 38 - later current fit beats earlier rotated fit and placed item can be a no-op
+ok 39 - square bag with asymmetric mask fits only on fourth orientation at board edge
+ok 40 - two-tap selection keeps placed rows and only saves the explicit target
+ok 41 - dragging the lower cell retains its grab offset and suppresses synthetic click
+ok 42 - storage drag computes grabbed cell from piece rectangle
+ok 43 - storage drag retains grab offset when piece rectangle begins at zero
+ok 44 - numeric instance IDs remain selectable through DOM dataset strings
+ok 45 - invalid placement exposes exact conflict cells without saving
+ok 46 - busy save prevents repeat requests, selection changes, rotation and cancellation
+ok 47 - rotation persists actual dimensions and preserves unrelated duplicate artifact instance
+ok 48 - API rejection and thrown failures retain confirmed layout and selection
+ok 49 - pointer cancellation, capture loss, Escape and blur clear drag without saves
+ok 50 - release outside board cancels drop and detach removes every listener
+ok 51 - explicit bag selection cannot unplace contents through Storage
+ok 52 - blocked rotation becomes a draft without saving or displacing another item
+ok 53 - blocked bag rotation keeps contents confirmed until a rotated move is placed
+ok 54 - auto-place reports no_space and retains selection when all covered cells are occupied
+ok 55 - detaching during pending save suppresses late feedback on disposed screen
+ok 56 - product mutation guard blocks selection, placement, rotation, storage, sale and pointer drag
+ok 57 - explicit sale sends the selected instance once and preserves selection on API failure
+ok 58 - pointer sale destination invokes sale and no placement save
+ok 59 - failed pointer sale keeps selection and rapid retries cannot double-submit
+ok 60 - pointer storage destination unplaces the dragged instance once
+ok 61 - detach and reattach while save is pending ignores stale completion on new screen
+ok 62 - new pointerdown immediately after drag permits the real following click
+ok 63 - drag art retains the exact pixel grab, follows outside the board and clears on drop
+ok 64 - drag art clears on pointercancel
+ok 65 - drag art clears on lostpointercapture
+ok 66 - drag art clears on blur
+ok 67 - drag art clears on Escape
+ok 68 - drag art clears on detach
+ok 69 - free usable cell grabs bag after threshold, occupied cell prefers item, tap opens bag context without mutation
+ok 70 - mask holes cannot grab a bag through its bounding box
+ok 71 - R during drag rotates draft and grab point without saving until valid drop
+ok 72 - bag noop returns without save or evacuating contents
+ok 73 - a deliberate context action after pointer cancellation is never suppressed
+ok 74 - spacing between bag cells does not start a bag drag
+ok 75 - Vue selection invalidates after drag cancellation and successful save
+ok 76 - fixed bag drag explains policy after threshold and suppresses trailing placement
+ok 77 - locked bag context clears earlier rejection and exposes no mutation path
+ok 78 - context menu hover and heading cannot preview or drag the board underneath
+ok 79 - outside pointerdown dismisses the menu without placing its selected item
+ok 80 - bag drop valid ends placement and ignores trailing label click
+ok 81 - bag drop unchanged ends placement and ignores trailing label click
+ok 82 - bag drop invalid ends placement and ignores trailing label click
+ok 83 - bag drop save-failed ends placement and ignores trailing label click
+ok 84 - child capture transfer does not cancel the first drag; root capture loss does
+ok 85 - outside release before threshold cannot swallow the next drag
+ok 86 - shop drag valid previews cost and purchases only on valid drop
+ok 87 - shop drag invalid previews cost and purchases only on valid drop
+ok 88 - shop drag cancel previews cost and purchases only on valid drop
+ok 89 - shop drag failure previews cost and purchases only on valid drop
+ok 90 - shop drag rotation immediately updates purchase cost validity and anchor
+ok 91 - edge autoscroll follows a held drag and stops immediately on release
+ok 92 - shop bag art and draft follow its shape rather than legacy catalog dimensions
+ok 93 - rotation blocked at board edge supports place without an intermediate save
+ok 94 - rotation blocked at board edge supports cancel without an intermediate save
+ok 95 - rotation blocked at board edge supports detach without an intermediate save
+ok 96 - rotation blocked at board edge supports reselect without an intermediate save
+ok 97 - rotation blocked at board edge supports failure without an intermediate save
+ok 98 - rotation blocked at board edge supports drag without an intermediate save
+ok 99 - repeated rotation advances from the draft orientation and commits when it fits
+ok 100 - overlay events preserve a selection even over occupied cells and leave normal dismissal intact
+ok 101 - suggestion and Auto rotate only when needed and preserve duplicate IDs
+ok 102 - stock survives rejected drag, invalid tap, footer pointerdown and explicit rotation
+ok 103 - failed stock save reconciles exact instance: missing
+ok 104 - failed stock save reconciles exact instance: placed
+ok 105 - failed stock save reconciles exact instance: stock
+ok 106 - Auto cannot undo an active bag rotation draft and evacuate its contents
+# tests 548
+# pass 548
+# fail 0
+# skipped 0
+# duration_ms 554.772667

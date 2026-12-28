@@ -306,7 +306,6 @@
 }
 .workshop .backpack-context-heading {font:700 1.16rem/1.2 var(--woodland-heading);color:var(--honey)}
 .workshop .backpack-interaction-menu button:focus-visible {outline-color:var(--honey)}
-.workshop:has(.backpack-interaction-menu) .workshop-placement {visibility:hidden}
 .workshop.in-stock [data-testid=backpack-storage] {display:none}
 .workshop .prep-opponent-status {font:700 1rem/1.3 var(--woodland-copy)}
 

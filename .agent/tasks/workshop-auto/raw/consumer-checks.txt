@@ -1,0 +1,59 @@
+## base
+# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".css"
+not ok 1 - tests/web/home-season.test.js
+# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".css"
+not ok 2 - tests/web/prep-screen.test.js
+# tests 2
+# pass 0
+# fail 2
+## gates
+== Core tests ==
+# tests 547
+# pass 547
+# fail 0
+== Core package dry-run ==
+== Mushroom core submodule check ==
+== Mushroom production build ==
+✓ built in 1.13s
+== Mushroom game unit tests ==
+# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".css" for <mushroom>/web/src/home-field/chronicle.css
+not ok 86 - tests/web/home-season.test.js
+# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".css" for <mushroom>/web/src/home-field/chronicle.css
+not ok 88 - tests/web/prep-screen.test.js
+# tests 785
+# pass 783
+# fail 2
+## gates2
+== Core tests ==
+# tests 548
+# pass 548
+# fail 0
+== Core package dry-run ==
+== Mushroom core submodule check ==
+== Mushroom production build ==
+✓ built in 891ms
+== Mushroom game unit tests ==
+# tests 791
+# pass 791
+# fail 0
+== Mushroom screenshot checks ==
+## screens
+== Mushroom screenshot checks ==
+  3 passed (30.8s)
+## Mushroom focused E2E
+== Mushroom focused E2E ==
+  3 passed (16.5s)
+## meat
+== Meat game tests ==
+# tests 129
+# pass 129
+# fail 0
+== Meat browser E2E ==
+  16 passed (37.5s)
+== Meat hosted deploy config check ==
+== Meat local package config check ==
+== Meat production build ==
+✓ built in 368ms
+Backpack core consumer verification passed for 69e4d48d7a6d7c9a0b6aafdf2315e95ea506ad0e.
+## final-build
+✓ built in 918ms

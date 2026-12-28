@@ -1,0 +1,21 @@
+{
+  "screenshot": "placed-320.png",
+  "description": "After reload the item is vertical in the third column and the placement footer has closed.",
+  "viewport": {
+    "width": 320,
+    "height": 568
+  },
+  "headings": [
+    "Мастерская"
+  ],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "scrollHeight": 568,
+    "clientHeight": 568,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

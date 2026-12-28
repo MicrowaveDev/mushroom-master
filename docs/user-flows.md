@@ -604,6 +604,11 @@ Step 2: Prep Screen (Round N)
       copy of a starter item. Choose a cell or Auto place. Back to shop
       cancels placement and keeps the purchase. Select the item for the
       usual Move, Rotate, Auto place and Sell actions.
+      Move from Stock also shows the placement footer. A rejected tap or board
+      drop keeps the same instance selected. Auto tries the current orientation
+      across the board before rotating Stock clockwise. Tap the suggested anchor
+      to accept that fit. If no orientation fits, free space and try again.
+      An active bag draft keeps its chosen orientation.
     - The current fighter names the first affordable non-bag offer. The bag
       hint names the first affordable bag. Only that card is highlighted.
       Ready remains available with a quieter outline until placement. Closing the hint dismisses one step, Skip ends training.

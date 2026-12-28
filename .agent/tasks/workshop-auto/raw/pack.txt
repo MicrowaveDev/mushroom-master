@@ -1,0 +1,10 @@
+npm notice name: @microwavedev/backpack-game-core
+npm notice version: 0.1.0
+npm notice filename: microwavedev-backpack-game-core-0.1.0.tgz
+npm notice package size: 515.2 kB
+npm notice unpacked size: 2.3 MB
+npm notice shasum: 3853c2ab3d13d1d33dcebd21b450fe08ed02df70
+npm notice integrity: sha512-/HOupP1z2bQ1a[...]3QK7e0AxvXLZA==
+npm notice total files: 343
+npm notice
+microwavedev-backpack-game-core-0.1.0.tgz

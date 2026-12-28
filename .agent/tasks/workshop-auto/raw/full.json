@@ -1,0 +1,21 @@
+{
+  "screenshot": "full.png",
+  "description": "The blocked middle cell prevents both orientations. The item stays in stock and Auto remains available.",
+  "viewport": {
+    "width": 375,
+    "height": 667
+  },
+  "headings": [
+    "Мастерская"
+  ],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 375,
+    "clientWidth": 375,
+    "scrollHeight": 667,
+    "clientHeight": 667,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

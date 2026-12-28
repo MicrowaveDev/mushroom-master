@@ -1,0 +1,21 @@
+{
+  "screenshot": "suggest-320.png",
+  "description": "The horizontal stock item has a two-cell vertical suggestion in the third column and Auto is available.",
+  "viewport": {
+    "width": 320,
+    "height": 568
+  },
+  "headings": [
+    "Мастерская"
+  ],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 320,
+    "clientWidth": 320,
+    "scrollHeight": 568,
+    "clientHeight": 568,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

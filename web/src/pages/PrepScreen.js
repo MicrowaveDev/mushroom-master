@@ -72,18 +72,27 @@ export const PrepScreen = {
       if (!item || !this.interaction.select(item.rowId)) return;
       // Same selection as Move in the shared controller. No second transaction.
       this.interaction.state.contextMenuOpen = false;
-      this.placingId = String(item.rowId);
-      this.suggestPlacement();
       this.expanded = false;
       this.$nextTick(() => {
         this.$refs.storage?.$el.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
         this.$refs.auto?.focus();
       });
     },
+    // Move closes the menu. A rejected stock drag also releases the pointer
+    // with an owned selection. Keep the footer through subsequent menu opens.
+    readyStockId(id) {
+      if (!id) return;
+      // Preserve explicit rotations. Only a rollback can replace the board
+      // underneath the same stock selection and require a fresh suggestion.
+      if (id === this.placingId && this.interaction.state.messageCode !== 'save_failed') return;
+      this.placingId = id;
+      this.noRoom = !this.interaction.suggestPlacement();
+    },
     'interaction.state.selectedId'(id) {
       if (!this.placingId || id === this.placingId) return;
       const previous = this.placingId;
       this.placingId = null;
+      this.noRoom = false;
       this.$nextTick(() => {
         if (document.activeElement !== document.body) return;
         const row = this.$refs.storage?.$el.querySelector('[data-backpack-row-id="' + CSS.escape(previous) + '"]');
@@ -127,17 +136,6 @@ export const PrepScreen = {
       for (const chip of this.statChips()) {
         if (!this.previousStats.has(chip.getAttribute('aria-label'))) this.highlight(chip);
       }
-    },
-    suggestPlacement() {
-      this.noRoom = false;
-      // Follow autoPlace's row-major order without committing the move.
-      for (let y = 0; y < this.totalRows; y++) {
-        for (let x = 0; x < BAG_COLUMNS; x++) {
-          if (this.interaction.previewAt({ x, y })?.valid) return;
-        }
-      }
-      this.noRoom = true;
-      this.interaction.state.preview = null;
     },
     buy(artifactId) {
       if (!this.state.actionInFlight) {
@@ -212,6 +210,12 @@ export const PrepScreen = {
       const id = this.state.gameRun.player.mushroomId ?? this.state.gameRun.mushroomId ?? this.state.bootstrap.activeMushroomId;
       return this.state.bootstrap.mushrooms.find(hero => hero.id === id);
     },
+    readyStockId() {
+      const { selectedId, busy, dragVisual, contextMenuOpen, messageCode } = this.interaction.state;
+      if (busy || dragVisual || !this.selectedStorageItem) return null;
+      if (contextMenuOpen && messageCode !== 'save_failed') return null;
+      return selectedId;
+    },
     selectedStorageItem() {
       return this.storageItems.find(row => String(row.rowId) === this.interaction.state.selectedId);
     },
@@ -225,7 +229,7 @@ export const PrepScreen = {
     },
     placementHint() {
       if (!this.placingId) return '';
-      if (!this.interaction.state.preview && this.noRoom) return this.state.lang === 'ru' ? 'Нет места. Освободите клетки' : 'No space. Free some cells';
+      if (this.noRoom) return this.state.lang === 'ru' ? 'Нет места. Освободите клетки' : 'No space. Free some cells';
       if (this.state.lang === 'ru') return this.placingBag ? 'Выберите место вне рюкзака' : 'Выберите свободную клетку';
       return this.placingBag ? 'Choose a space outside the bag' : 'Choose a free cell';
     },
