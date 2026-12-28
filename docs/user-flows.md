@@ -573,7 +573,10 @@ Step 2: Prep Screen (Round N)
       They appear only when the items no longer fit. Lives are shown as hearts.
       Above 860px the shop stays visible on the right with a vertical Storage
       strip between the backpack and shop. Compact offers keep their size and position through purchases.
-      Three columns fit a shop at least 406px wide. Only purchases confirmed
+      When the shop is at least 406px wide, show three cards above a centered
+      pair. Put the price at top left, the role at top right, then the name
+      and stats below the illustration. Use a smaller illustration below
+      550px of shop width to clear the price. Only purchases confirmed
       on this visit leave a Purchased marker. Reload or refresh starts with
       the current offers. An empty shop explains whether refresh is affordable.
       During placement the shop cannot sell or refresh. Back to shop and Auto

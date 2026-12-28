@@ -489,7 +489,7 @@
   .game-application:has(.workshop) {align-content:center}
   .prep-screen.workshop {
     --board-column:clamp(310px,36vw,410px);
-    --offer-height:max(192px,12rem);
+    --offer-height:max(206px,12.875rem);
     --shop-height:calc(72px + 2 * var(--offer-height));
     margin:auto;
     max-width:1150px;
@@ -528,7 +528,7 @@
     grid-area:1/3;
     align-self:stretch;
     position:relative;
-    container-type:inline-size;
+    container:offers / inline-size;
   }
   .workshop .prep-shop-column .artifact-shop {align-self:start}
   .workshop.show-offers .prep-workspace .artifact-shop-items {
@@ -537,13 +537,18 @@
     scrollbar-width:thin;
   }
   .workshop:not(.show-offers) .prep-shop-column .artifact-shop {
-    display:grid;
-    grid-template-rows:auto;
-    grid-auto-rows:var(--offer-height);
+    /* Keep purchased slots in the same flex lines as the live offers. */
+    --offer-width:calc((100% - 16px) / 3);
+    display:flex;
+    flex-flow:row wrap;
+    justify-content:center;
     gap:8px;
-    grid-template-columns:repeat(3,minmax(0,1fr));
   }
-  .workshop:not(.show-offers) .artifact-shop-header {grid-column:1/-1;order:-1}
+  .workshop:not(.show-offers) .artifact-shop-header {flex:0 0 100%;order:-1}
+  .workshop:not(.show-offers) :is(.shop-item,.purchased-slot) {
+    flex:0 0 var(--offer-width);
+    min-height:var(--offer-height);
+  }
   .workshop:not(.show-offers) .prep-workspace .artifact-shop-items {display:contents}
   .workshop .purchased-slot {
     display:grid;
@@ -553,9 +558,9 @@
     color:var(--mist);
     font:700 .94rem var(--woodland-copy);
   }
-  @container (width < 406px) {
+  @container offers (width < 406px) {
     .workshop:not(.show-offers) .prep-shop-column .artifact-shop {
-      grid-template-columns:repeat(2,minmax(0,1fr));
+      --offer-width:calc((100% - 8px) / 2);
       max-height:var(--shop-height);
       overflow:auto;
     }
@@ -568,16 +573,37 @@
   }
   .workshop:not(.show-offers) .prep-workspace .shop-item {
     transform:none;
-    --preview-height:48px;
-    grid-template-rows:var(--preview-height) 1fr max(52px,3.25rem);
-    padding:6px 4px;
-    gap:2px;
+    --preview-height:94px;
+    align-content:center;
+    grid-template-rows:var(--preview-height) auto auto;
+    padding:5px 6px;
+    gap:4px;
   }
-  .workshop:not(.show-offers) .shop-item-visual {--artifact-cell-size:calc(50px / var(--span) - 2px)}
-  .workshop:not(.show-offers) .shop-item-header {gap:2px;justify-content:space-between}
-  .workshop:not(.show-offers) .shop-item-name {font-size:15px;line-height:1.08;flex:1;align-content:center}
-  .workshop:not(.show-offers) .shop-item-tags {align-self:center;gap:1px 4px}
-  @container (width < 490px) {
+  .workshop:not(.show-offers) .shop-item-visual {
+    --artifact-cell-size:calc(88px / var(--span) - 2px);
+  }
+  .workshop:not(.show-offers) .shop-item-price {
+    position:absolute;
+    top:8px;
+    left:7px;
+    min-width:0;
+    padding:3px 6px;
+  }
+  .workshop:not(.show-offers) .shop-item-name {font-size:17px;line-height:1.08}
+  .workshop:not(.show-offers) .shop-item-tags {align-self:start;gap:1px 4px}
+  @container offers (width < 550px) {
+    /* On narrow cards put the art below the two corner badges. */
+    .workshop:not(.show-offers) .prep-workspace .shop-item {
+      --preview-height:96px;
+      padding-inline:4px;
+      gap:3px;
+    }
+    .workshop:not(.show-offers) .shop-item-visual {
+      margin-top:32px;
+      --artifact-cell-size:calc(66px / var(--span) - 2px);
+    }
+    .workshop:not(.show-offers) .shop-item .artifact-figure-role-glyph {top:calc(50% - 59px)}
+    .workshop:not(.show-offers) .shop-item-name {font-size:15px}
     .workshop:not(.show-offers) .shop-item-tags .artifact-stat-chip {font:800 12px/1.1 var(--woodland-copy);padding-inline:1px}
   }
   .workshop.placing .shop-item {cursor:default;filter:none}

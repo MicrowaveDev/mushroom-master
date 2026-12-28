@@ -723,6 +723,10 @@ test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer bes
     expect(await page.evaluate(()=>scrollY)).toBe(0);
     expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height);
   }
+  await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+  await page.setViewportSize({width:1280,height:800});
+  await shot(page,'desktop-first-offer');
+  await desktopLayout(page);
 });
 
 for (const lang of ['ru','en']) {
@@ -798,8 +802,13 @@ async function desktopLayout(page) {
     const cards = [...document.querySelectorAll('.shop-item')].map(el => {
       const [art,name,price,tags] = ['visual','name','price','tags'].map(part => rect(el.querySelector('.shop-item-'+part)));
       const r = rect(el);
-      if (art.bottom > name.top || name.bottom > price.top || price.bottom > tags.top ||
-          tags.bottom > r.bottom || name.left < r.left || name.right > r.right) problems.push(el.innerText);
+      const badge = rect(el.querySelector('.artifact-figure-role-glyph'));
+      if (art.bottom > name.top || name.bottom > tags.top || tags.bottom > r.bottom ||
+          name.left < r.left || name.right > r.right || price.left < r.left || price.top < r.top ||
+          badge.right > r.right || badge.top < r.top || price.right > badge.left ||
+          (price.right > art.left && price.bottom > art.top) ||
+          (badge.left < art.right && badge.bottom > art.top) ||
+          Math.max(art.width,art.height) < 63) problems.push(el.innerText);
       return [el.dataset.artifactId, box(el)];
     });
     const fixed = ['.artifact-inventory-grid','.artifact-container-zone','.recipe-trigger','.prep-ready-btn']
@@ -819,8 +828,14 @@ for (const [width,height] of [[1024,768],[1280,800],[1440,900]]) {
     await open();
     await page.evaluate(() => document.fonts.ready);
     const start = await desktopLayout(page);
-    expect(new Set(start.cards.map(([,box]) => box[0])).size).toBe(3);
-    expect(new Set(start.cards.map(([,box]) => box[1])).size).toBe(2);
+    const boxes = start.cards.map(([,box]) => box);
+    expect(boxes.map(box => box[1] === boxes[0][1])).toEqual([true,true,true,false,false]);
+    expect(boxes[3][1]).toBe(boxes[4][1]);
+    expect(boxes[3][0]+boxes[4][0]).toBeCloseTo(boxes[0][0]+boxes[2][0],0);
+    if (width >= 1280) {
+      const art = await page.locator('.shop-item-visual').first().boundingBox();
+      expect(Math.max(art.width,art.height)).toBeGreaterThanOrEqual(84);
+    }
     const remaining = new Map(start.cards);
     const auto = page.getByTestId('workshop-auto');
     const refresh = page.locator('[data-tutorial-anchor=shop-refresh]');
@@ -911,8 +926,12 @@ test('[Req 2-G, 4-E/G] desktop workshop shows long names, hints and affordable r
   await open();
   await expect(page.getByTestId('tutorial-popup')).toBeVisible();
   await expect(page.locator('.shop-item-name').nth(1)).toContainText(/Вступительного|Opening/i);
-  await desktopLayout(page);
-  await shot(page,'desktop-long-names');
+  for (const width of [1280,861]) {
+    await page.setViewportSize({width,height:768});
+    await shot(page,'desktop-long-names-'+width);
+    const layout = await desktopLayout(page);
+    expect(new Set(layout.cards.map(([,box]) => box[3])).size).toBe(1);
+  }
   await force(['spore_needle']);
   await page.reload();
   await waitForPrepReady(page);
