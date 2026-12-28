@@ -270,3 +270,11 @@ Coordinator owns integration, requirements and final evidence. Workers use isola
 - At contact the expressive treatment (B) gives the damage number a distinct background. Use the magical treatment (C) sparingly on items so the impact does not hide faces.
 - Seven 46px targets exceed a 320px viewport. Keep the existing six controls and put temporary 1× in the book. First-time players learn where to find it from the battle hint. Choosing it leaves playback paused. Normal speed choices remain available.
 - Use the existing simulation and client. Keep preview scripts, recordings and test captures local under the evidence directory above.
+
+### Completion record
+
+All COMBAT blocks are complete. COMBAT-0 compared 41 frames per treatment (demo/index.html). COMBAT-1 landed in c4448d22 and COMBAT-5 in ef84123b. COMBAT-2–4 landed in f589620a and 97ede85c. The final owner selection supersedes the prototype backgrounds. Use outlined coral damage and turquoise block text. A partial block yields its slot to status or speech when crowded. The battle log retains the numbers.
+
+COMBAT-6 covered the pending stun between successive attacks, header timing and the hidden damage button. The button can receive clicks and focus from contact onward. Pausing exposes the recorded outcome immediately. At 2× with a 1200 ms base interval, the first hit retains 125 HP through 239 ms, then shows 122 HP and −3 at 240 ms. The HUD test for the workshop now verifies actual localized output after the previous change to coin and wins labels.
+
+Local evidence under the starting directory includes verified/phases.png, live/battle.webm, verified/effects-320.png and verified/speed/log-320.png. Production build passed. Final Chromium arena and speed run passed 26 tests. The shorter interval pass covered 11 scenarios including first-round guidance. All 781 Node tests passed on rerun. No device or deployment checks. Temporary worktrees removed.

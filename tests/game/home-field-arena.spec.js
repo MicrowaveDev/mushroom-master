@@ -301,7 +301,7 @@ test('[Req 6-G, 13-E/G] pending stun, skipped action and lethal stun roll', asyn
   await expect(badge).toHaveCount(0);
   await expect(stage.locator('.arena-hit')).toHaveAccessibleName(/пропускает|skips/);
   await next(3);
-  await expect(hp).toHaveText(/^0\//);
+  await expect(hp).toHaveText(/^0\//,{useInnerText:true});
   await expect(badge).toHaveCount(0);
   await expect(stage.locator('.arena-hit')).not.toHaveAccessibleName(/оглуш|stun/i);
   await shot(page,'lethal');
@@ -396,6 +396,7 @@ test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separ
   await page.clock.install({time:new Date(start-60000)});
   await page.clock.pauseAt(new Date(start));
   await page.setViewportSize({width:348,height:620});
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/replay/'+lastRound.battleId);
   const stage=page.locator('.arena-stage');
   await expect(stage).toHaveAttribute('data-art',/^(sheets|portraits)$/);
@@ -405,6 +406,9 @@ test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separ
     for(let i=0;i<100 && await stage.getAttribute('data-replay-index')!==String(index);i++) await page.clock.runFor(20);
     await expect(stage).toHaveAttribute('data-replay-index',String(index));
     const badge=stage.locator('.arena-lane[data-side='+side+'] .arena-talk strong');
+    // The target was already stunned. A second hit must not hide that badge.
+    await expect(badge).toHaveCSS('opacity','1');
+    await expect(badge).toHaveCSS('animation-name','none');
     for(const speed of [2,8]){
       await stage.locator('.replay-speed-btn').nth(speed===2?0:2).tap();
       await expect(stage).toHaveAttribute('data-fast',String(speed===8));
@@ -541,6 +545,9 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
     await page.clock.runFor(ms-1);
     await expect(stage).toHaveAttribute('data-replay-index',String(i));
     await page.clock.runFor(1);
+    if(i===0 && ms>=450) {
+      await expect(page.locator('.arena-full > div > header span')).toHaveCSS('animation-name','arena-turn');
+    }
     if(i===1 && ms<450) {
       await expect(hp).toHaveText('122/125 HP');
       await expect(trail).toHaveCount(0);
@@ -553,6 +560,17 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
       for (const [time,frame] of [[ms*.08,'wind'],[ms*.4-1],[ms*.4],[ms*.46,'contact'],[ms*.56,'recoil'],[ms*.95,'return']]) {
         await at(time);
         const before=time<ms*.4;
+        const loss=scene.locator('.arena-loss');
+        await expect(loss).toHaveCSS('visibility',before?'hidden':'visible');
+        expect(await loss.evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        })).toBe(!before);
+        const block=scene.locator('.arena-block');
+        await expect(block).toHaveText('Блок 10');
+        await expect(block).toHaveCSS('opacity',before?'0':'1');
+        await expect(scene.locator('.arena-loss span')).toHaveCSS('opacity',before?'0':'1');
+        await expect(scene.locator('[data-side=right] .arena-bonuses')).toHaveCSS('opacity',frame==='wind'?'0':'1');
         await expect(hp).toHaveText(before?'125/125 HP':'122/125 HP',{useInnerText:true});
         const fraction=await fill.evaluate(el=>el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width);
         expect(fraction).toBeCloseTo(before?1:122/125,3);
@@ -570,7 +588,6 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
         });
         expect(pose.slice(0,2)).toEqual({wind:['25%','0%'],contact:['50%','75%'],
           recoil:['50%','100%'],return:['0%','0%']}[frame]);
-        await expect(scene.locator('.arena-loss span')).toHaveCSS('opacity',frame==='wind' ? '0' : '1');
         if(frame==='contact') expect(pose[2]).toBeLessThan(80);
         if(frame==='return') expect(pose[2]).toBeGreaterThan(150);
         await shot(page,'duel-'+frame);
@@ -877,12 +894,19 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   if(ms>=450){
     await expect(lane('left').locator('svg')).toHaveAttribute('data-active','freeze');
     await expect(lane('right').locator('svg')).toHaveAttribute('data-active','contact guard burn biostasis');
-    await scene.evaluate((el,time)=>{
+    const stage = page.locator('.arena-stage');
+    const sample = phase => stage.evaluate((el,time)=>{
       for(const animation of el.getAnimations({subtree:true})){
         animation.pause();
         animation.currentTime=time;
       }
-    },ms*.58);
+    },ms*phase);
+    for(const phase of [.2,.95,.58]) {
+      await sample(phase);
+      for(const label of [scene.locator('.arena-response'),lane('right').locator('.arena-tags')]) {
+        await expect(label).toHaveCSS('opacity',phase < .4 ? '0' : '1');
+      }
+    }
     await expect(lane('left').locator('[data-fx=freeze]')).toHaveCSS('opacity','1');
   }
   for(const [width,height] of [[375,667],[320,568],[1280,800]]){
