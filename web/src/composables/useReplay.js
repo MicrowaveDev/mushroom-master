@@ -101,7 +101,11 @@ export function useReplay(state, goTo, getMushroom) {
   }
 
   function setReplaySpeed(speed) {
-    const viewState = replaySetSpeedViewState(speed, {
+    // Without settings, core changes playback only. Loading a battle still
+    // reads the saved preference through the default 2/4/8 policy.
+    const viewState = replaySetSpeedViewState(speed, Number(speed) === 1 ? {
+      allowedSpeeds: [1]
+    } : {
       settings: state.bootstrap?.settings || null
     });
     state.replaySpeed = viewState.replaySpeed;

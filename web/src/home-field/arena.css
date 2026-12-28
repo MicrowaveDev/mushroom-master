@@ -642,6 +642,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   background: linear-gradient(#ffe49b,#ecaa52);
   box-shadow: inset 0 1px #ffecab;
 }
+.arena-play small { display: block; font-size: 13px; }
 .arena-panel b { white-space: nowrap; color: #ffdd91; }
 .arena-full .arena-stage > .arena-log-toggle { grid-area: 3 / 3; }
 .arena-full .arena-stage > .arena-bags-toggle { grid-area: 3 / 4; }
@@ -699,6 +700,15 @@ dialog.arena-panel {
   overflow: auto;
   overscroll-behavior: contain;
   padding: 4px 14px 14px;
+}
+.arena-log-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.arena-log-heading h3 { margin: 0; }
+.arena-panel .arena-once {
+  min-height: 46px;
+  padding: 4px 10px;
+  color: #ffdc91;
+  border: 1px solid #bea36d;
+  border-radius: 12px;
 }
 .arena-panel .arena-row, .arena-gear {
   display: flex;

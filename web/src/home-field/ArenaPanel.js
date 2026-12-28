@@ -29,6 +29,8 @@ export default {
   computed: {
     t() { return this.replayView.t; },
     ru() { return this.arena.ru; },
+    normalSpeed() { return this.arena.state.replaySpeed === 1; },
+    playbackLabel() { return this.arena.playbackLabel + (this.normalSpeed ? ' · 1×' : ''); },
     bagsLabel() { return this.ru ? 'Рюкзаки' : 'Backpacks'; },
     battle() { return this.arena.state.currentBattle; },
     round() { return this.replayView.round?.roundNumber || this.battle.roundResult?.roundNumber; },
@@ -121,6 +123,10 @@ export default {
         target?.focus({ preventScroll:true });
       });
     },
+    selectNormalSpeed() {
+      this.replayView.$emit('set-speed', 1);
+      this.back();
+    },
     seek(row) {
       if (this.arena.finished) return;
       this.arena.select(row);
@@ -137,15 +143,22 @@ export default {
     }
   },
   template: `
-    <button v-if="!arena.finished" class="arena-play" :aria-label="arena.playbackLabel" :title="arena.playbackLabel"
-      @click="arena.togglePlayback"><span aria-hidden="true">{{ arena.paused ? '▶' : 'Ⅱ' }}</span></button>
+    <button v-if="!arena.finished" class="arena-play" :aria-label="playbackLabel" :title="playbackLabel"
+      @click="arena.togglePlayback">
+      <span aria-hidden="true">{{ arena.paused ? '▶' : 'Ⅱ' }}<small v-if="normalSpeed">1×</small></span>
+    </button>
     <button ref="book" class="arena-log-toggle" :title="t.journalLog" :aria-label="t.journalLog" aria-haspopup="dialog"
       @click="open('log', $event.currentTarget)"><img :src="journal" alt=""></button>
     <button class="arena-bags-toggle" :title="bagsLabel" :aria-label="bagsLabel" aria-haspopup="dialog"
       @click="open('bags', $event.currentTarget)"><img src="/artifacts/starter_bag.png" alt=""></button>
     <GameDialog v-if="panel" class="arena-panel" :title="panel === 'log' ? t.journalLog : bagsLabel" :close-label="t.close" @back="back">
       <article v-if="panel === 'log'" ref="list" class="arena-history" data-testid="battle-log">
-        <h3 v-if="round">{{ t.round }} {{ round }}</h3>
+        <div class="arena-log-heading">
+          <h3 v-if="round">{{ t.round }} {{ round }}</h3>
+          <button v-if="!arena.finished" class="arena-once" data-testid="replay-once" @click="selectNormalSpeed">
+            {{ ru ? '1× на этот просмотр' : '1× for this replay only' }}
+          </button>
+        </div>
         <div v-for="row in arena.logRows" :key="row.replayIndex">
           <button class="arena-row" :data-event="row.type" :aria-current="row.active" :aria-expanded="expanded === row.replayIndex"
             @click="expand(row, $event.currentTarget)">
