@@ -5,8 +5,7 @@ import { authStorage } from '../composables/authStorage.js';
 import { SceneLights } from './auth/SceneLights.js';
 import sceneA from './auth/a.webp';
 import sceneC from './auth/c.webp';
-import logoRu from './auth/logo-ru.webp';
-import logoEn from './auth/logo-en.webp';
+import { domainMark } from '../../../app/shared/auth-brand.js';
 
 function nextScene() {
   const key = 'mushroomAuthScene';
@@ -37,7 +36,7 @@ export const AuthScreen = {
       };
     },
     logo() {
-      return this.state.lang === 'ru' ? logoRu : logoEn;
+      return this.state.lang === 'ru' ? '/brand/logo-ru.webp' : '/brand/logo-en.webp';
     },
     background() {
       return this.scene === 'a' ? sceneA : sceneC;
@@ -111,25 +110,7 @@ export const AuthScreen = {
         </nav>
         <h1 class="auth-title">
           <img :src="logo" :alt="t.authTitle" width="1200" height="400">
-          <svg class="auth-domain" viewBox="0 0 600 100" aria-hidden="true">
-            <defs>
-              <linearGradient id="auth-gold" x2="0" y2="1">
-                <stop stop-color="#fffad5"/>
-                <stop offset=".52" stop-color="#ffdf90"/>
-                <stop offset="1" stop-color="#eda344"/>
-              </linearGradient>
-              <g id="auth-sprig">
-                <path d="M5 38L62 36V40Z M62 38l7 -7 7 7 -7 7Z"/>
-                <path transform="translate(55 38) scale(-1 1)" d="M0 0Q15 -16 32 -9Q18 2 0 0M0 1Q18 14 26 5Q17 0 0 1"/>
-              </g>
-            </defs>
-            <g fill="url(#auth-gold)">
-              <use href="#auth-sprig"/>
-              <use href="#auth-sprig" transform="translate(600) scale(-1 1)"/>
-              <text x="300" y="51" text-anchor="middle" stroke="#291712" stroke-width="6"
-                stroke-linejoin="round" paint-order="stroke">mushroombattles.com</text>
-            </g>
-          </svg>
+          ${domainMark()}
         </h1>
         <div class="auth-actions">
           <button class="primary auth-cta" @click="$emit('login-telegram')">

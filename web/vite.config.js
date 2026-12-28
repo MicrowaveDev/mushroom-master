@@ -1,3 +1,4 @@
+import { entrySplash } from '../app/shared/entry-splash.js';
 import { pilotAtlas } from './home-field-pilot.js';
 import { createHash } from 'node:crypto';
 import { cpSync, readFileSync } from 'node:fs';
@@ -102,7 +103,10 @@ function fieldAssets(pilot) {
 
 export default defineConfig(({ mode, command }) => ({
   css: { postcss: { plugins: [mushroomStyles] } },
-  plugins: [mushroomPages, woodlandType,
+  plugins: [mushroomPages, woodlandType, {
+    name: 'entry-splash',
+    transformIndexHtml: { order: 'post', handler: html => html.replace('<body>', () => '<body>' + entrySplash()) }
+  },
     command === 'build' && fieldAssets(pilotMode(mode)),
     command === 'build' && pilotMode(mode) && pilotAtlas(mode === 'closed-pilot')],
   root: path.resolve(repoRoot, 'web'),

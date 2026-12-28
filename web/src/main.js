@@ -865,6 +865,19 @@ const App = {
       };
       window.addEventListener('popstate', onPopstate);
       cleanupPopstate = () => window.removeEventListener('popstate', onPopstate);
+      // Only the first session restore owns the pre-Vue splash.
+      const splash = document.getElementById('entry-splash');
+      if (splash) {
+        watch(() => state.entryFighter || state.bootstrapFailed || !state.loading, () => {
+          splash.setAttribute('aria-hidden', 'true');
+          splash.style.pointerEvents = 'none';
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !splash.animate) {
+            splash.remove();
+          } else {
+            splash.animate([{ opacity: 1 }, { opacity: 0 }], 260).onfinish = () => splash.remove();
+          }
+        }, { flush: 'post', once: true });
+      }
       await restoreSession();
     });
     onUnmounted(() => {

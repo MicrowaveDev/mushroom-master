@@ -1,6 +1,6 @@
 import path from 'path';
 import { test, expect } from '@playwright/test';
-import { createBrowserSessionRedirectHtml } from '@microwavedev/backpack-game-core/server';
+import { googleReturnCsp, googleReturnHtml } from '../../app/server/google-return.js';
 import { resetDevDb, createSession } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 import { repoRoot } from '../../app/shared/repo-root.js';
@@ -49,10 +49,8 @@ test('[Flow A] Google browser button and session handoff reach first pick', asyn
   const session = await createSession(request, { telegramId: 918273, username: 'google_journey' });
   await setupGoogle(page);
   await page.route('**/api/auth/google/callback', (route) => route.fulfill({
-    contentType: 'text/html', body: createBrowserSessionRedirectHtml({
-      appName: 'Mushroom Battles', sessionToken: session.sessionKey,
-      storageKey: 'sessionKey', redirectPath: '/', nonce: 'test'
-    })
+    contentType: 'text/html', headers: { 'Content-Security-Policy': googleReturnCsp('test') },
+    body: googleReturnHtml({ sessionKey: session.sessionKey, nonce: 'test' })
   }));
   await page.goto('/');
   const google = page.getByTestId('google-sign-in');
@@ -132,5 +130,42 @@ test('[Flow A] secondary sign-ins expand below Google without changing scene', a
         });
       await more.click();
     }
+  }
+});
+
+test('[Flow A] entry splash works before JavaScript loads and gives way to login', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('mushroomPreferredLang', 'en'));
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/*.js', async route => { await gate; await route.continue(); });
+  await page.goto('/', { waitUntil: 'commit' });
+  try {
+    const splash = page.locator('#entry-splash');
+    await expect(splash).toContainText('Loading the game');
+    await expect(splash.locator('.roots')).toBeInViewport({ ratio: 1 });
+    await expect(splash.locator('img')).toHaveAttribute('src', '/brand/logo-en.webp');
+    expect(await splash.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  } finally {
+    release();
+  }
+  await expect(page.locator('.auth-cta')).toBeVisible();
+  await expect(page.locator('#entry-splash')).toHaveCount(0);
+});
+
+test('[Flow A] Google callback handles unavailable storage and rejected credentials', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new Error('Storage disabled'); };
+  });
+  for (const sessionKey of ['test-key', '']) {
+    await page.route('**/api/auth/google/callback', route => route.fulfill({
+      contentType: 'text/html', headers: { 'Content-Security-Policy': googleReturnCsp('test') },
+      body: googleReturnHtml({ nonce: 'test', sessionKey })
+    }), { times: 1 });
+    await page.goto('/api/auth/google/callback');
+    await expect(page.locator('#entry-splash')).toHaveCSS('position', 'fixed');
+    await expect(page.locator('.message')).toContainText(sessionKey ? 'сохранять данные' : 'Не удалось войти');
+    await expect(page.getByRole('link')).toHaveAttribute('href', '/');
   }
 });

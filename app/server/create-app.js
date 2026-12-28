@@ -1,3 +1,4 @@
+import { googleReturnCsp, googleReturnHtml } from './google-return.js';
 import { characterId, portraitAssetId } from './lib/morra.js';
 import 'dotenv/config';
 import fs from 'fs';
@@ -20,8 +21,7 @@ import {
   createSupportAdminRouteGroup,
   createWalletRouteGroup,
   createWikiRouteGroup,
-  validateGoogleIdentityRedirectRequest,
-  createBrowserSessionRedirectHtml
+  validateGoogleIdentityRedirectRequest
 } from '@microwavedev/backpack-game-core/server';
 import { isWindowFrameId } from '@microwavedev/backpack-game-core/modules/assets';
 import { homeBaseEnabled, readHomeBase, saveHomeBase } from './services/home-base-service.js';
@@ -839,17 +839,14 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
     express.urlencoded({ extended: false, limit: '16kb' }), async (req, res) => {
       res.setHeader('Cache-Control', 'no-store');
       const nonce = crypto.randomBytes(18).toString('base64');
-      res.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'nonce-${nonce}'; base-uri 'none'; frame-ancestors 'none'`);
+      res.setHeader('Content-Security-Policy', googleReturnCsp(nonce));
       res.setHeader('Referrer-Policy', 'no-referrer');
       try {
         const credential = validateGoogleIdentityRedirectRequest({ cookieHeader: req.headers.cookie, body: req.body });
         const login = await profileRuntimeService.login('google', { credential });
-        res.type('html').send(createBrowserSessionRedirectHtml({
-          appName: 'Mushroom Battles', sessionToken: login.sessionKey,
-          storageKey: 'sessionKey', redirectPath: '/', nonce
-        }));
+        res.type('html').send(googleReturnHtml({ nonce, sessionKey: login.sessionKey }));
       } catch (error) {
-        res.status(error.status || 500).type('html').send('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Google sign-in failed</title><body><p>Не удалось войти через Google. / Google sign-in failed.</p><a href="/">Вернуться в игру / Return to game</a></body></html>');
+        res.status(error.status || 500).type('html').send(googleReturnHtml({ nonce }));
       }
     });
 

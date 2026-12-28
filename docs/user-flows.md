@@ -89,6 +89,8 @@ Step 1: Auth Screen
   Google browser journey:
     - Google Identity Services redirects to the configured callback.
     - Valid token and CSRF create a session and return to the game.
+    - The gold mushroom and mycelium splash appears on callback and initial page load before Vue starts. It yields to the meadow or destination without a minimum wait. Reduced motion keeps the illustration still.
+    - Failed sign-in or blocked storage shows a localized explanation and a return link.
     - New players go straight to fighter selection; returning players keep their progress.
     - Provider-load failure shows a localized error and leaves Telegram available.
   E2E: google-auth.spec.js (external GIS stub; real session/bootstrap handoff)
