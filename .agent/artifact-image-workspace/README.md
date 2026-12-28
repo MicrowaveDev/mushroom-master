@@ -17,7 +17,7 @@ Only commit `web/public/artifacts/*.png` after explicit production sign-off.
 Default script outputs:
 
 - `npm run game:artifacts:sheet` writes `review/contact-sheet.png` and `review/contact-sheet.manifest.json`.
-- `.agent/tasks/artifact-simple-regeneration/process-latest.sh <artifact_id>` copies the newest imagegen export to `raw/<artifact_id>.source.png`, then writes the optimized app PNG.
+- `npm run game:artifacts:produce -- --fit <artifact_id>` stages the named native RGBA export in a new `processed/candidate-*/` directory. Never infer identity from the most recent export. See [production workflow](../../docs/artifact-bitmap-todolist.md).
 - `.agent/tasks/artifact-imagegen-regeneration/split-imagegen-sheet.mjs` writes split raw sources into `raw/`.
 - `.agent/tasks/artifact-simple-regeneration/make-contact-sheet.mjs` writes `review/simple-contact-sheet.png`.
 

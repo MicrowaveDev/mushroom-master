@@ -50,7 +50,7 @@
       "id": "artifact-images",
       "lifecycle": "canonical",
       "mutation": "mixed",
-      "commands": ["game:artifacts:next", "game:artifacts:produce", "game:artifacts:release-check", "game:artifacts:sheet", "game:artifacts:thumbnail-review", "game:artifacts:normalize-detail", "game:artifacts:provenance:generate", "game:artifacts:provenance:check", "game:artifacts:validate"]
+      "commands": ["game:artifacts:next", "game:artifacts:produce", "game:artifacts:release-check", "game:artifacts:sheet", "game:artifacts:thumbnail-review", "game:artifacts:provenance:generate", "game:artifacts:provenance:check", "game:artifacts:validate"]
     },
     {
       "id": "content-assets",

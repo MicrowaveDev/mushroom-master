@@ -73,11 +73,13 @@ function verifyReview(artifact, sha256, record) {
       throw new Error(`${id}: restore requires only a full Git commit SHA as source`);
     }
     const git = args => runChildProcessSync('git', args, { cwd: repoRoot, stdio: 'pipe', encoding: 'utf8' }).stdout.trim();
+    const sourceId = record.sourceId ?? id;
+    if (!artifacts.some(a => !a.isCharacter && a.id === sourceId)) throw new Error(id + ': unknown source ID');
     const file = `web/public/artifacts/${id}.png`;
-    if (git(['rev-parse', `${gitSha}^{commit}:${file}`]) !== git(['hash-object', '--no-filters', file])) {
+    if (git(['rev-parse', `${gitSha}^{commit}:web/public/artifacts/${sourceId}.png`]) !== git(['hash-object', '--no-filters', file])) {
       throw new Error(`${id}: Git PNG mismatch`);
     }
-    return { review, source: { gitSha }, prompt: null };
+    return { review, source: sourceId === id ? { gitSha } : { gitSha, sourceId }, prompt: null };
   }
   if (!filled(raw) || !filled(prompt)) throw new Error(`${id}: require raw PNG path and actual prompt`);
   const rawPath = fs.realpathSync(raw);

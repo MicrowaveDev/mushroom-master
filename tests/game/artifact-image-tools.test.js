@@ -114,6 +114,11 @@ test('metadata requires real review evidence for each change and preserves uncha
   const gitSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim();
   fs.copyFileSync(file('web/public/artifacts/living_bark_latch.png'), file(png));
   generate({ ...review, gitSha, sha256: fileSha256(file(png)) }, /Git PNG mismatch/);
+  const sourceId = 'living_bark_latch';
+  generate({ ...review, gitSha, sourceId: '../outside', sha256: fileSha256(file(png)) }, /unknown source ID/);
+  generate({ ...review, gitSha, sourceId, sha256: fileSha256(file(png)) });
+  assert.deepEqual(read().find(entry => entry.id === id).source, { gitSha, sourceId });
+  fs.writeFileSync(file(metadata), original);
   fs.copyFileSync(file(raw), file(png));
   generate({ ...review, gitSha });
   cli('provenance:check');

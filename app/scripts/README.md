@@ -108,16 +108,13 @@ sources. There is no procedural placeholder-to-production generator.
 
 ```bash
 npm run game:artifacts:next
-npm run game:artifacts:produce -- <artifact-id> [<artifact-id> ...]
+npm run game:artifacts:produce -- --fit <artifact-id> [<artifact-id> ...]
 npm run game:artifacts:release-check
 ```
 
 Use `game:artifacts:sheet` and `game:artifacts:thumbnail-review` for review,
 `game:artifacts:validate` for coverage, and the `provenance:generate` then
-`provenance:check` pair after approved source changes. `normalize-detail` mutates
-selected production bitmaps and immediately invalidates provenance, so regenerate
-metadata and validate before release. See the
-[`artifact image plan`](../../docs/artifact-image-system-improvement-plan.md).
+`provenance:check` pair after approved source changes. The producer stages separate candidates. Pass a review file for the exact accepted PNGs as described in the [artifact workflow](../../docs/artifact-bitmap-todolist.md).
 
 <!-- command-family:season -->
 ## Operate Seasons
