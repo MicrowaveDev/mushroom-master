@@ -83,8 +83,9 @@
   width:100%;
   flex-direction:column;
   align-items:center;
-  padding:3px;
-  gap:4px;
+  padding:5px 3px;
+  scroll-padding-block:5px;
+  gap:6px;
   overflow:auto;
   scroll-snap-type:y mandatory;
   scrollbar-width:none;
@@ -104,20 +105,51 @@
   --artifact-cell-size:calc(var(--stock-art,34px) / var(--span,1));
   margin-bottom:0;
 }
+/* Share a single row below the visible slots. Keep both buttons off the drop targets. */
 .workshop .prep-loadout-column .storage-scroll {
   grid-area:1/2;
-  flex-direction:column;
-  justify-content:space-between;
-  align-items:center;
+  position:absolute;
+  top:calc(var(--stock-list-top) + var(--stock-window));
   width:100%;
-  height:var(--stock-height-total,var(--board));
-  padding:var(--stock-controls,22px 0 0 6px);
-  pointer-events:none;
+  gap:0;
+  padding-left:4px;
 }
-.workshop .storage-scroll button {pointer-events:auto;background:transparent;border:none;transform:rotate(90deg)}
+.workshop .storage-scroll button {
+  flex:1;
+  width:auto;
+  height:36px;
+  display:grid;
+  place-items:center;
+  background:transparent;
+  border:none;
+}
+.workshop .storage-scroll + .artifact-container-zone .artifact-container-items {
+  flex:none;
+  height:var(--stock-window);
+}
+.workshop .storage-scroll button::before {
+  content:"";
+  width:10px;
+  height:10px;
+  border:solid var(--honey);
+  border-width:0 3px 3px 0;
+  transform:translateY(3px) rotate(225deg);
+}
+.workshop .storage-scroll button:last-child::before {transform:translateY(-3px) rotate(45deg)}
+.workshop .artifact-container-count {
+  min-width:20px;
+  height:20px;
+  padding:0 4px;
+  font:700 13px/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:#102926;
+  background:#d1dfbd;
+}
 @media (max-width:860px) {
   .prep-screen.workshop {
     --rail:60px;
+    --stock-list-top:26px;
+    --stock-window:calc(round(down, var(--board) - 30px, 50px) + 4px);
     --pitch:clamp(34px, min(11.25vw,6.35dvh,calc(10dvh - 1.4rem)),54px);
     --board:calc(6 * var(--pitch) - 3px);
     max-width:480px;
@@ -193,15 +225,10 @@
       0 calc(3 * var(--step)) #0b2625,0 calc(3 * var(--step)) 0 1px #adc88e42,
       0 calc(4 * var(--step)) #0b2625,0 calc(4 * var(--step)) 0 1px #adc88e42;
   }
-  /* Match the item viewport to whole rows between the arrow controls. */
-  .workshop .prep-loadout-column .storage-scroll + .artifact-container-zone .artifact-container-header {min-height:22px}
-  .workshop .storage-scroll + .artifact-container-zone:has(.container-item:nth-child(4)) .artifact-container-items {
-    flex:none;
-    height:calc(round(down, var(--board) - 120px, 48px) + 2px);
-    margin-block:auto;
-    max-height:calc(100% - 118px);
+  .workshop .prep-loadout-column .artifact-container-zone:has(.container-item) .artifact-container-header {min-height:22px}
+  .workshop .artifact-container-items .container-item[aria-pressed=true] {
+    outline-offset:-1px;
   }
-  .workshop .storage-scroll:not(:has(+ .artifact-container-zone .container-item:nth-child(4))) {display:none}
   .workshop .prep-shop-column {border-top:1px solid var(--line)}
   .workshop .prep-shop-column .offer-toggle {font-size:.8rem;text-decoration:none}
   .workshop .prep-workspace .artifact-shop-header .link {font-size:.82rem;color:#ffe1a0}
@@ -222,7 +249,7 @@
     .workshop:has(.short-hint) .workshop-actions {margin-top:0;padding-block:5px}
   }
   .workshop .short-hint .tutorial-popup-primary {display:none}
-  .workshop .artifact-container-count {min-width:16px;height:17px;padding:0 3px;color:#102926;background:#d1dfbd;font-size:11px}
+  .workshop .artifact-container-count {min-width:18px;height:18px;font-size:12px;padding:0 3px}
   .workshop .artifact-container-header strong {font:inherit}
   .workshop.show-offers .prep-workspace .shop-item {--preview-width:66px}
   .workshop.show-offers .prep-workspace .shop-item-visual {--artifact-cell-size:calc(58px / var(--span) - 2px)}
@@ -499,8 +526,8 @@
     --stock-width:58px;
     --stock-height:58px;
     --stock-art:46px;
-    --stock-height-total:var(--shop-height);
-    --stock-controls:42px 0 0 9px;
+    --stock-list-top:47px;
+    --stock-window:calc(round(down, var(--shop-height) - 86px, 65px) + 3px);
     padding-block:8px 12px;
   }
   @media (max-width:950px) {
@@ -623,8 +650,7 @@
     gap:4px;
   }
   .workshop .artifact-container-zone .artifact-container-items {
-    padding:5px;
-    scroll-padding-block:5px;
+    padding-inline:5px;
     gap:7px;
   }
   .workshop .artifact-container-zone:has(.artifact-container-empty)::after {
@@ -634,10 +660,6 @@
     border-radius:12px;
     background:#102527;
     border:1px dashed var(--line);
-  }
-  .workshop .storage-scroll:not(:has(+ .artifact-container-zone .container-item:nth-child(7))) {display:none}
-  .workshop .storage-scroll + .artifact-container-zone:has(.container-item:nth-child(7)) .artifact-container-items {
-    margin-block:46px;
   }
   .prep-screen.workshop .workshop-actions,
   .prep-screen.workshop.placing .workshop-actions {

@@ -41,7 +41,7 @@ export const PrepScreen = {
   },
   data: () => ({
     desktop: false, receipt: null, menuOpen: false, expanded: false,
-    atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false
+    stockOverflow: false, atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false
   }),
   mounted() {
     this.desktopQuery = matchMedia('(min-width: 861px)');
@@ -145,15 +145,28 @@ export const PrepScreen = {
       this.$emit('buy-run-item', artifactId);
     },
     updateStorageEdges() {
-      const list = this.$refs.storage?.$el.querySelector('.artifact-container-items');
-      if (!list) return;
-      const vertical = getComputedStyle(list).flexDirection === 'column';
-      const offset = vertical ? list.scrollTop : list.scrollLeft;
-      const limit = vertical ? list.scrollHeight - list.clientHeight : list.scrollWidth - list.clientWidth;
-      // Snap alignment can leave the list padding outside the viewport.
+      const zone = this.$refs.storage?.$el;
+      const list = zone?.querySelector('.artifact-container-items');
+      if (!list) {
+        this.stockOverflow = false;
+        return;
+      }
+      // Compare with the full rail before reserving space for either arrow.
+      // Measuring only the reduced viewport would keep both arrows after a sale.
       const style = getComputedStyle(list);
-      this.atStart = offset <= 1 + parseFloat(vertical ? style.paddingTop : style.paddingLeft);
-      this.atEnd = offset >= limit - 1 - parseFloat(vertical ? style.paddingBottom : style.paddingRight);
+      const gap = parseFloat(style.rowGap);
+      const height = list.childElementCount * (list.firstElementChild.offsetHeight + gap) - gap
+        + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const available = zone.clientHeight - zone.querySelector('.artifact-container-header').offsetHeight
+        - parseFloat(getComputedStyle(zone).rowGap);
+      const overflow = height > available;
+      if (overflow !== this.stockOverflow) {
+        this.stockOverflow = overflow;
+        this.$nextTick(this.updateStorageEdges);
+        return;
+      }
+      this.atStart = list.scrollTop <= 1;
+      this.atEnd = list.scrollTop >= list.scrollHeight - list.clientHeight - 1;
     },
     // The shared menu cycles through all enabled actions, including hidden ones.
     skipStorageAction(event) {
@@ -169,8 +182,7 @@ export const PrepScreen = {
     scrollStorage(direction) {
       const list = this.$refs.storage.$el.querySelector('.artifact-container-items');
       if (!list) return;
-      const vertical = getComputedStyle(list).flexDirection === 'column';
-      list.scrollBy(vertical ? { top: direction * list.clientHeight } : { left: direction * list.clientWidth });
+      list.scrollBy({ top: direction * list.clientHeight });
     }
   },
   computed: {
@@ -243,9 +255,9 @@ export const PrepScreen = {
 
       <template #loadout>
         <span class="storage-divider" aria-hidden="true"></span>
-        <div v-if="storageItems.length > 1" class="storage-scroll" data-backpack-context-action>
-          <button data-testid="storage-prev" :aria-disabled="atStart" :aria-label="t.storagePrev" @click="scrollStorage(-1)">‹</button>
-          <button data-testid="storage-next" :aria-disabled="atEnd" :aria-label="t.storageNext" @click="scrollStorage(1)">›</button>
+        <div v-if="stockOverflow" class="storage-scroll" data-backpack-context-action>
+          <button data-testid="storage-prev" :aria-disabled="atStart" :aria-label="t.storagePrev" @click="scrollStorage(-1)"></button>
+          <button data-testid="storage-next" :aria-disabled="atEnd" :aria-label="t.storageNext" @click="scrollStorage(1)"></button>
         </div>
         <storage-zone ref="storage" @scroll.capture="updateStorageEdges"
           :interaction="interaction"

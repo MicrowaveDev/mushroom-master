@@ -567,7 +567,8 @@ Step 2: Prep Screen (Round N)
       to keep the selected recipe while editing.
     - On phones the 6×6 board has a vertical Storage strip on its right
       (Запас / Stock). Empty slots are decorative. When the strip fills,
-      scroll vertically or use its arrows. Lives are shown as hearts.
+      scroll vertically or use the two arrows together below the slots.
+      They appear only when the items no longer fit. Lives are shown as hearts.
       Above 860px the shop stays visible on the right with a vertical Storage
       strip between the backpack and shop. Compact offers keep their size and position through purchases.
       Three columns fit a shop at least 406px wide. Only purchases confirmed
