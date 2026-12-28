@@ -1,3 +1,4 @@
+import { prepareSaleFlight } from './components/prep/sale-flight.js';
 import { authStorage } from './composables/authStorage.js';
 import { loadArena, ReplayScreen as Arena } from './home-field/replay-layout.js';
 import { FirstPick, pose } from './home-field/FirstPick.js';
@@ -264,7 +265,12 @@ const App = {
       getArtifact: gs.getArtifact,
       effectiveRows: shop.effectiveRows,
       persistRunLoadout: gameRun.persistRunLoadout,
-      onSell: gameRun.sellRunItemAction,
+      async onSell(item) {
+        const fly = prepareSaleFlight();
+        const sold = await gameRun.sellRunItemAction(item);
+        if (sold && fly) nextTick(fly);
+        return sold;
+      },
       onPurchase: (row, placement) => buyRunShopItemWithTutorial(row.artifactId, placement),
       getSellPrice: (row) => gameRun.getRunSellPrice(row.artifactId),
       onConflict: gameRun.reloadRunLoadout,

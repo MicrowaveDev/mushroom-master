@@ -459,8 +459,93 @@ test('[Req 8-A/D, 12-A] H9 isolated challenge reload and opponent ready', async 
   await shot(page,'challenge');
 });
 
+async function assertCovered(page,selector) {
+  const controls = page.locator(selector);
+  expect(await controls.count()).toBeGreaterThan(1);
+  expect(await controls.evaluateAll(nodes => nodes.every(node => {
+    node.focus();
+    return node.closest('[inert]') && document.activeElement !== node;
+  }))).toBe(true);
+  await page.getByTestId('backpack-sell-drop-zone').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  expect(await controls.evaluateAll(nodes => nodes.every(node => !node.contains(document.activeElement)))).toBe(true);
+}
+
+async function saleLayout(page) {
+  return page.locator('.prep-topbar,.workshop-title h2,.game-prep-navigation,.run-hud-coins,.artifact-inventory-grid,.artifact-container-zone,.recipe-trigger,.prep-ready-btn').evaluateAll(nodes =>
+    nodes.map(node => node.getBoundingClientRect().toJSON()));
+}
+
+test('[Req 4-J] expanded shop ignores missed drops and refunds only after a successful retry', async ({page,request}) => {
+  await page.setViewportSize({width:1280,height:800});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const {call,route,open,current} = await setup(page,request,['spore_needle','sporeblade','glimmer_cap','mirrorfloor_shard','trophy_helm_plate']);
+  await call('/api/settings','POST',{lang:'en',reducedMotion:false});
+  await page.addInitScript(()=>localStorage.setItem('mushroomPreferredLang','en'));
+  const item = await call(route+'/buy','POST',{artifactId:'spore_needle'});
+  await open();
+  const paid = await current();
+  const stored = page.locator(`.container-item[data-backpack-row-id="${item.id}"]`);
+  const sale = page.getByTestId('backpack-sell-drop-zone');
+  const coin = page.locator('.workshop-sale-coin');
+  const requests = [];
+  page.on('request',req => {
+    if (req.method()==='POST' && req.url().includes(route+'/')) requests.push(req.url().split('/').pop());
+  });
+  const drag = async () => {
+    const before = await saleLayout(page);
+    const box = await stored.boundingBox();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    await expect(sale).toHaveCount(0);
+    await page.mouse.move(box.x-40,box.y+60,{steps:5});
+    await expect(sale).toHaveText('Sell · 1');
+    expect(await saleLayout(page)).toEqual(before);
+    const target = await sale.boundingBox();
+    await page.mouse.move(target.x+target.width/2,target.y+target.height/2);
+    await expect(sale).toHaveClass(/backpack-interaction-drop-active/);
+    return target;
+  };
+  await shot(page,'sale-1280-start');
+  const target = await drag();
+  await shot(page,'sale-1280-hover');
+  await page.mouse.move(target.x-10,target.y+10);
+  await expect(sale).not.toHaveClass(/backpack-interaction-drop-active/);
+  await shot(page,'sale-1280-drag');
+  await assertCovered(page,'.offer-toggle,.artifact-shop-header button,.shop-item');
+  await page.mouse.up();
+  await expect(sale).toHaveCount(0);
+  expect(requests).toEqual([]);
+  await page.locator('.offer-toggle').click();
+  await page.route('**'+route+'/sell',r=>r.fulfill({status:409,json:{success:false,error:'Rejected'}}),{times:1});
+  await drag();
+  await shot(page,'sale-1280-expanded');
+  await page.mouse.up();
+  await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
+  expect((await current()).player.coins).toBe(paid.player.coins);
+  await expect(coin).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await drag();
+  let confirm;
+  const gate = new Promise(resolve=>{confirm=resolve;});
+  await page.route('**'+route+'/sell',async r=>{await gate; await r.continue();},{times:1});
+  await page.mouse.up();
+  await expect.poll(()=>requests.length).toBe(2);
+  await expect(coin).toHaveCount(0);
+  confirm();
+  await expect(coin).toBeVisible();
+  await expect(coin).toHaveCount(0);
+  await expect(stored).toHaveCount(0);
+  expect(requests).toEqual(['sell','sell']);
+  await open();
+  await expect(stored).toHaveCount(0);
+  await expect(page.locator('.run-hud-coins')).toContainText(String(paid.player.coins+1));
+});
+
 test('[Req 4-J] H9 touch sale cancels without loss, then refunds the item on drop', async ({page,request}) => {
-  const {call, route, open, current} = await setup(page,request,['spore_needle']);
+  await page.setViewportSize({width:375,height:667});
+  const {call, route, open, current} = await setup(page,request,['spore_needle','sporeblade','glimmer_cap','mirrorfloor_shard','trophy_helm_plate']);
   const initial = (await current()).player.coins;
   const item = await call(route+'/buy','POST',{artifactId:'spore_needle'});
   await open();
@@ -468,29 +553,45 @@ test('[Req 4-J] H9 touch sale cancels without loss, then refunds the item on dro
   const sale = page.getByTestId('backpack-sell-drop-zone');
   const cdp = await page.context().newCDPSession(page);
   const send = (type,point) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
+  await shot(page,'sale-375-start');
+  const before = await saleLayout(page);
   const dragToSale = async () => {
     await expect(stored).toBeVisible();
     const box = await stored.boundingBox();
     const start = {x:box.x+box.width/2,y:box.y+box.height/2};
     await send('touchStart',start);
-    await send('touchMove',{x:start.x,y:start.y-40});
+    const closed = await page.locator('.artifact-inventory-grid [data-cell-x="5"][data-cell-y="2"]').first().boundingBox();
+    await send('touchMove',{x:closed.x+closed.width/2,y:closed.y+closed.height/2});
     await expect(sale).toBeVisible();
+    await expect(page.getByTestId('backpack-placement-reason')).toBeHidden();
     await expect(sale).toHaveText(/· 1$/);
     await expect(page.locator('.sell-zone')).toHaveCount(0);
+    expect(await saleLayout(page)).toEqual(before);
+    await shot(page,'sale-375-drag');
     const target = await sale.boundingBox();
+    const ready = await page.locator('.prep-ready-btn').boundingBox();
+    expect(target.y).toBeLessThanOrEqual(ready.y);
+    expect(target.y+target.height).toBeGreaterThanOrEqual(ready.y+ready.height);
+    expect(target.y+target.height).toBeLessThanOrEqual(667);
     await send('touchMove',{x:target.x+target.width/2,y:target.y+target.height/2});
     await expect(sale).toHaveClass(/backpack-interaction-drop-active/);
   };
   const paid = await current();
   await dragToSale();
+  await shot(page,'sale-375-hover');
+  await assertCovered(page,'.recipe-trigger,.prep-ready-btn');
   await send('touchCancel');
+  await expect(page.locator('.workshop-actions [inert]')).toHaveCount(0);
   await expect(sale).toHaveCount(0);
+  expect(await saleLayout(page)).toEqual(before);
   const canceled = await current();
   expect(canceled.loadoutItems).toEqual(paid.loadoutItems);
   expect(canceled.player.coins).toBe(initial-1);
   await dragToSale();
   await send('touchEnd');
   await expect(stored).toHaveCount(0);
+  await expect(page.locator('.workshop-sale-coin')).toHaveCount(0);
+  await shot(page,'sale-375-sold');
   const sold = await current();
   expect(sold.player.coins).toBe(initial);
   expect(sold.loadoutItems.some(row => row.id === item.id)).toBe(false);

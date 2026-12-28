@@ -1,9 +1,6 @@
-import { BackpackSaleAction } from '@microwavedev/backpack-game-core/vue/components';
-
 export const RunHud = {
   name: 'RunHud',
-  components: { BackpackSaleAction },
-  props: ['state', 't', 'interaction', 'desktop'],
+  props: ['state', 't', 'desktop'],
   computed: {
     player() {
       return this.state.gameRun?.player || {};
@@ -27,7 +24,6 @@ export const RunHud = {
   },
   template: `
     <div class="run-hud-wrap" data-tutorial-anchor="run-progress">
-      <BackpackSaleAction v-if="interaction" :interaction="interaction" :labels="t.backpackInteraction" />
       <div class="run-hud">
         <span class="run-progress-group">
           <strong class="run-round-heading">{{ t.round }}&nbsp;{{ state.gameRun.currentRound }}</strong>

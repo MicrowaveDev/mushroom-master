@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="leather" x2=".35" y2="1">
+      <stop stop-color="#ffde88"/><stop offset="1" stop-color="#bd5529"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#402017" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#leather)" d="M15 12 10 4l7 1 4-3 3 3 6-1-5 8c14 11 15 25-5 25S1 23 15 12Z"/>
+    <path stroke="#ffe096" fill="none" d="M8 26q1-5 7-10"/>
+    <path fill="#ffe17f" d="M13 10h14v4H13z"/>
+    <circle cx="21" cy="25" r="7" fill="#ffb331"/>
+    <circle cx="21" cy="25" r="4" fill="none" stroke="#ffe586"/>
+  </g>
+</svg>

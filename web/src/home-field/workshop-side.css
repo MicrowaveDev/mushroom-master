@@ -19,7 +19,9 @@
 }
 .workshop .life-hearts .empty {fill:none;stroke:#90a5a4}
 .workshop .run-progress-group {display:contents}
-.workshop .run-hud-coins::before {
+.workshop .run-hud-coins::before,
+.workshop .backpack-sale-action::after,
+.workshop-sale-coin {
   content:'';
   display:inline-block;
   width:12px;
@@ -28,7 +30,7 @@
   border-radius:50%;
   border:1px solid #fff1ad;
   box-shadow:inset 0 0 0 2px #c78226;
-  background:var(--woodland-gold);
+  background:var(--woodland-gold, linear-gradient(#ffe6a0,#ffba53));
 }
 .workshop:not(.show-offers):has(.first-offer) [data-tutorial-anchor=shop-affordable-artifact]:not([data-tutorial-anchor=shop-affordable-artifact] ~ *) {
   background:radial-gradient(ellipse,#ad7d354f,transparent 70%);
@@ -195,7 +197,6 @@
   .workshop .run-hud-coins::before {width:16px;height:16px;margin-right:6px}
   .workshop .coin-unit {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .workshop [data-tutorial-anchor=run-lives] {grid-area:2/2}
-  .workshop .backpack-sale-slot {grid-column:1}
   @media (max-width:360px) {
     .workshop .prep-topbar {--heart-size:17px}
     .workshop .run-progress-group {font-size:13px}
@@ -584,7 +585,7 @@
   .workshop .prep-topbar {display:flex;position:relative;top:0;gap:20px;padding:0 0 6px}
   .workshop-title h2 {margin-right:auto}
   .workshop .coin-unit {margin-left:4px}
-  .workshop .prep-topbar .run-hud-coins {order:4;margin:0;min-width:84px}
+  .workshop .prep-topbar .run-hud-coins {order:4;margin:0;min-width:6.4em;justify-content:flex-start;font-variant-numeric:tabular-nums}
   .workshop .game-prep-navigation {order:5}
   .workshop .prep-workspace {
     position:relative;
@@ -732,4 +733,76 @@
     background:#21463f;
     border:1px solid #54766a;
   }
+}
+
+/* The sticky mobile actions already include the Telegram safe-area offset.
+   Keep the hit rectangle stationary throughout the fade. */
+.workshop .backpack-sale-slot {
+  position:absolute;
+  inset:0;
+  z-index:12;
+  display:grid;
+  place-items:center;
+  border-radius:16px;
+  animation:workshop-sale-in 180ms ease-out;
+}
+.workshop .backpack-sale-slot .backpack-sale-action {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  width:100%;
+  height:100%;
+  padding:0 6px;
+  color:var(--honey);
+  background:linear-gradient(#663937,#442123);
+  border:2px dashed #ffac68;
+  border-radius:16px;
+  box-shadow:inset 0 0 0 4px #391e2166;
+  font:800 1.125rem/1.1 var(--woodland-copy);
+  transition:box-shadow 150ms, border-color 150ms;
+}
+.workshop .backpack-sale-action::before {
+  content:'';
+  width:32px;
+  height:36px;
+  background:url(/ui/workshop/purse.svg) center/contain no-repeat;
+}
+.workshop .backpack-sale-slot .backpack-interaction-drop-active {
+  border-color:#fff1ad;
+  border-style:solid;
+  background:linear-gradient(#83471d,#593119);
+  box-shadow:inset 0 0 16px #ffbf4977,0 0 14px #ffbb4277;
+}
+.workshop-actions .backpack-sale-slot {
+  padding:4px;
+  background:var(--pine);
+}
+@media (min-width:861px) {
+  .workshop .backpack-sale-slot {
+    background:#071b1cc9;
+    backdrop-filter:blur(2px);
+  }
+  .workshop .backpack-sale-slot .backpack-sale-action {
+    width:65%;
+    height:30%;
+    font-size:1.25rem;
+  }
+}
+@keyframes workshop-sale-in {from {opacity:0}}
+@media (prefers-reduced-motion:reduce) {
+  .workshop .backpack-sale-slot,.workshop .backpack-sale-slot .backpack-sale-action {
+    animation:none;
+    transition:none;
+  }
+}
+.workshop-sale-coin {
+  position:fixed;
+  z-index:9999;
+  pointer-events:none;
+  filter:drop-shadow(0 0 6px #ffbd46);
+}
+/* The dragged art is teleported to the body, directly over the refund. */
+body:has(.workshop .backpack-sale-action.backpack-interaction-drop-active) .backpack-drag-visual {
+  opacity:.18;
 }

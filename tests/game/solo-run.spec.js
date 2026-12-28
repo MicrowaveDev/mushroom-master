@@ -149,7 +149,7 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
     await page.getByTestId('workshop-return').click();
   }
 
-  // Sale lives in the selected item's menu or replaces the Workshop title while dragging.
+  // Sale lives in the selected item's menu or appears over the footer or shop while dragging.
   await expect(page.locator('.sell-zone')).toHaveCount(0);
 
   // --- Signal ready → replay autoplays → reward dialog ---
@@ -910,6 +910,7 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
   const originBeforeInvalid = await cell(0, 0).boundingBox();
   const scrollBeforeInvalid = await page.evaluate(() => window.scrollY);
   await cell(5, 5).click();
+  await expect(page.getByTestId('backpack-placement-reason')).toBeVisible();
   await expect(page.getByTestId('backpack-placement-reason')).not.toHaveText('');
   const originAfterInvalid = await cell(0, 0).boundingBox();
   const scrollAfterInvalid = await page.evaluate(() => window.scrollY);
@@ -945,9 +946,11 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
       const sale = page.getByTestId('backpack-sell-drop-zone');
       await expect(sale).toBeVisible();
       const saleBox = await sale.boundingBox();
-      const hudBox = await page.locator('.run-hud-coins').boundingBox();
-      expect(saleBox.x + saleBox.width).toBeLessThanOrEqual(hudBox.x);
-      await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), 'drag-sale-desktop.png', { preserveScroll: true, fullPage: false, description: 'Dragging a Storage item shows its art under the pointer and a priced sale target replacing the title, clear of the coins and menu.' });
+      const shop = await page.locator('.prep-shop-column').boundingBox();
+      expect(saleBox.x + saleBox.width / 2).toBeCloseTo(shop.x + shop.width / 2, 0);
+      expect(saleBox.y + saleBox.height / 2).toBeCloseTo(shop.y + shop.height / 2, 0);
+      await expect(page.locator('.workshop-title h2')).toBeVisible();
+      await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), 'drag-sale-desktop.png', { preserveScroll: true, fullPage: false, description: 'Dragging a Storage item shows its art under the pointer and a priced sale target centered over the dimmed shop.' });
       await page.keyboard.press('Escape');
       await page.mouse.up();
     }
@@ -988,6 +991,7 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
       expect(await cell(0, 0).boundingBox()).toEqual(stableOrigin);
       if (await page.getByTestId('backpack-move').isVisible()) await page.getByTestId('backpack-move').click();
       await cell(5, 5).click();
+      await expect(page.getByTestId('backpack-placement-reason')).toBeVisible();
       await expect(page.getByTestId('backpack-placement-reason')).not.toHaveText('');
       expect(await cell(0, 0).boundingBox()).toEqual(stableOrigin);
       await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
@@ -1063,6 +1067,7 @@ for (const [name, viewport] of [['desktop', DESKTOP_VIEWPORT], ['mobile', MOBILE
       await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: settled.x + settled.width / 2, y: settled.y + settled.height / 2 }] });
     } else await page.mouse.move(point.x, point.y, { steps: 6 });
     await expect(page.getByTestId('backpack-drag-visual')).toBeVisible();
+    await expect(page.getByTestId('backpack-sell-drop-zone')).toHaveCount(0);
     const cost = page.getByTestId('backpack-purchase-cost');
     await expect(cost).toBeVisible();
     await expect(cost).toContainText('−');

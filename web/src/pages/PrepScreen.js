@@ -1,7 +1,7 @@
 import { artifactBitmapPath } from '../artifacts/render.js';
 import { BAG_COLUMNS, BAG_ROWS } from '../constants.js';
 import { shapePrepScreenViewState } from '@microwavedev/backpack-game-core/client-view-model';
-import { BackpackInteractionControls, PrepScreen as CorePrepScreen } from '@microwavedev/backpack-game-core/vue/components';
+import { BackpackInteractionControls, BackpackSaleAction, PrepScreen as CorePrepScreen } from '@microwavedev/backpack-game-core/vue/components';
 import { WorkshopTutorial } from '../components/prep/WorkshopTutorial.js';
 import { WorkshopMenu } from '../components/prep/WorkshopMenu.js';
 import { RunHud } from '../components/prep/RunHud.js';
@@ -30,6 +30,7 @@ export const PrepScreen = {
   components: {
     CorePrepScreen,
     BackpackInteractionControls,
+    BackpackSaleAction,
     WorkshopMenu,
     WorkshopTutorial,
     RunHud,
@@ -186,6 +187,10 @@ export const PrepScreen = {
     }
   },
   computed: {
+    // Match BackpackSaleAction visibility so Tab cannot reach covered actions.
+    saleVisible() {
+      return !!this.interaction.state.dragVisual && this.interaction.canSell() && this.interaction.getSellPrice() != null;
+    },
     offerSlots() {
       const offer = this.state.gameRunShopOffer;
       return this.receipt?.offer === offer ? this.receipt.slots : offer;
@@ -249,7 +254,7 @@ export const PrepScreen = {
         </div>
       </template>
       <template #hud>
-        <run-hud :desktop="desktop" :state="state" :t="t" :interaction="interaction" />
+        <run-hud :desktop="desktop" :state="state" :t="t" />
       </template>
 
       <template #loadout>
@@ -306,12 +311,12 @@ export const PrepScreen = {
           <img :src="placingItem.image" alt="">
           <strong>{{ placingItem.name }}</strong>
         </div>
-        <button v-if="(desktop || !placingId) && !emptyShop" ref="details"
+        <button v-if="(desktop || !placingId) && !emptyShop" ref="details" :inert="desktop && saleVisible"
           :data-backpack-context-action="placingId ? 'placing' : null" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
           {{ expanded ? t.hideOffers : t.showOffers }}
         </button>
         <p v-if="emptyShop && (desktop || !placingId)" class="empty-offers" role="status">{{ emptyShopHint }}</p>
-        <shop-zone ref="refreshArea" v-if="desktop || !placingId"
+        <shop-zone ref="refreshArea" v-if="desktop || !placingId" :inert="desktop && saleVisible"
           :placing="!!placingId"
           :slots="desktop && !expanded && !emptyShop ? offerSlots : null"
           :data-backpack-context-action="placingId ? 'placing' : null"
@@ -330,7 +335,10 @@ export const PrepScreen = {
 
       <template #actions>
         <div class="workshop-actions">
-          <div v-if="placingId" class="workshop-placement" data-backpack-context-action>
+          <teleport v-if="saleVisible" to=".workshop .prep-shop-column" :disabled="!desktop">
+            <backpack-sale-action :interaction="interaction" :labels="t.backpackInteraction" @click.capture.stop.prevent />
+          </teleport>
+          <div v-if="placingId" class="workshop-placement" :inert="!desktop && saleVisible" data-backpack-context-action>
             <button data-testid="workshop-return" :disabled="interaction.isBusy()" @click="interaction.cancel()">
               <img src="/ui/workshop/shop.svg" alt="">{{ desktop && state.lang === 'ru' ? 'В магазин' : t.shop }}
             </button>
@@ -340,12 +348,12 @@ export const PrepScreen = {
               <img src="/ui/workshop/auto.svg" alt="">{{ state.lang === 'ru' ? 'Авто' : 'Auto' }}
             </button>
           </div>
-          <button data-testid="prep-book" data-book-trigger class="recipe-trigger"
+          <button :inert="!desktop && saleVisible" data-testid="prep-book" data-book-trigger class="recipe-trigger"
             :class="{ 'fusion-available': hasFusionCandidates }" :disabled="!windowReady"
             @click="$emit('panel', 'recipes', $event.currentTarget)">
             <img src="/ui/workshop/book.svg" alt="">{{ t.fieldRecipes }}
           </button>
-          <prep-actions
+          <prep-actions :inert="!desktop && saleVisible"
             :state="state"
             :t="state.gameRun.mode === 'solo' ? { ...t, ready: t.startBattle } : t"
             @signal-ready="$emit('signal-ready')"

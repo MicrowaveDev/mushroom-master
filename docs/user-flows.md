@@ -603,7 +603,7 @@ Step 2: Prep Screen (Round N)
     - Container zone (purchased but unplaced items)
     - [Req 4-D] Shop with 5 items + prices
     - [Req 4-G] Refresh button with cost label (1 or 2 coins)
-    - During item drag, a priced sale target replaces the Workshop title.
+    - Dragging a sellable owned item shows its refund over the bottom actions on mobile or in the center of the dimmed shop on desktop. The heading, balance, board, stock and buttons keep their positions. Only dropping inside the outlined target sells. Canceling, missing or dragging an offer never sells. A coin flies to the balance after server confirmation unless motion is reduced.
     - Start battle for solo or Ready for challenges
     - End run in Menu
   Action: Buy items, arrange them and start the battle.

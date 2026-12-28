@@ -308,13 +308,6 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 .workshop .artifact-inventory-grid .inventory { margin-bottom: 3px; }
 .workshop .run-hud-item { border-radius: 0; }
 .workshop .prep-ready-btn { font-weight: bold; }
-.workshop .prep-topbar:has(.backpack-sale-action) { min-height: 60px; }
-@media (max-width: 860px) {
-  .workshop .prep-topbar:has(.backpack-sale-action) { min-height: 76px; }
-  .workshop .prep-topbar:has(.backpack-sale-action) .workshop-title { display: none; }
-}
-.workshop .prep-topbar:has(.backpack-sale-action) .run-round-heading { display: none; }
-.workshop .prep-topbar:has(.backpack-sale-action) .run-hud-wrap { flex: 1; justify-content: space-between; }
 .workshop :is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled) { background: repeating-linear-gradient(135deg,#092e2999 0 5px,#c7eed621 5px 7px); }
 @media (max-width: 860px) {
   .workshop:not(.show-offers) .shop-item { --preview-height: min(56px, 7.5dvh); grid-template-rows: var(--preview-height) auto; }
@@ -470,7 +463,10 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
   color: #382819;
   background: #faf4df;
 }
-.workshop .prep-loadout-column:has(.backpack-interaction-reason) .artifact-inventory-header { visibility: hidden; }
+/* Crossing a closed cell on the way to Sell keeps the red preview, without
+   covering the first row. The reason is visible again on a rejected drop. */
+.workshop:has(.backpack-sale-slot) .backpack-interaction-reason { visibility: hidden; }
+.workshop:where(:not(:has(.backpack-sale-slot))) .prep-loadout-column:has(.backpack-interaction-reason) .artifact-inventory-header { visibility: hidden; }
 /* The core keeps the last rejection live briefly, even during a new valid preview. */
 body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .workshop .backpack-interaction-reason { display: none; }
 body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .workshop .artifact-inventory-header { visibility: visible; }
@@ -482,7 +478,6 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   .workshop .workshop-actions { padding: 4px 0; gap: 0 4px; }
 }
 
-.workshop .prep-topbar .backpack-sale-action { color: #ffd0bd; min-height: 46px; }
 .workshop .fusion-reveal { background: #052c28ce; }
 .workshop .container-item-visual .artifact-figure-role-glyph { display: none; }
 .workshop button:active:not(:disabled,.primary,.backpack-interaction-action,.cell) { background: #021f20; color: var(--cream); }
@@ -499,10 +494,6 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
     background: url(/home-field/props/mycelium_lantern_amber.png) right 18px top 0 / 9dvh no-repeat,
       #294826 url(/home-field/terrain/edge_right_forest_01.png) right center / cover;
   }
-}
-@media (max-width: 860px) {
-  .workshop .prep-topbar:has(.backpack-sale-action) .run-hud-item { font-size: 12px; }
-  .workshop .prep-topbar .backpack-sale-action { font-size: 13px; }
 }
 @media (max-height: 450px) {
   /* Keep the absolute backdrop inside the header when it stops sticking. */
@@ -539,10 +530,6 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 .workshop .run-round-heading { grid-area: 2 / 1; justify-self: start; min-width: 0; white-space: normal; text-wrap: balance; }
 .workshop .run-hud-progress { grid-area: 2 / 2; }
 .workshop [data-tutorial-anchor=run-lives] { grid-area: 2 / 3; justify-self: end; }
-.workshop .prep-topbar:has(.backpack-sale-action) .workshop-title { display: none; }
-.workshop .prep-topbar:has(.backpack-sale-action) .run-round-heading { display: block; }
-.workshop .backpack-sale-slot { grid-area: 1 / 1 / 2 / 3; justify-self: start; }
-.workshop .prep-topbar:has(.backpack-sale-action) .run-hud-coins { margin-right: 0; }
 .workshop .workshop-menu-trigger { display: grid; place-items: center; color: var(--honey); }
 .workshop .workshop-menu {
   width: min(360px, 100vw - var(--fl) - var(--fr) - 8px);
