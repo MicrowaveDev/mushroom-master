@@ -13,7 +13,9 @@ for (const [width, height, lang] of [[348,620,'en'], [375,667,'ru'], [1280,800,'
     await call('/api/active-character', 'PUT', {mushroomId:'thalla'});
     await call('/api/settings', 'POST', {lang});
     const game = await call('/api/game-run/start', 'POST', {mode:'solo'});
-    await call('/api/dev/game-run/'+game.id+'/force-shop', 'POST', {artifactIds:['spore_needle','trefoil_sack']});
+    const artifactIds = ['spore_needle', 'trefoil_sack'];
+    if (width !== 348) artifactIds.push('sporeblade');
+    await call('/api/dev/game-run/'+game.id+'/force-shop', 'POST', {artifactIds});
     await page.addInitScript(key => localStorage.setItem('sessionKey',key), user.sessionKey);
     const id = name => page.getByTestId(name);
     const css = selector => page.locator(selector);
@@ -44,6 +46,13 @@ for (const [width, height, lang] of [[348,620,'en'], [375,667,'ru'], [1280,800,'
     await shot('place','Selected purchase and automatic placement',id('workshop-auto'),ready);
     await id('workshop-auto').tap();
     await expect(css('#tutorial-title-automatic_artifacts')).toBeVisible();
+    const hintBody = css('#tutorial-body-automatic_artifacts');
+    if (width === 348) {
+      await expect(hintBody).toContainText('Tap Fight to see them in action');
+    } else {
+      await expect(hintBody).toHaveText(lang === 'ru' ? /купить ещё.*рюкзак.*«В бой»/ : /buy more.*backpack.*Fight/);
+    }
+    await shot('before-battle','Optional shopping advice and immediate battle action',hintBody,ready);
     await ready.tap();
     const play = css('.arena-play');
     await play.tap();

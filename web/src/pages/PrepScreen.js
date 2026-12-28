@@ -195,6 +195,13 @@ export const PrepScreen = {
       const offer = this.state.gameRunShopOffer;
       return this.receipt?.offer === offer ? this.receipt.slots : offer;
     },
+    canBuyMore() {
+      return this.state.gameRunShopOffer?.some(id => {
+        const artifact = this.getArtifact(id);
+        return artifact && artifact.family !== 'bag' &&
+          this.getArtifactPrice(artifact) <= this.state.gameRun.player.coins;
+      });
+    },
     emptyShop() { return !this.state.gameRunShopOffer?.length; },
     emptyShopHint() {
       const refresh = this.state.gameRun.player.coins >= this.runRefreshCost;
@@ -310,7 +317,7 @@ export const PrepScreen = {
       <template #shop>
         <workshop-tutorial v-if="tutorialStep && !menuOpen && !interaction.state.dragVisual"
           :hero="tutorialHero" :reduced-motion="state.bootstrap.settings?.reducedMotion"
-          :step="tutorialStep" :lang="state.lang" :battle-label="state.gameRun.mode === 'solo' ? t.startBattle : t.ready"
+          :step="tutorialStep" :can-buy-more="canBuyMore" :lang="state.lang" :battle-label="state.gameRun.mode === 'solo' ? t.startBattle : t.ready"
           :placing="!!placingId" :item="placingItem" :selected="selectedStorageItem" :no-room="noRoom"
           @dismiss="$emit('dismiss-step')" @skip="$emit('skip-tutorial')" />
         <div v-if="placingItem && !tutorialStep" class="placement-item">

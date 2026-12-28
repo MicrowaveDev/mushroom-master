@@ -591,6 +591,8 @@ Step 2: Prep Screen (Round N)
       until placement. Closing the hint dismisses one step, Skip ends training.
       After purchase read the hint beside the board or below it. Use the up arrow
       for hidden cells. Escape closes the item menu and restores the hint.
+      After placement, suggest buying and packing more items before Fight
+      only if another non-bag item is affordable. Players can still fight immediately.
       After reload, open the purchased item in Storage and choose Move
       (Переместить) or Auto place. Skip persists. Friends and battle playback
       never share the screen with a second tutorial popup.

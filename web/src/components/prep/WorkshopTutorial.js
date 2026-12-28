@@ -18,6 +18,7 @@ const copy = {
     item: 'Выбери свободную клетку или «Авто».',
     bag: 'Нажми за пределами рюкзака или выбери «Авто».',
     full: 'Нет места. Вернись в магазин и освободи клетки в рюкзаке.',
+    buyMore: label => `Можешь купить ещё предметы и положить их в рюкзак. Затем нажми «${label}».`,
     automatic_artifacts: label => `Нажми «${label}», чтобы увидеть их в деле.`
   },
   en: {
@@ -34,13 +35,14 @@ const copy = {
     item: 'Tap a free cell or choose Auto.',
     bag: 'Tap outside the backpack or choose Auto.',
     full: 'No room. Go back to the shop and free up space.',
+    buyMore: label => `You can buy more items and put them in your backpack. Then tap ${label}.`,
     automatic_artifacts: label => `Tap ${label} to see them in action.`
   }
 };
 
 export const WorkshopTutorial = {
   name: 'WorkshopTutorial',
-  props: ['hero', 'reducedMotion', 'battleLabel', 'step', 'lang', 'placing', 'item', 'selected', 'noRoom'],
+  props: ['hero', 'reducedMotion', 'battleLabel', 'canBuyMore', 'step', 'lang', 'placing', 'item', 'selected', 'noRoom'],
   emits: ['dismiss', 'skip'],
   data: () => ({ direction: '' }),
   computed: {
@@ -65,7 +67,9 @@ export const WorkshopTutorial = {
         if (this.noRoom) return text.full;
         return bag ? text.bag : text.item;
       }
-      if (this.step.id === 'automatic_artifacts') return text.automatic_artifacts(this.battleLabel);
+      if (this.step.id === 'automatic_artifacts') {
+        return this.canBuyMore ? text.buyMore(this.battleLabel) : text.automatic_artifacts(this.battleLabel);
+      }
       return text[this.step.id] || this.step.body;
     }
   },
