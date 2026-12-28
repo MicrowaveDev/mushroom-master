@@ -41,3 +41,29 @@
 - fusion · 01a2be08-9a45-7940-baee-a94c3a11605e · /private/tmp/mm-items.U5YdrmBG/fusion · abyss_bow_knot riftpuff_snare memory_flash_tendon ramaria_throne_snare thalla_sacred_thread lomie_crystal_lattice thalla_gold_oyster_crown thalla_golden_veil_pin lomie_mirror_route_map
 - spore · 01a2be08-9818-7773-b184-dd99b6e8757d · /private/tmp/mm-items.U5YdrmBG/spore · morga_bellstrike_calyx shock_puff thunder_gill spark_spore afterimage_cap morga_flash_seed morga_afterimage_crown haste_wisp measured_strike
 - craft · 01a2be08-9cdb-7063-a3b4-302cf16ec515 · /private/tmp/mm-items.U5YdrmBG/craft · axilin_ginger_overdrive ferment_sea_pearl gingerroot_filter overpressure_retort moss_ring starter_bag trefoil_sack mycelium_vine
+
+## Итоги производства и приёмки
+
+[Реестр ITEM-1](artifact-audit.md) фиксирует исходное состояние. Для повторной генерации использовать [стиль](artifact-image-style-prompt.md), [мотивы](artifact-image-reference.md) и [порядок приёмки](artifact-bitmap-todolist.md). В [метаданных](../app/shared/artifact-image-metadata.json) хранятся решения по конкретным версиям файлов. Рабочие исходники и местные страницы сравнения остаются в игнорируемом каталоге.
+
+| Этап | Результат | Ревизия |
+|---|---|---|
+| ITEM-1, 2 | Сверены все 131 ID и 42 исторические пары. Обновлены инструкции и проверка источников. Убраны импорт последнего файла и нормализация, стиравшая детали | 5edebdbf, 428654d0, 96638245, eaa61298, bf984d45, a87bdbe3, 232ccacc |
+| ITEM-3 | 15 точных восстановлений из 756ab8d2. Четыре both отправлены на перерисовку | 95342a03 |
+| ITEM-4A, 4B | Пять эталонов. Для застёжки сохранили зацеп и просвет петли, для урны усилили плечики | c917dcee |
+| ITEM-4C, 5 | 51 рисунок в шести партиях. item_plan_review проверил relic, fusion, gear. item_art_critique проверил пилоты, wild, craft, spore | 6b35d9d2, 400b6ed4, ff71517c, 1d7105bc, 77992ff8, ee24f5e3 |
+| Повторная сверка | Четыре неверных соответствия у предметов слияния. Ловушка также вошла в fusion | a533835a, f9d9fbc4 |
+
+Все 48 refine, 3 redraw и 4 both заменены. Из 61 keep дополнительно обновлена янтарная сумка из выбранной серии, у трёх исправлены привязки. По сравнению с 5c72fd23 изменены 74 уникальных PNG, оставшиеся 57 побайтно совпадают. Характеристики, ID, рецепты и правила получения не менялись.
+
+### Ориентиры для следующих партий
+
+[Застёжка](../web/public/artifacts/living_bark_latch.png) · [Кольцо](../web/public/artifacts/forgotten_crossroads_ring.png) · [Урна](../web/public/artifacts/ash_library_urn.png) · [Сумка](../web/public/artifacts/amber_satchel.png) · [Мешочек](../web/public/artifacts/moss_pouch.png)
+
+Проверять в первую очередь силуэт на 32 и 38 px. У [наплечника](../web/public/artifacts/voidglass_pauldron.png) первую версию приняли технические проверки, но независимый ревьюер увидел лист. В повторной версии появились купол, заклёпка и тупой нижний край. У [наконечника](../web/public/artifacts/measured_strike.png) после расширения лезвия покрытие выросло с 24 до 33 процентов. У затемнённой мины шов теряет цвет, поэтому сохраняем читаемый купол, поры и фитиль.
+
+### ITEM-6 · контроль в клиенте
+
+Локальные материалы относительно `.agent/artifact-image-workspace/review/items-5c72fd23/`. Страница `index.html` показывает выбор направления, `catalog.html` сравнивает 131 пару по SHA с базовой версией. В `screens.html` проверены 144 снимка, 72 пары. На каждый из четырёх вариантов экрана (320×568 RU, 375×667 EN, 1280×800 RU и EN) приходятся 15 тестовых витрин, арена, хроника и рюкзак. Отдельное дерево pairs на ff71517c, порты 49361/49362. Старые PNG подставлены в тот же клиент через Playwright. Витрина принудительно показывает и предметы, которые в игре выдаются при старте или слиянии. Боевые снимки сделаны на примере кольца. Проверка не имитирует прохождение за каждым из 131 предмета на физическом телефоне.
+
+В `checks/` сохранены результаты вписывания, проверки покрытия, тесты пар и журналы. Тесты скриптов и рендера 47/47, штатные сценарии экранов 3/3. История попыток хранится в `.agent/artifact-image-workspace/raw/items-5c72fd23/`.
