@@ -65,6 +65,14 @@ export default {
           this.state.bootstrap?.settings?.reducedMotion) return 'still';
       return this.timing.speed >= 4 || this.timing.delay < 450 ? 'short' : 'full';
     },
+    healthLoss() {
+      if (this.motion !== 'full' || !this.strike?.damage) return null;
+      const side = this.strike.targetSide;
+      const previous = this.state.currentBattle.events[this.state.replayIndex - 1]?.state?.[side];
+      const current = this.strike.state?.[side];
+      if (!previous?.maxHealth || !(previous.currentHealth > current?.currentHealth)) return null;
+      return { side, previous };
+    },
     groups() {
       return replayContributions(this.replayView.activeEvent, this.replayView.getArtifact, this.state.lang);
     },

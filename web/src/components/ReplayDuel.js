@@ -51,6 +51,9 @@ export const ReplayDuel = {
     activeAttributionGroups() {
       return this.arena?.sheets ? [] : replayContributions(this.activeEvent, this.getArtifact, this.lang);
     },
+    healthLoss() {
+      return this.arena?.healthLoss;
+    },
     replayLabels() {
       return {
         leftRoles: 'Left loadout roles',
@@ -61,6 +64,14 @@ export const ReplayDuel = {
     }
   },
   methods: {
+    healthStyle(side) {
+      if (this.healthLoss?.side !== side) return null;
+      const { previous } = this.healthLoss;
+      return {
+        '--hp-duration': this.arena.timing.delay + 'ms',
+        '--hp-before': 100 * previous.currentHealth / previous.maxHealth + '%'
+      };
+    },
     gridPropsFor(fighter) {
       if (!fighter?.loadout || !this.getArtifact) return null;
       const items = fighter.loadout.items || [];
@@ -121,14 +132,20 @@ export const ReplayDuel = {
     >
       <template v-if="arena" #speed-icon="{ item }">{{ item.speed }}×</template>
       <template #fighter="{ fighter, side, acting, visualEffects }">
-        <article v-if="arena?.sheets" class="arena-hud" :class="'fighter--' + side" :style="fighter.bubbleStyle">
+        <article v-if="arena?.sheets" class="arena-hud" :class="'fighter--' + side" :style="[fighter.bubbleStyle, healthStyle(side)]">
           <div class="arena-face"><img class="fighter-portrait" :src="fighter.imagePath" :alt="fighter.nameText"></div>
           <strong class="fighter-name">{{ arena.nickname(side) }}</strong>
           <span class="arena-role" :data-side="side">{{ arena.role(side) }}</span>
-          <span v-if="activeReplayState?.[side]" class="fighter-hp">{{ activeReplayState[side].currentHealth }}/{{ activeReplayState[side].maxHealth }} HP</span>
-          <span v-if="activeReplayState?.[side]?.maxHealth" class="fighter-hp-meter" aria-hidden="true">
-            <span :style="{ width: 100 * activeReplayState[side].currentHealth / activeReplayState[side].maxHealth + '%' }"></span>
-          </span>
+          <template v-if="activeReplayState?.[side]" :key="replayIndex">
+            <span class="fighter-hp">
+              <span v-if="healthLoss?.side === side" class="arena-hp-before">{{ healthLoss.previous.currentHealth }}/{{ healthLoss.previous.maxHealth }} HP</span>
+              <span>{{ activeReplayState[side].currentHealth }}/{{ activeReplayState[side].maxHealth }} HP</span>
+            </span>
+            <span v-if="activeReplayState[side].maxHealth" class="fighter-hp-meter" aria-hidden="true">
+              <span v-if="healthLoss?.side === side" class="arena-hp-trail"></span>
+              <span :style="{ '--hp-after': 100 * activeReplayState[side].currentHealth / activeReplayState[side].maxHealth + '%' }"></span>
+            </span>
+          </template>
         </article>
         <fighter-card v-else
           :mushroom="fighter.mushroom"

@@ -474,7 +474,10 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
   await advance();
   await expect(stage).toHaveAttribute('data-replay-index','2');
   expect(battle.events[2]).toMatchObject({damage:3,blockedDamage:10,targetSide:'right'});
-  await expect(stage.locator('.fighter--right .fighter-hp')).toHaveText('122/125 HP');
+  const hp=stage.locator('.fighter--right .fighter-hp');
+  const fill=stage.locator('.fighter--right .fighter-hp-meter > span:last-child');
+  const trail=stage.locator('.fighter--right .arena-hp-trail');
+  await expect(hp).toHaveText('122/125 HP',{useInnerText:true});
   await expect(scene.locator('[data-side=right] .arena-loss')).toHaveText('−3');
   await expect(scene.locator('.arena-bonuses img')).toHaveCount(2);
   await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','none');
@@ -527,23 +530,38 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
   await expect(details).toBeHidden();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await line.press('Space');
+  const at=msIntoHit=>stage.evaluate((el,time)=>{
+    for(const animation of el.getAnimations({subtree:true})) {
+      animation.pause();
+      animation.currentTime=time;
+    }
+  },msIntoHit);
   for(let i=0;i<46;i++){
     const ms=await delay();
     await page.clock.runFor(ms-1);
     await expect(stage).toHaveAttribute('data-replay-index',String(i));
     await page.clock.runFor(1);
+    if(i===1 && ms<450) {
+      await expect(hp).toHaveText('122/125 HP');
+      await expect(trail).toHaveCount(0);
+    }
     if(i===1 && ms>=450) {
       await expect(scene).toHaveAttribute('data-motion','full');
       const actor=scene.locator('[data-action=attack] .arena-actor');
       await expect(actor).toHaveCSS('animation-name','arena-lunge');
       await line.evaluate(el=>el.blur());
-      for (const [phase,frame] of [[.08,'wind'],[.46,'contact'],[.56,'recoil'],[.95,'return']]) {
-        await scene.evaluate((el,time)=>{
-          for(const animation of el.getAnimations({subtree:true})) {
-            animation.pause();
-            animation.currentTime=time;
-          }
-        },ms*phase);
+      for (const [time,frame] of [[ms*.08,'wind'],[ms*.4-1],[ms*.4],[ms*.46,'contact'],[ms*.56,'recoil'],[ms*.95,'return']]) {
+        await at(time);
+        const before=time<ms*.4;
+        await expect(hp).toHaveText(before?'125/125 HP':'122/125 HP',{useInnerText:true});
+        const fraction=await fill.evaluate(el=>el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width);
+        expect(fraction).toBeCloseTo(before?1:122/125,3);
+        if(before || frame==='return') await expect(trail).toHaveCSS('opacity','0');
+        if(time===ms*.4) {
+          await expect(trail).toHaveCSS('opacity','1');
+          expect((await trail.boundingBox()).width).toBeGreaterThan((await fill.boundingBox()).width);
+        }
+        if(!frame) continue;
         const pose=await scene.evaluate(el=>{
           const lane=name=>el.querySelector('[data-action='+name+']');
           const sprite=name=>getComputedStyle(lane(name).querySelector('.arena-sprite')).backgroundPositionX;
@@ -557,10 +575,10 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
         if(frame==='return') expect(pose[2]).toBeGreaterThan(150);
         await shot(page,'duel-'+frame);
       }
-      await scene.evaluate((el,time)=>{
-        for(const animation of el.getAnimations({subtree:true})) animation.currentTime=time;
-      },ms*.45);
+      await at(ms*.08);
       await line.press('Enter');
+      await expect(hp).toHaveText('122/125 HP');
+      await expect(trail).toHaveCount(0);
       await expect(scene).toHaveAttribute('data-motion','still');
       await expect(stage).toHaveAttribute('data-replay-index','2');
       await expect(scene.locator('.arena-loss')).toHaveText('−3');
@@ -569,6 +587,17 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
       await expect(actor).toHaveCSS('animation-name','none');
       await line.press('Space');
       await expect(actor).toHaveCSS('animation-name','none');
+    }
+    // Following attacks must start from their own recorded pair, on either side.
+    const hit=battle.events[i+1];
+    if(i>1 && hit.type==='action' && await scene.getAttribute('data-motion')==='full') {
+      const side=hit.targetSide;
+      const label=stage.locator('.fighter--'+side+' .fighter-hp');
+      for(const [phase,event] of [[.08,battle.events[i]],[.46,hit]]) {
+        await at(ms*phase);
+        const {currentHealth,maxHealth}=event.state[side];
+        await expect(label).toHaveText(currentHealth+'/'+maxHealth+' HP',{useInnerText:true});
+      }
     }
     if(i===44) expect(await delay()).toBe(Math.max(50,Math.round(ms/2)));
   }
