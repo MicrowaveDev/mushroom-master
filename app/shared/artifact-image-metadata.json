@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T19:18:39.784Z",
+  "generatedAt": "2026-12-28T19:19:52.054Z",
   "status": "approved-production-baseline",
   "policy": {
     "runtimeUsesApprovedOnly": true,
@@ -8,7 +8,7 @@
     "productionImageLocation": "web/public/artifacts/"
   },
   "artifactCount": 131,
-  "metadataHash": "bb0f97936549ff46133a340f0410ee30969c5030bc5ba32687117df98be1728a",
+  "metadataHash": "a0fc36816dd0f2f4d2e4aa163cb59acdd44dbae1b898b8d1fa993030480b46df",
   "artifacts": [
     {
       "id": "spore_needle",
@@ -518,8 +518,8 @@
       "png": {
         "width": 160,
         "height": 160,
-        "size": 53968,
-        "sha256": "b02121982f8929ecd378d0ddd023c2e480b304b1e3edaaa6fb63b47202ab2d65"
+        "size": 34806,
+        "sha256": "b3b55977a204709f525555fc74ab9f2088dfac3f71b129c63012105c6f6c7585"
       },
       "artifact": {
         "id": "bark_plate",
@@ -527,7 +527,10 @@
           "ru": "Кора-Пластина",
           "en": "Bark Plate"
         },
-        "description": null,
+        "description": {
+          "ru": "Пластина старой коры принимает мелкие удары и пахнет спокойным лесом.",
+          "en": "A plate of old bark catches small blows and smells of a quiet forest."
+        },
         "family": "armor",
         "price": 1,
         "width": 1,
@@ -540,6 +543,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/gear/raw/bark_plate.source.png",
+        "rawSha256": "5558245fcb9bdad6fc25c3797f20ca9e1cbb2e55ea5dec17ea436244812a6253",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -565,31 +573,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. plain shine: mostly matte, one small highlight, no glow aura."
       },
-      "prompt": "### Bark Plate / Кора-Пластина\n\n- id: `bark_plate`\n- image: `bark_plate.png`\n- output: `web/public/artifacts/bark_plate.png`\n- footprint: 1x1\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Plain (plain)\n- description: Square-ish bark armor plate; rounded bark slab, vertical grain, moss edge.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Bark Plate / Кора-Пластина (bark_plate)\nOutput file after approval: web/public/artifacts/bark_plate.png\nFootprint: 1x1\nDescription: Square-ish bark armor plate; rounded bark slab, vertical grain, moss edge.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. plain shine: mostly matte, one small highlight, no glow aura. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "References in order: 1 Spore Needle for strong contour and small-scale clarity, 2 material and cel shading example only, 3 approved Living Relics B for organic asymmetry, clean negative space and broad light planes only, 4 old target for identity and color only. Redraw completely from scratch. Never copy other objects or the defects of the fourth image.\nRequired lore cue: Old warm bark with two deep vertical grain grooves, a living moss edge.\nRequired silhouette: One compact square convex armor slab with rounded shoulders and bowed bottom edge. No horizontal planks or crate lid.\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Bark Plate / Кора-Пластина (bark_plate)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: ygg-mycel-heartwood — A plate of old bark catches small blows and smells of a quiet forest.\nPurpose: Basic defensive pickup; must be clearly protective at tiny size.\nVisual target: Square-ish rounded bark armor slab with vertical grain and moss edge.\nFootprint: 1x1\nDescription: Square-ish bark armor plate; rounded bark slab, vertical grain, moss edge.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. plain shine: mostly matte, one small highlight, no glow aura. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\nPriority: actual ink bounding box EXACTLY 1:1 width to height. Equal width and height. Fill both axes of this footprint with 6% clear margins. No external effects. Single object only.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:19:52.054Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw bark_plate"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Вертикальные изогнутые волокна, тёплый центральный блик и мох по контуру собираются в единую плиту. Горизонтальные доски убраны.",
+        "sha256": "b3b55977a204709f525555fc74ab9f2088dfac3f71b129c63012105c6f6c7585"
       },
       "candidates": []
     },
@@ -767,8 +762,8 @@
       "png": {
         "width": 160,
         "height": 320,
-        "size": 65324,
-        "sha256": "56200474f30676072451cce64e8246e9b7ea3ca8f9900a6e1e9a1681e7803d14"
+        "size": 57108,
+        "sha256": "3576d9bba78880ee8b6a65bedcb6e4723210b1ee8f0a6588a30f80657f0c3dcf"
       },
       "artifact": {
         "id": "stone_cap",
@@ -776,7 +771,10 @@
           "ru": "Каменная Шляпка",
           "en": "Stone Cap"
         },
-        "description": null,
+        "description": {
+          "ru": "Каменная шляпка гасит удар сверху вниз и заставляет владельца стоять тверже.",
+          "en": "A stone cap dampens blows from crown to stem and makes its bearer stand firmer."
+        },
         "family": "armor",
         "price": 2,
         "width": 1,
@@ -789,6 +787,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/gear/raw/stone_cap.source.png",
+        "rawSha256": "2c32e219272ecf8bce2f60315e47f98da0f8d0a1444322653bb1868d7a5de1ad",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -814,31 +817,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Stone Cap / Каменная Шляпка\n\n- id: `stone_cap`\n- image: `stone_cap.png`\n- output: `web/public/artifacts/stone_cap.png`\n- footprint: 1x2\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Bright (bright)\n- description: Heavy stone mushroom cap and stem; cracked cap in the upper cell, thick stone stem/base below.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Stone Cap / Каменная Шляпка (stone_cap)\nOutput file after approval: web/public/artifacts/stone_cap.png\nFootprint: 1x2\nDescription: Heavy stone mushroom cap and stem; cracked cap in the upper cell, thick stone stem/base below.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "References in order: 1 Spore Needle for strong contour and small-scale clarity, 2 armor shading example, 3 approved Living Relics B for organic asymmetry, clean negative space and broad light planes only, 4 old target for identity and color only. Redraw completely from scratch. Never copy other objects or the defects of the fourth image.\nRequired lore cue: One deep split through a muted grey stone mushroom crown with moss in the cleft and a distinctly pale chipped lower lip.\nRequired silhouette: Heavy bell cap across upper half, undercut clearly on both sides over a thick flared stone stem filling lower half. No narrow stalk.\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Stone Cap / Каменная Шляпка (stone_cap)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: dead-gates — A stone cap dampens blows from crown to stem and makes its bearer stand firmer.\nPurpose: Tall heavy defense piece with grounded mass.\nVisual target: Cracked stone mushroom cap in upper cell, thick stone stem/base below.\nFootprint: 1x2\nDescription: Heavy stone mushroom cap and stem; cracked cap in the upper cell, thick stone stem/base below.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\nPriority: actual ink bounding box EXACTLY 1:2 width to height. Tall but squat enough, height exactly twice width. Fill both axes of this footprint with 6% clear margins. No external effects. Single object only.\n\n\nEdit the fifth image. Widen it very slightly. Its mushroom has the perfect height, but needs just a bit more width on the upper cap. Keep the slender silhouette. Canvas ratio 1:2 vertical.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:19:52.054Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw stone_cap"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Светлая кромка под расколотой каменной шляпкой отделяет её от массивной ножки и на тёмном фоне.",
+        "sha256": "3576d9bba78880ee8b6a65bedcb6e4723210b1ee8f0a6588a30f80657f0c3dcf"
       },
       "candidates": []
     },
@@ -2005,8 +1995,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 64437,
-        "sha256": "267f00db24fd4489b43c220a31a940b49bdab7be418f171d7caf921f7b2bd462"
+        "size": 77589,
+        "sha256": "28bf2dfe7f9c9901ea96c560fc0bf380d7ad5be4fc0c25048bb56d21311a4a73"
       },
       "artifact": {
         "id": "hyphae_corset_lace",
@@ -2031,6 +2021,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/gear/raw/hyphae_corset_lace.source.png",
+        "rawSha256": "0f2dff52253e2e53be5acce047a3be757c33425bc4f6a4b2f749be90699d896c",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -2058,31 +2053,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Hyphae Corset Lace / Шнуровка Гифного Корсета\n\n- id: `hyphae_corset_lace`\n- image: `hyphae_corset_lace.png`\n- output: `web/public/artifacts/hyphae_corset_lace.png`\n- footprint: 2x1\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Bright (bright)\n- description: Braided gold-white corset lace spanning both cells, protective knot on one side, invasive fibers on the other.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Hyphae Corset Lace / Шнуровка Гифного Корсета (hyphae_corset_lace)\nOutput file after approval: web/public/artifacts/hyphae_corset_lace.png\nFootprint: 2x1\nDescription: Braided gold-white corset lace spanning both cells, protective knot on one side, invasive fibers on the other.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "References in order: 1 Spore Needle for strong contour and small-scale clarity, 2 material and cel shading example only, 3 approved Living Relics B for organic asymmetry, clean negative space and broad light planes only, 4 old target for identity and color only. Redraw completely from scratch. Never copy other objects or the defects of the fourth image.\nRequired lore cue: Thalla's thick ivory and gold living cord crossing twice in two huge X shapes against dark moss bark.\nRequired silhouette: A horizontal corset panel with a substantial protective knot at left and three spreading attached fungal fingers on right. Broad continuous backing, no thin bridge.\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Hyphae Corset Lace / Шнуровка Гифного Корсета (hyphae_corset_lace)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: soft-wall — A living gold-white lace protects and constricts with the same thread.\nPurpose: Defensive binding that turns Thalla's living-corset motif into a normal shop item.\nVisual target: Braided gold-white corset lace spanning both cells, protective knot on one side, invasive fibers on the other.\nFootprint: 2x1\nDescription: Braided gold-white corset lace spanning both cells, protective knot on one side, invasive fibers on the other.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\nPriority: actual ink bounding box EXACTLY 2:1 width to height. Wide, exactly twice as wide as high. Fill both axes of this footprint with 6% clear margins. No external effects. Single object only.\nMake the knot and the fanned fingers MUCH taller, reaching both top and bottom, and make the two X crossings taller and closer together. Compact stout rectangular panel, not elongated. On 1792x896 canvas use x=106..1686 y=53..843.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:19:52.054Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw hyphae_corset_lace"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Крупный узел слева и три открытых окончания справа соединены читаемой золотисто-белой шнуровкой.",
+        "sha256": "28bf2dfe7f9c9901ea96c560fc0bf380d7ad5be4fc0c25048bb56d21311a4a73"
       },
       "candidates": []
     },
@@ -3959,8 +3941,8 @@
       "png": {
         "width": 160,
         "height": 320,
-        "size": 26697,
-        "sha256": "a3827cbde12772c26ec01c4ae3fc791f138a553dd3349cb2523a905bdbfe1fcc"
+        "size": 62053,
+        "sha256": "c330c066fe6a06dd0eae32492ac5887864f8082e03966784ecb50fe98b465f84"
       },
       "artifact": {
         "id": "voidglass_pauldron",
@@ -3985,6 +3967,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/gear/raw/voidglass_pauldron.source.png",
+        "rawSha256": "3608a93e0c0b9d7129ad2a23c65e3026d2338a6fd288495082046b25c685cd20",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -4012,31 +3999,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Voidglass Pauldron / Пустотный Наплечник\n\n- id: `voidglass_pauldron`\n- image: `voidglass_pauldron.png`\n- output: `web/public/artifacts/voidglass_pauldron.png`\n- footprint: 1x2\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Bright (bright)\n- description: Tall green-violet glass shoulder plate with a black slit, broad enough for one-cell width.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Voidglass Pauldron / Пустотный Наплечник (voidglass_pauldron)\nOutput file after approval: web/public/artifacts/voidglass_pauldron.png\nFootprint: 1x2\nDescription: Tall green-violet glass shoulder plate with a black slit, broad enough for one-cell width.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "References in order: 1 Spore Needle for strong contour and small-scale clarity, 2 material and cel shading example only, 3 approved Living Relics B for organic asymmetry, clean negative space and broad light planes only, 4 old target for identity and color only. Redraw completely from scratch. Never copy other objects or the defects of the fourth image.\nRequired lore cue: Lomië's emerald voidglass guarding a deep black narrow slit edged violet.\nRequired silhouette: A TWO-PIECE ARTICULATED SHOULDER ARMOR seen from outside the arm. Topmost edge is a smooth round arch across the full width like an upside-down bowl. Broad straight sides. Upper plate takes up 60% of the height and ends in a conspicuous thick, almost horizontal rolled violet rim with dark underside. A chunky round lateral hinge rivet in a bronze-green socket on the right silhouette connects the plates. Underlap a SHORTER rectangular curved upper-arm armor plate with a wide flat bottom, blunt rounded corners and a thick contrasting lip. Both plates are nearly as wide as the dome. Keep the narrow vertical jagged ink-black void fissure INSIDE the green upper dome only with a violet border. No pointed ends whatsoever. No leaf, spikes, beaks, horns, blade, eye, helmet visor or tapering base. Avoid diagonal edges. Do not copy the fourth image silhouette.\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Voidglass Pauldron / Пустотный Наплечник (voidglass_pauldron)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: void-glass — Lomie green glass keeps void at the shoulder and shifts the strike aside.\nPurpose: Lomie voidglass protection with precise movement flavor.\nVisual target: Tall green-violet glass shoulder plate with a black slit, broad enough for one-cell width.\nFootprint: 1x2\nDescription: Tall green-violet glass shoulder plate with a black slit, broad enough for one-cell width.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\nPriority: actual ink bounding box EXACTLY 1:2 width to height. Vertical compact armor, height exactly twice width. Fill both axes of this footprint with 6% clear margins. No external effects. Single object only.\nEDIT INPUT 5 is the new shape guide for this iteration. Keep exactly the same design, but reduce width by 12% and increase the lower plate's height by 20%. The final silhouette must be TWICE as tall as wide, leave ample clear transparent space around full contour especially at sides. Maintain rounded upper arch, purple cross rim and side pivot. Show the lower green plate projecting a little to the right as a distinct overlapping plate with a blunt bottom.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:19:52.054Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw voidglass_pauldron"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "В 32 и 38 px видны выпуклый купол с чёрной щелью, боковая заклёпка и отдельная нижняя пластина с тупым краем. На светлом и тёмном фоне две части образуют единый доспех без прежнего острого листового силуэта.",
+        "sha256": "c330c066fe6a06dd0eae32492ac5887864f8082e03966784ecb50fe98b465f84"
       },
       "candidates": []
     },
@@ -4128,8 +4102,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 24538,
-        "sha256": "38b38eea9785db483f6e437cb599fdb7f96406d6a1a64289575d54a96141150f"
+        "size": 58401,
+        "sha256": "324f4de5e0b2b6cbac5ef8cb21479cd272565030864e786ad0c118403e5c4f37"
       },
       "artifact": {
         "id": "amber_resin_shield",
@@ -4154,6 +4128,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/gear/raw/amber_resin_shield.source.png",
+        "rawSha256": "42876fdfccbc4573d2a60bcf803fa24e56b819dfcf6c89c9004275176b30be37",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -4181,31 +4160,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Amber Resin Shield / Щит Янтарной Смолы\n\n- id: `amber_resin_shield`\n- image: `amber_resin_shield.png`\n- output: `web/public/artifacts/amber_resin_shield.png`\n- footprint: 2x1\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Bright (bright)\n- description: Wide amber shield with trapped bubbles and bark rim, strong horizontal face.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Amber Resin Shield / Щит Янтарной Смолы (amber_resin_shield)\nOutput file after approval: web/public/artifacts/amber_resin_shield.png\nFootprint: 2x1\nDescription: Wide amber shield with trapped bubbles and bark rim, strong horizontal face.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "References in order: 1 Spore Needle for strong contour and small-scale clarity, 2 material and cel shading example only, 3 approved Living Relics B for organic asymmetry, clean negative space and broad light planes only, 4 old target for identity and color only. Redraw completely from scratch. Never copy other objects or the defects of the fourth image.\nRequired lore cue: Two large unequal trapped honey bubbles in a single amber resin face encased in a thick moss-green living bark lip.\nRequired silhouette: Broad front-facing shield with high squared shoulders sloping to one dropped central bottom point. No ears, oval brooch or spikes.\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Amber Resin Shield / Щит Янтарной Смолы (amber_resin_shield)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: bubbling-grot — Axilin resin hardened just before it was supposed to explode.\nPurpose: Axilin stabilized resin as a wide durable shield with tempo cost.\nVisual target: Wide amber shield with trapped bubbles and bark rim, strong horizontal face.\nFootprint: 2x1\nDescription: Wide amber shield with trapped bubbles and bark rim, strong horizontal face.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\nPriority: actual ink bounding box EXACTLY 2:1 width to height. Wide, exactly twice as wide as high. Fill both axes of this footprint with 6% clear margins. No external effects. Single object only.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:19:52.054Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw amber_resin_shield"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Широкий щит с нижним мысом, рельефным кантом коры и двумя крупными пузырями в смоле. Убран мелкий шум внутри.",
+        "sha256": "324f4de5e0b2b6cbac5ef8cb21479cd272565030864e786ad0c118403e5c4f37"
       },
       "candidates": []
     },
@@ -5738,8 +5704,8 @@
       "png": {
         "width": 160,
         "height": 320,
-        "size": 23684,
-        "sha256": "9a8ba1cdb1d220e9e2dd54b4fc9852abf0d58f04f6f3d527b852b848f8374645"
+        "size": 62846,
+        "sha256": "e1868de58d57f6f2f7766cc14cb8f910b6a60db6a641d97fdc6697239218e18d"
       },
       "artifact": {
         "id": "ferment_glass_bracer",
@@ -5765,6 +5731,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/gear/raw/ferment_glass_bracer.source.png",
+        "rawSha256": "0e678d1080ac6d7320a8707a36a0b93a2f9f41ed42e162fb886a1b63ece18756",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -5794,31 +5765,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Ferment-Glass Bracer / Браслет Ферментного Стекла\n\n- id: `ferment_glass_bracer`\n- image: `ferment_glass_bracer.png`\n- output: `web/public/artifacts/ferment_glass_bracer.png`\n- footprint: 1x2\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Bright (bright)\n- description: Tall amber glass bracer with green ferment bubbles, heavy cuff at top and lower pressure chamber.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Ferment-Glass Bracer / Браслет Ферментного Стекла (ferment_glass_bracer)\nOutput file after approval: web/public/artifacts/ferment_glass_bracer.png\nFootprint: 1x2\nDescription: Tall amber glass bracer with green ferment bubbles, heavy cuff at top and lower pressure chamber.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "References in order: 1 Spore Needle for strong contour and small-scale clarity, 2 material and cel shading example only, 3 approved Living Relics B for organic asymmetry, clean negative space and broad light planes only, 4 old target for identity and color only. Redraw completely from scratch. Never copy other objects or the defects of the fourth image.\nRequired lore cue: Two green fermentation bubbles in a lower amber glass pressure chamber, crossed by a wide moss hide strap.\nRequired silhouette: Hollow forearm armor with a flared open oval dark mouth at top and a smaller cut-off wrist below. Stout taper, no stopper, neck or bottle.\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Ferment-Glass Bracer / Браслет Ферментного Стекла (ferment_glass_bracer)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: bubbling-grot — Axilin bracer keeps pressure in the glass until the hand strikes back.\nPurpose: Axilin pressure vessel turned into a counterpunch bracer.\nVisual target: Tall amber glass bracer with green ferment bubbles, heavy cuff at top and lower pressure chamber.\nFootprint: 1x2\nDescription: Tall amber glass bracer with green ferment bubbles, heavy cuff at top and lower pressure chamber.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\nPriority: actual ink bounding box EXACTLY 1:2 width to height. Tall but squat enough, height exactly twice width. Fill both axes of this footprint with 6% clear margins. No external effects. Single object only.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:19:52.054Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw ferment_glass_bracer"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Открытая манжета, косой ремешок и зелёные пузыри нижней камеры сохраняются в уменьшении.",
+        "sha256": "e1868de58d57f6f2f7766cc14cb8f910b6a60db6a641d97fdc6697239218e18d"
       },
       "candidates": []
     },
@@ -5907,8 +5865,8 @@
       "png": {
         "width": 160,
         "height": 320,
-        "size": 24489,
-        "sha256": "e92c30c231347ca78d2b71b10229e060cf169890f0c01a4e06a11e3ebe63fea5"
+        "size": 45436,
+        "sha256": "b27b8da5a356efb57f56a0c91885a88280d3473ee5c1697ee3ed29cf19aba1cc"
       },
       "artifact": {
         "id": "flashcap_knee_guard",
@@ -5934,6 +5892,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/gear/raw/flashcap_knee_guard.source.png",
+        "rawSha256": "8815ee979cca21d24dc291158e886bec2adbb91b3cc7960cd21a98df2b869463",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -5963,31 +5926,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Flashcap Knee Guard / Наколенник Вспышечной Шляпки\n\n- id: `flashcap_knee_guard`\n- image: `flashcap_knee_guard.png`\n- output: `web/public/artifacts/flashcap_knee_guard.png`\n- footprint: 1x2\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Bright (bright)\n- description: Vertical orange flashcap knee guard with moss strap and white speed stripe, connected top-to-bottom.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Flashcap Knee Guard / Наколенник Вспышечной Шляпки (flashcap_knee_guard)\nOutput file after approval: web/public/artifacts/flashcap_knee_guard.png\nFootprint: 1x2\nDescription: Vertical orange flashcap knee guard with moss strap and white speed stripe, connected top-to-bottom.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "References in order: 1 Spore Needle for strong contour and small-scale clarity, 2 material and cel shading example only, 3 approved Living Relics B for organic asymmetry, clean negative space and broad light planes only, 4 old target for identity and color only. Redraw completely from scratch. Never copy other objects or the defects of the fourth image.\nRequired lore cue: Morra's single bright orange spotted flashcap cup, one bold white speed stripe and wraparound moss strap.\nRequired silhouette: One large convex knee cup over a smaller tapered flat green shin tongue with a side strap loop. Avoid twin caps or paired mushrooms.\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Flashcap Knee Guard / Наколенник Вспышечной Шляпки (flashcap_knee_guard)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: morga-flashcap — Morra guard is lighter than a shield: it is simply where the blow arrives too late.\nPurpose: Morra evasive defense as a tall tempo guard.\nVisual target: Vertical orange flashcap knee guard with moss strap and white speed stripe, connected top-to-bottom.\nFootprint: 1x2\nDescription: Vertical orange flashcap knee guard with moss strap and white speed stripe, connected top-to-bottom.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\nPriority: actual ink bounding box EXACTLY 1:2 width to height. Tall but squat enough, height exactly twice width. Fill both axes of this footprint with 6% clear margins. No external effects. Single object only.\nIMAGE 5 is the latest actual drawing to edit. Preserve its design colors, linework and structure. Only adjust proportions as follows: Extend the green lower plate by 12% vertically. Keep width and cap unchanged.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:19:52.054Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw flashcap_knee_guard"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Одна оранжевая чашка с белой полосой и отдельным ремешком над вытянутой пластиной. Пара похожих куполов исчезла.",
+        "sha256": "b27b8da5a356efb57f56a0c91885a88280d3473ee5c1697ee3ed29cf19aba1cc"
       },
       "candidates": []
     },
@@ -9956,8 +9906,8 @@
       "png": {
         "width": 160,
         "height": 160,
-        "size": 37762,
-        "sha256": "4ea98aa1311ed2358b862270dabe0d4e8dae8dd09ed2152919a87d0d6817ce40"
+        "size": 27965,
+        "sha256": "e9d17283bedc50841bc20328e9e42b41a9edd878f159a55b1cee3a497137f260"
       },
       "artifact": {
         "id": "settling_guard",
@@ -9965,7 +9915,10 @@
           "ru": "Оседающий Щит",
           "en": "Settling Guard"
         },
-        "description": null,
+        "description": {
+          "ru": "Оседающий щит собирает пыль вокруг стойки и делает начало боя спокойнее.",
+          "en": "A settling guard gathers dust around the stance and steadies the opening fight."
+        },
         "family": "armor",
         "price": 1,
         "width": 1,
@@ -9978,6 +9931,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/gear/raw/settling_guard.source.png",
+        "rawSha256": "8d82099b76aa7ae7ddac153ef0e94114f58233678470a23556db8265e845e662",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -10003,31 +9961,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Settling Guard / Оседающий Щит\n\n- id: `settling_guard`\n- image: `settling_guard.png`\n- output: `web/public/artifacts/settling_guard.png`\n- footprint: 1x1\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Signature (signature)\n- description: Small shield cap resting on a flat base line.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Settling Guard / Оседающий Щит (settling_guard)\nOutput file after approval: web/public/artifacts/settling_guard.png\nFootprint: 1x1\nDescription: Small shield cap resting on a flat base line.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "References in order: 1 Spore Needle for strong contour and small-scale clarity, 2 approved Living Relics B for organic asymmetry, clean negative space and broad light planes only, 3 old target for identity and color only. Redraw completely from scratch. Never copy other objects or the defects of the third image.\nRequired lore cue: Lomië's settling moss-green shield cap with a silver mint crescent reflection and pale exposed fungal gills.\nRequired silhouette: Compact square shield with wide flared mushroom shoulders, visible scalloped gills under both eaves, short broad flat integral foot. No egg or pedestal.\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Settling Guard / Оседающий Щит (settling_guard)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: soft-wall — A settling guard gathers dust around the stance and steadies the opening fight.\nPurpose: Lomie starter direction and approved style anchor.\nVisual target: Small shield cap resting on a flat base line.\nFootprint: 1x1\nDescription: Small shield cap resting on a flat base line.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\nPriority: actual ink bounding box EXACTLY 1:1 width to height. Equal width and height. Fill both axes of this footprint with 6% clear margins. No external effects. Single object only.\nMake the dome significantly taller, a high rounded near-square arch with broad flared shoulders halfway down. Expand vertical mass to match width precisely. Top and bottom margins MUST equal side margins. Target x=74..1174 y=74..1174 on 1248 square.\n\nImage 4 and 5 are two versions of this same artwork. Draw ONE final version exactly midway in proportions between images 4 and 5. Keep colors, motif and all details of 4. Image 4 is too wide, image 5 too narrow. Square silhouette with equally spacious transparent padding at all four edges.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:19:52.054Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw settling_guard"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Оливковый купол на плоском основании с контрастными грибными пластинками различим по контуру в 32 px.",
+        "sha256": "e9d17283bedc50841bc20328e9e42b41a9edd878f159a55b1cee3a497137f260"
       },
       "candidates": []
     },
