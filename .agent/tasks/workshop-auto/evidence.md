@@ -45,3 +45,9 @@ Core 69e4d48 was checked in both consumers, Mushroom 551a3ae4 with this patch an
 - Final workshop rerun after metadata changes passed 17/17 with zero retries. The separate motion run covered six sizes. The screenshot and support admin suites passed 3/3 each. Mushroom production build passed.
 - Meat passed 129 unit and 16 browser tests, server and local configuration checks and production build. No changes were published to Meat.
 - AC6 remains qualified by the baseline Node CSS import failure. See problems.md. The temporary Node loader was used only for diagnosis. Browser tests and final production build ran without it.
+
+## Recipes hover regression
+
+On Chromium at 1280×800 the new test purchases a 2×1 stock item, opens Recipes with Enter and checks that the pointer is over the open dialog above board cell (4,3). On core 2614094, the suggested cell (2,0) lost preview-valid while the dialog was open. At 819de4c both suggested cells and the selected ID survived hover and Escape without a write. Auto then issued one placement save. Reload verified the vertical 1×2 item at (2,0) and unchanged neighbours.
+
+Run the Playwright command above with the filter 'hovering inside Recipes' for the isolated case. The combined run and package checks are summarized in raw/modal-checks.txt. Earlier AC6 CSS limitations still apply to the default unit command.

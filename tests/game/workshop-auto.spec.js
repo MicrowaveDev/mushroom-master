@@ -257,3 +257,29 @@ test('[Req 2-I/K] keyboard rotation overrides the old suggested anchor', async (
   expect((await current()).filter(mine)).toMatchObject([{ x: 2, y: 0, rotated: 3 }]);
   expect(saves).toHaveLength(3);
 });
+
+test('[Req 2-I/K, 4-G] hovering inside Recipes preserves the rotated stock preview', async ({ page, request }) => {
+  const { auto, cell, id, stock, saves, verify } = await purchase(page, request, 1280, 800);
+  const checkPreview = async () => {
+    for (const y of [0, 1]) await expect(cell(2, y)).toHaveClass(/preview-valid/);
+    await expect(stock).toHaveAttribute('data-backpack-row-id', id);
+    expect(saves).toHaveLength(0);
+  };
+  await checkPreview();
+  const book = page.getByTestId('prep-book');
+  await book.press('Enter');
+  await expect(page.locator('.prep-book[open]')).toBeVisible();
+  const point = await cell(4, 3).evaluate(node => {
+    const { x, y, width, height } = node.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
+  await page.mouse.move(point.x, point.y);
+  expect(await page.evaluate(({ x, y }) =>
+    !!document.elementFromPoint(x, y)?.closest('.prep-book[open]'), point)).toBe(true);
+  await checkPreview();
+  await page.keyboard.press('Escape');
+  await expect(book).toBeFocused();
+  await checkPreview();
+  await auto.click();
+  await verify();
+});

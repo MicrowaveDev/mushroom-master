@@ -1,0 +1,38 @@
+Windows acc46ce
+# pass 541
+# fail 0
+Combined 819de4c
+# pass 549
+# fail 0
+Mushroom before 2614094
+          - unexpected value "artifact-grid-cell cell artifact-grid-cell--interactive artifact-grid-cell--base-inv"
+  1 failed
+Mushroom after 819de4c
+  ✓   1 tests/game/home-field-workshop.spec.js:123:1 › [Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offer details (6.4s)
+  ✓   2 tests/game/home-field-workshop.spec.js:316:1 › [Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps (3.0s)
+  ✓   3 tests/game/home-field-workshop.spec.js:373:1 › [Req 4-E/F] H9 overflow in Storage preserves every instance and Ready (1.9s)
+  ✓   4 tests/game/home-field-workshop.spec.js:493:1 › [Req 4-J] expanded shop ignores missed drops and refunds only after a successful retry (4.8s)
+  ✓   5 tests/game/home-field-workshop.spec.js:559:1 › [Req 4-J] H9 touch sale cancels without loss, then refunds the item on drop (2.9s)
+  ✓   6 tests/game/home-field-workshop.spec.js:613:1 › [Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-place and sell (1.8s)
+  ✓   7 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 320 (963ms)
+  ✓   8 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 375 (909ms)
+  ✓   9 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 1280 (864ms)
+  ✓  10 tests/game/workshop-auto.spec.js:98:1 › [Req 2-A/I] inventory review covers both seeded variants of every fighter (512ms)
+  ✓  11 tests/game/workshop-auto.spec.js:132:1 › [Req 2-I/K] cancel, Move and tap rotated suggestion without writing the preview (962ms)
+  ✓  12 tests/game/workshop-auto.spec.js:145:1 › [Req 2-I/K] rejected stock drag retains Auto and same row (980ms)
+  ✓  13 tests/game/workshop-auto.spec.js:160:1 › [Req 2-I/K] explicit rotation keeps stock for keyboard context Auto (1.2s)
+  ✓  14 tests/game/workshop-auto.spec.js:172:1 › [Req 2-I/K] no space retains stock with zero writes and supports Escape (1.1s)
+  ✓  15 tests/game/workshop-auto.spec.js:202:1 › [Req 2-H/K] rollback, explicit retry and delayed double action (987ms)
+  ✓  16 tests/game/workshop-auto.spec.js:222:3 › [Req 2-H/K] stale Auto reconciles placed instance on 409 (791ms)
+  ✓  17 tests/game/workshop-auto.spec.js:222:3 › [Req 2-H/K] stale Auto reconciles sold instance on 409 (756ms)
+  ✓  18 tests/game/workshop-auto.spec.js:241:1 › [Req 2-I/K] keyboard rotation overrides the old suggested anchor (822ms)
+  ✓  19 tests/game/workshop-auto.spec.js:261:1 › [Req 2-I/K, 4-G] hovering inside Recipes preserves the rotated stock preview (945ms)
+  ✓  20 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 375 (867ms)
+  ✓  21 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 320 (902ms)
+  ✓  22 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 348 (755ms)
+  ✓  23 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 390 (972ms)
+  ✓  24 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 430 (907ms)
+  ✓  25 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 1280 (903ms)
+  25 passed (43.1s)
+Meat on 819de4c
+  16 passed (30.3s)
