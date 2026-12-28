@@ -21,6 +21,7 @@ for (const [width, height, lang] of [[348,620,'en'], [375,667,'ru'], [1280,800,'
     const css = selector => page.locator(selector);
     async function shot(name, description, ...controls) {
       console.log(width, name);
+      await expect(css('#entry-splash')).toHaveCount(0);
       await assertImagesLoaded(page);
       await page.evaluate(() => document.fonts.ready);
       await assertNoHorizontalOverflow(page);
@@ -78,6 +79,17 @@ for (const [width, height, lang] of [[348,620,'en'], [375,667,'ru'], [1280,800,'
     await page.reload();
     await waitForPrepReady(page);
     await expect(css('#tutorial-title-buy_first_item')).toHaveCount(0);
+    const refresh = css('[data-tutorial-anchor=shop-refresh]');
+    await expect(css('#tutorial-title-refresh_shop')).toBeVisible();
+    await shot('refresh','Next round refresh and workshop controls',refresh,id('hint-dismiss'),ready);
+    const button = await refresh.boundingBox();
+    const marker = await css('.guide-tail').boundingBox();
+    if (width > 860) {
+      expect(Math.abs(marker.y+marker.height/2-button.y-button.height/2)).toBeLessThan(2);
+      expect(Math.abs(marker.x+marker.width-button.x)).toBeLessThan(16);
+    } else {
+      expect(Math.abs(marker.x+marker.width/2-button.x-button.width/2)).toBeLessThan(2);
+    }
     await id('workshop-menu').tap();
     await id('workshop-abandon').tap();
     await css('.confirm-danger').tap();

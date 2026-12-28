@@ -1,5 +1,3 @@
-/* Anchor to the shop boundary without adding a grid row. During placement
-   the board is the target and the shop is unavailable. */
 .workshop .prep-shop-column { position:relative }
 .workshop .workshop-tutorial {
   --portrait:clamp(54px,17vw,80px);
@@ -14,12 +12,29 @@
 }
 
 @media (min-width:861px) {
-  .workshop .workshop-tutorial:not(.guide-placement) {
-    left:auto;
-    right:calc(100% + var(--rail) + 18px);
-    width:var(--board-column);
-  }
-  .workshop .guide-placement { left:6%; width:min(90%,460px) }
+  .workshop .workshop-tutorial {width:var(--board-column)}
+  .workshop:has(.artifact-container-empty) .workshop-tutorial.guide-shop {width:max(354px,var(--board-column))}
+}
+.workshop .workshop-tutorial.hero-right {padding:0 var(--portrait) 0 0}
+.workshop .guide-tail {
+  position:absolute;
+  width:12px;
+  height:20px;
+  background:#ffe5ad;
+  clip-path:polygon(0 0,100% 50%,0 100%);
+}
+.workshop [data-side=right] .guide-tail {right:-10px;top:calc(var(--tip) - 10px)}
+.workshop [data-side=left] .guide-tail {left:-10px;top:calc(var(--tip) - 10px);rotate:180deg}
+.workshop [data-side=up] .guide-tail {top:-14px;left:calc(var(--tip) - 6px);rotate:-90deg}
+.workshop [data-side=down] .guide-tail {bottom:-14px;left:calc(var(--tip) - 6px);rotate:90deg}
+/* Keep the pointer inside the highlighted edge when another row intervenes. */
+.workshop [data-side=down][data-detached] .guide-tail {
+  top:calc(var(--pointer-y) - 10px);
+  left:calc(var(--pointer-x) - 6px);
+}
+.workshop [data-side=right][data-detached] .guide-tail {
+  top:calc(var(--pointer-y) - 10px);
+  left:calc(var(--pointer-x) + 1px);
 }
 .workshop .workshop-tutorial .tutorial-popup {
   pointer-events:auto;
@@ -32,23 +47,32 @@
   border-radius:24px 24px 24px 6px;
   animation:none;
 }
-.workshop .guide-hero {
+.workshop .hero-right .tutorial-popup {border-radius:24px 24px 6px 24px}
+.workshop .workshop-tutorial {
+  --hero-x:calc(var(--portrait) * .55);
+  --hero-y:calc(100% - var(--portrait) * .76);
+}
+.workshop .hero-right {--hero-x:calc(100% - var(--portrait) * .55)}
+.workshop .workshop-tutorial[data-side=up] {--hero-y:calc(var(--portrait) * .76)}
+.workshop .workshop-tutorial:is([data-side=right],[data-side=left]) {
+  --hero-y:clamp(calc(var(--portrait) * .72),var(--tip),100% - var(--portrait) * .72);
+}
+.workshop .guide-hero,.workshop .guide-glow {
   position:absolute;
-  bottom:4px;
+  left:var(--hero-x);
+  top:var(--hero-y);
+  translate:-50% -50%;
+  pointer-events:none;
+}
+.workshop .guide-hero {
   width:calc(var(--portrait) * 1.4);
   max-width:none;
-  left:calc(var(--portrait) * -1.12);
   filter:drop-shadow(0 0 3px #ffd878);
 }
-/* Behind both the portrait and the opaque bubble, outside the live region. */
 .workshop .guide-glow {
-  position:absolute;
-  pointer-events:none;
   z-index:-1;
   width:calc(1.95 * var(--portrait));
   height:calc(2.12 * var(--portrait));
-  left:calc(-.38 * var(--portrait));
-  bottom:calc(-.26 * var(--portrait));
 }
 .workshop .guide-glow::before {
   content:"";
@@ -207,7 +231,6 @@
   .workshop .guide-placement .tutorial-popup-body {margin:2px 0 3px}
 }
 @media (prefers-reduced-motion:no-preference) {
-  .workshop .workshop-tutorial:not(.guide-still) :is(.tutorial-popup,.guide-glow) {animation:guide-enter 220ms ease-out}
   .workshop .workshop-tutorial:not(.guide-still) .guide-glow::before {
     animation:guide-shimmer 3.6s ease-in-out infinite;
   }
@@ -215,7 +238,6 @@
     animation:guide-rise 4.8s linear var(--phase) infinite;
   }
 }
-@keyframes guide-enter {from {opacity:0;transform:translateY(4px)}}
 @keyframes guide-shimmer {50% {opacity:.82}}
 @keyframes guide-rise {
   from {opacity:0;transform:translateY(calc(.23 * var(--portrait)))}
@@ -235,8 +257,30 @@
 @keyframes guide-offer {
   50% {box-shadow:inset 0 0 0 2px #fff3bc,inset 0 0 28px #ffbd5b77,0 0 9px #ffcf7566}
 }
-@media (min-width:861px) {
-  .workshop:has(.artifact-container-empty) .workshop-tutorial.guide-shop {
-    right:100%;
+
+/* HUD values live in a sticky stacking context above the workspace. */
+.workshop [data-guide-hud] {
+  position:relative;
+  outline:2px solid #edc57d;
+  outline-offset:2px;
+  border-radius:6px;
+}
+.workshop [data-guide-hud]::after {
+  content:"";
+  position:absolute;
+  right:calc(100% + 6px);
+  top:calc(50% - 8px);
+  width:10px;
+  height:16px;
+  clip-path:polygon(0 0,100% 50%,0 100%);
+  background:#ffe5ad;
+}
+.workshop [data-hide-tail] .guide-tail {display:none}
+@media (max-width:860px) {
+  .workshop.show-offers .guide-shop ~ .artifact-shop .artifact-shop-items {
+    max-height:var(--guide-list-height);
+    grid-auto-rows:max-content;
+    overflow:auto;
   }
+  .workshop.show-offers .guide-shop ~ .artifact-shop .shop-item {scroll-margin-block:0}
 }

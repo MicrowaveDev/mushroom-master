@@ -1,3 +1,4 @@
+import { positionWorkshopCue } from './workshopCue.js';
 import { shopHints } from './shopHints.js';
 import { pose } from '../../home-field/FirstPick.js';
 import { firstRunCopy } from '../../firstRunCopy.js';
@@ -85,15 +86,18 @@ export const WorkshopTutorial = {
     this.resize.observe(workshop.querySelector('.artifact-inventory-footer'));
     this.resize.observe(workshop.querySelector('.workshop-actions'));
     this.resize.observe(this.$refs.hint.closest('.prep-shop-column'));
-    window.addEventListener('scroll', this.updateCue, { passive: true, capture: true });
-    window.addEventListener('resize', this.updateCue);
+    window.addEventListener('scroll', this.snapCue, { passive: true, capture: true });
+    window.addEventListener('resize', this.snapCue);
     this.reveal();
   },
   beforeUnmount() {
+    this.stopMotion();
+    this.hud?.removeAttribute('data-guide-hud');
+    this.$el.closest('.prep-shop-column')?.style.removeProperty('--guide-list-height');
     this.setTarget(null);
     this.resize.disconnect();
-    window.removeEventListener('scroll', this.updateCue, true);
-    window.removeEventListener('resize', this.updateCue);
+    window.removeEventListener('scroll', this.snapCue, true);
+    window.removeEventListener('resize', this.snapCue);
     document.removeEventListener('keydown', this.escape);
   },
   watch: {
@@ -103,9 +107,15 @@ export const WorkshopTutorial = {
   methods: {
     pose,
     goal() {
-      const shop = this.$refs.hint?.closest('.workshop');
-      if (this.selected) return shop?.querySelector('.artifact-inventory-grid');
-      return this.target;
+      const shop = this.$refs.hint.closest('.workshop');
+      if (this.selected) return shop.querySelector('.artifact-inventory-grid');
+      if (this.shopStep) return this.target;
+      if (this.step.id === 'automatic_artifacts') {
+        return [...shop.querySelectorAll('.artifact-inventory-grid [data-artifact-row-id]')].at(-1)
+          || shop.querySelector('.artifact-inventory-grid');
+      }
+      return shop.querySelector(this.step.anchorSelector) ||
+        (this.step.anchorFallbackSelector && shop.querySelector(this.step.anchorFallbackSelector));
     },
     setTarget(target) {
       this.offerName = target?.querySelector('.shop-item-name')?.textContent || '';
@@ -122,40 +132,48 @@ export const WorkshopTutorial = {
         target.setAttribute('data-guide-target', '');
       }
     },
+    stopMotion() {
+      this.motion?.cancel();
+      this.pointerMotion?.cancel();
+    },
+    snapCue() {
+      this.stopMotion();
+      this.updateCue();
+    },
     updateCue() {
-      const hint = this.$refs.hint;
-      if (!hint) return;
-      const shop = hint.closest('.workshop');
-      const grid = shop.querySelector('.artifact-inventory-grid').getBoundingClientRect();
-      const actions = shop.querySelector('.workshop-actions').getBoundingClientRect();
-      const column = hint.closest('.prep-shop-column');
-      const origin = column.getBoundingClientRect().top + column.clientTop;
-      // Bonus rows and safe areas change independently of the board. Measure
-      // the actual edges without changing the layout of any drop target.
-      const desktop = matchMedia('(min-width: 861px)').matches;
-      const height = hint.offsetHeight;
-      let top = grid.bottom - height - 4;
+      if (!this.$refs.hint) return;
       const goal = this.goal();
-      const rect = goal?.getBoundingClientRect();
-      if (this.shopStep && rect) {
-        top = desktop ? Math.max(grid.top - 4, Math.min(rect.top + (rect.height - height) / 2, actions.top - height - 8))
-          : origin - height - 6;
-      } else if (this.selected) {
-        top = desktop ? grid.top + (grid.height - height) / 2
-          : Math.max(grid.bottom + 5, Math.min(origin + 8, actions.top - height - 8));
+      this.$el.style.visibility = goal ? '' : 'hidden';
+      const hud = goal?.closest('.prep-topbar') ? goal : null;
+      if (this.hud !== hud) {
+        this.hud?.removeAttribute('data-guide-hud');
+        hud?.setAttribute('data-guide-hud', '');
+        this.hud = hud;
       }
-      this.$el.style.top = (top - origin) + 'px';
-      // Desktop lists and narrow grids can scroll independently of the page.
-      if (this.shopStep && rect && goal.matches('.shop-item') && desktop) {
-        const list = column.querySelector(this.expanded ? '.artifact-shop-items' : '.artifact-shop');
-        const bounds = list.getBoundingClientRect();
-        const header = column.querySelector('.artifact-shop-header').getBoundingClientRect();
-        this.direction = rect.top < Math.max(bounds.top, header.bottom) - 1 ? 'up'
-          : rect.bottom > bounds.bottom + 1 ? 'down' : '';
-      } else if (!rect || document.documentElement.scrollHeight <= window.innerHeight) this.direction = '';
-      else if (rect.bottom > actions.top) this.direction = 'down';
-      else if (rect.top < shop.querySelector('.prep-topbar').getBoundingClientRect().bottom) this.direction = 'up';
-      else this.direction = '';
+      if (!goal) return;
+      const previous = this.position;
+      const next = positionWorkshopCue(this.$el, goal, this.step.id, this.selected);
+      this.direction = next.direction;
+      this.position = { ...next, goal, step: this.step.id, expanded: this.expanded };
+      // Only animate intentional changes. Scroll and resize must track the DOM
+      // exactly, even if they interrupt an unfinished move.
+      if (previous?.goal === goal && previous.step === this.step.id && previous.expanded === this.expanded) return;
+      this.stopMotion();
+      if (this.reducedMotion || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      const dx = previous ? previous.left - next.left : 0;
+      const dy = previous ? previous.top - next.top : 5;
+      const timing = { duration: 180, easing: 'ease-out' };
+      if (previous?.detached && next.detached) {
+        const x = previous.pointerX - next.pointerX;
+        const y = previous.pointerY - next.pointerY;
+        this.pointerMotion = this.$refs.tail.animate([
+          { translate: x + 'px ' + y + 'px' }, { translate: '0 0' }
+        ], timing);
+      }
+      this.motion = this.$el.animate([
+        { translate: dx + 'px ' + dy + 'px', opacity: previous ? .5 : 0 },
+        { translate: '0 0', opacity: 1 }
+      ], timing);
     },
     scrollToGoal() {
       const goal = this.goal();
@@ -178,7 +196,6 @@ export const WorkshopTutorial = {
         const target = this.shopStep && !this.busy
           ? column.querySelector(this.step.anchorSelector + ':not(:disabled):not([aria-disabled="true"])') : null;
         this.setTarget(target);
-        this.$el.style.visibility = this.shopStep && !target ? 'hidden' : '';
         this.updateCue();
         // Keep the board stationary. Only scroll if the next action is offscreen.
         if (this.direction && target) target.scrollIntoView({ block: 'nearest' });
@@ -189,11 +206,12 @@ export const WorkshopTutorial = {
     <div class="workshop-tutorial tutorial-popup--inline" :class="{
         'guide-shop': shopStep, 'guide-placement': selected,
         'guide-still': reducedMotion }" data-testid="tutorial-popup" data-backpack-context-action>
+      <span ref="tail" class="guide-tail" aria-hidden="true"></span>
       <span v-if="hero" class="guide-glow" aria-hidden="true">
         <span v-for="n in 9" :key="n" class="guide-spore"></span>
       </span>
+      <img v-if="hero" class="guide-hero" :src="pose(hero.id)" alt="">
       <section ref="hint" class="tutorial-popup" aria-live="polite" :aria-labelledby="'tutorial-title-' + step.id">
-        <img v-if="hero" class="guide-hero" :src="pose(hero.id)" alt="">
         <div class="guide-heading">
           <span>{{ hero?.name[lang] || hero?.name.en }}
             <span v-if="item" class="placement-item"> · <strong>{{ item.name }}</strong></span>

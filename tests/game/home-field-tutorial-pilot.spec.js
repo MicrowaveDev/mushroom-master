@@ -169,6 +169,7 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
           await expect(place).toBeVisible();
           await expect(tip).toContainText(/запасе|Stock/);
           await expect(tip).toContainText(/Переместить|Move/);
+          await expect(page.locator('#entry-splash')).toHaveCount(0);
           await shot('restored');
           await item.tap();
           await id('backpack-move').press('Enter');
@@ -262,6 +263,7 @@ for (const [hero, width, height, lang] of [
       await expect(tip.locator('.guide-heading')).toContainText(name);
       await expect(tip.locator('.guide-hero')).toHaveAttribute('src',new RegExp(hero+'[-.]'));
       await expect(tip.locator('.tutorial-popup')).toHaveCSS('animation-name','none');
+      expect(await tip.evaluate(el=>el.getAnimations().length)).toBe(0);
       await reachable(tip.locator('.hint-options'));
       await reachable(tip.getByTestId('hint-dismiss'));
       await reachable(tip.locator('.tutorial-popup-actions button').last());
@@ -278,11 +280,19 @@ for (const [hero, width, height, lang] of [
         const card = await target.boundingBox();
         if (width <= 860) expect(box.y+box.height).toBeLessThan((await page.locator('.artifact-shop-header').boundingBox()).y);
         else expect(box.x+box.width).toBeLessThan(card.x);
-      } else if (step !== 'place_artifact') expect(box.y+box.height).toBeLessThanOrEqual(before.y+before.height);
-      else if (width <= 860) {
+      } else if (step === 'automatic_artifacts') {
+        const placed = await grid.locator('[data-artifact-row-id]').last().boundingBox();
+        expect(box.y+box.height).toBeLessThanOrEqual(before.y+before.height);
+        expect(box.y).toBeGreaterThanOrEqual(placed.y+placed.height);
+      } else if (width <= 860) {
         const stats = await page.locator('.artifact-inventory-footer').boundingBox();
         expect(box.y).toBeGreaterThanOrEqual(stats.y+stats.height);
-      } else expect(box.x).toBeGreaterThanOrEqual(before.x+before.width);
+      } else {
+        expect(box.x-before.x-before.width).toBeCloseTo(14,0);
+        const tail = await tip.locator('.guide-tail').boundingBox();
+        expect(tail.x).toBeGreaterThanOrEqual(before.x+before.width);
+        expect(tail.x).toBeLessThan(box.x);
+      }
       await captureScreenshot(page,folder,hero+'-'+width+'-'+step+'.png',{fullPage:false,preserveScroll:true,description:hero+' '+step});
     };
     await shot('buy_first_item');

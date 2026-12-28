@@ -1131,19 +1131,26 @@ Home menu actions use FieldWindow on the current route. The separate routes
 above preserve existing links. Round rewards open inside the Arena.
 
 The workshop guide uses the run fighter’s name and first-pick illustration in
-the selected language. Shop hints sit above the shop on phones and beside
-the target row on desktop. They may cover empty stock slots. Check the
-named offer, price, refresh, list toggle and Fight remain reachable in grid
-and list views. Switching offers, scrolling and resizing keep the highlight
-and accessible description on the same target. Two gold pulses settle into
-a static outline. Either reduced-motion preference skips the pulses.
+the selected language. Follow the pointer to the named offer. On desktop
+the hero stands between the bubble and the target. Expect 12–16 px
+between the group and the card when space permits, including when a sold slot
+lies between the board and that card. Empty stock slots may also be covered.
+If another offer or the mobile shop header intervenes, check the marker at
+the target edge. The price, other offers, refresh, list toggle and Fight
+stay usable. On a short phone, switch to the list with the last offer marked.
+The list scrolls to it while Close stays below the HUD. Scroll away and use
+the arrow to return focus to the offer. Changing offers or views moves the
+guide briefly. Scrolling and resizing track the target immediately. Two gold
+pulses settle into a static outline. Either reduced-motion preference skips
+the pulses and movement.
 When no qualifying offer remains, defer the hint without marking it read
-or blocking other steps. Placement takes priority. After placement the
-guide returns to the lower board above the bonuses. Tapping the bubble
-must never activate an item underneath it.
-During placement the guide moves over the inactive shop on desktop or above
-the action row on phones. Check both the free cells and Auto. Neither the
-grid nor the offers should move when the hint changes or disappears.
+or blocking other steps. Placement takes priority. The guide points to stock
+on recovery, to the grid during placement and to equipment after placement.
+Check free cells, Auto, and the next purchase. The guide may use the inactive
+shop during placement. Tapping the bubble must never activate an item below
+it. Neither the grid nor the offers should move when the hint changes.
+Coin and life hints mark the corresponding value in the HUD. In the next
+round the refresh hint marks the refresh button. Check both Close and Fight.
 Dragging hides the guide until drop or cancellation. Hints opens a separate
 menu. Close dismisses one step, Skip disables training and the replay setting
 can restart it. Reduced motion disables the entrance animation. Check the

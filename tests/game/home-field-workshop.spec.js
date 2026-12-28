@@ -785,6 +785,16 @@ async function desktopLayout(page) {
       for (const other of elements.slice(i+1)) {
         // The shop guide may extend over decorative empty slots.
         if (emptyStock && other.matches('.guide-shop')) continue;
+        if (el.matches('.artifact-container-zone') && other.matches('.guide-placement')) {
+          // The hero can stand in unused rail space below the purchase.
+          const guide = rect(other);
+          for (const control of el.querySelectorAll('.container-item,button')) {
+            const slot = rect(control);
+            if (slot.width && slot.left < guide.right && guide.left < slot.right &&
+                slot.top < guide.bottom && guide.top < slot.bottom) problems.push(control.className);
+          }
+          continue;
+        }
         if (el.matches('.artifact-inventory-grid') && other.matches('.workshop-tutorial:not(.guide-placement)')) continue;
         const q = rect(other);
         if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom)
@@ -975,11 +985,18 @@ test('[Req 4-E/G] shop guide follows the affordable offer through list, refresh 
       '[data-tutorial-anchor=shop-refresh]','.prep-ready-btn','.guide-dismiss']) await reachable(page,selector);
     const box = await tip.boundingBox();
     const card = await target.boundingBox();
+    const tail = await tip.locator('.guide-tail').boundingBox();
+    const hero = await tip.locator('.guide-hero').boundingBox();
     if (page.viewportSize().width > 860) {
+      expect(hero.x).toBeGreaterThan((await tip.locator('.tutorial-popup').boundingBox()).x);
+      expect(Math.abs(tail.y+tail.height/2-card.y-card.height/2)).toBeLessThan(2);
+      if (id === 'birchbark_hook') expect(card.x-box.x-box.width).toBeCloseTo(14,0);
       expect(box.x+box.width).toBeLessThan(card.x);
       expect(box.y).toBeGreaterThanOrEqual((await page.locator('.artifact-inventory-grid').boundingBox()).y-5);
       expect(Math.abs(box.y+box.height/2-card.y-card.height/2)).toBeLessThan(50);
     } else {
+      expect(Math.abs(tail.x+tail.width/2-card.x-card.width/2)).toBeLessThan(2);
+      expect((await page.locator('.artifact-shop-header').boundingBox()).y-box.y-box.height).toBeLessThanOrEqual(16);
       expect(box.y+box.height).toBeLessThan((await refresh.boundingBox()).y);
     }
   }
@@ -989,7 +1006,13 @@ test('[Req 4-E/G] shop guide follows the affordable offer through list, refresh 
   await page.getByTestId('hint-dismiss').click();
   await check('birchbark_hook','guide-desktop');
   await expect(target).toHaveCSS('animation-iteration-count','2');
-  await page.locator('.offer-toggle').click();
+  await Promise.all([
+    page.waitForFunction(() => document.querySelector('.workshop-tutorial')?.getAnimations().some(animation => {
+      const frames = animation.effect.getKeyframes();
+      return frames[0].translate && frames[0].translate !== frames.at(-1).translate;
+    }), null, {timeout:3000}),
+    page.locator('.offer-toggle').click()
+  ]);
   await check('birchbark_hook','guide-desktop-list');
   await page.setViewportSize({width:861,height:650});
   const list = page.locator('.artifact-shop-items');
@@ -1043,10 +1066,84 @@ test('[Req 4-E] second shop row clears actions after placement with wrapped bonu
   await open();
   await page.locator('.shop-item[data-artifact-id=spore_needle]').click();
   await page.getByTestId('workshop-auto').click();
-  for (const [width,height] of [[320,568],[375,667]]) {
+  await expect(page.locator('#tutorial-title-automatic_artifacts')).toBeVisible();
+  await page.getByTestId('hint-dismiss').click();
+  await expect(page.locator('#tutorial-title-bags_add_space')).toBeVisible();
+  const tip = page.getByTestId('tutorial-popup');
+  const bag = page.locator('[data-guide-target]');
+  await expect(bag).toHaveAttribute('data-artifact-id','birchbark_hook');
+  for (const [width,height] of [[320,568],[375,667],[861,768],[1280,800]]) {
     await page.setViewportSize({width,height});
+    await page.mouse.move(1,1);
+    await shot(page,'bag-'+width);
     await expect(page.locator('.shop-item')).toHaveCount(4);
+    await reachable(page,'[data-guide-target]');
+    const card = await bag.boundingBox();
+    const group = await tip.boundingBox();
+    const tail = await tip.locator('.guide-tail').boundingBox();
+    if (width > 860) {
+      expect(card.x-group.x-group.width).toBeCloseTo(14,0);
+      expect(Math.abs(tail.y+tail.height/2-card.y-card.height/2)).toBeLessThan(2);
+      continue;
+    }
+    expect(Math.abs(tail.x+tail.width/2-card.x-card.width/2)).toBeLessThan(2);
+    expect(group.y+group.height).toBeLessThan((await page.locator('.artifact-shop-header').boundingBox()).y);
     const last = await page.locator('.shop-item').last().boundingBox();
     expect(last.y + last.height).toBeLessThanOrEqual((await page.locator('.workshop-actions').boundingBox()).y);
+  }
+});
+
+test('[Req 4-E/G] last bag stays marked past other offers, then coins guide the second purchase', async ({page,request}) => {
+  const {open} = await setup(page,request,
+    ['spore_needle','root_shell','sporeblade','burning_cap','birchbark_hook'], {
+      tutorialEnabled:true,
+      beforeStart:async call => {
+        await call('/api/active-character','PUT',{mushroomId:'dalamar'});
+        await call('/api/settings','POST',{lang:'ru'});
+      }
+    });
+  await page.addInitScript(()=>localStorage.setItem('mushroomPreferredLang','ru'));
+  await page.setViewportSize({width:1280,height:800});
+  await open();
+  const buy = async id => {
+    await page.locator('.shop-item[data-artifact-id='+id+']').click();
+    await page.getByTestId('workshop-auto').click();
+  };
+  await buy('spore_needle');
+  await expect(page.locator('#tutorial-title-automatic_artifacts')).toBeVisible();
+  await page.getByTestId('hint-dismiss').click();
+  const bag = page.locator('[data-guide-target]');
+  await expect(bag).toHaveAttribute('data-artifact-id','birchbark_hook');
+  for (const [width,height,list] of [[1280,800,false],[320,568,false],[320,568,true]]) {
+    await page.setViewportSize({width,height});
+    if (list) await page.locator('.offer-toggle').click();
+    await page.mouse.move(1,1);
+    await shot(page,'last-bag-'+width+(list?'-list':''));
+    await reachable(page,'.guide-dismiss');
+    await reachable(page,'.offer-toggle');
+    await reachable(page,'[data-guide-target]');
+    const card = await bag.boundingBox();
+    const tail = await page.locator('.guide-tail').boundingBox();
+    const tx = tail.x + tail.width/2;
+    const ty = tail.y + tail.height/2;
+    expect(Math.abs(tx - (width > 860 ? card.x : card.x+card.width/2))).toBeLessThan(12);
+    expect(Math.abs(ty - (width > 860 ? card.y+card.height/2 : card.y))).toBeLessThan(12);
+  }
+  await page.locator('.artifact-shop-items').evaluate(list => { list.scrollTop = 0; });
+  await page.getByTestId('tutorial-scroll').click();
+  await expect(bag).toBeFocused();
+  await reachable(page,'.guide-dismiss');
+  await reachable(page,'[data-guide-target]');
+  await page.locator('.offer-toggle').click();
+  await page.getByTestId('hint-dismiss').click();
+  await buy('root_shell');
+  await expect(page.locator('#tutorial-title-coin_balance')).toBeVisible();
+  for (const [width,height] of [[320,568],[1280,800]]) {
+    await page.setViewportSize({width,height});
+    await shot(page,'coins-'+width);
+    await reachable(page,'.guide-dismiss');
+    await expect(page.locator('[data-guide-hud]')).toHaveAttribute('data-tutorial-anchor','run-coins');
+    const bar = await page.locator('.prep-topbar').boundingBox();
+    expect((await page.getByTestId('tutorial-popup').boundingBox()).y).toBeGreaterThanOrEqual(bar.y+bar.height);
   }
 });
