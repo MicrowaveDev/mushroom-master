@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T20:15:55.673Z",
+  "generatedAt": "2026-12-28T20:17:41.183Z",
   "status": "approved-production-baseline",
   "policy": {
     "runtimeUsesApprovedOnly": true,
@@ -8,7 +8,7 @@
     "productionImageLocation": "web/public/artifacts/"
   },
   "artifactCount": 131,
-  "metadataHash": "4ad27b90f3eebea5a199490384eebd6f86d26bdc1e70bce9b83e62a77de49951",
+  "metadataHash": "889af9388b0d8615af34e704ca0d9e5dcf9f4882a8b7151280f950e01a63d055",
   "artifacts": [
     {
       "id": "spore_needle",
@@ -4963,8 +4963,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 43323,
-        "sha256": "50b5a99792e1fe62d4b88efdb75ec47a565edb53e8a041d00d0b78902dfa3ce7"
+        "size": 44591,
+        "sha256": "e8557da190074e4f2ff42f21bcffe26231a5ee4984f753287e52982085b50040"
       },
       "artifact": {
         "id": "heartwood_splinter_bow",
@@ -4991,8 +4991,8 @@
         "slotCount": null
       },
       "source": {
-        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/heartwood_splinter_bow.source.png",
-        "rawSha256": "8cee99726d53badc3b32ffeac9af4cabe13daf72256389ab4a5b253ded3f278f",
+        "raw": ".agent/artifact-image-workspace/raw/clasp-9d01c8df/extras/raw/heartwood_splinter_bow.source.png",
+        "rawSha256": "d9f18f20e4bc6f6dddb8a191762f07d9d10a556c30fe8f78657d81a18dd5b641",
         "fit": true
       },
       "visualClassification": {
@@ -5021,18 +5021,18 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "Use a 3:2 landscape canvas. The silhouette itself must be exactly twice as wide as high. In a 1536 by 1024 canvas draw it from x=96 to 1440 and y=176 to 848. SHORT and very TALL chunky design. High central spear bud and deep drawn green bow string. DEEP crescent with strongly upturned ends. Emphasize black wood.\nRedraw one new inventory object. Deeply recurved horizontal bow, bulky charcoal heartwood limbs with broad russet lit faces and rich red-orange amber arrowbud rising from the middle. Tips high at both sides. A very thick bright pale lime resin string pulled down into a deep V below, open air between limbs and string. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Heartwood Splinter Bow / Лук из Сердцевинной Щепы (heartwood_splinter_bow)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: ygg-mycel-heartwood — Black Ygg-Mycel heartwood bends into a bow that braces the hand as it strikes.\nPurpose: Ygg-Mycel heartwood as a balanced strike piece that helps attackers survive.\nVisual target: One broad horizontal black heartwood bow with green resin string and one amber arrowbud, chunky across both cells; avoid small bark knots and tiny end decorations.\nFootprint: 2x1\nDescription: Horizontal black heartwood bow with green resin string and one amber arrowbud, chunky across both cells.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
+      "prompt": "Wide horizontal 2:1 icon. Correct reference 3 heartwood bow. Keep the exact shape and orientation of the dark reddish brown chunky wooden body ACROSS THE TOP HALF, orange amber leaf bud pointing UP at top center from the grip. Make the two thick curved wooden limbs bend DOWN at either end toward the bottom corners into green attachment notches, as thick as the original. BOTTOM EDGE OF IMAGE is a bright lime-green perfectly straight horizontal string spanning between these two low notches, exactly level, taut, no sag or V shape. NOTHING below this string. Wide transparent air gap above string below wooden grip. No arrow or downward spike. Overall bow half as tall as wide, fills both dimensions, generous thick limbs. Reference 2 warm amber palette only. Reference 1 for dark outline, contrast and readability at 32 px. Rounded illustrated cel shading matching original. Single complete isolated inventory object with clear transparent margins, transparent RGBA PNG. No text, background, outer glow or shadow.",
       "validation": {
         "status": "passed",
-        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "checkedAt": "2026-12-28T20:17:41.183Z",
         "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw heartwood_splinter_bow"
       },
       "review": {
-        "reviewer": "item_art_critique",
+        "reviewer": "construction_audit",
         "decidedAt": "2026-12-28",
         "decision": "approved",
-        "note": "Глубокая зелёная тетива отделена от тёмной древесины, центральная почка различима и в магазине, и на двух клетках.",
-        "sha256": "50b5a99792e1fe62d4b88efdb75ec47a565edb53e8a041d00d0b78902dfa3ce7"
+        "note": "Принят e8557da190074e4f2ff42f21bcffe26231a5ee4984f753287e52982085b50040. В clasp-9d01c8df/extras/heartwood_splinter_bow.blind.png на 32/38/48/64 px прямая зелёная тетива снизу идёт между обмотками двух загнутых плеч. В просвете над ней x=48–270 y=105–134 альфа 0–1 из 255, видимого фона нет, с y=136 идёт непрерывный край. В clasp-9d01c8df/bow/extras/{shop,bag,arena,chronicle,backpack}-320.png виден фон за тетивой, в рюкзаке просматривается стык ячеек. На 32 px при затемнении струна тонкая, силуэт сохраняется. Проверены card-1280.png, extras/raw/inputs.txt и журнал вписывания.",
+        "sha256": "e8557da190074e4f2ff42f21bcffe26231a5ee4984f753287e52982085b50040"
       },
       "candidates": []
     },
@@ -8250,8 +8250,8 @@
       "png": {
         "width": 160,
         "height": 160,
-        "size": 51086,
-        "sha256": "51f22eef433ae879d1f28a8480fa40dad8bf8c94296053aafa477abb49da5b5e"
+        "size": 35494,
+        "sha256": "b1a3121837b30d9a3bf7edbbd5750196c3184281f51a467dd068abaf064d788b"
       },
       "artifact": {
         "id": "lomie_portal_dust_vial",
@@ -8259,7 +8259,10 @@
           "ru": "Склянка Портальной Пыли Ломиэ",
           "en": "Lomie's Portal Dust Vial"
         },
-        "description": null,
+        "description": {
+          "ru": "Склянка портальной пыли Ломиэ делает расстояние ненадежным для чужого удара.",
+          "en": "Lomie vial of portal dust makes distance unreliable for an enemy strike."
+        },
         "family": "stun",
         "price": 1,
         "width": 1,
@@ -8276,6 +8279,11 @@
           "requiredLevel": 8
         },
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/clasp-9d01c8df/extras/raw/lomie_portal_dust_vial.source.png",
+        "rawSha256": "03aa5d4dddc71cc7d4b9875a2121e8461efdf740c40b07524ce634ac6e4a8e91",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -8303,31 +8311,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Lomie's Portal Dust Vial / Склянка Портальной Пыли Ломиэ\n\n- id: `lomie_portal_dust_vial`\n- image: `lomie_portal_dust_vial.png`\n- output: `web/public/artifacts/lomie_portal_dust_vial.png`\n- footprint: 1x1\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Signature (signature)\n- description: Tiny vial of violet-green portal dust, white star-spores escaping through a cork, broad glass body.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Lomie's Portal Dust Vial / Склянка Портальной Пыли Ломиэ (lomie_portal_dust_vial)\nOutput file after approval: web/public/artifacts/lomie_portal_dust_vial.png\nFootprint: 1x1\nDescription: Tiny vial of violet-green portal dust, white star-spores escaping through a cork, broad glass body.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Square icon. Edit reference 3 Lomie portal dust vial. Preserve its EXTRA WIDE flattened round violet and green glass body with mossy silver thorn shoulders and star collar. Overall object including stopper and wisp must be AS WIDE AS TALL, a squat flask like reference 2. Huge broad shoulders almost touch left and right sides. Keep the low short cork. Replace the diagonal stream over glass with a VERY SHORT luminous white wisp carrying two small white stars emerging directly UP out of a dark visible oval hole on the TOP surface of the cork, behind its front lip. Wisp takes only top 12 percent of image height. No stream across glass or through side walls. Violet-green swirling portal dust with a few bright stars contained inside, no stray particles. Signature stun item. Reference 2 for flask proportions. Reference 1 for dark outline, contrast and readability at 32 px. Rounded illustrated cel shading matching original. Single complete isolated inventory object with clear transparent margins, transparent RGBA PNG. No text, background, outer glow or shadow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T20:17:41.183Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw lomie_portal_dust_vial"
       },
       "review": {
+        "reviewer": "construction_audit",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Принята b1a3121837b30d9a3bf7edbbd5750196c3184281f51a467dd068abaf064d788b. В clasp-9d01c8df/extras/lomie_portal_dust_vial.blind.png на 32/38/48/64 px короткий светлый след расположен строго над пробкой, оба плечика колбы целые. В clasp-9d01c8df/vial/extras/card-1280.png виден выход из центра пробки за передним краем. В {shop,bag,arena,chronicle,backpack}-320.png в той же папке узнаётся фиолетово-зелёная спираль под горлышком, в миниатюре звёзды сливаются в один светлый завиток, отверстие по отдельности не различимо. Проверены extras/raw/inputs.txt и журнал вписывания.",
+        "sha256": "b1a3121837b30d9a3bf7edbbd5750196c3184281f51a467dd068abaf064d788b"
       },
       "candidates": []
     },
