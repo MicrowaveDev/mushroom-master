@@ -7,10 +7,9 @@ async function inspect(page, name, description) {
   await assertImagesLoaded(page);
   const details = page.getByTestId('round-details');
   const expanded = await details.getAttribute('aria-expanded') === 'true';
-  await expect.poll(() => details.evaluate(el =>
-    new DOMMatrix(getComputedStyle(el, '::after').transform).a
-  )).toBeCloseTo(expanded ? -Math.SQRT1_2 : Math.SQRT1_2);
-  const buttons = page.getByRole('dialog').getByRole('button');
+  await expect(details).toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(details.locator('img')).toHaveAttribute('src', /battle-scroll|data:image/);
+  const buttons = page.locator(expanded ? '.round-summary' : '.round-sheet').getByRole('button');
   for (const button of await buttons.all()) await expect(button).toBeInViewport({ ratio: 1 });
   if (process.env.ROUND_MOTION_OUTPUT) {
     await captureScreenshot(page, process.env.ROUND_MOTION_OUTPUT, name + '.png', { fullPage: false, description });
@@ -72,9 +71,10 @@ for (const [width, height, lang, reducedMotion] of [
         await expect(details).toBeFocused();
         await page.keyboard.press('Enter');
         await expect(details).toHaveAttribute('aria-expanded', 'true');
-        await expect(rank).toBeHidden();
-        await inspect(page, lang + '-summary', 'Battle comparison replaces rewards during the first round');
-        await details.click();
+        await expect(page.locator('.round-summary')).toBeVisible();
+        await inspect(page, lang + '-summary', 'Battle comparison overlays rewards during the first round');
+        await page.locator('.round-summary .primary').click();
+        await expect(details).toBeFocused();
         await finalValues(values);
         await inspect(page, lang + '-rewards', 'Final medals and level after leaving comparison');
         await page.keyboard.press('Escape');

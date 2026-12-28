@@ -409,8 +409,9 @@ html.reduced-motion :is(.recap,.recap *)::after {
 }
 
 .round-sheet .reward-values {
-  padding: 0 0 6px;
-  height: calc(var(--medal) + 52px);
+  position: relative;
+  align-items: end;
+  padding: 40px 0 6px;
 }
 .round-sheet .reward-values > div {
   grid-template-columns: minmax(0,1fr);
@@ -428,7 +429,29 @@ html.reduced-motion :is(.recap,.recap *)::after {
   background: var(--silk);
   box-shadow: 0 3px 4px #140c1faa;
 }
-.round-sheet .reward-values b { grid-row: 2; font-size: 22px; }
+.round-sheet .reward-values b { grid-row: 2; font-size: 26px; }
+.round-sheet .reward-values .round-xp img {
+  width: calc(var(--medal) * 1.26);
+  height: calc(var(--medal) * 1.26);
+}
+.round-sheet .reward-values .round-xp b:not(.stat--neg) { color: var(--honey); }
+.round-spores {
+  position: absolute;
+  left: 50%;
+  top: calc(40px + var(--medal) * .8);
+  pointer-events: none;
+  z-index: 1;
+}
+.reward-values.paired .round-spores { left: 75%; }
+.round-spores i {
+  position: absolute;
+  opacity: 0;
+  width: 5px;
+  height: 5px;
+  background: #fff3ac;
+  box-shadow: 0 0 7px gold;
+  border-radius: 50%;
+}
 .round-sheet .reward-values small { grid-row: 3; grid-column: 1; }
 .round-sheet .reward-values .stat--pos { color: #a7efcd; }
 .round-sheet .reward-values .stat--neg { color: #ffaba2; }

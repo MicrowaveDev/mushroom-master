@@ -112,6 +112,9 @@ test('[Req 9-A/B/E/G, 13-A, 14-E] stopped round, final, refresh and Home once',a
       await expect(page.locator('dialog .round-details')).toBeFocused();
       await expect(page.locator('dialog .round-details')).toHaveCSS('outline-width','2px');
       await page.keyboard.press('Enter');
+      await expect(page.locator('.round-summary header button')).toBeFocused();
+      await page.goBack();
+      await expect(page.getByTestId('round-details')).toBeFocused();
       await geometry(page,'.round-sheet');
       await page.keyboard.press('Tab');
       await expect(page.locator('dialog .primary')).toBeFocused();

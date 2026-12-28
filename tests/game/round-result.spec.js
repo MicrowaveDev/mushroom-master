@@ -45,6 +45,7 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
     await page.addInitScript(key => localStorage.setItem('sessionKey', key), user.sessionKey);
     const final = tone === 'loss' && lang === 'en';
     await page.route('**/ready', route => fixResult(route, outcome, final));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/prep');
     await waitForPrepReady(page);
     await page.locator('.prep-ready-btn').tap();
@@ -58,6 +59,12 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
     await expect(sheet.locator('.primary')).toHaveText(final ? 'Run recap' : lang === 'ru' ? 'В мастерскую' : 'To workshop');
     await expect(page.locator('.round-banner strong')).toHaveText(outcome[lang]);
     await expect(sheet.locator('.reward-values img')).toHaveCount(3);
+    await expect(sheet.locator('.round-hearts svg')).toHaveCount(tone === 'draw' ? 0 : 5);
+    await expect(sheet.locator('.round-details')).toHaveAccessibleName(lang === 'ru' ? 'Сводка боя' : 'Battle Summary');
+    await expect(sheet.locator('.round-details')).toHaveCSS('width','50px');
+    await sheet.locator('.primary').hover();
+    await expect(sheet.locator('.primary')).toHaveCSS('background-color', 'rgb(255, 222, 134)');
+    await page.mouse.move(0,0);
     await expect(page.locator('.duel-fighters')).toBeHidden();
     await expect(sheet.locator('.reward-values b')).toHaveText(delta > 0 ? ['+2','+15','+8'] : ['+1','+5',String(delta)]);
     await expect(page.locator('.arena-full > div > header span')).toHaveCount(0);
@@ -121,10 +128,13 @@ for (const lang of ['ru', 'en']) for (const outcome of outcomes) {
     }
     await sheet.locator('.round-hint button').tap();
     await sheet.locator('.round-details').tap();
-    await expect(sheet.locator('.round-comparison article')).toHaveCount(2);
-    await expect(sheet.locator('.round-comparison')).toBeInViewport({ ratio: .99 });
+    await expect(page.locator('.round-summary .round-comparison article')).toHaveCount(2);
+    await expect(page.locator('.round-summary .round-comparison')).toBeInViewport({ ratio: .99 });
     await captureScreenshot(page, 'tmp/round-result', lang+'-'+tone+'-summary.png',
-      { fullPage:false, preserveScroll:true, description:'Expanded comparison with Continue still available' });
+      { fullPage:false, preserveScroll:true, description:'Modal comparison over rewards' });
+    if (lang === 'ru') await page.locator('.round-summary header button').tap();
+    else await page.keyboard.press('Escape');
+    await expect(sheet.locator('.round-details')).toBeFocused();
     if (lang === 'ru') await sheet.locator('header button').tap();
     else await page.keyboard.press('Escape');
     await expect(page.getByTestId('restore-result')).toBeFocused();

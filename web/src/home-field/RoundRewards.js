@@ -1,4 +1,5 @@
 import { STARTING_LIVES } from '../constants.js';
+import scrollIcon from './woodland/battle-scroll.svg';
 import win from './woodland/sprig.svg';
 import loss from './woodland/fallen-mushroom.svg';
 import draw from './woodland/grey-caps.svg';
@@ -18,6 +19,7 @@ export default {
   // nodes would otherwise restart their CSS animations on return.
   data() {
     return {
+      scrollIcon,
       summaryOpen: false,
       reveal: !this.resultCollapsed && !document.documentElement.classList.contains('reduced-motion')
         && !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -48,6 +50,7 @@ export default {
     this.telegram?.onClick(this.collapse);
     window.addEventListener('popstate', this.pop, true);
     this.mark();
+    if (this.reveal) this.$nextTick(this.flyMycelium);
   },
   beforeUnmount() {
     window.removeEventListener('popstate', this.pop, true);
@@ -70,9 +73,26 @@ export default {
       this.mark();
       this.$emit('toggle-result');
     },
-    toggleSummary() {
+    flyMycelium() {
+      const { spores, meter } = this.$refs;
+      if (!spores || !meter || !this.reveal || !this.before?.next) return;
+      const start = spores.getBoundingClientRect();
+      const to = meter.getBoundingClientRect();
+      const x = to.left + to.width * this.before.current / this.before.next - start.left;
+      const y = to.top + to.height / 2 - start.top;
+      Array.from(spores.children).forEach((dot, i) => {
+        dot.animate([
+          { opacity: 0, transform: 'translate(0,0)' },
+          { opacity: 1, transform: `translate(${x * .45 + (i - 2) * 9}px,${y * .45}px)` },
+          { opacity: 0, transform: `translate(${x}px,${y}px)` }
+        ], { delay: 520 + i * 45, duration: 450, easing: 'ease-in' });
+      });
+    },
+    openSummary() {
+      if (this.pending || this.summaryOpen) return;
+      history.pushState({ ...history.state, roundSummary: true }, '', this.source);
       this.reveal = false;
-      this.summaryOpen = !this.summaryOpen;
+      this.summaryOpen = true;
     },
     collapse() { this.leave(false); },
     leave(advance) {
@@ -85,6 +105,8 @@ export default {
       if (location.href !== this.source) return;
       event.stopImmediatePropagation();
       if (event.state?.roundSheet) {
+        this.pending = false;
+        this.summaryOpen = Boolean(event.state.roundSummary);
         if (this.resultCollapsed) this.expand();
         return;
       }
@@ -115,55 +137,62 @@ export default {
       <strong>{{ resultHero.title }}</strong>
       <img :src="seal" alt="">
     </aside>
-    <GameDialog class="field-dialog round-sheet" :class="{ 'round-reading': summaryOpen, reveal }"
-      :data-tone="resultHero.tone" :title="summaryOpen ? battleSummary.title : resultHero.title" :close-label="toggleLabel" @back="collapse">
+    <GameDialog class="field-dialog round-sheet" :class="{ reveal }"
+      :data-tone="resultHero.tone" :title="resultHero.title" :close-label="toggleLabel" @back="collapse">
       <template #close>
-        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none">
-          <path d="m5 9 8 7 8-7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <span class="round-grip" aria-hidden="true"></span>
       </template>
       <div class="round-body" data-testid="replay-rewards">
-        <div v-show="!summaryOpen">
-          <div class="reward-values">
-            <div v-for="(stat,index) in rewardsPanel.stats" :key="stat.key" :style="{ '--order':index }">
-              <img :src="rewardIcon(stat.key)" alt="">
-              <b :class="stat.className">{{ stat.value || '0' }}</b>
-              <small>{{ stat.label }}</small>
-            </div>
+        <div class="reward-values" :class="{ paired: rewardsPanel.stats.length === 2 }">
+          <span v-if="reveal && after && before?.next && (levelUp || after.current > before.current)" ref="spores" class="round-spores" aria-hidden="true">
+            <i v-for="i in 5" :key="i"></i>
+          </span>
+          <div v-for="(stat,index) in rewardsPanel.stats" :key="stat.key" :class="{ 'round-xp': stat.key === 'progressionCurrency' }" :style="{ '--order':index }">
+            <img :src="rewardIcon(stat.key)" alt="">
+            <b :class="stat.className">{{ stat.value || '0' }}</b>
+            <small>{{ stat.label }}</small>
           </div>
-          <div class="round-scope">
-            <span v-if="ended">{{ copy.ended }}</span>
-            <span v-else-if="lives?.value != null">{{ lives.label }} {{ lives.value }} {{ copy.of }} {{ maxLives }}</span>
-            <span v-else>{{ copy.round }}</span>
-            <span v-if="lives?.value != null" class="round-hearts" aria-hidden="true">
-              <svg v-for="n in maxLives" :key="n" viewBox="0 0 20 20" :fill="n <= lives.value ? 'currentColor' : 'none'">
-                <path d="M10 18C-7 6 5-2 10 5C15-2 27 6 10 18Z" stroke="currentColor" stroke-width="1.5"/>
-              </svg>
-            </span>
-          </div>
-          <div v-if="after" class="round-level" data-testid="replay-rank">
-            <b v-if="before && before.tier !== after.tier" data-testid="tier-change-toast">{{ t['tier_' + after.tier] }}</b>
-            <span :data-testid="levelUp ? 'level-up-toast' : null">{{ levelUp ? t.levelUp.replace('{level}',after.level) : t.level + ' ' + after.level }}</span>
-            <span>{{ t.mycelium }} {{ after.current }}{{ after.next ? ' / ' + after.next : '' }}</span>
-            <div aria-hidden="true"><i :class="{ promotion:levelUp }" :style="{
-              '--start': before?.next ? before.current / before.next : 0,
-              '--end': after.next ? after.current / after.next : 1
-            }"></i></div>
-          </div>
-          <RoundHint step="rewards" />
         </div>
-        <div v-if="summaryOpen" class="round-comparison" aria-live="polite">
-            <article v-for="row in battleSummary.rows" :key="row.key">
-              <strong>{{ row.name }}</strong>
-              <p v-for="metric in row.metrics" :key="metric.key">{{ metric.label }} <b>{{ metric.value }}</b></p>
-            </article>
+        <div v-if="after" class="round-level" data-testid="replay-rank">
+          <b v-if="before && before.tier !== after.tier" data-testid="tier-change-toast">{{ t['tier_' + after.tier] }}</b>
+          <span :data-testid="levelUp ? 'level-up-toast' : null">{{ levelUp ? t.levelUp.replace('{level}',after.level) : t.level + ' ' + after.level }}</span>
+          <span><span class="field-sr">{{ t.mycelium }} </span>{{ after.current }}{{ after.next ? ' / ' + after.next : '' }}</span>
+          <div ref="meter" aria-hidden="true"><i :class="{ promotion:levelUp }" :style="{
+            '--start': before?.next ? before.current / before.next : 0,
+            '--end': after.next ? after.current / after.next : 1
+          }"></i></div>
         </div>
+        <div class="round-scope">
+          <span v-if="ended">{{ copy.ended }}</span>
+          <span v-else-if="lives?.value != null" class="field-sr">{{ lives.label }} {{ lives.value }} {{ copy.of }} {{ maxLives }}</span>
+          <span v-else>{{ copy.round }}</span>
+          <span v-if="lives?.value != null" class="round-hearts" aria-hidden="true">
+            <svg v-for="n in maxLives" :key="n" :class="{ extinguish: resultHero.tone === 'loss' && n === Number(lives.value) + 1 }" viewBox="0 0 20 20" :fill="n <= lives.value ? 'currentColor' : 'none'">
+              <path d="M10 18C-7 6 5-2 10 5C15-2 27 6 10 18Z" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </span>
+        </div>
+        <RoundHint step="rewards" />
       </div>
       <template #actions>
-        <button class="round-details" data-testid="round-details" :aria-expanded="summaryOpen" @click="toggleSummary">
-          {{ summaryOpen ? copy.backToRewards : battleSummary.title }}
+        <button class="round-details" data-testid="round-details" :aria-label="battleSummary.title"
+          aria-haspopup="dialog" :aria-expanded="summaryOpen" @click="openSummary">
+          <img :src="scrollIcon" alt="">
+          <span role="tooltip" v-if="!summaryOpen">{{ battleSummary.title }}</span>
         </button>
         <button class="primary replay-result-button-full" @click="leave(true)">{{ destination }}</button>
+      </template>
+    </GameDialog>
+    <GameDialog v-if="summaryOpen" class="field-dialog round-summary" :data-tone="resultHero.tone"
+      :title="battleSummary.title" :close-label="copy.backToRewards" @back="collapse">
+      <div class="round-comparison">
+        <article v-for="row in battleSummary.rows" :key="row.key">
+          <strong>{{ row.name }}</strong>
+          <p v-for="metric in row.metrics" :key="metric.key">{{ metric.label }} <b>{{ metric.value }}</b></p>
+        </article>
+      </div>
+      <template #actions>
+        <button class="primary" @click="collapse">{{ copy.backToRewards }}</button>
       </template>
     </GameDialog>
     </template>

@@ -738,8 +738,8 @@ Round rewards · H11 · Flow B and Flow C
   Dismiss the tip for this step. Skipping training in the workshop also
   suppresses the replay and reward tips.
   After each round the ribbon appears above both fighters. Medallions show
-  the rewards. The battle summary button switches between comparison and
-  level progress. The action button names the next screen.
+  the rewards. Tap the sealed scroll to compare both fighters over the rewards.
+  Back returns focus to the scroll without replaying the reward animation. The action button names the next screen.
   Win, defeat and draw have distinct titles and colors. Only wins sparkle.
   Show remaining lives when supplied. Separate round results from run end.
   The server has already applied rewards. The first tip explains mycelium.
