@@ -171,3 +171,7 @@
 | ramaria_throne_snare | porcelain_rotlight_lantern.png | После исправления перерисована ловушка в `400b6ed4` |
 
 Остальные 127 привязок сверены. Девять ранее принятых рисунков слияния сохраняют исходное разрешение. Исключения 1774×887 — `portal_vinegar_lens` и `snap_lullaby_bell`. Исключения 1254×1254 — `reliquary_ash_crown`, `pressure_bloom_bulwark`, `golden_thorn_aegis`, `ginger_star_compass` и первые три строки таблицы поправок. Новые экспорты используют 160 px на клетку.
+
+## Повторное ревью исходников
+
+После сопоставления контуров при полном разрешении и на обоих фонах при DPR 1 и 2 одиннадцать предварительных keep переведены в restore. Оригиналы 756ab8d2 возвращены без повторного сжатия в faaeec0b. Это `ashen_heart_smoke`, `axilin_blue_vinegar_flask`, `blue_vinegar_chakram`, `dead_city_nail`, `ginger_spark_bottle`, `lomie_void_lattice_gate`, `rotlight_lantern`, `silent_bell_mold`, `snaplight_husk`, `soft_wall_tile`, `star_spore_sash`. Итого 26 восстановлений. [Итоговый отчёт](artifact-orchestration.md#итоги-производства-и-приёмки) учитывает повторную оценку.
