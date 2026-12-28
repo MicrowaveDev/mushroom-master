@@ -248,3 +248,25 @@ Non-goals:
 - No poison/freeze effects until backend event data exists.
 - No sound assets.
 - No full-screen camera shake or constant portrait idle motion.
+
+## COMBAT · readable arena replay
+
+Starting point is main 04f0b593. At wind-up the first hit already shows 122/125 HP. The −3 only appears at contact. Baseline evidence is in local .agent/home-field-workspace/battle-ux-04f0b593/phases.png. Keep the existing event clock, recorded outcomes, poses, controls and full block attribution. No new gameplay, asset pipeline or direction arrows.
+
+| ID | Owner and scope | Acceptance |
+| --- | --- | --- |
+| COMBAT-0 | Preview session, local demo only | Compare three treatments of one recorded hit. Prefer expressive B with restrained magical details from C unless owner chooses otherwise. |
+| COMBAT-1 | HUD session, ReplayDuel, ArenaStage and scoped HP styles | Previous recorded HP until full contact, then current HP with a short loss trail. No stale state on pause, seek or speed changes. |
+| COMBAT-2 | Scene session after comparison, ArenaScene and arena.css | Emphasize the move and offensive items before defense without moving controls. |
+| COMBAT-3 | Same scene owner | Sync block, hit, stun and one-shot tags to their actual recipients. Keep captions legible and show source and recipient of retaliation. |
+| COMBAT-4 | Same scene owner | Calm step changes, skip and final pose without delaying rewards. |
+| COMBAT-5 | Speed session | Offer local 1× for learning, keep saved preferences and existing 2× default, short 4× and static effective 8×. Check 320px and first battle. |
+| COMBAT-6 | Coordinator and independent review | Compare actual frames, check both sides, RU/EN, reduced motion, pause, seek, long battles, final and controls. Run tests and build, resolve findings before publishing. |
+
+Coordinator owns integration, requirements and final evidence. Workers use isolated copies. Older task directories base-8-trees and base-8a are outside scope.
+
+### Integration decisions
+
+- At contact the expressive treatment (B) gives the damage number a distinct background. Use the magical treatment (C) sparingly on items so the impact does not hide faces.
+- Seven 46px targets exceed a 320px viewport. Keep the existing six controls and put temporary 1× in the book. First-time players learn where to find it from the battle hint. Choosing it leaves playback paused. Normal speed choices remain available.
+- Use the existing simulation and client. Keep preview scripts, recordings and test captures local under the evidence directory above.
