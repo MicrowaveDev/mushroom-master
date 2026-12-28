@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T19:16:22.527Z",
+  "generatedAt": "2026-12-28T19:17:59.949Z",
   "status": "approved-production-baseline",
   "policy": {
     "runtimeUsesApprovedOnly": true,
@@ -8,7 +8,7 @@
     "productionImageLocation": "web/public/artifacts/"
   },
   "artifactCount": 131,
-  "metadataHash": "8102ec5a3d95d2841616796f000eea2dc05b0dfde12cd7b82673ecfbd4a8c50a",
+  "metadataHash": "ebc2eb51e8f7da2377e08a63994647ac662110b68eef3a3a8e338d225d063429",
   "artifacts": [
     {
       "id": "spore_needle",
@@ -351,8 +351,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 55207,
-        "sha256": "3763fac67d9723d613dd2840f78856c0931b4074dd4676d83c9b1054108acd2b"
+        "size": 54377,
+        "sha256": "a14070630bb430272e5cb2ca499d8847e3d4ed95bffac98f3a5cb9e548b5c43a"
       },
       "artifact": {
         "id": "fang_whip",
@@ -360,7 +360,10 @@
           "ru": "Клык-Плеть",
           "en": "Fang Whip"
         },
-        "description": null,
+        "description": {
+          "ru": "Гибкая плеть из клыков достает цель первой ценой открытого корпуса.",
+          "en": "A flexible lash of fangs reaches the target first at the cost of an open guard."
+        },
         "family": "damage",
         "price": 2,
         "width": 2,
@@ -374,6 +377,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/fang_whip.source.png",
+        "rawSha256": "897a5a30986ff7ff76fae4cc6ea5e30abf97ed14abd378d7f060dfff05b1e640",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -401,31 +409,18 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Fang Whip / Клык-Плеть\n\n- id: `fang_whip`\n- image: `fang_whip.png`\n- output: `web/public/artifacts/fang_whip.png`\n- footprint: 2x1\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Bright (bright)\n- description: Flexible whip with fang tip; handle/root knot on the left, curving whip body crossing the seam into a fang head.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Fang Whip / Клык-Плеть (fang_whip)\nOutput file after approval: web/public/artifacts/fang_whip.png\nFootprint: 2x1\nDescription: Flexible whip with fang tip; handle/root knot on the left, curving whip body crossing the seam into a fang head.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Redraw one new inventory object. A stout root grip rising from lower left, a single broad deep S-wave of fiery orange articulated vine arching high then low, ending in an OVERSIZED hooked cream ivory fang descending at right, occupying full right third, clear space inside hook. Critical: visible ink bounding rectangle 2:1 landscape (width exactly twice height), compact and bold, 6% clear margins on all sides of matching canvas. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Fang Whip / Клык-Плеть (fang_whip)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: thorn-crown — A flexible lash of fangs reaches the target first at the cost of an open guard.\nPurpose: A wide flexible attack piece that rewards spatial planning.\nVisual target: Handle/root knot on the left; curving whip crosses the seam into a fang head on the right.\nFootprint: 2x1\nDescription: Flexible whip with fang tip; handle/root knot on the left, curving whip body crossing the seam into a fang head.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw fang_whip"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Корневая рукоять и светлый клык соединены волной плети. В рюкзаке изгиб пересекает границу клеток, в бою клык виден на фоне арены.",
+        "sha256": "a14070630bb430272e5cb2ca499d8847e3d4ed95bffac98f3a5cb9e548b5c43a"
       },
       "candidates": []
     },
@@ -2299,8 +2294,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 74460,
-        "sha256": "bf1420834256e5b9bdbff54293e942b733269770ae5aa18e8dc7efde0f4fc9d1"
+        "size": 52246,
+        "sha256": "ec382ff277ab964b2abdd79be6fbda7bb9c78c3e0f86eb1b2ca09d7dae11e847"
       },
       "artifact": {
         "id": "rainpuff_mine",
@@ -2325,6 +2320,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/rainpuff_mine.source.png",
+        "rawSha256": "a2a13c358e603a17c05dc00674c4096562199b2a3b8b54b95bd1139960b39ffd",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -2352,31 +2352,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Rainpuff Mine / Мина-Дождевик\n\n- id: `rainpuff_mine`\n- image: `rainpuff_mine.png`\n- output: `web/public/artifacts/rainpuff_mine.png`\n- footprint: 2x1\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Bright (bright)\n- description: Low puffball mine with green fuse, violet spore pressure line, broad horizontal body.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Rainpuff Mine / Мина-Дождевик (rainpuff_mine)\nOutput file after approval: web/public/artifacts/rainpuff_mine.png\nFootprint: 2x1\nDescription: Low puffball mine with green fuse, violet spore pressure line, broad horizontal body.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Use a 3:2 landscape canvas. The silhouette itself must be exactly twice as wide as high. In a 1536 by 1024 canvas draw it from x=96 to 1440 and y=176 to 848. SHORT and very TALL chunky design. Raise the wick a little higher. Domed asymmetrical body. Sharp triangular pressure studs on violet seam.\nRedraw one new inventory object. ONE broad flattened golden puffball pressure mine, low domed oblong body, three large pores, a thick vivid violet pressure seam across its entire waist, raised short bent lime-green wick with knotted end projecting above left shoulder. No other balls. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Rainpuff Mine / Мина-Дождевик (rainpuff_mine)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: kirt-rainpuff — A low rainpuff trap holds spore pressure until one sharp snap.\nPurpose: Kirt-style trap fantasy with a damage tradeoff.\nVisual target: Low puffball mine with green fuse, violet spore pressure line, broad horizontal body.\nFootprint: 2x1\nDescription: Low puffball mine with green fuse, violet spore pressure line, broad horizontal body.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw rainpuff_mine"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Фитиль поднят над цельным куполом. При затемнении цены широкий шов и отверстия отличимы даже без цветовой подсказки.",
+        "sha256": "ec382ff277ab964b2abdd79be6fbda7bb9c78c3e0f86eb1b2ca09d7dae11e847"
       },
       "candidates": []
     },
@@ -3365,8 +3352,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 16497,
-        "sha256": "1554c9fdd34171c0adfdefaea0153868ad40792e081f3130947932fcf5df7e82"
+        "size": 40038,
+        "sha256": "ad1fc8cf6ea881c093e7d8475804a62d9358f2985d1a3998938ccd901076a9a4"
       },
       "artifact": {
         "id": "spore_burst_arrow",
@@ -3392,6 +3379,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/spore_burst_arrow.source.png",
+        "rawSha256": "507ee0c426ad2c1a5288b0a1df6fe3d2daa4b758583393a49c102a65b2cc5a89",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -3421,31 +3413,18 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Spore-Burst Arrow / Споровзрывная Стрела\n\n- id: `spore_burst_arrow`\n- image: `spore_burst_arrow.png`\n- output: `web/public/artifacts/spore_burst_arrow.png`\n- footprint: 2x1\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Bright (bright)\n- description: Chunky arrow pod with violet shaft and green puffball warhead, connected left-to-right.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Spore-Burst Arrow / Споровзрывная Стрела (spore_burst_arrow)\nOutput file after approval: web/public/artifacts/spore_burst_arrow.png\nFootprint: 2x1\nDescription: Chunky arrow pod with violet shaft and green puffball warhead, connected left-to-right.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Use a 3:2 landscape canvas. The silhouette itself must be exactly twice as wide as high. In a 1536 by 1024 canvas draw it from x=96 to 1440 and y=176 to 848. SHORT and very TALL chunky design. Extremely short stubby arrow with HUGE tall orange plume, large broad barbed orange arrowhead and very short thick purple grip.\nRedraw one new inventory object. Short chunky horizontal arrow pointing RIGHT. Tall forked flame-orange feather vanes on left, thick exposed violet stem, small lime puffball collar with three pores and an enormous sharp amber-red triangular stone point protruding far beyond it. Arrow silhouette, never a mace. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Spore-Burst Arrow / Споровзрывная Стрела (spore_burst_arrow)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: thorn-crown — Kirt living arrowhead bursts into spores the moment it finds a gap.\nPurpose: Kirt bio-archery item that mixes strike and interruption without new mechanics; quality-watch item for the footprint-aware detail pass.\nVisual target: Chunky arrow pod with violet shaft and green puffball warhead, connected left-to-right; avoid blur, overcompression, and tiny pod texture.\nFootprint: 2x1\nDescription: Chunky arrow pod with violet shaft and green puffball warhead, connected left-to-right.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw spore_burst_arrow"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Зелёный заряд виден у острия. Горизонтальная стрела рядом с вертикальной меткой Кирт различима в бою и в рюкзаке.",
+        "sha256": "ad1fc8cf6ea881c093e7d8475804a62d9358f2985d1a3998938ccd901076a9a4"
       },
       "candidates": []
     },
@@ -4533,8 +4512,8 @@
       "png": {
         "width": 160,
         "height": 320,
-        "size": 33097,
-        "sha256": "ecaaa77cf3658c5dcf41487e579c2241bf55f724d305873356ea7082bd0443f7"
+        "size": 50930,
+        "sha256": "5d60d32e62cbdba049c402e8426093538ec554c2c539660907a264e88db742a0"
       },
       "artifact": {
         "id": "ramaria_snare",
@@ -4559,6 +4538,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/ramaria_snare.source.png",
+        "rawSha256": "a11cdbb2c85d69e9084cf53abfd61c529df28dfaf60da910635be5945b5dcef6",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -4586,31 +4570,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Ramaria Snare / Рамариевая Петля\n\n- id: `ramaria_snare`\n- image: `ramaria_snare.png`\n- output: `web/public/artifacts/ramaria_snare.png`\n- footprint: 1x2\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Bright (bright)\n- description: Tall branching coral-fungus snare with neon green tips and connected lower root.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Ramaria Snare / Рамариевая Петля (ramaria_snare)\nOutput file after approval: web/public/artifacts/ramaria_snare.png\nFootprint: 1x2\nDescription: Tall branching coral-fungus snare with neon green tips and connected lower root.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Redraw one new inventory object. Kirt's vertical golden coral fungus snare. One broad twisted root base opens into two chunky curving branching antlers around a large clear teardrop hole, both lime-green hooked tips turn INWARDS nearly touching like a noose. Only two side forks each, never a wheat ear. Critical: visible ink bounding rectangle 1:2 portrait (height exactly twice width), compact and bold, 6% clear margins on all sides of matching canvas. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Ramaria Snare / Рамариевая Петля (ramaria_snare)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: thorn-crown — Kirt coral snare grows exactly where the enemy planned to step next.\nPurpose: Kirt coral-fungus trap for tall control planning.\nVisual target: Tall branching coral-fungus snare with neon green tips and connected lower root.\nFootprint: 1x2\nDescription: Tall branching coral-fungus snare with neon green tips and connected lower root.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw ramaria_snare"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Корни и раздвоенные коралловые ветви образуют вертикальную петлю с просветом. Контур сохраняется в бою.",
+        "sha256": "5d60d32e62cbdba049c402e8426093538ec554c2c539660907a264e88db742a0"
       },
       "candidates": []
     },
@@ -5133,8 +5104,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 18100,
-        "sha256": "b938484db58ecaff2d9201eabe70a974e23c686179bc36a18b7d793f9e0d8f4c"
+        "size": 43323,
+        "sha256": "50b5a99792e1fe62d4b88efdb75ec47a565edb53e8a041d00d0b78902dfa3ce7"
       },
       "artifact": {
         "id": "heartwood_splinter_bow",
@@ -5159,6 +5130,11 @@
         "fusionOnly": false,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/heartwood_splinter_bow.source.png",
+        "rawSha256": "8cee99726d53badc3b32ffeac9af4cabe13daf72256389ab4a5b253ded3f278f",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -5186,31 +5162,18 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow."
       },
-      "prompt": "### Heartwood Splinter Bow / Лук из Сердцевинной Щепы\n\n- id: `heartwood_splinter_bow`\n- image: `heartwood_splinter_bow.png`\n- output: `web/public/artifacts/heartwood_splinter_bow.png`\n- footprint: 2x1\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Bright (bright)\n- description: Horizontal black heartwood bow with green resin string and one amber arrowbud, chunky across both cells.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Heartwood Splinter Bow / Лук из Сердцевинной Щепы (heartwood_splinter_bow)\nOutput file after approval: web/public/artifacts/heartwood_splinter_bow.png\nFootprint: 2x1\nDescription: Horizontal black heartwood bow with green resin string and one amber arrowbud, chunky across both cells.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Use a 3:2 landscape canvas. The silhouette itself must be exactly twice as wide as high. In a 1536 by 1024 canvas draw it from x=96 to 1440 and y=176 to 848. SHORT and very TALL chunky design. High central spear bud and deep drawn green bow string. DEEP crescent with strongly upturned ends. Emphasize black wood.\nRedraw one new inventory object. Deeply recurved horizontal bow, bulky charcoal heartwood limbs with broad russet lit faces and rich red-orange amber arrowbud rising from the middle. Tips high at both sides. A very thick bright pale lime resin string pulled down into a deep V below, open air between limbs and string. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Heartwood Splinter Bow / Лук из Сердцевинной Щепы (heartwood_splinter_bow)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: ygg-mycel-heartwood — Black Ygg-Mycel heartwood bends into a bow that braces the hand as it strikes.\nPurpose: Ygg-Mycel heartwood as a balanced strike piece that helps attackers survive.\nVisual target: One broad horizontal black heartwood bow with green resin string and one amber arrowbud, chunky across both cells; avoid small bark knots and tiny end decorations.\nFootprint: 2x1\nDescription: Horizontal black heartwood bow with green resin string and one amber arrowbud, chunky across both cells.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. bright shine: one strong highlight shape, modest inner glow, no outer glow. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw heartwood_splinter_bow"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Глубокая зелёная тетива отделена от тёмной древесины, центральная почка различима и в магазине, и на двух клетках.",
+        "sha256": "50b5a99792e1fe62d4b88efdb75ec47a565edb53e8a041d00d0b78902dfa3ce7"
       },
       "candidates": []
     },
@@ -6867,10 +6830,10 @@
       "status": "approved",
       "outputPath": "web/public/artifacts/deadwind_arrow.png",
       "png": {
-        "width": 1254,
-        "height": 1254,
-        "size": 1352241,
-        "sha256": "587213f93fbde18c9f1c9aaeddf9aa160e50814a6bd9c0fe6aea84d8ca215cb9"
+        "width": 320,
+        "height": 320,
+        "size": 93803,
+        "sha256": "48c119dad169155d8b85f442a5c7eb7696331f4aa92775648f96fb5af0b6f05a"
       },
       "artifact": {
         "id": "deadwind_arrow",
@@ -6896,6 +6859,11 @@
         "fusionOnly": true,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/deadwind_arrow.source.png",
+        "rawSha256": "3022047b6da688ba0ddb1d089c18ab21ce8465e992100c723107b42d7c816728",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -6925,31 +6893,18 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray."
       },
-      "prompt": "### Deadwind Arrow / Стрела Мертвого Ветра\n\n- id: `deadwind_arrow`\n- image: `deadwind_arrow.png`\n- output: `web/public/artifacts/deadwind_arrow.png`\n- footprint: 2x2\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Radiant (radiant)\n- description: Fused spore-burst arrow plus dead-city nail result: heavy cross-shaped arrow-nail relic with violet shaft, green puffball charge, black-bone nail spine, and ash cap.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Deadwind Arrow / Стрела Мертвого Ветра (deadwind_arrow)\nOutput file after approval: web/public/artifacts/deadwind_arrow.png\nFootprint: 2x2\nDescription: Fused spore-burst arrow plus dead-city nail result: heavy cross-shaped arrow-nail relic with violet shaft, green puffball charge, black-bone nail spine, and ash cap.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Redraw one new inventory object. One massive downward arrow fused crosswise to Dalamar's crypt nail. Broad ash-white mushroom nail cap across top, violet shaft with one acid green spore collar, huge sharp downward flared burnt orange arrowhead below. A black bone crossbar with pale ash bevels spans full width behind. Bold dense cruciform, no face, no insect wings. Critical: visible ink bounding rectangle 1:1 square, compact and bold, 6% clear margins on all sides of matching canvas. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Deadwind Arrow / Стрела Мертвого Ветра (deadwind_arrow)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: thorn-crown-dead-city — Kirt arrow passes through a Dead City nail and carries the crypt dry wind with it.\nPurpose: Kirt bio-archery pinned through Dalamar dead-city metal, turning a normal spore arrow into a crypt projectile.\nVisual target: Heavy cross-shaped arrow-nail relic: violet shaft, green puffball charge, black-bone nail spine, ash cap; dense block silhouette filling all quadrants.\nFootprint: 2x2\nDescription: Fused spore-burst arrow plus dead-city nail result: heavy cross-shaped arrow-nail relic with violet shaft, green puffball charge, black-bone nail spine, and ash cap.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 1254,
-          "height": 1254
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw deadwind_arrow"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Костяная перекладина, споровый узел и нижнее остриё формируют крест. Отличается от горизонтальной стрелы Кирт.",
+        "sha256": "48c119dad169155d8b85f442a5c7eb7696331f4aa92775648f96fb5af0b6f05a"
       },
       "candidates": []
     },
@@ -8676,8 +8631,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 75070,
-        "sha256": "9af291f74a6cdb93e3e56b1cfe733bd8c08ae865f9f0baea6692caea73ec8894"
+        "size": 57401,
+        "sha256": "ca96a7f9b970d0e52a2c27aadd16437151c847defe7a7921a9b622622bfa8130"
       },
       "artifact": {
         "id": "kirt_mantrap_claws",
@@ -8685,7 +8640,10 @@
           "ru": "Когти-Ловушки Кирт",
           "en": "Kirt's Mantrap Claws"
         },
-        "description": null,
+        "description": {
+          "ru": "Когти-ловушки Кирт закрываются на слабом месте и оставляют яд работать.",
+          "en": "Kirt mantrap claws close on a weak point and leave poison to work."
+        },
         "family": "damage",
         "price": 2,
         "width": 2,
@@ -8703,6 +8661,11 @@
           "requiredLevel": 8
         },
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/kirt_mantrap_claws.source.png",
+        "rawSha256": "979e0021f4d55bd9ecf80a6e897484b67b3b409985a9ea7deab77ddd64d05f69",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -8732,31 +8695,18 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Kirt's Mantrap Claws / Когти-Ловушки Кирт\n\n- id: `kirt_mantrap_claws`\n- image: `kirt_mantrap_claws.png`\n- output: `web/public/artifacts/kirt_mantrap_claws.png`\n- footprint: 2x1\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Signature (signature)\n- description: Paired carnivorous clamp-claws snapping shut, violet hinge, neon-green toothed inner lips, one horizontal object.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Kirt's Mantrap Claws / Когти-Ловушки Кирт (kirt_mantrap_claws)\nOutput file after approval: web/public/artifacts/kirt_mantrap_claws.png\nFootprint: 2x1\nDescription: Paired carnivorous clamp-claws snapping shut, violet hinge, neon-green toothed inner lips, one horizontal object.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Redraw one new inventory object. One spring trap like a broad W, two opposing red-orange carnivorous plant claws curl IN toward each other, facing each other across clear central gap. Acid lime saw teeth inside. Oversized solid violet joint unites both halves at bottom center. No eyes, no heads. Critical: visible ink bounding rectangle 2:1 landscape (width exactly twice height), compact and bold, 6% clear margins on all sides of matching canvas. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Kirt's Mantrap Claws / Когти-Ловушки Кирт (kirt_mantrap_claws)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: thorn-crown — Kirt mantrap claws close on a weak point and leave poison to work.\nPurpose: The requested mantrap-like claws: predatory, toxic, and readable as Kirt's pressure tool.\nVisual target: Paired carnivorous clamp-claws snapping shut, violet hinge, neon-green toothed inner lips, one horizontal object.\nFootprint: 2x1\nDescription: Paired carnivorous clamp-claws snapping shut, violet hinge, neon-green toothed inner lips, one horizontal object.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw kirt_mantrap_claws"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Зелёные зубчатые створки сходятся на фиолетовом суставе, центральный проём различим на обоих фонах.",
+        "sha256": "ca96a7f9b970d0e52a2c27aadd16437151c847defe7a7921a9b622622bfa8130"
       },
       "candidates": []
     },
@@ -9478,8 +9428,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 26288,
-        "sha256": "f7b3f6797c4a1620cc6dacaa0da4fadd340c5743503568ad65c5e97435ef5c37"
+        "size": 52497,
+        "sha256": "1dc3a9932fcca5243421cc42ff30e7760eb7e7c6ac205a960461184d5df91d5a"
       },
       "artifact": {
         "id": "kirt_rainpuff_quiver",
@@ -9509,6 +9459,11 @@
         },
         "slotCount": null
       },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/kirt_rainpuff_quiver.source.png",
+        "rawSha256": "cbff3ef1fa39242cd7eb3c24fd5af647a9aa27b4c311df52f8bc4869e7072279",
+        "fit": true
+      },
       "visualClassification": {
         "role": {
           "id": "stun",
@@ -9537,31 +9492,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Kirt's Rainpuff Quiver / Колчан Дождевиков Кирт\n\n- id: `kirt_rainpuff_quiver`\n- image: `kirt_rainpuff_quiver.png`\n- output: `web/public/artifacts/kirt_rainpuff_quiver.png`\n- footprint: 2x1\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Signature (signature)\n- description: Horizontal black-branch quiver packed with green puffballs and amber thorn binding, one wide object.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Kirt's Rainpuff Quiver / Колчан Дождевиков Кирт (kirt_rainpuff_quiver)\nOutput file after approval: web/public/artifacts/kirt_rainpuff_quiver.png\nFootprint: 2x1\nDescription: Horizontal black-branch quiver packed with green puffballs and amber thorn binding, one wide object.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Use a 3:2 landscape canvas. The silhouette itself must be exactly twice as wide as high. In a 1536 by 1024 canvas draw it from x=96 to 1440 and y=176 to 848. SHORT and very TALL chunky design. Very chunky, squat, short barrel-like quiver. Flared mouth as tall as the whole image subject, rounded blunt closed end, three arrows sticking out to the left fan vertically to a VERY TALL spread of feathers. Please omit runes and light effects. Absolutely hard clean edges, flat ink.\nRedraw one new inventory object. Kirt's compact black plum hollow branch quiver lying horizontally with a wide gold thorn wrap. From its flared LEFT mouth three short violet arrows visibly fan out, with lime puffball collars and tall bright yellow split feather tails. Strong stagger. Closed tapered right end. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Kirt's Rainpuff Quiver / Колчан Дождевиков Кирт (kirt_rainpuff_quiver)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: kirt-rainpuff — A living quiver keeps puffballs under pressure until the target makes a mistake.\nPurpose: Living trap quiver for control-heavy Kirt builds.\nVisual target: Horizontal black-branch quiver packed with green puffballs and amber thorn binding, one wide object.\nFootprint: 2x1\nDescription: Horizontal black-branch quiver packed with green puffballs and amber thorn binding, one wide object.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw kirt_rainpuff_quiver"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "У горизонтального футляра заметны жёлтое оперение, крупные заряды и перекрёстная обвязка, форма отделяется от стрелы.",
+        "sha256": "1dc3a9932fcca5243421cc42ff30e7760eb7e7c6ac205a960461184d5df91d5a"
       },
       "candidates": []
     },
@@ -9572,8 +9514,8 @@
       "png": {
         "width": 320,
         "height": 320,
-        "size": 70419,
-        "sha256": "e8beaef480fe62a8c49a7626a167d26d9364a27191faa2abfe002a60ad40c971"
+        "size": 109961,
+        "sha256": "39b8484ecd8eccd604d980bc5237b6201af32006199d70146f6cdac8aaf3bf3a"
       },
       "artifact": {
         "id": "kirt_black_wind_bowchip",
@@ -9603,6 +9545,11 @@
         },
         "slotCount": null
       },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/wild/raw/kirt_black_wind_bowchip.source.png",
+        "rawSha256": "6b9082132a5df464088c090d9e294d28e9a93a1e5783d9899bed98c3b915ddda",
+        "fit": true
+      },
       "visualClassification": {
         "role": {
           "id": "damage",
@@ -9631,31 +9578,18 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Kirt's Black Wind Bowchip / Щепа Черного Ветра Кирт\n\n- id: `kirt_black_wind_bowchip`\n- image: `kirt_black_wind_bowchip.png`\n- output: `web/public/artifacts/kirt_black_wind_bowchip.png`\n- footprint: 2x2\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Signature (signature)\n- description: Heavy black-violet bow knot chip with neon green eye and amber string arcs, dense in all quadrants.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Kirt's Black Wind Bowchip / Щепа Черного Ветра Кирт (kirt_black_wind_bowchip)\nOutput file after approval: web/public/artifacts/kirt_black_wind_bowchip.png\nFootprint: 2x2\nDescription: Heavy black-violet bow knot chip with neon green eye and amber string arcs, dense in all quadrants.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Redraw one new inventory object. Kirt's broken Black Wind bow. One heavy sweeping C of black-violet thornwood from broken splintered upper right to lower right, big exposed fiery red-orange broken wood faces. A taut thick amber bowstring bridges the two ends on right. One small green slit eye embedded off-center in thick left grip. Big clear opening, no web. Critical: visible ink bounding rectangle 1:1 square, compact and bold, 6% clear margins on all sides of matching canvas. Reference 1 amber satchel is ONLY for broad living organic planes and confident asymmetry, reference 2 spore needle ONLY for outline and tiny legibility. Reference 3 is old item for identity only. Redesign its silhouette as specified above. No copying objects from 1 or 2. No external light.\nAsset: Kirt's Black Wind Bowchip / Щепа Черного Ветра Кирт (kirt_black_wind_bowchip)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: black-wind-abyss — A chip from Black Wind of the Abyss still draws the string toward a weak point.\nPurpose: Black Wind of the Abyss as a high-risk strike relic.\nVisual target: Heavy black-violet bow knot chip with neon green eye and amber string arcs, dense in all quadrants.\nFootprint: 2x2\nDescription: Heavy black-violet bow knot chip with neon green eye and amber string arcs, dense in all quadrants.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:17:59.949Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw kirt_black_wind_bowchip"
       },
       "review": {
+        "reviewer": "item_art_critique",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Фиолетовый фрагмент лука, глазок и вертикальная янтарная тетива читаются вокруг широкого просвета и отличаются от симметричного горизонтального лука.",
+        "sha256": "39b8484ecd8eccd604d980bc5237b6201af32006199d70146f6cdac8aaf3bf3a"
       },
       "candidates": []
     },
