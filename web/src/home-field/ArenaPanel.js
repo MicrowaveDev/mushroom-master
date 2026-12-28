@@ -72,6 +72,9 @@ export default {
       if (row.type === 'battle_start') return this.ru ? 'Начало боя' : 'Battle begins';
       return this.arena.narration(row);
     },
+    actionName(row) {
+      return row.display?.speechParts?.find(part => part.kind === 'action')?.text || row.actionName || (this.ru ? 'Атака' : 'Attack');
+    },
     stats(row) {
       const hp = side => row.state?.[side]?.currentHealth;
       if (row.type === 'battle_start' && hp('left') != null && hp('right') != null) return hp('left') + ' / ' + hp('right') + ' HP';
@@ -171,12 +174,14 @@ export default {
           </button>
           <div v-if="expanded === row.replayIndex" class="arena-expanded">
             <template v-if="details">
+              <p>{{ arena.names[row.actorSide] }} · {{ actionName(row) }}</p>
               <div v-for="(item,i) in details.items" :key="i" class="arena-gear" :data-trigger="item.tag?.trigger">
                 <Face :side="item.owner" />
                 <img v-if="icon(item)" :src="icon(item)" :alt="item.name" :title="item.name">
-                <span v-else>{{ item.name }}</span>
+                <span v-else aria-hidden="true"></span>
                 <span>
-                  <b v-if="item.tag">{{ item.tag.label }}<template v-if="item.tag.trigger === 'block'">{{ ru ? ' при блоке' : ' on block' }}</template></b>
+                  <small>{{ item.name }}</small>
+                  <b v-if="item.tag">{{ item.tag.label }} {{ item.tag.trigger === 'block' ? (ru ? 'при блоке' : 'on block') : (ru ? 'при ударе' : 'on hit') }}</b>
                   <small v-if="item.stat">{{ item.stat }}</small>
                 </span>
                 <span v-if="item.tag" class="arena-duo">→<Face :side="item.tag.targetSide" /></span>

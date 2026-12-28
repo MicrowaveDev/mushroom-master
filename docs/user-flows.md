@@ -652,17 +652,21 @@ Step 3: Battle replay
   [Req 12-B, 13-B–G] Ready or a missed challenge opens the full arena.
   Read round and step above the duel. With both battle sheets available,
   two rows show portraits, nicknames (hero names when absent), roles and
-  HP above the fighters. Speech points to the speaker, damage to the
-  target and contributions to their owners. Otherwise both fighters use
-  the portrait layout with names and HP below.
+  HP above the fighters. Contributions stay with their owners. Each recipient
+  gets the matching fire, frost or biostasis icon, including retaliation
+  against the attacker. The shield shows blocked damage and the red number
+  shows HP lost. A full block shows just the shield and amount.
+  If a battle sheet is unavailable, both fighters use portraits.
   [STATS-3] Under each contributing item, pair the matching stat icon with
   the signed value. The spiral and percentage mean Шанс оглушения / Stun chance.
-  The log spells out the chance. Only an applied stun gets the separate
-  Оглушение / Stun status on a living target.
+  The log spells out the chance. Only an applied stun gets a separate
+  spiral without a percentage above a living target. It stays until the
+  skipped turn, which has its own speech bubble.
   The full scene has one row with Play/Pause, 2×, 4×, 8×, book and bag.
-  The book opens Battle log. Tap damage or Block above the target, or the
-  skipped fighter’s speech bubble, to open the same dialog with that exact
-  event expanded. No result button appears at start, step changes or end.
+  The book opens Battle log. Tap an item, effect, shield, damage or skip bubble to open
+  the event in the same dialog. The expanded action names the attack,
+  items and triggers and shows their owners and targets. A pending stun
+  opens the hit that applied it. No result button appears at start, step changes or end.
   Expand one row at a time.
   The bag opens a read-only grid. Switch between the two portraits to
   compare equipment. Both dialogs pause the replay without moving the arena. Close, Escape or Back returns focus to the invoker.
@@ -672,7 +676,7 @@ Step 3: Battle replay
   Seeking shows the recorded outcome immediately without repeating the hit.
   Resuming starts a full interval at the chosen speed. At 2× follow the
   wind-up, contact, guard or recoil and return. A full block has no injury
-  reaction. The number appears at contact. Above the action, the counter caption names the owner, item and target.
+  reaction. The number appears at contact. Effect icons persist on pause and with reduced motion.
   At 4× the lunge is shorter. At effective 8× or faster
   only the current hit remains. The log retains every event.
   Use the seek action in an expanded row to jump to a recorded event.

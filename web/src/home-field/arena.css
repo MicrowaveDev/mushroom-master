@@ -475,24 +475,6 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   padding: 6px 0 clamp(10px,4dvh,40px);
   font: 800 .875rem/1.1 var(--woodland-copy);
 }
-.arena-response {
-  align-self: end;
-  background: linear-gradient(90deg, transparent, #12121ca6 18% 82%, transparent);
-  margin-bottom: clamp(4px, 1.5dvh, 12px);
-  grid-column: 1 / -1;
-  text-align: center;
-  font-size: .875rem;
-  color: #b7f4ff;
-  text-shadow: var(--outline);
-  padding-bottom: 5px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.arena-response strong { display: block; }
-.arena-response strong::first-line { color: var(--cream); }
-.arena-scene:has(.arena-response) { grid-template-rows: 1fr auto; }
-.arena-lane:has(.arena-tags) .arena-talk:empty { display: none; }
-.arena-lane:has(.arena-talk:empty) .arena-tags { margin-bottom: 14px; }
 .arena-lane {
   container-type: inline-size;
   --dir: 1;
@@ -504,76 +486,76 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   position: relative;
 }
 .arena-lane[data-side=right] { --dir: -1; }
-.arena-talk { grid-row: 2; text-align: center; padding: 0 4px 12px; overflow-wrap: anywhere; }
-.arena-talk strong { display: block; color: #ffdcff; text-shadow: var(--outline); }
-.arena-quote {
-  display: inline-block;
-  position: relative;
-  padding: 4px 8px;
-  border-radius: 10px;
-  background: var(--woodland-paper);
-  color: var(--woodland-ink);
-}
-.arena-quote::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: calc(50% - 7px);
-  border: 7px solid transparent;
-  border-top-color: var(--woodland-paper);
-}
-.arena-bonuses, .arena-loss {
-  grid-area: 3 / 1;
-  align-self: center;
-  text-shadow: var(--outline);
-  paint-order: stroke fill;
-  -webkit-text-stroke: 2px #32141d;
-}
-.arena-bonuses {
+.arena-bonuses, .arena-outcome, .arena-tags {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 54px;
   width: 100%;
-  gap: 3px;
-  font-size: .78rem;
+}
+.arena-bonuses { grid-row: 1; gap: 6px; margin-bottom: 5px; }
+.arena-outcome { grid-row: 2; gap: 10px; min-height: 46px; }
+.arena-tags { grid-row: 3; min-height: 48px; }
+.arena-full .arena-stage .arena-lane button {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cream);
+  font: 900 1rem/1.1 var(--woodland-copy);
+  text-shadow: var(--outline);
+}
+.arena-full .arena-stage .arena-lane button:hover { filter: brightness(1.18); }
+.arena-full .arena-stage .arena-bonuses button {
+  position: relative;
+  padding: 3px;
+  min-width: 54px;
+  font-size: .75rem;
   color: #fff2aa;
+  background: #1a1025b5;
+  border: 1px solid #ffdfa742;
 }
-/* Keep the middle of the target lane clear for the result, even with two armor items. */
-.arena-lane:has(.arena-loss) .arena-bonuses:has(span) {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 56px minmax(0,1fr);
-  justify-items: center;
-  gap: 0;
-  color: #acfff2;
-}
-.arena-lane:has(.arena-loss) .arena-bonuses > span:nth-child(2) { grid-column: 3; }
+.arena-full .arena-stage .arena-lane:has(.arena-loss) .arena-bonuses button { color: #acfff2; }
 .arena-bonuses img { display: block; width: 34px; height: 34px; object-fit: contain; margin: auto; filter: drop-shadow(0 2px 2px #18081c); }
 .arena-bonuses .stat-icon { width: 16px; height: 16px; margin-right: 2px; vertical-align: middle; }
-.arena-bonuses b { display: block; }
-.arena-full .arena-stage button.arena-hit {
-  margin: 0;
-  border: none;
-  padding: 0;
-  background: none;
-  font: 900 1.55rem/1 var(--woodland-copy);
-  color: #ffe3ce;
-  width: 56px;
-  min-height: 46px;
+.arena-bonuses b {
+  position: absolute;
+  right: -5px;
+  top: -3px;
+  padding: 2px 3px;
+  border-radius: 8px;
+  background: #302032;
 }
 .arena-full .arena-stage button.arena-quote {
   background: var(--woodland-paper);
   color: var(--woodland-ink);
+  text-shadow: none;
   font-size: .875rem;
-  width: auto;
   padding: 4px 8px;
 }
-.arena-full .arena-stage [data-action=block] .arena-loss {
-  font-size: .94rem;
-  color: #bbf6ef;
+.arena-full .arena-stage button.arena-block {
+  display: flex;
+  align-items: center;
+  font-size: 1.18rem;
+  color: #ffde8e;
 }
+.arena-full .arena-stage .arena-tags button { min-width: 0; width: 46px; }
+.arena-tags i, .arena-block i {
+  display: block;
+  width: 38px;
+  max-width: 100%;
+  height: 38px;
+  margin: auto;
+  background: var(--mark) center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px #18081c) drop-shadow(0 0 5px var(--glow));
+}
+.arena-stunned .stat-icon { --mark: var(--stat-art); --glow: #ffca47; }
+.arena-tags [data-effect=burn] { --mark: url(./duel/burn.svg); --glow: #ff7d39; }
+.arena-tags [data-effect=biostasis] { --mark: url(./duel/biostasis.svg); --glow: #dbb2ff; }
+.arena-tags [data-effect=freeze] { --mark: url(./duel/freeze.svg); --glow: #92ecff; }
+.arena-block i { --mark: url(./duel/shield.svg); --glow: #ffd672; width: 32px; }
 .arena-loss span {
   display: inline-block;
+  font-size: 1.55rem;
   color: #ff7775;
   -webkit-text-stroke: 3px #390f19;
   paint-order: stroke fill;
@@ -581,15 +563,6 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.arena-block, [data-action=block] .arena-loss span {
-  display: inline-block;
-  color: #8dfff0;
-  -webkit-text-stroke: 3px #102f37;
-  paint-order: stroke fill;
-  text-shadow: 0 2px 3px #102f37;
-}
-.arena-block { font-size: 1rem; font-weight: 900; padding-block: 3px; }
-
 .arena-actor { grid-row: 4; width: var(--tile); height: var(--tile); position: relative; }
 .arena-actor::before {
   content: '';
@@ -788,7 +761,7 @@ dialog.arena-panel {
   .arena-scene[data-motion=full] .arena-lane:has(.arena-loss) .arena-bonuses img {
     animation-name: arena-armor;
   }
-  .arena-scene[data-motion=full] .arena-loss { animation: arena-contact-target var(--duration) step-end both; }
+  .arena-scene[data-motion=full] :is(.arena-loss,.arena-block) { animation: arena-contact-target var(--duration) step-end both; }
   .arena-scene[data-motion=full] .arena-loss span { animation: arena-damage var(--duration) both; }
   .arena-scene[data-motion=full] [data-action=attack] .arena-sprite { animation: arena-poses var(--duration) steps(1) both; }
   .arena-scene[data-motion=full] [data-action=guard] .arena-sprite { animation: arena-defend var(--duration) steps(1) both; }
@@ -861,29 +834,13 @@ dialog.arena-panel {
   .arena-scene { padding-bottom: 10px; }
 }
 
-.arena-tags {
-  grid-area: 1 / 1;
-  margin-bottom: 6px;
-  text-shadow: var(--outline);
-  text-align: center;
-  font-size: .84rem;
-  color: #fff1bd;
-}
-.arena-bonuses > span { min-width: 0; text-align: center; overflow-wrap: anywhere; }
-.arena-bonuses:has(span + span) { gap: 8px; font-size: .72rem; }
-.arena-bonuses:has(span + span) img { width: 30px; height: 30px; }
 @media (prefers-reduced-motion:no-preference) {
-  .arena-scene[data-motion=full] .arena-block { animation: arena-caption var(--duration) step-end both; }
-  .arena-scene[data-motion=full][data-event=action] :is(.arena-tags, .arena-response, [data-new-stun=true]) {
+  .arena-scene[data-motion=full][data-event=action] :is([data-effect], [data-new-stun=true]) {
     animation: arena-effect-label var(--duration) both;
   }
 }
-@keyframes arena-caption {
-  0% { opacity: 0; }
-  40%,100% { opacity: 1; }
-}
 @keyframes arena-effect-label {
-  0%,43% { opacity: 0; }
+  0%,43% { opacity: 0; visibility: hidden; }
   51%,100% { opacity: 1; }
 }
 .arena-full .arena-fx {
@@ -895,11 +852,15 @@ dialog.arena-panel {
   opacity:0; animation-duration:var(--duration); animation-fill-mode:both;
   animation-timing-function:linear;
 }
-.arena-full .arena-fx[data-active~="contact"] [data-fx="contact"] {animation-name:arena-contact;transform-origin:5px 56px;filter:drop-shadow(0 0 3px #ffae46)}
-.arena-full .arena-fx[data-active~="guard"] [data-fx="guard"] {animation-name:arena-guard;transform-origin:14px 54px}
-.arena-full .arena-fx[data-active~="burn"] [data-fx="burn"] {animation-name:arena-burn;transform-origin:86px 63px}
-.arena-full .arena-fx[data-active~="freeze"] [data-fx="freeze"] {animation-name:arena-freeze;transform-origin:49px 96px}
-.arena-full .arena-fx[data-active~="biostasis"] [data-fx="biostasis"] {animation-name:arena-threads;transform-origin:51px 82px}
+/* Keep the received effects on the still pose without replaying the impact. */
+.arena-full .arena-fx :is([data-fx=burn], [data-fx=freeze], [data-fx=biostasis]) { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .arena-full .arena-fx[data-active~="contact"] [data-fx="contact"] {animation-name:arena-contact;transform-origin:5px 56px;filter:drop-shadow(0 0 3px #ffae46)}
+  .arena-full .arena-fx[data-active~="guard"] [data-fx="guard"] {animation-name:arena-guard;transform-origin:14px 54px}
+  .arena-full .arena-fx[data-active~="burn"] [data-fx="burn"] {animation-name:arena-burn;transform-origin:86px 63px}
+  .arena-full .arena-fx[data-active~="freeze"] [data-fx="freeze"] {animation-name:arena-freeze;transform-origin:49px 96px}
+  .arena-full .arena-fx[data-active~="biostasis"] [data-fx="biostasis"] {animation-name:arena-threads;transform-origin:51px 82px}
+}
 @keyframes arena-contact {
   0% {opacity:0;transform:scale(.3);animation-timing-function:step-end}
   40% {opacity:1;transform:scale(.72)}
