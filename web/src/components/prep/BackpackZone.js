@@ -1,10 +1,10 @@
 import { BackpackZone as CoreBackpackZone } from '@microwavedev/backpack-game-core/vue/components';
 import { ArtifactGridBoard } from '../ArtifactGridBoard.js';
-import { ArtifactStatSummary } from '../ArtifactStatSummary.js';
+import { WorkshopBonuses } from './WorkshopBonuses.js';
 
 export const BackpackZone = {
   name: 'BackpackZone',
-  components: { ArtifactGridBoard, ArtifactStatSummary, CoreBackpackZone },
+  components: { ArtifactGridBoard, WorkshopBonuses, CoreBackpackZone },
   props: [
     'state', 't', 'placementHint', 'interaction', 'builderTotals', 'totalRows', 'bagRows', 'getArtifact',
     'placementPreviewAt', 'fusionIngredientRowIds', 'fusionCandidateRowIds'
@@ -36,7 +36,7 @@ export const BackpackZone = {
         title: this.placementHint || this.t?.backpack,
         rotateAction: '\u21BB',
         removeAction: '\u2715',
-        statSummaryAriaLabel: 'Artifact stat summary'
+        statSummaryAriaLabel: this.state.lang === 'ru' ? 'Бонусы рюкзака' : 'Backpack bonuses'
       };
     }
   },
@@ -120,7 +120,7 @@ export const BackpackZone = {
         />
       </template>
       <template #footer="{ totals, ariaLabel }">
-        <artifact-stat-summary
+        <workshop-bonuses
           :totals="totals"
           :lang="state.lang"
           :aria-label="ariaLabel"

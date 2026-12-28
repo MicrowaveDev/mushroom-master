@@ -140,15 +140,55 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 }
 .workshop .artifact-grid-cell--base-inv { background: #faf4df; border-color: #efce83; }
 .workshop :is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled) { border-color: #c7eed650; }
-.workshop .artifact-inventory-footer, .workshop .artifact-inventory-stats { margin: 0; padding: 0; }
-.workshop .artifact-inventory-stat-chip { color: var(--mist); background: transparent; font-size: 14px; }
-.workshop .artifact-inventory-stat-chip .artifact-role-legend-glyph {
-  background: transparent;
-  border: none;
-  color: var(--honey);
+.workshop .artifact-inventory-footer { margin: 0; padding: 0; width: 100%; min-width: 0; }
+.workshop-bonuses {
+  align-content: center;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  height: 32px;
+  --bonus-icon: 24px;
+  --bonus-gap: 5px;
+  --bonus-size: 17px;
 }
-.workshop .artifact-inventory-stat-chip--negative .artifact-role-legend-glyph { color: #ffbfa9; }
-.workshop .artifact-inventory-stat-chip--zero { display: none; }
+.workshop-bonus { position: relative; display: flex; justify-content: center; }
+.workshop-bonus button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bonus-gap);
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+.workshop-bonus svg { width: var(--bonus-icon); height: var(--bonus-icon); flex: none; overflow: visible; }
+.workshop-bonus b {
+  color: #ffdc91;
+  font: 900 var(--bonus-size)/1 var(--woodland-copy);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.workshop-bonus .negative b { color: #ffac98; }
+.workshop-bonus [role=tooltip] {
+  position: absolute;
+  bottom: calc(50% + var(--bonus-icon) / 2 + 6px);
+  z-index: 20;
+  pointer-events: none;
+  background: #fff0c9;
+  color: #342313;
+  padding: 6px 9px;
+  border-radius: 7px;
+  font: 800 14px/1.2 var(--woodland-copy);
+}
+.workshop-bonus:first-child:nth-last-child(4) [role=tooltip] { left: 0; }
+.workshop-bonus:last-child:nth-child(4) [role=tooltip] { right: 0; }
 .workshop .prep-workspace .artifact-container-zone {
   order: 2;
   border-top: 1px solid var(--line);
@@ -337,8 +377,6 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
   border-radius: 12px;
 }
 .workshop:not(.show-offers) .shop-item { --preview-height: 84px; grid-template-rows: var(--preview-height) auto auto; }
-.workshop .artifact-inventory-stat-chip b { color: var(--cream); }
-.workshop .artifact-inventory-stat-chip--negative b { color: #ffbfa9; }
 .workshop .shop-item-tags .artifact-stat-chip {
   background: transparent;
   color: var(--mist);

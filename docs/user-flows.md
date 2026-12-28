@@ -588,6 +588,15 @@ Step 2: Prep Screen (Round N)
       Role badges stay inside the top right of each item. The list button beside Shop reveals
       names, effects and stats. The grid button restores compact cards. Refresh shows the current price. Drag
       directly to the grid or tap to buy.
+    - [STATS-2] Below the board, show nonzero backpack bonuses in one row
+      at all widths. Each button pairs a colored icon with a signed value
+      (including % for stun). Its accessible name includes the localized stat
+      and value. Tap, click or Tab to reveal the stat name. Another bonus
+      replaces it. Repeat activation, Escape, blur or pressing elsewhere
+      closes it. Keep the board, lower prices and actions stationary.
+      Checking a bonus preserves placement and Escape closes the hint first.
+      When the mobile shop tutorial covers the row, omit it from the tab
+      order until the tutorial moves or closes.
     - A tap purchase selects the new instance in Storage, even for a second
       copy of a starter item. Choose a cell or Auto place. Back to shop
       cancels placement and keeps the purchase. Select the item for the

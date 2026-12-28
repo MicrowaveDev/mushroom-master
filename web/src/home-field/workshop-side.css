@@ -35,7 +35,7 @@
 /* A shorter placement panel must not recenter the drop targets. */
 .game-application:has(.workshop) {align-content:start}
 .prep-screen.workshop {margin-top:max(0px, 50dvh - 390px)}
-.workshop .run-hud-coins, .workshop .artifact-inventory-stat-chip {border-radius:8px}
+.workshop .run-hud-coins {border-radius:8px}
 .workshop .container-item-copy {
   position:absolute;
   width:1px;
@@ -179,14 +179,26 @@
     --artifact-cell-size:calc(var(--pitch) - 3px);
   }
   .workshop.placing .artifact-inventory-header {order:1}
-  .workshop .artifact-inventory-footer {margin-top:5px}
-  .workshop .artifact-inventory-footer .artifact-inventory-stat-chip {font:800 .84rem/1.4 var(--woodland-copy)}
-  @media (max-height: 740px) {
-    /* Keep a wrapped second line of bonuses clear of the two shop rows. */
-    .workshop .artifact-inventory-footer .artifact-inventory-stats {row-gap:1px}
-    .workshop .artifact-inventory-footer .artifact-inventory-stat-chip {line-height:1.15}
+  /* Span the board and stock rail without widening the board's grid track. */
+  .workshop .artifact-inventory-footer {
+    width: calc(100% + var(--rail) + 4px);
+    justify-self: start;
+    contain: inline-size;
+    /* The grid ends with 3px of empty space and has a gap of at least
+       2px. Use that space and the rail's bottom padding for the hit area. */
+    margin-top: -4px;
+    margin-bottom: -4px;
   }
-  .workshop .artifact-inventory-stat-chip b {color:#ffdc91}
+  @media (min-height:651px) {
+    .workshop .artifact-inventory-footer {margin-bottom:-8px}
+  }
+  /* The mobile shop coach covers this row. Keep its space but skip
+     unreachable buttons in the tab order until the coach moves away. */
+  .workshop:has(.guide-shop) .workshop-bonuses {visibility:hidden}
+  .workshop-bonuses {height:44px;--bonus-icon:20px;--bonus-gap:4px;--bonus-size:15px}
+  @media (max-width:350px) {
+    .workshop-bonuses {--bonus-icon:18px;--bonus-gap:3px;--bonus-size:14px}
+  }
   .workshop .prep-loadout-column .artifact-container-zone {
     grid-area:1/2;
     height:var(--board);
@@ -239,6 +251,8 @@
     /* Keep the first row visible after automatic placement at 125% type. */
     .workshop .run-round-heading {line-height:1.15}
     .workshop .prep-topbar {padding-bottom:2px}
+    /* Give the 44px bonus row the spare space above the action bar. */
+    .prep-screen.workshop .workshop-actions {margin-top:3px}
     .workshop .prep-workspace .prep-loadout-column {padding-block:4px}
   }
   .workshop .artifact-container-count {min-width:18px;height:18px;font-size:12px;padding:0 3px}
@@ -301,7 +315,6 @@
   .workshop .prep-shop-column > .placement-item,
   .workshop .placement-item :is(img,strong) {display:none}
   .workshop .workshop-actions::before,.workshop .prep-topbar::before {background:transparent}
-  .workshop .artifact-inventory-footer .artifact-inventory-stat-chip {font:800 .96rem/1.4 var(--woodland-copy)}
 }
 
 .workshop .workshop-menu header {
@@ -522,7 +535,7 @@
     position:relative;
     display:grid;
     grid-template-columns:var(--board-column) var(--rail) minmax(0,1fr);
-    /* Reserve two lines of bonuses so purchases do not recenter the panel. */
+    /* Reserve space for bonuses so purchases do not recenter the panel. */
     grid-template-rows:minmax(max(var(--shop-height),var(--board-column) + 96px),auto);
     column-gap:9px;
   }

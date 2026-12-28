@@ -62,7 +62,7 @@ export const PrepScreen = {
       if (busy) {
         // The controller projects optimistic stats. Read the last painted values
         // before Vue patches them, then compare only on a successful commit.
-        this.previousStats = new Set(this.statChips().map(chip => chip.textContent));
+        this.previousStats = new Set(this.statChips().map(chip => chip.getAttribute('aria-label')));
         return;
       }
       if (!this.purchase) return;
@@ -94,7 +94,7 @@ export const PrepScreen = {
   methods: {
     syncDesktop() { this.desktop = this.desktopQuery.matches; },
     statChips() {
-      return Array.from(this.$el.querySelectorAll('.artifact-inventory-footer .artifact-inventory-stat-chip'));
+      return Array.from(this.$el.querySelectorAll('.workshop-bonuses button'));
     },
     highlight(element) {
       if (!element?.animate || document.documentElement.classList.contains('reduced-motion') ||
@@ -125,7 +125,7 @@ export const PrepScreen = {
     confirmPlacement() {
       if (!this.previousStats) return;
       for (const chip of this.statChips()) {
-        if (!this.previousStats.has(chip.textContent)) this.highlight(chip);
+        if (!this.previousStats.has(chip.getAttribute('aria-label'))) this.highlight(chip);
       }
     },
     suggestPlacement() {

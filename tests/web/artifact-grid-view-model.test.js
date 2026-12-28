@@ -131,11 +131,11 @@ test('[artifact-grid] backpack zone keeps Mushroom compatibility over core', () 
     rotatable: true
   });
   assert.equal(chips[1].rotatable, false);
-  assert.deepEqual(BackpackZone.computed.labels.call({ t: { backpack: 'Backpack' } }), {
+  assert.deepEqual(BackpackZone.computed.labels.call({ state: { lang: 'en' }, t: { backpack: 'Backpack' } }), {
     title: 'Backpack',
     rotateAction: '\u21BB',
     removeAction: '\u2715',
-    statSummaryAriaLabel: 'Artifact stat summary'
+    statSummaryAriaLabel: 'Backpack bonuses'
   });
   BackpackZone.methods.onContainerDragStart.call({
     $emit: (event, payload) => emitted.push([event, payload])
@@ -159,7 +159,7 @@ test('[artifact-grid] backpack zone keeps Mushroom compatibility over core', () 
   assert.match(BackpackZone.template, /#grid="/);
   assert.match(BackpackZone.template, /<artifact-grid-board/);
   assert.match(BackpackZone.template, /#footer="\{ totals, ariaLabel \}"/);
-  assert.match(BackpackZone.template, /<artifact-stat-summary/);
+  assert.match(BackpackZone.template, /<workshop-bonuses/);
 });
 
 test('[artifact-grid] prep HUD renders localized balance, wins and lives from the run', async () => {

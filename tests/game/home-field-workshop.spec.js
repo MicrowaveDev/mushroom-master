@@ -18,12 +18,12 @@ test.beforeEach(async ({page}) => {
   expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
 });
 
-async function setup(page, request, offers, { tutorialEnabled = false, beforeStart } = {}) {
+async function setup(page, request, offers, { tutorialEnabled = false, beforeStart, mushroomId = 'thalla' } = {}) {
   await resetDevDb(request);
   page.setDefaultTimeout(6500);
   const user = await createSession(request, { telegramId: 9101, username:'smith', tutorialEnabled });
   const call = (url, method, data) => api(request, user.sessionKey, url, method, data);
-  await call('/api/active-character','PUT',{ mushroomId:'thalla' });
+  await call('/api/active-character','PUT',{ mushroomId });
   await page.addInitScript(key => localStorage.setItem('sessionKey',key),user.sessionKey);
   await beforeStart?.(call);
   const run = await call('/api/game-run/start','POST',{mode:'solo'});
@@ -159,7 +159,7 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
         return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
       })).toBe(true);
     }
-    await expect(page.locator('.artifact-inventory-footer .artifact-role-legend-glyph').first())
+    await expect(page.locator('.workshop-bonuses button').first())
       .toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     const priceRows = await page.locator('.shop-item-price').evaluateAll(prices =>
       prices.map(price => Math.round(price.getBoundingClientRect().top)));
@@ -331,6 +331,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(menu).toBeFocused();
   await expect(popup).toContainText(/нажми на товар, чтобы купить|tap an item to buy it/i);
   await shot(page,'tutorial-return');
+  await expect(page.locator('.workshop-bonuses')).toBeHidden();
   page.off('request',record);
   expect(writes).toEqual([]);
   await page.getByTestId('prep-book').tap();
@@ -342,6 +343,11 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(popup).toContainText(/размести предмет|place your item/i);
   await reachable(page,'.guide-skip');
   await shot(page,'tutorial');
+  await page.locator('.workshop-bonus button').first().tap();
+  await expect(page.locator('.workshop-bonus [role=tooltip]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.workshop-bonus [role=tooltip]')).toBeHidden();
+  await expect(popup).toContainText(/размести предмет|place your item/i);
   await expect(page.locator('.container-item')).toHaveAttribute('aria-pressed','true');
   await expect(page.getByTestId('workshop-auto')).toBeVisible();
   await page.locator('.container-item').tap();
@@ -1145,5 +1151,123 @@ test('[Req 4-E/G] last bag stays marked past other offers, then coins guide the 
     await expect(page.locator('[data-guide-hud]')).toHaveAttribute('data-tutorial-anchor','run-coins');
     const bar = await page.locator('.prep-topbar').boundingBox();
     expect((await page.getByTestId('tutorial-popup').boundingBox()).y).toBeGreaterThanOrEqual(bar.y+bar.height);
+  }
+});
+
+test('[Req 2-A, 4-E, 15-K] STATS-2 inspect backpack bonuses while buying and placing', async ({page,request}) => {
+  const {open} = await setup(page, request,
+    ['green_star_sight','birchbark_hook','root_shell','sporeblade','burning_cap'], { mushroomId:'dalamar' });
+  await page.setViewportSize({width:320,height:568});
+  await open();
+  const summary = page.getByRole('group', {name:'Бонусы рюкзака'});
+  const buttons = summary.getByRole('button');
+  const tip = summary.getByRole('tooltip');
+  await expect(buttons).toHaveCount(2);
+  await page.locator('.shop-item[data-artifact-id=green_star_sight]').tap();
+  const auto = page.getByTestId('workshop-auto');
+  await expect(auto).toBeFocused();
+  await buttons.last().tap();
+  await expect(tip).toHaveText('Оглушение');
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+  await auto.tap();
+  await expect(buttons).toHaveText(['+2','+1','+1','+13%']);
+  await expect(page.locator('.run-hud-coins')).toHaveText(/^4 /);
+  await expect(page.locator('.artifact-inventory-grid .cell')).toHaveCount(36);
+  const names = ['Урон +2','Броня +1','Скорость +1','Оглушение +13%'];
+  for (const [i,name] of names.entries()) await expect(buttons.nth(i)).toHaveAccessibleName(name);
+  for (const [width,height] of [[320,568],[375,667],[1280,800]]) {
+    console.log('STATS-2', width, height);
+    await page.setViewportSize({width,height});
+    await page.mouse.move(0,0);
+    await shot(page,'stats-'+width+'-closed');
+    const layout = () => page.locator('.artifact-inventory-grid,.workshop-bonuses,.shop-item-price,.workshop-actions')
+      .evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+    const before = await layout();
+    if (width <= 860) {
+      const bounds = await page.evaluate(() => {
+        const row = document.querySelector('.workshop-bonus button').getBoundingClientRect();
+        const last = document.querySelector('.artifact-inventory-grid .cell:last-child');
+        const stock = document.querySelector('.artifact-container-zone');
+        const header = [...document.querySelectorAll('.offer-toggle,[data-tutorial-anchor=shop-refresh]')];
+        const hit = (el, edge) => {
+          const r = el.getBoundingClientRect();
+          return document.elementFromPoint(r.x+r.width/2, edge === 'top' ? r.top+1 : r.bottom-1);
+        };
+        return {
+          gapAbove: row.top - Math.max(last.getBoundingClientRect().bottom, stock.getBoundingClientRect().bottom),
+          gapBelow: Math.min(...header.map(el => el.getBoundingClientRect().top)) - row.bottom,
+          clear: [last,stock].every(el => !hit(el,'bottom').closest('.workshop-bonus')) &&
+            header.every(el => el.contains(hit(el,'top')))
+        };
+      });
+      console.log('Touch clearance',bounds);
+      expect(bounds.gapAbove).toBeGreaterThanOrEqual(0);
+      expect(bounds.gapBelow).toBeGreaterThanOrEqual(0);
+      expect(bounds.clear).toBe(true);
+    }
+    const prices = page.locator('.shop-item-price');
+    await expect(prices).toHaveCount(4);
+    const dock = await page.locator('.workshop-actions').boundingBox();
+    for (const price of await prices.all()) {
+      const box = await price.boundingBox();
+      expect(box.y + box.height).toBeLessThanOrEqual(dock.y);
+      expect(await price.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x+r.width/2,r.bottom-1));
+      })).toBe(true);
+    }
+    await reachable(page,'.prep-ready-btn');
+    const activate = button => width > 860 ? button.click() : button.tap();
+    for (const [i,name] of names.entries()) {
+      const button = buttons.nth(i);
+      await reachable(page,'.workshop-bonus:nth-child('+(i+1)+') button');
+      await activate(button);
+      await expect(tip).toHaveText(name.split(' ')[0]);
+      await expect(tip).toBeInViewport({ratio:1});
+      await expect(button).toHaveAttribute('aria-expanded','true');
+    }
+    await page.mouse.move(0,0);
+    await shot(page,'stats-'+width+'-open');
+    expect(await layout()).toEqual(before);
+    await activate(buttons.last());
+    await expect(tip).toHaveCount(0);
+    await activate(buttons.first());
+    await page.locator('.workshop-title h2').click();
+    await expect(tip).toHaveCount(0);
+  }
+  await buttons.first().focus();
+  await page.keyboard.press('Tab');
+  await expect(buttons.nth(1)).toBeFocused();
+  await expect(tip).toHaveText('Броня');
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await expect(buttons.nth(1)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(tip).toHaveText('Броня');
+  await page.keyboard.press('Space');
+  await expect(tip).toHaveCount(0);
+});
+
+test('[Req 2-A, 4-E] STATS-2 inspect one to three bonuses and penalties in English', async ({page,request}) => {
+  const {open,call} = await setup(page,request,['root_shell','sporeblade'],{mushroomId:'lomie'});
+  await call('/api/settings','POST',{lang:'en'});
+  await page.addInitScript(() => localStorage.setItem('mushroomPreferredLang','en'));
+  await page.setViewportSize({width:320,height:568});
+  await open();
+  const group = page.getByRole('group',{name:'Backpack bonuses'});
+  for (const [artifactId,values,label] of [
+    [null,['+4'],'Armor'],
+    ['root_shell',['+9','−1'],'Speed'],
+    ['sporeblade',['+3','+9','−1'],'Speed']
+  ]) {
+    if (artifactId) {
+      await page.locator('.shop-item[data-artifact-id='+artifactId+']').tap();
+      await page.getByTestId('workshop-auto').tap();
+    }
+    await expect(group.getByRole('button')).toHaveText(values);
+    await group.getByRole('button',{name:label}).tap();
+    await expect(group.getByRole('tooltip')).toHaveText(label);
+    await shot(page,'stats-en-'+values.length);
   }
 });
