@@ -17,3 +17,13 @@
 Не приписываем владельцу несуществующее одобрение. Кандидаты хранятся отдельно до приёмки. Не использовать платные внешние API. Оригиналы доступны по Git SHA. Блокировки и итоги фиксируем по мере выполнения.
 
 ## Журнал
+- audit · 01a2bdfb-47d0-7493-ad35-adc35c099dac · /private/tmp/mm-items.U5YdrmBG/audit · 39abdf3d
+- rules · 01a2bdfb-4995-7b42-8066-ffb415ec63a8 · /private/tmp/mm-items.U5YdrmBG/rules · 39abdf3d
+- tools · 01a2bdfb-b2a7-76f2-a090-b6f3f23e6552 · /private/tmp/mm-items.U5YdrmBG/tools · 39abdf3d
+
+Ревью item_plan_review принято. До регистрации замен переносим из ITEM-7 в ITEM-2 поддержку явного списка ID, изолированных кандидатов, native alpha и реального решения с SHA, источником и датой. Редактор rules отвечает за документы, tools за скрипты и тесты. Неизменные записи остаются историческими. Сверяем ID с game-data.js. После ITEM-4B перепроверяем keep, принятые пилоты повторно не производим. Для ITEM-6 включаем game:artifacts:sheet -- --validate-only, game:artifacts:thumbnail-review, tests/web/artifact-render.test.js, game:test:screens, проверку поворота сумок и хроники 38 px.
+- qa · координатор · /private/tmp/mm-items.U5YdrmBG/qa · 39abdf3d · Playwright 49361/49362, изолированная БД.
+- form · 01a2be00-3f70-76c2-a7f2-751b61f13dca · /private/tmp/mm-items.U5YdrmBG/form · 428654d0
+- lore · 01a2be00-4167-7981-b2ab-5e2fe1175293 · /private/tmp/mm-items.U5YdrmBG/lore · 428654d0
+
+По пяти пилотам уже получена независимая оценка, поэтому эскизы 4A начинаем параллельно с оформлением полного реестра. Правила ITEM-2 b46a2900 включены как 428654d0. Рисунки пока только в raw отдельных деревьев. Восстановлены отдельные копии 42 исходников из 756ab8d2 в локальном review/items-5c72fd23/previous. До интеграции сверены 131 ID, 7 тестов рендера, проверка контактного листа и 2 сценария Playwright на 320/375/1280 с подстановкой двух старых PNG в настоящем магазине.
