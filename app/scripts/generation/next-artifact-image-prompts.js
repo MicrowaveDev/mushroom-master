@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { artifactCanvas } from '../lib/artifact-native-alpha.js';
 import { artifacts } from '../../server/game-data.js';
 import { getBagShape } from '../../shared/bag-shape.js';
 import { artifactVisualClassification } from '../../shared/artifact-visual-classification.js';
@@ -81,6 +82,8 @@ export function promptForArtifact(artifact, spec) {
   const reference = references.get(artifact.id);
   if (!reference) throw new Error(`Missing artifact-image-reference.md row for ${artifact.id}`);
   const size = footprintForArtifact(artifact);
+  const { width, height } = artifactCanvas(artifact);
+  const scale = 32 / Math.max(width, height);
   const description = spec?.description || `${artifact.name.en} artifact, ${size}.`;
   const imageName = spec?.imageName || `${artifact.id}.png`;
   const visual = artifactVisualClassification(artifact);
@@ -113,6 +116,8 @@ Style: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat 
 Visual classification: ${visual.prompt} The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.
 
 Composition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.
+
+Functional check: show how parts connect. Trace fluid through an open inlet into the receiver, or a fastening to its anchor. Reject impossible contact and occlusion. Preserve the defining gap or material cue at ${Math.round(width * scale)}×${Math.round(height * scale)} px before padding in a 32 px box for the whole item.
 
 Small icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.
 

@@ -54,7 +54,8 @@ Visual style:
 - 2-4 main colors only
 - one clear main silhouette
 - minimal internal detail: only one or two readable accents
-- required details must survive at 32px
+- required details must survive when the WHOLE item fits a 32 px square. A 1×2 PNG gets at most 16×32 px before transparent padding. Use broad contrasting parts and a clear gap at the working joint. Remove decoration before sacrificing that gap.
+- Before drawing, describe how the parts work together. Trace the flow from source through opening to receiver, follow a strap to both anchors, or check where a hook catches. Reject impossible overlaps, sealed inlets and floating attachments. For a solid or magical object use its defining material or effect instead of inventing a mechanism.
 - no busy painterly texture
 - no realistic light/shadow modeling
 - no sketch scratches

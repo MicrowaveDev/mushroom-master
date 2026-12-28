@@ -32,7 +32,10 @@ test('existing IDs in request order, with native alpha and item-specific lore', 
   for (const item of artifacts.filter(item => !item.isCharacter)) {
     const prompt = promptForArtifact(item, descriptions.get(item.id));
     assert.match(prompt, /transparent_background: true/);
+    assert.match(prompt, /Functional check: .*\d+×\d+ px before padding/);
     assert.match(prompt, /Lore: .+\nPurpose: .+\nVisual target: .+/);
+    if (item.id === 'gingerroot_filter') assert.match(prompt, /behind the front rim[\s\S]*16×32 px/);
+    if (item.id === 'moss_pouch') assert.match(prompt, /32×16 px/);
     assert.ok(prompt.includes(item.description.en));
     assert.doesNotMatch(prompt, /ff00ff|chroma-key/i);
   }
