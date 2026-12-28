@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T19:45:58.148Z",
+  "generatedAt": "2026-12-28T20:15:55.673Z",
   "status": "approved-production-baseline",
   "policy": {
     "runtimeUsesApprovedOnly": true,
@@ -8,7 +8,7 @@
     "productionImageLocation": "web/public/artifacts/"
   },
   "artifactCount": 131,
-  "metadataHash": "1327a11bd18a4754929901d763526cee5bda62718ec84f81d3a4f9e9d66d2661",
+  "metadataHash": "4ad27b90f3eebea5a199490384eebd6f86d26bdc1e70bce9b83e62a77de49951",
   "artifacts": [
     {
       "id": "spore_needle",
@@ -4230,8 +4230,8 @@
       "png": {
         "width": 160,
         "height": 160,
-        "size": 31973,
-        "sha256": "0a0c1d862f62230ee24b27cfb6770d4eb1c5dac99d98267ae24e7bc5beabbfd1"
+        "size": 35911,
+        "sha256": "9c239a4e4db784a3e30ee107e68dfa9cc00de3f7de88f6ca74d7e6fd79e02894"
       },
       "artifact": {
         "id": "living_bark_latch",
@@ -4258,8 +4258,8 @@
         "slotCount": null
       },
       "source": {
-        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/pilot/raw/living_bark_latch.source.png",
-        "rawSha256": "072060156edaa3f881243d5d275ac88b490a853dcc25ae55ec8c2a256f5e472a",
+        "raw": ".agent/artifact-image-workspace/raw/clasp-9d01c8df/b/raw/living_bark_latch.source.png",
+        "rawSha256": "6270b52240b51d2c6f6bc93080a963d9c597849548e3b04c5094f2660d0b96bc",
         "fit": true
       },
       "visualClassification": {
@@ -4288,18 +4288,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. plain shine: mostly matte, one small highlight, no glow aura."
       },
-      "prompt": "Redesign a single asymmetric hook-and-eye garment clasp, front view, 1x1 square inventory icon, armor/damage plain matte. Reference 1 Spore Needle controls bold ink contour and small-scale clarity. Reference 2 Settling Guard guides moss green planes. Reference 3 chosen B guides ONLY living moss and ivory vein treatment. Completely replace its mouth-like outline. Silhouette test: COMPACT SQUARE mechanism, as tall as wide, width/height 1.0, centered with 8% transparent margin on all four sides. Two chunky upright pieces side by side, a narrow VERTICAL seam. Left: tall irregular dark forest-green bark plate with a chunky rolled moss hinge on its left edge. From this pivot a single bold dark brown wooden J hook crosses the front toward the RIGHT, projects past the vertical join and turns down through a clearly separate thick cream oval cord loop on the right, hooked tip visible overlapping the loop. Make loop and hook large, contrasting, instantly identifiable. Lore test: living Ygg-Mycel bark with a single pale branching sap vein and sculpted moss pivot. No symmetrical jaws, no horizontal opening, lips, mouth, food, shell, door, padlock, frame, metallic parts, scenery or texture. Broad simple cel shapes. Draw one complete, connected Mycelium inventory sticker on native transparent RGBA. Leave clear padding around the uncut dark contour. Keep both the identifying lore feature and the silhouette obvious at 32px per cell. Use flat cel shading, high contrast, the specified role color and one or two broad contained accents for shine. Follow the displayed footprint across cell boundaries. Keep irregular bag edges organic. Omit grid lines, rectangular mask cuts, text, backgrounds, cast shadows, external glow, realistic textures and loose particles.",
+      "prompt": "Create one new square 1x1 Mycelium inventory icon, Living Bark Latch. Reference 1 spore_needle guides contour weight, visual scale and clarity only. Reference 2 settling_guard guides moss-green armor palette and broad cel shading only. Invent the shape below. No mushroom caps. \nA small living bark fastener of Ygg-Mycel breathes with its wearer and grips harder than steel. Show the CLOSED device straight on. Two separate chunky vertical moss-green bark armor edges, left and right, with a clear strip of transparent daylight between them above and below their working connection. Compact nearly square silhouette with irregular chipped outer shoulders and warm cut faces, two or three big angular planes. Show supple green inner bark bending under load where it grows from the rigid brown cut layer. \nTOGGLE CLOSURE: On the LEFT edge, two distinct dark punched eyelets one above the other anchor the two ends of ONE thick cream mycelium cord. Its taut strands form a broad sideways V across the gap, enclosing open air, and bend tightly around the narrow neck UNDER a large reddish brown wooden stud with a broad flat oval head rooted in the RIGHT slab. Make cord visible wrapping just outside the stud on the right, stud head overlapping it. Slip the cord off this stud to separate the plates. The stretched pale cord is the star. No metal, no rigid ring, no horizontal pin. \nAt 32px we must see both anchored ends and the catch clearly. Exaggerate the working overlap. Reject any unsupported fitting, paw, loose ring or hidden join. Thick continuous dark brown outer contour, strong occlusion edges, broad saturated olive, moss, chestnut and warm cream shapes. Plain matte armor, one small cream light accent. No plastic gloss or bevel, no fine grain, busy cracks, particles, leaves, ornaments, symbols, extra parts, text, frame, background or cast shadow. Single connected isolated object filling about 85% on BOTH axes, complete uncut outline surrounded by fully transparent margin. True transparent RGBA PNG.",
       "validation": {
         "status": "passed",
-        "checkedAt": "2026-12-28T19:08:49.444Z",
+        "checkedAt": "2026-12-28T20:15:55.673Z",
         "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw living_bark_latch"
       },
       "review": {
-        "reviewer": "item_art_critique",
+        "reviewer": "construction_audit",
         "decidedAt": "2026-12-28",
         "decision": "approved",
-        "note": "Сцепление ветки и петли отличимо от кольца без цвета.",
-        "sha256": "0a0c1d862f62230ee24b27cfb6770d4eb1c5dac99d98267ae24e7bc5beabbfd1"
+        "note": "Принята Б 9c239a4e4db784a3e30ee107e68dfa9cc00de3f7de88f6ca74d7e6fd79e02894. В clasp-9d01c8df/index.html на светлом и тёмном фоне в 32/38/48/64 px видны две раздельные кромки, два входа светлого шнура слева и натянутая петля под деревянной шляпкой справа. У шляпки справа остаётся светлая дуга. Петлю можно снять, края разойдутся. Зелёная кора изгибается у натяжения, на торцах видна древесина. В clasp-9d01c8df/b/{shop,bag,arena,chronicle,backpack}-320.png сохраняется V-образный просвет, значок класса в ячейке не перекрывает зацеп. На 32 px задняя дуга тонкая, локальные угловатые сколы согласованы владельцем для этой версии. Входы и исходник сверены по b/raw/inputs.txt и b/fit.log. Использован b/raw/living_bark_latch.source.txt, не b/retry.txt.",
+        "sha256": "9c239a4e4db784a3e30ee107e68dfa9cc00de3f7de88f6ca74d7e6fd79e02894"
       },
       "candidates": []
     },
