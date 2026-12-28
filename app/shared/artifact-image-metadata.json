@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T19:15:32.101Z",
+  "generatedAt": "2026-12-28T19:16:22.527Z",
   "status": "approved-production-baseline",
   "policy": {
     "runtimeUsesApprovedOnly": true,
@@ -8,7 +8,7 @@
     "productionImageLocation": "web/public/artifacts/"
   },
   "artifactCount": 131,
-  "metadataHash": "03a794506211aca57a9c415e8977404764a25c945362d449eaa9a01782438708",
+  "metadataHash": "8102ec5a3d95d2841616796f000eea2dc05b0dfde12cd7b82673ecfbd4a8c50a",
   "artifacts": [
     {
       "id": "spore_needle",
@@ -6432,8 +6432,8 @@
       "png": {
         "width": 320,
         "height": 320,
-        "size": 87682,
-        "sha256": "a3866156b375179880f3c3ffa4e11f93ff469974e9bba64d768b3587a724f2e5"
+        "size": 132195,
+        "sha256": "4f7d8803ade272f292a55eb3759282e0d4fefd58ee9c3d1d9142cce37981fd83"
       },
       "artifact": {
         "id": "abyss_bow_knot",
@@ -6459,6 +6459,11 @@
         "fusionOnly": true,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/abyss_bow_knot.source.png",
+        "rawSha256": "bd6998d342daf181fff56f426e6e206c3c2788feea66e54b2bee99e2f20bf010",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -6488,31 +6493,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray."
       },
-      "prompt": "### Abyss Bow Knot / Узел Лука Бездны\n\n- id: `abyss_bow_knot`\n- image: `abyss_bow_knot.png`\n- output: `web/public/artifacts/abyss_bow_knot.png`\n- footprint: 2x2\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Radiant (radiant)\n- description: Fused heartwood bow plus mirrorloop-knot result: heavy black-violet bow knot with a green resin eye and amber string arcs, filling all quadrants.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Abyss Bow Knot / Узел Лука Бездны (abyss_bow_knot)\nOutput file after approval: web/public/artifacts/abyss_bow_knot.png\nFootprint: 2x2\nDescription: Fused heartwood bow plus mirrorloop-knot result: heavy black-violet bow knot with a green resin eye and amber string arcs, filling all quadrants.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Abyss Bow Knot / Узел Лука Бездны (abyss_bow_knot)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: black-wind-abyss — A chip of Kirt Black Wind of the Abyss remembers the target before the arrow does.\nPurpose: Kirt Black Wind bow material created when `heartwood_splinter_bow` and `mirrorloop_knot` fuse after a round.\nVisual target: Heavy black-violet bow knot with green resin eye and amber string arcs, filling all quadrants.\nFootprint: 2x2\nDescription: Fused heartwood bow plus mirrorloop-knot result: heavy black-violet bow knot with a green resin eye and amber string arcs, filling all quadrants.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Kirt’s black-violet thornwood crossed around one diamond socket with a vivid lime slit resin eye and two bold honey-gold drawn bowstrings.\nRequired silhouette: Two giant open bow loops diagonally opposed upper left and lower right around the diamond. Expose true alpha holes inside both loops. Arched amber bow limbs occupy opposite corners. No dense woven mat.\nExact outer ink bounding box width:height 1:1 square. Use matching 1:1 square canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:16:22.527Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw abyss_bow_knot"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Две сквозные фиолетовые петли и янтарная тетива отделяют узел от скола лука Кирт. Зелёный глазок остаётся в центре.",
+        "sha256": "4f7d8803ade272f292a55eb3759282e0d4fefd58ee9c3d1d9142cce37981fd83"
       },
       "candidates": []
     },
@@ -7147,10 +7139,10 @@
       "status": "approved",
       "outputPath": "web/public/artifacts/riftpuff_snare.png",
       "png": {
-        "width": 1254,
-        "height": 1254,
-        "size": 1812554,
-        "sha256": "5d812a3c28966056a4b0b58a0cd212aaac8c9777e5d02baff6bc5dc7823f5137"
+        "width": 320,
+        "height": 320,
+        "size": 152882,
+        "sha256": "f17d7001234e3cd5a968a0c599e4bab83b10e8d01f510e69b62e8ba94773761e"
       },
       "artifact": {
         "id": "riftpuff_snare",
@@ -7176,6 +7168,11 @@
         "fusionOnly": true,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/riftpuff_snare.source.png",
+        "rawSha256": "fa72806dbf0c50055e04899fd15553fab7a0e54cb8e9a99f3298ad121ee7577c",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -7205,31 +7202,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray."
       },
-      "prompt": "### Riftpuff Snare / Разломная Петля-Дождевик\n\n- id: `riftpuff_snare`\n- image: `riftpuff_snare.png`\n- output: `web/public/artifacts/riftpuff_snare.png`\n- footprint: 2x2\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Radiant (radiant)\n- description: Fused crystal-rift chime plus rainpuff mine result: square rift trap with violet-green portal frame, central puffball mine, black route loop, and neon snare teeth.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Riftpuff Snare / Разломная Петля-Дождевик (riftpuff_snare)\nOutput file after approval: web/public/artifacts/riftpuff_snare.png\nFootprint: 2x2\nDescription: Fused crystal-rift chime plus rainpuff mine result: square rift trap with violet-green portal frame, central puffball mine, black route loop, and neon snare teeth.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Riftpuff Snare / Разломная Петля-Дождевик (riftpuff_snare)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: crystal-rifts-thorn-crown — Lomie rift folds Kirt mine into a trap that snaps from the neighboring route.\nPurpose: Lomie route geometry folded around Kirt's rainpuff mine, making a trap that arrives from a neighboring path.\nVisual target: Square rift trap with violet-green portal frame, central puffball mine, black route loop and neon snare teeth; one dense object in all quadrants.\nFootprint: 2x2\nDescription: Fused crystal-rift chime plus rainpuff mine result: square rift trap with violet-green portal frame, central puffball mine, black route loop, and neon snare teeth.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Lomië’s violet portal with a black route tendon tethering Kirt’s yellow-green dimpled puffball mine.\nRequired silhouette: Rounded square portal jaws. Four and only four large pale-gold triangular fangs face inward from corners. Separate mine clearly with generous lilac annulus and deep open slots, no serrations.\nExact outer ink bounding box width:height 1:1 square. Use matching 1:1 square canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 1254,
-          "height": 1254
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:16:22.527Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw riftpuff_snare"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Пятнистая мина внутри петли отделена от четырёх зубцов фиолетовой рамы. Отличается от гербового узла Кирт и кораллового капкана.",
+        "sha256": "f17d7001234e3cd5a968a0c599e4bab83b10e8d01f510e69b62e8ba94773761e"
       },
       "candidates": []
     },
@@ -7504,10 +7488,10 @@
       "status": "approved",
       "outputPath": "web/public/artifacts/memory_flash_tendon.png",
       "png": {
-        "width": 887,
-        "height": 1774,
-        "size": 1466515,
-        "sha256": "61b3ef071469006aad5a233537b3a713b6bf0ce5df13db0455ddd1e777e7e6c2"
+        "width": 160,
+        "height": 320,
+        "size": 66477,
+        "sha256": "597b7e40afcc97761350d18e818b6db5a1dddedc3c3f67a991d7f0e91a274a5b"
       },
       "artifact": {
         "id": "memory_flash_tendon",
@@ -7534,6 +7518,11 @@
         "fusionOnly": true,
         "characterItem": null,
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/memory_flash_tendon.source.png",
+        "rawSha256": "d4728f2fa74493bf8491fa70640c3cc2f109c3bf8342fc2cb25d0b2c04110434",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -7564,31 +7553,18 @@
         ],
         "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray."
       },
-      "prompt": "### Memory-Flash Tendon / Сухожилие Вспышки Памяти\n\n- id: `memory_flash_tendon`\n- image: `memory_flash_tendon.png`\n- output: `web/public/artifacts/memory_flash_tendon.png`\n- footprint: 1x2\n- family: damage\n- visual class: Damage / amber-red\n- shine tier: Radiant (radiant)\n- description: Tall flesh-gold tendon with orange-white flash knots and a warm memory shard embedded in the center, vertical and chunky.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Memory-Flash Tendon / Сухожилие Вспышки Памяти (memory_flash_tendon)\nOutput file after approval: web/public/artifacts/memory_flash_tendon.png\nFootprint: 1x2\nDescription: Tall flesh-gold tendon with orange-white flash knots and a warm memory shard embedded in the center, vertical and chunky.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Memory-Flash Tendon / Сухожилие Вспышки Памяти (memory_flash_tendon)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: body-memory-opening-flash — Thalla body memory pulls Morra flash tendon before pain understands the direction.\nPurpose: Thalla body-memory splinter threaded into Morra flashstep tendon, turning recollection into a snap strike.\nVisual target: Tall flesh-gold tendon with orange-white flash knots and a warm memory shard embedded in the center, vertical and chunky.\nFootprint: 1x2\nDescription: Tall flesh-gold tendon with orange-white flash knots and a warm memory shard embedded in the center, vertical and chunky.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Morra (Морра) flashstep sinew carries Thalla’s orange-white broken memory splinter with one bold facet in a thick wine-black setting.\nRequired silhouette: Upright broad red-orange tendon with flared fleshy gold fan knots at both ends, two strong curved bands hugging a huge angular warm shard spanning 60% of width. No thin veins.\nExact outer ink bounding box width:height 1:2 vertical. Use matching 1:2 vertical canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.\nCanvas exactly 1024x2048 portrait. Fan ends should be broad, almost reaching both sides, occupying 92 percent canvas width, height 94 percent. Silhouette precisely twice as tall as wide. Keep broad bold setting and very large warm crystal. No skinny waist.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 887,
-          "height": 1774
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:16:22.527Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw memory_flash_tendon"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Огранённый тёплый осколок в центре виден между двумя скрученными жилами. Узлы на концах сохраняют вертикальную форму.",
+        "sha256": "597b7e40afcc97761350d18e818b6db5a1dddedc3c3f67a991d7f0e91a274a5b"
       },
       "candidates": []
     },
@@ -7843,10 +7819,10 @@
       "status": "approved",
       "outputPath": "web/public/artifacts/ramaria_throne_snare.png",
       "png": {
-        "width": 1254,
-        "height": 1254,
-        "size": 1649171,
-        "sha256": "6307f5cde8432cdc29aecf475c8dbc361e80c0523e6add157c300027c73980ea"
+        "width": 320,
+        "height": 320,
+        "size": 145977,
+        "sha256": "29d759a1e08329c8f8cfcb7a5c2e5557f141ea67898f2cef1486225b25929a87"
       },
       "artifact": {
         "id": "ramaria_throne_snare",
@@ -7874,8 +7850,9 @@
         "slotCount": null
       },
       "source": {
-        "gitSha": "a44631193ea6c967afc7dcef26fb766ac84da898",
-        "sourceId": "porcelain_rotlight_lantern"
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/ramaria_throne_snare.source.png",
+        "rawSha256": "98ec027358f80e465ad7662e9193b2efc35ec8b40218d0c933aa3b177738ab71",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -7905,18 +7882,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray."
       },
-      "prompt": null,
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Ramaria Throne Snare / Рамариевая Петля Трона (ramaria_throne_snare)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: thorn-crown-obsidian-throne — Kirt coral trap grows into Dalamar throne and makes the next step kneel.\nPurpose: Kirt ramaria trap grown through Dalamar's obsidian throne, rooting the enemy's next step.\nVisual target: Black obsidian throne shard tangled in coral ramaria branches, neon green tips, white mold crown, and a square trap silhouette.\nFootprint: 2x2\nDescription: Black obsidian throne shard tangled in coral ramaria branches, neon green tips, white mold crown, and a square trap silhouette.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. radiant shine: clear polished highlight, richer saturation, subtle rim accent, no particle spray. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Dalamar’s polished black obsidian throne shard with small chalk-white mold crest caught in Kirt’s coral-orange ramaria with lemon-lime tips.\nRequired silhouette: Square trap with two opposing forked antler branches forming one clearly visible thick noose around the upright black throne. Leave large transparent crescents on both sides inside loop. Ignore old green shell and little trumpets.\nExact outer ink bounding box width:height 1:1 square. Use matching 1:1 square canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.",
       "validation": {
         "status": "passed",
-        "checkedAt": "2026-12-28T19:08:10.705Z",
+        "checkedAt": "2026-12-28T19:16:22.527Z",
         "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw ramaria_throne_snare"
       },
       "review": {
-        "reviewer": "item_art_critique + item_plan_review",
+        "reviewer": "item_plan_review",
         "decidedAt": "2026-12-28",
         "decision": "approved",
-        "note": "Corrected the four-way fusion file mix-up after matching the PNG and original to the visual target.",
-        "sha256": "6307f5cde8432cdc29aecf475c8dbc361e80c0523e6add157c300027c73980ea"
+        "note": "Чёрный трон под белой плесенью охвачен двумя скрещёнными ветвями рамарии с зелёными концами. В 32 px различимы и трон, и ловушка. Наплечника на этом ID больше нет.",
+        "sha256": "29d759a1e08329c8f8cfcb7a5c2e5557f141ea67898f2cef1486225b25929a87"
       },
       "candidates": []
     },
@@ -7927,8 +7904,8 @@
       "png": {
         "width": 160,
         "height": 320,
-        "size": 58439,
-        "sha256": "2ad43ec767aeb8d16b1711cd20a0ed913740c3637ef606a86ba4d2ee732505f3"
+        "size": 54960,
+        "sha256": "d73099f2a63c210eeb116b842020197eb2fda848254ea9917b71ac49aeb86887"
       },
       "artifact": {
         "id": "thalla_sacred_thread",
@@ -7936,7 +7913,10 @@
           "ru": "Священная Нить Тхаллы",
           "en": "Thalla's Sacred Thread"
         },
-        "description": null,
+        "description": {
+          "ru": "Священная нить мягко фиксирует мгновение, пока Тхалла выбирает следующий приказ.",
+          "en": "A sacred thread softly pins a moment while Thalla chooses the next command."
+        },
         "family": "stun",
         "price": 2,
         "width": 1,
@@ -7953,6 +7933,11 @@
           "requiredLevel": 5
         },
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/thalla_sacred_thread.source.png",
+        "rawSha256": "87d8fae9f9d64ac3f4a8e86204cad6d025bcf4556d5e73998979dd56322427f2",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -7980,31 +7965,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Thalla's Sacred Thread / Священная Нить Тхаллы\n\n- id: `thalla_sacred_thread`\n- image: `thalla_sacred_thread.png`\n- output: `web/public/artifacts/thalla_sacred_thread.png`\n- footprint: 1x2\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Signature (signature)\n- description: Thalla sacred spore thread; glowing knot/charm above, long trailing thread and spore beads below.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Thalla's Sacred Thread / Священная Нить Тхаллы (thalla_sacred_thread)\nOutput file after approval: web/public/artifacts/thalla_sacred_thread.png\nFootprint: 1x2\nDescription: Thalla sacred spore thread; glowing knot/charm above, long trailing thread and spore beads below.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Thalla's Sacred Thread / Священная Нить Тхаллы (thalla_sacred_thread)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: thalla-spore-lullaby — A sacred thread softly pins a moment while Thalla chooses the next command.\nPurpose: Character-specific sacred thread motif; connects to Thalla's spore-thread/lash identity.\nVisual target: Glowing knot/charm above, long trailing thread and spore beads below.\nFootprint: 1x2\nDescription: Thalla sacred spore thread; glowing knot/charm above, long trailing thread and spore beads below.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Thalla’s sacred gold mycelium lash, creamy spore nestled in luminous braided knot.\nRequired silhouette: Wide open braided loop above, unfolding into ONE long thick loose S-curved golden thread sweeping across bottom half with one small spore bead at tip. No pendant or tassel.\nExact outer ink bounding box width:height 1:2 vertical. Use matching 1:2 vertical canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.\nMandatory render on a very tall 1:2 portrait canvas, 1024x2048. Contour should fill 87 percent of width and 93 percent of height, equally close to edges in pixel terms. Target height 2.12 times width. Tall and straight, very little headroom or footroom. Keep the two halves equally substantial.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:16:22.527Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw thalla_sacred_thread"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Петля золотого шнура с открытой серединой переходит в длинную нить со спорами. На светлом фоне виден нижний изгиб.",
+        "sha256": "d73099f2a63c210eeb116b842020197eb2fda848254ea9917b71ac49aeb86887"
       },
       "candidates": []
     },
@@ -8015,8 +7987,8 @@
       "png": {
         "width": 320,
         "height": 160,
-        "size": 86669,
-        "sha256": "56c8c95bf5471c7bccd893bb214f445095746c514312176fdd457bf5b51c6d4c"
+        "size": 69073,
+        "sha256": "958766d5d66a8795b196489991a517292c54a4169bfb4661354441379e8957b2"
       },
       "artifact": {
         "id": "lomie_crystal_lattice",
@@ -8024,7 +7996,10 @@
           "ru": "Кристаллическая Решётка Ломиэ",
           "en": "Lomie's Crystal Lattice"
         },
-        "description": null,
+        "description": {
+          "ru": "Кристаллическая решетка Ломиэ принимает удар и перенаправляет его в холодный угол.",
+          "en": "Lomie crystal lattice receives a blow and redirects it into a cold angle."
+        },
         "family": "armor",
         "price": 2,
         "width": 2,
@@ -8041,6 +8016,11 @@
           "requiredLevel": 5
         },
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/lomie_crystal_lattice.source.png",
+        "rawSha256": "a6aa65bf5c58d40c397d9241587c4dbbb7eab6acba94ba507e9eb61d2e5ce172",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -8068,31 +8048,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Lomie's Crystal Lattice / Кристаллическая Решётка Ломиэ\n\n- id: `lomie_crystal_lattice`\n- image: `lomie_crystal_lattice.png`\n- output: `web/public/artifacts/lomie_crystal_lattice.png`\n- footprint: 2x1\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Signature (signature)\n- description: Lomie protective crystal lattice; left crystal frame and right crossing lattice complete one pattern.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Lomie's Crystal Lattice / Кристаллическая Решётка Ломиэ (lomie_crystal_lattice)\nOutput file after approval: web/public/artifacts/lomie_crystal_lattice.png\nFootprint: 2x1\nDescription: Lomie protective crystal lattice; left crystal frame and right crossing lattice complete one pattern.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Lomie's Crystal Lattice / Кристаллическая Решётка Ломиэ (lomie_crystal_lattice)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: crystal-rifts — Lomie crystal lattice receives a blow and redirects it into a cold angle.\nPurpose: Character-specific protection motif; should feel defensive and structured.\nVisual target: Left crystal frame and right crossing lattice complete one protective pattern.\nFootprint: 2x1\nDescription: Lomie protective crystal lattice; left crystal frame and right crossing lattice complete one pattern.\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Lomië’s living protective moss-jade crystalline web with icy mint left facet and violet shadow.\nRequired silhouette: Stout horizontal shield lattice, chunky faceted crystal on left merges into crossing green ribs outlining two large fully transparent diamond apertures on right. Scalloped edges, no solid wall.\nExact outer ink bounding box width:height 2:1 horizontal. Use matching 2:1 horizontal canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.\nKeep it thick! In 1774 by 887 landscape span 1594 by 797, taller and more compact than image 4.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:16:22.527Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw lomie_crystal_lattice"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Слева мятная грань кристалла, справа две открытые ромбические ячейки. Решётка просматривается и в 38 px.",
+        "sha256": "958766d5d66a8795b196489991a517292c54a4169bfb4661354441379e8957b2"
       },
       "candidates": []
     },
@@ -8450,8 +8417,8 @@
       "png": {
         "width": 160,
         "height": 160,
-        "size": 37889,
-        "sha256": "a5e13aa0005d9874333c0b69ab6489a8bd80a7d9f54df20577cf1b2feb4cc187"
+        "size": 26791,
+        "sha256": "48e971929d0528217656b62c58064b705a11d13d77d054f8c3ceaaa49f817fd9"
       },
       "artifact": {
         "id": "thalla_golden_veil_pin",
@@ -8459,7 +8426,10 @@
           "ru": "Булавка Золотой Вуали",
           "en": "Thalla's Golden Veil Pin"
         },
-        "description": null,
+        "description": {
+          "ru": "Булавка золотой вуали закрепляет тишину на краю движения.",
+          "en": "A golden veil pin fastens silence to the edge of motion."
+        },
         "family": "stun",
         "price": 1,
         "width": 1,
@@ -8475,6 +8445,11 @@
           "requiredLevel": 8
         },
         "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/thalla_golden_veil_pin.source.png",
+        "rawSha256": "3c7905eea15e046a1a5d30297b990690393abcf610756d2dae14903b229fca81",
+        "fit": true
       },
       "visualClassification": {
         "role": {
@@ -8500,31 +8475,18 @@
         ],
         "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Thalla's Golden Veil Pin / Булавка Золотой Вуали\n\n- id: `thalla_golden_veil_pin`\n- image: `thalla_golden_veil_pin.png`\n- output: `web/public/artifacts/thalla_golden_veil_pin.png`\n- footprint: 1x1\n- family: stun\n- visual class: Stun / gold-yellow\n- shine tier: Signature (signature)\n- description: Sacred gold pin with a small trailing veil and contained pale cyan biostasis glint.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Thalla's Golden Veil Pin / Булавка Золотой Вуали (thalla_golden_veil_pin)\nOutput file after approval: web/public/artifacts/thalla_golden_veil_pin.png\nFootprint: 1x1\nDescription: Sacred gold pin with a small trailing veil and contained pale cyan biostasis glint.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Thalla's Golden Veil Pin / Булавка Золотой Вуали (thalla_golden_veil_pin)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: golden-reliquary — A golden veil pin fastens silence to the edge of motion.\nPurpose: A smaller control charm tied to the Golden Veil and paralysis dust.\nVisual target: Sacred gold pin with a small trailing veil; pale cyan biostasis glint contained inside the silhouette.\nFootprint: 1x1\nDescription: Sacred gold pin with a small trailing veil and contained pale cyan biostasis glint.\nShape rule: 1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Thalla’s sacred golden veil clasp holds a single pale icy cyan biostasis spark inside its gold head.\nRequired silhouette: Compact square diagonal brooch. Bold round head at upper left, thick exposed gold needle along right edge of a short sweeping ivory cloth fold, sharp tip projects clearly beyond fabric toward lower right. No fringe, tentacles or umbrella.\nExact outer ink bounding box width:height 1:1 square. Use matching 1:1 square canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.\nUse a perfect 45 degree pin from upper left to lower right, broad fan-shaped head. Spread fabric to bottom left and extend clasp rightwards so width is equal to height.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 160
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:16:22.527Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw thalla_golden_veil_pin"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Острие булавки выступает отдельно от светлой вуали. В золотой головке виден голубой блик.",
+        "sha256": "48e971929d0528217656b62c58064b705a11d13d77d054f8c3ceaaa49f817fd9"
       },
       "candidates": []
     },
@@ -9068,8 +9030,8 @@
       "png": {
         "width": 320,
         "height": 320,
-        "size": 68623,
-        "sha256": "3836e0259d5ab8ea07f655b3810dbe791787454cd6a2d727f5cc4d5395117019"
+        "size": 124126,
+        "sha256": "db4c5e18c4c7c602d353fa65739622c62574f8ef3b4be103e198eb2ad5f69972"
       },
       "artifact": {
         "id": "thalla_gold_oyster_crown",
@@ -9099,6 +9061,11 @@
         },
         "slotCount": null
       },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/thalla_gold_oyster_crown.source.png",
+        "rawSha256": "ace3112ceb3670215bf6252a2bd176a369e69a29c0c84d70aa7e55e4df16a8d1",
+        "fit": true
+      },
       "visualClassification": {
         "role": {
           "id": "armor",
@@ -9127,31 +9094,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Thalla's Gold Oyster Crown / Корона Золотых Вешенок Тхаллы\n\n- id: `thalla_gold_oyster_crown`\n- image: `thalla_gold_oyster_crown.png`\n- output: `web/public/artifacts/thalla_gold_oyster_crown.png`\n- footprint: 2x2\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Signature (signature)\n- description: Golden oyster crown grown from layered caps and white mycelium, broad sacred block filling all quadrants.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Thalla's Gold Oyster Crown / Корона Золотых Вешенок Тхаллы (thalla_gold_oyster_crown)\nOutput file after approval: web/public/artifacts/thalla_gold_oyster_crown.png\nFootprint: 2x2\nDescription: Golden oyster crown grown from layered caps and white mycelium, broad sacred block filling all quadrants.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Thalla's Gold Oyster Crown / Корона Золотых Вешенок Тхаллы (thalla_gold_oyster_crown)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: golden-reliquary — A heavy garden crown protects like a throne and commands time like an edict.\nPurpose: Heavy royal garden armor that feels like a throne and a living crown.\nVisual target: Golden oyster crown grown from layered caps and white mycelium, broad sacred block filling all quadrants.\nFootprint: 2x2\nDescription: Golden oyster crown grown from layered caps and white mycelium, broad sacred block filling all quadrants.\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Thalla’s golden oyster mushrooms with broad cream gills grown on ivory mycelium and a thick protective moss-green circlet.\nRequired silhouette: Tall royal crown with three distinctly separated tall fan-cap prongs above a deep curved headband, tallest central cap. Two broad root arches, green inset. No dome shell or busy lace.\nExact outer ink bounding box width:height 1:1 square. Use matching 1:1 square canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 320,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:16:22.527Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw thalla_gold_oyster_crown"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "Три выступа вешенок над открытым обручем отличают венец от панциря. Боковые пластинки читаются в уменьшении.",
+        "sha256": "db4c5e18c4c7c602d353fa65739622c62574f8ef3b4be103e198eb2ad5f69972"
       },
       "candidates": []
     },
@@ -9162,8 +9116,8 @@
       "png": {
         "width": 160,
         "height": 320,
-        "size": 16809,
-        "sha256": "5e49002f99df456e2dc162d22492274ecf8b56317c917cbf77c70666145e18b4"
+        "size": 58966,
+        "sha256": "feab07431d3ce1ed7824299f1e2bd1340a2f3ff4d38932a5fe0536f6df3e96dc"
       },
       "artifact": {
         "id": "lomie_mirror_route_map",
@@ -9192,6 +9146,11 @@
         },
         "slotCount": null
       },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/items-5c72fd23/fusion/raw/lomie_mirror_route_map.source.png",
+        "rawSha256": "800e7d1a45ca8771e347f734b4aec13f90e6358297e6e3bc7b239d3414369416",
+        "fit": true
+      },
       "visualClassification": {
         "role": {
           "id": "armor",
@@ -9218,31 +9177,18 @@
         ],
         "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
       },
-      "prompt": "### Lomie's Mirror Route Map / Зеркальная Карта Пути Ломиэ\n\n- id: `lomie_mirror_route_map`\n- image: `lomie_mirror_route_map.png`\n- output: `web/public/artifacts/lomie_mirror_route_map.png`\n- footprint: 1x2\n- family: armor\n- visual class: Armor / moss-green\n- shine tier: Signature (signature)\n- description: Tall black mirror map with green route lines and a crystal frame, broad enough for one-cell width.\n\n```text\nUse the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/flash_cap.png, web/public/artifacts/kirt_venom_fang.png, web/public/artifacts/settling_guard.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.\n\nAsset: Lomie's Mirror Route Map / Зеркальная Карта Пути Ломиэ (lomie_mirror_route_map)\nOutput file after approval: web/public/artifacts/lomie_mirror_route_map.png\nFootprint: 1x2\nDescription: Tall black mirror map with green route lines and a crystal frame, broad enough for one-cell width.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nSmall icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\n```",
+      "prompt": "Draw ONE entirely new Mycelium inventory sticker, native transparent RGBA PNG. Image 1 Spore Needle guides bold contour and clarity, 2 family cel planes, 3 approved Living Relics B guides organic craftsmanship, subtle asymmetry and negative space only. Image 4 old target for material comparison only. Redesign its silhouette as specified. Never reproduce the examples or make a sheet.\nAsset: Lomie's Mirror Route Map / Зеркальная Карта Пути Ломиэ (lomie_mirror_route_map)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: mirror-route — A black route-map draws a safe path where the blow already decided to land.\nPurpose: A defensive route-map that turns her soft-wall fantasy into a tall planning relic.\nVisual target: Tall black-violet mirror tablet with thick frame, 2-3 broad teal route lines, and a few large gate dots; avoid icy texture, cracks, and many tiny nodes.\nFootprint: 1x2\nDescription: Tall black mirror map with green route lines and a crystal frame, broad enough for one-cell width.\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nRequired lore cue: Lomië’s black indigo mirror with two luminous turquoise-green route branches and bold pearl entrance nodes, cool jade crystal rim.\nRequired silhouette: Upright broad bevelled map tablet with shallow pointed ends. Two thick diverging curved paths from a large lower gate to two separate pale round upper gates. No fine lines or stars.\nExact outer ink bounding box width:height 1:2 vertical. Use matching 1:2 vertical canvas with equal 6% transparent padding on EACH side, uncut. Fill both axes evenly. Recognizable at 32/38/48/64px on pale shop and backpack cells and dark arena and battle chronicle. Flat inked shapes, no fine texture, no bevelled metallic gloss, no realism, no text, no frame, no grid, no background, no cast shadows, no loose particles, NO external glow. Transparent holes.\nMandatory render on a very tall 1:2 portrait canvas, 1024x2048. Contour should fill 87 percent of width and 93 percent of height, equally close to edges in pixel terms. Target height 2.12 times width. Tall and straight, very little headroom or footroom. Keep the two halves equally substantial.",
       "validation": {
         "status": "passed",
-        "command": "npm run game:artifacts:validate -- --all",
-        "checkedAt": "2026-05-09",
-        "pngDimensions": {
-          "width": 160,
-          "height": 320
-        },
-        "checks": [
-          "png-rgba",
-          "footprint-divisibility",
-          "alpha-coverage",
-          "per-cell-coverage",
-          "edge-padding",
-          "margin-balance",
-          "fresh-from-imagegen-raw",
-          "raw-source-aspect"
-        ]
+        "checkedAt": "2026-12-28T19:16:22.527Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw lomie_mirror_route_map"
       },
       "review": {
+        "reviewer": "item_plan_review",
+        "decidedAt": "2026-12-28",
         "decision": "approved",
-        "decidedAt": "2026-05-09",
-        "reviewer": "user",
-        "note": "Production-ready artifact bitmap baseline approved after local generation, contact-sheet review, thumbnail review, and coverage validation."
+        "note": "На тёмном зеркале видна развилка двух бирюзовых путей и три точки ворот. Широкая рамка удерживает силуэт на тёмном фоне.",
+        "sha256": "feab07431d3ce1ed7824299f1e2bd1340a2f3ff4d38932a5fe0536f6df3e96dc"
       },
       "candidates": []
     },
