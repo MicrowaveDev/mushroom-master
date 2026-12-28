@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { h } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import assert from 'node:assert/strict';
 import { buildOccupancy, preferredOrientation } from '../../web/src/artifacts/grid.js';
 import { HomeSocialSidebar } from '@microwavedev/backpack-game-core/vue/components';
@@ -160,17 +162,21 @@ test('[artifact-grid] backpack zone keeps Mushroom compatibility over core', () 
   assert.match(BackpackZone.template, /<artifact-stat-summary/);
 });
 
-test('[artifact-grid] prep HUD keeps Mushroom compatibility over core', () => {
-  const hudPlayer = RunHud.computed.player.call({
-    state: { gameRun: { player: { coins: 4, wins: 1, livesRemaining: 3 } } }
-  });
-  const balance = (coins, lang) => RunHud.computed.balance.call({ player: { coins }, state: { lang } });
-  assert.equal(balance(hudPlayer.coins, 'en'), '4 coins');
-  assert.equal(balance(1, 'en'), '1 coin');
-  assert.equal(balance(22, 'ru'), '22 монеты');
-  assert.equal(RunHud.computed.lives.call({ player: hudPlayer }), 3);
-  assert.match(RunHud.template, /run-hud-item run-hud-coins/);
-  assert.match(RunHud.template, /player.wins/);
+test('[artifact-grid] prep HUD renders localized balance, wins and lives from the run', async () => {
+  for (const [lang, coins, balance, wins] of [
+    ['en', 4, '4 coins', '1 win'],
+    ['en', 1, '1 coin', '1 win'],
+    ['ru', 22, '22 монеты', '1 победа']
+  ]) {
+    const player = { coins, wins: 1, livesRemaining: 3 };
+    const state = { lang, gameRun: { player, currentRound: 2 } };
+    const html = await renderToString(h(RunHud, { state, t: { round: 'Round', lives: 'Lives' } }));
+    assert.match(html, /run-hud-item run-hud-coins/);
+    const text = html.replace(/<[^>]*>/g, '');
+    assert.ok(text.includes(balance));
+    assert.ok(text.includes(wins));
+    assert.match(text, /(?:Lives|Жизней) 3/);
+  }
 });
 
 test('[Req 4-J] backpack menu sells only the selected instance and respects cancellation', async () => {
