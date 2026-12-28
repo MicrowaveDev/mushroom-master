@@ -14,6 +14,10 @@ export default {
       if (!this.hit) return '';
       return this.hit.damage > 0 ? '−' + this.hit.damage : (this.ru ? 'Блок' : 'Block');
     },
+    partialBlock() {
+      if (!(this.hit?.damage > 0 && this.hit.blockedDamage > 0)) return '';
+      return (this.ru ? 'Блок ' : 'Block ') + this.hit.blockedDamage;
+    },
     eventLabel() {
       const { actorSide, targetSide, damage, blockedDamage, stunned, state } = this.event;
       const actor = this.names[actorSide];
@@ -86,12 +90,12 @@ export default {
     }
   },
   template: `
-    <div class="arena-scene" :data-intro="event?.type === 'battle_start' && motion !== 'still'" :data-motion="motion" :style="{ '--duration': delay + 'ms' }">
+    <div class="arena-scene" :data-event="event?.type" :data-intro="event?.type === 'battle_start' && motion !== 'still'" :data-motion="motion" :style="{ '--duration': delay + 'ms' }">
       <div v-if="counters.length" class="arena-response">
         <strong v-for="line in counters" :key="line">{{ line }}</strong>
       </div>
       <div v-for="side in ['left','right']" :key="side" class="arena-lane" :data-side="side" :data-result="result(side)"
-        :data-action="action(side)">
+        :data-action="action(side)" :data-final="result(side) && sheets[side].finalReady">
         <div class="arena-tags" v-if="effectText(side)">{{ effectText(side) }}</div>
         <div class="arena-talk">
           <button v-if="event?.type === 'skip' && event.actorSide === side" type="button" class="arena-quote arena-hit"
@@ -99,7 +103,9 @@ export default {
             {{ quote || (ru ? 'Пропуск хода' : 'Turn skipped') }}
           </button>
           <span v-else-if="speech?.side === side" class="arena-quote">{{ quote }}</span>
-          <strong v-if="stunned(side)">{{ replayView.t.artifactFamily_stun }}</strong>
+          <span v-if="partialBlock && hit.targetSide === side && !stunned(side) && !effectText(side) && speech?.side !== side"
+            class="arena-block">{{ partialBlock }}</span>
+          <strong v-if="stunned(side)" :data-new-stun="hit?.targetSide === side && hit.stunned">{{ replayView.t.artifactFamily_stun }}</strong>
         </div>
         <div class="arena-bonuses">
           <span v-for="(item,i) in bonuses[side].slice(0,2)" :key="i">
