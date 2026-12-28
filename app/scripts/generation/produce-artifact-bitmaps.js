@@ -78,7 +78,7 @@ try {
       ]);
     }
     const bytes = fs.readFileSync(archive ? out : source);
-    const image = checkArtifactAlpha(bytes, id);
+    const image = checkArtifactAlpha(bytes, id, values.fit);
     const candidate = values.fit ? fitArtifact(image, artifactById.get(id)) : bytes;
     if (!archive) fs.writeFileSync(out, candidate, { flag: 'wx' });
     const rawSha256 = bufferSha256(archive ? fs.readFileSync(source) : bytes);

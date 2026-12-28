@@ -323,26 +323,9 @@ Internally, these commands should call shared implementations. Artifact
 validation remains specialized because its footprint and irregular-mask logic
 is substantially richer.
 
-## Phase 8: Integrate Artifact Detail Normalization
+## Phase 8 — Retired after ITEM-2 review
 
-Move the reusable normalization functions from `normalize-artifact-detail.js`
-into an internal artifact-image processing module.
-
-Support normalization directly during production:
-
-```bash
-npm run game:artifacts:produce -- <ids> --normalize-detail
-```
-
-Retain the standalone alias temporarily for targeted repair:
-
-```bash
-npm run game:artifacts:normalize-detail -- <ids>
-```
-
-Both paths must use the same implementation. Normalization must invalidate or
-regenerate provenance and require validation afterward. Do not normalize
-approved production files silently or by default.
+See [artifact workflow](artifact-bitmap-todolist.md). Stage native-alpha candidates with one proportional fit. The destructive detail-normalization command has been removed.
 
 ## Phase 9: Simplify Package Commands
 

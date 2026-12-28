@@ -97,7 +97,8 @@ test('metadata requires real review evidence for each change and preserves uncha
   generate({ ...review, gitSha: 'HEAD' }, /full Git/);
   assert.equal(fs.readFileSync(file(metadata), 'utf8'), original);
   generate({ ...generated, rawSha256: 'wrong' }, /raw SHA mismatch/);
-  generate(generated);
+  generate(generated, /raw SHA mismatch/);
+  generate({ ...generated, rawSha256: review.sha256 });
   cli('provenance:check');
   const read = () => JSON.parse(fs.readFileSync(file(metadata))).artifacts;
   const updated = read().find(entry => entry.id === id);
@@ -157,6 +158,8 @@ test('accept only the exact deterministic fit and retain its original SHA', t =>
   };
   fs.copyFileSync(file('web/public/artifacts/living_bark_latch.png'), file(png));
   approve(/matches neither raw nor --fit/);
+  fs.copyFileSync(file(raw), file(png));
+  approve(/160px per displayed cell/);
   fs.copyFileSync(candidate, file(png));
   approve();
   cli('provenance:check');
@@ -164,4 +167,16 @@ test('accept only the exact deterministic fit and retain its original SHA', t =>
   assert.deepEqual(entry.source, { raw, rawSha256, fit: true });
   assert.equal(entry.png.width, 160);
   assert.equal(entry.png.height, 160);
+});
+
+test('refuse to enlarge a small source or fit a clipped edge', () => {
+  const rgba = Buffer.alloc(32 * 32 * 4);
+  rgba[4 * 33 + 3] = 255;
+  assert.throws(() => fitArtifact({ width:32, height:32, rgba }, artifacts.find(a=>a.id===id)), /refusing upscale/);
+  rgba[3] = 2;
+  const noisy = encodeDeterministicPng({width:32,height:32,rgba});
+  assert.throws(() => checkArtifactAlpha(noisy,id), /clear margins/);
+  assert.doesNotThrow(() => checkArtifactAlpha(noisy,id,true));
+  rgba[3] = 4;
+  assert.throws(() => checkArtifactAlpha(encodeDeterministicPng({width:32,height:32,rgba}),id,true), /clear margins/);
 });

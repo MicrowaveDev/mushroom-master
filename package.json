@@ -28,7 +28,6 @@
     "game:artifacts:release-check": "node app/scripts/checks/run-artifact-release-check.js",
     "game:artifacts:sheet": "node app/scripts/generation/generate-artifact-contact-sheet.js",
     "game:artifacts:thumbnail-review": "node app/scripts/generation/generate-artifact-thumbnail-review.js",
-    "game:artifacts:normalize-detail": "node app/scripts/generation/normalize-artifact-detail.js",
     "game:artifacts:provenance:generate": "node app/scripts/generation/generate-artifact-image-metadata.js",
     "game:artifacts:provenance:check": "node app/scripts/checks/check-artifact-image-provenance.js",
     "game:artifacts:validate": "node app/scripts/checks/validate-artifact-image-coverage.js",

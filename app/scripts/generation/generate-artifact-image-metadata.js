@@ -5,7 +5,7 @@ import { artifacts } from '../../server/game-data.js';
 import { artifactVisualClassification } from '../../shared/artifact-visual-classification.js';
 import { runChildProcessSync } from '@microwavedev/backpack-game-core/tooling/runners';
 import { bufferSha256, fileSha256 } from '../lib/bitmap-image-toolkit.js';
-import { checkArtifactAlpha, fitArtifact } from '../lib/artifact-native-alpha.js';
+import { artifactCanvas, checkArtifactAlpha, fitArtifact } from '../lib/artifact-native-alpha.js';
 import { artifactImagePath, repoRoot } from '../lib/artifact-sheet-helpers.js';
 import {
   approvedImageMetadataEntry,
@@ -85,10 +85,14 @@ function verifyReview(artifact, sha256, record) {
     throw new Error(`${id}: expected workspace raw PNG`);
   }
   const bytes = fs.readFileSync(rawPath);
-  const image = checkArtifactAlpha(bytes, id);
   const rawSha256 = bufferSha256(bytes);
   const fit = rawSha256 !== sha256;
-  if (record.rawSha256 !== undefined && rawSha256 !== record.rawSha256) throw new Error(`${id}: raw SHA mismatch`);
+  if (rawSha256 !== record.rawSha256) throw new Error(`${id}: raw SHA mismatch`);
+  const image = checkArtifactAlpha(bytes, id, fit);
+  const canvas = artifactCanvas(artifact);
+  if (!fit && (image.width !== canvas.width || image.height !== canvas.height)) {
+    throw new Error(id + ': native PNG must use 160px per displayed cell');
+  }
   if (fit && bufferSha256(fitArtifact(image, artifact)) !== sha256) {
     throw new Error(`${id}: PNG matches neither raw nor --fit`);
   }
