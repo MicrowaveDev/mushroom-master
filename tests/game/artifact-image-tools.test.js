@@ -34,11 +34,26 @@ test('existing IDs in request order, with native alpha and item-specific lore', 
     assert.match(prompt, /transparent_background: true/);
     assert.match(prompt, /Functional check: .*\d+×\d+ px before padding/);
     assert.match(prompt, /Lore: .+\nPurpose: .+\nVisual target: .+/);
+    if (item.id === 'heartwood_splinter_bow') assert.match(prompt, /straight green resin string from notch to notch.*amber bud on the grip.*Reject sag/);
+    if (item.id === 'lomie_portal_dust_vial') assert.match(prompt, /visible hole on top of the cork.*Reject any stream crossing the glass wall/);
     if (item.id === 'gingerroot_filter') assert.match(prompt, /behind the front rim[\s\S]*16×32 px/);
     if (item.id === 'moss_pouch') assert.match(prompt, /32×16 px/);
     assert.ok(prompt.includes(item.description.en));
     assert.doesNotMatch(prompt, /ff00ff|chroma-key/i);
   }
+});
+
+test('manual and generated briefs preserve the working closure and material at small scale', () => {
+  const latch = artifacts.find(item => item.id === 'living_bark_latch');
+  const generated = promptForArtifact(latch, artifactTodoDescriptions().get(latch.id));
+  const style = fs.readFileSync(path.join(repoRoot, 'docs/artifact-image-style-prompt.md'), 'utf8');
+  const manual = style.split('## Prompt Attachment')[1];
+  for (const prompt of [manual, generated]) {
+    assert.match(prompt, /both anchors and the catch.*releases.*edges would separate/i);
+    assert.match(prompt, /material works through the silhouette.*flowing curves.*local to the edge.*low-poly facets/i);
+    assert.doesNotMatch(prompt, /inventory sticker|moss hinge/i);
+  }
+  assert.match(generated, /Visual target: .*vertical gap.*mycelium loop.*left edge.*overlapping.*right edge.*stud.*flexes.*floating ring/);
 });
 
 test('reject opaque, empty and edge-clipped RGBA input', () => {

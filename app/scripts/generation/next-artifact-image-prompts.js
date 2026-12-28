@@ -47,7 +47,7 @@ export function familyLanguage(family) {
     case 'damage':
       return 'amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette';
     case 'armor':
-      return 'moss green, bark green, muted stone, cream, rounded protective mass, broad flat planes, at most two grain marks';
+      return 'moss green, bark green, muted stone, cream, rounded protective mass, broad layered forms with contours following the material';
     case 'stun':
       return 'yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads';
     case 'bag':
@@ -66,7 +66,7 @@ export function shapeRule(artifact) {
     return 'irregular bag mask: design one continuous container whose main mass follows the occupied cells; mild organic visual overhang across empty mask cells is acceptable, but no straight rectangular cutouts';
   }
   if (width === 1 && height === 1) {
-    return '1x1: one centered compact symbol filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop';
+    return '1x1: one centered compact object filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop';
   }
   if (width > height && height === 1) {
     return `${width}x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal`;
@@ -110,13 +110,13 @@ Visual target: ${reference.target}
 Footprint: ${size}
 Shape rule: ${shapeRule(artifact)}
 
-Style: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: ${familyLanguage(artifact.family)}.
+Style: readable fantasy inventory object for tiny UI cells. Use broad cel shading to separate overlapping parts. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and restrained pale highlights. Show how the material works through the silhouette, such as a taut loop or a bending layer. Follow the growth of bark with flowing curves. Keep any chip or exposed cut local to the edge. Avoid low-poly facets on organic forms. Avoid molded plastic gloss and fine surface noise. Family visual language: ${familyLanguage(artifact.family)}.
 
 Visual classification: ${visual.prompt} The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.
 
 Composition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.
 
-Functional check: show how parts connect. Trace fluid through an open inlet into the receiver, or a fastening to its anchor. Reject impossible contact and occlusion. Preserve the defining gap or material cue at ${Math.round(width * scale)}×${Math.round(height * scale)} px before padding in a 32 px box for the whole item.
+Functional check: show how parts connect. For vessels, trace fluid through an open inlet into the receiver. For fasteners, show both anchors and the catch at thumbnail size. Show which lip overlaps, how it releases and which edges would separate. Reject impossible contact and occlusion. Preserve the defining gap or material cue at ${Math.round(width * scale)}×${Math.round(height * scale)} px before padding in a 32 px box for the whole item.
 
 Small icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.
 

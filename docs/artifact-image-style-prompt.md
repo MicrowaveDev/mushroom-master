@@ -32,7 +32,7 @@ What works in those examples:
 
 Simplify secondary decoration while keeping both per-ID tests readable at the smallest review size. These icons sit over pale rounded inventory cells, with a CSS drop shadow already added by the UI. The bitmap itself should not try to provide atmospheric lighting, cast shadow, grit, or realistic material depth.
 
-Before each attempt open the control, the selected example and the current target PNG if present. Compare any proposed restoration with its Git original. After the owner selects a pilot, include that exact version for the relevant family before expanding the batch. Keep the existing target as comparison evidence even if it is defective.
+Before each attempt open the control, the selected example and the current target PNG if present. Compare any proposed restoration with its Git original. After the owner selects a pilot, include that exact version for the relevant family before expanding the batch. Keep the existing target as comparison evidence even if it is defective. Exclude the paw-like living_bark_latch with a loose ring from generation inputs.
 
 Attach the control, example and applicable selected pilot as actual image inputs via `referenced_image_paths` in that order. State what each guides in the request. Attach a prior drawing for shape only if it preserves the required silhouette. Log ordered paths, roles, SHA-256 hashes, actual prompt and attachment evidence with the candidate. Give the reviewer the same files to reopen and verify. Stop on missing required inputs, mismatched hashes or missing attachment proof. The PDF ornament descriptions below explain style history. Their files are optional and their backgrounds do not transfer.
 
@@ -41,19 +41,18 @@ Attach the control, example and applicable selected pilot as actual image inputs
 Generate one isolated artifact icon.
 
 Visual style:
-- simple readable mushroom-ornament inventory sticker
+- readable mushroom-world inventory object
 - inspired specifically by `top-right-mushroom.jpg` and `bottom-left-mushroom.svg`, not by detailed character art
-- flat/vector-like illustrated finish with a clean heavy outline
-- chunky cel-shaded silhouette, closer to a sticker than a painting
+- chunky silhouette with broad cel-shaded planes that distinguish overlapping parts
 - thick dark brown or near-black contour, like `top-right-mushroom.jpg`
-- large smooth color regions
+- large color regions with distinct material edges
 - simple layered highlight shapes, not painterly rendering
 - use flat color by default; soft internal gradients are allowed only when broad, smooth, and secondary
 - optional tiny dot clusters only like `top-right-mushroom.jpg`, kept sparse and near spots/seams
 - high contrast between object and transparent background
 - 2-4 main colors only
 - one clear main silhouette
-- minimal internal detail: only one or two readable accents
+- limit decorative accents to one or two. Preserve structural edges and supports
 - required details must survive when the WHOLE item fits a 32 px square. A 1×2 PNG gets at most 16×32 px before transparent padding. Use broad contrasting parts and a clear gap at the working joint. Remove decoration before sacrificing that gap.
 - Before drawing, describe how the parts work together. Trace the flow from source through opening to receiver, follow a strap to both anchors, or check where a hook catches. Reject impossible overlaps, sealed inlets and floating attachments. For a solid or magical object use its defining material or effect instead of inventing a mechanism.
 - no busy painterly texture
@@ -99,7 +98,7 @@ Prompt for artwork that works in those conditions:
 - avoid beige-on-cream and moss-on-cream low contrast
 - avoid realistic material colors if they make the object look muddy at mobile size
 
-For 1x1 items, prefer a single bold emblem-like form. For small fangs, needles, shards, phials, seeds, and caps, the head/body should be chunky enough that the icon still reads when the cell is thumb-sized.
+For 1x1 items, prefer one bold connected silhouette. For small fangs, needles, shards, phials, seeds, and caps, the head/body should be chunky enough that the icon still reads when the cell is thumb-sized.
 
 ## Visual Classification
 
@@ -156,7 +155,7 @@ Shared reference rules:
 For generated artifacts, translate these cues into the artifact material. For example:
 
 - amber items use flat amber/orange shapes with dark contour and one cream highlight.
-- bark/armor items use flat brown/green slabs with dark contour and at most two broad grain marks.
+- bark/armor items use curving brown/green layers with a dark contour and a small exposed cut where a layer curls back.
 - stun items use pale gold/yellow-green shapes with simple contained glow marks.
 - bags use flat cloth/bark silhouettes with dark outline and one or two stitch/spot accents.
 - any mushroom-cap-like item may borrow the red cap, pale oval spots, and dot-cluster language from `top-right-mushroom.jpg`.
@@ -168,7 +167,7 @@ The artifact artwork must follow the footprint direction strictly. Do not let im
 
 ### 1x1 Single Cell
 
-Use one centered compact symbol.
+Use one centered compact object. Preserve gaps that define the working silhouette.
 
 Rules:
 - centered object
@@ -300,7 +299,7 @@ Armor:
 - moss green, bark green, muted stone, cream
 - rounded protective silhouettes
 - plates, shells, shields, rings, bark, moss
-- use flat bark/stone planes, sparse dark grain marks, and one or two pale highlights
+- follow the curve of bark layers with restrained highlights. Reserve angular facets for fractured stone
 - avoid realistic dirt, roots, pores, rough shell texture, and muddy beige/green blends
 
 Stun:
@@ -352,5 +351,5 @@ Avoid:
 Write the actual [per-ID brief](artifact-image-reference.md#shared-contract), reference roles, displayed shape and [classification](artifact-visual-classification.md) into the request. Include these shared instructions with them.
 
 ```text
-Draw one complete, connected Mycelium inventory sticker on native transparent RGBA. Leave clear padding around the uncut dark contour. Keep both the identifying lore feature and the silhouette obvious inside a 32 px square for the entire object. Copy the functional connection and rejection condition from the visual target. Show the working gap, attachment and correct foreground edge. Use flat cel shading, high contrast, the specified role color and one or two broad contained accents for shine. Follow the displayed footprint across cell boundaries. Keep irregular bag edges organic. Omit grid lines, rectangular mask cuts, text, backgrounds, cast shadows, external glow, realistic textures and loose particles.
+Draw one complete, connected Mycelium inventory object on native transparent RGBA. Leave clear padding around the uncut dark contour. Keep both the identifying lore feature and the silhouette obvious inside a 32 px square for the entire object. Copy the functional connection and rejection condition from the visual target. Show the working gap, attachment and correct foreground edge. For fasteners, show both anchors and the catch at thumbnail size. Show which lip overlaps, how it releases and which edges would separate. Show how the material works through the silhouette, such as a taut loop or a bending layer. Follow the growth of bark with flowing curves. Keep any chip or exposed cut local to the edge. Avoid low-poly facets on organic forms. Avoid molded plastic gloss and fine surface noise. Use broad cel shading, high contrast, the specified role color and one or two broad contained accents for shine. Follow the displayed footprint across cell boundaries. Keep irregular bag edges organic. Omit grid lines, rectangular mask cuts, text, backgrounds, cast shadows, external glow, realistic textures and loose particles.
 ```
