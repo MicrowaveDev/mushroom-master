@@ -1,0 +1,29 @@
+{
+  "screenshot": "inventory.png",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "headings": [
+    "Inventory Review",
+    "Тхалла",
+    "Тхалла",
+    "Ломиэ",
+    "Ломиэ",
+    "Аксилин",
+    "Аксилин",
+    "Кирт",
+    "Кирт",
+    "Морра"
+  ],
+  "brokenImages": [],
+  "document": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "scrollHeight": 3966,
+    "clientHeight": 900,
+    "scrollY": 0
+  },
+  "overflowX": false,
+  "rawStatusTokens": []
+}

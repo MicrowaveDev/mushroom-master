@@ -4,7 +4,7 @@ import { pose } from '../../home-field/FirstPick.js';
 import { firstRunCopy } from '../../firstRunCopy.js';
 
 // The workshop already shows the selected instance and its illustration.
-// Only the explicit purchase placement mode has a direct auto-place button.
+// Purchase and Move share the same placement footer.
 const copy = {
   ru: {
     buy: 'Покупка', place: 'Размещение', fight: 'Первый бой',

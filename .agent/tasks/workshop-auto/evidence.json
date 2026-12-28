@@ -1,0 +1,52 @@
+{
+  "AC1": {
+    "status": "PASS",
+    "proof": [
+      "raw/browser.txt",
+      "raw/suggest-375.png",
+      "raw/placed-375.png"
+    ]
+  },
+  "AC2": {
+    "status": "PASS",
+    "proof": [
+      "raw/browser.txt",
+      "raw/core.txt",
+      "raw/full.png"
+    ]
+  },
+  "AC3": {
+    "status": "PASS",
+    "proof": [
+      "raw/browser.txt",
+      "raw/retry-320.png",
+      "raw/retry-375.png",
+      "raw/retry-1280.png"
+    ]
+  },
+  "AC4": {
+    "status": "PASS",
+    "proof": [
+      "raw/browser.txt",
+      "raw/verify.txt"
+    ]
+  },
+  "AC5": {
+    "status": "PASS",
+    "proof": [
+      "raw/browser.txt",
+      "raw/core.txt",
+      "raw/draft-red.txt"
+    ]
+  },
+  "AC6": {
+    "status": "UNKNOWN",
+    "proof": [
+      "raw/browser.txt",
+      "raw/inventory.png",
+      "raw/verify.txt",
+      "raw/pack.txt"
+    ],
+    "reason": "A3 passed locally. Combined consumer validation is owned by the coordinator."
+  }
+}

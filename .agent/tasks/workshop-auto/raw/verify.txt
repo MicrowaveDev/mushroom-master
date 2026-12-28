@@ -1,0 +1,88 @@
+[WebServer] (node:58042) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [create-app] web/src is newer than web/dist (src=2026-12-28T21:01:44.827Z, dist=2026-12-28T20:59:27.896Z). Express serves dist, so the running app would load the OLD CSS/JS bundle. Auto-rebuilding now...
+[WebServer] (node:58084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [plugin builtin:vite-reporter]
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] (node:58173) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:58188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [plugin builtin:vite-reporter]
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] (node:58189) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:58204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 17 tests using 1 worker
+
+(node:58205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:58205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+320 grlitem_bdfee59539eb4d62b68998154f24bf64 1 1 [{"id":"grlitem_bdfee59539eb4d62b68998154f24bf64","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   1 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 320 (1.8s)
+375 grlitem_3554255f7576485d966c3e0a245c892c 1 1 [{"id":"grlitem_3554255f7576485d966c3e0a245c892c","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   2 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 375 (1.2s)
+1280 grlitem_b470f3b2aa804ea0b3a8b00ee0a77740 1 1 [{"id":"grlitem_b470f3b2aa804ea0b3a8b00ee0a77740","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   3 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 1280 (1.6s)
+inventory [
+  { cells: 36, pieces: 6, inside: true },
+  { cells: 36, pieces: 6, inside: true },
+  { cells: 36, pieces: 5, inside: true },
+  { cells: 36, pieces: 5, inside: true },
+  { cells: 36, pieces: 5, inside: true },
+  { cells: 36, pieces: 4, inside: true },
+  { cells: 36, pieces: 5, inside: true },
+  { cells: 36, pieces: 4, inside: true },
+  { cells: 36, pieces: 5, inside: true },
+  { cells: 36, pieces: 4, inside: true },
+  { cells: 36, pieces: 5, inside: true },
+  { cells: 36, pieces: 4, inside: true }
+]
+  ✓   4 tests/game/workshop-auto.spec.js:90:1 › [Req 2-A/I] inventory review covers both seeded variants of every fighter (1.2s)
+375 grlitem_0f8b11a926054c17ba7c60af7eee552c 1 1 [{"id":"grlitem_0f8b11a926054c17ba7c60af7eee552c","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   5 tests/game/workshop-auto.spec.js:122:1 › [Req 2-I/K] cancel, Move and tap rotated suggestion without writing the preview (1.2s)
+1280 grlitem_d49b4faef6b243049c8958c97c64cd88 1 1 [{"id":"grlitem_d49b4faef6b243049c8958c97c64cd88","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   6 tests/game/workshop-auto.spec.js:135:1 › [Req 2-I/K] rejected stock drag retains Auto and same row (1.4s)
+375 grlitem_658e1620c45d47d788b63cb3fdc2682f 1 2 [{"id":"grlitem_658e1620c45d47d788b63cb3fdc2682f","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   7 tests/game/workshop-auto.spec.js:150:1 › [Req 2-I/K] explicit rotation keeps stock for keyboard context Auto (1.4s)
+  ✓   8 tests/game/workshop-auto.spec.js:162:1 › [Req 2-I/K] no space retains stock with zero writes and supports Escape (972ms)
+375 grlitem_9a7b17094058432487b007c736cb26c3 1 2 [{"id":"grlitem_9a7b17094058432487b007c736cb26c3","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   9 tests/game/workshop-auto.spec.js:175:1 › [Req 2-H/K] rollback, explicit retry and delayed double action (1.2s)
+  ✓  10 tests/game/workshop-auto.spec.js:195:3 › [Req 2-H/K] stale Auto reconciles placed instance on 409 (1.0s)
+  ✓  11 tests/game/workshop-auto.spec.js:195:3 › [Req 2-H/K] stale Auto reconciles sold instance on 409 (917ms)
+375 start 99 []
+375 bought 99 [ 'coins', 'stock' ]
+375 placed 99 [ 'coins', 'stock', '+5' ]
+  ✓  12 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 375 (1.7s)
+320 start 83 []
+320 bought 83 [ 'coins', 'stock' ]
+320 placed 83 [ 'coins', 'stock', '+5' ]
+  ✓  13 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 320 (1.4s)
+348 start 86 []
+348 bought 86 []
+348 placed 86 []
+  ✓  14 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 348 (1.1s)
+390 start 131 []
+390 bought 131 []
+390 placed 131 []
+  ✓  15 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 390 (1.3s)
+430 start 175 []
+430 bought 175 [ 'coins', 'stock' ]
+430 placed 175 [ 'coins', 'stock', '+5' ]
+  ✓  16 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 430 (1.7s)
+1280 start 193 []
+1280 bought 193 [ 'coins', 'stock' ]
+1280 placed 193 [ 'coins', 'stock', '+5' ]
+  ✓  17 tests/game/workshop-motion.spec.js:15:3 › [Req 2-A, 4-D/E/F, 15-K] Confirm purchase and placement without moving the board at 1280 (1.6s)
+
+  17 passed (28.9s)
