@@ -242,6 +242,7 @@ export const PrepScreen = {
       </template>
 
       <template #loadout>
+        <span class="storage-divider" aria-hidden="true"></span>
         <div v-if="storageItems.length > 1" class="storage-scroll" data-backpack-context-action>
           <button data-testid="storage-prev" :aria-disabled="atStart" :aria-label="t.storagePrev" @click="scrollStorage(-1)">‹</button>
           <button data-testid="storage-next" :aria-disabled="atEnd" :aria-label="t.storageNext" @click="scrollStorage(1)">›</button>

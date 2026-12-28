@@ -355,6 +355,14 @@ test('[Req 4-E/F] H9 overflow in Storage preserves every instance and Ready', as
   }
   await open();
   const cards = page.locator('.container-item');
+  const divider = await page.locator('.prep-loadout-column').evaluate(el => {
+    const grid = el.querySelector('.artifact-inventory-grid').getBoundingClientRect();
+    const slot = el.querySelector('.container-item').getBoundingClientRect();
+    const line = el.querySelector('.storage-divider').getBoundingClientRect();
+    return { x: line.x, middle: (grid.right + slot.left) / 2, height: line.height };
+  });
+  expect(Math.abs(divider.x - divider.middle)).toBeLessThan(3);
+  expect(divider.height).toBeGreaterThan(200);
   await expect(cards).toHaveCount(5);
   await reachable(page,'.prep-ready-btn');
   await expect(page.locator('.offer-toggle')).toHaveCount(0);
@@ -635,6 +643,14 @@ async function desktopLayout(page) {
           problems.push([el.className,other.className]);
       }
     }
+    const board = rect(document.querySelector('.artifact-inventory-grid'));
+    const stock = rect(document.querySelector('.artifact-container-zone'));
+    const shop = rect(document.querySelector('.artifact-shop-header'));
+    if (board.right > stock.left || stock.right > shop.left) problems.push('storage position');
+    for (const item of document.querySelectorAll('.container-item')) {
+      const r = rect(item);
+      if (r.width !== r.height || r.width < 44 || r.width > 64) problems.push('storage slot');
+    }
     const cards = [...document.querySelectorAll('.shop-item')].map(el => {
       const [art,name,price,tags] = ['visual','name','price','tags'].map(part => rect(el.querySelector('.shop-item-'+part)));
       const r = rect(el);
@@ -729,13 +745,14 @@ test('[Req 4-D/E/G] desktop workshop keeps duplicate purchases in stock and rese
   await back.click();
   await expect(page.locator('.container-item')).toHaveCount(2);
   await expect(page.locator('.purchased-slot')).toHaveCount(1);
-  await reachable(page,'[data-testid=storage-next]');
+  await expect(page.getByTestId('storage-next')).toBeHidden();
   const stored = page.locator('.container-item');
   await expect(stored.last()).toBeInViewport({ratio:0.99});
-  await page.getByTestId('storage-prev').click();
   await expect(stored.first()).toBeInViewport({ratio:0.99});
-  await page.getByTestId('storage-next').click();
-  await expect(stored.last()).toBeInViewport({ratio:0.99});
+  const first = await stored.first().boundingBox();
+  const last = await stored.last().boundingBox();
+  expect(last.x).toBe(first.x);
+  expect(last.y).toBeGreaterThanOrEqual(first.y+first.height);
   await refresh.click();
   await expect(page.locator('.shop-item')).toHaveCount(5);
   await expect(page.locator('.purchased-slot')).toHaveCount(0);

@@ -568,9 +568,9 @@ Step 2: Prep Screen (Round N)
     - On phones the 6×6 board has a vertical Storage strip on its right
       (Запас / Stock). Empty slots are decorative. When the strip fills,
       scroll vertically or use its arrows. Lives are shown as hearts.
-      Above 860px the shop stays visible on the right with horizontal Storage
-      below it. Compact offers keep their size and position through purchases.
-      Three columns fit a shop at least 430px wide. Only purchases confirmed
+      Above 860px the shop stays visible on the right with a vertical Storage
+      strip between the backpack and shop. Compact offers keep their size and position through purchases.
+      Three columns fit a shop at least 406px wide. Only purchases confirmed
       on this visit leave a Purchased marker. Reload or refresh starts with
       the current offers. An empty shop explains whether refresh is affordable.
       During placement the shop cannot sell or refresh. Back to shop and Auto

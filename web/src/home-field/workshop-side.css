@@ -70,6 +70,51 @@
 .game-application:has(.workshop) {align-content:start}
 .prep-screen.workshop {margin-top:max(0px, 50dvh - 390px)}
 .workshop .run-hud-coins, .workshop .artifact-inventory-stat-chip {border-radius:8px}
+.workshop .container-item-copy {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+.workshop .artifact-container-zone .artifact-container-items {
+  flex:1 1 0;
+  min-height:0;
+  width:100%;
+  flex-direction:column;
+  align-items:center;
+  padding:3px;
+  gap:4px;
+  overflow:auto;
+  scroll-snap-type:y mandatory;
+  scrollbar-width:none;
+}
+.workshop .artifact-container-zone .artifact-container-items .container-item {
+  min-height:44px;
+  width:var(--stock-width,46px);
+  padding:0;
+  flex:0 0 var(--stock-height,44px);
+  justify-content:center;
+  border:1px solid #baa36b;
+  background:#304951;
+  border-radius:10px;
+}
+/* The shared tall-item margin reserves room for a caption hidden in this rail. */
+.workshop .container-item .container-item-visual {
+  --artifact-cell-size:calc(var(--stock-art,34px) / var(--span,1));
+  margin-bottom:0;
+}
+.workshop .prep-loadout-column .storage-scroll {
+  grid-area:1/2;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  height:var(--stock-height-total,var(--board));
+  padding:var(--stock-controls,22px 0 0 6px);
+  pointer-events:none;
+}
+.workshop .storage-scroll button {pointer-events:auto;background:transparent;border:none;transform:rotate(90deg)}
 @media (max-width:860px) {
   .prep-screen.workshop {
     --rail:60px;
@@ -83,7 +128,6 @@
     .prep-screen.workshop {--pitch:clamp(34px, min(11.25vw, calc(9dvh - 1.05rem)), 40px)}
   }
   .workshop .prep-topbar .run-hud-item,.workshop .prep-topbar .run-round-heading {font:800 .875rem/1.35 var(--woodland-copy)}
-  .workshop :is(.container-item-copy),
   .workshop:not(.placing) .artifact-inventory-header,
   .workshop.placing:has(.workshop-tutorial) .artifact-inventory-header,
   .workshop .short-hint .tutorial-popup-body {
@@ -117,9 +161,18 @@
     flex-flow:column nowrap;
     justify-content:start;
     gap:4px;
-    padding-left:5px;
+    padding-left:6px;
     border:0;
-    border-left:1px solid var(--line);
+  }
+  /* Half the unused grid margin, plus half the gap to the stock slot. */
+  .workshop .storage-divider {
+    grid-area:1/1;
+    position:relative;
+    left:calc(75% + var(--board) / 4 + 5px);
+    height:var(--board);
+    width:1px;
+    background:var(--line);
+    pointer-events:none;
   }
   .workshop .prep-loadout-column .artifact-container-zone .artifact-container-header {
     min-height:20px;
@@ -140,44 +193,6 @@
       0 calc(3 * var(--step)) #0b2625,0 calc(3 * var(--step)) 0 1px #adc88e42,
       0 calc(4 * var(--step)) #0b2625,0 calc(4 * var(--step)) 0 1px #adc88e42;
   }
-  .workshop .artifact-container-zone .artifact-container-items {
-    flex:1 1 0;
-    min-height:0;
-    width:100%;
-    flex-direction:column;
-    align-items:center;
-    padding:3px;
-    gap:4px;
-    overflow:auto;
-    scroll-snap-type:y mandatory;
-    scrollbar-width:none;
-  }
-  .workshop .artifact-container-zone .artifact-container-items .container-item {
-    min-height:44px;
-    width:46px;
-    padding:0;
-    flex:0 0 44px;
-    justify-content:center;
-    border:1px solid #baa36b;
-    background:#304951;
-    border-radius:10px;
-  }
-  /* The shared tall-item margin reserves room for a caption hidden in this rail. */
-  .workshop .container-item .container-item-visual {
-    --artifact-cell-size:calc(34px / var(--span,1));
-    margin-bottom:0;
-  }
-  .workshop .prep-loadout-column .storage-scroll {
-    grid-area:1/2;
-    flex-direction:column;
-    justify-content:space-between;
-    align-items:center;
-    width:100%;
-    height:var(--board);
-    padding:22px 0 0 6px;
-    pointer-events:none;
-  }
-  .workshop .storage-scroll button {pointer-events:auto;background:transparent;border:none;transform:rotate(90deg)}
   /* Match the item viewport to whole rows between the arrow controls. */
   .workshop .prep-loadout-column .storage-scroll + .artifact-container-zone .artifact-container-header {min-height:22px}
   .workshop .storage-scroll + .artifact-container-zone:has(.container-item:nth-child(4)) .artifact-container-items {
@@ -475,12 +490,25 @@
 @media (min-width:861px) {
   .game-application:has(.workshop) {align-content:center}
   .prep-screen.workshop {
-    --board-column:clamp(326px,39vw,410px);
+    --board-column:clamp(310px,36vw,410px);
     --offer-height:max(192px,12rem);
     --shop-height:calc(72px + 2 * var(--offer-height));
     margin:auto;
-    max-width:1060px;
+    max-width:1150px;
+    --rail:90px;
+    --stock-width:58px;
+    --stock-height:58px;
+    --stock-art:46px;
+    --stock-height-total:var(--shop-height);
+    --stock-controls:42px 0 0 9px;
     padding-block:8px 12px;
+  }
+  @media (max-width:950px) {
+    .prep-screen.workshop {
+      --board-column:clamp(290px,calc(100vw - 570px),340px);
+      --rail:78px;
+      padding-inline:12px;
+    }
   }
   .workshop .prep-topbar {display:flex;position:relative;top:0;gap:20px;padding:0 0 6px}
   .workshop-title h2 {margin-right:auto}
@@ -489,26 +517,28 @@
   .workshop .prep-workspace {
     position:relative;
     display:grid;
-    grid-template-columns:var(--board-column) minmax(0,1fr);
-    grid-template-rows:var(--shop-height) minmax(106px,auto);
-    gap:0 18px;
+    grid-template-columns:var(--board-column) var(--rail) minmax(0,1fr);
+    /* Reserve two lines of bonuses so purchases do not recenter the panel. */
+    grid-template-rows:minmax(max(var(--shop-height),var(--board-column) + 96px),auto);
+    column-gap:9px;
   }
   .workshop .prep-workspace .prep-loadout-column {display:contents}
-  .workshop .artifact-inventory-section {grid-area:1/1/3;justify-items:center}
+  .workshop .artifact-inventory-section {grid-area:1/1;justify-items:center}
   .workshop .artifact-inventory-grid {--artifact-cell-size:calc((var(--board-column) - 48px) / 6)}
   .workshop .prep-shop-column {
-    grid-area:1/2;
+    grid-area:1/3;
     align-self:stretch;
     position:relative;
     container-type:inline-size;
   }
+  .workshop .prep-workspace:has(.workshop-tutorial) {min-height:calc(var(--shop-height) + 110px)}
   /* The hint shares the unused space below the board. It must not move
      either row of offers when the tutorial advances after a purchase. */
   .workshop .prep-shop-column .workshop-tutorial {
     position:absolute;
     grid-area:auto;
-    right:calc(100% + 19px);
-    top:calc(100% + 44px);
+    right:calc(100% + var(--rail) + 19px);
+    bottom:0;
     width:var(--board-column);
     max-height:66px;
     overflow:auto;
@@ -539,7 +569,7 @@
     color:var(--mist);
     font:700 .94rem var(--woodland-copy);
   }
-  @container (width < 430px) {
+  @container (width < 406px) {
     .workshop:not(.show-offers) .prep-shop-column .artifact-shop {
       grid-template-columns:repeat(2,minmax(0,1fr));
       max-height:var(--shop-height);
@@ -569,25 +599,46 @@
   }
   .workshop.placing .shop-item {cursor:default;filter:none}
   .workshop.placing .shop-item--expensive .shop-item-price {color:var(--honey)}
+  .workshop .storage-divider {
+    grid-area:1/2;
+    align-self:stretch;
+    width:1px;
+    background:var(--line);
+    pointer-events:none;
+  }
   .workshop .prep-workspace .artifact-container-zone {
-    grid-area:2/2;
-    border-top:1px solid var(--line);
-    flex-wrap:nowrap;
+    grid-area:1/2;
+    height:var(--shop-height);
+    border-top:0;
+    flex-flow:column nowrap;
+    align-items:center;
     justify-content:start;
-    gap:14px;
+    gap:5px;
+    padding:0 0 0 9px;
   }
   .workshop .prep-workspace .artifact-container-zone .artifact-container-header {
+    min-height:42px;
     color:var(--honey);
-    font:700 19px var(--woodland-heading);
+    font:700 16px var(--woodland-heading);
+    gap:4px;
   }
-  .workshop .artifact-container-empty {display:block}
-  .workshop .artifact-container-items {flex:1;padding:5px;scroll-padding-inline:5px}
-  .workshop .container-item {flex-basis:100%;padding:6px;min-height:80px}
-  .workshop .container-item-copy {font:700 15px/1.15 var(--woodland-copy)}
-  .workshop .container-item .artifact-stat-chip {font:800 12px/1.2 var(--woodland-copy);padding:0}
-  .workshop .container-item-visual {--artifact-cell-size:calc(54px / var(--span,1))}
-  .workshop .prep-loadout-column .storage-scroll {grid-area:2/2;align-self:center}
-  .workshop .storage-scroll + .artifact-container-zone {padding-right:104px}
+  .workshop .artifact-container-zone .artifact-container-items {
+    padding:5px;
+    scroll-padding-block:5px;
+    gap:7px;
+  }
+  .workshop .artifact-container-zone:has(.artifact-container-empty)::after {
+    content:"";
+    width:56px;
+    height:56px;
+    border-radius:12px;
+    background:#102527;
+    border:1px dashed var(--line);
+  }
+  .workshop .storage-scroll:not(:has(+ .artifact-container-zone .container-item:nth-child(7))) {display:none}
+  .workshop .storage-scroll + .artifact-container-zone:has(.container-item:nth-child(7)) .artifact-container-items {
+    margin-block:46px;
+  }
   .prep-screen.workshop .workshop-actions,
   .prep-screen.workshop.placing .workshop-actions {
     position:relative;
