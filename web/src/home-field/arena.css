@@ -492,7 +492,7 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 .arena-response strong::first-line { color: var(--cream); }
 .arena-scene:has(.arena-response) { grid-template-rows: 1fr auto; }
 .arena-lane:has(.arena-tags) .arena-talk:empty { display: none; }
-.arena-lane:has(.arena-talk:empty) .arena-tags { padding-bottom: 14px; }
+.arena-lane:has(.arena-talk:empty) .arena-tags { margin-bottom: 14px; }
 .arena-lane {
   container-type: inline-size;
   --dir: 1;
@@ -582,14 +582,12 @@ html.reduced-motion :is(.arena,.arena-stage) * { animation: none !important; tra
 }
 .arena-block, [data-action=block] .arena-loss span {
   display: inline-block;
-  padding: 4px;
-  border-radius: 10px;
-  color: #c1fff4;
-  background: #163942;
-  text-shadow: none;
-  -webkit-text-stroke: 0;
+  color: #8dfff0;
+  -webkit-text-stroke: 3px #102f37;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 3px #102f37;
 }
-.arena-block { padding-inline: 9px; }
+.arena-block { font-size: 1rem; font-weight: 900; padding-block: 3px; }
 
 .arena-actor { grid-row: 4; width: var(--tile); height: var(--tile); position: relative; }
 .arena-actor::before {
@@ -864,7 +862,7 @@ dialog.arena-panel {
 
 .arena-tags {
   grid-area: 1 / 1;
-  padding-bottom: 6px;
+  margin-bottom: 6px;
   text-shadow: var(--outline);
   text-align: center;
   font-size: .84rem;
