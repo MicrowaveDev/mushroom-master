@@ -151,7 +151,7 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
     await expect(page.locator('.run-round-heading')).toHaveText(/(Раунд|Round)\s1/);
     const ready = await page.locator('.prep-ready-btn').boundingBox();
     expect(ready.y + ready.height).toBeLessThanOrEqual(height-18);
-    for (const s of ['.prep-ready-btn','.recipe-trigger','.workshop-menu-trigger','.offer-toggle','.artifact-shop-header button']) await reachable(page,s);
+    for (const s of ['.prep-ready-btn','.recipe-trigger','.workshop-menu-trigger','.offer-toggle','[data-tutorial-anchor=shop-refresh]']) await reachable(page,s);
     expect(await page.locator('.workshop').evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0);
     for (const price of await page.locator('.shop-item-price').all()) {
       expect(await price.evaluate(el=>{
@@ -221,10 +221,17 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
     await expect(page.locator('[data-backpack-shop-id=trefoil_sack]')).toHaveAccessibleName(/Трилистник.*4 ячейки/);
   };
   await checkOfferNames();
-  await page.locator('.offer-toggle').click();
+  const view = page.locator('.artifact-shop-header .offer-toggle');
+  await expect(view).toHaveAccessibleName('Список с описаниями');
+  await view.press('Enter');
+  await expect(view).toHaveAccessibleName('Сетка товаров');
+  await view.press('Space');
+  await expect(view).toHaveAttribute('aria-expanded', 'false');
+  await view.click();
   await checkOfferNames();
   await expect(page.locator('.shop-item-name:visible')).toHaveCount(5);
   await page.locator('.shop-item').first().scrollIntoViewIfNeeded();
+  expect(await view.evaluate(el => getComputedStyle(el, '::after').display)).toBe('none');
   await shot(page,'offers');
   const last = page.locator('.shop-item').last();
   await last.evaluate(el=>el.scrollIntoView({block:'center'}));
@@ -232,7 +239,7 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
   const rect = await last.boundingBox();
   expect(rect.y+rect.height).toBeLessThanOrEqual((await page.locator('.workshop-actions').boundingBox()).y);
   await reachable(page,'.offer-toggle');
-  await reachable(page,'.artifact-shop-header button');
+  await reachable(page,'[data-tutorial-anchor=shop-refresh]');
   expect(await page.locator('.shop-item-description,.shop-item-name').evaluateAll(nodes =>
     nodes.every(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)
   )).toBe(true);
@@ -242,7 +249,7 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
   await shot(page,'offers-last');
   await page.locator('.artifact-shop-header').evaluate(el=>el.scrollIntoView({block:'center'}));
   const coins = (await current()).player.coins;
-  const refresh = page.locator('.artifact-shop-header button');
+  const refresh = page.locator('[data-tutorial-anchor=shop-refresh]');
   await page.route('**/refresh-shop',route=>route.abort(),{times:1});
   await refresh.click();
   await expect(page.getByTestId('error-notification')).toBeVisible();
@@ -513,7 +520,7 @@ test('[Req 4-J] expanded shop ignores missed drops and refunds only after a succ
   await page.mouse.move(target.x-10,target.y+10);
   await expect(sale).not.toHaveClass(/backpack-interaction-drop-active/);
   await shot(page,'sale-1280-drag');
-  await assertCovered(page,'.offer-toggle,.artifact-shop-header button,.shop-item');
+  await assertCovered(page,'.offer-toggle,[data-tutorial-anchor=shop-refresh],.shop-item');
   await page.mouse.up();
   await expect(sale).toHaveCount(0);
   expect(requests).toEqual([]);

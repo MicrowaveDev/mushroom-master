@@ -273,14 +273,55 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 /* Place the disclosure on the shop heading row. */
 .workshop .prep-shop-column { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; }
 .workshop .prep-shop-column .artifact-shop { grid-area: 2 / 1; }
-.workshop .prep-shop-column .offer-toggle {
-  grid-area: 2 / 1;
-  z-index: 1;
-  align-self: start;
-  justify-self: center;
-  color: var(--mist);
-  text-decoration: underline;
-  font-size: 14px;
+.workshop .artifact-shop-header strong { display: flex; align-items: center; gap: 2px; }
+.workshop .artifact-shop-header .offer-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--honey);
+}
+.workshop .offer-toggle svg {
+  box-sizing: border-box;
+  width: 38px;
+  height: 34px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: #24453f;
+  border: 1px solid #78998d;
+  box-shadow: inset 0 1px #ffffff20, 0 2px 3px #0004;
+}
+.workshop .offer-toggle[aria-expanded=true] svg {
+  background: linear-gradient(#ffebae,#efb156);
+  color: #32220d;
+  border-color: #ffe19b;
+}
+.workshop .offer-toggle:is(:hover,:focus-visible) svg {
+  border-color: #ffefb9;
+  box-shadow: 0 0 0 2px #ffc76560;
+}
+.workshop .offer-toggle::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: 100%;
+  left: -40px;
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
+  font: 700 14px/1.3 var(--woodland-copy);
+  padding: 6px 10px;
+  border: 1px solid #a68e60;
+  border-radius: 8px;
+  color: var(--cream);
+  background: #091719;
+  display: none;
+}
+@media (max-width: 860px) {
+  .workshop .offer-toggle::after { top: auto; bottom: 100%; }
+}
+.workshop .offer-toggle:not(.tip-hidden):focus-visible::after { display: block; }
+@media (hover: hover) {
+  .workshop .offer-toggle:not(.tip-hidden):hover::after { display: block; }
 }
 .workshop .shop-item :is(.shop-item-name,.shop-item-description) {
   -webkit-line-clamp: unset;
@@ -312,12 +353,10 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 @media (max-width: 860px) {
   .workshop:not(.show-offers) .shop-item { --preview-height: min(56px, 7.5dvh); grid-template-rows: var(--preview-height) auto; }
   .workshop .artifact-shop-header .link { font-size: 13px; }
-  .workshop .prep-shop-column .offer-toggle { font-size: 13px; margin-right: 18px; }
 
 }
 @media (max-width: 360px) {
   .workshop-title h2 { background: none; padding: 0; }
-  .workshop .prep-shop-column .offer-toggle { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .workshop .fusion-reveal-ingredient { visibility: hidden; }
@@ -355,7 +394,7 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
 .workshop .prep-opponent-status { grid-column: 1 / -1; color: var(--mist); }
 .workshop .prep-opponent-waiting, .workshop .prep-opponent-ready { color: inherit; }
 .workshop .prep-workspace .shop-item--fusion-candidate, .workshop-actions button.fusion-available { outline: 2px solid var(--honey); outline-offset: -2px; }
-.workshop :is(.game-prep-navigation button,.recipe-trigger,.link,.prep-actions .ghost,.offer-toggle):hover { background: #144c40; }
+.workshop :is(.game-prep-navigation button,.recipe-trigger,.link,.prep-actions .ghost):hover { background: #144c40; }
 .workshop :is(button,[tabindex]):focus-visible { outline: var(--game-focus) #fff1a6; outline-offset: -3px; }
 .workshop :is(.artifact-piece,.prep-ready-btn):focus-visible { outline-color: #237365; }
 @media (max-width: 860px) {
@@ -593,8 +632,7 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
   .workshop .prep-workspace .artifact-shop-header, .workshop .artifact-inventory-header {
     font: 700 1.125rem/1.2 var(--woodland-heading);
   }
-  .workshop .prep-workspace .artifact-shop-header .link,
-  .workshop .prep-shop-column .offer-toggle { font: 800 var(--woodland-action)/1.2 var(--woodland-copy); }
+  .workshop .prep-workspace .artifact-shop-header .link { font: 800 var(--woodland-action)/1.2 var(--woodland-copy); }
   .workshop .prep-workspace .artifact-container-zone { gap: 2px; }
   .workshop .artifact-container-items { padding-bottom: 4px; }
 }
@@ -602,9 +640,7 @@ body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .worksho
 .workshop.placing .artifact-inventory-header { font: 800 var(--woodland-action)/1.25 var(--woodland-copy); }
 .workshop.placing-bag .artifact-grid-cell--bag-empty:not(.artifact-grid-cell--preview) { border-color: var(--honey); }
 @media (max-width: 860px) {
-  .workshop .prep-workspace .artifact-shop-header .link,
-  .workshop .prep-shop-column .offer-toggle { padding-inline: 1px; }
-  .workshop .prep-shop-column .offer-toggle { margin-right: 2em; }
+  .workshop .prep-workspace .artifact-shop-header .link { padding-inline: 1px; }
   .workshop .artifact-shop-header strong { font-size: 1rem; }
   .workshop.placing .artifact-container-items .container-item { padding-block: 3px; min-height: 60px; }
 }

@@ -41,7 +41,7 @@ export const PrepScreen = {
     FusionReveal
   },
   data: () => ({
-    desktop: false, receipt: null, menuOpen: false, expanded: false,
+    desktop: false, receipt: null, menuOpen: false, expanded: false, hideViewTip: false,
     stockOverflow: false, atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false
   }),
   mounted() {
@@ -324,10 +324,6 @@ export const PrepScreen = {
           <img :src="placingItem.image" alt="">
           <strong>{{ placingItem.name }}</strong>
         </div>
-        <button v-if="(desktop || !placingId) && !emptyShop" ref="details" :inert="desktop && saleVisible"
-          :data-backpack-context-action="placingId ? 'placing' : null" class="offer-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
-          {{ expanded ? t.hideOffers : t.showOffers }}
-        </button>
         <p v-if="emptyShop && (desktop || !placingId)" class="empty-offers" role="status">{{ emptyShopHint }}</p>
         <shop-zone ref="refreshArea" v-if="desktop || !placingId" :inert="desktop && saleVisible"
           :placing="!!placingId"
@@ -344,6 +340,20 @@ export const PrepScreen = {
           @buy-run-item="buy"
           @refresh-shop="$emit('refresh-shop')"
         />
+        <teleport v-if="(desktop || !placingId) && !emptyShop" defer to=".workshop .artifact-shop-header strong">
+          <button ref="details" type="button" class="offer-toggle" :inert="desktop && saleVisible"
+            :data-backpack-context-action="placingId ? 'placing' : null"
+            :aria-label="expanded ? t.hideOffers : t.showOffers" :aria-expanded="expanded"
+            :class="{ 'tip-hidden': hideViewTip }"
+            @focus="hideViewTip = false" @pointermove="hideViewTip = false"
+            @keydown.esc="hideViewTip = true" @click="hideViewTip = true; expanded = !expanded">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path v-if="expanded" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>
+              <path v-else d="M4 5h2v2H4zM4 11h2v2H4zM4 17h2v2H4zM10 6h10M10 12h10M10 18h10"/>
+            </svg>
+          </button>
+        </teleport>
       </template>
 
       <template #actions>

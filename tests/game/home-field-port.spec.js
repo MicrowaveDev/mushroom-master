@@ -93,7 +93,7 @@ for (const pilot of [false, true]) {
       await expect(page.locator('.workshop')).toHaveCount(1);
       const current = async () => (await me.call('/api/bootstrap')).activeGameRun;
       const coins = (await current()).player.coins;
-      const refresh = page.locator('.artifact-shop-header button');
+      const refresh = page.locator('[data-tutorial-anchor=shop-refresh]');
       await page.route('**/refresh-shop', route => route.abort(), { times: 1 });
       await refresh.tap();
       await expect(page.getByTestId('error-notification')).toBeVisible();

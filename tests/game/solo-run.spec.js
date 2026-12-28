@@ -124,11 +124,12 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
   expect(hudBox && containerBox && inventoryBox && shopBox && readyBox, 'desktop prep landmarks must have bounding boxes').toBeTruthy();
   expect(hudBox.y + hudBox.height, 'desktop prep HUD should sit above both workspace columns').toBeLessThanOrEqual(Math.min(inventoryBox.y, shopBox.y));
   expect(Math.abs(shopBox.y - inventoryBox.y), 'desktop prep shop and left column should share a top edge').toBeLessThanOrEqual(8);
-  expect(containerBox.y, 'desktop Stock should sit below the backpack').toBeGreaterThanOrEqual(inventoryBox.y + inventoryBox.height);
+  expect(containerBox.x, 'Stock follows the backpack').toBeGreaterThanOrEqual(inventoryBox.x + inventoryBox.width);
+  expect(containerBox.x + containerBox.width, 'Stock ends before the shop').toBeLessThanOrEqual(shopBox.x);
   expect(shopBox.x, 'desktop prep shop should sit to the right of inventory').toBeGreaterThan(inventoryBox.x + inventoryBox.width);
   expect(readyBox.y + readyBox.height, 'desktop prep Ready button should be visible without scroll').toBeLessThanOrEqual(DESKTOP_VIEWPORT.height);
   await expect(page.locator('.prep-ready-btn')).toBeVisible();
-  await saveShot(page, 'solo-02-prep-round1-desktop.png', 'Preparation at round1 with five large shop cards including four-row Mycelium Vine mask; Stock below the board, shop on the right, and Start battle visible at 1280×800.');
+  await saveShot(page, 'solo-02-prep-round1-desktop.png', 'Preparation at round1 with five large shop cards including four-row Mycelium Vine mask; Stock between board and shop, shop on the right, and Start battle visible at 1280×800.');
   await captureScreenshot(page, path.join(repoRoot, '.agent/tasks/backpack-ux/raw'), 'full-shop-desktop.png', {
     description: 'Deterministic five-card offer: four-row Mycelium Vine mask, Trefoil Sack, Birchbark Hook, Root Shell, Burning Cap. Three shop columns preserve full art; controls, board and Ready fit1280×800.'
   });
@@ -190,7 +191,7 @@ test('[Req 1-A, 4-B, 4-D, 4-F, 9-B, 11-B, 12-D, 13-A] solo game run: full journe
     await saveShot(page, 'solo-05-prep-round2.png');
 
     // --- Refresh shop ---
-    const refreshBtn = page.locator('.prep-screen .artifact-shop-header button');
+    const refreshBtn = page.locator('.prep-screen [data-tutorial-anchor=shop-refresh]');
     if (await refreshBtn.isEnabled()) {
       await refreshBtn.click();
       await page.waitForTimeout(500);
@@ -773,29 +774,15 @@ test('backpack tall bag preview does not overlap its caption', async ({ page, re
   async function expectTallBagCaptionClear() {
     const tallBag = page.locator('.artifact-container-zone .container-item[data-artifact-id="mycelium_vine"]').first();
     await expect(tallBag).toBeVisible();
-    const geometry = await tallBag.evaluate((card) => {
-      const visual = card.querySelector('.container-item-visual')?.getBoundingClientRect();
-      const caption = card.querySelector('.container-item-copy strong')?.getBoundingClientRect();
-      if (!visual || !caption) return null;
-      return {
-        verticalGap: caption.top - visual.bottom,
-        horizontalGap: caption.left - visual.right,
-        visualFits: visual.left >= card.getBoundingClientRect().left
-          && visual.right <= card.getBoundingClientRect().right
-          && visual.top >= card.getBoundingClientRect().top
-          && visual.bottom <= card.getBoundingClientRect().bottom
-      };
-    });
-
-    expect(geometry).not.toBeNull();
-    if (page.viewportSize().width === MOBILE_VIEWPORT.width) {
-      // The narrow Stock rail keeps names for screen readers alongside icon-only buttons.
-      await expect(tallBag).toHaveAccessibleName(/Грибная Лоза|Mycelium Vine/i);
-      await expect(tallBag.locator('.container-item-copy')).toHaveCSS('clip-path', 'inset(50%)');
-    } else {
-      expect(Math.max(geometry.verticalGap, geometry.horizontalGap), 'tall bag art and caption separation').toBeGreaterThanOrEqual(4);
-    }
-    expect(geometry.visualFits, 'full tall bag preview should stay inside its card').toBe(true);
+    // Stock uses the same icon-only rail on desktop and mobile.
+    await expect(tallBag).toHaveAccessibleName(/Грибная Лоза|Mycelium Vine/i);
+    await expect(tallBag.locator('.container-item-copy')).toHaveCSS('clip-path', 'inset(50%)');
+    const card = await tallBag.boundingBox();
+    const art = await tallBag.locator('.container-item-visual').boundingBox();
+    expect(art.x).toBeGreaterThanOrEqual(card.x);
+    expect(art.y).toBeGreaterThanOrEqual(card.y);
+    expect(art.x + art.width).toBeLessThanOrEqual(card.x + card.width);
+    expect(art.y + art.height).toBeLessThanOrEqual(card.y + card.height);
   }
 
   await expectTallBagCaptionClear();

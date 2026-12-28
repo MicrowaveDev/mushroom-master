@@ -579,8 +579,8 @@ Step 2: Prep Screen (Round N)
       During placement the shop cannot sell or refresh. Back to shop and Auto
       appear below the board without moving Recipes or Start battle.
       On phones all five prices fit below their icons during first purchase.
-      Role badges stay inside the top right of each item. Details expands
-      names, effects and stats. Refresh shows the current price. Drag
+      Role badges stay inside the top right of each item. The list button beside Shop reveals
+      names, effects and stats. The grid button restores compact cards. Refresh shows the current price. Drag
       directly to the grid or tap to buy.
     - A tap purchase selects the new instance in Storage, even for a second
       copy of a starter item. Choose a cell or Auto place. Back to shop

@@ -232,7 +232,6 @@
     outline-offset:-1px;
   }
   .workshop .prep-shop-column {border-top:1px solid var(--line)}
-  .workshop .prep-shop-column .offer-toggle {font-size:.8rem;text-decoration:none}
   .workshop .prep-workspace .artifact-shop-header .link {font-size:.82rem;color:#ffe1a0}
   .workshop .prep-workspace .shop-item-price {font-size:.9rem}
   .prep-screen.workshop .workshop-actions {grid-template-columns:1fr 1.55fr;margin-top:6px;padding:6px 0 10px}
@@ -347,12 +346,9 @@
   .workshop.show-offers .prep-shop-column {
     --shop-top:calc(var(--ft) + 52px + 1.35rem);
   }
-  .workshop.show-offers .prep-shop-column :is(.artifact-shop-header,.offer-toggle) {
+  .workshop.show-offers .prep-shop-column .artifact-shop-header {
     position:sticky;
     top:var(--shop-top);
-    z-index:5;
-  }
-  .workshop.show-offers .prep-shop-column .artifact-shop-header {
     background:var(--pine);
     box-shadow:0 -4px var(--pine),0 1px var(--line);
     z-index:4;
@@ -575,7 +571,6 @@
       z-index:1;
       background:var(--pine);
     }
-    .workshop .prep-shop-column .offer-toggle {z-index:2}
   }
   .workshop:not(.show-offers) .prep-workspace .shop-item {
     transform:none;
