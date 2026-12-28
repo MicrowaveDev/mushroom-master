@@ -4,37 +4,13 @@ Goal: every artifact has a real painted bitmap that renders as one Backpack Batt
 
 Canonical per-artifact purpose, motivation, type, and visual intent live in [artifact-image-reference.md](artifact-image-reference.md). Candidate expansion ideas live in [artifact-expansion-catalog.md](artifact-expansion-catalog.md); promote them into the canonical reference only when they are ready for live data, bitmap generation, and validation. Keep this file focused on production workflow, validation, and script-readable queue scaffolding.
 
-The previous SVG-derived PNG placeholders were removed from `web/public/artifacts/`. Real production PNGs should be generated one batch at a time and saved as:
+## Production workflow
 
-```text
-web/public/artifacts/{artifact_id}.png
-```
-
-Raw imagegen exports and intermediate candidates are local-only and belong in:
-
-```text
-.agent/artifact-image-workspace/
-```
-
-Use `raw/` for full-size imagegen sources, `processed/` for keyed/cropped candidates, and `review/` for generated contact sheets, manifests, and temporary visual checks. Those folders are ignored by git. The app should only consume the optimized PNGs in `web/public/artifacts/`.
-
-Use this command to get the next missing batch:
-
-```bash
-npm run game:artifacts:next
-```
-
-The script skips files that already exist in `web/public/artifacts/`, so the workflow is:
-
-1. Run `npm run game:artifacts:next`.
-2. Generate the listed 10 images with the imagegen skill, using [`artifact-image-style-prompt.md`](artifact-image-style-prompt.md) as the shared style guide.
-3. Save raw imagegen outputs under `.agent/artifact-image-workspace/raw/{artifact_id}.source.png`, then run `npm run game:artifacts:produce -- artifact_id...` to chroma-key each raw source, fit the visible alpha into a safe centered canvas, write `web/public/artifacts/`, and validate it. If validation still reports low coverage, stale output, or clipping, inspect the raw source and regenerate/reselect or reprocess until the helper passes. Use `--no-fit` only when deliberately diagnosing the raw conversion.
-4. Run `npm run game:artifacts:next` again until it reports that all artifacts are done.
-5. Run `node --test tests/web/artifact-render.test.js`.
-6. Run `npm run game:artifacts:validate -- artifact_id` for every newly generated PNG.
-7. Run `npm run game:artifacts:sheet` to regenerate the deterministic all-artifacts review sheet.
-8. Run `npm run game:artifacts:thumbnail-review` to regenerate the small-size readability sheet under `.agent/tasks/artifact-image-system/phase-1/raw/` while images are still candidate evidence.
-9. Run `npm run game:test:screens`.
+1. Use `npm run game:artifacts:next` to discover missing files. For revisions select IDs from the current review, even when the queue is empty. Follow the [revision stages](artifact-orchestration.md) for pilot selection and approval.
+2. Prepare the [per-ID brief](artifact-image-reference.md#shared-contract) and [style inputs](artifact-image-style-prompt.md) before using local imagegen. Preserve historical prompts verbatim. If a printed prompt requests a keyed background, replace that instruction in the new request and record what was actually sent. Never use paid APIs, procedural drawings or UI captures as replacement art.
+3. Keep each attempt under the ignored `.agent/artifact-image-workspace/`. Preserve original exports in `raw/`, fitted candidates in `processed/` and comparison evidence and decisions in `review/`, versioned by ID and attempt. Keep the active source at `raw/{artifact_id}.source.png` for freshness checks. Record source, baseline and candidate paths, SHA-256, Git revision for archived inputs, processing steps and review results. Keep rejected versions separate.
+4. Complete [visual acceptance](#visual-acceptance) in isolation before integrating the exact accepted bytes into `web/public/artifacts/{artifact_id}.png`. Repeat the checks against the integrated build. Only publish provenance for reviewed hashes. Preserve actual prompt, source history, reviewer, decision and date per ID. An automated pass or a previous version's approval cannot confer owner approval.
+5. Run [validation](#validation), `node --test tests/web/artifact-render.test.js`, `npm run game:artifacts:provenance:check`, `npm run game:artifacts:validate -- --all`, both [review sheets](#review-sheet), `npm run game:artifacts:sheet -- --validate-only` and `npm run game:test:screens`. Inspect the results.
 
 For fusion-catalog waves, finish with:
 
@@ -45,35 +21,37 @@ npm run game:artifacts:release-check
 
 `game:fusions:check` fails on duplicate recipes/results, ineligible ingredients, missing fusion result PNGs, fusion-only artifacts without recipes, and stale hard-coded fusion recipe counts in the UI specs. `game:artifacts:release-check` is the full production gate for artifact/fusion changes; it includes missing-art checks, provenance, full artifact coverage, contact-sheet validation, thumbnail review, fusion checks, production build, and e2e.
 
-## Global Generation Rules
+## Source and export
 
-- Use [`artifact-image-style-prompt.md`](artifact-image-style-prompt.md) as the base style prompt for every artifact.
-- Style: simple readable fantasy inventory sticker, not full concept art.
-- Match the approved 2026-04-28 direction: `ferment_phial`, `flash_cap`, `kirt_venom_fang`, `settling_guard`, `spore_lash`, and `spore_needle`.
-- Prefer chunky silhouettes, thick contour, flat cel-shaded color blocks, and one or two large accents.
-- Simplify aggressively: if a detail will not read at 48-64px per cell, remove it.
-- Keep a clean bitmap silhouette: no scratch halo, no loose construction lines around the object, no background sketch noise.
-- Follow strict footprint direction: horizontal artifacts must be horizontal, vertical artifacts must be vertical, square artifacts must be centered/blocky, irregular bags must read as their intended mask shape.
-- Do not make CSS-looking UI symbols, emoji, toy renders, or plain silhouettes.
-- Do not make painterly realistic mushroom specimens, gritty bark/soil/leather/stone props, glossy loot icons, or dense tiny texture.
-- The image must be one complete artifact across the whole footprint. It should read as one object over the grid cells.
-- 1x1 icons must fill the cell, not float in the middle: target 72-88% footprint fill on both axes and at least 28% visible alpha coverage.
-- Multi-cell icons must keep at least about 18% visible alpha coverage in every occupied cell.
-- Avoid long skinny diagonal props. Even needles, fangs, blades, lashes, and hooks need broad ornament mass: cap/head, guard, glow body, ribbon, plate, or aura.
-- Generate on a flat removable chroma-key background, preferably `#ff00ff`, then remove the background locally before saving the final transparent PNG.
-- No text, letters, watermarks, grid lines, cell borders, cast shadows, or frames.
-- Empty cells in irregular bag footprints are logical placement holes, not a required bitmap stencil. Prefer a continuous organic icon that visually suggests the mask; small overhang across empty cells is acceptable when it prevents broken cutouts.
-- Do not repair irregular bag images by mechanically applying a rectangular empty-cell mask after generation. The chroma-key helper preserves visual overhang by default for irregular bags; `--organic-mask` and `--force-cell-mask` are only for intentional diagnostics/placeholders, not production sign-off.
-- Keep enough transparent padding that the object does not get clipped when rendered over the footprint. No visible alpha should touch or sit nearly flush with the canvas edge; centered/blocky artifacts should have visually balanced left/right and top/bottom margins.
-- If a converted PNG looks shifted or cut, inspect both the app-facing PNG alpha bounds and the raw imagegen source. Rerun the raw-to-bitmap conversion only when the raw contains the full object plus background; if the raw source is already clipped at an edge, reselect/regenerate the raw image or restore an approved archive candidate instead of reprocessing the same broken pixels.
-- The chroma-key conversion helper should fail when a raw source touches the canvas edge. Treat that failure as a source problem, not a conversion problem; `--allow-clipped-source` is only for diagnostics.
-- Detail/compression must be footprint-aware. Do not apply the same smoothing or quantization pass to 1x1, 2-cell, and 2x2 artifacts; normalize by the artifact's displayed grid cells so large pieces do not look blurrier or more compressed than small pieces.
-- For bag artifacts, use the displayed bag shape from `getBagShape(artifact)` as the bitmap footprint. This matters for legacy rectangular bags such as `moss_pouch`, whose game display is 2x1 even though the persisted data is `width: 1`, `height: 2`.
-- Use `npm run game:artifacts:normalize-detail -- artifact_id...` after chroma-key conversion when a target needs deterministic detail normalization. It preserves the displayed footprint dimensions and scales simplification by occupied cell count.
+Keep the full-resolution raw. **For new exports the RGBA PNG dimensions are 160 × displayed columns by 160 × displayed rows in pixels**, including holes in the bounding rectangle. For bags use `getBagShape(artifact, 0)`. Thus `moss_pouch` is 320×160 despite stored 1×2 data and a 3×2 mask takes 480×320. Never use an 80px intermediate or upscale a thumbnail. CSS sizes and sheet scales are independent.
+
+At revision `39abdf3d`, 14 fusion PNGs exceed this target. Preserve approved originals and byte-exact restores at their recorded dimensions and hash. Log these exceptions separately. A dimension mismatch alone does not justify batch resampling.
+
+- Decode the source before fitting. Require real transparent margins and intended gaps, visible subject pixels and an intact outline. Reject fake transparency, edge contact or clipped art. Reselect or regenerate an incomplete raw. Only reframe a complete source.
+- Fit once from the best original, preserving proportions, with high-quality alpha-aware resampling and lossless PNG encoding. Keep antialiased edges and interior contrast. Avoid repeated resizing, nearest-neighbor fitting, smoothing, quantization and blanket sharpening. Keep `game:artifacts:normalize-detail` out of routine production. Test any proposed correction on a separate copy against the untouched version.
+- Use `npm run game:artifacts:produce -- <ids>` only with a compatible source mode and isolated destination. A converter that always keys magenta or overwrites public files cannot stage native-alpha candidates. Reserve explicit chroma removal for documented legacy keyed raws. Never key an RGBA export or reprocess an intact archived PNG just to restore it.
+- Follow the [shape grammar](artifact-image-style-prompt.md#shape-grammar). Keep a continuous silhouette across cells and allow organic overhang into placement holes. Reserve `--allow-clipped-source`, `--organic-mask`, `--force-cell-mask`, `--strict-mask-transparency` and `--no-fit` for diagnostics.
+
+## Visual acceptance
+
+A player should recognize the same item when choosing it, placing it and tracing a battle effect. Before the pass and again at handoff use the [hub UI review guide](/Users/microwavedev/workspace/microwave-hub/docs/agent-playbook/ui-design-review.md) and [game flows](user-flows.md).
+
+For every replacement compare the current PNG, best original, raw and fitted result at equal displayed scale. For a suspected regression include the pre-change Git version (for the batch in `b5d09dd3`, use `b5d09dd3^`). Inspect full resolution and **32, 38, 48 and 64 px per cell** on light and dark backgrounds, in grayscale and beside plausible neighbors. Read the outline without labels first. Check each required cue, role and shine, joins, gaps, margins and edge definition against the control. Reject softer outlines, lost accents, halos, matte residue, noise, clipping and confusing substitutions even if coverage passes.
+
+Capture paired before/after views of the real components in RU and EN on phone and desktop. Hold data, neighbors, viewport, pixel ratio, theme, locale, selection and replay step fixed within each pair. Confirm the intended PNG loaded. Inspect the whole screen at normal size with the pointer away, then compare focus, hover and touch where supported.
+
+| Surface | Action and expected result |
+| --- | --- |
+| Shop | Compare adjacent offers, inspect the price and buy. The item stays recognizable when dimmed. A rejected purchase leaves coins and inventory unchanged. |
+| Backpack and grid | Find the purchase, place and rotate where allowed, try a blocked placement and recover. Check occupied cells, gaps, adjacent items, badges and controls. The outline stays whole and invalid placement preserves the previous layout. |
+| Arena | Pause on a contribution. Match the item to its owner and signed stat. Open the bag, switch fighters and verify the same equipment in the read-only grid. |
+| Chronicle | Open the book or tap a contribution. Inspect attack or defence, verify source, trigger and target, then return to the same event. Closing restores focus and leaves playback paused. |
+
+Use the actual acquisition route for starter and fusion items. Record inapplicable states with reasons, including containers without combat contributions. Mark unavailable evidence as unverified. Keep screenshot pairs, sidecars and executable assertions for geometry, control visibility and transitions with revision, runtime and fixture details. Apply [UI verification](../AGENTS.md#ui-verification-rules) and [inventory review](../AGENTS.md#inventory-review-rules). Record separate author and independent reviewer findings per ID with evidence paths. Return failures for correction and recapture before acceptance.
 
 ## Targeted Regeneration Review - 2026-05-09
 
-See [artifact-regeneration-plan.md](artifact-regeneration-plan.md) for source of truth, implementation sequencing, completion notes, and verification commands.
+The [May regeneration plan](artifact-regeneration-plan.md) records historical methods and results. Use the production workflow above for new passes.
 
 Regenerated in the 2026-05-09 art pass:
 
@@ -117,10 +95,12 @@ The validator checks coverage, freshness, and fitting problems that are hard to 
 - multi-cell artifacts must have enough visible content in every occupied cell.
 - irregular bag masks must keep enough visible content in every occupied cell.
 - irregular bag art must not show rectangular cutouts from empty mask cells; by default, the validator treats empty cells as layout holes and allows visual overhang in the PNG.
-- PNG dimensions must divide cleanly by the artifact footprint.
+- PNG dimensions must divide cleanly by the artifact footprint. Separately verify exact [export dimensions](#source-and-export).
 - app-facing PNGs must keep safe alpha margins away from every canvas edge.
 - centered multi-cell artifacts must not have strongly unbalanced margins that make the object appear shifted inside its footprint.
 - by default, app-facing PNGs must be newer than the matching raw source in `.agent/artifact-image-workspace/raw/`.
+
+For a batch start marker add `--fresh-after <timestamp-or-path>`. Check source hashes independently of file times. A clean checkout lacks ignored raws. For geometry diagnostics only, use `npm run game:artifacts:validate -- --all --no-fresh-from-imagegen-raw` and report freshness as unverified. For full validation recover the matching originals. Never substitute production PNGs as raw sources.
 
 If it fails with low coverage or low width/height fill, regenerate the asset with a chunkier silhouette and less empty space. If it fails edge padding or margin balance, first inspect the raw source: reprocess with more padding when the raw is complete, or regenerate/reselect the raw when the source object itself is clipped.
 
@@ -144,12 +124,7 @@ The 2026-04-28 production pass was archived locally as:
 .agent/artifact-image-archives/2026-04-28-production-pngs/
 ```
 
-To restore that local archive into the app asset folder:
-
-```bash
-cp .agent/artifact-image-archives/2026-04-28-production-pngs/images/*.png web/public/artifacts/
-npm run game:artifacts:validate -- --all
-```
+For restoration copy only selected IDs to the candidate workspace. Verify the archived hash and follow the same review path before integration.
 
 ## Review Sheet
 
@@ -179,7 +154,7 @@ Until the image set is explicitly approved for production, the script writes loc
 .agent/tasks/artifact-image-system/phase-1/raw/thumbnail-review.png
 ```
 
-The sheet renders every artifact at `32px`, `48px`, and `64px` on transparent background, the actual prep/grid cell background, and grayscale. It also shows role, shine, footprint, and warning markers derived from the shared visual classification metadata.
+Check the sheet against the [required sizes](#visual-acceptance). Supplement missing views locally, including 38px if the sheet only covers 32/48/64px. Inspect transparent, prep/grid and grayscale views. It also shows role, shine, footprint, and warning markers derived from the shared visual classification metadata.
 
 ## Production Image Queue
 
@@ -339,5 +314,4 @@ The queue below is kept as workflow scaffolding for `npm run game:artifacts:next
 
 ## Notes
 
-- `docs/artifact-art-direction.md` has the cell-by-cell composition notes.
-- The former `app/scripts/generate-artifact-bitmaps.js` placeholder generator was removed. Production work starts with `npm run game:artifacts:next` and processes supplied sources with `npm run game:artifacts:produce -- <ids>`.
+See [art direction](artifact-art-direction.md) for cell-by-cell composition notes.

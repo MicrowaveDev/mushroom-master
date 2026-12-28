@@ -10,7 +10,7 @@ These images are **small inventory icons**, not character illustrations. They mu
 
 The approved direction from the bitmap review is simpler than the first full production pass.
 
-Use these existing images as the closest local examples:
+Use `spore_needle` as the control for contour, scale and clarity. Choose the closest additional style example for the target from this set:
 
 - `web/public/artifacts/ferment_phial.png`
 - `web/public/artifacts/flash_cap.png`
@@ -30,16 +30,11 @@ What works in those examples:
 - no scratchy edge noise
 - no realistic bark, dirt, mushroom, leather, or stone rendering
 
-When choosing between detail and readability, always remove detail. These icons sit over pale rounded inventory cells at about 48-64px per cell, with a CSS drop shadow already added by the UI. The bitmap itself should not try to provide atmospheric lighting, cast shadow, grit, or realistic material depth.
+Simplify secondary decoration while keeping both per-ID tests readable at the smallest review size. These icons sit over pale rounded inventory cells, with a CSS drop shadow already added by the UI. The bitmap itself should not try to provide atmospheric lighting, cast shadow, grit, or realistic material depth.
 
-The style references are the two mushroom ornament images used in the PDF renderer:
+Before each attempt open the control, the selected example and the current target PNG if present. Compare any proposed restoration with its Git original. After the owner selects a pilot, include that exact version for the relevant family before expanding the batch. Keep the existing target as comparison evidence even if it is defective.
 
-```text
-data/channel/assets/ornaments/top-right-mushroom.jpg
-data/channel/assets/ornaments/bottom-left-mushroom.svg
-```
-
-Match these two ornament assets more than the character portraits or generic game-item art.
+Attach the control, example and applicable selected pilot as actual image inputs via `referenced_image_paths` in that order. State what each guides in the request. Attach a prior drawing for shape only if it preserves the required silhouette. Log ordered paths, roles, SHA-256 hashes, actual prompt and attachment evidence with the candidate. Give the reviewer the same files to reopen and verify. Stop on missing required inputs, mismatched hashes or missing attachment proof. The PDF ornament descriptions below explain style history. Their files are optional and their backgrounds do not transfer.
 
 ## Core Style
 
@@ -59,7 +54,7 @@ Visual style:
 - 2-4 main colors only
 - one clear main silhouette
 - minimal internal detail: only one or two readable accents
-- details must be large enough to survive at 48px
+- required details must survive at 32px
 - no busy painterly texture
 - no realistic light/shadow modeling
 - no sketch scratches
@@ -69,9 +64,9 @@ Visual style:
 - no glossy bevels or rendered loot-icon shine
 - no fine hatch marks, cracks, pores, fibers, bark grain, soil speckles, or dense bubble fields
 - no loose particles outside the object silhouette unless the artifact itself is a contained glow/spark item
-- no tiny details that disappear at 48-64px
+- omit tiny decorative details
 
-The icon should look good when each grid cell is small. If a detail will not read at mobile size, omit it.
+The icon should look good when each grid cell is small. If a required detail disappears, simplify its surroundings and broaden it.
 
 Footprint fill rules:
 - the artifact silhouette must fill most of the footprint, not sit as a tiny emblem in the center
@@ -79,7 +74,7 @@ Footprint fill rules:
 - multi-cell icons should fill about 82-94% of the total footprint along their main axis
 - the visible non-transparent silhouette should cover at least about 28% of a 1x1 canvas
 - the visible non-transparent silhouette should cover at least about 18% of every occupied cell in multi-cell artifacts
-- leave a narrow but visible outer padding band for background removal and the game's cell border
+- leave a narrow but visible outer padding band for transparent margins and the game's cell border
 - the object must be fully inside the canvas with no cropped outline, no edge-touching alpha, and no side that looks shaved off
 - every occupied cell must contain a readable part of the same continuous object
 - for tall 1x2/1x3/1x4 artifacts, the image must remain visually connected across row boundaries
@@ -155,7 +150,7 @@ Shared reference rules:
 - smooth highlight blobs instead of complex texture
 - simple stems with 2-4 internal strokes
 - no realistic depth, no photographic material, no soft cast shadow
-- white/chroma-key background separation must be clean and graphic
+- keep the contour clean against both light and dark surfaces
 
 For generated artifacts, translate these cues into the artifact material. For example:
 
@@ -289,31 +284,7 @@ The generated bitmap is the **placement image** used by the grid.
 
 ## Background And Transparency Workflow
 
-Generate on a perfectly flat solid chroma-key background:
-
-```text
-#ff00ff
-```
-
-Background requirements:
-- one uniform color
-- no paper texture
-- no gradients
-- no cast shadow
-- no contact shadow
-- no floor plane
-- no reflection
-- no lighting variation
-- no watermark
-- no text
-
-Do not use `#ff00ff` anywhere inside the artifact. Use this magenta key because many mushroom artifacts are green, yellow-green, moss, or teal.
-
-After generation, remove the chroma-key background and save the final transparent PNG to:
-
-```text
-web/public/artifacts/{artifact_id}.png
-```
+For all new sources and retries set `transparent_background: true`. Request native RGBA with clear margins and open gaps. Exclude opaque mattes, chroma keys, painted checkerboards, ground planes, reflections, contact shadows, frames, labels and watermarks. Follow [source and export](artifact-bitmap-todolist.md#source-and-export) before accepting the result.
 
 ## Family Language
 
@@ -377,8 +348,8 @@ Avoid:
 
 ## Prompt Attachment
 
-When generating an artifact, include this instruction in the prompt:
+Write the actual [per-ID brief](artifact-image-reference.md#shared-contract), reference roles, displayed shape and [classification](artifact-visual-classification.md) into the request. Include these shared instructions with them.
 
 ```text
-Use docs/artifact-image-style-prompt.md and docs/artifact-visual-classification.md as the style guides. Follow them exactly: simple chunky small inventory sticker, matching the approved direction in web/public/artifacts/ferment_phial.png, flash_cap.png, kirt_venom_fang.png, settling_guard.png, spore_lash.png, and spore_needle.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background. The artifact's role color must be obvious at a glance, and its shine tier must communicate coolness without loose particles, outside glow, or baked-in shadows. Avoid painterly texture, realistic material rendering, glossy loot-icon shine, dense tiny details, and baked-in shadows. The bitmap is rendered once as a continuous placement image above pale rounded grid cells, so horizontal artifacts must be strictly horizontal, vertical artifacts strictly vertical, square artifacts blocky/centered, and irregular bags must read as the intended mask shape without rectangular transparent cutouts.
+Draw one complete, connected Mycelium inventory sticker on native transparent RGBA. Leave clear padding around the uncut dark contour. Keep both the identifying lore feature and the silhouette obvious at 32px per cell. Use flat cel shading, high contrast, the specified role color and one or two broad contained accents for shine. Follow the displayed footprint across cell boundaries. Keep irregular bag edges organic. Omit grid lines, rectangular mask cuts, text, backgrounds, cast shadows, external glow, realistic textures and loose particles.
 ```

@@ -16,7 +16,10 @@ web/public/artifacts/{artifact_id}.png
 - The bitmap should teach the player the artifact's role before they read the stat text: damage, armor, stun, utility, character signature, or container.
 - The image must render as one connected object across its full grid footprint. It is not a set of repeated per-cell icons.
 - Shape and orientation matter: horizontal pieces read left-to-right, vertical pieces read top-to-bottom, block pieces fill their quadrants, and bag masks suggest their occupied cells without mechanical rectangular cutouts.
-- Visual detail is subordinate to mobile readability at `32px`, `48px`, and `64px`.
+- Before drawing or restoring an ID, record two separate tests in its local review record. Cite the row below and the relevant [design requirement](design-requirements.md) or hero profile where applicable.
+  1. **Required lore cue** — name the visible material, structure or motif that ties this item to its origin or function. For a fusion preserve the joined result and its ingredient cues. A role color alone is insufficient.
+  2. **Required silhouette** — describe the outline, orientation, defining gaps or joins and how it differs from its nearest lookalike without color or labels. Include the displayed footprint, role and shine from the [shared classification](artifact-visual-classification.md).
+- For example, `reliquary_bone_buckle` needs the sacred knot on gold bone with a moss-green clasp and a compact square buckle outline. A round moss rim reads as `moss_ring`. Carry both tests unchanged through the prompt and [visual review](artifact-bitmap-todolist.md#visual-acceptance). Enlarge a required cue before removing secondary texture. Flag missing or conflicting sources before proceeding.
 
 ## Damage
 

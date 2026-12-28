@@ -6,14 +6,7 @@ The important rule: **an artifact is one complete ornament/image across its whol
 
 ## Global Rules
 
-- Render source art at `80px × 80px` per occupied grid cell.
-  - `1×1` source: `80×80`
-  - `2×1` source: `160×80`
-  - `1×2` source: `80×160`
-  - `2×2` source: `160×160`
-  - `3×2` source: `240×160`
-  - `1×4` source: `80×320`
-  - `3×3` source: `240×240`
+- Follow the [bitmap dimensions and processing rules](artifact-bitmap-todolist.md#source-and-export). The diagrams below describe composition in displayed cells. Resolve item identity against the [per-ID reference](artifact-image-reference.md).
 - The whole artifact should read as one object from a distance.
 - Cell borders sit behind the object like puzzle slots; the artwork itself remains continuous above them.
 - Keep the item centered inside its full footprint with only small outer breathing room.
@@ -357,11 +350,10 @@ G H I
 - D/E/F: central body, clasp centered around E, folds continue through D and F.
 - G/H/I: lower pouch body, base seam, subtle shadow.
 
-### Moss Pouch (`moss_pouch`) - 1×2
+### Moss Pouch (`moss_pouch`) - displayed 2×1
 
 ```text
-A
-B
+A B
 ```
 
 - A: drawstring mouth, mossy fabric rim.
