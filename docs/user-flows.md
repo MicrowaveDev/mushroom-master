@@ -578,7 +578,10 @@ Step 2: Prep Screen (Round N)
       the current offers. An empty shop explains whether refresh is affordable.
       During placement the shop cannot sell or refresh. Back to shop and Auto
       appear below the board without moving Recipes or Start battle.
-      On phones all five prices fit below their icons during first purchase.
+      On phones compact offers form a row of three and a centered row of two.
+      After purchases center the remaining cards in each row. Each illustration
+      sits to the left of its price and role badge. All five prices should fit
+      above the bottom actions during first purchase, including at 320×568.
       Role badges stay inside the top right of each item. The list button beside Shop reveals
       names, effects and stats. The grid button restores compact cards. Refresh shows the current price. Drag
       directly to the grid or tap to buy.

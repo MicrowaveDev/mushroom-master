@@ -351,7 +351,6 @@ html:has(.workshop, .arena, .recap, .entry) { scroll-padding-block: 120px 110px;
 .workshop .prep-ready-btn { font-weight: bold; }
 .workshop :is(.artifact-grid-cell--bag-empty,.artifact-grid-cell--bag-disabled) { background: repeating-linear-gradient(135deg,#092e2999 0 5px,#c7eed621 5px 7px); }
 @media (max-width: 860px) {
-  .workshop:not(.show-offers) .shop-item { --preview-height: min(56px, 7.5dvh); grid-template-rows: var(--preview-height) auto; }
   .workshop .artifact-shop-header .link { font-size: 13px; }
 
 }
@@ -413,17 +412,50 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
   .workshop .artifact-inventory-header, .workshop .artifact-shop-header, .workshop .artifact-container-header { min-height: 26px; font-size: 17px; }
   .workshop .artifact-container-empty { font-size: 13px; flex: 1; text-align: right; }
   .workshop .prep-shop-column { border: none; padding: 0; }
-  .workshop:not(.show-offers) .prep-workspace .artifact-shop-items { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+  /* Three equal offers per row. Center the remaining cards after a purchase. */
+  .workshop:not(.show-offers) .prep-workspace .artifact-shop-items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    /* Leave room for the HUD, bonuses, shop header and sticky actions. */
+    --offer-height: clamp(50px, (100dvh - var(--ft) - var(--fb) - var(--board) - 266px) / 2, 78px);
+    --price-width: clamp(35px, 10.7vw, 42px);
+  }
+  @media (max-height:650px) {
+    .workshop:not(.show-offers) .prep-workspace .artifact-shop-items {
+      --offer-height: clamp(50px, (100dvh - var(--ft) - var(--fb) - var(--board) - 241px) / 2, 74px);
+    }
+  }
+  .workshop:not(.show-offers) .prep-workspace .shop-item {
+    flex: 0 0 calc((100% - 12px) / 3);
+    height: var(--offer-height);
+    padding: 3px;
+    grid-template-columns: minmax(0,1fr) var(--price-width);
+    grid-template-rows: 1fr;
+    gap: 0;
+  }
+  .workshop:not(.show-offers) .shop-item-header {
+    grid-area: 1 / 2;
+    align-self: end;
+    margin-bottom: clamp(1px, var(--offer-height) - 60px, 5px);
+  }
+  .workshop:not(.show-offers) .prep-workspace .shop-item-price {
+    min-width: 100%;
+    padding: 1px 2px;
+    gap: 3px;
+  }
   .workshop:not(.show-offers) .shop-item-visual {
-    --artifact-cell-size: calc((min(42px, 5.3dvh, 66cqi) + 2px) / var(--span) - 2px);
-    margin-top: 9px;
+    --art: min(100cqi - var(--price-width), var(--offer-height) - 9px);
+    --artifact-cell-size: calc((var(--art) + 2px) / var(--span) - 2px);
   }
   .workshop:not(.show-offers) .shop-item .artifact-figure-role-glyph {
-    top: calc(50% - var(--preview-height) / 2 - 4.5px);
-    width: 15px;
-    height: 15px;
+    top: calc(50% - var(--offer-height) / 2 + 6px);
+    right: calc(50% - 50cqi - var(--price-width) / 2 + 3px);
+    width: 18px;
+    height: 18px;
   }
-  .workshop .shop-item .artifact-figure-role-glyph > span { transform: scale(.82); }
+  .workshop.show-offers .shop-item .artifact-figure-role-glyph > span { transform: scale(.82); }
   .workshop:not(.show-offers) :is(.shop-item-name,.shop-item-tags) { display: none; }
   .workshop .prep-workspace .shop-item { padding: 3px 1px 5px; gap: 0; border-radius: 11px; }
 

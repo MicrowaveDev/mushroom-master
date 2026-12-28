@@ -163,7 +163,7 @@ test('[Req 2-F, 4-D/G, 15-K] H9 safe areas, focus, folded book, abandon and offe
       .toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     const priceRows = await page.locator('.shop-item-price').evaluateAll(prices =>
       prices.map(price => Math.round(price.getBoundingClientRect().top)));
-    expect(new Set(priceRows).size).toBe(width > 860 ? 2 : 1);
+    expect(new Set(priceRows).size).toBe(2);
     await shot(page,'insets-'+width);
   }
   await page.setViewportSize({width:390,height:844});
@@ -671,7 +671,7 @@ test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer bes
   await call('/api/settings','POST',{lang:'ru'});
   await page.addInitScript(()=>localStorage.setItem('mushroomPreferredLang','ru'));
   await open();
-  for (const [width,height,large] of [[348,620],[375,667],[390,844],[446,690],[348,620,true]]) {
+  for (const [width,height,large] of [[320,568],[348,620],[375,667],[390,844],[446,690],[348,620,true]]) {
     await page.setViewportSize({width,height});
     if (large) await page.evaluate(() => { document.documentElement.style.fontSize = '125%'; });
     await shot(page,'side-'+width+(large ? '-125' : ''));
@@ -691,15 +691,20 @@ test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer bes
       const art = bounds('.shop-item-visual');
       const price = bounds('.shop-item-price');
       return {
-        width:box.width, height:box.height, top:badge.top, right:box.right-badge.right,
-        size:badge.width, priceTop:price.top, centerDelta:Math.abs(art.x+art.width/2-price.x-price.width/2)
+        width:box.width, height:box.height, top:badge.top-box.top, right:box.right-badge.right,
+        size:badge.width, priceTop:price.top-box.top, x:box.x, y:box.y,
+        separated:art.right <= price.left + 1 && badge.bottom <= price.top && price.right <= box.right,
+        artSize:Math.max(art.width,art.height)
       };
     }));
     for (const key of ['width','height','top','right','size','priceTop']) {
       const values = metrics.map(row => row[key]);
       expect(Math.max(...values)-Math.min(...values),key).toBeLessThan(1);
     }
-    expect(metrics.every(row => row.right >= 2 && row.centerDelta < 1)).toBe(true);
+    expect(metrics.map(row => row.y === metrics[0].y)).toEqual([true,true,true,false,false]);
+    expect(metrics[3].x + metrics[4].x + metrics[4].width).toBeCloseTo(width,0);
+    expect(metrics.every(row => row.right >= 2 && row.top >= 2 && row.separated), JSON.stringify(metrics)).toBe(true);
+    expect(metrics[0].artSize).toBeGreaterThanOrEqual(width === 375 ? 58 : 44);
     expect(await page.locator('.artifact-inventory-grid .artifact-figure-role-glyph').evaluateAll(nodes =>
       nodes.length > 0 && nodes.every(el => {
         const badge = el.getBoundingClientRect();
@@ -716,6 +721,7 @@ test('[Req 2-G, 4-E, 15-K] first purchase keeps five prices above the footer bes
     await reachable(page,'.hint-options');
     await reachable(page,'.prep-ready-btn');
     expect(await page.evaluate(()=>scrollY)).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(height);
   }
 });
 
