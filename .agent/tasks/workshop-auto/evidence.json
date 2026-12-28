@@ -40,13 +40,15 @@
     ]
   },
   "AC6": {
-    "status": "UNKNOWN",
+    "status": "FAIL",
     "proof": [
       "raw/browser.txt",
       "raw/inventory.png",
       "raw/verify.txt",
-      "raw/pack.txt"
+      "raw/pack.txt",
+      "raw/consumer-checks.txt",
+      "problems.md"
     ],
-    "reason": "A3 passed locally. Combined consumer validation is owned by the coordinator."
+    "reason": "Default Mushroom unit command fails on the same CSS import as base. Diagnostic run passed all 791. Browser and Meat checks passed."
   }
 }

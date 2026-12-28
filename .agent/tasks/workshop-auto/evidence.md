@@ -36,3 +36,12 @@ node_modules/.bin/playwright test --config=tests/game/playwright.config.js --out
 ## Initial failures
 
 Before the CSS change, visibility:hidden hid the footer on all three sizes. Initial inventory checks used the obsolete query URL, then counted nested article elements twice. The final check uses the current route and direct children. The shell lacked npm until the local Node 22 installation was selected.
+
+## Integrated verification
+
+Core 69e4d48 was checked in both consumers, Mushroom 551a3ae4 with this patch and Meat d875674 in an isolated worktree using local character assets. The consumer script was run in stages. See raw/consumer-checks.txt for the observed results.
+
+- Core package dry run and 548 tests passed. An independent enumerator compared all 512 occupancy patterns in a 3×3 starter bag for 2×1, 3×1, 2×2 and 3×2 items at four starting angles. All 8,192 matched, with 600 rotation-only and 4,928 impossible cases.
+- Final workshop rerun after metadata changes passed 17/17 with zero retries. The separate motion run covered six sizes. The screenshot and support admin suites passed 3/3 each. Mushroom production build passed.
+- Meat passed 129 unit and 16 browser tests, server and local configuration checks and production build. No changes were published to Meat.
+- AC6 remains qualified by the baseline Node CSS import failure. See problems.md. The temporary Node loader was used only for diagnosis. Browser tests and final production build ran without it.

@@ -1,6 +1,6 @@
 {
   "screenshot": "placed-320.png",
-  "description": "placed-320",
+  "description": "After reload the item is vertical in the third column and the placement footer has closed.",
   "viewport": {
     "width": 320,
     "height": 568

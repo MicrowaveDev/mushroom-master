@@ -1,5 +1,6 @@
 {
   "screenshot": "inventory.png",
+  "description": "Twelve backend inventory samples show two loadouts per fighter on six-by-six boards.",
   "viewport": {
     "width": 1280,
     "height": 900

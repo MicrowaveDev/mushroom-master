@@ -4,10 +4,10 @@ import { assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capt
 
 test.use({ hasTouch: true });
 const wrap = 'mycelium_wrap';
-const shot = async (page, name) => {
+const shot = async (page, name, description) => {
   await assertNoHorizontalOverflow(page);
   if (process.env.WORKSHOP_OUTPUT) await captureScreenshot(page, process.env.WORKSHOP_OUTPUT,
-    name + '.png', { fullPage: false, preserveScroll: true, description: name });
+    name + '.png', { fullPage: false, preserveScroll: true, description });
 };
 
 async function purchase(page, request, width, height, full = false) {
@@ -73,7 +73,8 @@ for (const [width, height] of [[320, 568], [375, 667], [1280, 800]]) {
     await expect(page.locator('.artifact-inventory-grid .cell')).toHaveCount(36);
     await expect(page.locator('.artifact-inventory-grid .artifact-grid-cell--preview-valid')).toHaveCount(2);
     for (const y of [0, 1]) await expect(cell(2, y)).toHaveClass(/preview-valid/);
-    await shot(page, 'suggest-' + width);
+    await shot(page, 'suggest-' + width,
+      'The horizontal stock item has a two-cell vertical suggestion in the third column and Auto is available.');
     const activate = element => width > 860 ? element.click() : element.tap();
     await activate(cell(5, 5));
     await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
@@ -85,10 +86,12 @@ for (const [width, height] of [[320, 568], [375, 667], [1280, 800]]) {
       return rect.width >= 44 && rect.height >= 44 &&
         button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
     })).toBe(true);
-    await shot(page, 'retry-' + width);
+    await shot(page, 'retry-' + width,
+      'After an invalid cell tap, the rejection menu and the footer Auto action are both visible.');
     await activate(auto);
     await verify();
-    await shot(page, 'placed-' + width);
+    await shot(page, 'placed-' + width,
+      'After reload the item is vertical in the third column and the placement footer has closed.');
   });
 }
 
@@ -116,7 +119,9 @@ test('[Req 2-A/I] inventory review covers both seeded variants of every fighter'
       }) };
   }));
   console.log('inventory', geometry);
-  if (process.env.WORKSHOP_OUTPUT) await captureScreenshot(page, process.env.WORKSHOP_OUTPUT, 'inventory.png', { fullPage: true });
+  if (process.env.WORKSHOP_OUTPUT) await captureScreenshot(page, process.env.WORKSHOP_OUTPUT, 'inventory.png', {
+    fullPage: true, description: 'Twelve backend inventory samples show two loadouts per fighter on six-by-six boards.'
+  });
   for (const card of geometry) {
     expect(card.cells).toBe(36);
     expect(card.pieces).toBeGreaterThan(0);
@@ -171,7 +176,8 @@ test('[Req 2-I/K] no space retains stock with zero writes and supports Escape', 
   await auto.tap();
   await expect(page.getByTestId('backpack-placement-reason')).toContainText(/Нет подходящего|No suitable/);
   await expect(stock).toBeVisible();
-  await shot(page, 'full');
+  await shot(page, 'full',
+      'The blocked middle cell prevents both orientations. The item stays in stock and Auto remains available.');
   await page.keyboard.press('Escape');
   await expect(auto).toHaveCount(0);
   expect(saves).toHaveLength(0);

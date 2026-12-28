@@ -1,6 +1,6 @@
 {
   "screenshot": "retry-320.png",
-  "description": "retry-320",
+  "description": "After an invalid cell tap, the rejection menu and the footer Auto action are both visible.",
   "viewport": {
     "width": 320,
     "height": 568

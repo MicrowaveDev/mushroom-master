@@ -1,35 +1,35 @@
-[WebServer] (node:61811) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:72023) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:61926) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:72891) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:61946) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:73013) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 [WebServer] [plugin builtin:vite-reporter]
 [WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
 [WebServer] - Using dynamic import() to code-split the application
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-[WebServer] (node:61960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:73486) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
-[WebServer] (node:61978) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:73608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 Running 17 tests using 1 worker
 
-(node:61998) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:73860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:61998) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:73860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓   1 tests/game/home-field-workshop.spec.js:316:1 › [Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps (3.8s)
+  ✓   1 tests/game/home-field-workshop.spec.js:316:1 › [Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps (3.4s)
   ✓   2 tests/game/home-field-workshop.spec.js:373:1 › [Req 4-E/F] H9 overflow in Storage preserves every instance and Ready (2.0s)
-  ✓   3 tests/game/home-field-workshop.spec.js:493:1 › [Req 4-J] expanded shop ignores missed drops and refunds only after a successful retry (5.0s)
-  ✓   4 tests/game/home-field-workshop.spec.js:559:1 › [Req 4-J] H9 touch sale cancels without loss, then refunds the item on drop (3.4s)
-  ✓   5 tests/game/home-field-workshop.spec.js:613:1 › [Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-place and sell (2.0s)
-320 grlitem_fb753137f5894fb5b7be5e86c02b48dc 1 1 [{"id":"grlitem_fb753137f5894fb5b7be5e86c02b48dc","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
-  ✓   6 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 320 (1.6s)
-375 grlitem_4b14063df7b649c8b49b56b94bb72aa3 1 1 [{"id":"grlitem_4b14063df7b649c8b49b56b94bb72aa3","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
-  ✓   7 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 375 (1.6s)
-1280 grlitem_7cc05ad618614584b619d8df37542ac6 1 1 [{"id":"grlitem_7cc05ad618614584b619d8df37542ac6","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   3 tests/game/home-field-workshop.spec.js:493:1 › [Req 4-J] expanded shop ignores missed drops and refunds only after a successful retry (4.8s)
+  ✓   4 tests/game/home-field-workshop.spec.js:559:1 › [Req 4-J] H9 touch sale cancels without loss, then refunds the item on drop (2.9s)
+  ✓   5 tests/game/home-field-workshop.spec.js:613:1 › [Req 2-A, 4-D/E/F/J] B1 buy a duplicate, return, place by keyboard, auto-place and sell (1.8s)
+320 grlitem_7db80f903d08415e8a22f53b81e67cb3 1 1 [{"id":"grlitem_7db80f903d08415e8a22f53b81e67cb3","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   6 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 320 (1.4s)
+375 grlitem_4dcbef4e62f24e76ba8c15ac83d84b0b 1 1 [{"id":"grlitem_4dcbef4e62f24e76ba8c15ac83d84b0b","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓   7 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 375 (1.5s)
+1280 grlitem_f4cc6d6633264e3e9704a10dc74c02b9 1 1 [{"id":"grlitem_f4cc6d6633264e3e9704a10dc74c02b9","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
   ✓   8 tests/game/workshop-auto.spec.js:71:3 › [Req 2-A/I/K] rejected tap then footer Auto rotates one owned row at 1280 (2.0s)
 inventory [
   { cells: 36, pieces: 6, inside: true },
@@ -45,18 +45,18 @@ inventory [
   { cells: 36, pieces: 5, inside: true },
   { cells: 36, pieces: 4, inside: true }
 ]
-  ✓   9 tests/game/workshop-auto.spec.js:95:1 › [Req 2-A/I] inventory review covers both seeded variants of every fighter (1.5s)
-375 grlitem_d46acffd6aa146bd971338883c0cd039 1 1 [{"id":"grlitem_d46acffd6aa146bd971338883c0cd039","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
-  ✓  10 tests/game/workshop-auto.spec.js:127:1 › [Req 2-I/K] cancel, Move and tap rotated suggestion without writing the preview (1.3s)
-1280 grlitem_cd0f2491357f4daf97aeb442c71ecb83 1 1 [{"id":"grlitem_cd0f2491357f4daf97aeb442c71ecb83","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
-  ✓  11 tests/game/workshop-auto.spec.js:140:1 › [Req 2-I/K] rejected stock drag retains Auto and same row (1.2s)
-375 grlitem_44adc3cf49d841509d58b7e096bb7168 1 2 [{"id":"grlitem_44adc3cf49d841509d58b7e096bb7168","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
-  ✓  12 tests/game/workshop-auto.spec.js:155:1 › [Req 2-I/K] explicit rotation keeps stock for keyboard context Auto (1.4s)
-  ✓  13 tests/game/workshop-auto.spec.js:167:1 › [Req 2-I/K] no space retains stock with zero writes and supports Escape (1.7s)
-375 grlitem_28aa94e42b164fac9a9bcc9c73a5508d 1 2 [{"id":"grlitem_28aa94e42b164fac9a9bcc9c73a5508d","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
-  ✓  14 tests/game/workshop-auto.spec.js:196:1 › [Req 2-H/K] rollback, explicit retry and delayed double action (1.2s)
-  ✓  15 tests/game/workshop-auto.spec.js:216:3 › [Req 2-H/K] stale Auto reconciles placed instance on 409 (1.0s)
-  ✓  16 tests/game/workshop-auto.spec.js:216:3 › [Req 2-H/K] stale Auto reconciles sold instance on 409 (1.2s)
-  ✓  17 tests/game/workshop-auto.spec.js:235:1 › [Req 2-I/K] keyboard rotation overrides the old suggested anchor (1.2s)
+  ✓   9 tests/game/workshop-auto.spec.js:98:1 › [Req 2-A/I] inventory review covers both seeded variants of every fighter (1.5s)
+375 grlitem_addc62a5eb3b4670adb9681b07cb55c4 1 1 [{"id":"grlitem_addc62a5eb3b4670adb9681b07cb55c4","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓  10 tests/game/workshop-auto.spec.js:132:1 › [Req 2-I/K] cancel, Move and tap rotated suggestion without writing the preview (1.3s)
+1280 grlitem_59aaee916e9641c0a8577ec807069be1 1 1 [{"id":"grlitem_59aaee916e9641c0a8577ec807069be1","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓  11 tests/game/workshop-auto.spec.js:145:1 › [Req 2-I/K] rejected stock drag retains Auto and same row (1.5s)
+375 grlitem_977a9135dc464e21a2189dfc80aa42b7 1 2 [{"id":"grlitem_977a9135dc464e21a2189dfc80aa42b7","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓  12 tests/game/workshop-auto.spec.js:160:1 › [Req 2-I/K] explicit rotation keeps stock for keyboard context Auto (1.3s)
+  ✓  13 tests/game/workshop-auto.spec.js:172:1 › [Req 2-I/K] no space retains stock with zero writes and supports Escape (1.6s)
+375 grlitem_91e8e40bf92a4248b127efa091d0b116 1 2 [{"id":"grlitem_91e8e40bf92a4248b127efa091d0b116","artifactId":"mycelium_wrap","x":2,"y":0,"width":1,"height":2,"sortOrder":5,"purchasedRound":1,"freshPurchase":true,"active":false,"rotated":1}]
+  ✓  14 tests/game/workshop-auto.spec.js:202:1 › [Req 2-H/K] rollback, explicit retry and delayed double action (1.3s)
+  ✓  15 tests/game/workshop-auto.spec.js:222:3 › [Req 2-H/K] stale Auto reconciles placed instance on 409 (1.0s)
+  ✓  16 tests/game/workshop-auto.spec.js:222:3 › [Req 2-H/K] stale Auto reconciles sold instance on 409 (902ms)
+  ✓  17 tests/game/workshop-auto.spec.js:241:1 › [Req 2-I/K] keyboard rotation overrides the old suggested anchor (1.0s)
 
-  17 passed (40.0s)
+  17 passed (37.0s)

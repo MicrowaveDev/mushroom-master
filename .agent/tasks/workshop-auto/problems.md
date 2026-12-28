@@ -1,3 +1,5 @@
-# AC6 — Fresh evidence and isolated consumer checks
+# AC6 — Standard Mushroom unit command fails on the base revision
 
-UNKNOWN for combined sign-off. The A3 browser, inventory and core checks passed locally. The coordinator owns the Mushroom build, game tests, screens and isolated Meat verification. The coordinator reported two chronicle.css import failures in the broad game suite. Reproduce with npm run game:test in Mushroom and compare against base before attributing the failures. No changes were made to the loader or unrelated tests. Verify both consumers with core 69e4d48 before sign-off.
+On Node 22.21.1 run npm run game:test. Both tests/web/home-season.test.js and tests/web/prep-screen.test.js import a chain including ArenaPanel.js and chronicle.css. Node throws ERR_UNKNOWN_FILE_EXTENSION before running their assertions. Reproduced with node --test on those files on unmodified 551a3ae4 and the candidate. The standard broad run reported 783 passes and two file failures.
+
+For a diagnostic run, a temporary Node registerHooks preload returned an empty ESM module only for /home-field/chronicle.css. All 791 tests then passed. This does not establish a clean default gate. No loader or change to the unrelated stylesheet is included. Run browser checks without this preload. Native Telegram WebView remains unverified.

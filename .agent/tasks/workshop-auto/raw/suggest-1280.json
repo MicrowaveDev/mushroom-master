@@ -1,6 +1,6 @@
 {
   "screenshot": "suggest-1280.png",
-  "description": "suggest-1280",
+  "description": "The horizontal stock item has a two-cell vertical suggestion in the third column and Auto is available.",
   "viewport": {
     "width": 1280,
     "height": 800
