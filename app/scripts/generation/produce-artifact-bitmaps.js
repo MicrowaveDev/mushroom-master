@@ -1,22 +1,18 @@
+import { parseArgs } from 'node:util';
 import fs from 'node:fs';
 import path from 'node:path';
-import { alphaBounds } from '@microwavedev/backpack-game-core/tooling/image-analysis';
-import { fitRasterAlphaToCanvas } from '@microwavedev/backpack-game-core/tooling/raster';
 import { runChildProcessSync } from '@microwavedev/backpack-game-core/tooling/runners';
 import { artifacts } from '../../server/game-data.js';
 import { repoRoot } from '../../shared/repo-root.js';
-import {
-  encodeDeterministicPng,
-  readPngRgba
-} from '../lib/bitmap-image-toolkit.js';
-import { normalizeArtifact } from '../lib/artifact-detail-normalizer.js';
+import { bufferSha256 } from '../lib/bitmap-image-toolkit.js';
+import { checkArtifactAlpha, fitArtifact } from '../lib/artifact-native-alpha.js';
 
 const artifactById = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
 const workspace = process.env.ARTIFACT_IMAGE_WORKSPACE
   ? path.resolve(process.env.ARTIFACT_IMAGE_WORKSPACE)
   : path.join(repoRoot, '.agent', 'artifact-image-workspace');
 const rawDir = path.join(workspace, 'raw');
-const outDir = path.join(repoRoot, 'web', 'public', 'artifacts');
+const outDir = path.join(repoRoot, '.agent', 'artifact-image-workspace', 'processed');
 const chromaKeyScript = path.join(
   process.env.CODEX_HOME || path.join(process.env.HOME || '', '.codex'),
   'skills',
@@ -37,22 +33,6 @@ const bundledPython = path.join(
 );
 const pythonBin = process.env.PYTHON || (fs.existsSync(bundledPython) ? bundledPython : 'python3');
 
-function parseArgs(argv) {
-  const ids = [];
-  let keyColor = '#ff00ff';
-  let force = true;
-  let fit = true;
-  let normalizeDetail = false;
-  for (const arg of argv) {
-    if (arg === '--no-force') force = false;
-    else if (arg === '--no-fit') fit = false;
-    else if (arg === '--normalize-detail') normalizeDetail = true;
-    else if (arg.startsWith('--key=')) keyColor = arg.slice('--key='.length);
-    else ids.push(arg.replace(/\.png$/, ''));
-  }
-  return { ids, keyColor, force, fit, normalizeDetail };
-}
-
 function sourceFor(id) {
   const candidates = [
     path.join(rawDir, `${id}.source.png`),
@@ -61,81 +41,50 @@ function sourceFor(id) {
   return candidates.find((candidate) => fs.existsSync(candidate)) || candidates[0];
 }
 
-function run(command, args) {
-  try {
-    runChildProcessSync(command, args, { stdio: 'inherit' });
-  } catch (error) {
-    process.exit(error.result?.code ?? 1);
-  }
+const { values, positionals } = parseArgs({
+  options: { fit: { type: 'boolean' }, 'archive-chroma': { type: 'boolean' }, key: { type: 'string' }, help: { type: 'boolean' } },
+  allowPositionals: true
+});
+const archive = values['archive-chroma'];
+const ids = positionals.map(id => id.replace(/\.png$/, ''));
+if (values.help || !ids.length) {
+  console.log('npm run game:artifacts:produce -- [--fit | --archive-chroma [--key=#ff00ff]] artifact_id...');
+  console.log(`Read ${path.relative(repoRoot, rawDir)}/{artifact_id}.source.png and stage unapproved candidates in ${path.relative(repoRoot, outDir)}/`);
+  process.exit(values.help ? 0 : 1);
 }
-
-function fitAlphaToSafeCanvas(filePath) {
-  const image = readPngRgba(filePath);
-  const bounds = alphaBounds(image, { threshold: 23 });
-  if (!bounds) {
-    throw new Error(`${path.relative(repoRoot, filePath)} has no visible alpha after chroma-key removal`);
-  }
-
-  const safeMargin = Math.max(8, Math.round(Math.min(image.width, image.height) * 0.08));
-  const fitted = fitRasterAlphaToCanvas(image, {
-    width: image.width,
-    height: image.height,
-    margin: safeMargin,
-    threshold: 23,
-    resize: 'nearest',
-    mode: 'copy'
-  });
-  fs.writeFileSync(filePath, encodeDeterministicPng(fitted.image));
-  console.log(
-    `fit ${path.relative(repoRoot, filePath)} bbox=${bounds.width}x${bounds.height} scale=${fitted.scale.toFixed(3)} margin=${safeMargin}px`
-  );
-}
-
-const { ids, keyColor, force, fit, normalizeDetail } = parseArgs(process.argv.slice(2));
-if (ids.length === 0) {
-  console.error('Usage: npm run game:artifacts:produce -- artifact_id...');
-  console.error(`Expected raw sources at ${path.relative(repoRoot, rawDir)}/{artifact_id}.source.png`);
-  process.exit(1);
-}
-
-if (!fs.existsSync(chromaKeyScript)) {
-  console.error(`Missing chroma-key helper: ${chromaKeyScript}`);
-  process.exit(1);
-}
-
-fs.mkdirSync(outDir, { recursive: true });
-
+if (new Set(ids).size !== ids.length) throw new Error('Duplicate artifact id');
+if (values.fit && archive) throw new Error('--fit requires native alpha');
+if (values.key !== undefined && !archive) throw new Error('--key requires --archive-chroma');
+if (archive && !fs.existsSync(chromaKeyScript)) throw new Error(`Missing chroma-key helper: ${chromaKeyScript}`);
 for (const id of ids) {
-  if (!artifactById.has(id)) {
-    console.error(`Unknown artifact id: ${id}`);
-    process.exit(1);
-  }
-  const source = sourceFor(id);
-  if (!fs.existsSync(source)) {
-    console.error(`Missing raw source for ${id}: ${path.relative(repoRoot, source)}`);
-    process.exit(1);
-  }
-
-  const outPath = path.join(outDir, `${id}.png`);
-  run(pythonBin, [
-    chromaKeyScript,
-    '--input',
-    source,
-    '--out',
-    outPath,
-    '--key-color',
-    keyColor,
-    '--soft-matte',
-    ...(force ? ['--force'] : [])
-  ]);
-  if (fit) {
-    fitAlphaToSafeCanvas(outPath);
-  }
-  if (normalizeDetail) {
-    const normalized = normalizeArtifact(artifactById.get(id));
-    console.log(`normalized ${id} (${normalized.policy}); provenance invalidated until regenerated after review`);
-  }
-  run('npm', ['run', 'game:artifacts:validate', '--', id]);
+  if (!artifactById.has(id)) throw new Error(`Unknown artifact id: ${id}`);
+  if (!fs.existsSync(sourceFor(id))) throw new Error(`Missing raw source: ${sourceFor(id)}`);
 }
 
-console.log(`Produced and validated ${ids.length} artifact PNG${ids.length === 1 ? '' : 's'}.`);
+// Never follow a redirected workspace into public assets. Each run keeps its own version.
+for (const dir of [path.dirname(path.dirname(outDir)), path.dirname(outDir), outDir]) {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir);
+  if (fs.lstatSync(dir).isSymbolicLink()) throw new Error(`Refusing symlink: ${dir}`);
+}
+const batch = fs.mkdtempSync(path.join(outDir, archive ? 'archive-' : 'candidate-'));
+try {
+  for (const id of ids) {
+    const source = sourceFor(id);
+    const out = path.join(batch, `${id}.png`);
+    if (archive) {
+      runChildProcessSync(pythonBin, [
+        chromaKeyScript, '--input', source, '--out', out,
+        '--key-color', values.key ?? '#ff00ff', '--soft-matte'
+      ]);
+    }
+    const bytes = fs.readFileSync(archive ? out : source);
+    const image = checkArtifactAlpha(bytes, id);
+    const candidate = values.fit ? fitArtifact(image, artifactById.get(id)) : bytes;
+    if (!archive) fs.writeFileSync(out, candidate, { flag: 'wx' });
+    const rawSha256 = bufferSha256(archive ? fs.readFileSync(source) : bytes);
+    console.log(`Unapproved candidate ${path.relative(repoRoot, out)} sha256=${bufferSha256(candidate)} rawSha256=${rawSha256}`);
+  }
+} catch (error) {
+  fs.rmSync(batch, { recursive: true, force: true });
+  throw error;
+}

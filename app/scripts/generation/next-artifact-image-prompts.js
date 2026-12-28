@@ -10,6 +10,11 @@ const scriptPath = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(scriptPath), '..', '..', '..');
 const artifactDir = path.join(repoRoot, 'web', 'public', 'artifacts');
 const todoPath = path.join(repoRoot, 'docs', 'artifact-bitmap-todolist.md');
+const references = parseMarkdownMatches(
+  fs.readFileSync(path.join(repoRoot, 'docs', 'artifact-image-reference.md'), 'utf8'),
+  /^\| `([^`]+)` \|[^|]+\|([^|]+)\|([^|]+)\|/gm,
+  ([, id, motivation, target]) => [id, { motivation: motivation.trim(), target: target.trim() }]
+);
 const styleGuidePath = 'docs/artifact-image-style-prompt.md';
 
 export function parseLimit(argv) {
@@ -72,20 +77,13 @@ export function shapeRule(artifact) {
 }
 
 export function promptForArtifact(artifact, spec) {
-  const outputPath = `web/public/artifacts/${artifact.id}.png`;
+  const outputPath = `.agent/artifact-image-workspace/raw/${artifact.id}.source.png`;
+  const reference = references.get(artifact.id);
+  if (!reference) throw new Error(`Missing artifact-image-reference.md row for ${artifact.id}`);
   const size = footprintForArtifact(artifact);
   const description = spec?.description || `${artifact.name.en} artifact, ${size}.`;
   const imageName = spec?.imageName || `${artifact.id}.png`;
   const visual = artifactVisualClassification(artifact);
-  const approvedExamples = [
-    'web/public/artifacts/ferment_phial.png',
-    'web/public/artifacts/flash_cap.png',
-    'web/public/artifacts/kirt_venom_fang.png',
-    'web/public/artifacts/settling_guard.png',
-    'web/public/artifacts/spore_lash.png',
-    'web/public/artifacts/spore_needle.png'
-  ].join(', ');
-
   return `### ${artifact.name.en} / ${artifact.name.ru}
 
 - id: \`${artifact.id}\`
@@ -99,25 +97,28 @@ export function promptForArtifact(artifact, spec) {
 
 \`\`\`text
 Use the imagegen skill to create a production game artifact bitmap.
-Use ${styleGuidePath} as the style guide. Follow it exactly: simple chunky small inventory sticker matching these approved local examples: ${approvedExamples}. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, strict footprint direction, and a flat #ff00ff chroma-key background.
+Use ${styleGuidePath} for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.
 
 Asset: ${artifact.name.en} / ${artifact.name.ru} (${artifact.id})
-Output file after approval: ${outputPath}
+World: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.
+Lore: ${artifact.loreSource || 'Mycelium'} — ${artifact.description?.en || reference.motivation}
+Purpose: ${reference.motivation}
+Visual target: ${reference.target}
 Footprint: ${size}
 Description: ${description}
 Shape rule: ${shapeRule(artifact)}
 
-Style: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. The approved examples are chunky, saturated, emblem-like, and low-detail; match that simplicity more than realistic materials or generic RPG loot art. Family visual language: ${familyLanguage(artifact.family)}.
+Style: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Keep the distinctive functional parts and material details. Family visual language: ${familyLanguage(artifact.family)}.
 
 Visual classification: ${visual.prompt} The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.
 
 Composition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.
 
-Small icon requirement: readable at 48-64px per cell on pale rounded inventory cells. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.
+Small icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.
 
-Background: perfectly flat solid #ff00ff chroma-key background for removal. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the artifact. Do not bake a cast shadow or outer glow into the object because the UI already adds a CSS drop shadow.
+Background: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.
 
-For irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay chroma-key when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.
+For irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay transparent when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.
 \`\`\``;
 }
 
@@ -126,23 +127,35 @@ export function artifactTodoDescriptions() {
 }
 
 function main() {
-  const limit = parseLimit(process.argv.slice(2));
+  const args = process.argv.slice(2);
+  if (args.includes('--help')) return console.log('npm run game:artifacts:next -- [--limit=N | --ids=id,id,...]');
+  const explicit = args.find(arg => arg.startsWith('--ids='));
+  if (args.some(arg => !/^--(ids=|limit=[1-9]\d*$)/.test(arg)) || args.length > 1) {
+    throw new Error('Use --limit=N or --ids=id,id,...');
+  }
+  const catalog = artifacts.filter(artifact => !artifact.isCharacter);
+  const limit = parseLimit(args);
   const descriptions = artifactTodoDescriptions();
 
-  const missing = selectPendingWork(artifacts
-    .filter((artifact) => !artifact.isCharacter)
-  , { isPending: (artifact) => !fs.existsSync(path.join(artifactDir, `${artifact.id}.png`)), limit });
+  const selected = explicit ? explicit.slice(6).split(',').map(id => {
+    const item = catalog.find(artifact => artifact.id === id);
+    if (!item) throw new Error(`Unknown artifact id: ${id}`);
+    return item;
+  }) : selectPendingWork(catalog, {
+    isPending: artifact => !fs.existsSync(path.join(artifactDir, `${artifact.id}.png`)), limit
+  });
+  if (new Set(selected).size !== selected.length) throw new Error('Duplicate artifact id');
 
-  if (!missing.length) {
+  if (!selected.length) {
     console.log('All artifact production PNGs exist in web/public/artifacts/.');
     process.exit(0);
   }
 
-  console.log(`# Next ${missing.length} Artifact Images To Generate\n`);
+  console.log(`# Next ${selected.length} Artifact Images To Generate\n`);
   console.log(`Source list: docs/artifact-bitmap-todolist.md`);
   console.log(`Style guide: ${styleGuidePath}`);
-  console.log(`Skip rule: an artifact is skipped once web/public/artifacts/{artifact_id}.png exists.\n`);
-  console.log(missing.map((artifact) => promptForArtifact(artifact, descriptions.get(artifact.id))).join('\n\n'));
+  if (!explicit) console.log(`Skip rule: an artifact is skipped once web/public/artifacts/{artifact_id}.png exists.\n`);
+  console.log(selected.map((artifact) => promptForArtifact(artifact, descriptions.get(artifact.id))).join('\n\n'));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
