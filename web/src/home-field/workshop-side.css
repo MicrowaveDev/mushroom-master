@@ -524,6 +524,8 @@
     .prep-screen.workshop {
       --board-column:clamp(290px,calc(100vw - 570px),340px);
       --rail:78px;
+      /* Reserve both rows for wrapped names and bonus lines on narrow desktop cards. */
+      --offer-height:max(220px,13.75rem);
       padding-inline:12px;
     }
   }
