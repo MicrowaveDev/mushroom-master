@@ -3,12 +3,12 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { build } from 'vite';
-import { PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
+import { mushrooms, PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
 import { repoRoot } from '../../app/shared/repo-root.js';
 
 // Keep the expected orientations independent of the registry. A new reviewed
 // view must change both, and must never enable a partially supported pairing.
-const heroes = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
+const heroes = mushrooms.map(m => m.id);
 const expected = heroes.flatMap(left => heroes.map(right => left + '/' + right));
 const dir = path.join(repoRoot, 'web/src/home-field/duel');
 const sources = JSON.parse(readFileSync(path.join(dir, 'sources.json')));
@@ -47,7 +47,7 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       // alias alone is valid, but contradictory fields cannot identify a pair.
       const legacy = mushroomId => ({ mushroomId, activePortrait: 'default' });
       const invalid = [
-        ...['unknown', 'constructor', 'corven', ''].map(id => [snapshot(id), snapshot('lomie')]),
+        ...['unknown', 'constructor', 'missing-fighter', ''].map(id => [snapshot(id), snapshot('lomie')]),
         ...['constructor', '', '2', 1, null].map(portraitId => [snapshot('thalla'), { characterId: 'kirt', portraitId }]),
         [legacy('kirt'), { mushroomId: 'morra', activePortrait: '1' }],
         [{ ...snapshot('kirt'), activePortrait: '1' }, legacy('lomie')],

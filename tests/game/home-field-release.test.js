@@ -12,11 +12,11 @@ import registry from '../../app/shared/home-field/home-field-assets.json' with {
 import reviews from '../../docs/home-field-asset-review.json' with { type: 'json' };
 import { encodeDeterministicPng } from '../../app/scripts/lib/bitmap-image-toolkit.js';
 import { releaseSheets } from '../../app/scripts/lib/home-field-release.js';
-import { PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
+import { mushrooms, PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
 import { fieldMode } from '../../web/src/home-field/eligibility.js';
 import { arenaState } from '../../web/src/home-field/ui/arena.js';
 
-const ids = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
+const ids = mushrooms.map(m => m.id);
 const homeField = { enabled: true, renderer: 'phaser' };
 const bootstrap = {
   player: { id: 1 }, homeField, characters: ids.map(id => ({ id })), activeCharacterId: null,
@@ -28,7 +28,7 @@ test('[Req 15-A/L] ordinary build at 0/6 opens only without a selection and resp
   assert.deepEqual(sheets, []);
   assert.equal(fieldMode(bootstrap), 'field');
   assert.equal(arenaState(bootstrap).label, 'homeArenaPickMushroom');
-  for (const activeCharacterId of [...ids, 'corven', 'unknown', ['thalla'], '']) {
+  for (const activeCharacterId of [...ids, 'missing-fighter', 'unknown', ['thalla'], '']) {
     assert.equal(fieldMode({ ...bootstrap, activeCharacterId }), 'static');
   }
   for (const patch of [{ enabled: false }, { renderer: 'unknown' }]) {
@@ -95,7 +95,7 @@ test('[Req 15-S/V/X] release requires all six exact default sheets, even if a re
     rawSourceSha256: hash, mobileScreenshotSha256: hash, desktopScreenshotSha256: hash
   }));
   const sheets = releaseSheets(heroes, evidence, root, true);
-  assert.equal(sheets.length, 6);
+  assert.equal(sheets.length, ids.length);
   assert.ok(sheets.every(s => s.visibleWidth > 0 && s.visibleWidth < 64));
   assert.throws(() => releaseSheets(heroes.filter(h => h.id !== 'kirt'), evidence, root, true),
     /Missing approved field sheets: kirt$/);
@@ -181,4 +181,55 @@ test('[Req 15-A/L] Squad warns only when the meadow will be static', async () =>
   progress.activePortrait = progress.portraitId = '1';
   assert.doesNotMatch(await render('default'), /Classic|meadow will be still/);
   assert.equal(progress.activePortrait, '1');
+});
+
+test('[Req 13-E, 14-F/G, 15-V] release covers the catalog and rejects incomplete seventh-hero data', async () => {
+  const { releaseHeroes } = await import('../../app/scripts/lib/home-field-release.js');
+  const { STARTER_PRESETS, STARTER_PRESET_VARIANTS, getArtifactById } = await import('../../app/server/game-data.js');
+  const { default: duel } = await productionModule('duel/sheets');
+  assert.deepEqual(ids, ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar']);
+  assert.deepEqual([...releaseHeroes].sort(), [...ids].sort());
+  assert.deepEqual(registry.characters.map(row => row.id).filter(id => id !== '_placeholder').sort(), [...ids].sort());
+
+  function check(roster, { portraits, presets, variants, sheets }) {
+    for (const map of [portraits, presets, variants, sheets]) {
+      assert.deepEqual(Object.keys(map).sort(), [...roster].sort(), 'roster mismatch');
+    }
+    for (const id of roster) {
+      assert.ok(portraits[id].some(p => p.id === 'default' && p.cost === 0 && p.path), id + ' portrait');
+      assert.deepEqual(variants[id][0]?.items, presets[id], id + ' preset mismatch');
+      assert.equal(variants[id][0].id, 'default');
+      assert.deepEqual(variants[id].map(v => v.requiredLevel), [0, 5, 10]);
+      for (const v of variants[id]) {
+        assert.deepEqual(v.items.map(item => getArtifactById(item)?.price), [1, 1], id + '/' + v.id);
+      }
+      for (const side of ['left', 'right']) {
+        const view = sheets[id].default?.[side];
+        assert.ok(view?.src && view.finals, id + ' ' + side);
+      }
+    }
+  }
+
+  const data = { portraits: PORTRAIT_VARIANTS, presets: STARTER_PRESETS, variants: STARTER_PRESET_VARIANTS, sheets: duel };
+  check(ids, data);
+  const expanded = [...ids, 'fixtureHero'];
+  const fixture = Object.fromEntries(Object.entries(data).map(([key, map]) =>
+    [key, { ...map, fixtureHero: structuredClone(map.thalla) }]));
+  check(expanded, fixture);
+  assert.throws(() => check(ids, fixture), /roster mismatch/);
+  assert.throws(() => check(expanded, data), /roster mismatch/);
+  fixture.portraits.fixtureHero.shift();
+  assert.throws(() => check(expanded, fixture), /fixtureHero portrait/);
+  fixture.portraits.fixtureHero = data.portraits.thalla;
+  fixture.presets.fixtureHero.reverse();
+  assert.throws(() => check(expanded, fixture), /fixtureHero preset mismatch/);
+  fixture.presets.fixtureHero.reverse();
+  delete fixture.sheets.fixtureHero.default.right;
+  assert.throws(() => check(expanded, fixture), /fixtureHero right/);
+
+  const production = await productionModule('eligibility', ids.map(id => ({ id, portraitId: 'default' })));
+  assert.equal(production.fieldMode({
+    ...bootstrap, activeCharacterId: 'fixtureHero', characters: expanded.map(id => ({ id })),
+    progression: { ...bootstrap.progression, fixtureHero: { activePortrait: 'default' } }
+  }), 'static');
 });

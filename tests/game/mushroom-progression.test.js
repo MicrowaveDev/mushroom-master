@@ -8,6 +8,7 @@ import {
 } from '../../app/server/lib/utils.js';
 import {
   getTier,
+  mushrooms,
   WIKI_TIER_THRESHOLDS,
   PORTRAIT_VARIANTS,
   STARTER_PRESET_VARIANTS,
@@ -197,7 +198,7 @@ test('[Req 14-B] getPlayerState progression includes tier field', async () => {
 // --- Portrait variants (Option 6) ---
 
 test('[Req 14-F] P1 PORTRAIT_VARIANTS: every mushroom has an entry; first variant is always default with wallet price 0', () => {
-  const mushroomIds = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
+  const mushroomIds = mushrooms.map(m => m.id);
   for (const id of mushroomIds) {
     const variants = PORTRAIT_VARIANTS[id];
     assert.ok(variants && variants.length >= 1, `${id} must have at least one portrait variant`);
@@ -314,7 +315,7 @@ test('[Req 14-F] P7 switchPortrait unknown mushroom id → 404', async () => {
 // --- Starter preset variants (Option 3) ---
 
 test('[Req 14-G] V1 STARTER_PRESET_VARIANTS: every mushroom has 3 variants; first is default with requiredLevel 0', () => {
-  const mushroomIds = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
+  const mushroomIds = mushrooms.map(m => m.id);
   for (const id of mushroomIds) {
     const variants = STARTER_PRESET_VARIANTS[id];
     assert.equal(variants.length, 3, `${id} must have 3 preset variants`);

@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+import { authenticateRequest } from '../../app/server/auth.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -676,7 +678,7 @@ test('[Req 3-D, 7-F] bot loadout never injects starterOnly artifacts beyond the 
     artifacts.filter((a) => a.starterOnly).map((a) => a.id)
   );
 
-  for (const mushroomId of ['thalla', 'lomie', 'axilin', 'kirt', 'morra']) {
+  for (const { id: mushroomId } of mushrooms) {
     const presetIds = new Set(['starter_bag', ...getStarterPreset(mushroomId).map((p) => p.artifactId)]);
     for (let seed = 0; seed < 25; seed++) {
       const rng = createRng(`bot-starter-${mushroomId}-${seed}`);
@@ -806,35 +808,55 @@ test('[Req 5-E] roundsSinceBag=1 gives higher bag chance than roundsSinceBag=0 w
   assert.ok(bagCount > 10, `Expected bags in >5% of ${trials} offers, got ${bagCount}`);
 });
 
-test('[Req 7-A, 7-B] ghost round-robin excludes player mushroom and cycles all others', async () => {
+test('[Req 7-A, 7-B] fixed solo run cycles through five opponents before repeating', async t => {
   await freshDb();
-  const session = await createPlayer({ telegramId: 9990, username: 'rr_test' });
-  await selectActiveMushroom(session.player.id, 'thalla');
-  const run = await startGameRun(session.player.id, 'solo');
-  await seedRunLoadout(session.player.id, run.id, loadout);
-
-  const { query: dbQuery } = await import('../../app/server/db.js');
-  const opponents = [];
-  for (let i = 0; i < 4; i++) {
-    const result = await resolveRound(session.player.id, run.id);
-    // Fetch opponent mushroom from the battle snapshot (right side = ghost)
-    if (result.lastRound?.battleId) {
-      const snap = await dbQuery(
-        `SELECT mushroom_id FROM battle_snapshots WHERE battle_id = $1 AND side = 'right'`,
-        [result.lastRound.battleId]
-      );
-      if (snap.rowCount) opponents.push(snap.rows[0].mushroom_id);
-    }
-    if (result.status !== 'active') break;
+  const { player } = await createPlayer();
+  await selectActiveMushroom(player.id, 'thalla');
+  t.mock.method(crypto, 'randomUUID', () => '00000000-0000-4000-8000-000000000001', { times: 1 });
+  const run = await startGameRun(player.id, 'solo');
+  assert.equal(run.id, 'run_00000000000040008000000000000001');
+  // Isolate scheduling from elimination. Nine is the run cap.
+  await query('UPDATE game_run_players SET lives_remaining = 9 WHERE game_run_id = $1', [run.id]);
+  const cycle = ['dalamar', 'kirt', 'morra', 'lomie', 'axilin'];
+  for (const expected of [...cycle, ...cycle.slice(0, 4)]) {
+    const { lastRound } = await resolveRound(player.id, run.id);
+    const snap = await query(
+      "SELECT mushroom_id FROM battle_snapshots WHERE battle_id = $1 AND side = 'right'",
+      [lastRound.battleId]
+    );
+    assert.deepEqual(snap.rows, [{ mushroom_id: expected }], 'round ' + lastRound.roundNumber);
   }
+});
 
-  // Player's own mushroom should never appear as opponent
-  assert.ok(!opponents.includes('thalla'), 'Ghost should never be player\'s own mushroom');
+test('[Req 9-A, 14-F] existing session resumes a six-hero profile and reads back earned mycelium', async () => {
+  await freshDb();
+  const { player, session } = await createPlayer();
+  await selectActiveMushroom(player.id, 'thalla');
+  const run = await startGameRun(player.id, 'solo');
+  await resolveRound(player.id, run.id);
+  const resume = async () => {
+    const req = { header: key => key === 'x-session-key' ? session.sessionKey : undefined };
+    await authenticateRequest(req, {}, () => {});
+    assert.equal(req.authenticated, true);
+    assert.equal(req.session.id, session.id);
+    return getPlayerState(req.user.id);
+  };
 
-  // All 4 non-player mushrooms should appear in first 4 rounds (round-robin)
-  if (opponents.length === 4) {
-    const unique = new Set(opponents);
-    assert.equal(unique.size, 4, `All 4 opponent mushrooms should appear, got ${unique.size} unique`);
+  // Reopen without another login, with the original inventory and progress.
+  const before = await resume();
+  assert.deepEqual(Object.keys(before.progression).sort(), ['axilin', 'dalamar', 'kirt', 'lomie', 'morra', 'thalla']);
+  assert.ok(before.progression.thalla.mycelium > 0);
+  assert.equal(before.activeMushroomId, 'thalla');
+  const active = await getActiveGameRun(player.id);
+  assert.equal(active.id, run.id);
+  assert.ok(active.loadoutItems.length > 0);
+
+  const { lastRound } = await resolveRound(player.id, active.id);
+  const after = await resume();
+  assert.ok(lastRound.rewards.mycelium > 0);
+  assert.equal(after.progression.thalla.mycelium, before.progression.thalla.mycelium + lastRound.rewards.mycelium);
+  for (const id of Object.keys(before.progression).filter(id => id !== 'thalla')) {
+    assert.deepEqual(after.progression[id], before.progression[id]);
   }
 });
 
@@ -878,10 +900,14 @@ test('[Req 4-A] round income matches ROUND_INCOME table for each round', async (
 
 // --- Character shop items ---
 
-test('[Req 4-P] characterShopItems contains one item per mushroom', () => {
-  const mushroomIds = new Set(characterShopItems.map(a => a.characterItem.mushroomId));
-  assert.ok(characterShopItems.length >= 6, 'at least one item per mushroom');
-  assert.ok(mushroomIds.size >= 6, 'items span all 6 mushrooms');
+test('[Req 4-P] character shop items cover each catalog hero', () => {
+  const owners = new Set(characterShopItems.map(item => item.characterItem.mushroomId));
+  assert.deepEqual(owners, new Set(mushrooms.map(m => m.id)));
+  for (const id of owners) {
+    const levels = characterShopItems.filter(item => item.characterItem.mushroomId === id)
+      .map(item => item.characterItem.requiredLevel).sort((a, b) => a - b);
+    assert.deepEqual(levels, [5, 8, 12, 16], id);
+  }
   for (const item of characterShopItems) {
     assert.ok(item.characterItem, 'has characterItem metadata');
     assert.ok(item.characterItem.mushroomId, 'has mushroomId');

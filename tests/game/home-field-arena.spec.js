@@ -1,6 +1,6 @@
 import { replayLongBattleSpeedBoost } from '@microwavedev/backpack-game-core/client-view-model';
 import { createHash } from 'node:crypto';
-import { PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
+import { mushrooms, PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
 import { simulateBattle } from '../../app/server/services/battle-engine.js';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
@@ -1356,12 +1356,12 @@ test('[Req 13-E/G] ARENA-5 mirrored block, skip, exact event and focus after see
   expect(await page.evaluate(()=>scrollY)).toBe(0);
 });
 
-test('[Req 13-E] ARENA-2 legacy replay restores 36 default pairs and both attacks', async ({page,request})=>{
+test('[Req 13-E] ARENA-2 legacy replay restores all default pairs and both attacks', async ({page,request})=>{
   const battle=await duel(page,request);
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});
   const stage=page.locator('.arena-stage');
-  const ids=['thalla','lomie','axilin','kirt','morra','dalamar'];
+  const ids=mushrooms.map(m => m.id);
   for(const left of ids) for(const right of ids){
     for(const [side,mushroomId] of Object.entries({left,right})){
       const snapshot=battle.snapshots[side];
@@ -1402,7 +1402,7 @@ test('[Req 13-E] ARENA-2 legacy replay restores 36 default pairs and both attack
 
 test('[Req 13-C/E] FIN: both final views for each fighter on the result ribbon', async ({page,request}) => {
   const battle = await duel(page,request);
-  const ids = ['thalla','lomie','axilin','kirt','morra','dalamar'];
+  const ids = mushrooms.map(m => m.id);
   const start = battle.events[0];
   const end = battle.events.at(-1);
   // Rotate opponents so each hero is seen on both sides for all three outcomes.
