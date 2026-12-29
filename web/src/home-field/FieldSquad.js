@@ -7,7 +7,7 @@ export const FieldSquad = {
   props: ['standalone', 'state', 'page', 'actions', 't'],
   emits: ['back', 'skins', 'shop'],
   data() {
-    return { preview: this.page.entry || this.state.bootstrap.activeCharacterId || this.state.bootstrap.activeMushroomId || 'thalla', skin: null, pending: false, failed: false };
+    return { preview: this.page.entry || this.state.bootstrap.activeCharacterId || this.state.bootstrap.activeMushroomId || 'thalla', previousRowId: null, skin: null, pending: false, failed: false };
   },
   computed: {
     labels() { return squadCopy[this.state.lang]; },
@@ -50,14 +50,39 @@ export const FieldSquad = {
   methods: {
     skinName,
     move(event) {
-      if (!this.standalone || this.pending) return;
-      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[event.key];
-      if (!step) return;
+      if (this.pending || (!this.standalone && this.roster.length !== 7)) return;
+      const vertical = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+      if (!vertical && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
-      const index = (this.roster.indexOf(this.hero) + step + this.roster.length) % this.roster.length;
+      const cells = [...event.currentTarget.children];
+      const from = cells.indexOf(event.target);
+      if (from < 0) return;
+      let index;
+      if (vertical) {
+        // Both directions wrap between the two rows. At a half-step,
+        // prefer the portrait we just left, otherwise the leftmost one.
+        const boxes = cells.map(cell => cell.getBoundingClientRect());
+        const origin = boxes[from];
+        const center = box => box.left + box.width / 2;
+        let nearest = Infinity;
+        boxes.forEach((box, i) => {
+          if (box.top < origin.bottom && box.bottom > origin.top) return;
+          const distance = Math.abs(center(box) - center(origin));
+          if (distance < nearest - 0.5 ||
+              (Math.abs(distance - nearest) < 0.5 && this.roster[i].id === this.previousRowId)) {
+            nearest = distance;
+            index = i;
+          }
+        });
+        if (index === undefined) return;
+      } else {
+        const step = event.key === 'ArrowLeft' ? -1 : 1;
+        index = (from + step + cells.length) % cells.length;
+      }
+      this.previousRowId = vertical ? this.roster[from].id : null;
       this.preview = this.roster[index].id;
       this.failed = false;
-      event.currentTarget.children[index].focus();
+      cells[index].focus();
     },
     forSale(item) {
       if (!item || item.unlocked || !item.purchaseAvailable || item.id === this.equipped) return false;
@@ -111,10 +136,10 @@ export const FieldSquad = {
         </div>
       </div>
       <template v-if="!fitting && !(standalone && state.startingFirstRun)">
-        <div class="squad-row" role="group" :aria-label="t.fieldSquad" @keydown="move">
+        <div class="squad-row" :class="{ 'squad-seven': roster.length === 7 }" role="group" :aria-label="t.fieldSquad" @keydown="move">
           <button v-for="h in roster" :key="h.id" class="squad-face" :data-testid="'squad-' + h.id"
             :tabindex="standalone && h.id !== hero.id ? -1 : 0" :aria-pressed="hero.id === h.id" :aria-current="h.id === active?.id"
-            :title="h.name[state.lang]" :aria-label="h.name[state.lang]" :disabled="pending" @click="preview = h.id; failed = false">
+            :title="h.name[state.lang]" :aria-label="h.name[state.lang]" :disabled="pending" @click="preview = h.id; previousRowId = null; failed = false">
             <span :class="h.id"><img :src="h.imagePath" alt=""></span>
             <b v-if="standalone ? h.id === hero.id : h.id === active?.id" aria-hidden="true">✓</b>
           </button>

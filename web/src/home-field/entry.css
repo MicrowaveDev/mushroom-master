@@ -168,7 +168,7 @@
   object-position: bottom;
   transform-origin: 50% 97%;
 }
-.entry-pick.field-panel[data-page=squad] .squad-row[role=group] {
+.entry-pick.field-panel[data-page=squad] .squad-row:not(.squad-seven) {
   grid-template-columns: repeat(3,var(--face));
   gap: clamp(10px,1.7dvh,18px) clamp(18px,6vw,32px);
   padding: 5px 0;
@@ -177,6 +177,10 @@
 .entry-pick.field-panel .squad-row button.squad-face { width: var(--face); box-shadow: 0 3px 8px #001c2088; }
 .entry-pick.field-panel .squad-row button.squad-face[aria-pressed=true] { box-shadow: 0 0 0 4px var(--honey); }
 .entry-pick.field-panel .squad-row button.squad-face:focus-visible { outline-offset: 5px; }
+.entry-pick.field-panel[data-page=squad] .squad-row[role=group].squad-seven {
+  --space: clamp(12px,4vw,30px);
+  row-gap: clamp(10px,1.7dvh,18px);
+}
 .entry-pick .squad-face b {
   right: -4px;
   background: var(--honey);
@@ -289,7 +293,11 @@
   .entry-bridge h2 { width: 46%; right: 3%; bottom: auto; }
   .entry.entry-pick[data-page=squad] > h2 { font-size: clamp(32px,5dvh,48px); }
   .entry-layout .pick-stage { grid-area: 1/1/5/2; height: 52dvh; align-self: center; margin-bottom: 9dvh; }
-  .entry-pick.field-panel[data-page=squad] .squad-row[role=group] { gap: 22px 3vw; }
+  .entry-pick.field-panel[data-page=squad] .squad-row:not(.squad-seven) { gap: 22px 3vw; }
+  .entry-pick.field-panel[data-page=squad] .squad-row[role=group].squad-seven {
+    --space: clamp(14px,2vw,30px);
+    row-gap: 22px;
+  }
   .entry-pick .pick-summary p { max-width: 390px; }
 }
 .entry.panel.pick-recovery {

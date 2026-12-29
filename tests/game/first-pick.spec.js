@@ -5,6 +5,7 @@ import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
 const frames = process.env.ENTRY_FRAMES || path.join(repoRoot, '.agent/tasks/intro-pick/raw/screenshots');
+const pickSizes = [[320,568],[375,667],[390,844],[740,550],[768,1024],[1280,800],[1440,900]];
 const heroes = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
 test.use({ hasTouch: true });
 
@@ -50,7 +51,7 @@ for (const lang of ['ru', 'en']) {
     await expect(pose).toHaveCSS('animation-name', 'pick-breathe');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(pose).toHaveCSS('animation-name', 'none');
-    for (const [width, height] of [[320,568],[375,667],[390,844],[1280,800],[1440,800],[1440,900]]) {
+    for (const [width, height] of [[320,568],[375,667],[390,844],[740,550],[768,1024],[1280,800],[1440,800],[1440,900]]) {
       console.log('First pick', lang, width);
       await page.setViewportSize({ width, height });
       await page.evaluate(() => document.fonts.ready);
@@ -189,5 +190,138 @@ for (const failure of ['503', 'lost response', 'lost response and check']) {
     expect(page.url()).toContain('/game-run/' + fresh.activeGameRun.id);
     if (failure !== '503') expect(fresh.activeGameRun.id).toBe(committed);
     expect(writes).toEqual(failure === '503' ? ['PUT', 'POST', 'POST'] : ['PUT', 'POST']);
+  });
+}
+
+for (const lang of ['ru', 'en']) {
+  test(`[Req 3-F] Preview seven fighters, return from details and recover selection · ${lang}`, async ({ page, request }) => {
+    await resetDevDb(request);
+    const { sessionKey } = await createSession(request, {});
+    await api(request, sessionKey, '/api/settings', 'POST', { lang });
+    await page.addInitScript(key => localStorage.setItem('sessionKey', key), sessionKey);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('https://**', route => route.abort());
+    // Preview only. Neither stats nor a starter kit are registered for this fighter.
+    const skill = { name: { ru: '—', en: '—' }, description: { ru: '', en: '' } };
+    const seventh = {
+      id: 'corven', name: { ru: 'Корвен', en: 'Corven' }, imagePath: '/portraits/corven/default.png',
+      baseStats: { health: '—', attack: '—', defense: '—', speed: '—' }, active: skill, passive: skill
+    };
+    await page.route('**/api/bootstrap', async route => {
+      const json = await (await route.fetch()).json();
+      const roster = [...json.data.mushrooms, seventh];
+      await route.fulfill({ json: { ...json, data: { ...json.data, characters: roster, mushrooms: roster } } });
+    });
+    const writes = [];
+    page.on('request', req => {
+      if (req.url().endsWith('/api/active-character')) writes.push(req.postDataJSON().mushroomId);
+      if (req.url().endsWith('/api/game-run/start')) writes.push('start');
+    });
+    await page.goto('/characters');
+    const faces = page.locator('.squad-row button');
+    const info = page.locator('.pick-info');
+    const start = page.getByTestId('squad-confirm');
+    const last = page.getByTestId('squad-corven');
+    const dialog = page.getByRole('dialog');
+    await expect(faces).toHaveCount(7);
+    for (const [width, height] of pickSizes) {
+      console.log('Seven fighters', lang, width);
+      await page.setViewportSize({ width, height });
+      // Let viewport variables and the mobile/desktop media query settle together.
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      const grid = await faces.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect()));
+      for (const [i, box] of grid.entries()) {
+        expect(box.y).toBe(grid[i < 3 ? 0 : 3].y);
+        expect(box.width).toBeGreaterThanOrEqual(56);
+        expect(box.left).toBeGreaterThanOrEqual(7);
+        expect(box.right).toBeLessThanOrEqual(width - 7);
+        if (i !== 0 && i !== 3) expect(box.left - grid[i - 1].right).toBeGreaterThan(7);
+      }
+      expect(grid[3].top - grid[0].bottom).toBeGreaterThan(7);
+      expect(Math.abs(grid[0].left + grid[2].right - grid[3].left - grid[6].right)).toBeLessThan(1);
+      for (const [i, target] of [3,4,5,0,0,1,2].entries()) {
+        const face = faces.nth(i);
+        await face.tap();
+        await expect(face).toHaveAttribute('aria-pressed', 'true');
+        await page.keyboard.press(i < 3 ? 'ArrowDown' : 'ArrowUp');
+        await expect(faces.nth(target)).toBeFocused();
+        await page.keyboard.press(i < 3 ? 'ArrowUp' : 'ArrowDown');
+        await expect(face).toBeFocused();
+        await expect(face).toHaveAttribute('aria-pressed', 'true');
+      }
+      await page.keyboard.press('ArrowRight');
+      await expect(faces.first()).toBeFocused();
+      await page.keyboard.press('ArrowLeft');
+      await expect(last).toBeFocused();
+      await expect(last).toHaveCSS('outline-width', '2px');
+      await expect(last.locator('b')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.pick-stage img')).toHaveAttribute('alt', seventh.name[lang]);
+      await expect(page.locator('.pick-summary h3')).toHaveText(seventh.name[lang]);
+      await expect(info).toBeInViewport({ ratio: 1 });
+      await expect(start).toBeInViewport({ ratio: 1 });
+      await assertImagesLoaded(page);
+      await assertNoHorizontalOverflow(page);
+      const name = `seven-${lang}-${width}`;
+      await captureScreenshot(page, frames, name + '.png', { fullPage: false, description: 'Seventh preview' });
+      await page.keyboard.press('Tab');
+      await expect(info).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(dialog.locator('h3')).toContainText(seventh.name[lang]);
+      await captureScreenshot(page, frames, name + '-details.png', { fullPage: false, description: 'Seventh details' });
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Tab');
+      await expect(dialog).toHaveCount(0);
+      await expect(start).toBeFocused();
+      await expect(last).toHaveAttribute('aria-pressed', 'true');
+    }
+    expect(writes).toEqual([]);
+    await page.route('**/api/active-character', route => route.fulfill({
+      status: 503, json: { success: false, error: 'Offline' }
+    }), { times: 1 });
+    await start.press('Enter');
+    await expect(last).toBeFocused();
+    await expect(page.getByRole('alert')).toContainText('Offline');
+    expect(writes).toEqual(['corven']);
+    await page.keyboard.press('ArrowLeft');
+    await info.tap();
+    await dialog.locator('.squad-gold').tap();
+    await expect(page.locator('.workshop')).toBeVisible();
+    await page.goto('/characters');
+    await expect(page.getByTestId('squad-dalamar')).toBeFocused();
+    await last.tap();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('field-action')).toBeVisible();
+    expect(writes).toEqual(['corven', 'dalamar', 'start']);
+    for (const [width, height] of pickSizes) {
+      await page.setViewportSize({ width, height });
+      await page.getByTestId('field-squad').tap();
+      await last.tap();
+      await expect(last).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByTestId('squad-dalamar')).toHaveAttribute('aria-current', 'true');
+      const row = await faces.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect()));
+      expect(row[3].top).toBeGreaterThan(row[0].bottom);
+      expect(row[6].top).toBe(row[3].top);
+      expect(Math.abs(row[0].left + row[2].right - row[3].left - row[6].right)).toBeLessThan(1);
+      await last.press('ArrowUp');
+      await expect(page.getByTestId('squad-axilin')).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await expect(last).toBeFocused();
+      await expect(dialog.locator('h3')).toBeInViewport({ ratio: 1 });
+      await expect(start).toBeInViewport({ ratio: 1 });
+      await assertNoHorizontalOverflow(page);
+      await captureScreenshot(page, frames, `return-${lang}-${width}.png`, { fullPage: false, description: 'Returning preview' });
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+    }
+    await page.getByTestId('field-squad').tap();
+    await page.getByTestId('squad-thalla').tap();
+    await start.tap();
+    await expect(dialog).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId('field-squad')).toContainText(lang === 'ru' ? 'Тхалла' : 'Thalla');
+    expect(writes).toEqual(['corven', 'dalamar', 'start', 'thalla']);
   });
 }

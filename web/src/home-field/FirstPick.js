@@ -49,7 +49,10 @@ export const FirstPick = {
     },
     closed() {
       if (!this.state.bootstrap?.activeMushroomId) this.telegram?.hide();
-      this.$refs.info?.focus({ preventScroll: true });
+      // Native focus restoration and another Tab can precede the close event.
+      if (document.activeElement === document.body || this.$refs.details?.contains(document.activeElement)) {
+        this.$refs.info?.focus({ preventScroll: true });
+      }
     }
   },
   template: `
@@ -89,7 +92,7 @@ export const FirstPick = {
           </div>
           <dialog class="pick-details" ref="details" aria-labelledby="pick-name" @close="closed">
             <button class="pick-close" autofocus :aria-label="t.close" @click="back">×</button>
-            <h3 id="pick-name">{{ hero.name[state.lang] }} · {{ labels.roles[hero.styleTag] }}</h3>
+            <h3 id="pick-name">{{ hero.name[state.lang] }}<template v-if="labels.roles[hero.styleTag]"> · {{ labels.roles[hero.styleTag] }}</template></h3>
             <dl>
               <div v-for="(label, key) in labels.stats" :key="key">
                 <dt>{{ label }}</dt><dd>{{ hero.baseStats[key] }}</dd>
