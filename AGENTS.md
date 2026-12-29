@@ -150,6 +150,8 @@ For character art read [the hero profile](app/shared/character-styles/) by game 
 
 Use transparent_background: true for every new character sheet and retry. Require genuine RGBA transparency in margins and gaps, no matte or chroma backdrop. Check decoded alpha before staging. Reserve keyed processing for existing legacy sources.
 
+For Corven chibi studies and sheets use the game portrait first and `docs/reference/home-field/corven/graphic.png` second. The selected Cyrillic В is the graphic study. B.png is archived and C.png is a walking gesture. Follow the Corven profile and the Corven section of docs/design-requirements.md for costume continuity. Give reviewers the same inputs.
+
 For every character tile batch follow [pattern continuity](docs/home-field-chibi-style-reference.md#pattern-continuity) and design §10-E. Compare the same skin across poses before expanding the batch. Record visible drift as a failed visual check even when geometry passes.
 
 For every chibi study, sheet, retry and recap, give the artist and reviewer the same [motion and state map](docs/character-motion.md) section, [visual reference](docs/character-motion.html), view and required slots. Follow the [comparison steps](docs/character-motion.md#visual-reference) before generation and again at review. Include the relevant pose instructions in the image request. Keep client-only states out of the sheet.
