@@ -78,6 +78,7 @@ import {
 } from './services/game-service.js';
 import { lookupMoneySupportRecords } from './services/support-money-service.js';
 import { profileRuntimeService } from './services/profile-runtime-service.js';
+import { pendingReaction, reactionsEnabled, startReactionSweep } from './services/battle-reactions.js';
 import { runRuntimeService } from './services/run-runtime-service.js';
 import {
   listSupportActions,
@@ -712,6 +713,8 @@ const ERROR_STATUS_MAP = [
   ['coordinates', 400],
   ['is full', 400],
   ['exceeds', 400],
+  ['stale round number', 409],
+  ['battle reaction pending', 409],
   ['stale loadout', 409]
 ];
 
@@ -751,6 +754,7 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
   const profileFrames = createProfileFrames(testFrameCatalog);
   googleAuthConfig(); // Fail startup on an explicitly enabled but invalid Google configuration.
   await getDb();
+  startReactionSweep(runRuntimeService.resolveRound, log);
   ensureDistFreshOrRebuild();
   syncPublicPortraitsToDist();
   await ensureSocialPreviewCache();
@@ -901,6 +905,8 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
         }),
         bootstrap: asyncRoute(async (req, res) => {
           const data = await profileRuntimeService.getBootstrap(req.user.id, { profileFrames });
+          data.battleReactions = reactionsEnabled();
+          data.pendingReaction = await pendingReaction(req.user.id, data.activeGameRun?.id);
           if (homeBaseEnabled()) {
             try {
               data.homeBase = await readHomeBase(req.user.id, undefined, plotShop);
@@ -1650,15 +1656,19 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
       ready: asyncRoute(async (req, res) => {
         const gameRunId = req.params.id;
         const playerId = req.user.id;
-        const runResult = await dbQuery('SELECT mode FROM game_runs WHERE id = $1 AND status = \'active\'', [gameRunId]);
-        if (!runResult.rowCount) throw new Error('Game run not found or already ended');
-        const mode = runResult.rows[0].mode;
-        if (mode === 'solo') {
+        const runResult = await dbQuery('SELECT mode, status FROM game_runs WHERE id = $1', [gameRunId]);
+        const run = runResult.rows[0];
+        const input = req.body ?? {};
+        if (!run || (run.status !== 'active' && !(run.mode === 'solo' && (input.reactionId || input.roundNumber)))) {
+          throw new Error('Game run not found or already ended');
+        }
+        if (run.mode === 'solo') {
           const data = await readyManager.withRunLock(gameRunId, () => (
-            runRuntimeService.resolveRound(playerId, gameRunId)
+            runRuntimeService.resolveRound(playerId, gameRunId, input)
           ));
           return res.json({ success: true, data });
         }
+        if (input.reactions === true || input.reactionId != null || input.action != null) throw new Error('Invalid challenge reaction');
         const data = await readyManager.withRunLock(gameRunId, async () => {
           readyManager.setReady(gameRunId, playerId);
           sseManager.sendToOpponent(gameRunId, playerId, 'ready', { playerId, ready: true });

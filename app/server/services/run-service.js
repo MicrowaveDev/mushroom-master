@@ -40,6 +40,7 @@ import {
   getBattle,
   recordBattle
 } from './battle-service.js';
+import { reactionStore } from './battle-reactions.js';
 import { withRunLock } from './ready-manager.js';
 import { createBotGhostSnapshot, createBotLoadout } from './bot-loadout.js';
 import {
@@ -70,6 +71,7 @@ const rightSnapshotGuardAnchor = 'core-run-service-port';
 const runServicePort = createMushroomRunServicePort({
   query,
   withTransaction,
+  reactions: reactionStore,
   ghostRoster: {
     async save(client, runId, ids) {
       await client.query('UPDATE game_runs SET ghost_roster_json = $2 WHERE id = $1', [runId, JSON.stringify(ids)]);

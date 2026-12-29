@@ -25,6 +25,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3021
+      BATTLE_REACTIONS: ${BATTLE_REACTIONS:-0}
       HOME_FIELD_ENABLED: ${HOME_FIELD_ENABLED:-false}
       HOME_FIELD_RENDERER: ${HOME_FIELD_RENDERER:-phaser}
       HOME_FIELD_FORCE_FALLBACK: ${HOME_FIELD_FORCE_FALLBACK:-false}

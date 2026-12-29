@@ -596,6 +596,8 @@ const App = {
         gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true, skipTransition: true });
         return;
       }
+      if (['prep', 'game-run'].includes(startParams.screen) && state.bootstrap?.pendingReaction &&
+          await gameRun.resumeReaction()) return;
       const options = { routeOptions };
       if (startParams.screen === 'runComplete' && startParams.gameRunId && state.sessionKey) {
         await gameRun.loadRunComplete(startParams.gameRunId, options);
@@ -604,6 +606,7 @@ const App = {
       } else if (['runComplete', 'runSummary'].includes(startParams.screen) && !startParams.gameRunId) {
         gs.goTo(fallbackScreenForRoute(), {}, routeOptions);
       } else if (startParams.replay && state.sessionKey) {
+        if (history.state?.reaction?.id === startParams.replay && await gameRun.resumeReaction(startParams.replay)) return;
         await openArena(startParams.replay, routeOptions);
       } else if (startParams.challenge && state.sessionKey) {
         await social.openChallenge(startParams.challenge, options);
@@ -801,6 +804,7 @@ const App = {
     async function restoreSession() {
       if (!await auth.refreshBootstrap()) return;
       if (state.gameRun) gameRun.loadRunShopOffer();
+      if (await gameRun.resumeReaction(parseStartParams().replay)) return;
       // [Req 12-B] If bootstrap detected a missed round result (combat
       // completed while disconnected), load the replay now that all
       // composables are initialized.
@@ -851,7 +855,6 @@ const App = {
         state.summaryRequest = null;
         state.recapRequest = null;
         state.challengeRequest = null;
-        state.replayRequest = null;
         const target = parseStartParams();
         if (state.sessionKey && target.screen === 'auth') {
           gs.goTo(fallbackScreenForRoute(), {}, { replaceHistory: true });
@@ -860,6 +863,7 @@ const App = {
         // Arena panels and rewards share the replay URL. Reopening the same
         // battle on Back or Forward would reset the paused event and playback.
         if (inArena.value && target.replay && target.replay === state.currentBattle?.id) return;
+        state.replayRequest = null;
         if (useRecap.value && ['game-run','replay','prep'].includes(target.screen)) {
           handleRunComplete();
           return;

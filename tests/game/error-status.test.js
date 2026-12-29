@@ -66,3 +66,12 @@ test('existing keywords still resolve', () => {
   assert.equal(mapErrorToStatus('Unknown artifact: totally_fake'), 400);
   assert.equal(mapErrorToStatus('Stale loadout save for round 1; active round is 2'), 409);
 });
+
+test('[Req 6-M] a stale round and editing a frozen run both report a conflict', () => {
+  assert.equal(mapErrorToStatus('Stale round number'), 409);
+  assert.equal(mapErrorToStatus('Battle reaction pending'), 409);
+  assert.equal(mapErrorToStatus('Battle reactions disabled'), 403);
+  assert.equal(mapErrorToStatus('Reaction ID required'), 400);
+  assert.equal(mapErrorToStatus('Unknown reaction'), 400);
+  assert.equal(mapErrorToStatus('Invalid answer, reaction has not opened'), 400);
+});

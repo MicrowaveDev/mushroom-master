@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { useGameRun } from '../../web/src/composables/useGameRun.js';
+import { useReplay } from '../../web/src/composables/useReplay.js';
+
+const sequence = ['left', 'up', 'right'];
+const pending = {
+  id: 'reaction', kind: 'attack', eventIndex: 2, sequence: [], expiresAt: null, serverNow: 1,
+  battle: { id: 'reaction', events: [{}, {}] }
+};
+const result = {
+  id: 'run', status: 'active', currentRound: 4, player: { coins: 7 },
+  lastRound: { roundNumber: 3, battleId: 'battle' },
+  battle: { id: 'battle', events: [{}, {}, { reaction: { kind: 'attack', before: 10, after: 11 } }, {}] },
+  shopOffer: [{ artifactId: 'old' }], loadoutItems: []
+};
+
+function setup(t, respond) {
+  const state = {
+    sessionKey: 'session', screen: 'prep', gameRunResult: null,
+    gameRun: { id: 'run', status: 'active', currentRound: 3, mode: 'solo', rounds: [] },
+    bootstrap: { battleReactions: true, settings: { replaySpeed: 2 }, player: { id: 'player' } }
+  };
+  const calls = [];
+  const original = { window: globalThis.window, history: globalThis.history, fetch: globalThis.fetch };
+  globalThis.window = globalThis;
+  globalThis.history = {
+    state: { reaction: { id: 'reaction', gameRunId: 'run', playerId: 'player' } },
+    replaceState(value) { this.state = value; }
+  };
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, '/api/game-run/run/ready');
+    const body = JSON.parse(options.body);
+    calls.push(body);
+    return Response.json({ success: true, data: respond(body, calls.length) });
+  };
+  const goTo = screen => { state.screen = screen; };
+  const replay = useReplay(state, goTo, () => ({}));
+  t.after(() => {
+    replay.stopReplay();
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  });
+  const run = useGameRun(state, goTo, () => ({}), () => {}, replay.loadReplay);
+  return { state, calls, run, replay };
+}
+
+test('[Req 6-M] reloading a settled reaction keeps purchases made in the next round in another tab', async t => {
+  const { state, run, calls } = setup(t, () => result);
+  const fresh = {
+    ...state.gameRun, currentRound: 4, rounds: [result.lastRound], player: { coins: 4 },
+    shopOffer: [{ artifactId: 'new' }], loadoutItems: [{ artifactId: 'purchased' }]
+  };
+  state.gameRun = fresh;
+  state.gameRunShopOffer = fresh.shopOffer;
+  state.builderItems = fresh.loadoutItems;
+  assert.equal(await run.resumeReaction('reaction'), true);
+  assert.deepEqual(calls, [{ reactionId: 'reaction', action: 'resume' }]);
+  assert.equal(state.currentBattle.id, fresh.rounds.at(-1).battleId);
+  // A standalone replay of the latest round returns to the existing workshop.
+  assert.equal(state.gameRunResult, null);
+  await run.continueToNextRound();
+  assert.equal(state.gameRun, fresh);
+  assert.equal(state.gameRun.player.coins, 4);
+  assert.equal(state.gameRunShopOffer, fresh.shopOffer);
+  assert.equal(state.builderItems, fresh.loadoutItems);
+});
+
+for (const action of ['answer', 'skip']) {
+  test('[Req 6-M] lost Ready and ' + action + ' responses retry the original unranked requests', async t => {
+    const { state, run, calls, replay } = setup(t, (body, count) => {
+      if (count === 1 || count === 4) throw new TypeError('Connection lost');
+      if (body.action === 'open') return { pendingReaction: { ...pending, sequence, expiresAt: 2051 } };
+      return body.action === action ? result : { pendingReaction: pending };
+    });
+    await run.signalReady(1);
+    replay.stopReplay();
+    assert.deepEqual(calls, Array(2).fill({ roundNumber: 3, reactions: true }));
+    state.replayIndex = 1;
+    assert.equal(replay.replayFinished.value, false);
+    const live = state.currentBattle.liveReaction;
+    await live.send('open');
+    assert.deepEqual(live.sequence, sequence);
+    await live.send(action, action === 'answer' ? sequence : undefined);
+    assert.equal(live.phase, 'retry');
+    await live.send('resume');
+    assert.deepEqual(calls[3], calls[4]);
+    assert.equal(calls[4].action, action);
+    assert.equal(state.replayIndex, 2);
+    assert.equal(state.currentBattle.id, 'battle');
+    assert.equal(state.gameRun.currentRound, 4);
+    assert.equal(state.gameRunResult.lastRound.battleId, 'battle');
+  });
+}

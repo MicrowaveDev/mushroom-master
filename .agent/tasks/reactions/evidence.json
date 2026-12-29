@@ -1,0 +1,54 @@
+{
+  "core": "acbe60e",
+  "criteria": [
+    {
+      "id": "AC1",
+      "status": "PASS",
+      "reason": "Two independent decks, boundaries and input tests",
+      "proof": [
+        "raw/consumers.log"
+      ]
+    },
+    {
+      "id": "AC2",
+      "status": "UNKNOWN",
+      "reason": "Chromium passed at 320, 375 and 1280 px. Native Telegram and participant timing unverified.",
+      "proof": [
+        "raw/pilot-final.log",
+        "raw/input-mobile.png",
+        "raw/input-narrow.png",
+        "raw/input-desktop.png"
+      ],
+      "command": "BATTLE_REACTIONS=1 PLAYWRIGHT_SPEC=battle-reactions.spec.js npm run game:test:e2e"
+    },
+    {
+      "id": "AC3",
+      "status": "PASS",
+      "reason": "Single-hit damage, block, replay, normal fallback",
+      "proof": [
+        "raw/consumers.log",
+        "raw/pilot-final.log",
+        "balance.json"
+      ]
+    },
+    {
+      "id": "AC4",
+      "status": "PASS",
+      "reason": "SQLite and PostgreSQL settlement, recovery, duplicate and expired requests",
+      "proof": [
+        "raw/focused.log",
+        "raw/postgres.log",
+        "raw/pg-processes.log"
+      ]
+    },
+    {
+      "id": "AC5",
+      "status": "UNKNOWN",
+      "reason": "46 of 5880 paired outcomes changed. Player retention, skips and duration need a live trial.",
+      "proof": [
+        "balance.json",
+        "balance.mjs"
+      ]
+    }
+  ]
+}

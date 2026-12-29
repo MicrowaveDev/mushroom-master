@@ -15,8 +15,15 @@ export default {
   data() { return { sheets: undefined }; },
   computed: {
     t() { return this.replayView.t; },
-    round() { return this.replayView.round?.roundNumber || this.replayView.state.currentBattle.roundResult?.roundNumber; },
-    step() { return this.logRows.find(row => row.step)?.step; },
+    round() {
+      const { state, round } = this.replayView;
+      return state.currentBattle.liveReaction ? state.gameRun.currentRound : round?.roundNumber || state.currentBattle.roundResult?.roundNumber;
+    },
+    step() {
+      // Keep the same two-line header on the opening frame, during input
+      // and when the server swaps in the settled battle.
+      return this.logRows.find(row => row.step)?.step ?? (this.replayView.state.currentBattle.liveReaction ? 1 : null);
+    },
     showResult() { return !!this.result && !this.resultCollapsed; },
     result() { return this.finished && this.replayView.round; }
   },

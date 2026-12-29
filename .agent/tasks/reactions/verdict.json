@@ -1,0 +1,11 @@
+{
+  "status": "UNKNOWN",
+  "criteria": {
+    "AC1": "PASS",
+    "AC2": "UNKNOWN",
+    "AC3": "PASS",
+    "AC4": "PASS",
+    "AC5": "UNKNOWN"
+  },
+  "scope": "Local implementation verified. No native Telegram test or live trial. See problems.md."
+}

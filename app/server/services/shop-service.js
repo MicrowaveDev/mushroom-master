@@ -23,6 +23,7 @@ import {
 } from '../lib/utils.js';
 import { isBag } from './artifact-helpers.js';
 import { bagsContainingItem } from './loadout-utils.js';
+import { assertRoundEditable } from './battle-reactions.js';
 import { withRunLock } from './ready-manager.js';
 import {
   deleteLoadoutItemByIdScoped,
@@ -37,6 +38,7 @@ const shopServicePort = createMushroomShopServicePort({
   bagColumns: BAG_COLUMNS,
   bagRows: BAG_ROWS,
   withTransaction,
+  assertEditable: assertRoundEditable,
   withRunLock,
   bagBaseChance: BAG_BASE_CHANCE,
   bagEscalationStep: BAG_ESCALATION_STEP,

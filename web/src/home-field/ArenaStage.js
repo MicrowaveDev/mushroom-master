@@ -1,3 +1,4 @@
+import { BattleReactionPad } from '@microwavedev/backpack-game-core/vue/components';
 import ArenaPanel from './ArenaPanel.js';
 import ArenaScene from './ArenaScene.js';
 import { replayContributions } from '../replay/contributions.js';
@@ -22,7 +23,7 @@ function describe(row, names, ru) {
 export default {
   name: 'ArenaStage',
   inject: ['replayView'],
-  components: { ArenaScene, ArenaPanel },
+  components: { ArenaScene, ArenaPanel, BattleReactionPad },
   provide() { return { arena: this }; },
   props: ['logRows','finished','full','pair'],
   emits: ['select-log-row'],
@@ -45,9 +46,25 @@ export default {
     // Listen before RoundRewards, including when a finished battle is reloaded
     // and its sheets are still decoding.
     window.addEventListener('popstate', this.popPanel, true);
+    document.addEventListener('visibilitychange', this.reconnect);
+    window.addEventListener('online', this.reconnect);
   },
-  beforeUnmount() { window.removeEventListener('popstate', this.popPanel, true); },
+  beforeUnmount() {
+    window.removeEventListener('popstate', this.popPanel, true);
+    document.removeEventListener('visibilitychange', this.reconnect);
+    window.removeEventListener('online', this.reconnect);
+  },
   computed: {
+    live() {
+      const live = this.full && this.state.currentBattle?.liveReaction;
+      return live && live.phase !== 'prefix' ? live : null;
+    },
+    labels() {
+      const dodge = this.live.kind === 'dodge';
+      return this.ru
+        ? { prompt: dodge ? 'Уклонись' : 'Усиль удар', skip: 'Пропустить', up: 'Вверх', right: 'Вправо', down: 'Вниз', left: 'Влево' }
+        : { prompt: dodge ? 'Dodge' : 'Power strike', skip: 'Skip', up: 'Up', right: 'Right', down: 'Down', left: 'Left' };
+    },
     t() { return this.replayView.t; },
     paused() { return !this.finished && !this.awaitingStart && !this.state.replayTimer; },
     sheets() {
@@ -120,6 +137,13 @@ export default {
     paused() { this.animate = false; }
   },
   methods: {
+    reactionLabel(reaction) {
+      const title = reaction.kind === 'dodge' ? (this.ru ? 'Уворот' : 'Dodge') : (this.ru ? 'Усиление' : 'Power strike');
+      return title + ' · ' + reaction.before + ' → ' + reaction.after;
+    },
+    reconnect() {
+      if (!document.hidden && this.live && ['input','retry'].includes(this.live.phase)) this.live.send('resume');
+    },
     showEvent(origin, index, effect, owner) {
       const row = this.logRows.find(item => item.replayIndex === index);
       if (row) this.$refs.controls.open('log', origin, row, effect, owner);
@@ -173,7 +197,7 @@ export default {
     },
     journalEntry(row) {
       const notes = row.display?.characterNotes;
-      const text = this.narration(row);
+      const text = this.narration(row) + (row.reaction ? ' · ' + this.reactionLabel(row.reaction) : '');
       if (!notes) return text;
       return text + ' ' + [notes[row.actorSide], notes[row.targetSide]].filter(Boolean).join(' · ');
     },
@@ -187,6 +211,7 @@ export default {
     <div class="journal-duel arena-stage" :class="{ 'show-bags': panel === 'bags' }"
       :data-art="full ? (pair === undefined ? 'loading' : pair ? 'sheets' : 'portraits') : null"
       :data-left-bow="pair?.left.bow" :data-right-bow="pair?.right.bow"
+      :data-live="live?.kind" :data-reaction="replayView.activeEvent?.reaction?.kind"
       :data-fast="fast" :data-paused="paused" :data-target="strike?.targetSide"
       :data-replay-index="logRows[0]?.replayIndex"
       :data-lethal="replayView.activeReplayState?.[replayView.activeEvent?.targetSide]?.currentHealth === 0">
@@ -202,6 +227,18 @@ export default {
           <span v-if="pendingStuns.includes(side)" class="arena-stun" :data-side="side">{{ t.artifactFamily_stun }}</span>
         </div>
       </template>
+      <BattleReactionPad v-if="live?.phase === 'input'" :sequence="live.sequence" :data-kind="live.kind"
+        :labels="labels" :duration="1800" :deadline="live.deadline"
+        @step="live.step()" @answer="live.send('answer', $event)" @skip="live.send('skip')" />
+      <div v-else-if="live" class="reaction-wait" role="status">
+        <button v-if="live.phase === 'retry'" data-testid="reaction-retry" @click="live.send('resume')">
+          {{ ru ? 'Связь прервалась. Продолжить бой' : 'Connection lost. Resume battle' }}
+        </button>
+        <strong v-else>{{ ru ? 'Замедление…' : 'Slow motion…' }}</strong>
+      </div>
+      <output v-else-if="full && replayView.activeEvent?.reaction" class="reaction-result" data-testid="reaction-result">
+        {{ reactionLabel(replayView.activeEvent.reaction) }}
+      </output>
       <ArenaPanel v-if="sheets" ref="controls" />
       <template v-else>
         <p v-if="finished" class="arena-event">{{ event }}</p>

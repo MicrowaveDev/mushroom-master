@@ -46,7 +46,7 @@ export function useReplay(state, goTo, getMushroom) {
   }));
   const activeEvent = computed(() => replayTimeline.value.activeEvent);
   const activeReplayDisplay = computed(() => replayTimeline.value.activeDisplay);
-  const replayFinished = computed(() => replayTimeline.value.replayFinished);
+  const replayFinished = computed(() => !state.currentBattle?.liveReaction && replayTimeline.value.replayFinished);
   const activeSpeech = computed(() => replayTimeline.value.activeSpeech);
   const battleStatusText = computed(() => replayTimeline.value.battleStatusText);
   const visibleReplayEvents = computed(() => replayTimeline.value.visibleReplayEvents);
@@ -75,13 +75,24 @@ export function useReplay(state, goTo, getMushroom) {
 
   function autoplayReplay() {
     stopReplay();
+    const live = state.currentBattle?.liveReaction;
+    if (live && live.phase !== 'prefix') return;
     const { delay } = timing();
     state.replayTimer = window.setInterval(() => {
       const tick = replayAdvanceTickViewState({
         battle: state.currentBattle,
         replayIndex: state.replayIndex
       });
-      if (tick.shouldStop) { stopReplay(); return; }
+      if (tick.shouldStop) {
+        stopReplay();
+        if (live && live.phase === 'prefix') {
+          live.phase = 'windup';
+          setTimeout(() => {
+            if (live.phase === 'windup') live.send('open');
+          }, 200);
+        }
+        return;
+      }
       state.replayIndex = tick.replayIndex;
       if (tick.shouldRestartTimer) {
         autoplayReplay();
@@ -115,7 +126,11 @@ export function useReplay(state, goTo, getMushroom) {
     if (viewState.shouldPersist) {
       persistReplaySpeed(viewState.replaySpeed);
     }
-    if (state.replayTimer) {
+    const live = state.currentBattle?.liveReaction;
+    if (live && state.replaySpeed >= 4) {
+      stopReplay();
+      live.send('skip');
+    } else if (state.replayTimer) {
       autoplayReplay();
     }
   }
@@ -143,9 +158,10 @@ export function useReplay(state, goTo, getMushroom) {
       // A fresh Ready transition may animate battle_start. Reconnect, history,
       // URL restores and the detached Journal start on the recorded frame.
       state.replayEntrance = state.screen === 'prep' && !options.routeOptions && options.navigate !== false;
+      stopReplay();
       state.currentBattle = viewState.currentBattle;
-      state.replayIndex = viewState.replayIndex;
-      state.replaySpeed = viewState.replaySpeed;
+      state.replayIndex = options.startIndex ?? viewState.replayIndex;
+      state.replaySpeed = options.speed ?? viewState.replaySpeed;
       // Allow signalReady() to pre-fetch the replay payload without navigating
       // away from the round-result screen. The replay screen is opt-in
       // (Flow B Step 4) — autoplay only starts when the user actually opens it.

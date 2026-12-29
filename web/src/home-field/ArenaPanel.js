@@ -219,13 +219,13 @@ export default {
     }
   },
   template: `
-    <button v-if="!arena.finished" class="arena-play" :aria-label="playbackLabel" :title="playbackLabel"
+    <button v-if="!arena.finished" :disabled="!!arena.live" class="arena-play" :aria-label="playbackLabel" :title="playbackLabel"
       @click="arena.togglePlayback">
       <span aria-hidden="true">{{ arena.paused ? '▶' : 'Ⅱ' }}<small v-if="normalSpeed">1×</small></span>
     </button>
-    <button ref="book" class="arena-log-toggle" :title="chronicle" :aria-label="chronicle" aria-haspopup="dialog"
+    <button ref="book" :disabled="!!arena.live" class="arena-log-toggle" :title="chronicle" :aria-label="chronicle" aria-haspopup="dialog"
       @click="open('log', $event.currentTarget)"><img :src="journal" alt=""></button>
-    <button class="arena-bags-toggle" :title="bagsLabel" :aria-label="bagsLabel" aria-haspopup="dialog"
+    <button :disabled="!!arena.live" class="arena-bags-toggle" :title="bagsLabel" :aria-label="bagsLabel" aria-haspopup="dialog"
       @click="open('bags', $event.currentTarget)"><img src="/artifacts/starter_bag.png" alt=""></button>
     <GameDialog v-if="panel" ref="modal" class="arena-panel" :class="{ chronicle: panel === 'log' }"
       :title="heading" :close-label="t.close" @back="back">
@@ -259,6 +259,7 @@ export default {
           <div v-else :key="row.replayIndex" class="arena-expanded" :data-event="row.type" :aria-current="row.active" aria-live="polite">
             <template v-if="details">
               <h3>{{ arena.names[row.actorSide] }} {{ ru ? 'бьёт' : 'hits' }} {{ targetName(row.targetSide) }}</h3>
+              <strong v-if="row.reaction" data-testid="reaction-log">{{ arena.reactionLabel(row.reaction) }}</strong>
               <div class="turn-line">
                 <template v-for="side in [row.actorSide, row.targetSide]" :key="side">
                   <component :is="bonuses(side).length ? 'button' : 'div'" class="turn-node" :data-owner="side"
@@ -268,7 +269,7 @@ export default {
                     <span>
                       <template v-if="side === row.actorSide">
                         <strong>{{ actionName(row) }}</strong>
-                        <small>{{ ru ? 'Сила удара' : 'Attack power' }} · {{ row.damage + (row.blockedDamage || 0) }}</small>
+                        <small>{{ ru ? 'Сила удара' : 'Attack power' }} · {{ (row.reaction?.before ?? row.damage) + (row.blockedDamage || 0) }}</small>
                       </template>
                       <template v-else>
                         <strong>{{ arena.names[side] }}<template v-if="row.blockedDamage"> · {{ ru ? 'Блок' : 'Block' }} {{ row.blockedDamage }}</template></strong>

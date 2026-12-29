@@ -7,6 +7,7 @@ import { repoRoot } from '../shared/repo-root.js';
 import { mushrooms, PORTRAIT_VARIANTS } from './game-data.js';
 import { createId, nowIso } from './lib/utils.js';
 import { initModels } from './models/index.js';
+import { defineBattleReactions } from './models/battle-reactions.js';
 import { definePlayerHomeState } from './models/player-home-state.js';
 
 let state;
@@ -84,6 +85,7 @@ async function initSchema(sequelize) {
 
   initModels(sequelize);
   definePlayerHomeState(sequelize);
+  defineBattleReactions(sequelize);
   await sequelize.sync();
   await ensureColumnExists(sequelize, 'game_run_players', 'mushroom_id', 'TEXT');
   await ensureColumnExists(sequelize, 'game_runs', 'ghost_roster_json', 'TEXT');
@@ -349,11 +351,17 @@ async function runQuery(sql, params = [], transaction = null) {
   };
 }
 
+// A background settlement can arrive while a dev reset is rebuilding the
+// schema. Share initialization so neither caller runs sync twice.
+let initializing;
 export async function getDb() {
-  if (state) {
-    return state;
-  }
+  if (resetPromise) return resetPromise;
+  if (state) return state;
+  initializing ??= initializeDb().finally(() => { initializing = null; });
+  return initializing;
+}
 
+async function initializeDb() {
   const sequelize = await createSequelize();
   await sequelize.authenticate();
   await initSchema(sequelize);
@@ -373,6 +381,7 @@ export async function resetDb() {
 }
 
 async function _doReset() {
+  if (initializing) await initializing;
   const storagePath = state?.sequelize?.__storagePath || null;
   if (state?.sequelize) {
     await state.sequelize.close();
@@ -382,7 +391,7 @@ async function _doReset() {
     await fs.rm(`${storagePath}-journal`, { force: true }).catch(() => {});
   }
   state = null;
-  return getDb();
+  return initializeDb();
 }
 
 export async function withTransaction(work) {

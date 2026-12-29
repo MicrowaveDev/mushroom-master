@@ -655,6 +655,17 @@ Step 2: Prep Screen (Round N)
     - signalReady() called → POST /api/game-run/:id/ready
     - Navigate to replay screen (automatic)
 
+Optional solo pilot before Step 3 [Req 6-M]
+  With BATTLE_REACTIONS=1 choose Auto or a 1×/2× round with reactions.
+  A reaction round leaves Elo unchanged. Rewards and season progress still apply.
+  At a qualifying wind-up repeat three directions in 1.8 seconds. The pad is
+  directly above your fighter. Neither fighter changes position for the prompt.
+  Return to the first direction for dodge or continue around the pad for power.
+  Check the damage adjustment in the log after a successful input. Skip, wrong
+  input, expiry or switching to 4×/8× keeps ordinary damage. Reload after a
+  disconnection and verify the same battle settles once without a second chance.
+  When the pilot is off, or for challenges, continue directly to the standard flow.
+
 Step 3: Battle replay
   Screen: replay → ReplayScreen.js → Arena.js
   [Req 6-I, 7-C] The server resolves combat. Solo ghosts use a character

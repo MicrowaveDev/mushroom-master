@@ -274,41 +274,184 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
   }
 
-  async function signalReady() {
+  async function finishRound(data, playback = {}) {
+    if (state.bootstrap?.pendingReaction) state.bootstrap.pendingReaction = null;
+    const viewState = gameRunReadyResultViewState(data, {
+      run: state.gameRun,
+      previousRounds: state.gameRun.rounds
+    });
+    state.gameRunResult = viewState.result;
+    state.gameRunRounds = viewState.rounds;
+    state.gameRun = viewState.run;
+    if (viewState.shouldLoadReplay && loadReplay) {
+      await loadReplay(viewState.battleId, { battle: viewState.battle, ...playback });
+    } else if (viewState.shouldShowComplete) {
+      goTo('runComplete', { gameRunId: viewState.completionGameRunId || state.gameRun.id });
+    } else {
+      goTo('prep');
+    }
+  }
+
+  function postReaction(gameRunId, reactionId, action, input) {
+    const api = gameApi();
+    return fieldRequest(({ signal }) => api.request(api.routePath('gameRunReady', { gameRunId }), {
+      method: 'POST', signal, body: { reactionId, action, input }
+    }));
+  }
+
+  // Pending battles are live only on this navigation. Never decorate a
+  // recorded event with callbacks or let a late response replace another run.
+  async function playPrefix(pending, speed, restoring = false) {
+    const { id, battle, sequence, kind, eventIndex } = pending;
+    const gameRunId = state.gameRun.id;
+    state.bootstrap.pendingReaction = { id, gameRunId, speed };
+    const session = state.sessionKey;
+    const active = () => state.sessionKey === session && state.gameRun?.id === gameRunId &&
+      state.screen === 'replay' && state.currentBattle?.liveReaction?.send === send && !!state.replayRequest;
+    const remaining = p => Math.max(0, Math.min(1800, p.expiresAt - p.serverNow));
+    let decision = null;
+    async function send(action, input) {
+      if (!active()) return;
+      const live = state.currentBattle.liveReaction;
+      if (live.busy) return;
+      // Once the player has answered or skipped, a transport retry must
+      // settle that exact decision, never reopen a second input attempt.
+      if (decision) ({ action, input } = decision);
+      else if (action === 'answer' || action === 'skip') decision = { action, input };
+      live.busy = true;
+      live.phase = 'waiting';
+      try {
+        const response = await postReaction(gameRunId, id, action, input);
+        if (!active()) return;
+        const window = response.pendingReaction;
+        if (window) {
+          if (!window.expiresAt) {
+            live.busy = false;
+            return await send('open');
+          }
+          live.sequence = window.sequence;
+          live.deadline = Math.min(live.deadline || Infinity, performance.now() + remaining(window));
+          if (state.replaySpeed >= 4) {
+            live.busy = false;
+            return await send('skip');
+          }
+          live.phase = 'input';
+          return;
+        }
+        // Fast-forward during the prefix skips only the input. Preserve the
+        // next unplayed event and the player's selected playback speed.
+        await finishRound(response, {
+          startIndex: Math.min(eventIndex, state.replayIndex + 1),
+          speed: state.replaySpeed,
+          routeOptions: { replaceHistory: true, skipTransition: true }
+        });
+      } catch {
+        if (active()) live.phase = 'retry';
+      } finally {
+        live.busy = false;
+      }
+    }
+    const opened = pending.expiresAt != null;
+    battle.liveReaction = {
+      sequence, kind, send, eventIndex, step: haptics.selectionChanged,
+      phase: opened ? 'input' : 'prefix',
+      deadline: opened ? performance.now() + remaining(pending) : null
+    };
+    await loadReplay(id, {
+      battle, speed, startIndex: opened ? eventIndex - 1 : 0,
+      routeOptions: { replaceHistory: restoring, skipTransition: true }
+    });
+    if (active()) history.replaceState({
+      ...history.state, reaction: { id, gameRunId, speed, playerId: state.bootstrap.player.id }
+    }, '');
+  }
+
+  async function resumeReaction(replayId) {
+    const saved = history.state?.reaction;
+    const bookmark = saved?.id === replayId && saved?.playerId === state.bootstrap.player.id ? saved : null;
+    const pending = bookmark || state.bootstrap.pendingReaction;
+    if (!pending || (replayId && pending.id !== replayId)) return false;
+    const { gameRunId, id } = pending;
+    if (!bookmark && state.gameRun?.id !== gameRunId) return false;
+    const session = state.sessionKey;
+    const request = Symbol('resume-reaction');
+    state.replayRequest = request;
+    const current = () => state.sessionKey === session && state.replayRequest === request;
+    try {
+      const response = await postReaction(gameRunId, id, 'resume');
+      if (!current()) return true;
+      if (!state.gameRun && response.lastRound) {
+        const run = await fieldRequest(options => gameApi().getRoute('gameRun', { gameRunId }, options));
+        if (!current()) return true;
+        if (run.lastRound?.battleId === response.lastRound.battleId) state.gameRun = run;
+      }
+      // Compare against the fought round, not the next round in the receipt.
+      // Another tab may already have spent coins in that very next workshop.
+      if (state.gameRun?.id !== gameRunId || state.gameRun.currentRound > response.lastRound?.roundNumber ||
+          (state.gameRun.status === 'completed' && response.status === 'active')) {
+        if (!response.lastRound?.battleId) return false;
+        await loadReplay(response.lastRound.battleId, {
+          battle: response.battle, routeOptions: { replaceHistory: true, skipTransition: true }
+        });
+        return true;
+      }
+      if (response.pendingReaction) {
+        await playPrefix(response.pendingReaction, pending.speed || 2, true);
+      } else {
+        await finishRound(response, { routeOptions: { replaceHistory: true, skipTransition: true } });
+      }
+      return true;
+    } catch {
+      if (!current()) return true;
+      state.bootstrapFailed = true;
+      return true;
+    }
+  }
+
+  async function signalReady(speed) {
     if (!state.gameRun || state.actionInFlight) return;
     state.actionInFlight = true;
+    const run = state.gameRun;
+    const session = state.sessionKey;
+    const current = () => session === state.sessionKey && run.id === state.gameRun?.id;
+    const reactions = state.bootstrap?.battleReactions && run.mode === 'solo' && (speed === 1 || speed === 2);
     try {
       state.error = '';
+      if (state.bootstrap?.pendingReaction?.gameRunId === run.id && await resumeReaction()) return;
       if (state.bootstrap?.activeMushroomId) {
         await enqueueRunLoadoutSave({ strict: true });
       }
+      if (!current()) return;
       const api = gameApi();
-      const data = await api.request(api.routePath('gameRunReady', { gameRunId: state.gameRun.id }), {
-        method: 'POST'
-      });
+      const path = api.routePath('gameRunReady', { gameRunId: run.id });
+      const body = state.bootstrap?.battleReactions && run.mode === 'solo'
+        ? { roundNumber: run.currentRound, reactions: !!reactions } : undefined;
+      let data;
+      if (reactions) {
+        // A dropped first response can hide an already locked round. Repeat
+        // only its exact unrated request, then offer read-only bootstrap retry.
+        const ready = () => fieldRequest(({ signal }) => api.request(path, { method: 'POST', body, signal }));
+        try {
+          data = await ready();
+        } catch (error) {
+          if (!current()) return;
+          if (error.status && error.status < 500) throw error;
+          try {
+            data = await ready();
+          } catch {
+            if (current()) state.bootstrapFailed = true;
+            return;
+          }
+        }
+      } else {
+        data = await api.request(path, { method: 'POST', body });
+      }
+      if (!current()) return;
       haptics.impact('medium');
       if (data.waiting) return;
-      if (state.gameRun.mode === 'challenge') return await receiveChallenge(data);
-      const viewState = gameRunReadyResultViewState(data, {
-        run: state.gameRun,
-        previousRounds: state.gameRun.rounds
-      });
-      state.gameRunResult = viewState.result;
-      state.gameRunRounds = viewState.rounds;
-      state.gameRun = viewState.run;
-      // Spec: docs/user-flows.md Flow B Step 3 — post-Ready lands directly
-      // on the replay screen, which autoplays the battle and then renders
-      // an inline rewards card (Spore/Mycelium/Rating) next to the Continue
-      // button. There is no separate round-result screen — the player sees
-      // the battle happen and gets the rewards in context.
-      if (viewState.shouldLoadReplay && loadReplay) {
-        await loadReplay(viewState.battleId, { battle: viewState.battle });
-      } else if (viewState.shouldShowComplete) {
-        // No battleId (shouldn't happen) — fall through to the summary.
-        goTo('runComplete', { gameRunId: viewState.completionGameRunId || state.gameRun.id });
-      } else {
-        goTo('prep');
-      }
+      if (run.mode === 'challenge') return await receiveChallenge(data);
+      if (data.pendingReaction) return await playPrefix(data.pendingReaction, speed || 2);
+      await finishRound(data, reactions ? { speed } : {});
     } catch (error) {
       state.error = error.message || 'Could not resolve round';
       haptics.notify('error');
@@ -602,7 +745,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
   }
 
   return {
-    startNewGameRun, resumeGameRun, signalReady,
+    startNewGameRun, resumeGameRun, signalReady, resumeReaction,
     receiveChallenge, continueToNextRound, requestAbandonRun, cancelAbandonRun, confirmAbandonRun, loadRunShopOffer, loadRunSummary, loadRunComplete,
     refreshRunShop, sellRunItemAction, buyRunShopItem,
     getRunRefreshCost, getRunSellPrice, persistRunLoadout, reloadRunLoadout

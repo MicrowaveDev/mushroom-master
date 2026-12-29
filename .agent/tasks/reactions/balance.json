@@ -1,0 +1,671 @@
+{
+  "trials": 40,
+  "counts": {
+    "stun": 4794,
+    "cap": 67,
+    "block": 5779,
+    "ties": 3
+  },
+  "results": {
+    "all": {
+      "attack": {
+        "n": 5880,
+        "offered": 4551,
+        "flips": 27,
+        "gain": 27
+      },
+      "dodge": {
+        "n": 5880,
+        "offered": 4555,
+        "flips": 61,
+        "gain": 61
+      },
+      "pilot": {
+        "n": 5880,
+        "offered": 5158,
+        "flips": 46,
+        "gain": 46
+      }
+    },
+    "start": {
+      "attack": {
+        "n": 1960,
+        "offered": 1510,
+        "flips": 5,
+        "gain": 5
+      },
+      "dodge": {
+        "n": 1960,
+        "offered": 1513,
+        "flips": 35,
+        "gain": 35
+      },
+      "pilot": {
+        "n": 1960,
+        "offered": 1630,
+        "flips": 21,
+        "gain": 21
+      }
+    },
+    "thalla": {
+      "attack": {
+        "n": 840,
+        "offered": 618,
+        "flips": 8,
+        "gain": 8
+      },
+      "dodge": {
+        "n": 840,
+        "offered": 752,
+        "flips": 8,
+        "gain": 8
+      },
+      "pilot": {
+        "n": 840,
+        "offered": 767,
+        "flips": 10,
+        "gain": 10
+      }
+    },
+    "start/thalla": {
+      "attack": {
+        "n": 280,
+        "offered": 216,
+        "flips": 3,
+        "gain": 3
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 240,
+        "flips": 4,
+        "gain": 4
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 240,
+        "flips": 4,
+        "gain": 4
+      }
+    },
+    "mirror": {
+      "attack": {
+        "n": 840,
+        "offered": 676,
+        "flips": 10,
+        "gain": 10
+      },
+      "dodge": {
+        "n": 840,
+        "offered": 674,
+        "flips": 22,
+        "gain": 22
+      },
+      "pilot": {
+        "n": 840,
+        "offered": 706,
+        "flips": 16,
+        "gain": 16
+      }
+    },
+    "lomie": {
+      "attack": {
+        "n": 840,
+        "offered": 214,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 840,
+        "offered": 355,
+        "flips": 3,
+        "gain": 3
+      },
+      "pilot": {
+        "n": 840,
+        "offered": 444,
+        "flips": 2,
+        "gain": 2
+      }
+    },
+    "start/lomie": {
+      "attack": {
+        "n": 280,
+        "offered": 0,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 96,
+        "flips": 0,
+        "gain": 0
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 96,
+        "flips": 0,
+        "gain": 0
+      }
+    },
+    "axilin": {
+      "attack": {
+        "n": 840,
+        "offered": 808,
+        "flips": 5,
+        "gain": 5
+      },
+      "dodge": {
+        "n": 840,
+        "offered": 761,
+        "flips": 21,
+        "gain": 21
+      },
+      "pilot": {
+        "n": 840,
+        "offered": 838,
+        "flips": 11,
+        "gain": 11
+      }
+    },
+    "start/axilin": {
+      "attack": {
+        "n": 280,
+        "offered": 280,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 240,
+        "flips": 16,
+        "gain": 16
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 280,
+        "flips": 7,
+        "gain": 7
+      }
+    },
+    "kirt": {
+      "attack": {
+        "n": 840,
+        "offered": 696,
+        "flips": 5,
+        "gain": 5
+      },
+      "dodge": {
+        "n": 840,
+        "offered": 616,
+        "flips": 12,
+        "gain": 12
+      },
+      "pilot": {
+        "n": 840,
+        "offered": 727,
+        "flips": 7,
+        "gain": 7
+      }
+    },
+    "start/kirt": {
+      "attack": {
+        "n": 280,
+        "offered": 240,
+        "flips": 2,
+        "gain": 2
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 218,
+        "flips": 5,
+        "gain": 5
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 240,
+        "flips": 3,
+        "gain": 3
+      }
+    },
+    "morra": {
+      "attack": {
+        "n": 840,
+        "offered": 709,
+        "flips": 3,
+        "gain": 3
+      },
+      "dodge": {
+        "n": 840,
+        "offered": 752,
+        "flips": 2,
+        "gain": 2
+      },
+      "pilot": {
+        "n": 840,
+        "offered": 777,
+        "flips": 3,
+        "gain": 3
+      }
+    },
+    "start/morra": {
+      "attack": {
+        "n": 280,
+        "offered": 240,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 240,
+        "flips": 0,
+        "gain": 0
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 240,
+        "flips": 0,
+        "gain": 0
+      }
+    },
+    "dalamar": {
+      "attack": {
+        "n": 840,
+        "offered": 740,
+        "flips": 2,
+        "gain": 2
+      },
+      "dodge": {
+        "n": 840,
+        "offered": 698,
+        "flips": 11,
+        "gain": 11
+      },
+      "pilot": {
+        "n": 840,
+        "offered": 830,
+        "flips": 8,
+        "gain": 8
+      }
+    },
+    "start/dalamar": {
+      "attack": {
+        "n": 280,
+        "offered": 280,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 240,
+        "flips": 10,
+        "gain": 10
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 280,
+        "flips": 7,
+        "gain": 7
+      }
+    },
+    "corven": {
+      "attack": {
+        "n": 840,
+        "offered": 766,
+        "flips": 4,
+        "gain": 4
+      },
+      "dodge": {
+        "n": 840,
+        "offered": 621,
+        "flips": 4,
+        "gain": 4
+      },
+      "pilot": {
+        "n": 840,
+        "offered": 775,
+        "flips": 5,
+        "gain": 5
+      }
+    },
+    "start/corven": {
+      "attack": {
+        "n": 280,
+        "offered": 254,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 239,
+        "flips": 0,
+        "gain": 0
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 254,
+        "flips": 0,
+        "gain": 0
+      }
+    },
+    "mid": {
+      "attack": {
+        "n": 1960,
+        "offered": 1509,
+        "flips": 9,
+        "gain": 9
+      },
+      "dodge": {
+        "n": 1960,
+        "offered": 1500,
+        "flips": 16,
+        "gain": 16
+      },
+      "pilot": {
+        "n": 1960,
+        "offered": 1741,
+        "flips": 13,
+        "gain": 13
+      }
+    },
+    "mid/thalla": {
+      "attack": {
+        "n": 280,
+        "offered": 196,
+        "flips": 3,
+        "gain": 3
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 248,
+        "flips": 3,
+        "gain": 3
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 257,
+        "flips": 4,
+        "gain": 4
+      }
+    },
+    "mid/lomie": {
+      "attack": {
+        "n": 280,
+        "offered": 97,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 125,
+        "flips": 0,
+        "gain": 0
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 167,
+        "flips": 0,
+        "gain": 0
+      }
+    },
+    "mid/axilin": {
+      "attack": {
+        "n": 280,
+        "offered": 266,
+        "flips": 1,
+        "gain": 1
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 266,
+        "flips": 2,
+        "gain": 2
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 278,
+        "flips": 1,
+        "gain": 1
+      }
+    },
+    "mid/kirt": {
+      "attack": {
+        "n": 280,
+        "offered": 226,
+        "flips": 1,
+        "gain": 1
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 195,
+        "flips": 6,
+        "gain": 6
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 242,
+        "flips": 3,
+        "gain": 3
+      }
+    },
+    "mid/morra": {
+      "attack": {
+        "n": 280,
+        "offered": 237,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 256,
+        "flips": 2,
+        "gain": 2
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 267,
+        "flips": 1,
+        "gain": 1
+      }
+    },
+    "mid/dalamar": {
+      "attack": {
+        "n": 280,
+        "offered": 237,
+        "flips": 2,
+        "gain": 2
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 220,
+        "flips": 0,
+        "gain": 0
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 274,
+        "flips": 1,
+        "gain": 1
+      }
+    },
+    "mid/corven": {
+      "attack": {
+        "n": 280,
+        "offered": 250,
+        "flips": 2,
+        "gain": 2
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 190,
+        "flips": 3,
+        "gain": 3
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 256,
+        "flips": 3,
+        "gain": 3
+      }
+    },
+    "late": {
+      "attack": {
+        "n": 1960,
+        "offered": 1532,
+        "flips": 13,
+        "gain": 13
+      },
+      "dodge": {
+        "n": 1960,
+        "offered": 1542,
+        "flips": 10,
+        "gain": 10
+      },
+      "pilot": {
+        "n": 1960,
+        "offered": 1787,
+        "flips": 12,
+        "gain": 12
+      }
+    },
+    "late/thalla": {
+      "attack": {
+        "n": 280,
+        "offered": 206,
+        "flips": 2,
+        "gain": 2
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 264,
+        "flips": 1,
+        "gain": 1
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 270,
+        "flips": 2,
+        "gain": 2
+      }
+    },
+    "late/lomie": {
+      "attack": {
+        "n": 280,
+        "offered": 117,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 134,
+        "flips": 3,
+        "gain": 3
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 181,
+        "flips": 2,
+        "gain": 2
+      }
+    },
+    "late/axilin": {
+      "attack": {
+        "n": 280,
+        "offered": 262,
+        "flips": 4,
+        "gain": 4
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 255,
+        "flips": 3,
+        "gain": 3
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 280,
+        "flips": 3,
+        "gain": 3
+      }
+    },
+    "late/kirt": {
+      "attack": {
+        "n": 280,
+        "offered": 230,
+        "flips": 2,
+        "gain": 2
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 203,
+        "flips": 1,
+        "gain": 1
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 245,
+        "flips": 1,
+        "gain": 1
+      }
+    },
+    "late/morra": {
+      "attack": {
+        "n": 280,
+        "offered": 232,
+        "flips": 3,
+        "gain": 3
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 256,
+        "flips": 0,
+        "gain": 0
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 270,
+        "flips": 2,
+        "gain": 2
+      }
+    },
+    "late/dalamar": {
+      "attack": {
+        "n": 280,
+        "offered": 223,
+        "flips": 0,
+        "gain": 0
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 238,
+        "flips": 1,
+        "gain": 1
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 276,
+        "flips": 0,
+        "gain": 0
+      }
+    },
+    "late/corven": {
+      "attack": {
+        "n": 280,
+        "offered": 262,
+        "flips": 2,
+        "gain": 2
+      },
+      "dodge": {
+        "n": 280,
+        "offered": 192,
+        "flips": 1,
+        "gain": 1
+      },
+      "pilot": {
+        "n": 280,
+        "offered": 265,
+        "flips": 2,
+        "gain": 2
+      }
+    }
+  }
+}

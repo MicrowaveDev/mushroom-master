@@ -21,6 +21,6 @@ export const runRuntimeService = createRunRuntimeService({
     refreshShop: ({ playerId, runId }) => refreshRunShop(playerId, runId),
     buyItem: ({ playerId, runId, assetId, input }) => buyRunShopItem(playerId, runId, assetId, input),
     sellItem: ({ playerId, runId, item }) => sellRunItem(playerId, runId, item),
-    resolveRound: ({ playerId, runId }) => resolveRound(playerId, runId)
+    resolveRound: ({ playerId, runId, input }) => resolveRound(playerId, runId, input)
   }
 });

@@ -177,6 +177,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 - **6-J.** Dalamar's Ashen Veil passive reduces the enemy's defense by 1 after each successful hit, floored at 0.
 - **6-K.** Replay `action` events include artifact attribution for placed non-bag artifacts that contributed positive attack damage, stun chance, or target armor to that action. The attribution is explanatory replay metadata only: it does not change combat math, does not include bag artifacts or container items, and replay clients must continue to render older battle events where the attribution field is absent.
 - **6-L.** Lore-linked artifacts may emit replay-only `effectTags` when their existing stat contribution matters in the action. These tags drive momentary visual effects such as poison, frost, ash, ferment, flash, or biostasis, but they do not add hidden damage, turn skips, stat scaling, or persistent status unless a future requirement explicitly defines that mechanic.
+- **6-M.** With the optional solo reactions pilot enabled, players can opt into a round without Elo changes. At most one qualifying attack pauses event progression for three directional inputs in 1.8 seconds. Dodge returns to the first direction and subtracts one damage. Power continues around the pad and adds one. Only the server settles the round, including on timeout or reconnect. Wrong input or skipping leaves damage unchanged. Show the recorded change during playback without reopening input. Keep challenges and automatic rounds unchanged.
 
 ### Character Abilities
 
@@ -308,7 +309,7 @@ For both Corven effects compare double the current HP against max HP. Record eff
 
 ## 10. Rating
 
-- **10-A.** **Solo mode**: Elo updated per round. Each round is an independent rating event.
+- **10-A.** **Solo mode**: Elo updates independently for each automatic round. The optional [Req 6-M] reaction pilot preserves both Elo and the rated battle count.
 - **10-B.** **Challenge mode**: batch Elo update at run end using aggregate W/L record.
 - **10-C.** **Rating floor**: 100 (`RATING_FLOOR`). Rating never drops below this.
 - **10-D.** On abandon: solo = per-round changes already applied; challenge = batch Elo computed on current W/L record.

@@ -1,0 +1,177 @@
+/* The existing top HUD and bottom speed controls keep their tracks. During a
+   reaction the two actors and the pad share the centre of the arena. */
+.field-dialog.reaction-choice {
+  width: min(390px, var(--span));
+  margin: auto;
+}
+.field-dialog.reaction-choice > header h2::after { display: none; }
+.field-dialog.reaction-choice > div {
+  padding: 18px;
+  overflow: auto;
+  color: var(--cream);
+  font: 700 1rem/1.35 var(--woodland-copy);
+}
+.field-dialog.reaction-choice strong { display: block; color: var(--honey); margin: 20px 0 6px; }
+.field-dialog.reaction-choice p { margin: 0 0 16px; }
+.field-dialog.reaction-choice > div > div { display: flex; gap: 10px; }
+.field-dialog.reaction-choice > div button,
+.arena-full .arena-stage .reaction-wait button {
+  flex: 1;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  color: #ffedc8;
+  background: #185646;
+  border: 1px solid #9accad;
+  border-radius: 16px;
+  font: 800 1rem/1.25 var(--woodland-copy);
+}
+.field-dialog.reaction-choice > div button.primary {
+  background: linear-gradient(#ffe6a0, #ffba53);
+  border-color: #fff2bd;
+  color: #452710;
+  box-shadow: 0 3px #99521e;
+}
+.arena-full .arena-stage[data-live] {
+  position: relative;
+  --key: clamp(48px, 8dvh, 58px);
+  --floor: clamp(10px,4dvh,40px);
+  --accent: #ffdc8c;
+}
+.arena-full .arena-stage[data-live=dodge] { --accent: #95f7ee; }
+/* Overlay the action area without changing the original scene tracks or
+   the floor on which the two actors stand. */
+.arena-full .arena-stage[data-live] .arena-scene { pointer-events: none; }
+@media (max-width: 360px), (max-height: 610px) {
+  .arena-full .arena-stage[data-live] { --floor: 10px; }
+}
+.arena-full .arena-stage[data-live] .arena-lane > :not(.arena-actor),
+.arena-full .arena-stage[data-live] .arena-fx { display: none; }
+.arena-full .arena-stage[data-live] > button:disabled { opacity: .48; }
+.arena-full .arena-stage[data-live] .arena-sprite { background-position: var(--idle); }
+.arena-full .arena-stage[data-art=sheets][data-live=attack] [data-side=left] .arena-sprite,
+.arena-full .arena-stage[data-art=sheets][data-live=dodge] [data-side=right] .arena-sprite { background-position: var(--wind); }
+/* Override the compact journal's two-column, scrollable section rule. */
+.arena-full .journal-duel.arena-stage > :is(.reaction-pad,.reaction-wait) {
+  order: 0;
+  max-height: none;
+  overflow: visible;
+  grid-area: 2 / 1 / 3 / -1;
+  place-self: stretch;
+  position: absolute;
+  inset: 0 0 calc(var(--tile) + var(--floor) + 8px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto;
+  align-content: end;
+  justify-items: center;
+  pointer-events: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  color: var(--accent);
+  font: 900 1.125rem/1.2 var(--woodland-copy);
+  text-shadow: var(--outline);
+  background: linear-gradient(transparent, #07172899) bottom / 100% calc(3 * var(--key) + 48px) no-repeat;
+  border-radius: 18px;
+  user-select: none;
+  touch-action: none;
+}
+.arena-full .arena-stage .reaction-pad > :not(.reaction-keys) { grid-column: 2; }
+.arena-full .arena-stage .reaction-pad > strong { align-self: end; }
+.arena-full .arena-stage .reaction-wait > * { grid-column: 1 / -1; align-self: center; }
+.arena-full .arena-stage :is(.reaction-wait,.reaction-pad) button { pointer-events: auto; }
+.reaction-steps { display: flex; gap: 9px; margin-top: 3px; }
+.reaction-steps span {
+  position: relative;
+  width: 36px;
+  height: 32px;
+  border-radius: 11px;
+  background: #101629c9;
+  color: #fff4d5;
+  font: bold 25px/30px Arial,sans-serif;
+  text-align: center;
+}
+.reaction-steps span[aria-current] {
+  color: #14242d;
+  background: var(--accent);
+  text-shadow: none;
+  box-shadow: 0 0 9px var(--accent);
+}
+.reaction-steps .done { color: #a4ffbb; }
+.reaction-steps small { position: absolute; top: -3px; right: -3px; color: #a4ffbb; font: bold 16px/1 Arial,sans-serif; }
+.reaction-time { width: 156px; height: 5px; background: #101629; margin: 7px 0; border-radius: 5px; }
+.reaction-time i { display: block; height: 100%; background: var(--accent); transform-origin: left; border-radius: inherit; }
+.reaction-keys {
+  grid-area: 1 / 1 / 5 / 2;
+  display: grid;
+  grid-template-areas: '. up .' 'left . right' '. down .';
+  gap: 2px;
+}
+.arena-full .arena-stage .reaction-keys button {
+  margin: 0;
+  width: var(--key);
+  height: var(--key);
+  border-radius: 32%;
+  padding: 0;
+  background: linear-gradient(#354357,#172334);
+  border: 2px solid var(--accent);
+  box-shadow: inset 0 2px 3px #ffffff38,0 3px #081626;
+  color: var(--accent);
+  font: bold 34px/1 Arial,sans-serif;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.arena-full .arena-stage .reaction-keys button:active { background: var(--accent); color: #192139; }
+.arena-full .arena-stage .reaction-skip {
+  align-self: start;
+  margin: 0;
+  max-width: 100%;
+  padding: 6px 10px;
+  min-height: 48px;
+  min-width: 64px;
+  font: 800 .875rem/1.2 var(--woodland-copy);
+  background: #101629cf;
+  color: var(--cream);
+  border: 1px solid #fff3d561;
+  border-radius: 16px;
+}
+.arena-full .reaction-result {
+  grid-area: 2 / 1 / 3 / -1;
+  place-self: start center;
+  margin-top: 3px;
+  position: relative;
+  padding: 6px 14px;
+  color: #fff0b0;
+  background: #152038f2;
+  border-radius: 16px;
+  font: 900 1rem/1.1 var(--woodland-copy);
+  pointer-events: none;
+}
+.arena-full [data-reaction=dodge] .reaction-result { color: #a5fff4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .arena-stage[data-live] .reaction-pad {
+    animation: reaction-focus 150ms ease-out;
+  }
+  html:not(.reduced-motion) .arena-stage[data-live] .arena-actor::after,
+  html:not(.reduced-motion) .arena-stage[data-reaction] [data-side=left] .arena-actor::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    color: var(--accent,#ffeaaf);
+    box-shadow: 34px -19px, -39px -13px, 24px -37px, -22px 18px, 41px 14px, -16px -36px;
+    animation: reaction-spores 2s linear both;
+  }
+  html:not(.reduced-motion) .arena-stage[data-reaction] [data-side=left] .arena-actor::after { animation-duration: .5s; }
+  html:not(.reduced-motion) .arena-stage[data-reaction=dodge] .arena-lane[data-side=left] { animation: reaction-hop .45s ease-out; }
+  html:not(.reduced-motion) .arena-stage[data-reaction=attack] .arena-lane[data-side=left] .arena-actor { animation: reaction-lunge .4s ease-out; }
+}
+@keyframes reaction-focus { from { opacity: 0.6; } }
+@keyframes reaction-spores { from { opacity: 0; scale: .6; } 30% { opacity: 1; } to { opacity: 0; scale: 1.5; translate: 0 -18px; } }
+@keyframes reaction-hop { 34% { translate: -15px -15px; } }
+@keyframes reaction-lunge { 38% { translate: 28px -3px; } }
