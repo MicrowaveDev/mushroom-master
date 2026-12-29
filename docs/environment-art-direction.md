@@ -1,6 +1,6 @@
 # Фоны локаций Mycelium
 
-Для полноэкранных иллюстраций, включая ручные эскизы и перенос между форматами. Основа — [канон мира, §1 и §3](design-requirements.md), [IG-1–11](home-field-imagegen-requirements.md) и [разделение ролей](home-field-agent-flow.md). Для колизея открыть [карточку экстерьера](arena-exterior-art.md).
+Для полноэкранных иллюстраций, включая ручные эскизы и перенос между форматами. Основа — [канон мира, §1 и §3](design-requirements.md), [IG-1–11](home-field-imagegen-requirements.md) и [разделение ролей](home-field-agent-flow.md). Для поляны открыть [карточку G2](meadow-art-direction.md). Для колизея открыть [карточку экстерьера](arena-exterior-art.md).
 
 ## Перед промптом
 

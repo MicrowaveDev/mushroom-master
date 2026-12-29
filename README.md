@@ -4,6 +4,11 @@
 
 This repository now also contains the v1 Mushroom Battles web game with Telegram Mini App and Telegram Game integration described in `docs/telegram-mushroom-autobattler-plan.md`.
 
+Start with the [game documentation map](docs/README.md) and [game vision](docs/game-vision.md).
+For the first return home, read the [meadow release plan](docs/meadow-release-plan.md)
+and [G2 art direction](docs/meadow-art-direction.md). Check the [R0 transition](docs/meadow-release-plan.md#r0-transition)
+before changing requirements or tests. The [journey plan](docs/journey-deferred-plan.md) is deferred.
+
 Game implementation surfaces:
 
 - backend: `app/server/`
