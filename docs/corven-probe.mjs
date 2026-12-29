@@ -102,92 +102,98 @@ function snapshot(left, right, developed) {
   return { left: fighter(left, 1), right: fighter(right, 2) };
 }
 
-// Synthetic hook inputs for boundaries unreachable in a normal fight (e.g. healing).
-const check = experiment(1, 2);
-for (const [maxHealth, hp, bonus] of [[101, 51, 0], [101, 50, 1], [100, 50, 1], [100, 51, 0]]) {
-  const defender = { mushroomId: 'corven', state: { pendingArmorBonus: 0 }, maxHealth, currentHealth: hp };
-  const action = { attackDamage: 12 };
-  check.probe.prepareAction({ attacker: defender, defender, action });
-  assert.equal(action.attackDamage, 12 + bonus);
-  const applied = () => check.probe.afterDamageApplied({ defender, damage: { resolvedDamage: 1 } });
-  applied();
-  assert.equal(defender.state.pendingArmorBonus, bonus * 2);
-  defender.state.pendingArmorBonus = 0;
-  applied();
-  assert.equal(defender.state.pendingArmorBonus, 0);
-  defender.state.echo = false;
-  defender.currentHealth = 0;
-  check.probe.afterDamageApplied({ defender, damage: { resolvedDamage: 200 } });
-  assert.equal(defender.state.pendingArmorBonus, 0);
-}
-check.fight(snapshot('corven', 'corven', false), 'mirror');
-assert.deepEqual(check.shields.slice().sort(), ['left', 'right']);
-assert.ok(check.blocks.length === 2 && check.blocks.every(b => b.absorbed === 2));
-assert.equal(new Set(check.hits).size, 2);
+export { experiment, starter, ids };
 
-// The crossing attack is not boosted. A stunned defender retains Echo until
-// the next real hit. Compare the actual damage of that hit with armor disabled.
-const noShield = experiment(1, 0);
-const duel = snapshot('corven', 'thalla', true);
-let observed = false;
-for (let i = 0; i < 200 && !observed; i++) {
-  const seed = 'cor0/' + i;
-  const { events } = check.fight(duel, seed);
-  if (!check.blocks[0]?.skipped) continue;
-  const crossing = events.findIndex(e => e.type === 'action' && e.targetSide === 'left'
-    && low(e.state.left));
-  const next = events.findIndex((e, j) => j > crossing && e.type === 'action' && e.targetSide === 'left');
-  assert.ok(crossing > 0 && next > crossing);
-  assert.ok(events.slice(crossing + 1, next).some(e => e.type === 'skip' && e.actorSide === 'left'));
-  const bare = noShield.fight(duel, seed).events;
-  assert.equal(events[crossing].damage, bare[crossing].damage);
-  assert.equal(events[next].damage, bare[next].damage - 2);
-  observed = true;
-}
-assert.ok(observed);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) baseline();
 
-const variants = [[0, 0], [1, 2], [1, 1], [2, 2]];
-const runs = variants.map(([power, armor]) => experiment(power, armor));
-const count = 200;
-let skipped = 0;
-console.log('build,hero,opponent,n,wins,draws,steps,requiemFights,hits,echoFights,consumed,absorbed,afterSkip');
-for (const developed of [false, true]) {
-  const build = developed ? 'late' : 'start';
-  for (const left of ids) for (const right of ids) {
-    const input = snapshot(left, right, developed);
-    const seed = 'legacy/' + build + '/' + left + '/' + right;
-    const original = simulateBattle(input, seed);
-    for (const run of runs) assert.deepEqual(run.fight(input, seed), original);
+function baseline() {
+  // Synthetic hook inputs for boundaries unreachable in a normal fight (e.g. healing).
+  const check = experiment(1, 2);
+  for (const [maxHealth, hp, bonus] of [[101, 51, 0], [101, 50, 1], [100, 50, 1], [100, 51, 0]]) {
+    const defender = { mushroomId: 'corven', state: { pendingArmorBonus: 0 }, maxHealth, currentHealth: hp };
+    const action = { attackDamage: 12 };
+    check.probe.prepareAction({ attacker: defender, defender, action });
+    assert.equal(action.attackDamage, 12 + bonus);
+    const applied = () => check.probe.afterDamageApplied({ defender, damage: { resolvedDamage: 1 } });
+    applied();
+    assert.equal(defender.state.pendingArmorBonus, bonus * 2);
+    defender.state.pendingArmorBonus = 0;
+    applied();
+    assert.equal(defender.state.pendingArmorBonus, 0);
+    defender.state.echo = false;
+    defender.currentHealth = 0;
+    check.probe.afterDamageApplied({ defender, damage: { resolvedDamage: 200 } });
+    assert.equal(defender.state.pendingArmorBonus, 0);
   }
-  for (const [i, hero] of [...ids, ...variants.map(v => v.join('/'))].entries()) {
-    const run = runs[i - ids.length];
-    const id = run ? 'corven' : hero;
-    for (const opponent of ids) {
-      let wins = 0, draws = 0, steps = 0, requiem = 0, hits = 0, echo = 0, used = 0, absorbed = 0, skips = 0;
-      for (const side of ['left', 'right']) {
-        const input = side === 'left' ? snapshot(id, opponent, developed) : snapshot(opponent, id, developed);
-        for (let n = 0; n < count; n++) {
-          const result = (run?.fight ?? simulateBattle)(input, 'cor0/' + n);
-          wins += Number(result.winnerSide === side);
-          draws += Number(!result.winnerSide);
-          steps += result.finalStep;
-          if (!run) continue;
-          requiem += Number(run.hits.length > 0);
-          hits += run.hits.length;
-          echo += run.shields.length;
-          used += run.blocks.length;
-          for (const block of run.blocks) {
-            absorbed += block.absorbed;
-            if (block.skipped) {
-              assert.ok(block.absorbed > 0);
-              skips++;
+  check.fight(snapshot('corven', 'corven', false), 'mirror');
+  assert.deepEqual(check.shields.slice().sort(), ['left', 'right']);
+  assert.ok(check.blocks.length === 2 && check.blocks.every(b => b.absorbed === 2));
+  assert.equal(new Set(check.hits).size, 2);
+
+  // The crossing attack is not boosted. A stunned defender retains Echo until
+  // the next real hit. Compare the actual damage of that hit with armor disabled.
+  const noShield = experiment(1, 0);
+  const duel = snapshot('corven', 'thalla', true);
+  let observed = false;
+  for (let i = 0; i < 200 && !observed; i++) {
+    const seed = 'cor0/' + i;
+    const { events } = check.fight(duel, seed);
+    if (!check.blocks[0]?.skipped) continue;
+    const crossing = events.findIndex(e => e.type === 'action' && e.targetSide === 'left'
+      && low(e.state.left));
+    const next = events.findIndex((e, j) => j > crossing && e.type === 'action' && e.targetSide === 'left');
+    assert.ok(crossing > 0 && next > crossing);
+    assert.ok(events.slice(crossing + 1, next).some(e => e.type === 'skip' && e.actorSide === 'left'));
+    const bare = noShield.fight(duel, seed).events;
+    assert.equal(events[crossing].damage, bare[crossing].damage);
+    assert.equal(events[next].damage, bare[next].damage - 2);
+    observed = true;
+  }
+  assert.ok(observed);
+
+  const variants = [[0, 0], [1, 2], [1, 1], [2, 2]];
+  const runs = variants.map(([power, armor]) => experiment(power, armor));
+  const count = 200;
+  let skipped = 0;
+  console.log('build,hero,opponent,n,wins,draws,steps,requiemFights,hits,echoFights,consumed,absorbed,afterSkip');
+  for (const developed of [false, true]) {
+    const build = developed ? 'late' : 'start';
+    for (const left of ids) for (const right of ids) {
+      const input = snapshot(left, right, developed);
+      const seed = 'legacy/' + build + '/' + left + '/' + right;
+      const original = simulateBattle(input, seed);
+      for (const run of runs) assert.deepEqual(run.fight(input, seed), original);
+    }
+    for (const [i, hero] of [...ids, ...variants.map(v => v.join('/'))].entries()) {
+      const run = runs[i - ids.length];
+      const id = run ? 'corven' : hero;
+      for (const opponent of ids) {
+        let wins = 0, draws = 0, steps = 0, requiem = 0, hits = 0, echo = 0, used = 0, absorbed = 0, skips = 0;
+        for (const side of ['left', 'right']) {
+          const input = side === 'left' ? snapshot(id, opponent, developed) : snapshot(opponent, id, developed);
+          for (let n = 0; n < count; n++) {
+            const result = (run?.fight ?? simulateBattle)(input, 'cor0/' + n);
+            wins += Number(result.winnerSide === side);
+            draws += Number(!result.winnerSide);
+            steps += result.finalStep;
+            if (!run) continue;
+            requiem += Number(run.hits.length > 0);
+            hits += run.hits.length;
+            echo += run.shields.length;
+            used += run.blocks.length;
+            for (const block of run.blocks) {
+              absorbed += block.absorbed;
+              if (block.skipped) {
+                assert.ok(block.absorbed > 0);
+                skips++;
+              }
             }
           }
         }
+        skipped += skips;
+        console.log([build, hero, opponent, count * 2, wins, draws, steps, requiem, hits, echo, used, absorbed, skips].join(','));
       }
-      skipped += skips;
-      console.log([build, hero, opponent, count * 2, wins, draws, steps, requiem, hits, echo, used, absorbed, skips].join(','));
     }
   }
+  assert.ok(skipped > 0);
 }
-assert.ok(skipped > 0);
