@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T20:17:41.183Z",
+  "generatedAt": "2026-12-29T01:46:40.751Z",
   "status": "approved-production-baseline",
   "policy": {
     "runtimeUsesApprovedOnly": true,
     "temporaryCandidatesLocation": ".agent/artifact-image-workspace/",
     "productionImageLocation": "web/public/artifacts/"
   },
-  "artifactCount": 131,
-  "metadataHash": "889af9388b0d8615af34e704ca0d9e5dcf9f4882a8b7151280f950e01a63d055",
+  "artifactCount": 136,
+  "metadataHash": "86b391fc7a52e3496aed8fa1a509f29615e4b81841f18b3ac7c4b4b2550c2c6f",
   "artifacts": [
     {
       "id": "spore_needle",
@@ -9700,6 +9700,344 @@
       "candidates": []
     },
     {
+      "id": "corven_mended_leaf",
+      "status": "approved",
+      "outputPath": "web/public/artifacts/corven_mended_leaf.png",
+      "png": {
+        "width": 160,
+        "height": 160,
+        "size": 31564,
+        "sha256": "103c46af4d2848fd2a19e220e41c0bf17311afbc1a89aaf76294e89ad5430bc4"
+      },
+      "artifact": {
+        "id": "corven_mended_leaf",
+        "name": {
+          "ru": "Лист Корвен",
+          "en": "Corven’s Mended Leaf"
+        },
+        "description": {
+          "ru": "Два медных стежка держат надорванный лист на правом краю плаща.",
+          "en": "Two copper stitches hold a torn leaf together on the right hem of the cloak."
+        },
+        "family": "armor",
+        "price": 2,
+        "width": 1,
+        "height": 1,
+        "shape": null,
+        "bonus": {
+          "armor": 3,
+          "damage": 2
+        },
+        "starterOnly": false,
+        "fusionOnly": false,
+        "characterItem": {
+          "mushroomId": "corven",
+          "requiredLevel": 5
+        },
+        "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/corven_mended_leaf.source.png",
+        "rawSha256": "bf8b0d9f0c5564e5872cdd6b490095df512060013b2b9d4a1090ee5b0f458060",
+        "fit": true
+      },
+      "visualClassification": {
+        "role": {
+          "id": "armor",
+          "label": "Armor",
+          "hue": "moss-green",
+          "color": "#6f9b4f"
+        },
+        "shine": {
+          "id": "signature",
+          "label": "Signature",
+          "rank": 4,
+          "cssClass": "artifact-shine--signature"
+        },
+        "primaryStatKey": "armor",
+        "secondaryStats": [
+          "damage"
+        ],
+        "tradeoffs": [],
+        "owner": "corven",
+        "footprintType": "single",
+        "cssClasses": [
+          "artifact-role--armor",
+          "artifact-shine--signature"
+        ],
+        "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
+      },
+      "prompt": "Use the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Corven’s Mended Leaf / Лист Корвен (corven_mended_leaf)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: corven — Two copper stitches hold a torn leaf together on the right hem of the cloak.\nPurpose: A travelling cloak repair for early defense.\nVisual target: One dry violet leaf with a chipped edge, two copper stitches across the tear and a branching midrib.\nFootprint: 1x1\nShape rule: 1x1: one centered compact object filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: readable fantasy inventory object for tiny UI cells. Use broad cel shading to separate overlapping parts. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and restrained pale highlights. Show how the material works through the silhouette, such as a taut loop or a bending layer. Follow the growth of bark with flowing curves. Keep any chip or exposed cut local to the edge. Avoid low-poly facets on organic forms. Avoid molded plastic gloss and fine surface noise. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad layered forms with contours following the material.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nFunctional check: show how parts connect. For vessels, trace fluid through an open inlet into the receiver. For fasteners, show both anchors and the catch at thumbnail size. Show which lip overlaps, how it releases and which edges would separate. Reject impossible contact and occlusion. Preserve the defining gap or material cue at 32×32 px before padding in a 32 px box for the whole item.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay transparent when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\nThe two supplied images are style controls only for clean contour and cel-shading. Draw only the new subject. Square. Broad shield-shaped dry violet leaf, olive curled edge, two distinct chunky copper repair stitches bridging one split on the right, no other leaves.",
+      "validation": {
+        "status": "passed",
+        "checkedAt": "2026-12-29T01:46:40.751Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw corven_mended_leaf"
+      },
+      "review": {
+        "reviewer": "Project owner",
+        "decidedAt": "2026-12-29",
+        "decision": "approved",
+        "note": "Owner approved this Corven item in comparison-labeled.png after independent review (COR-3C).",
+        "sha256": "103c46af4d2848fd2a19e220e41c0bf17311afbc1a89aaf76294e89ad5430bc4"
+      },
+      "candidates": []
+    },
+    {
+      "id": "corven_wing_mask",
+      "status": "approved",
+      "outputPath": "web/public/artifacts/corven_wing_mask.png",
+      "png": {
+        "width": 320,
+        "height": 160,
+        "size": 55525,
+        "sha256": "e6096b29add4f26f58fd84c55c148cd58a96597658beec23af9019918b8aa67a"
+      },
+      "artifact": {
+        "id": "corven_wing_mask",
+        "name": {
+          "ru": "Маска Корвен",
+          "en": "Corven’s Wing Mask"
+        },
+        "description": {
+          "ru": "От переносицы к вискам расходятся тонкие жилки медных крыльев.",
+          "en": "Fine copper veins fan out from the bridge of the nose to the temples."
+        },
+        "family": "damage",
+        "price": 2,
+        "width": 2,
+        "height": 1,
+        "shape": null,
+        "bonus": {
+          "damage": 4,
+          "speed": 1
+        },
+        "starterOnly": false,
+        "fusionOnly": false,
+        "characterItem": {
+          "mushroomId": "corven",
+          "requiredLevel": 8
+        },
+        "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/corven_wing_mask.source.png",
+        "rawSha256": "e07faaf7ee6838bea500abe9a3ff72c7ba17ee27e3cf92453088c65e27d5a789",
+        "fit": true
+      },
+      "visualClassification": {
+        "role": {
+          "id": "damage",
+          "label": "Damage",
+          "hue": "amber-red",
+          "color": "#d9612b"
+        },
+        "shine": {
+          "id": "signature",
+          "label": "Signature",
+          "rank": 4,
+          "cssClass": "artifact-shine--signature"
+        },
+        "primaryStatKey": "damage",
+        "secondaryStats": [
+          "speed"
+        ],
+        "tradeoffs": [],
+        "owner": "corven",
+        "footprintType": "wide",
+        "cssClasses": [
+          "artifact-role--damage",
+          "artifact-shine--signature"
+        ],
+        "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
+      },
+      "prompt": "Use the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Corven’s Wing Mask / Маска Корвен (corven_wing_mask)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: corven — Fine copper veins fan out from the bridge of the nose to the temples.\nPurpose: Corven’s open mask for a quicker attack.\nVisual target: Wide open copper insect-wing mask, two swept arcs joined at the nose, empty eye openings and forked lower tips with hanging drops.\nFootprint: 2x1\nShape rule: 2x1 horizontal: strictly left-to-right object, filling 82-94% of the canvas width; every cell contains a connected part of the same object; no tall central blob, no strong diagonal\n\nStyle: readable fantasy inventory object for tiny UI cells. Use broad cel shading to separate overlapping parts. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and restrained pale highlights. Show how the material works through the silhouette, such as a taut loop or a bending layer. Follow the growth of bark with flowing curves. Keep any chip or exposed cut local to the edge. Avoid low-poly facets on organic forms. Avoid molded plastic gloss and fine surface noise. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nFunctional check: show how parts connect. For vessels, trace fluid through an open inlet into the receiver. For fasteners, show both anchors and the catch at thumbnail size. Show which lip overlaps, how it releases and which edges would separate. Reject impossible contact and occlusion. Preserve the defining gap or material cue at 32×16 px before padding in a 32 px box for the whole item.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay transparent when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\nThe two supplied images are style controls only for clean contour and cel-shading. Draw only the new subject. Wide 2:1 canvas. Symmetrical masquerade eye mask in warm red copper with dark violet wing veins. Two fully transparent eye holes, no face. Solid thick connected wings.",
+      "validation": {
+        "status": "passed",
+        "checkedAt": "2026-12-29T01:46:40.751Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw corven_wing_mask"
+      },
+      "review": {
+        "reviewer": "Project owner",
+        "decidedAt": "2026-12-29",
+        "decision": "approved",
+        "note": "Owner approved this Corven item in comparison-labeled.png after independent review (COR-3C).",
+        "sha256": "e6096b29add4f26f58fd84c55c148cd58a96597658beec23af9019918b8aa67a"
+      },
+      "candidates": []
+    },
+    {
+      "id": "corven_echo_of_ash",
+      "status": "approved",
+      "outputPath": "web/public/artifacts/corven_echo_of_ash.png",
+      "png": {
+        "width": 160,
+        "height": 320,
+        "size": 61112,
+        "sha256": "f5635e8a733f3cb49f42ce8193c773a685097bb69544f502efcc0da7880ca63b"
+      },
+      "artifact": {
+        "id": "corven_echo_of_ash",
+        "name": {
+          "ru": "Эхо Пепла Корвен",
+          "en": "Corven’s Echo of Ash"
+        },
+        "description": {
+          "ru": "В дымчатом стекле фонаря на миг проступают ветви исчезнувшей рощи.",
+          "en": "For a moment, the branches of a vanished grove appear in the smoky glass."
+        },
+        "family": "armor",
+        "price": 2,
+        "width": 1,
+        "height": 2,
+        "shape": null,
+        "bonus": {
+          "armor": 5,
+          "damage": 2,
+          "speed": -1
+        },
+        "starterOnly": false,
+        "fusionOnly": false,
+        "characterItem": {
+          "mushroomId": "corven",
+          "requiredLevel": 12
+        },
+        "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/corven_echo_of_ash.source.png",
+        "rawSha256": "6eee3bd4e4745fa47e5eacc55bd563bc5c8ab8f4884c53f896071b5f6e3b7ea4",
+        "fit": true
+      },
+      "visualClassification": {
+        "role": {
+          "id": "armor",
+          "label": "Armor",
+          "hue": "moss-green",
+          "color": "#6f9b4f"
+        },
+        "shine": {
+          "id": "signature",
+          "label": "Signature",
+          "rank": 4,
+          "cssClass": "artifact-shine--signature"
+        },
+        "primaryStatKey": "armor",
+        "secondaryStats": [
+          "damage"
+        ],
+        "tradeoffs": [
+          "speed"
+        ],
+        "owner": "corven",
+        "footprintType": "tall",
+        "cssClasses": [
+          "artifact-role--armor",
+          "artifact-shine--signature"
+        ],
+        "prompt": "armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
+      },
+      "prompt": "Use the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Corven’s Echo of Ash / Эхо Пепла Корвен (corven_echo_of_ash)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: corven — For a moment, the branches of a vanished grove appear in the smoky glass.\nPurpose: The reliquary preserves a memory of the grove and anchors defense.\nVisual target: Tall seed-shaped lantern with a copper loop and a dim smoky lilac core enclosed by curved ribs.\nFootprint: 1x2\nShape rule: 1x2 vertical: strictly top-to-bottom object, filling 82-94% of the canvas height and 70-88% of the canvas width; every cell contains a visible continuation of the same object\n\nStyle: readable fantasy inventory object for tiny UI cells. Use broad cel shading to separate overlapping parts. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and restrained pale highlights. Show how the material works through the silhouette, such as a taut loop or a bending layer. Follow the growth of bark with flowing curves. Keep any chip or exposed cut local to the edge. Avoid low-poly facets on organic forms. Avoid molded plastic gloss and fine surface noise. Family visual language: moss green, bark green, muted stone, cream, rounded protective mass, broad layered forms with contours following the material.\n\nVisual classification: armor class color: moss green, olive, bark brown, muted stone, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nFunctional check: show how parts connect. For vessels, trace fluid through an open inlet into the receiver. For fasteners, show both anchors and the catch at thumbnail size. Show which lip overlaps, how it releases and which edges would separate. Reject impossible contact and occlusion. Preserve the defining gap or material cue at 16×32 px before padding in a 32 px box for the whole item.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay transparent when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\nThe two supplied images are style controls only for clean contour and cel-shading. Draw only the new subject. Vertical 1:2 canvas. One plump teardrop lantern inside chunky olive green protective seed husk ribs, copper hanging loop, dim lavender glass. Aspect of subject width:height 1:2.",
+      "validation": {
+        "status": "passed",
+        "checkedAt": "2026-12-29T01:46:40.751Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw corven_echo_of_ash"
+      },
+      "review": {
+        "reviewer": "Project owner",
+        "decidedAt": "2026-12-29",
+        "decision": "approved",
+        "note": "Owner approved this Corven item in comparison-labeled.png after independent review (COR-3C).",
+        "sha256": "f5635e8a733f3cb49f42ce8193c773a685097bb69544f502efcc0da7880ca63b"
+      },
+      "candidates": []
+    },
+    {
+      "id": "corven_black_requiem",
+      "status": "approved",
+      "outputPath": "web/public/artifacts/corven_black_requiem.png",
+      "png": {
+        "width": 320,
+        "height": 320,
+        "size": 113019,
+        "sha256": "0331ab99015f6100ae58535d8edb8444015a05e03446aa51d42a3f05248fac34"
+      },
+      "artifact": {
+        "id": "corven_black_requiem",
+        "name": {
+          "ru": "Чёрный Реквием Корвен",
+          "en": "Corven’s Black Requiem"
+        },
+        "description": {
+          "ru": "Из складок чёрной лисички вместе с низкой нотой вырываются серо-лиловые споры.",
+          "en": "A low note carries grey-lilac spores from the folds of the black chanterelle."
+        },
+        "family": "damage",
+        "price": 3,
+        "width": 2,
+        "height": 2,
+        "shape": null,
+        "bonus": {
+          "damage": 8,
+          "armor": 2,
+          "speed": -2
+        },
+        "starterOnly": false,
+        "fusionOnly": false,
+        "characterItem": {
+          "mushroomId": "corven",
+          "requiredLevel": 16
+        },
+        "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/corven_black_requiem.source.png",
+        "rawSha256": "6d3cc6d0d3d79f801585872c90600356bfb6bab773bc0b963d5816d5dc8723b4",
+        "fit": true
+      },
+      "visualClassification": {
+        "role": {
+          "id": "damage",
+          "label": "Damage",
+          "hue": "amber-red",
+          "color": "#d9612b"
+        },
+        "shine": {
+          "id": "signature",
+          "label": "Signature",
+          "rank": 4,
+          "cssClass": "artifact-shine--signature"
+        },
+        "primaryStatKey": "damage",
+        "secondaryStats": [
+          "armor"
+        ],
+        "tradeoffs": [
+          "speed"
+        ],
+        "owner": "corven",
+        "footprintType": "block",
+        "cssClasses": [
+          "artifact-role--damage",
+          "artifact-shine--signature"
+        ],
+        "prompt": "damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
+      },
+      "prompt": "Use the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Corven’s Black Requiem / Чёрный Реквием Корвен (corven_black_requiem)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: corven — A low note carries grey-lilac spores from the folds of the black chanterelle.\nPurpose: The chanterelle horn carries the final melody and favors damage.\nVisual target: Short curved black chanterelle horn, narrow mouthpiece at lower left and broad fluted bell at upper right with a thin grey-lilac spore drift.\nFootprint: 2x2\nShape rule: 2x2 block: one centered blocky object filling all quadrants evenly, with meaningful content in every occupied cell\n\nStyle: readable fantasy inventory object for tiny UI cells. Use broad cel shading to separate overlapping parts. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and restrained pale highlights. Show how the material works through the silhouette, such as a taut loop or a bending layer. Follow the growth of bark with flowing curves. Keep any chip or exposed cut local to the edge. Avoid low-poly facets on organic forms. Avoid molded plastic gloss and fine surface noise. Family visual language: amber, orange, red, burnt sienna, dark contour, compact cap/head/guard mass, simple sharp silhouette.\n\nVisual classification: damage class color: saturated amber, red-orange, burnt sienna, warm cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nFunctional check: show how parts connect. For vessels, trace fluid through an open inlet into the receiver. For fasteners, show both anchors and the catch at thumbnail size. Show which lip overlaps, how it releases and which edges would separate. Reject impossible contact and occlusion. Preserve the defining gap or material cue at 32×32 px before padding in a 32 px box for the whole item.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay transparent when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\nThe two supplied images are style controls only for clean contour and cel-shading. Draw only the new subject. Square. A musical wind instrument, chunky hooked curved trumpet with dark aubergine flutes, warm orange copper rippled edge, smoky lavender breath wholly inside the bell, no stray pixels. Keep broad bell across upper half, curling body sweeping across lower half.",
+      "validation": {
+        "status": "passed",
+        "checkedAt": "2026-12-29T01:46:40.751Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw corven_black_requiem"
+      },
+      "review": {
+        "reviewer": "Project owner",
+        "decidedAt": "2026-12-29",
+        "decision": "approved",
+        "note": "Owner approved this Corven item in comparison-labeled.png after independent review (COR-3C).",
+        "sha256": "0331ab99015f6100ae58535d8edb8444015a05e03446aa51d42a3f05248fac34"
+      },
+      "candidates": []
+    },
+    {
       "id": "spore_lash",
       "status": "approved",
       "outputPath": "web/public/artifacts/spore_lash.png",
@@ -10188,6 +10526,83 @@
         "decision": "approved",
         "note": "Тёмный неровный осколок с двумя пересекающимися светлыми трещинами. Прежняя ассоциация с янтарным жетоном исчезла.",
         "sha256": "e11f450fcb90cf829d96feb80eccdb332220138385295948801af89f9b5bb770"
+      },
+      "candidates": []
+    },
+    {
+      "id": "corven_last_note",
+      "status": "approved",
+      "outputPath": "web/public/artifacts/corven_last_note.png",
+      "png": {
+        "width": 160,
+        "height": 160,
+        "size": 22305,
+        "sha256": "0320677bda6cd4ebd0b8cef02b8d2cf0b3a7205876b9526b2b40263f4857ad60"
+      },
+      "artifact": {
+        "id": "corven_last_note",
+        "name": {
+          "ru": "Последняя нота",
+          "en": "Last Note"
+        },
+        "description": {
+          "ru": "Между зубцами камертона дрожит спора. Корвен слушает, пока та не замрёт.",
+          "en": "A spore trembles between the tines of the tuning fork. Corven listens until it falls still."
+        },
+        "family": "stun",
+        "price": 1,
+        "width": 1,
+        "height": 1,
+        "shape": null,
+        "bonus": {
+          "stunChance": 8
+        },
+        "starterOnly": true,
+        "fusionOnly": false,
+        "characterItem": null,
+        "slotCount": null
+      },
+      "source": {
+        "raw": ".agent/artifact-image-workspace/raw/corven_last_note.source.png",
+        "rawSha256": "ebc63c3a01475fd3dc4664a4fa4c79472110e3868fd743c1549bc0322162cf50",
+        "fit": true
+      },
+      "visualClassification": {
+        "role": {
+          "id": "stun",
+          "label": "Stun",
+          "hue": "gold-yellow",
+          "color": "#d5b735"
+        },
+        "shine": {
+          "id": "signature",
+          "label": "Signature",
+          "rank": 4,
+          "cssClass": "artifact-shine--signature"
+        },
+        "primaryStatKey": "stunChance",
+        "secondaryStats": [],
+        "tradeoffs": [],
+        "owner": null,
+        "footprintType": "single",
+        "cssClasses": [
+          "artifact-role--stun",
+          "artifact-shine--signature"
+        ],
+        "prompt": "stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette."
+      },
+      "prompt": "Use the imagegen skill to create a production game artifact bitmap.\nUse docs/artifact-image-style-prompt.md for style and web/public/artifacts/spore_needle.png for contour and readability. Follow docs/design-requirements.md and docs/artifact-image-reference.md for lore and identity. Generate a candidate with transparent_background: true.\n\nAsset: Last Note / Последняя нота (corven_last_note)\nWorld: Mycelium, a living fungal civilization around YGG-MYCEL. Show function through organic materials, growth, decay and reuse.\nLore: corven — A spore trembles between the tines of the tuning fork. Corven listens until it falls still.\nPurpose: Corven’s tuning fork sets the pitch before the first note.\nVisual target: Short twisted copper tuning fork with one violet spore between the tines.\nFootprint: 1x1\nShape rule: 1x1: one centered compact object filling about 72-88% of the cell on both axes; visible silhouette should cover at least 28% of the canvas; no skinny diagonal line or tiny centered prop\n\nStyle: readable fantasy inventory object for tiny UI cells. Use broad cel shading to separate overlapping parts. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and restrained pale highlights. Show how the material works through the silhouette, such as a taut loop or a bending layer. Follow the growth of bark with flowing curves. Keep any chip or exposed cut local to the edge. Avoid low-poly facets on organic forms. Avoid molded plastic gloss and fine surface noise. Family visual language: yellow-green, pale gold, electric olive, smoky cream, contained glow marks, simple spore beads.\n\nVisual classification: stun class color: pale gold, yellow-green, electric olive, smoky cream highlight. signature shine: distinctive hero-item highlight, saturated accent, one emblem-like glow contained inside the silhouette. The class color must be obvious at a glance, while the shine tier communicates coolness/specialness. Keep shine inside the object silhouette; do not use loose particles or a baked cast shadow.\n\nComposition: one complete connected placement image across the whole footprint, rendered once above the inventory grid cells like Backpack Battles. Multi-cell artifacts must fill 82-94% of the main axis and each occupied cell must contain a meaningful continuation of the same object. For 1x1 artifacts, fill 72-88% of both axes and keep visible silhouette coverage above 28% of the canvas. Do not draw separate repeated icons per cell, do not leave a mostly empty cell, and do not make skinny diagonal-stick props floating in empty space.\n\nFunctional check: show how parts connect. For vessels, trace fluid through an open inlet into the receiver. For fasteners, show both anchors and the catch at thumbnail size. Show which lip overlaps, how it releases and which edges would separate. Reject impossible contact and occlusion. Preserve the defining gap or material cue at 32×32 px before padding in a 32 px box for the whole item.\n\nSmall icon requirement: recognizable at 32/38/48/64px in the shop, backpack, arena and battle chronicle on light and dark backgrounds. Clear outside contour first, internal decoration second. No generic RPG item icon style, no glossy loot-icon rendering, no shiny gold bevels, no photorealism, no airbrushed material, no realistic bark/soil/stone/leather texture, no grit, no scratchy edge noise, no dense bubbles, no fine cracks or fibers, no noisy halo, no construction lines, no paper texture.\n\nBackground: native alpha, RGBA PNG with fully transparent margins and open gaps. Keep the entire outline clear of every edge. No matte, checkerboard, shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, watermark or outer glow.\n\nFor irregular bag masks, the shape mask is a placement rule, not a clipping stencil. Keep the object visually continuous and organic; do not carve rectangular transparent holes into the art. Empty mask cells may stay transparent when the generated silhouette naturally leaves them empty, but small curved overhang is preferred over broken cutouts.\nThe two supplied images are style controls only for clean contour and cel-shading. Draw only the new subject. Square. Thick chunky U-shaped tuning fork tilted 30 degrees to the right, short twisted copper stem ending in a broad pommel, bright yellow brass tines flanking a single large violet spore. Clear air gaps.",
+      "validation": {
+        "status": "passed",
+        "checkedAt": "2026-12-29T01:46:40.751Z",
+        "command": "npm run game:artifacts:validate -- --no-fresh-from-imagegen-raw corven_last_note"
+      },
+      "review": {
+        "reviewer": "Project owner",
+        "decidedAt": "2026-12-29",
+        "decision": "approved",
+        "note": "Owner approved this Corven item in comparison-labeled.png after independent review (COR-3C).",
+        "sha256": "0320677bda6cd4ebd0b8cef02b8d2cf0b3a7205876b9526b2b40263f4857ad60"
       },
       "candidates": []
     },

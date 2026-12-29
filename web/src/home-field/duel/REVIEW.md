@@ -33,3 +33,7 @@
 ```sh
 node_modules/.bin/playwright test --config tests/game/playwright.config.js home-field-arena home-field-roster round-result character-motion --grep 'Motion review|FIN:|ARENA-4|default arena pairs|inspect round'
 ```
+
+## COR-2B · Корвен
+
+Владелец принял [семь PNG варианта В](../../../../docs/corven-plan.md). В архиве `corven-graphic-6ac74d02/Corven` лежат оригиналы поставки. Соседние каталоги field, duel и finals содержат запросы и проверки. В галерее и игре используются одни финалы. Обе стороны нарисованы отдельно. В десяти боевых позах и шести финалах опора на y=123 при α≥127. На 76–80 px часть жилок сливается. Проверки шести героев выше относятся к RELEASE-2A. Все 49 пар, смещение ног на поляне и показ наград требуют сборки с обновлённым каталогом.

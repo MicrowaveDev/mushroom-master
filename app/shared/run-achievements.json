@@ -337,6 +337,54 @@
         },
         "criteria": { "minWins": 7, "maxLosses": 2, "minSeasonLevel": "gold", "minSeasonPoints": 70 }
       }
+    ],
+    "corven": [
+      {
+        "id": "corven_first_breath",
+        "name": {
+          "ru": "Первый вдох",
+          "en": "First Breath"
+        },
+        "lore": {
+          "ru": "Корвен вдохнула сумеречный воздух. Над раструбом дрогнули три споры.",
+          "en": "Corven drew in the twilight air. Three spores stirred above the bell."
+        },
+        "criteria": {
+          "minRounds": 3
+        }
+      },
+      {
+        "id": "corven_grove_echo",
+        "name": {
+          "ru": "Отзвук рощи",
+          "en": "Grove Echo"
+        },
+        "lore": {
+          "ru": "Рог уже умолк, а в старых кольцах дерева ещё звучал ответ.",
+          "en": "The horn fell silent, but the old growth rings still hummed in reply."
+        },
+        "criteria": {
+          "minWins": 4,
+          "minSeasonPoints": 25
+        }
+      },
+      {
+        "id": "corven_new_shoot",
+        "name": {
+          "ru": "Новый росток",
+          "en": "New Shoot"
+        },
+        "lore": {
+          "ru": "На месте старого пня к рассвету раскрылись два листка. Корвен уже была в пути.",
+          "en": "By dawn two leaves had unfurled where the old stump stood. Corven was already on her way."
+        },
+        "criteria": {
+          "minWins": 7,
+          "maxLosses": 2,
+          "minSeasonLevel": "gold",
+          "minSeasonPoints": 70
+        }
+      }
     ]
   }
 }

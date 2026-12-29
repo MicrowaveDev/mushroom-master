@@ -105,7 +105,9 @@
     padding-block: 8px;
     gap: 6px;
   }
+  .squad-lead:has(+ .squad-seven) dl { margin-top: 6px; }
+  .squad-lead:has(+ .squad-seven) dl div { padding-block: 3px; }
   .squad-lead:has(+ .squad-seven) .forest-portrait {
-    max-height: 35dvh;
+    max-height: 32dvh;
   }
 }

@@ -381,7 +381,7 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
   await expect(page.getByTestId('field-wallet')).toBeVisible();
   await saveShot(page, '02-home.png');
   await page.getByTestId('field-squad').click();
-  await expect(page.locator('.squad-row button')).toHaveCount(6);
+  await expect(page.locator('.squad-row button')).toHaveCount(7);
   await expect(page.locator('.squad-summary')).toBeVisible();
   await saveShot(page, '02-home-stats-popover.png');
 
@@ -443,7 +443,7 @@ test('[Req 2-A, 4-D, 13-A] capture key v1 screens (dual viewport)', async ({ pag
     await expect(page.locator('.skin-tile[aria-current=true]')).toHaveCount(1);
     await saveShot(page, `02b-home-skin-picker${suffix}.png`);
     await page.goto(`${baseURL}/characters`);
-    await expect(page.locator('.squad-row button')).toHaveCount(6);
+    await expect(page.locator('.squad-row button')).toHaveCount(7);
     await expect(page.getByTestId('squad-confirm')).toBeVisible();
     await saveShot(page, `03-characters${suffix}.png`);
   }

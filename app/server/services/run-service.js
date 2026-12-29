@@ -70,6 +70,17 @@ const rightSnapshotGuardAnchor = 'core-run-service-port';
 const runServicePort = createMushroomRunServicePort({
   query,
   withTransaction,
+  ghostRoster: {
+    async save(client, runId, ids) {
+      await client.query('UPDATE game_runs SET ghost_roster_json = $2 WHERE id = $1', [runId, JSON.stringify(ids)]);
+    },
+    read(run) {
+      // Runs predating the snapshot column used this exact input to ghost-order.
+      return run.ghost_roster_json == null
+        ? ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar']
+        : JSON.parse(run.ghost_roster_json);
+    }
+  },
   challengeWinnerBonus: CHALLENGE_WINNER_BONUS,
   async readSeasonDeltas(playerId, seasonId, through) {
     const { rows } = await query(

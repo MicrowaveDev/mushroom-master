@@ -162,6 +162,10 @@ web/public/artifacts/{artifact_id}.png
 | `morga_bellstrike_calyx` | Morra mastery, `2x2`, level 16. | Opening-bell damage relic distinct from the normal control spore. | Large orange bell-flower calyx with white flash clapper and red damage petals, filling all quadrants. |
 | `dalamar_throne_splinter` | Dalamar mastery, `1x2`, level 12. | Obsidian-throne armor shard for slow control builds. | Tall black obsidian splinter with white mold crown and ash-gray side plates, heavy vertical silhouette. |
 | `dalamar_dead_gate_seal` | Dalamar mastery, `2x2`, level 16. | Dead City gate seal as a late control commitment. | Square bone-gray gate seal crumbling into ash, black keyhole center, white mold rim, one heavy block. |
+| `corven_mended_leaf` | Corven mastery, `1x1`, level 5. | A travelling cloak repair for early defense. | One dry violet leaf with a chipped edge, two copper stitches across the tear and a branching midrib. |
+| `corven_wing_mask` | Corven mastery, `2x1`, level 8. | Corven’s open mask for a quicker attack. | Wide open copper insect-wing mask, two swept arcs joined at the nose, empty eye openings and forked lower tips with hanging drops. |
+| `corven_echo_of_ash` | Corven mastery, `1x2`, level 12. | The reliquary preserves a memory of the grove and anchors defense. | Tall seed-shaped lantern with a copper loop and a dim smoky lilac core enclosed by curved ribs. |
+| `corven_black_requiem` | Corven mastery, `2x2`, level 16. | The chanterelle horn carries the final melody and favors damage. | Short curved black chanterelle horn, narrow mouthpiece at lower left and broad fluted bell at upper right with a thin grey-lilac spore drift. |
 
 ## Signature Starters
 
@@ -173,6 +177,7 @@ web/public/artifacts/{artifact_id}.png
 | `measured_strike` | Starter/signature, `1x1`. | Kirt starter direction and precision motif. | Precise spear/marker with a horizontal balance line. |
 | `flash_cap` | Starter/signature, `1x1`. | Morra starter direction and approved style anchor. | Small cap with speed sparks around it. |
 | `entropy_shard` | Starter/signature, `1x1`. | Dalamar starter direction and entropy motif. | Angular dark shard with crossed fracture lines. |
+| `corven_last_note` | Starter/signature, `1x1`. | Corven’s tuning fork sets the pitch before the first note. | Short twisted copper tuning fork with one violet spore between the tines. |
 
 ## Bags
 

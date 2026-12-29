@@ -59,9 +59,9 @@ Membership is not stored. It is derived from overlap between item cells and acti
 - **3-A.** Every character has a **2-item signature preset** defined in `STARTER_PRESETS`.
 - **3-B.** Preset items are placed at `(0,0)` and `(1,0)` on round 1.
 - **3-C.** Preset items are **free** — they do not cost coins from round income.
-- **3-D.** Preset items **never appear in shop rolls** or ghost loadouts (filtered by `starterOnly` flag).
+- **3-D.** The signature item marked `starterOnly` never appears in shop rolls or purchased ghost gear. Its ordinary companion remains eligible.
 - **3-E.** Ghost opponents **also receive** their character's preset on top of bought items.
-- **3-F.** First selection shows six portraits in three columns and two rows, the preview chibi, name and a short combat trait. On wide screens place the chibi beside the choices. Arrow keys or taps preview without saving. A labelled dialog shows role, four base stats and both skills. Escape closes it and restores focus. Only explicit confirmation from either view saves and starts one solo run. Keep the preview on save failure. After a successful save, reconcile an uncertain start with the server. Resume a committed run, offer a read-only check if verification fails, or let the player retry the start without saving again once the server confirms no run. Warn about a still meadow only when the choice makes a difference.
+- **3-F.** First selection shows seven portraits in two centered rows of three and four, the preview chibi, name and a short combat trait. On wide screens place the chibi beside the choices. Arrow keys or taps preview without saving. A labelled dialog shows role, four base stats and both skills. Escape closes it and restores focus. Only explicit confirmation from either view saves and starts one solo run. Keep the preview on save failure. After a successful save, reconcile an uncertain start with the server. Resume a committed run, offer a read-only check if verification fails, or let the player retry the start without saving again once the server confirms no run. Warn about a still meadow only when the choice makes a difference.
 
 | Mushroom | Signature item | Existing item |
 |---|---|---|
@@ -71,6 +71,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 | Kirt | Measured Strike (damage: +1 dmg, +1 armor) | Moss Ring (+1 dmg, +1 armor) |
 | Morra | Flash Cap (stun: +6% stun, +1 dmg) | Haste Wisp (+1 spd) |
 | Dalamar | Entropy Shard (stun: +5% stun, +1 armor) | Shock Puff (+8% stun) |
+| Corven | Last Note (+7% stun, +1 speed) | Sporeblade (+3 damage) |
 
 ---
 
@@ -187,6 +188,9 @@ Membership is not stored. It is derived from overlap between item cells and acti
 | **Kirt** | If not stunned on previous enemy turn → +1 speed | Clean Strike: attack ignores 2 points of enemy armor |
 | **Morra** | First action in battle → +4 damage | Flash Cap: breaks speed ties in her favor, +10% stun chance |
 | **Dalamar** | Each hit permanently reduces enemy defense by 1 (min 0) | Bone of Entropy: normal attack + 15% additive stun chance |
+| **Corven** | Echo of Ash grants +2 armor for the next incoming attack once per battle when she survives a hit crossing from above half HP to half or less. Skips preserve it. | Black Requiem adds 1 damage before armor if the target starts that hit at half HP or less. |
+
+For both Corven effects compare double the current HP against max HP. Record effects separately from artifact contributions.
 
 ### Base Stats
 
@@ -198,13 +202,14 @@ Membership is not stored. It is derived from overlap between item cells and acti
 | Kirt | 105 | 12 | 6 | 3 | Balanced |
 | Morra | 85 | 13 | 10 | 0 | Aggressive |
 | Dalamar | 100 | 10 | 5 | 3 | Control |
+| Corven | 75 | 15 | 6 | 4 | Balanced |
 
 ---
 
 ## 7. Ghost Opponents (Solo Mode)
 
-- **7-A.** Ghost opponents are selected via **round-robin**: the 5 non-player mushrooms are shuffled once per run (seeded by `gameRunId`) and cycled by round number.
-- **7-B.** Each mushroom is seen before any repeats; the player's own mushroom is **excluded**.
+- **7-A.** Ghost opponents are selected via **round-robin**: solo runs persist the ordered roster at start. The six other heroes are shuffled once per run (seeded by `gameRunId`) and cycled by round number.
+- **7-B.** The run’s own hero is excluded even when the profile selection changes. Finish a full cycle before repeating. Runs without a stored roster retain the original six in catalog order and cycle through five opponents.
 - **7-C.** Ghost receives **its character's starter preset** (same as the player).
 - **7-D.** Ghost shop-spend budget formula:
   - `playerSpent` = sum of artifact prices in the player's loadout
@@ -362,7 +367,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
   Tier is displayed as a badge on the home screen mushroom card. Level-up is a cosmetic event only.
 
 - **14-C.** Level is **per-mushroom**. Playing Thalla does not advance Axilin's level.
-- **14-D.** Character wiki entries are **gated by cumulative mycelium** (`WIKI_TIER_THRESHOLDS` in `app/server/game-data.js`):
+- **14-D.** Corven’s previously published article stays readable at zero mycelium. Only additional chapters follow the thresholds below. Other character wiki entries are **gated by cumulative mycelium** (`WIKI_TIER_THRESHOLDS` in `app/server/game-data.js`):
 
   | Mycelium | Unlocks |
   |---|---|
@@ -507,7 +512,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 The home screen is a walkable in-game field hub (see [`docs/home-field-ingame-plan.md`](home-field-ingame-plan.md) and [`docs/adr/0001-home-field-renderer.md`](adr/0001-home-field-renderer.md)). The server switch `HOME_FIELD_ENABLED` controls the interactive scene. The Home controls remain available with a static background. Map/asset metadata lives in `app/shared/home-field/`, production art lives under `web/public/home-field/`, and the runtime renderer is Phaser 3.88.x loaded via dynamic import.
 
 - **15-A.** Home renders the **selected mushroom's chibi sprite** at the configured spawn point declared in `home-field-map.json`. If the player has no active mushroom (`player_active_character.mushroom_id` null), the hub still renders but Arena shows the `noActiveMushroom` locked state and routes to the character picker.
-  - In ordinary builds the server switch `HOME_FIELD_ENABLED` defaults to false. With the switch on, all six [approved default sheets](arena-plan.md#release-roster) are eligible. For an alternative portrait listed in that hero’s progression, use its own released sheet when registered, otherwise the same hero’s default sheet. Keep the scene and position when the resolved sheet stays the same. Keep the chosen portrait in the HUD and profile and the hero’s pose on the arena road. Warn about a still meadow only when the change would actually leave it static. The closed B3 pilot retains its own Thalla sheet. §15-L continues to apply.
+  - In ordinary builds the server switch `HOME_FIELD_ENABLED` defaults to false. With the switch on, all seven approved default sheets (the [original six](arena-plan.md#release-roster) and [Corven](corven-plan.md)) are eligible. For an alternative portrait listed in that hero’s progression, use its own released sheet when registered, otherwise the same hero’s default sheet. Keep the scene and position when the resolved sheet stays the same. Keep the chosen portrait in the HUD and profile and the hero’s pose on the arena road. Warn about a still meadow only when the change would actually leave it static. The closed B3 pilot retains its own Thalla sheet. §15-L continues to apply.
 
 - **15-B.** On initial render at the mobile viewport (`390 × 844`), the **Arena entrance, Journey entrance, and selected chibi are all visible inside the declared `camera.mobileSafeFrame` without scrolling**. The same visibility holds on desktop (`1440 × 900`). On playable Field Home only, the canvas fills the available viewport. Fit gates, captions, spawn and walking limits between safe controls in portrait and landscape. Keep art proportional and extend terrain to every edge. Resize, rotation and Telegram inset changes must preserve logical position and align pointer projection, blockers and gate targets without scrolling. On playable Field Home show Notifications and Menu at the top. The bottom panel groups two visually distinct buttons for the current fighter (Heroes) and balances (Wallet) without chevrons or visible section titles, and a single quick Arena action without a daily quota. Menu offers Journal (statistics and run status), Friends, Leaderboard, Shop, Library, Recipes, Settings and language. With a selected fighter omit the first-pick tutorial. Keep gate captions apart and leave the hero and movement marker visible at 348 × 620 with 125% text. Until the selected hero first moves, show a localized in-scene touch or mouse/arrow hint with a softly pulsing ring on reachable grass clear of both gates. Neither cue intercepts input. Freeze the ring under either reduced-motion setting. Remember actual displacement (including a valid teleport) locally per player. A blocked command, resize or opening controls must not complete this step. Hide both cues without a selected hero.
 

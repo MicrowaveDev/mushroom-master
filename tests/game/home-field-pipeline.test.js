@@ -1336,7 +1336,7 @@ test('[home-field] production validation scopes to active shipped scene by defau
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /production approval/);
   assert.match(result.stdout, /scope=.*grass_base_01/);
-  for (const hero of ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar']) {
+  for (const hero of ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar', 'corven']) {
     assert.ok(result.stdout.split('scope=')[1].trim().split(',').includes(hero));
   }
   assert.doesNotMatch(result.stdout, /mutant_broccoli_bush_01/);
@@ -1936,7 +1936,7 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
   const { prompts } = JSON.parse(fs.readFileSync(homeFieldPromptsPath, 'utf8'));
   const { style } = JSON.parse(fs.readFileSync(path.join(path.dirname(homeFieldPromptsPath), 'home-field-style-anchor.json')));
   assert.match(style.chibiFit, /hand-drawn.*2.5D.*childlike.*rounded face.*expressive eyes.*half.*60–65%.*excluding accessories.*visible waist.*arms and both legs.*warm dark outline.*80 CSS px.*76–92.*64x64/);
-  const eyes = { thalla: 'golden', lomie: 'violet-blue', axilin: 'dark brown', kirt: 'violet', morra: 'amber', dalamar: 'yellow-green' };
+  const eyes = { thalla: 'golden', lomie: 'violet-blue', axilin: 'dark brown', kirt: 'violet', morra: 'amber', dalamar: 'yellow-green', corven: 'grey-green' };
   for (const [hero, color] of Object.entries(eyes)) {
     assert.equal(prompts[`character_${hero}_chibi`].identity, undefined);
     const file = path.join(repoRoot, 'app/shared/character-styles', hero + '.json');
@@ -1950,7 +1950,8 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
     assert.ok(output.includes(`Asset id: ${hero}`));
     const paths = [
       path.join(repoRoot, 'web/public/portraits', hero, 'default.png'),
-      path.join(repoRoot, 'docs/reference/home-field/thalla-young-concepts', hero === 'thalla' ? 'B.png' : 'A.png')
+      hero === 'corven' ? path.join(repoRoot, 'docs/reference/home-field/corven/graphic.png') :
+        path.join(repoRoot, 'docs/reference/home-field/thalla-young-concepts', hero === 'thalla' ? 'B.png' : 'A.png')
     ];
     assert.deepEqual([...output.matchAll(/referenced_image_paths = (.+)/g)].map(m => JSON.parse(m[1])), [paths]);
     for (const file of paths) assert.ok(output.includes(fileSha256(file)), file);
@@ -1975,6 +1976,7 @@ test('[11-C] final prompts bind each hero to the portrait and selected concept',
     assert.match(output, /Open both with view_image.*Stop if either/);
     assert.doesNotMatch(output, /adult|optional second image|previous-best|squat body|tiny body|text-only|no visible hair|cap-as-biology/i);
     if (hero === 'thalla') assert.match(output, /B is selected.*Skip three new concepts.*B governs Thalla’s drawing and proportions.*C guides expression/);
+    else if (hero === 'corven') assert.match(output, /selected graphic variant В for Corven/);
     else {
       assert.match(output, /Never copy Thalla.*lantern.*three concepts/);
       assert.doesNotMatch(output, /golden eyes|short white hair|personal lantern|thalla_chibi|write the app-facing PNG|thalla-stage1-chibi-proof/);

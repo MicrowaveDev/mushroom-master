@@ -1766,6 +1766,70 @@ export const artifacts = [
     battleEffect: { id: 'decay', trigger: 'hit', target: 'target', statKey: 'stunChance' },
     characterItem: { mushroomId: 'dalamar', requiredLevel: 16 }
   },
+  {
+    id: 'corven_mended_leaf',
+    name: { ru: 'Лист Корвен', en: 'Corven’s Mended Leaf' },
+    family: 'armor',
+    width: 1,
+    height: 1,
+    price: 2,
+    bonus: { armor: 3, damage: 2 },
+    description: {
+      ru: 'Два медных стежка держат надорванный лист на правом краю плаща.',
+      en: 'Two copper stitches hold a torn leaf together on the right hem of the cloak.'
+    },
+    loreSource: 'corven',
+    battleEffect: { id: 'decay', trigger: 'block', target: 'actor', statKey: 'armor' },
+    characterItem: { mushroomId: 'corven', requiredLevel: 5 }
+  },
+  {
+    id: 'corven_wing_mask',
+    name: { ru: 'Маска Корвен', en: 'Corven’s Wing Mask' },
+    family: 'damage',
+    width: 2,
+    height: 1,
+    price: 2,
+    bonus: { damage: 4, speed: 1 },
+    description: {
+      ru: 'От переносицы к вискам расходятся тонкие жилки медных крыльев.',
+      en: 'Fine copper veins fan out from the bridge of the nose to the temples.'
+    },
+    loreSource: 'corven',
+    battleEffect: { id: 'decay', trigger: 'hit', target: 'target', statKey: 'damage' },
+    characterItem: { mushroomId: 'corven', requiredLevel: 8 }
+  },
+  {
+    id: 'corven_echo_of_ash',
+    name: { ru: 'Эхо Пепла Корвен', en: 'Corven’s Echo of Ash' },
+    family: 'armor',
+    width: 1,
+    height: 2,
+    price: 2,
+    bonus: { armor: 5, damage: 2, speed: -1 },
+    description: {
+      ru: 'В дымчатом стекле фонаря на миг проступают ветви исчезнувшей рощи.',
+      en: 'For a moment, the branches of a vanished grove appear in the smoky glass.'
+    },
+    loreSource: 'corven',
+    battleEffect: { id: 'decay', trigger: 'block', target: 'actor', statKey: 'armor' },
+    characterItem: { mushroomId: 'corven', requiredLevel: 12 }
+  },
+  {
+    id: 'corven_black_requiem',
+    name: { ru: 'Чёрный Реквием Корвен', en: 'Corven’s Black Requiem' },
+    family: 'damage',
+    width: 2,
+    height: 2,
+    price: 3,
+    bonus: { damage: 8, armor: 2, speed: -2 },
+    description: {
+      ru: 'Из складок чёрной лисички вместе с низкой нотой вырываются серо-лиловые споры.',
+      en: 'A low note carries grey-lilac spores from the folds of the black chanterelle.'
+    },
+    loreSource: 'corven',
+    battleEffect: { id: 'decay', trigger: 'hit', target: 'target', statKey: 'damage' },
+    characterItem: { mushroomId: 'corven', requiredLevel: 16 }
+  },
   // --- Character signature starters ---
   // Each of these is preset into the round-1 inventory of one specific
   // mushroom on run start (see STARTER_PRESETS below). They do not appear
@@ -1829,6 +1893,21 @@ export const artifacts = [
     price: 1,
     starterOnly: true,
     bonus: { stunChance: 5, armor: 1 }
+  },
+  {
+    id: 'corven_last_note',
+    name: { ru: 'Последняя нота', en: 'Last Note' },
+    family: 'stun',
+    width: 1,
+    height: 1,
+    price: 1,
+    starterOnly: true,
+    bonus: { stunChance: 7, speed: 1 },
+    description: {
+      ru: 'Между зубцами камертона дрожит спора. Корвен слушает, пока та не замрёт.',
+      en: 'A spore trembles between the tines of the tuning fork. Corven listens until it falls still.'
+    },
+    loreSource: 'corven'
   },
   // --- Bag family ---
   {
@@ -2487,6 +2566,30 @@ export const mushrooms = [
         en: 'Normal attack with +15% additive stun chance for that hit.'
       }
     }
+  },
+  {
+    id: 'corven',
+    slug: 'corven',
+    name: { ru: 'Корвен', en: 'Corven' },
+    styleTag: 'balanced',
+    affinity: { strong: ['damage', 'armor'], medium: [], weak: ['stun'] },
+    imagePath: resolvePortraitPath('corven'),
+    loreSlug: 'corven',
+    baseStats: { health: 75, attack: 15, speed: 6, defense: 4 },
+    passive: {
+      name: { ru: 'Эхо Пепла', en: 'Echo of Ash' },
+      description: {
+        ru: 'Когда удар впервые оставляет Корвен в живых с половиной здоровья или меньше, она получает +2 брони против следующей атаки.',
+        en: 'The first time Corven survives a hit that brings her to half health or less, she gains +2 armor against the next attack.'
+      }
+    },
+    active: {
+      name: { ru: 'Чёрный Реквием', en: 'Black Requiem' },
+      description: {
+        ru: 'Если перед ударом у врага осталось не больше половины здоровья, удар получает +1 к урону до расчёта брони.',
+        en: 'If the enemy is at half health or less before the hit, the attack deals +1 damage before armor.'
+      }
+    }
   }
 ];
 
@@ -2572,7 +2675,8 @@ export const STARTER_PRESETS = {
   axilin:  ['ferment_phial',   'sporeblade'],
   kirt:    ['measured_strike', 'moss_ring'],
   morra:   ['flash_cap',       'haste_wisp'],
-  dalamar: ['entropy_shard',   'shock_puff']
+  dalamar: ['entropy_shard',   'shock_puff'],
+  corven:  ['corven_last_note', 'sporeblade']
 };
 
 // Alternate starter presets per mushroom, unlocked by level.
@@ -2607,6 +2711,11 @@ export const STARTER_PRESET_VARIANTS = {
     { id: 'default',   requiredLevel: 0,  name: { ru: 'Стандарт',   en: 'Standard'  }, items: ['entropy_shard', 'shock_puff'] },
     { id: 'defensive', requiredLevel: 5,  name: { ru: 'Защита',     en: 'Defensive' }, items: ['entropy_shard', 'bark_plate'] },
     { id: 'balanced',  requiredLevel: 10, name: { ru: 'Равновесие', en: 'Balanced'  }, items: ['entropy_shard', 'moss_ring'] }
+  ],
+  corven: [
+    { id: 'default', requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard' }, items: STARTER_PRESETS.corven },
+    { id: 'swift',   requiredLevel: 5,  name: { ru: 'Порыв',    en: 'Swift' }, items: ['corven_last_note', 'haste_wisp'] },
+    { id: 'guard',   requiredLevel: 10, name: { ru: 'Защита',   en: 'Guard' }, items: ['corven_last_note', 'moss_ring'] }
   ]
 };
 
@@ -2641,6 +2750,9 @@ export const PORTRAIT_VARIANTS = {
     { id: 'default', cost: 0,    path: resolvePortraitPath('dalamar', 'default'), name: { ru: 'Базовый',   en: 'Default'   } },
     { id: '1',       cost: 500,  path: resolvePortraitPath('dalamar', '1'),       name: { ru: 'Вариант 1', en: 'Variant 1' } },
     { id: '2',       cost: 1500, path: resolvePortraitPath('dalamar', '2'),       name: { ru: 'Вариант 2', en: 'Variant 2' } }
+  ],
+  corven: [
+    { id: 'default', cost: 0, path: resolvePortraitPath('corven', 'default'), name: { ru: 'Базовый', en: 'Default' } }
   ]
 };
 

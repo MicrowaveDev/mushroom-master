@@ -256,7 +256,7 @@
   display: block;
   margin: 0 0 4px;
 }
-.pick-details h3 { font-size: 25px; padding-right: 32px; }
+.pick-details h3 { font-size: clamp(20px, 6.25vw, 25px); padding-right: 48px; }
 .pick-details dl {
   display: flex;
   justify-content: space-between;

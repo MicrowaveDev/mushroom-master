@@ -833,6 +833,42 @@
       },
       "mobileScreenshotSha256": "3326ccea4d55d56e6ce7d29508e4d0ae5fac47f46f3a751e6dc972474ea16561",
       "desktopScreenshotSha256": "62d6bf4fb092c6d6ffd78f1f9d2a079060c4fec49c3e1d13ec23fd3f96a028ee"
+    },
+    {
+      "id": "corven",
+      "verdict": "approved",
+      "accepted": true,
+      "portraitId": "default",
+      "reason": "COR-2B. Owner accepted variant В by SHA-256 in docs/corven-plan.md. Raw source is south.png. See field/review.md for north3 and the west7/east7 passing leg corrections. Screenshots cover the local field composition only.",
+      "repeatCheck": "not_applicable",
+      "connectorCheck": "not_applicable",
+      "cleanPreviewCheck": "pass",
+      "styleCohesionCheck": "pass",
+      "alphaCheck": "pass",
+      "scaleCheck": "pass",
+      "sceneFitCheck": "pass",
+      "familyCohesionCheck": "pass",
+      "identityCheck": "pass",
+      "stageContractCheck": "pass",
+      "mobileReadabilityCheck": "pass",
+      "sheetMappingCheck": "pass",
+      "alphaHaloCheck": "pass",
+      "cameraAngleCheck": "pass",
+      "detailBudgetCheck": "pass",
+      "sourceFrameIsolationCheck": "pass",
+      "candidateRoot": ".agent/home-field-workspace/corven-graphic-6ac74d02/Corven",
+      "candidateEvidenceManifest": ".agent/home-field-workspace/corven-graphic-6ac74d02/field/SHA256SUMS",
+      "candidateEvidenceSha256": "fad0a1554aac992e854c89348720c62a6ddb2a7c3bffe2b31298f8851dded947",
+      "candidateSha256": "69f17a718bae23615da973f25350235004790a4f0c23831e3bdfda961712fe34",
+      "rawSourceSha256": "6f1fb0f8321af041aa2d07ada30ffb5ed944839267a5ab37517b59210f0b31e6",
+      "panelSha256": {
+        "down": "6f1fb0f8321af041aa2d07ada30ffb5ed944839267a5ab37517b59210f0b31e6",
+        "up": "2c7311cfa71292569c162de65b49e929d4798aaab13a8faf1954858af7e1682a",
+        "left": "e92c9d8af850fecbdf104d804bb21eed4ed642000060aa64519ce82d73f97aab",
+        "right": "f6aac48311dc1d17d2c4b576425d383c025fbd3081a0aa5230577c3316265338"
+      },
+      "mobileScreenshotSha256": "704ada5763d581ddbee0f2da25eb4c54c23ed1c5444118a4aedc000349f1e2c5",
+      "desktopScreenshotSha256": "55a2c4e9e543b658926dc029874ba3015659e6478a5daf75a229b9fc4076196a"
     }
   ],
   "candidateExperiments": {

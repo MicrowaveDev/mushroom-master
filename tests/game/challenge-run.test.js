@@ -14,7 +14,7 @@ import {
   getPlayerState,
   addFriendByCode
 } from '../../app/server/services/game-service.js';
-import { STARTING_LIVES, ROUND_INCOME, CHALLENGE_WINNER_BONUS, MAX_ROUNDS_PER_RUN } from '../../app/server/game-data.js';
+import { getCompletionBonus, STARTING_LIVES, ROUND_INCOME, CHALLENGE_WINNER_BONUS, MAX_ROUNDS_PER_RUN } from '../../app/server/game-data.js';
 import { dayKey } from '../../app/server/lib/utils.js';
 import { query } from '../../app/server/db.js';
 import { freshDb, createPlayer, saveSetup, seedRunLoadout } from './helpers.js';
@@ -229,52 +229,40 @@ test('[Req 10-B, 10-D] challenge run applies batch Elo on abandon', async () => 
   assert.ok(aChanged || bChanged);
 });
 
-test('[Req 9-C] challenge winner receives winner bonus spore and mycelium', async () => {
+test('[Req 8-A, 9-C] challenge snapshots and rewards follow both run heroes after profile switches', async () => {
   await freshDb();
   const { playerA, playerB } = await setupTwoFriends();
-
-  const sporeBeforeA = (await getPlayerState(playerA)).player.spore;
-  const sporeBeforeB = (await getPlayerState(playerB)).player.spore;
-
   const challenge = await createRunChallenge(playerA, playerB);
   const run = await acceptFriendChallenge(challenge.id, playerB);
+  const heroes = { [playerA]: 'thalla', [playerB]: 'kirt' };
+  const selected = { [playerA]: 'lomie', [playerB]: 'morra' };
+  const earned = { [playerA]: 0, [playerB]: 0 };
+  for (const id of [playerA, playerB]) await selectActiveMushroom(id, selected[id]);
 
-  // Play rounds until the run ends (one player hits STARTING_LIVES losses or MAX_ROUNDS)
-  let lastResult;
-  for (let i = 0; i < 12; i++) {
-    lastResult = await resolveRound(playerA, run.id);
-    if (lastResult.runEnded) break;
+  let result;
+  for (let round = 1; round <= MAX_ROUNDS_PER_RUN; round++) {
+    result = await resolveRound(playerA, run.id);
+    const snapshots = Object.values(result.battle.snapshots);
+    assert.deepEqual(Object.fromEntries(snapshots.map(s => [s.playerId, s.mushroomId])), heroes,
+      'recorded participants in round ' + round);
+    for (const id of [playerA, playerB]) {
+      const player = result.playerResults[id];
+      assert.equal(player.mushroomId, heroes[id]);
+      earned[id] += player.lastRound.rewards.mycelium;
+    }
+    if (result.runEnded) break;
   }
-
-  assert.ok(lastResult.runEnded, 'Run should have ended');
-
-  // Determine the winner (fewer losses) from the player results
-  const stateA = await getPlayerState(playerA);
-  const stateB = await getPlayerState(playerB);
-  const resultA = lastResult.playerResults[playerA];
-  const resultB = lastResult.playerResults[playerB];
-
-  // If one has more losses, the other is the winner
-  const lossesA = resultA.losses;
-  const lossesB = resultB.losses;
-
-  if (lossesA !== lossesB) {
-    const winnerId = lossesA < lossesB ? playerA : playerB;
-    const loserId = lossesA < lossesB ? playerB : playerA;
-    const winnerState = winnerId === playerA ? stateA : stateB;
-    const loserState = loserId === playerA ? stateA : stateB;
-
-    // Winner's spore should include the CHALLENGE_WINNER_BONUS
-    // Both get completion bonus + per-round rewards + winner bonus.
-    // We can't precisely decompose, but we can verify winner has more spore
-    // than loser by at least the bonus amount (assuming similar round rewards).
-    assert.ok(
-      winnerState.player.spore >= CHALLENGE_WINNER_BONUS.spore,
-      `Winner spore ${winnerState.player.spore} should be >= ${CHALLENGE_WINNER_BONUS.spore}`
-    );
+  assert.ok(result.runEnded);
+  for (const [id, other] of [[playerA, playerB], [playerB, playerA]]) {
+    const player = result.playerResults[id];
+    const won = player.losses < result.playerResults[other].losses;
+    const state = await getPlayerState(id);
+    assert.equal(state.activeMushroomId, selected[id]);
+    assert.equal(state.progression[selected[id]].mycelium, 0);
+    assert.equal(state.progression[heroes[id]].mycelium,
+      earned[id] + getCompletionBonus(player.wins).mycelium + (won ? CHALLENGE_WINNER_BONUS.mycelium : 0));
+    if (won) assert.ok(state.player.spore >= CHALLENGE_WINNER_BONUS.spore);
   }
-  // If lossesA === lossesB (both reached max rounds with equal losses),
-  // there's no winner — test still passes as it verified the run completed.
 });
 
 test('[Req 9-C] challenge winner spore delta exactly matches expected components', async () => {

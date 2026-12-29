@@ -7,12 +7,13 @@ export const thallaConcept = `${concepts}/B.png`;
 
 export function portraitInputs(hero, root = repoRoot) {
   const portrait = path.join(root, 'web/public/portraits', hero, 'default.png');
-  const concept = path.join(root, hero === 'thalla' ? thallaConcept : `${concepts}/A.png`);
+  const concept = path.join(root, hero === 'corven' ? 'docs/reference/home-field/corven/graphic.png' :
+    hero === 'thalla' ? thallaConcept : `${concepts}/A.png`);
   if (!fs.existsSync(portrait)) throw new Error(`Missing canonical game portrait: ${portrait}`);
   if (!fs.existsSync(concept)) throw new Error(`Missing required chibi concept: ${concept}`);
   const referenced_image_paths = [portrait, concept];
   const sha256 = referenced_image_paths.map(file => readPngHeader(file).sha256);
-  const manifest = fs.readFileSync(path.join(root, concepts, 'SHA256SUMS'), 'utf8');
+  const manifest = fs.readFileSync(path.join(path.dirname(concept), 'SHA256SUMS'), 'utf8');
   if (!manifest.split('\n').includes(`${sha256[1]}  ${path.basename(concept)}`)) {
     throw new Error(`Changed chibi concept: ${concept}`);
   }
@@ -26,6 +27,8 @@ export function portraitInstructions(hero, inputs = portraitInputs(hero)) {
     `referenced_image_paths = ${JSON.stringify(inputs.referenced_image_paths)}`,
     hero === 'thalla'
       ? 'B is selected. Skip three new concepts. B governs Thalla’s drawing and proportions. A is for other heroes. C guides expression only. Check the selected still on the field before the 8x4 sheet.'
+      : hero === 'corven'
+      ? 'Use the selected graphic variant В for Corven. Keep the approved sheets intact.'
       : 'Use image two (A) for neutral proportions and drawing style only. Never copy Thalla’s identity, hair, colors, costume or lantern. When unlocked compare three concepts on the field before selection.',
     'Artist and independent reviewer open docs/character-motion.html locally. Follow docs/character-motion.md#visual-reference and share the same frame link (source, facing, cycle and step). Keep the viewer out of the image attachments.',
     'Follow docs/home-field-chibi-style-reference.md. Independent review of stills and motion is required. Obtain human approval of the exact sheet before promotion.'

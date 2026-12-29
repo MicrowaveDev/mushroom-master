@@ -222,9 +222,7 @@ byId('monochrome').onchange = event => {
 
 function showFinals() {
   const id = byId('final-hero').value;
-  const prefix = id === 'corven'
-    ? 'reference/home-field/corven/fin'
-    : '../web/src/home-field/duel/finals/' + id;
+  const prefix = '../web/src/home-field/duel/finals/' + id;
   for (const side of ['left', 'right']) {
     byId('final-' + side).src = prefix + '-' + side + '.png';
   }

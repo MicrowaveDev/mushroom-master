@@ -10,6 +10,8 @@ import morraLeft from './morra-left.png';
 import morraRight from './morra-right.png';
 import dalamarLeft from './dalamar-left.png';
 import dalamarRight from './dalamar-right.png';
+import corvenLeft from './corven-left.png';
+import corvenRight from './corven-right.png';
 
 // These URLs are part of the lazy arena module. Only the playing pair decodes.
 const endings = import.meta.glob('./finals/*.png', { eager: true, import: 'default' });
@@ -28,5 +30,6 @@ export default {
   axilin: pair('axilin', axilinLeft, axilinRight),
   kirt: pair('kirt', kirtLeft, kirtRight, true),
   morra: pair('morra', morraLeft, morraRight),
-  dalamar: pair('dalamar', dalamarLeft, dalamarRight)
+  dalamar: pair('dalamar', dalamarLeft, dalamarRight),
+  corven: pair('corven', corvenLeft, corvenRight)
 };

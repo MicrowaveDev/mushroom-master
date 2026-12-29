@@ -151,7 +151,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667], [430,932]]) {
           }
           if (name === 'friends') await expect(content).toHaveText(player.friendCode);
           if (name === 'notifications') await expect(content).toContainText(/Здесь появятся вызовы друзей|Challenges from friends will appear here/);
-          if (name === 'squad') await expect(dialog.locator(selector)).toHaveCount(6);
+          if (name === 'squad') await expect(dialog.locator(selector)).toHaveCount(7);
           await capture(page, prefix + name, en + ' above the paused field with a saved solo game');
           if (name === 'wiki' || name === 'recipes') {
             await activate(content);

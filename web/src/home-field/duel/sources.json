@@ -130,5 +130,27 @@
         "source": "arena-finale/dalamar/right.png"
       }
     }
+  },
+  "corven": {
+    "left": {
+      "file": "corven-left.png",
+      "source": "corven-graphic-6ac74d02/Corven/duel/left.png",
+      "sha256": "cb6720a608fa5ec0ef478038aeff82e6136171856cfd9b7e7bdaa94f7678ce95",
+      "finals": {
+        "file": "finals/corven-left.png",
+        "source": "corven-graphic-6ac74d02/Corven/finals/left.png",
+        "sha256": "af69272c3f223ab128be2241636754d4d379ef7159ab690c165f64050bdfb889"
+      }
+    },
+    "right": {
+      "file": "corven-right.png",
+      "source": "corven-graphic-6ac74d02/Corven/duel/right.png",
+      "sha256": "cde4e109c273628c279a691f75527da445d103db77bfafca86d8b805861063b6",
+      "finals": {
+        "file": "finals/corven-right.png",
+        "source": "corven-graphic-6ac74d02/Corven/finals/right.png",
+        "sha256": "d6cc27b6617b75a812f1915f29745657cd7a866f7c45eeed24ea83c60171b935"
+      }
+    }
   }
 }

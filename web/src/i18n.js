@@ -32,7 +32,8 @@ export const messages = {
       axilin: 'Бьёт сильнее ценой собственной защиты.',
       kirt: 'Ускоряется и пробивает броню врага.',
       morra: 'Быстро ходит и сильнее бьёт на старте.',
-      dalamar: 'С каждым ударом ослабляет броню врага.'
+      dalamar: 'С каждым ударом ослабляет броню врага.',
+      corven: 'Бьёт сильнее, когда у врага половина здоровья или меньше.'
     },
     connectionLost: 'Не удалось загрузить игру. Проверь подключение.',
     entryRetry: 'Попробовать снова',
@@ -479,7 +480,8 @@ export const messages = {
       axilin: 'Hits harder at the cost of defense.',
       kirt: 'Gains speed and pierces enemy armor.',
       morra: 'Moves quickly and hits harder on the first turn.',
-      dalamar: 'Weakens enemy armor with every hit.'
+      dalamar: 'Weakens enemy armor with every hit.',
+      corven: 'Hits harder when the enemy is at half health or less.'
     },
     connectionLost: 'Couldn’t load the game. Check your connection.',
     entryRetry: 'Try again',

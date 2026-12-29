@@ -263,7 +263,7 @@ async function checkCast(page, request, art) {
       await shot(page,art+'-cast-'+hero+'-'+portrait.id);
     }
   }
-  expect(count).toBe(15);
+  expect(count).toBe(16);
   skip = true;
   for(actor of ['left','right']){
     await page.goto(url);
@@ -1393,6 +1393,7 @@ test('[Req 13-E] ARENA-2 legacy replay restores all default pairs and both attac
           },ms);
           expect(poses).toEqual(['25%',left==='kirt'?'0%':'25%','50%']);
         }
+        await expect(page.locator('#entry-splash')).toHaveCount(0);
         await shot(page,'pair-'+left+'-'+event.actorSide);
       }
     }

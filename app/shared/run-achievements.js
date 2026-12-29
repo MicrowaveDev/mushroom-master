@@ -11,7 +11,8 @@ const characterAccents = {
   axilin: 'axilin',
   kirt: 'kirt',
   morra: 'morga',
-  dalamar: 'dalamar'
+  dalamar: 'dalamar',
+  corven: 'corven'
 };
 
 const priorityById = {
@@ -25,6 +26,7 @@ const priorityById = {
   kirt_measured_rhythm: 30,
   morga_first_bloom: 30,
   dalamar_ashen_veil: 30,
+  corven_first_breath: 30,
   deep_run: 50,
   three_caps_taken: 55,
   season_silver_thread: 20,
@@ -36,12 +38,14 @@ const priorityById = {
   kirt_clean_path: 80,
   morga_flash_trail: 80,
   dalamar_entropy_bone: 80,
+  corven_grove_echo: 80,
   thalla_circle_canticle: 90,
   lomie_ancient_bastion: 90,
   axilin_cauldron_star: 90,
   kirt_unbroken_cadence: 90,
   morga_sunburst_crown: 90,
-  dalamar_null_crown: 90
+  dalamar_null_crown: 90,
+  corven_new_shoot: 90
 };
 
 function badgeSymbolForAchievement(achievement) {
@@ -57,6 +61,7 @@ function badgeSymbolForAchievement(achievement) {
   if (achievement.characterId === 'axilin') return '∴';
   if (achievement.characterId === 'kirt') return '⌁';
   if (achievement.characterId === 'dalamar') return '◌';
+  if (achievement.characterId === 'corven') return '♪';
   if (achievement.id === 'perfect_circle') return '◎';
   return '•';
 }

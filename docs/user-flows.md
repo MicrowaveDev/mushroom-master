@@ -22,7 +22,7 @@ E2E tests must capture screenshots at the **mobile viewport** for each major scr
 | `home` | One full-width Home with Menu and Heroes in reach. Check both gates when walking is available and the same Arena action when the scene cannot load. |
 | `home-field-preview` | Tile grid has 28 cells; Arena, Journey, and chibi are inside the stage and inside the mobile safe frame on mobile |
 | `prep` | Cohesive two-column workspace: backpack+inventory column and shop column are side-by-side with aligned column top edges; HUD is above both columns; Ready button visible without scroll |
-| `characters` | On first selection compare the preview with the six thumbnails and reach Back and Start run without horizontal scrolling. |
+| `characters` | On first selection compare the preview with the seven thumbnails and reach Back and Start run without horizontal scrolling. |
 | `auth` | Telegram, configured Google, language toggle and any disclosure fit without scroll |
 
 All other screens: mobile-only is sufficient — desktop shows the same content, just wider.
@@ -106,7 +106,7 @@ Step 2: Character Select
   While waiting, show the clearing. Only a fresh profile can reveal the
   current fighter or Thalla when unselected. Skip any remaining animation
   when ready. Respect both motion preferences. Retry or log out on failure.
-  [Req 3-F] Tap a portrait or use arrow keys in the 3×2 grid to preview
+  [Req 3-F] Tap a portrait or use arrow keys in the centered 3+4 grid to preview
   the chibi, name and combat trait without saving. Tab to Stats and skills
   for role, base stats and both skills. Escape returns focus to the opener.
   Either Start run button confirms the same preview.
@@ -431,7 +431,7 @@ H3a · Woodland glass (#11)
 
 H4 · Heroes and skins (#11)
   [Req 15-B/J/M, 14-F] From the meadow portrait, the check marks your current
-  fighter. The gold ring tracks the preview. Compare six fighters without saving.
+  fighter. The gold ring tracks the preview. Compare seven fighters without saving.
   Skins opens inside the same window. Only unlocked skins can be equipped, and
   equipping a skin does not select its fighter. Back cancels an unconfirmed
   preview one level at a time. Done returns unchanged. Select confirms a switch
@@ -483,7 +483,7 @@ Step 1: Home
   Screen: home → HomeScreen.js → HomeField.js
   [Req 15-A/L] Both rendering states share one HUD and the same run actions.
   With the scene enabled, the Phaser renderer uses the selected fighter's
-  approved sheet. Check all six fighters and their listed portraits in the ordinary
+  approved sheet. Check all seven fighters and their listed portraits in the ordinary
   build. Prefer the selected portrait’s sheet, then that fighter’s default.
   The closed B3 build has its own Thalla sheet. See docs/arena-plan.md.
   Playable controls: docs/home-field-playable-plan.md (G3), home-field-controls.spec.js and home-field-camera.spec.js

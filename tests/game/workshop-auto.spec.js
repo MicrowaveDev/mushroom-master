@@ -1,3 +1,4 @@
+import { mushrooms } from '../../app/server/game-data.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
@@ -104,7 +105,9 @@ test('[Req 2-A/I] inventory review covers both seeded variants of every fighter'
   const review = page.waitForResponse(r => r.url().endsWith('/api/dev/inventory-review'), { timeout: 8000 });
   await page.goto('/inventory-review');
   const samples = (await (await review).json()).data;
-  expect(samples).toHaveLength(12);
+  expect(samples.map(sample => sample.id).sort()).toEqual(
+    mushrooms.flatMap(({ id }) => [id + ':0', id + ':1']).sort()
+  );
   const cards = page.locator('.inventory-review-grid > article');
   await expect(cards).toHaveCount(samples.length);
   const geometry = await cards.evaluateAll(nodes => nodes.map(card => {
@@ -120,7 +123,7 @@ test('[Req 2-A/I] inventory review covers both seeded variants of every fighter'
   }));
   console.log('inventory', geometry);
   if (process.env.WORKSHOP_OUTPUT) await captureScreenshot(page, process.env.WORKSHOP_OUTPUT, 'inventory.png', {
-    fullPage: true, description: 'Twelve backend inventory samples show two loadouts per fighter on six-by-six boards.'
+    fullPage: true, description: 'Backend inventory samples show two loadouts per fighter on six-by-six boards.'
   });
   for (const card of geometry) {
     expect(card.cells).toBe(36);

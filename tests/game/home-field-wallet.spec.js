@@ -435,7 +435,7 @@ for (const [width,height] of [[348,620],[1440,900]]) {
     const title = await page.locator('dialog > header h2').boundingBox();
     expect((await balance.boundingBox()).x).toBeGreaterThanOrEqual(title.x+title.width-1);
     const fighters = await panel.locator('select option').evaluateAll(nodes => nodes.map(node => node.value));
-    expect(fighters).toHaveLength(6);
+    expect(fighters).toHaveLength(7);
     for (const id of fighters) {
       await panel.locator('select').selectOption(id);
       const images = panel.locator('article .forest-portrait');

@@ -13,6 +13,15 @@ const output = path.join(repoRoot, 'web/src/home-field/road');
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 mkdirSync(output, { recursive: true });
 for (const id of releaseHeroes) {
+  // Corven has an approved full-size export, not a legacy release-*/review.json.
+  if (id === 'corven') {
+    const bytes = readFileSync(path.join(root, 'corven-graphic-6ac74d02/Corven/field/road/corven.png'));
+    if (createHash('sha256').update(bytes).digest('hex') !== '0a7e8d2337a63ece3db36991b63b9fbf3f7c2ddf36033ffb1c3634536867ccf7') {
+      throw Error('Unverified road pose for ' + id);
+    }
+    writeFileSync(path.join(output, id + '.png'), bytes);
+    continue;
+  }
   const dir = path.join(root, 'release-' + id);
   const review = json(path.join(dir, 'review.json'));
   const evidence = json(path.join(root, 'release-roster', id + '-evidence.json'));

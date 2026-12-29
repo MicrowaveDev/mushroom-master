@@ -294,6 +294,10 @@ The queue below is kept as workflow scaffolding for `npm run game:artifacts:next
 - [ ] `morga_bellstrike_calyx.png` - `morga_bellstrike_calyx`, 2x2. Large orange bell-flower calyx with white flash clapper and red damage petals, filling all quadrants.
 - [ ] `dalamar_throne_splinter.png` - `dalamar_throne_splinter`, 1x2. Tall black obsidian splinter with white mold crown and ash-gray side plates, heavy vertical silhouette.
 - [ ] `dalamar_dead_gate_seal.png` - `dalamar_dead_gate_seal`, 2x2. Square bone-gray gate seal crumbling into ash, black keyhole center, white mold rim, one heavy block.
+- [x] `corven_mended_leaf.png` - `corven_mended_leaf`, 1x1. One dry violet leaf with a chipped edge, two copper stitches across the tear and a branching midrib.
+- [x] `corven_wing_mask.png` - `corven_wing_mask`, 2x1. Wide open copper insect-wing mask, two swept arcs joined at the nose, empty eye openings and forked lower tips with hanging drops.
+- [x] `corven_echo_of_ash.png` - `corven_echo_of_ash`, 1x2. Tall seed-shaped lantern with a copper loop and a dim smoky lilac core enclosed by curved ribs.
+- [x] `corven_black_requiem.png` - `corven_black_requiem`, 2x2. Short curved black chanterelle horn, narrow mouthpiece at lower left and broad fluted bell at upper right with a thin grey-lilac spore drift.
 
 ### Signature Starters
 
@@ -303,6 +307,7 @@ The queue below is kept as workflow scaffolding for `npm run game:artifacts:next
 - [ ] `measured_strike.png` - `measured_strike`, 1x1. Precise spear/marker with a horizontal balance line.
 - [ ] `flash_cap.png` - `flash_cap`, 1x1. Small cap with speed sparks around it.
 - [ ] `entropy_shard.png` - `entropy_shard`, 1x1. Angular dark shard with crossed fracture lines.
+- [x] `corven_last_note.png` - `corven_last_note`, 1x1. Short twisted copper tuning fork with one violet spore between the tines.
 
 ### Bags
 

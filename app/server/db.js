@@ -4,7 +4,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { QueryTypes, Sequelize, Transaction } from 'sequelize';
 import { repoRoot } from '../shared/repo-root.js';
-import { PORTRAIT_VARIANTS } from './game-data.js';
+import { mushrooms, PORTRAIT_VARIANTS } from './game-data.js';
 import { createId, nowIso } from './lib/utils.js';
 import { initModels } from './models/index.js';
 import { definePlayerHomeState } from './models/player-home-state.js';
@@ -86,7 +86,21 @@ async function initSchema(sequelize) {
   definePlayerHomeState(sequelize);
   await sequelize.sync();
   await ensureColumnExists(sequelize, 'game_run_players', 'mushroom_id', 'TEXT');
+  await ensureColumnExists(sequelize, 'game_runs', 'ghost_roster_json', 'TEXT');
   await migrateMorra(sequelize);
+  // Existing sessions bypass login. Insert only missing progress before any
+  // profile reads, portrait backfills or round rewards can use the new roster.
+  for (const { id } of mushrooms) {
+    await sequelize.query(
+      `INSERT INTO player_mushrooms (player_id, mushroom_id)
+       SELECT p.id, ? FROM players p
+       WHERE NOT EXISTS (
+         SELECT 1 FROM player_mushrooms pm WHERE pm.player_id = p.id AND pm.mushroom_id = ?
+       )
+       ON CONFLICT (player_id, mushroom_id) DO NOTHING`,
+      { replacements: [id, id] }
+    );
+  }
   await ensurePostSyncIndexes(sequelize);
   await backfillLegacyWalletBalances(sequelize);
   await backfillLegacyPortraitAssets(sequelize);
@@ -316,7 +330,10 @@ async function runQuery(sql, params = [], transaction = null) {
 
   const [rows, metadata] = await sequelize.query(rewrittenSql, options);
   let rowCount = 0;
-  if (typeof metadata?.rowCount === 'number') {
+  if (typeof metadata === 'number') {
+    // Sequelize PostgreSQL returns [rows, affectedCount] for INSERT and UPDATE.
+    rowCount = metadata;
+  } else if (typeof metadata?.rowCount === 'number') {
     rowCount = metadata.rowCount;
   } else if (typeof metadata?.changes === 'number') {
     rowCount = metadata.changes;

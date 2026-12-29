@@ -11,7 +11,9 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import registry from '../../app/shared/home-field/home-field-assets.json' with { type: 'json' };
 import reviews from '../../docs/home-field-asset-review.json' with { type: 'json' };
 import { encodeDeterministicPng } from '../../app/scripts/lib/bitmap-image-toolkit.js';
-import { releaseSheets } from '../../app/scripts/lib/home-field-release.js';
+import { readPngRgba } from '@microwavedev/backpack-game-core/tooling/image';
+import sources from '../../web/src/home-field/duel/sources.json' with { type: 'json' };
+import { releaseHeroes, releaseSheets } from '../../app/scripts/lib/home-field-release.js';
 import { mushrooms, PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
 import { fieldMode } from '../../web/src/home-field/eligibility.js';
 import { arenaState } from '../../web/src/home-field/ui/arena.js';
@@ -23,7 +25,7 @@ const bootstrap = {
   activeGameRuns: [], progression: Object.fromEntries(ids.map(id => [id, { activePortrait: 'default' }]))
 };
 
-test('[Req 15-A/L] ordinary build at 0/6 opens only without a selection and respects rollback', () => {
+test('[Req 15-A/L] ordinary build at 0/7 opens only without a selection and respects rollback', () => {
   const sheets = releaseSheets([], [], repoRoot);
   assert.deepEqual(sheets, []);
   assert.equal(fieldMode(bootstrap), 'field');
@@ -76,26 +78,28 @@ test('[Req 15-S] opaque violet inside a sprite is not a halo, but key colours an
 });
 
 // Private test tree only. The PNG supplies 32 occupied cells, never production identity.
-test('[Req 15-S/V/X] release requires all six exact default sheets, even if a registry row disappears', t => {
+test('[Req 15-S/V/X] release requires all seven exact default sheets, even if a registry row disappears', t => {
   mkdirSync(path.join(repoRoot, 'tmp'), { recursive: true });
   const root = mkdtempSync(path.join(repoRoot, 'tmp/field-check-'));
   t.after(() => rmSync(root, { force: true, recursive: true }));
   const png = readFileSync(path.join(repoRoot, 'web/src/home-field/dev/thalla-draft.png'));
   const hash = createHash('sha256').update(png).digest('hex');
-  const heroes = ids.map(id => {
+  const heroes = releaseHeroes.map(id => {
     const row = registry.characters.find(c => c.id === id);
     const file = path.join(root, row.outputPath);
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, png);
     return { ...row, status: 'approved' };
   });
-  const evidence = ids.map(id => ({
+  const evidence = releaseHeroes.map(id => ({
     id, accepted: true, verdict: 'approved', portraitId: 'default', candidateRoot: root,
     identityCheck: 'pass', stageContractCheck: 'pass', candidateSha256: hash,
     rawSourceSha256: hash, mobileScreenshotSha256: hash, desktopScreenshotSha256: hash
   }));
   const sheets = releaseSheets(heroes, evidence, root, true);
-  assert.equal(sheets.length, ids.length);
+  assert.equal(sheets.length, 7);
+  assert.throws(() => releaseSheets([...heroes, { id: 'extra' }], evidence, root, true), /Unexpected field hero extra/);
+  assert.throws(() => releaseSheets(heroes.slice(0, -1), evidence, root, true), /Missing approved field sheets: corven$/);
   assert.ok(sheets.every(s => s.visibleWidth > 0 && s.visibleWidth < 64));
   assert.throws(() => releaseSheets(heroes.filter(h => h.id !== 'kirt'), evidence, root, true),
     /Missing approved field sheets: kirt$/);
@@ -183,11 +187,10 @@ test('[Req 15-A/L] Squad warns only when the meadow will be static', async () =>
   assert.equal(progress.activePortrait, '1');
 });
 
-test('[Req 13-E, 14-F/G, 15-V] release covers the catalog and rejects incomplete seventh-hero data', async () => {
-  const { releaseHeroes } = await import('../../app/scripts/lib/home-field-release.js');
+test('[Req 13-E, 14-F/G, 15-V] release covers the catalog and rejects incomplete hero data', async () => {
   const { STARTER_PRESETS, STARTER_PRESET_VARIANTS, getArtifactById } = await import('../../app/server/game-data.js');
   const { default: duel } = await productionModule('duel/sheets');
-  assert.deepEqual(ids, ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar']);
+  assert.deepEqual(ids, ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar', 'corven']);
   assert.deepEqual([...releaseHeroes].sort(), [...ids].sort());
   assert.deepEqual(registry.characters.map(row => row.id).filter(id => id !== '_placeholder').sort(), [...ids].sort());
 
@@ -232,4 +235,47 @@ test('[Req 13-E, 14-F/G, 15-V] release covers the catalog and rejects incomplete
     ...bootstrap, activeCharacterId: 'fixtureHero', characters: expanded.map(id => ({ id })),
     progression: { ...bootstrap.progression, fixtureHero: { activePortrait: 'default' } }
   }), 'static');
+});
+
+test('[Req 15-V] Corven uses the seven approved exports with fixed ground contact', async () => {
+  const plan = readFileSync(path.join(repoRoot, 'docs/corven-plan.md'), 'utf8');
+  const approved = new Map([...plan.matchAll(/^([a-f0-9]{64})  (\S+\.png)$/gm)].map(([, hash, name]) => [name, hash]));
+  const { default: duel } = await productionModule('duel/sheets');
+  assert.deepEqual(Object.keys(duel).sort(), [...releaseHeroes].sort());
+  assert.deepEqual(Object.keys(sources).sort(), [...releaseHeroes].sort());
+
+  function check(name, file, size, cols = 1, rows = 1, foot) {
+    const png = path.join(repoRoot, file);
+    const bytes = readFileSync(png);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), approved.get(name), file);
+    const { width, height, rgba } = readPngRgba(png);
+    assert.deepEqual([width, height], [size * cols, size * rows], file);
+    for (let frame = 0; frame < cols * rows; frame++) {
+      let bottom = -1;
+      for (let y = 0; y < size; y++) {
+        const offset = (Math.floor(frame / cols) * size + y) * width + frame % cols * size;
+        for (let x = 0; x < size; x++) {
+          const alpha = rgba[4 * (offset + x) + 3];
+          if (alpha >= 127) bottom = y;
+          if (!x || !y || x === size - 1 || y === size - 1) assert.equal(alpha, 0, file + '#' + frame);
+        }
+      }
+      assert.ok(bottom >= 0);
+      if (foot !== undefined) assert.equal(bottom, foot, file + '#' + frame);
+    }
+    return 'data:image/png;base64,' + bytes.toString('base64');
+  }
+
+  check('field/spritesheet.png', 'web/public/home-field/characters/corven/spritesheet.png', 64, 8, 4, 61);
+  check('field/pick/corven.png', 'web/src/home-field/pick/corven.png', 532);
+  check('field/road/corven.png', 'web/src/home-field/road/corven.png', 528);
+  for (const side of ['left', 'right']) {
+    const source = sources.corven[side];
+    for (const [group, entry, key, count] of [['duel', source, 'src', 5], ['finals', source.finals, 'finals', 3]]) {
+      const name = group + '/' + side + '.png';
+      assert.equal(entry.sha256, approved.get(name));
+      const url = check(name, 'web/src/home-field/duel/' + entry.file, 128, count, 1, 123);
+      assert.ok(duel.corven.default[side][key] === url, name);
+    }
+  }
 });

@@ -1,0 +1,59 @@
+{
+  "status": "approved",
+  "generator": "built-in image_gen",
+  "brief": "npm run game:season:next",
+  "processing": "sips -Z 174, centered with 9 px transparent padding on each side using the core raster toolkit",
+  "entries": [
+    {
+      "id": "ach_corven_first_breath",
+      "raw": ".agent/season-image-workspace/raw/corven_first_breath.png",
+      "rawSha256": "e059646fc9183a36938e7c98f0207d0964cdc50b6a05f97247ba731565fb010c",
+      "outputPath": "web/public/achievements/corven_first_breath.png",
+      "png": {
+        "width": 192,
+        "height": 192,
+        "sha256": "21623c3afa341a8baf80120fd43f33cac1dc947ac29365a0f3879e8baa74c48e"
+      },
+      "request": {
+        "transparent_background": true,
+        "prompt": "Use the imagegen skill to create a production game season bitmap.\nUse docs/season-image-style-prompt.md as the style guide. Follow it exactly: simple chunky inventory-sticker emblem matching the artifact direction in these approved examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png, web/public/artifacts/flash_cap.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, and a fully transparent background.\n\nThis must be an imagegen-created bitmap source. Do not satisfy this prompt by drawing or rasterizing SVG, HTML/CSS, canvas, procedural glyph paths, Puppeteer screenshots, the repo's inline SVG fallback, emoji fallback, or a hardcoded medallion template. Deterministic scripts may only post-process the raw imagegen export after generation.\n\nAsset: First Breath (corven) (ach_corven_first_breath)\nOutput file after approval: web/public/achievements/corven_first_breath.png\nCanvas: 192x192 square, native RGBA transparency\nDescription: One bold pale lilac gust lifting exactly three spores over a copper arc. Cool violet parchment, indigo shadows and matte copper rim.\n\nComposition rule: one centered medallion-style emblem filling 70-86% of the canvas on both axes; leave a comfortable transparent margin around all four edges (no visible alpha within ~6 px of the edge). Subject reads as a single rounded badge object with one or two readable inner glyphs (only the exact motif described). Avoid loose text, avoid skinny diagonal-stick props, avoid generic RPG loot.\n\nPalette guidance: corven character accent (indigo-violet) on a parchment medallion.\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Match the approved artifact examples in chunkiness and saturation.\n\nBackground: transparent alpha, no background pixels. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the emblem. Do not bake a cast shadow or outer glow into the object — the UI adds its own drop shadow.\nCorven set art direction: front-on circular parchment medallion dyed deep cool violet, broad simple raised matte copper rim with four small angular notches at cardinal points, dark ink outline, warm cream glints at upper left. One large emblem described above fills the entire center. Clean chunky silhouette, no extra symbols, no sparkles. Absolutely no mushrooms, no mushroom caps, no plants, no additional foreground motifs. The lower third is a broad upward-curving copper crescent like a smile. Above it a single thick pale lavender curl of air lifting three small round lilac spore beads."
+      }
+    },
+    {
+      "id": "ach_corven_grove_echo",
+      "raw": ".agent/season-image-workspace/raw/corven_grove_echo.png",
+      "rawSha256": "5fe8c16ba526126108976ac1311d0db5b4f04ea1daa95c90367e7001608ee658",
+      "outputPath": "web/public/achievements/corven_grove_echo.png",
+      "png": {
+        "width": 192,
+        "height": 192,
+        "sha256": "426eca6772ad45e9906019cab1cb1e16c368afb6dd0c48533b6e5c6745a0d024"
+      },
+      "request": {
+        "transparent_background": true,
+        "prompt": "Use the imagegen skill to create a production game season bitmap.\nUse docs/season-image-style-prompt.md as the style guide. Follow it exactly: simple chunky inventory-sticker emblem matching the artifact direction in these approved examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png, web/public/artifacts/flash_cap.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, and a fully transparent background.\n\nThis must be an imagegen-created bitmap source. Do not satisfy this prompt by drawing or rasterizing SVG, HTML/CSS, canvas, procedural glyph paths, Puppeteer screenshots, the repo's inline SVG fallback, emoji fallback, or a hardcoded medallion template. Deterministic scripts may only post-process the raw imagegen export after generation.\n\nAsset: Grove Echo (corven) (ach_corven_grove_echo)\nOutput file after approval: web/public/achievements/corven_grove_echo.png\nCanvas: 192x192 square, native RGBA transparency\nDescription: Dark branch cross section with exactly two concentric copper growth rings like spreading sound waves. Cool violet parchment, indigo shadows and matte copper rim.\n\nComposition rule: one centered medallion-style emblem filling 70-86% of the canvas on both axes; leave a comfortable transparent margin around all four edges (no visible alpha within ~6 px of the edge). Subject reads as a single rounded badge object with one or two readable inner glyphs (only the exact motif described). Avoid loose text, avoid skinny diagonal-stick props, avoid generic RPG loot.\n\nPalette guidance: corven character accent (indigo-violet) on a parchment medallion.\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Match the approved artifact examples in chunkiness and saturation.\n\nBackground: transparent alpha, no background pixels. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the emblem. Do not bake a cast shadow or outer glow into the object — the UI adds its own drop shadow.\nCorven set art direction: front-on circular parchment medallion dyed deep cool violet, broad simple raised matte copper rim with four small angular notches at cardinal points, dark ink outline, warm cream glints at upper left. One large emblem described above fills the entire center. Clean chunky silhouette, no extra symbols, no sparkles. Absolutely no mushrooms, no mushroom caps, no plants, no additional foreground motifs. The center is ONLY a large circular dark wood slice with rough faceted bark, exactly two broad luminous copper complete concentric rings on the cut surface, unobscured. Nothing in front of this symbol."
+      }
+    },
+    {
+      "id": "ach_corven_new_shoot",
+      "raw": ".agent/season-image-workspace/raw/corven_new_shoot.png",
+      "rawSha256": "c4da8760653f8487d0561e037ba6fadc2bc2d538b871a0d5c26f795e482a1194",
+      "outputPath": "web/public/achievements/corven_new_shoot.png",
+      "png": {
+        "width": 192,
+        "height": 192,
+        "sha256": "c150d63ac880a1827d65eec4b0f4158388c5fe91d6eb35c8f7a44985058066f4"
+      },
+      "request": {
+        "transparent_background": true,
+        "prompt": "Use the imagegen skill to create a production game season bitmap.\nUse docs/season-image-style-prompt.md as the style guide. Follow it exactly: simple chunky inventory-sticker emblem matching the artifact direction in these approved examples: web/public/artifacts/ferment_phial.png, web/public/artifacts/spore_lash.png, web/public/artifacts/spore_needle.png, web/public/artifacts/flash_cap.png. Use thick dark contour, flat cel-shaded color regions, one or two large highlight/accent shapes, high contrast, and a fully transparent background.\n\nThis must be an imagegen-created bitmap source. Do not satisfy this prompt by drawing or rasterizing SVG, HTML/CSS, canvas, procedural glyph paths, Puppeteer screenshots, the repo's inline SVG fallback, emoji fallback, or a hardcoded medallion template. Deterministic scripts may only post-process the raw imagegen export after generation.\n\nAsset: New Shoot (corven) (ach_corven_new_shoot)\nOutput file after approval: web/public/achievements/corven_new_shoot.png\nCanvas: 192x192 square, native RGBA transparency\nDescription: Bright two-leaf green shoot rising from a split violet seed husk above a fan of gold mycelium threads. Cool violet parchment, indigo shadows and matte copper rim.\n\nComposition rule: one centered medallion-style emblem filling 70-86% of the canvas on both axes; leave a comfortable transparent margin around all four edges (no visible alpha within ~6 px of the edge). Subject reads as a single rounded badge object with one or two readable inner glyphs (mushroom motif, ring, star, gem, leaf, fang — pick from the kind / lore). Avoid loose text, avoid skinny diagonal-stick props, avoid generic RPG loot.\n\nPalette guidance: corven character accent (mushroom-themed) on a parchment medallion.\n\nStyle: simple readable fantasy inventory sticker for tiny UI cells. Prefer flat cel shading over painting. Use a thick dark brown/black contour, 2-4 main colors, broad color blocks, sparse dark internal lines, and simple cream/pale highlight blobs. Match the approved artifact examples in chunkiness and saturation.\n\nBackground: transparent alpha, no background pixels. No shadows, gradients, texture, floor plane, frames, grid lines, cell borders, text, letters, or watermark. Do not use #ff00ff inside the emblem. Do not bake a cast shadow or outer glow into the object — the UI adds its own drop shadow.\nCorven set art direction: front-on circular parchment medallion dyed deep cool violet, broad simple raised matte copper rim with four small angular notches at cardinal points, dark ink outline, warm cream glints at upper left. One large emblem described above fills the entire center. Clean chunky silhouette, no extra symbols, no sparkles."
+      }
+    }
+  ],
+  "review": {
+    "reviewer": "user",
+    "decidedAt": "2026-12-29",
+    "comparison": "badges/comparison.png",
+    "comparisonSha256": "6490dfd3db88e450b3caab07ec2f3ba4e3ccee87a6a99f2d0f2c96349b5d4821"
+  }
+}

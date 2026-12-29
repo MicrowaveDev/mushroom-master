@@ -51,6 +51,9 @@ export const replayPortraitConfigByMushroom = {
     default: portraitLayout({ insetLeft: '18px', insetRight: '18px', tailLeft: '48%', imagePosition: '50% 22%' }),
     1: portraitLayout({ top: '66%', insetLeft: '18px', insetRight: '18px', tailLeft: '48%', imagePosition: '50% 100%', faceBottom: 56 }),
     2: portraitLayout({ insetLeft: '18px', insetRight: '18px', tailLeft: '52%', imagePosition: '50% 2%', headY: 36 })
+  },
+  corven: {
+    default: portraitLayout({ top: '52%', insetLeft: '18px', insetRight: '18px', tailLeft: '50%', imagePosition: '50% 0%', headY: 28, faceTop: 16, faceBottom: 40 })
   }
 };
 

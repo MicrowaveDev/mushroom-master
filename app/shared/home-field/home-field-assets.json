@@ -1300,6 +1300,42 @@
         }
       },
       "status": "approved"
+    },
+    {
+      "id": "corven",
+      "promptKey": "character_corven_chibi",
+      "sourcePath": ".agent/home-field-workspace/corven-graphic-6ac74d02/Corven/field/spritesheet.png",
+      "outputPath": "web/public/home-field/characters/corven/spritesheet.png",
+      "publicPath": "/home-field/characters/corven/spritesheet.png",
+      "spritesheet": {
+        "width": 512,
+        "height": 256,
+        "frameWidth": 64,
+        "frameHeight": 64,
+        "cols": 8,
+        "rows": 4,
+        "rowOrder": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ],
+        "framesPerRow": {
+          "idle": [
+            0,
+            1
+          ],
+          "walk": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      },
+      "status": "approved"
     }
   ]
 }

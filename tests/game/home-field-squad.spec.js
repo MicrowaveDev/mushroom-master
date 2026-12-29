@@ -59,7 +59,7 @@ async function shot(page, name, description) {
 for (const [width, height] of [[348,620],[375,667],[390,844],[1280,900],[1440,900]]) {
   test.describe('Squad ' + width, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 720 });
-    for (const lang of ['ru','en']) test('[Req 15-B/J/M] six previews and cancel ' + lang, async ({ page, request }) => {
+    for (const lang of ['ru','en']) test('[Req 15-B/J/M] seven previews and cancel ' + lang, async ({ page, request }) => {
       const { call, writes } = await seed(page, request, lang);
       const { mushrooms: characters, progression } = await call('/api/bootstrap');
       if (width === 375) await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -67,7 +67,7 @@ for (const [width, height] of [[348,620],[375,667],[390,844],[1280,900],[1440,90
       const dialog = page.getByRole('dialog');
       await expect(dialog.locator('header button')).toBeFocused();
       await expect(page.locator('.field-hud')).toHaveCSS('opacity','0');
-      await expect(page.locator('.squad-face')).toHaveCount(6);
+      await expect(page.locator('.squad-face')).toHaveCount(7);
       await expect(page.locator('.field-gate').first()).toHaveCSS('opacity','0');
       await page.evaluate(() => document.fonts.ready);
       const active = characters.find(h => h.id === 'thalla');
@@ -142,10 +142,10 @@ for (const [width, height] of [[348,620],[375,667],[390,844],[1280,900],[1440,90
           }
         });
         await expect(dialog).toHaveCSS('backdrop-filter','none');
-        await shot(page, width+'-'+lang+'-fallback', 'Dalamar preview without blur');
+        await shot(page, width+'-'+lang+'-fallback', 'Corven preview without blur');
         await page.setViewportSize({ width: 390, height: 844 });
         await expect(dialog).toBeVisible();
-        await expect(page.getByTestId('squad-dalamar')).toBeFocused();
+        await expect(page.getByTestId('squad-corven')).toBeFocused();
         await expect(page.getByTestId('squad-confirm')).toBeInViewport({ ratio: 1 });
       }
       if (width === 375) await page.evaluate(() => window.telegramBack());

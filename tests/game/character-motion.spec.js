@@ -78,7 +78,7 @@ test('Motion review · compare left heel contacts offline without the local atla
   await expect(pair).toHaveCSS('filter', 'none');
 });
 
-test('Motion review · compare both final views offline including the library study', async ({ page }) => {
+test('Motion review · compare both final views offline for all seven heroes', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   const url = pathToFileURL(path.join(repoRoot, 'docs/character-motion.html')).href;
   await page.goto(url + '#arena-finals');
@@ -86,7 +86,7 @@ test('Motion review · compare both final views offline including the library st
     await page.selectOption('#final-hero', id);
     for (const side of ['left', 'right']) {
       const strip = page.locator('#final-' + side);
-      const prefix = id === 'corven' ? 'corven/fin' : 'finals/' + id;
+      const prefix = 'finals/' + id;
       await expect(strip).toHaveAttribute('src', new RegExp(prefix + '-' + side + '\\.png$'));
       expect(await strip.evaluate(async img => {
         await img.decode();

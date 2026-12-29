@@ -68,9 +68,13 @@ The queue below is kept as workflow scaffolding for `npm run game:season:next`. 
 - [x] `dalamar_ashen_veil.png` - `dalamar_ashen_veil`, dalamar character achievement. Ash-teal medallion with a small veil-mote glyph.
 - [x] `dalamar_entropy_bone.png` - `dalamar_entropy_bone`, dalamar character achievement. Ash-teal medallion with a broken crown-shard glyph.
 - [x] `dalamar_null_crown.png` - `dalamar_null_crown`, dalamar character achievement. Ash-teal medallion with a hollow crown shard and dark quiet center.
+- [x] `corven_first_breath.png` - `corven_first_breath`, corven character achievement. One bold pale lilac gust lifting exactly three spores over a copper arc. Cool violet parchment, indigo shadows and matte copper rim.
+- [x] `corven_grove_echo.png` - `corven_grove_echo`, corven character achievement. Dark branch cross section with exactly two concentric copper growth rings like spreading sound waves. Cool violet parchment, indigo shadows and matte copper rim.
+- [x] `corven_new_shoot.png` - `corven_new_shoot`, corven character achievement. Bright two-leaf green shoot rising from a split violet seed husk above a fan of gold mycelium threads. Cool violet parchment, indigo shadows and matte copper rim.
 
 ## Notes
 
 - Season rank and achievement UI is PNG-only after the approved provenance pass.
 - Do not trace, screenshot, rasterize, or otherwise convert old fallback SVG/glyph artwork into app-facing PNGs.
 - Approved provenance metadata lives in `app/shared/season-image-metadata.json`.
+- [Corven provenance](corven-achievement-provenance.json) records the exact native-alpha prompts, source hashes and approved comparison for all three badges.

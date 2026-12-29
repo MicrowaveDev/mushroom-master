@@ -815,6 +815,7 @@ test('[Req 7-A, 7-B] fixed solo run cycles through five opponents before repeati
   t.mock.method(crypto, 'randomUUID', () => '00000000-0000-4000-8000-000000000001', { times: 1 });
   const run = await startGameRun(player.id, 'solo');
   assert.equal(run.id, 'run_00000000000040008000000000000001');
+  await query('UPDATE game_runs SET ghost_roster_json = NULL WHERE id = $1', [run.id]);
   // Isolate scheduling from elimination. Nine is the run cap.
   await query('UPDATE game_run_players SET lives_remaining = 9 WHERE game_run_id = $1', [run.id]);
   const cycle = ['dalamar', 'kirt', 'morra', 'lomie', 'axilin'];
@@ -828,7 +829,7 @@ test('[Req 7-A, 7-B] fixed solo run cycles through five opponents before repeati
   }
 });
 
-test('[Req 9-A, 14-F] existing session resumes a six-hero profile and reads back earned mycelium', async () => {
+test('[Req 9-A, 14-F] existing session resumes a profile and reads back earned mycelium', async () => {
   await freshDb();
   const { player, session } = await createPlayer();
   await selectActiveMushroom(player.id, 'thalla');
@@ -844,7 +845,7 @@ test('[Req 9-A, 14-F] existing session resumes a six-hero profile and reads back
 
   // Reopen without another login, with the original inventory and progress.
   const before = await resume();
-  assert.deepEqual(Object.keys(before.progression).sort(), ['axilin', 'dalamar', 'kirt', 'lomie', 'morra', 'thalla']);
+  assert.deepEqual(Object.keys(before.progression).sort(), mushrooms.map(m => m.id).sort());
   assert.ok(before.progression.thalla.mycelium > 0);
   assert.equal(before.activeMushroomId, 'thalla');
   const active = await getActiveGameRun(player.id);
@@ -976,6 +977,11 @@ test('[Req 4-P, 4-R] solo run shop includes character item at level 5', async ()
   assert.ok(charItemIds.size > 0, 'precondition: eligible items exist');
   const hasCharItem = shopOffer.some(id => charItemIds.has(id));
   assert.ok(hasCharItem, 'initial shop offer should include a character item for thalla at level 5');
+
+  // A pre-character run with a NULL participant still uses the selected hero.
+  await query('UPDATE game_run_players SET mushroom_id = NULL WHERE game_run_id = $1', [run2.id]);
+  const refreshed = await refreshRunShop(playerId, run2.id);
+  assert.ok(refreshed.shopOffer.some(id => charItemIds.has(id)), 'legacy refresh keeps the named slot');
 });
 
 test('[Req 4-T] character item appears in all three solo offer phases: initial, refresh, between-round', async () => {
@@ -993,6 +999,10 @@ test('[Req 4-T] character item appears in all three solo offer phases: initial, 
     initial.some((id) => charItemIds.has(id)),
     'phase 1 (initial round-1 offer) must include a character item'
   );
+
+  // The profile can switch while this run remains open. Lomie has no eligible items.
+  await selectActiveMushroom(playerId, 'lomie');
+  await startGameRun(playerId, 'solo');
 
   // Phase 2 — manual refresh. refreshRunShop deducts coins and rewrites the
   // current-round offer; it must honor the same eligibility rule.

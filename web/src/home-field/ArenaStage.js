@@ -171,6 +171,12 @@ export default {
         id => getMushroom(id)?.name?.[state.lang] || getMushroom(id)?.name?.en,
         id => getMushroom(id)?.active?.name?.[state.lang], state.lang).logText;
     },
+    journalEntry(row) {
+      const notes = row.display?.characterNotes;
+      const text = this.narration(row);
+      if (!notes) return text;
+      return text + ' ' + [notes[row.actorSide], notes[row.targetSide]].filter(Boolean).join(' · ');
+    },
     summary(row) { return row && describe(row, this.names, this.replayView.state.lang === 'ru'); },
     toggle(name) {
       this.panel = this.panel === name ? '' : name;
@@ -207,12 +213,12 @@ export default {
         <section v-if="panel === 'log'" class="arena-log" tabindex="0" :aria-label="t.journalLog" data-testid="battle-log">
           <ol v-if="finished">
             <li v-for="row in logRows" :key="row.replayIndex">
-              <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ narration(row) }}
+              <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ journalEntry(row) }}
             </li>
           </ol>
           <button v-else v-for="row in logRows" :key="row.replayIndex" :aria-current="row.active"
             @click="select(row)">
-            <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ narration(row) }}
+            <strong v-if="row.type === 'action'">{{ summary(row) }}</strong>{{ journalEntry(row) }}
           </button>
         </section>
       </template>

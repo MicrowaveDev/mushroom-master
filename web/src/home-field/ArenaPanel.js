@@ -265,13 +265,16 @@ export default {
                     :title="bonuses(side).length ? (ru ? 'Вклад предметов' : 'Item contributions') : null"
                     :aria-expanded="bonuses(side).length ? owner === side : null" @click="toggleItems(side)">
                     <span class="turn-medal"><i class="turn-icon" :data-kind="side === row.actorSide ? 'damage' : 'shield'"></i></span>
-                    <span v-if="side === row.actorSide">
-                      <strong>{{ actionName(row) }}</strong>
-                      <small>{{ ru ? 'Сила удара' : 'Attack power' }} · {{ row.damage + (row.blockedDamage || 0) }}</small>
-                    </span>
-                    <span v-else>
-                      <strong>{{ arena.names[side] }}<template v-if="row.blockedDamage"> · {{ ru ? 'Блок' : 'Block' }} {{ row.blockedDamage }}</template></strong>
-                      <small><b>−{{ row.damage }} HP</b>{{ stats(row) ? ' · ' + stats(row) : '' }}</small>
+                    <span>
+                      <template v-if="side === row.actorSide">
+                        <strong>{{ actionName(row) }}</strong>
+                        <small>{{ ru ? 'Сила удара' : 'Attack power' }} · {{ row.damage + (row.blockedDamage || 0) }}</small>
+                      </template>
+                      <template v-else>
+                        <strong>{{ arena.names[side] }}<template v-if="row.blockedDamage"> · {{ ru ? 'Блок' : 'Block' }} {{ row.blockedDamage }}</template></strong>
+                        <small><b>−{{ row.damage }} HP</b>{{ stats(row) ? ' · ' + stats(row) : '' }}</small>
+                      </template>
+                      <small v-if="row.display?.characterNotes?.[side]">{{ row.display.characterNotes[side] }}</small>
                     </span>
                     <Face :side="side" />
                   </component>

@@ -316,6 +316,13 @@
       "size": "64x32 px",
       "transparency": "transparent background required",
       "constraints": "No character body, no feet, no cap, no text, no floor plane, no grass texture, no hard outline, no glow, no photoreal cast shadow. Keep the visible shadow low-contrast and reusable under all chibi sprites."
+    },
+    "character_corven_chibi": {
+      "subject": "Corven, wandering musician, approved graphic variant В",
+      "details": "Match docs/reference/home-field/corven/graphic.png and app/shared/character-styles/corven.json. Keep the wing mask, cool violet veins, horn and right lantern. South, north, west and east each have two idle and six walk slots.",
+      "size": "64x64 per individual frame; final sheet is 512x256",
+      "transparency": "transparent background required",
+      "constraints": "Preserve the accepted exports in docs/corven-plan.md. No regeneration, mirroring or baked shadows."
     }
   }
 }

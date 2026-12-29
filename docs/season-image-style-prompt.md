@@ -59,7 +59,7 @@ Hard rule: do not create production rank or achievement PNGs by writing a determ
 - `perfect_circle` — closed wreath or full ring, gold accent.
 - `last_spore` — single bright spore mote on a darker parchment, bittersweet tone.
 
-### Character achievements (18 entries — 3 per character)
+### Character achievements (21 entries — 3 per character)
 
 Use the character's mushroom palette as the medallion accent, then a small motif from their lore line:
 
@@ -69,6 +69,7 @@ Use the character's mushroom palette as the medallion accent, then a small motif
 - kirt — warm rust / olive, fang, measured-strike spear-mark, or unbroken rhythm loop.
 - morra — bright spark / cream, flash bloom, trail, or sunburst cap crown.
 - dalamar — ash / muted teal, broken crown shard, veil mote, or hollow null crown.
+- corven — cool violet and copper, a curl of air with three spores, two growth rings or a two-leaf shoot. Preserve native alpha for this set.
 
 ## Validation
 

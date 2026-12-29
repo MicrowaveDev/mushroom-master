@@ -6,7 +6,7 @@ import { alphaBounds } from '@microwavedev/backpack-game-core/tooling/image-anal
 import { readPngRgba } from '@microwavedev/backpack-game-core/tooling/image';
 
 // Independent of the registry so deleting a row cannot shrink the release.
-export const releaseHeroes = ['thalla', 'lomie', 'axilin', 'kirt', 'dalamar', 'morra'];
+export const releaseHeroes = ['thalla', 'lomie', 'axilin', 'kirt', 'dalamar', 'morra', 'corven'];
 const geometry = {
   width: 512, height: 256, frameWidth: 64, frameHeight: 64, cols: 8, rows: 4,
   rowOrder: ['down', 'up', 'left', 'right'],
@@ -24,6 +24,11 @@ function accepted(review) {
 export function releaseSheets(characters, reviews, root, complete = false) {
   const sheets = [];
   const missing = [];
+  if (complete) {
+    for (const { id } of characters) {
+      if (id !== '_placeholder' && !releaseHeroes.includes(id)) throw new Error('Unexpected field hero ' + id);
+    }
+  }
   for (const id of releaseHeroes) {
     const rows = characters.filter(row => row.id === id);
     if (rows.length > 1) throw new Error('Duplicate field hero ' + id);

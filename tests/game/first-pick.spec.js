@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
@@ -8,7 +7,7 @@ import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } fro
 
 const frames = process.env.ENTRY_FRAMES || path.join(repoRoot, '.agent/tasks/intro-pick/raw/screenshots');
 const pickSizes = [[320,568],[375,667],[390,844],[740,550],[768,1024],[1280,800],[1440,900]];
-const heroes = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar'];
+const heroes = ['thalla', 'lomie', 'axilin', 'kirt', 'morra', 'dalamar', 'corven'];
 test.use({ hasTouch: true });
 
 for (const lang of ['ru', 'en']) {
@@ -35,7 +34,7 @@ for (const lang of ['ru', 'en']) {
     const faces = page.locator('.entry-pick .squad-face');
     const info = page.locator('.pick-info');
     const dialog = page.getByRole('dialog');
-    await expect(faces).toHaveCount(6);
+    await expect(faces).toHaveCount(heroes.length);
     await page.keyboard.press('ArrowDown');
     await expect(page.getByTestId('squad-kirt')).toBeFocused();
     await page.keyboard.press('ArrowLeft');
@@ -81,14 +80,15 @@ for (const lang of ['ru', 'en']) {
         });
         const bounds = await face.boundingBox();
         positions.push((await faces.first().boundingBox()).y);
-        expect(bounds.width).toBeGreaterThanOrEqual(60);
+        expect(bounds.width).toBeGreaterThanOrEqual(56);
         await expect(face).toBeInViewport({ ratio: 1 });
         const grid = await faces.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect()));
         expect(grid[0].y).toBe(grid[2].y);
         expect(grid[3].y).toBe(grid[5].y);
         expect(grid[3].y).toBeGreaterThan(grid[0].bottom);
         expect(grid[1].x).toBeGreaterThan(grid[0].right);
-        expect(grid[4].x).toBe(grid[1].x);
+        expect(grid[6].y).toBe(grid[3].y);
+        expect(Math.abs(grid[0].left + grid[2].right - grid[3].left - grid[6].right)).toBeLessThan(1);
         const stage = await pose.boundingBox();
         if (width < 740) expect(stage.y + stage.height).toBeLessThan(bounds.y);
         else expect(stage.x + stage.width).toBeLessThan(bounds.x);
@@ -108,6 +108,8 @@ for (const lang of ['ru', 'en']) {
     await dialog.locator('.squad-gold').press('Enter');
     await expect(page.locator('.workshop')).toBeVisible();
     expect(writes).toEqual(['/api/active-character', '/api/game-run/start']);
+    const saved = await api(request, sessionKey, '/api/bootstrap');
+    expect(saved.activeGameRun.mushroomId).toBe('corven');
   });
 }
 
@@ -203,19 +205,10 @@ for (const lang of ['ru', 'en']) {
     await page.addInitScript(key => localStorage.setItem('sessionKey', key), sessionKey);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('https://**', route => route.abort());
-    // Preview only. Neither stats nor a starter kit are registered for this fighter.
     const posePath = path.join(repoRoot, 'web/src/home-field/pick/corven.png');
-    const hasPose = existsSync(posePath);
-    const skill = { name: { ru: '—', en: '—' }, description: { ru: '', en: '' } };
-    const seventh = {
-      id: 'corven', name: { ru: 'Корвен', en: 'Corven' }, imagePath: '/portraits/corven/default.png',
-      baseStats: { health: '—', attack: '—', defense: '—', speed: '—' }, active: skill, passive: skill
-    };
-    await page.route('**/api/bootstrap', async route => {
-      const json = await (await route.fetch()).json();
-      const roster = [...json.data.mushrooms, seventh];
-      await route.fulfill({ json: { ...json, data: { ...json.data, characters: roster, mushrooms: roster } } });
-    });
+    const { mushrooms } = await api(request, sessionKey, '/api/bootstrap');
+    expect(mushrooms.map(hero => hero.id)).toEqual(heroes);
+    const seventh = mushrooms[6];
     const writes = [];
     page.on('request', req => {
       if (req.url().endsWith('/api/active-character')) writes.push(req.postDataJSON().mushroomId);
@@ -263,15 +256,15 @@ for (const lang of ['ru', 'en']) {
       await expect(last).toHaveCSS('outline-width', '2px');
       await expect(last.locator('b')).toBeInViewport({ ratio: 1 });
       // A stale pose or a fallback can have the correct accessible name.
-      const preview = page.locator(hasPose ? '.pick-stage > img' : '.pick-stage .pick-portrait img');
+      const preview = page.locator('.pick-stage > img');
       await expect(preview).toHaveAttribute('alt', seventh.name[lang]);
-      await expect(preview).toHaveAttribute('src', hasPose ? /\/assets\/corven-[^/]+\.png$/ : seventh.imagePath);
+      await expect(preview).toHaveAttribute('src', /\/assets\/corven-[^/]+\.png$/);
       const source = await preview.evaluate(async img => {
         await img.decode();
         return img.complete && img.naturalWidth && img.naturalHeight ? img.currentSrc : null;
       });
       expect(source).toBeTruthy();
-      if (hasPose && width === 320) {
+      if (width === 320) {
         const response = await request.get(source);
         expect((await response.body()).equals(await readFile(posePath))).toBe(true);
       }
@@ -286,6 +279,15 @@ for (const lang of ['ru', 'en']) {
       await expect(info).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(dialog.locator('h3')).toContainText(seventh.name[lang]);
+      const clearance = await dialog.evaluate(el => {
+        const text = document.createRange();
+        text.selectNodeContents(el.querySelector('h3'));
+        const close = el.querySelector('.pick-close');
+        const style = getComputedStyle(close);
+        return close.getBoundingClientRect().left - parseFloat(style.outlineOffset)
+          - parseFloat(style.outlineWidth) - text.getBoundingClientRect().right;
+      });
+      expect(clearance).toBeGreaterThanOrEqual(4);
       await captureScreenshot(page, frames, name + '-details.png', { fullPage: false, description: 'Seventh details' });
       await page.keyboard.press('Escape');
       await page.keyboard.press('Tab');
