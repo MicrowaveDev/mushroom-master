@@ -661,6 +661,10 @@ Optional solo pilot before Step 3 [Req 6-M]
   At a qualifying wind-up repeat three directions in 1.8 seconds. The pad is
   directly above your fighter. Neither fighter changes position for the prompt.
   Return to the first direction for dodge or continue around the pad for power.
+  Watch the attacker slow into the wind-up. Each correct key responds at once.
+  After the third key, distinguish input completion from server confirmation.
+  Verify the dodge or powered strike at contact and the return to normal speed.
+  With reduced motion, check the same steps and numbers without movement.
   Check the damage adjustment in the log after a successful input. Skip, wrong
   input, expiry or switching to 4×/8× keeps ordinary damage. Reload after a
   disconnection and verify the same battle settles once without a second chance.

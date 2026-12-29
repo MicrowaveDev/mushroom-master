@@ -1,0 +1,45 @@
+{
+  "commands": "evidence.md#reproduction",
+  "criteria": [
+    {
+      "id": "M1",
+      "status": "PASS",
+      "proof": "raw/tempo.log and ../reactions/raw/motion-attack-320-x2-wind.png"
+    },
+    {
+      "id": "M2",
+      "status": "PASS",
+      "proof": "raw/tempo.log and ../reactions/raw/motion-attack-375-x1-step.png"
+    },
+    {
+      "id": "M3",
+      "status": "PASS",
+      "proof": "raw/tempo.log and ../reactions/raw/motion-attack-375-x1-waiting.png"
+    },
+    {
+      "id": "M4",
+      "status": "PASS",
+      "proof": "raw/movement.txt and ../reactions/raw/motion-attack-320-x2-contact.png"
+    },
+    {
+      "id": "M5",
+      "status": "PASS",
+      "proof": "raw/tempo.log and ../reactions/raw/motion-dodge-375-x1-hop.png"
+    },
+    {
+      "id": "V1",
+      "status": "PASS",
+      "proof": "raw/tempo.log and raw/final.log"
+    },
+    {
+      "id": "V2",
+      "status": "PASS",
+      "proof": "raw/fast.log, raw/tempo.log and raw/off.log"
+    },
+    {
+      "id": "V3",
+      "status": "PASS",
+      "proof": "raw/build.log, raw/unit.log, raw/screens.log and raw/adjacent.log"
+    }
+  ]
+}

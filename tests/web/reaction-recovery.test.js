@@ -85,6 +85,7 @@ for (const action of ['answer', 'skip']) {
     assert.deepEqual(live.sequence, sequence);
     await live.send(action, action === 'answer' ? sequence : undefined);
     assert.equal(live.phase, 'retry');
+    assert.equal(live.answering, action === 'answer');
     await live.send('resume');
     assert.deepEqual(calls[3], calls[4]);
     assert.equal(calls[4].action, action);
@@ -92,5 +93,36 @@ for (const action of ['answer', 'skip']) {
     assert.equal(state.currentBattle.id, 'battle');
     assert.equal(state.gameRun.currentRound, 4);
     assert.equal(state.gameRunResult.lastRound.battleId, 'battle');
+    assert.equal(state.reactionFrame.index, 2);
+    assert.equal(state.reactionFrame.request, state.replayRequest);
+    await replay.loadReplay('battle', { battle: result.battle });
+    assert.equal(state.reactionFrame, null);
   });
 }
+
+test('[Req 6-M] reconnect cannot extend the window, leaving discards an in-flight answer', async t => {
+  const { state, run, replay, calls } = setup(t, body => {
+    if (!body.action) return { pendingReaction: pending };
+    if (body.action === 'answer') return result;
+    return { pendingReaction: { ...pending, sequence, expiresAt: body.action === 'open' ? 801 : 1801 } };
+  });
+  await run.signalReady(2);
+  replay.stopReplay();
+  state.replayIndex = 1;
+  const live = state.currentBattle.liveReaction;
+  await live.send('open');
+  const deadline = live.deadline;
+  assert.equal(live.answering, false);
+  await live.send('resume');
+  assert.equal(live.deadline, deadline);
+  const answer = live.send('answer', sequence);
+  assert.equal(live.answering, true);
+  await live.send('resume');
+  state.screen = 'prep';
+  state.replayRequest = null;
+  await answer;
+  assert.equal(calls.filter(body => body.action === 'answer').length, 1);
+  assert.equal(state.gameRun.currentRound, 3);
+  assert.equal(state.screen, 'prep');
+  assert.equal(state.reactionFrame, null);
+});

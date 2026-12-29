@@ -12,7 +12,13 @@ export default {
   props: ['finished', 'logRows', 'resultCollapsed'],
   emits: ['go-results', 'toggle-result', 'select-log-row'],
   // undefined while decoding, null for a stable two-portrait scene.
-  data() { return { sheets: undefined }; },
+  data() {
+    const { state } = this.replayView;
+    const frame = state.reactionFrame;
+    state.reactionFrame = null;
+    const resume = frame && frame.request === state.replayRequest && frame.index === state.replayIndex;
+    return { sheets: undefined, frame: resume ? frame : null };
+  },
   computed: {
     t() { return this.replayView.t; },
     round() {
@@ -30,12 +36,21 @@ export default {
   watch: {
     'replayView.state.currentBattle': {
       immediate: true,
-      async handler(battle) {
+      async handler(battle, previous) {
+        if (previous) this.frame = null;
+        const frame = this.frame;
+        if (frame?.sheets && ['left', 'right'].every(side =>
+          ['characterId', 'mushroomId', 'portraitId', 'activePortrait'].every(key =>
+            frame.snapshots[side][key] === battle.snapshots?.[side]?.[key]))) {
+          this.sheets = frame.sheets;
+          return;
+        }
         this.sheets = undefined;
         if (!battle?.snapshots) return;
         const sheets = await loadArenaSheets(battle.snapshots);
         if (battle !== this.replayView.state.currentBattle) return;
         this.sheets = sheets;
+        if (battle.liveReaction) battle.liveReaction.sheets = sheets;
         if (sheets) {
           prepareFinalPose(this.sheets.left);
           prepareFinalPose(this.sheets.right);
@@ -55,7 +70,7 @@ export default {
           <span v-if="step && !showResult">{{ t.step }} {{ step }}</span>
         </header>
         <RoundHint v-if="!finished" step="battle" />
-        <ArenaStage :key="replayView.state.currentBattle.id" :full="true" :pair="sheets" :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">
+        <ArenaStage :key="replayView.state.currentBattle.id" :full="true" :pair="sheets" :frame="frame" :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">
           <slot name="battle-stage" />
         </ArenaStage>
         <button v-if="finished && !result" class="primary replay-result-button-full" @click="$emit('go-results')">{{ t.home }}</button>

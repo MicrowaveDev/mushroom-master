@@ -1,3 +1,4 @@
+import { simulateBattle } from '../../app/server/services/battle-engine.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady, MOBILE_VIEWPORT, DESKTOP_VIEWPORT } from './e2e-helpers.js';
 import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
@@ -5,7 +6,7 @@ import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } fro
 const dir = '.agent/tasks/reactions/raw';
 const enabled = process.env.BATTLE_REACTIONS === '1';
 
-async function setup(page, request, lang) {
+async function setup(page, request, lang, reducedMotion = false) {
   await resetDevDb(request);
   const session = await createSession(request, { telegramId: 31701, username: 'reflex' });
   const call = (path, method, data) => api(request, session.sessionKey, path, method, data);
@@ -22,6 +23,7 @@ async function setup(page, request, lang) {
   await page.route('**/api/bootstrap', async route => {
     const json = await (await route.fetch()).json();
     json.data.homeField.enabled = true;
+    json.data.settings.reducedMotion = reducedMotion;
     await route.fulfill({ json });
   });
   await page.goto('/prep');
@@ -198,6 +200,269 @@ if (!enabled) {
       if (action === 'mistake') await page.locator('.arena .replay-speed-btn').last().click();
       await expect(page.getByTestId('replay-rewards')).toBeVisible({timeout:30000});
       expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(2);
+    });
+  }
+}
+
+// Keep the normal server-backed suite above at its short CI intervals. These
+// frames require the production clock and a known attacker, order and damage.
+const productionTempo = process.env.VITE_REPLAY_AUTOPLAY_MS === '1200' &&
+  process.env.VITE_REPLAY_AUTOPLAY_FAST_MS === '600';
+
+async function fixture(page, kind, scenario) {
+  const attack = kind === 'attack';
+  const eventIndex = attack ? 2 : 3;
+  const sequence = ['left', 'up', attack ? 'right' : 'left'];
+  const fighter = mushroomId => ({
+    playerId: mushroomId, mushroomId, portraitId: 'default', activePortrait: 'default',
+    loadout: { items: [0,1,2].map(y => ({ artifactId: 'sporeblade', x: 0, y, width: 2, height: 1 })) }
+  });
+  const snapshots = { left: fighter('thalla'), right: fighter('lomie') };
+  const ordinary = simulateBattle(snapshots, 'seed-0').events;
+  const { events } = simulateBattle(snapshots, 'seed-0', { eventIndex, kind });
+  const hit = events[eventIndex];
+  expect(hit.reaction.kind).toBe(kind);
+  const pending = {
+    id: 'reaction-motion', eventIndex, kind, sequence: [], serverNow: 0, expiresAt: null,
+    battle: { id: 'reaction-motion', snapshots, events: ordinary.slice(0, eventIndex) }
+  };
+  const gate = Promise.withResolvers();
+  let round;
+  const actions = [];
+  await page.route('**/ready', async route => {
+    const body = route.request().postDataJSON();
+    const send = data => route.fulfill({ json: { success: true, data } });
+    if (!body.action) {
+      // Use a real Ready envelope. Only this browser sees the fixed fight.
+      round = (await (await route.fetch({ postData: { ...body, reactions: false } })).json()).data;
+      return send({ pendingReaction: pending });
+    }
+    actions.push(body.action);
+    if (body.action === 'open') return send({ pendingReaction: { ...pending, sequence, expiresAt: 1800 } });
+    if (body.action === 'answer') {
+      expect(body.input).toEqual(sequence);
+      if (scenario === 'retry' && actions.length === 2) return route.abort('failed');
+      await gate.promise;
+    }
+    const resolved = body.action === 'answer' && scenario !== 'late' ? events : ordinary;
+    const finalSnapshots = scenario === 'portrait'
+      ? { ...snapshots, left: { ...snapshots.left, activePortrait: 'unregistered' } } : snapshots;
+    return send({ ...round, battle: { ...round.battle, snapshots: finalSnapshots, events: resolved } });
+  });
+  return { hit, eventIndex, actions, release: gate.resolve };
+}
+
+// Playwright's clock controls event progression. Sample Chromium's separate
+// CSS timeline at precise offsets, including the delay of each animation.
+async function sample(stage, ms) {
+  return stage.evaluate((el, ms) => {
+    for (const animation of el.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = ms;
+    }
+    return [...el.querySelectorAll('.arena-actor')].map(node => {
+      const sprite = node.querySelector('.arena-sprite');
+      const box = sprite.getBoundingClientRect();
+      const lane = node.parentElement.getBoundingClientRect();
+      return {
+        x: box.x + box.width / 2 - lane.x - lane.width / 2,
+        y: box.y + box.height / 2 - lane.bottom + node.offsetHeight / 2,
+        filter: getComputedStyle(sprite).filter,
+        animations: node.getAnimations().map(a => a.animationName)
+      };
+    });
+  }, ms);
+}
+
+async function windup(page,speed,kind,eventIndex) {
+  const now = Date.now();
+  await page.clock.install({time:new Date(now - 1000)});
+  await page.clock.pauseAt(new Date(now));
+  await page.getByTestId(speed === 1 ? 'reaction-start-1' : 'reaction-start').click();
+  const stage = page.locator('.arena-stage');
+  const pad = page.getByTestId('reaction-pad');
+  await expect(stage).toHaveAttribute('data-art','sheets');
+  const interval = 1200 / speed;
+  await expect(stage.locator('.arena-scene')).toHaveCSS('--duration', interval + 'ms');
+  await page.clock.runFor(interval * eventIndex);
+  await expect(stage).toHaveAttribute('data-live',kind);
+  return {stage,pad,interval};
+}
+
+if (enabled && productionTempo) {
+  for (const [width, height, speed] of [[320,568,2], [375,667,1], [1280,800,2], [375,667,2]]) {
+    for (const kind of ['attack','dodge']) {
+      const name = 'motion-' + kind + '-' + width + '-x' + speed;
+      test('[Req 6-M] ' + name + ' wind-up, delayed confirmation, contact and recovery', async ({page,request}) => {
+        page.setDefaultTimeout(5000);
+        await page.setViewportSize({width,height});
+        const lang = width === 1280 ? 'en' : 'ru';
+        await setup(page,request,lang);
+        const {hit,eventIndex,actions,release} = await fixture(page,kind);
+        const {stage,pad,interval} = await windup(page,speed,kind,eventIndex);
+        const actor = kind === 'attack' ? 0 : 1;
+        const mid = (await sample(stage,100))[actor];
+        const wind = (await sample(stage,200))[actor];
+        expect(Math.abs(mid.x)).toBeGreaterThan(Math.abs(wind.x) * .55);
+        expect(Math.abs(mid.x)).toBeLessThan(Math.abs(wind.x));
+        await shot(page,name + '-wind');
+        await page.clock.runFor(200);
+        await expect(pad).toBeVisible();
+        await checkPad(pad,lang);
+        // Observe the two rings synchronously so even a busy screenshot
+        // worker cannot miss their 110 ms lifetime or the final pad teardown.
+        await stage.evaluate(el => {
+          window.pulses = [];
+          new MutationObserver(records => {
+            for (const record of records) for (const node of record.addedNodes) {
+              if (!node.classList?.contains('reaction-pulse')) continue;
+              const {left,top,width,height} = node.getBoundingClientRect();
+              window.pulses.push([left + width/2, top + height/2, getComputedStyle(node).pointerEvents]);
+            }
+          }).observe(el, {childList:true});
+        });
+        const press = async (direction,key) => {
+          const points = await pad.evaluate((pad,dir) => {
+            return [pad.querySelector('[data-testid=reaction-' + dir + ']'), pad.querySelector('[aria-current]')].map(n => {
+              const r = n.getBoundingClientRect();
+              return [r.left + r.width/2,r.top + r.height/2];
+            });
+          },direction);
+          await page.keyboard.press(key);
+          const rings = await page.evaluate(() => window.pulses.splice(0));
+          expect(rings).toHaveLength(2);
+          for (const [i,[x,y,pointer]] of rings.entries()) {
+            expect(pointer).toBe('none');
+            expect(Math.abs(x-points[i][0])).toBeLessThan(1);
+            expect(Math.abs(y-points[i][1])).toBeLessThan(1);
+          }
+        };
+        await press('left','KeyA');
+        await expect(pad.locator('.done')).toHaveCount(1);
+        await shot(page,name + '-step');
+        await press('up','ArrowUp');
+        if (kind === 'attack') await press('right','KeyD');
+        else await press('left','KeyA');
+        await expect(page.getByTestId('reaction-sent')).toBeVisible();
+        await page.clock.runFor(900);
+        await expect(stage).toHaveAttribute('data-replay-index',String(eventIndex-1));
+        await expect(page.getByTestId('reaction-result')).toHaveCount(0);
+        await expect(stage.locator('.reaction-pulse')).toHaveCount(0);
+        await shot(page,name + '-waiting');
+        release();
+        await expect(stage).toHaveAttribute('data-release',kind);
+        await expect(page.getByTestId('reaction-result')).toContainText(hit.reaction.before + ' → ' + hit.damage);
+        expect(actions).toEqual(['open','answer']);
+        const impact = interval * .4;
+        const start = await sample(stage,0);
+        const releasePath = [];
+        for (const time of [24,48,80,120,150]) releasePath.push((await sample(stage,time))[actor].x);
+        expect(Math.abs(releasePath[0] - wind.x)).toBeLessThan(2);
+        expect(Math.abs(releasePath.at(-1) - wind.x)).toBeGreaterThan(0.5);
+        const approaching = await sample(stage,impact - 100);
+        const contact = await sample(stage,impact);
+        expect(start[actor].x).toBeCloseTo(wind.x,0);
+        expect(start[actor].animations).not.toContain('arena-lunge');
+        expect(Math.abs(approaching[actor].x)).toBeGreaterThan(10);
+        expect(Math.abs(contact[actor].x)).toBeGreaterThan(Math.abs(approaching[actor].x));
+        await expect(stage.locator('.arena-loss')).toBeVisible();
+        await shot(page,name + '-contact');
+        const held = await sample(stage,impact + 50);
+        expect(held[actor].x).toBeCloseTo(contact[actor].x,1);
+        const bounce = await sample(stage,impact + 115);
+        if (kind === 'dodge') {
+          expect(bounce[0].animations).not.toContain('arena-react');
+          expect(bounce[0].x).toBeLessThan(-10);
+          expect(bounce[0].y).toBeLessThan(-8);
+          expect(bounce[0].filter).toContain('drop-shadow');
+          await shot(page,name + '-hop');
+        } else expect(contact[0].filter).toContain('drop-shadow');
+        const end = await sample(stage,interval - 1);
+        for (const pose of end) {
+          expect(Math.abs(pose.x)).toBeLessThan(1);
+          expect(Math.abs(pose.y)).toBeLessThan(1);
+        }
+        console.log(name, JSON.stringify({wind,releasePath,approaching,contact,held,bounce,end}));
+        await expect(page.getByTestId('reaction-result')).toHaveCSS('pointer-events','none');
+        if (width === 375) {
+          await page.locator('.arena-play').click();
+          await expect(stage.locator('.arena-scene')).toHaveAttribute('data-motion','still');
+          await page.locator('.arena-play').click();
+          await expect(stage).not.toHaveAttribute('data-release',kind);
+        }
+        await page.clock.runFor(interval);
+        await expect(stage).not.toHaveAttribute('data-release',kind);
+        await expect(page.getByTestId('reaction-result')).toHaveCount(0);
+      });
+    }
+  }
+}
+
+if (enabled && productionTempo) {
+  test('[Req 6-M] motion-retry resends only the submitted combination after a lost answer', async ({page,request}) => {
+    await page.setViewportSize(MOBILE_VIEWPORT);
+    await setup(page,request,'ru');
+    const {eventIndex,actions,release} = await fixture(page,'attack','retry');
+    const {stage,pad} = await windup(page,2,'attack',eventIndex);
+    await page.clock.runFor(200);
+    await expect(pad).toBeVisible();
+    for (const key of ['KeyA','KeyW','KeyD']) await page.keyboard.press(key);
+    const retry = page.getByTestId('reaction-retry');
+    await expect(retry).toBeInViewport({ratio:1});
+    await expect(pad).toHaveCount(0);
+    await expect(page.getByTestId('reaction-result')).toHaveCount(0);
+    await retry.click();
+    await expect(page.getByTestId('reaction-sent')).toBeVisible();
+    release();
+    await expect(stage).toHaveAttribute('data-release','attack');
+    await expect(page.getByTestId('reaction-result')).toHaveText('Усиление · 12 → 13');
+    expect(actions).toEqual(['open','answer','answer']);
+  });
+
+  for (const scenario of ['skip','timeout','late','4x','8x','system','setting','portrait']) {
+    test('[Req 6-M] motion-' + scenario + ' settles once with the correct feedback', async ({page,request}) => {
+      page.setDefaultTimeout(5000);
+      if (scenario === 'system') await page.emulateMedia({ reducedMotion: 'reduce' });
+      await setup(page,request,'en',scenario === 'setting');
+      const {eventIndex,actions,release} = await fixture(page,'attack',scenario);
+      const {stage,pad} = await windup(page,2,'attack',eventIndex);
+      const spores = () => stage.locator('.arena-actor').first().evaluate(n => getComputedStyle(n,'::after').content);
+      const reduced = ['system','setting'].includes(scenario);
+      if (reduced) expect(await spores()).toBe('none');
+      await page.clock.runFor(200);
+      await expect(pad).toBeVisible();
+      const fast = ['4x','8x'].includes(scenario);
+      const answer = reduced || ['portrait','late'].includes(scenario);
+      if (fast) await stage.locator('.replay-speed-btn').nth(scenario === '4x' ? 1 : 2).click();
+      else if (scenario === 'timeout') {
+        await page.clock.runFor(1799);
+        await expect(pad).toBeVisible();
+        await page.clock.runFor(20);
+      } else if (answer) {
+        release();
+        await page.keyboard.press('KeyA');
+        await page.keyboard.press('KeyW');
+        await page.keyboard.press('KeyD');
+      } else await page.getByTestId('reaction-skip').click();
+      await expect(stage).toHaveAttribute('data-replay-index',String(eventIndex));
+      expect(actions).toEqual(['open',answer ? 'answer' : 'skip']);
+      await expect(pad).toHaveCount(0);
+      await expect(page.getByTestId('reaction-sent')).toHaveCount(0);
+      if (reduced || scenario === 'portrait') {
+        await expect(page.getByTestId('reaction-result')).toHaveText('Power strike · 12 → 13');
+        if (reduced) {
+          expect(await spores()).toBe('none');
+          await expect(stage.locator('.reaction-pulse')).toHaveCount(0);
+        } else await expect(stage).toHaveAttribute('data-art','portraits');
+      } else await expect(page.getByTestId('reaction-result')).toHaveCount(0);
+      if (fast || reduced || scenario === 'portrait') {
+        expect(await stage.locator('.arena-actor').evaluateAll(nodes =>
+          nodes.flatMap(n => n.getAnimations({subtree:true}).map(a => a.animationName)))).toEqual([]);
+      } else {
+        await expect(stage).toHaveAttribute('data-release','normal');
+        expect((await sample(stage,240))[0].x).toBeGreaterThan(30);
+        expect((await sample(stage,590))[0].x).toBeCloseTo(0,0);
+      }
     });
   }
 }

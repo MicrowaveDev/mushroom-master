@@ -256,24 +256,102 @@
   html:not(.reduced-motion) .arena-stage[data-live] .reaction-pad {
     animation: reaction-focus 150ms ease-out;
   }
-  html:not(.reduced-motion) .arena-stage[data-live] .arena-actor::after,
-  html:not(.reduced-motion) .arena-stage[data-reaction] [data-side=left] .arena-actor::after {
+  .arena-stage[data-art=sheets][data-live=attack] [data-side=left] .arena-sprite,
+  .arena-stage[data-art=sheets][data-live=dodge] [data-side=right] .arena-sprite {
+    animation: reaction-brake 200ms cubic-bezier(.3,.62,.65,.965) both;
+  }
+  html:not(.reduced-motion) .arena-stage[data-live][data-art=sheets] .arena-actor::after,
+  html:not(.reduced-motion) .arena-stage[data-release]:not([data-release=normal]) [data-side=left] .arena-actor::after {
     content: '';
     position: absolute;
-    top: 50%;
-    left: 50%;
+    inset: 52% auto auto 50%;
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    color: var(--accent,#ffeaaf);
+    color: var(--accent);
     box-shadow: 34px -19px, -39px -13px, 24px -37px, -22px 18px, 41px 14px, -16px -36px;
-    animation: reaction-spores 2s linear both;
+    pointer-events: none;
+    z-index: -1;
+    animation: reaction-spores 2.2s ease-in-out infinite alternate;
   }
-  html:not(.reduced-motion) .arena-stage[data-reaction] [data-side=left] .arena-actor::after { animation-duration: .5s; }
-  html:not(.reduced-motion) .arena-stage[data-reaction=dodge] .arena-lane[data-side=left] { animation: reaction-hop .45s ease-out; }
-  html:not(.reduced-motion) .arena-stage[data-reaction=attack] .arena-lane[data-side=left] .arena-actor { animation: reaction-lunge .4s ease-out; }
+  .arena-stage[data-live][data-art=sheets] .arena-actor { isolation: isolate; }
+
+  /* Use the same clock as arena-hp-after and arena-contact-target.
+     Replace the usual lunge, including its initial pull-back. */
+  .arena-stage[data-release] .arena-scene {
+    --impact: calc(var(--duration) * .4);
+    --travel: min(220ms, var(--impact) * .8);
+    --lead: calc(var(--impact) - var(--travel));
+    --reach: .64;
+  }
+  .arena-stage[data-release=attack] .arena-scene { --reach: .59; }
+  .arena-stage[data-release] .arena-scene[data-motion=full] [data-action=attack] .arena-actor {
+    --contact-x: calc(var(--dir) * (100cqw - var(--tile) * var(--reach)));
+    animation: reaction-gather var(--lead) ease-in-out forwards,
+      reaction-strike var(--travel) var(--lead) cubic-bezier(.42,0,.65,.98),
+      reaction-return 220ms var(--impact) ease-out forwards;
+  }
+  .arena-stage[data-release=dodge] .arena-scene[data-motion=full] [data-side=left] .arena-actor {
+    animation: reaction-hop min(360ms, var(--duration) * .6) var(--impact) ease-out;
+  }
+  html:not(.reduced-motion) .arena-stage[data-release]:not([data-release=normal]) [data-side=left] .arena-actor::after {
+    animation: reaction-spores min(380ms, var(--duration) * .65) calc(var(--impact) - 48ms) both;
+  }
+  .arena-stage[data-release=attack] [data-side=left] .arena-actor .arena-sprite {
+    animation: arena-poses var(--duration) steps(1) both, reaction-gold 360ms calc(var(--impact) - 168ms) both;
+  }
+  .arena-stage[data-release=dodge] [data-side=left] .arena-actor .arena-sprite {
+    animation: arena-recoil var(--duration) steps(1) both, reaction-trail min(330ms, var(--duration) * .6) var(--impact) both;
+  }
+  .arena-stage[data-release]:not([data-release=normal]) .reaction-result {
+    animation: reaction-confirm 260ms ease-out;
+  }
+  .arena-stage .reaction-pulse {
+    place-self: start;
+    position: absolute;
+    pointer-events: none;
+    border: 3px solid #fff9d8;
+    box-shadow: 0 0 8px #fff5af, inset 0 0 8px #fff5af;
+    border-radius: 50%;
+    animation: reaction-pulse 110ms ease-out both;
+  }
 }
-@keyframes reaction-focus { from { opacity: 0.6; } }
-@keyframes reaction-spores { from { opacity: 0; scale: .6; } 30% { opacity: 1; } to { opacity: 0; scale: 1.5; translate: 0 -18px; } }
-@keyframes reaction-hop { 34% { translate: -15px -15px; } }
-@keyframes reaction-lunge { 38% { translate: 28px -3px; } }
+.arena-full .arena-stage:has(.reaction-pulse) { position: relative; }
+.arena-full .arena-stage[data-reaction] { --accent: #ffda7c; }
+.arena-full .arena-stage[data-reaction=dodge] { --accent: #8dffe1; }
+.reaction-pad:has(.done) .reaction-steps .done { color: #a6ffda; }
+@keyframes reaction-focus { from { opacity: .6; } }
+@keyframes reaction-pulse { from { scale: .8; } to { opacity: 0; scale: 1.18; } }
+@keyframes reaction-confirm { from { scale: .94; box-shadow: 0 0 14px var(--accent); } }
+@keyframes reaction-brake {
+  from { transform: none; }
+  to { transform: translateX(calc(var(--dir) * -8%)) rotate(calc(var(--dir) * -4deg)); }
+}
+@keyframes reaction-gather {
+  from { transform: translateX(calc(var(--dir) * -8%)) rotate(calc(var(--dir) * -4deg)); }
+  to { transform: translateX(calc(var(--dir) * -10%)) rotate(calc(var(--dir) * -5deg)); }
+}
+@keyframes reaction-strike {
+  from { transform: translateX(calc(var(--dir) * -10%)) rotate(calc(var(--dir) * -5deg)); }
+  to { transform: translateX(var(--contact-x)); }
+}
+@keyframes reaction-return {
+  0%, 25% { transform: translateX(var(--contact-x)); }
+  to { transform: none; }
+}
+@keyframes reaction-hop {
+  0%, 100% { transform: none; }
+  32% { transform: translate(-20%, -14%) rotate(-7deg); }
+  64% { transform: translate(-14%, -4%) rotate(-3deg); }
+}
+@keyframes reaction-gold {
+  47% { filter: brightness(1.17) drop-shadow(0 0 7px #ffcd53) drop-shadow(-6px 2px 3px #ef972a); }
+}
+@keyframes reaction-trail {
+  35% { filter: drop-shadow(6px 3px 1px #83ffeac9) drop-shadow(10px 5px 3px #5feec277); }
+}
+@keyframes reaction-spores {
+  from { opacity: 0; scale: .7; }
+  36% { opacity: 1; }
+  to { opacity: 0; scale: 1.35; translate: 0 -12px; }
+}

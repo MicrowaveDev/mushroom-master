@@ -319,6 +319,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       if (decision) ({ action, input } = decision);
       else if (action === 'answer' || action === 'skip') decision = { action, input };
       live.busy = true;
+      live.answering = action === 'answer';
       live.phase = 'waiting';
       try {
         const response = await postReaction(gameRunId, id, action, input);
@@ -342,6 +343,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
         // next unplayed event and the player's selected playback speed.
         await finishRound(response, {
           startIndex: Math.min(eventIndex, state.replayIndex + 1),
+          reactionIndex: eventIndex,
           speed: state.replaySpeed,
           routeOptions: { replaceHistory: true, skipTransition: true }
         });

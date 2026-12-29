@@ -159,6 +159,14 @@ export function useReplay(state, goTo, getMushroom) {
       // URL restores and the detached Journal start on the recorded frame.
       state.replayEntrance = state.screen === 'prep' && !options.routeOptions && options.navigate !== false;
       stopReplay();
+      // The settled battle has a different screen key. Hand the new arena
+      // just the interrupted frame, never a callback or a recorded effect.
+      const previous = state.currentBattle;
+      const live = previous?.liveReaction;
+      state.reactionFrame = live && options.reactionIndex === live.eventIndex &&
+        options.startIndex === live.eventIndex && state.replayIndex === live.eventIndex - 1
+        ? { request: state.replayRequest, index: live.eventIndex, snapshots: previous.snapshots,
+            sheets: live.sheets, pulses: live.pulses } : null;
       state.currentBattle = viewState.currentBattle;
       state.replayIndex = options.startIndex ?? viewState.replayIndex;
       state.replaySpeed = options.speed ?? viewState.replaySpeed;

@@ -25,11 +25,18 @@ export default {
   inject: ['replayView'],
   components: { ArenaScene, ArenaPanel, BattleReactionPad },
   provide() { return { arena: this }; },
-  props: ['logRows','finished','full','pair'],
+  props: ['logRows','finished','full','pair','frame'],
   emits: ['select-log-row'],
   data() {
     const { state } = this.replayView;
-    return { panel: '', awaitingStart: false, animate: !!state.replayEntrance && state.replayIndex === 0, seeking: false };
+    const continuing = !!this.frame && !!this.pair;
+    return {
+      panel: '', awaitingStart: false, seeking: false, continuing,
+      animate: continuing || (!!state.replayEntrance && state.replayIndex === 0),
+      pulseId: 0,
+      pulses: (this.frame?.pulses || []).filter(p => performance.now() - p.start < 110)
+        .map(p => ({ ...p, style: { ...p.style, animationDelay: (p.start - performance.now()) + 'ms' } }))
+    };
   },
   created() {
     // Both routes own a single interval on their respective replay state.
@@ -55,6 +62,10 @@ export default {
     window.removeEventListener('online', this.reconnect);
   },
   computed: {
+    release() {
+      return this.continuing && this.motion === 'full' && this.strike
+        ? this.strike.reaction?.kind || 'normal' : null;
+    },
     live() {
       const live = this.full && this.state.currentBattle?.liveReaction;
       return live && live.phase !== 'prefix' ? live : null;
@@ -78,6 +89,8 @@ export default {
     timing() { return this.playback.timing(); },
     fast() { return this.timing.speed >= 8; },
     motion() {
+      if ((this.continuing || this.replayView.activeEvent?.reaction) &&
+          (this.timing.speed >= 4 || this.timing.delay < 450)) return 'still';
       if (!this.pair || !this.animate || this.paused || this.fast || this.timing.delay < 220 ||
           this.state.bootstrap?.settings?.reducedMotion) return 'still';
       return this.timing.speed >= 4 || this.timing.delay < 450 ? 'short' : 'full';
@@ -130,6 +143,7 @@ export default {
       }
     },
     'state.replayIndex'(index, before) {
+      this.continuing = false;
       this.animate = !!this.sheets && !this.seeking && index === before + 1;
       this.seeking = false;
     },
@@ -137,6 +151,24 @@ export default {
     paused() { this.animate = false; }
   },
   methods: {
+    step(direction) {
+      this.live.step();
+      if (this.state.bootstrap.settings?.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // The third step closes the pad in this same tick. Measure before
+      // Vue patches aria-current and keep both rings independent of the pad.
+      const stage = this.$el.getBoundingClientRect();
+      const start = performance.now();
+      for (const selector of ['[data-testid="reaction-' + direction + '"]', '.reaction-steps [aria-current]']) {
+        const element = this.$el.querySelector(selector);
+        if (!element) continue;
+        const { left, top, width, height } = element.getBoundingClientRect();
+        this.pulses.push({ start, id: ++this.pulseId, style: {
+          left: left - stage.left + 'px', top: top - stage.top + 'px',
+          width: width + 'px', height: height + 'px'
+        } });
+      }
+      this.live.pulses = this.pulses;
+    },
     reactionLabel(reaction) {
       const title = reaction.kind === 'dodge' ? (this.ru ? 'Уворот' : 'Dodge') : (this.ru ? 'Усиление' : 'Power strike');
       return title + ' · ' + reaction.before + ' → ' + reaction.after;
@@ -211,7 +243,7 @@ export default {
     <div class="journal-duel arena-stage" :class="{ 'show-bags': panel === 'bags' }"
       :data-art="full ? (pair === undefined ? 'loading' : pair ? 'sheets' : 'portraits') : null"
       :data-left-bow="pair?.left.bow" :data-right-bow="pair?.right.bow"
-      :data-live="live?.kind" :data-reaction="replayView.activeEvent?.reaction?.kind"
+      :data-live="live?.kind" :data-release="release" :data-reaction="replayView.activeEvent?.reaction?.kind"
       :data-fast="fast" :data-paused="paused" :data-target="strike?.targetSide"
       :data-replay-index="logRows[0]?.replayIndex"
       :data-lethal="replayView.activeReplayState?.[replayView.activeEvent?.targetSide]?.currentHealth === 0">
@@ -229,16 +261,19 @@ export default {
       </template>
       <BattleReactionPad v-if="live?.phase === 'input'" :sequence="live.sequence" :data-kind="live.kind"
         :labels="labels" :duration="1800" :deadline="live.deadline"
-        @step="live.step()" @answer="live.send('answer', $event)" @skip="live.send('skip')" />
+        @step="step" @answer="live.send('answer', $event)" @skip="live.send('skip')" />
       <div v-else-if="live" class="reaction-wait" role="status">
         <button v-if="live.phase === 'retry'" data-testid="reaction-retry" @click="live.send('resume')">
           {{ ru ? 'Связь прервалась. Продолжить бой' : 'Connection lost. Resume battle' }}
         </button>
+        <strong v-else-if="live.answering" data-testid="reaction-sent">{{ ru ? '3/3 · Проверяем…' : '3/3 · Checking…' }}</strong>
         <strong v-else>{{ ru ? 'Замедление…' : 'Slow motion…' }}</strong>
       </div>
       <output v-else-if="full && replayView.activeEvent?.reaction" class="reaction-result" data-testid="reaction-result">
         {{ reactionLabel(replayView.activeEvent.reaction) }}
       </output>
+      <i v-for="pulse in pulses" :key="pulse.id" class="reaction-pulse" aria-hidden="true"
+        :style="pulse.style" @animationend="pulses.splice(pulses.indexOf(pulse), 1)" />
       <ArenaPanel v-if="sheets" ref="controls" />
       <template v-else>
         <p v-if="finished" class="arena-event">{{ event }}</p>
