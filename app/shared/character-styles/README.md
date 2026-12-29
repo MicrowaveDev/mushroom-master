@@ -10,7 +10,7 @@ Open the profile using the game ID and compare it with the current game portrait
 | Кирт | [kirt](kirt.json) | [Game portrait](../../../web/public/portraits/kirt/default.png) |
 | Морра | [morra](morra.json) · [Owner brief](../../../docs/characters/morra.md) | [Game portrait](../../../web/public/portraits/morra/default.png) |
 | Даламар | [dalamar](dalamar.json) | [Game portrait](../../../web/public/portraits/dalamar/default.png) |
-| Корвен · Library | [corven](corven.json) · [Owner brief](../../../docs/characters/corven.md) · [Original](../../../docs/characters/corven-reference.png) · [Current palette and poses](../../../docs/characters/corven-poses.png) · [Selected chibi B](../../../docs/reference/home-field/corven/B.png) | [Library portrait](../../../web/public/portraits/corven/default.png) |
+| Корвен · Library | [corven](corven.json) · [Owner brief](../../../docs/characters/corven.md) · [Original](../../../docs/characters/corven-reference.png) · [Current palette and poses](../../../docs/characters/corven-poses.png) · [Selected chibi B](../../../docs/reference/home-field/corven/B.png) · [Cloak cut and wear](../../../docs/reference/home-field/corven/dry-leaves.png) | [Library portrait](../../../web/public/portraits/corven/default.png) |
 
 - [Default pose roles](../../../docs/arena-plan.md#pose-map) are assigned by review. Use the portrait and profile for identity. Ask the owner about genuine changes to the design, not about gestures.
 - `identity` describes the game character’s visible features. Record owner corrections here and keep the [design requirements](../../../docs/design-requirements.md) consistent. Preserve differences between the game portrait and lore where the field contract calls for them.
