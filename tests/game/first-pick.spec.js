@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
@@ -202,6 +204,8 @@ for (const lang of ['ru', 'en']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('https://**', route => route.abort());
     // Preview only. Neither stats nor a starter kit are registered for this fighter.
+    const posePath = path.join(repoRoot, 'web/src/home-field/pick/corven.png');
+    const hasPose = existsSync(posePath);
     const skill = { name: { ru: '—', en: '—' }, description: { ru: '', en: '' } };
     const seventh = {
       id: 'corven', name: { ru: 'Корвен', en: 'Corven' }, imagePath: '/portraits/corven/default.png',
@@ -258,7 +262,19 @@ for (const lang of ['ru', 'en']) {
       await expect(last).toBeFocused();
       await expect(last).toHaveCSS('outline-width', '2px');
       await expect(last.locator('b')).toBeInViewport({ ratio: 1 });
-      await expect(page.locator('.pick-stage img')).toHaveAttribute('alt', seventh.name[lang]);
+      // A stale pose or a fallback can have the correct accessible name.
+      const preview = page.locator(hasPose ? '.pick-stage > img' : '.pick-stage .pick-portrait img');
+      await expect(preview).toHaveAttribute('alt', seventh.name[lang]);
+      await expect(preview).toHaveAttribute('src', hasPose ? /\/assets\/corven-[^/]+\.png$/ : seventh.imagePath);
+      const source = await preview.evaluate(async img => {
+        await img.decode();
+        return img.complete && img.naturalWidth && img.naturalHeight ? img.currentSrc : null;
+      });
+      expect(source).toBeTruthy();
+      if (hasPose && width === 320) {
+        const response = await request.get(source);
+        expect((await response.body()).equals(await readFile(posePath))).toBe(true);
+      }
       await expect(page.locator('.pick-summary h3')).toHaveText(seventh.name[lang]);
       await expect(info).toBeInViewport({ ratio: 1 });
       await expect(start).toBeInViewport({ ratio: 1 });
