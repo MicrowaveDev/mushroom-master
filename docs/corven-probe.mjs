@@ -45,7 +45,7 @@ const extra = ['sporeblade', 'shock_puff', 'mirrorfloor_shard', 'green_star_sigh
 const isCorven = fighter => fighter.mushroomId === corven.id;
 const low = fighter => 2 * fighter.currentHealth <= fighter.maxHealth;
 
-function experiment(power, armor) {
+function experiment(power, armor, stats = baseStats) {
   const hits = [];
   const shields = [];
   const blocks = [];
@@ -82,7 +82,7 @@ function experiment(power, armor) {
     }
   };
   const port = createPort({ getArtifactById, buildArtifactSummary, createRng, probe,
-    getMushroomById: id => id === corven.id ? corven : getMushroomById(id),
+    getMushroomById: id => id === corven.id ? { ...corven, baseStats: stats } : getMushroomById(id),
     stepCap: STEP_CAP, maxStunChance: MAX_STUN_CHANCE });
   function fight(snapshot, seed) {
     hits.length = shields.length = blocks.length = 0;
