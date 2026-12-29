@@ -165,8 +165,7 @@
 }
 .reaction-keys::after { grid-area: count; place-self: center; content: counter(step) '/3'; }
 .arena-full .arena-stage .reaction-keys button {
-  display: grid;
-  place-items: center;
+  position: relative;
   margin: 0;
   width: var(--key);
   height: var(--key);
@@ -186,6 +185,14 @@
   height: 30px;
   background: currentColor;
   mask: var(--arrow) center / contain no-repeat;
+}
+/* Keep the icon independent of the hidden arrow glyph's line box. */
+.reaction-keys button::before {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 32px;
+  height: 32px;
 }
 .reaction-pad :is([data-direction=right],[data-testid=reaction-right])::before { transform: rotate(90deg); }
 .reaction-pad :is([data-direction=down],[data-testid=reaction-down])::before { transform: rotate(180deg); }
@@ -209,10 +216,12 @@
   gap: 7px;
   margin: 0;
   width: max-content;
+  /* Keep the tap target clear of the lower medallion. */
+  max-width: calc(73% - var(--key) / 2 - 6px);
   min-width: 48px;
   min-height: 48px;
   padding: 4px 4px 0 8px;
-  font: 900 1rem/1 var(--woodland-copy);
+  font: 900 clamp(14px, 4.2vw, 16px)/1.1 var(--woodland-copy);
   background: none;
   box-shadow: none;
   color: var(--line);
@@ -223,6 +232,7 @@
 }
 .reaction-skip::after {
   content: '';
+  flex-shrink: 0;
   width: 16px;
   height: 13px;
   background: currentColor;

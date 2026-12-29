@@ -36,6 +36,29 @@ async function shot(page, name) {
   await captureScreenshot(page, dir, name + '.png', { fullPage: false, preserveScroll: true, description: name });
 }
 
+async function checkPad(pad, lang) {
+  const dodge = await pad.getAttribute('data-kind') === 'dodge';
+  const label = lang === 'ru'
+    ? (dodge ? 'Пропустить уворот' : 'Пропустить усиление')
+    : (dodge ? 'Skip dodge' : 'Skip power strike');
+  const skip = pad.getByRole('button', { name: label, exact: true });
+  const box = await skip.boundingBox();
+  const down = await pad.getByTestId('reaction-down').boundingBox();
+  expect(box.x).toBeGreaterThan(down.x + down.width);
+  expect(box.height).toBe(48);
+  const offsets = await pad.locator('.reaction-keys button').evaluateAll(keys => keys.map(key => {
+    const icon = getComputedStyle(key, '::before');
+    return [Math.abs(parseFloat(icon.marginLeft) - parseFloat(icon.marginRight)),
+      Math.abs(parseFloat(icon.marginTop) - parseFloat(icon.marginBottom)), icon.position];
+  }));
+  expect(offsets).toHaveLength(4);
+  for (const [horizontal, vertical, position] of offsets) {
+    expect(position).toBe('absolute');
+    // Chromium distributes fractional key widths in 1/64 CSS pixel increments.
+    expect(Math.max(horizontal, vertical)).toBeLessThan(0.02);
+  }
+}
+
 if (!enabled) {
   test('[Req 6-M] normal solo bypasses the pilot and goes straight to the replay', async ({page,request}) => {
     await setup(page,request,'ru');
@@ -72,8 +95,7 @@ if (!enabled) {
           return [r.width >= 48, r.height >= 48, r.bottom <= innerHeight,
             node.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2))];
         }));
-        const skip = await pad.getByTestId('reaction-skip').boundingBox();
-        if (!mobile) expect(skip.width).toBeLessThan(100);
+        await checkPad(pad, lang);
         await shot(page, 'input-' + device);
         expect(await positions()).toEqual(before);
         const hero = await actors.first().boundingBox();
@@ -142,6 +164,7 @@ if (!enabled) {
     const keys = await page.locator('.reaction-keys').boundingBox();
     const hud = await page.locator('.arena .duel-fighters').boundingBox();
     expect(keys.y).toBeGreaterThanOrEqual(hud.y+hud.height);
+    await checkPad(page.getByTestId('reaction-pad'), 'ru');
     await shot(page,'input-narrow');
     const skipped = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === 'skip');
     await page.getByTestId('reaction-skip').click();

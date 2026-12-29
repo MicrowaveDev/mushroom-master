@@ -62,8 +62,8 @@ export default {
     labels() {
       const dodge = this.live.kind === 'dodge';
       return this.ru
-        ? { prompt: dodge ? 'Уклонись' : 'Усиль удар', skip: 'Пропустить', up: 'Вверх', right: 'Вправо', down: 'Вниз', left: 'Влево' }
-        : { prompt: dodge ? 'Dodge' : 'Power strike', skip: 'Skip', up: 'Up', right: 'Right', down: 'Down', left: 'Left' };
+        ? { prompt: dodge ? 'Уклонись' : 'Усиль удар', skip: dodge ? 'Пропустить уворот' : 'Пропустить усиление', up: 'Вверх', right: 'Вправо', down: 'Вниз', left: 'Влево' }
+        : { prompt: dodge ? 'Dodge' : 'Power strike', skip: dodge ? 'Skip dodge' : 'Skip power strike', up: 'Up', right: 'Right', down: 'Down', left: 'Left' };
     },
     t() { return this.replayView.t; },
     paused() { return !this.finished && !this.awaitingStart && !this.state.replayTimer; },
