@@ -17,7 +17,10 @@
         "raw/pilot-final.log",
         "raw/input-mobile.png",
         "raw/input-narrow.png",
-        "raw/input-desktop.png"
+        "raw/input-desktop.png",
+        "raw/style-final.log",
+        "raw/step-two-mobile.png",
+        "raw/step-two-desktop.png"
       ],
       "command": "BATTLE_REACTIONS=1 PLAYWRIGHT_SPEC=battle-reactions.spec.js npm run game:test:e2e"
     },

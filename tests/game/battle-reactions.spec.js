@@ -72,6 +72,8 @@ if (!enabled) {
           return [r.width >= 48, r.height >= 48, r.bottom <= innerHeight,
             node.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2))];
         }));
+        const skip = await pad.getByTestId('reaction-skip').boundingBox();
+        if (!mobile) expect(skip.width).toBeLessThan(100);
         await shot(page, 'input-' + device);
         expect(await positions()).toEqual(before);
         const hero = await actors.first().boundingBox();
@@ -80,7 +82,23 @@ if (!enabled) {
         expect(keys.y + keys.height).toBeLessThanOrEqual(hero.y);
         expect(layout).toEqual(Array(5).fill([true,true,true,true]));
         const response = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === 'answer', {timeout:5000});
-        for (const d of dirs) {
+        const visualState = () => pad.evaluate(el => {
+          const steps = [...el.querySelectorAll('.reaction-steps span')];
+          const next = steps.find(s => s.hasAttribute('aria-current')).dataset.direction;
+          const button = el.querySelector('[data-testid="reaction-' + next + '"]');
+          return {
+            sizes: steps.map(s => getComputedStyle(s, '::before').width),
+            highlighted: getComputedStyle(button).backgroundImage.startsWith('linear-gradient'),
+            skipColor: getComputedStyle(el.querySelector('.reaction-skip')).color,
+            lineColor: getComputedStyle(el.querySelector('.reaction-time i')).backgroundColor,
+          };
+        });
+        for (const [index,d] of dirs.entries()) {
+          const state = await visualState();
+          expect(state.sizes).toEqual(['30px','30px','30px']);
+          expect(state.highlighted).toBe(true);
+          expect(state.skipColor).toBe(state.lineColor);
+          if (index === 1) await shot(page, 'step-two-' + device);
           if (mobile) await page.getByTestId('reaction-'+d).tap();
           else await page.keyboard.press('Arrow'+d[0].toUpperCase()+d.slice(1));
         }
