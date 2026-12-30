@@ -19,16 +19,25 @@ function inGlade(p) {
 // Most taps have line of sight. For a detour, flood the small local grid
 // then remove intermediate points only when the full sweep is clear.
 export function route(map, start, end) {
-  // A diagonal tap between the plot and spawn can skim an entrance.
+  // G2 also has destinations outside the plot, including the dry bank.
   // Plan around its exact trigger, without changing collision or entry
   // detection for steering, deliberate gate taps or leaving a gate.
-  const avoid = map.camera?.followFrom && (inGlade(start) || inGlade(end))
+  const avoid = map.roots === true || (map.camera?.followFrom && (inGlade(start) || inGlade(end)))
     ? map.hotspots.filter(g => !inside(start, g.rect) && !inside(end, g.rect)) : [];
   const crossesGate = (a, b) => avoid.some(g => contact(a, b, g.rect, 0) <= 1);
   const clear = (a, b) => !crossesGate(a, b) && firstHit(map, a, b) > 1;
   const blocked = () => crossesGate(start, end) ? [] : [end];
   if (clear(start, end)) return [end];
   if (!clear(end, end)) return blocked();
+  // The reserved row through spawn connects the clearing to the entire
+  // east margin. Try its two elbows before flooding around a furnished plot.
+  if (map.roots === true && map.camera.followFrom &&
+      Math.min(start.y, end.y) <= map.spawn.y && map.spawn.y <= Math.max(start.y, end.y)) {
+    for (const x of [end.x, start.x]) {
+      const bend = { x, y: map.spawn.y };
+      if (clear(start, bend) && clear(bend, end)) return [bend, end];
+    }
+  }
   const step = 32;
   const queue = [{ x: start.x, y: start.y }];
   const seen = new Set();

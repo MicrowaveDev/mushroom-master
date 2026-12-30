@@ -24,13 +24,16 @@ export function createWalk(map, hero, emit) {
     pending = { requestId, gate, heroId: hero() };
     // A deliberate repeat after returning from a gate may
     // start inside the trigger, even exactly on its zero-distance target.
-    if ((map.trails || (pressed && gate === 'arena')) && gate && map.hotspots.some(h => h.id === gate && inside(foot, h.rect))) {
+    const repeat = map.roots === true || map.trails || (pressed && gate === 'arena');
+    if (repeat && gate && map.hotspots.some(h => h.id === gate && inside(foot, h.rect))) {
       occupied = gate;
       const entry = pending;
       pending = null;
       emit('field-entry', entry);
       return;
     }
+    // A restored foot can already be on a threshold before the first sweep.
+    if (map.roots === true) occupied = map.hotspots.find(h => inside(foot, h.rect))?.id;
     steering = direct;
     path = direct ? [destination] : route(map, foot, clampPoint(destination, map.walkBounds));
   }

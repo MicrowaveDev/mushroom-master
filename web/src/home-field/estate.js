@@ -6,17 +6,7 @@ export function estateMap(field) {
   map.camera.followFrom = arena.x + arena.w;
   map.world.width = map.world.height = 2560;
   map.walkBounds = { x: 480, y: 400, w: 2408 - 480, h: 1912 - 400 };
-  const terrain = map.layers.find(layer => layer.id === 'terrain').tiles;
-  const { tileSize } = map.world;
-  const grass = ['grass_base_01', 'grass_base_02', 'grass_flowers_01'];
-  for (let y = 0; y < map.world.height; y += tileSize) {
-    for (let x = 0; x < map.world.width; x += tileSize) {
-      if (x < field.world.width && y < field.world.height) continue;
-      const col = x / tileSize;
-      const row = y / tileSize;
-      terrain.push({ assetId: grass[(row * 7 + col * 5 + col * row) % grass.length], x, y });
-    }
-  }
+  extendGrass(map, field.world);
 
   const layer = map.layers.find(l => l.id === 'objects');
   const assets = new Map(layer.objects.map(o => [o.id, o.assetId]));
@@ -50,4 +40,18 @@ export function estateMap(field) {
     { id: 'bottomEdge', x: 0, y: 1944, w: 2560, h: 616 }
   ];
   return map;
+}
+
+export function extendGrass(map, { width, height }) {
+  const terrain = map.layers.find(layer => layer.id === 'terrain').tiles;
+  const { tileSize } = map.world;
+  const grass = ['grass_base_01', 'grass_base_02', 'grass_flowers_01'];
+  for (let y = 0; y < map.world.height; y += tileSize) {
+    for (let x = 0; x < map.world.width; x += tileSize) {
+      if (x < width && y < height) continue;
+      const col = x / tileSize;
+      const row = y / tileSize;
+      terrain.push({ assetId: grass[(row * 7 + col * 5 + col * row) % grass.length], x, y });
+    }
+  }
 }
