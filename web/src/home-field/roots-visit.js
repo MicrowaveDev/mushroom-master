@@ -12,7 +12,7 @@ export const rootsVisit = {
   data() {
     return {
       rendererConfig: null, awake: this.rootsSession.awakeFor != null && this.rootsSession.awakeFor === this.state.bootstrap.player?.id, approaching: false, wakePoint: null, wakeDismissed: false,
-      stillReady: false, hidden: document.hidden, systemReduced: false, visited: false
+      arriving: false, wakeKnown: false, blurred: false, stillReady: false, hidden: document.hidden, systemReduced: false, visited: false
     };
   },
   computed: {
@@ -25,11 +25,18 @@ export const rootsVisit = {
     rootsReady() {
       return this.rootsVisible && (this.ready || this.stillReady) && !!this.wakePoint;
     },
+    shortClearing() { return this.roots && this.ready && !this.expanded; },
+    clearingReady() { return this.visited && !this.arriving && !this.blurred; },
+    wakeSleep() {
+      return this.shortClearing && this.clearingReady && this.wakeKnown && !this.approaching && !this.awake &&
+        this.rootsVisible && !!this.wakePoint && this.learned;
+    },
     wakeHint() {
+      if (this.shortClearing && (!this.clearingReady || this.wakeKnown)) return false;
       return this.rootsVisible && !!this.wakePoint && !this.wakeDismissed && !this.approaching && !this.awake;
     },
     rootsGuidance() {
-      return !this.roots || (this.rootsVisible && !this.wakeHint && !this.approaching);
+      return !this.roots || (this.rootsVisible && (!this.shortClearing || this.clearingReady) && !this.wakeHint && !this.approaching);
     },
     rootsStill() { return this.roots && !!this.staticReason; }
   },
@@ -45,6 +52,9 @@ export const rootsVisit = {
           const key = 'mushroom-roots-visited:' + player;
           let seen = visits.has(key);
           try { seen ||= localStorage.getItem(key) === '1'; } catch { /* Memory only. */ }
+          const wakeKey = 'mushroom-roots-woken:' + player;
+          this.wakeKnown = visits.has(wakeKey);
+          try { this.wakeKnown ||= localStorage.getItem(wakeKey) === '1'; } catch { /* Memory only. */ }
           visits.add(key);
           this.visited = true;
           // On return let unfinished movement or building guidance take its turn.
@@ -56,7 +66,8 @@ export const rootsVisit = {
           this.rootsSession.greeted = player;
           if (this.rootsReduced || this.skipArrival) return;
           if (!seen) {
-            this.zoom = this.field?.reveal(this.$refs.plane);
+            this.arriving = this.shortClearing;
+            this.zoom = this.field?.reveal(this.$refs.plane, () => { this.arriving = false; });
           }
           if (this.meadowReturn === player) {
             this.glint = this.$refs.glint.animate?.([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], 1100);
@@ -105,17 +116,21 @@ export const rootsVisit = {
     this.syncRootsMotion();
     this.motion.addEventListener('change', this.syncRootsMotion);
     document.addEventListener('visibilitychange', this.rootsVisibility);
-    window.addEventListener('blur', this.stopRoots);
+    window.addEventListener('blur', this.blurRoots);
+    window.addEventListener('focus', this.focusRoots);
   },
   beforeUnmount() {
     this.stopRoots();
     this.motion.removeEventListener('change', this.syncRootsMotion);
     document.removeEventListener('visibilitychange', this.rootsVisibility);
-    window.removeEventListener('blur', this.stopRoots);
+    window.removeEventListener('blur', this.blurRoots);
+    window.removeEventListener('focus', this.focusRoots);
   },
   methods: {
     pose,
     syncRootsMotion() { this.systemReduced = this.motion.matches; },
+    blurRoots() { this.blurred = true; this.stopRoots(); },
+    focusRoots() { this.blurred = false; },
     rootsVisibility() {
       this.hidden = document.hidden;
       if (this.hidden) this.stopRoots();
@@ -164,13 +179,19 @@ export const rootsVisit = {
       if (event.type === 'pointerdown') this.field?.rememberPress(event);
       this.stopArrival();
       if (event.type === 'pointerdown' || /^(Arrow|Key[WASD]$)/.test(event.code)) {
+        const pausedApproach = this.shortClearing && this.approaching && event.target.closest?.('.field-hud');
         this.stopRoots();
-        this.wakeDismissed = true;
+        if (!pausedApproach) this.wakeDismissed = true;
       }
     },
     bloom() {
       this.awake = true;
-      this.rootsSession.awakeFor = this.state.bootstrap.player?.id;
+      const player = this.state.bootstrap.player?.id;
+      this.rootsSession.awakeFor = player;
+      if (!player) return;
+      const key = 'mushroom-roots-woken:' + player;
+      visits.add(key);
+      try { localStorage.setItem(key, '1'); } catch { /* Memory only. */ }
     },
     async wake() {
       if (!this.rootsVisible || this.awake || this.approaching || !this.wakePoint || (!this.ready && !this.rootsStill)) return;

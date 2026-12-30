@@ -1247,3 +1247,13 @@ the mushroom explicitly. Walk to the eastern bank and back. Check the same actio
 by mouse at 1440×900. Repeat the visit without the overview. A reduced-motion visit
 starts in play. With construction enabled, place a lantern and house, close the
 editor, walk, reload and verify that both placements persist.
+
+### G4-S signs and first wake · [Req 15-Y, 15-Y1]
+
+On phone and desktop let the camera settle. Check the wooden Arena sign and
+the localized wake instruction above the mushroom. Wait for the idle gesture.
+Activate the instruction and interrupt the approach before contact. Verify that
+the cap stays shut and retry. After contact, reload and check sleep marks on
+the sleeping mushroom. Activate the Arena sign and back out of the road.
+Walk west if needed. Activate the Journey sign and dismiss the preview.
+Verify keyboard access, smaller screens and reduced motion without a gesture.

@@ -1,5 +1,6 @@
 import { createMushroomGameApiClient } from '../api.js';
 import { baseCopy } from './base/copy.js';
+import { GateSign } from './ClearingSigns.js';
 import { WakeMushroom } from './WakeMushroom.js';
 import { rootsVisit } from './roots-visit.js';
 import { ArenaRoad } from './ArenaRoad.js';
@@ -11,7 +12,7 @@ import { fallback, fieldMode, fieldSheet } from './eligibility.js';
 export const HomeField = {
   name: 'HomeField',
   mixins: [rootsVisit],
-  components: { ArenaRoad, FieldWindow, WakeMushroom },
+  components: { ArenaRoad, FieldWindow, WakeMushroom, GateSign },
   notificationIcon: illustrations.notifications,
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
   emits: ['hold', 'base', 'remount'],
@@ -245,7 +246,7 @@ export const HomeField = {
       else this.$nextTick(() => this.$refs.build?.focus({ preventScroll: true }));
     },
     walked() {
-      if (this.roots) this.wakeDismissed = true;
+      if (this.roots && !(this.shortClearing && this.approaching)) this.wakeDismissed = true;
       if (!this.hero || this.learned) return;
       this.learned = true;
       try { if (this.progressKey) localStorage.setItem(this.progressKey, '1'); } catch { /* Keep this visit usable. */ }
@@ -397,7 +398,7 @@ export const HomeField = {
             <div v-if="awake" class="roots-light" aria-hidden="true"></div>
             <div v-if="wakePoint && (ready || rootsStill)" class="roots-action" @pointerdown.stop>
               <WakeMushroom :style="{ '--world-scale': wakePoint.scale }" :x="wakePoint.x" :y="wakePoint.y" :lang="state.lang" :awake="awake"
-                :below="!!wakePoint.below" :pending="approaching" :hint="wakeHint" :reduced="rootsReduced" @wake="wake" />
+                :below="!!wakePoint.below" :pending="approaching" :hint="wakeHint" :clearing="shortClearing" :sleep="wakeSleep" :reduced="rootsReduced" @wake="wake" />
             </div>
           </template>
           <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
@@ -414,7 +415,8 @@ export const HomeField = {
             :aria-disabled="busy"
             @keydown.enter="$event.repeat && $event.preventDefault()" @click="!$event.detail && activate(gate.id)"
             :style="{ left: gate.x + 'px', top: gate.y + 'px', width: gate.width + 'px', height: gate.height + 'px' }">
-            <span v-if="gate.board" :class="gate.board" :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">
+            <GateSign v-if="gate.sign" :gate="gate" :t="t" />
+            <span v-else-if="gate.board" :class="gate.board" :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">
               {{ gate.id === 'journey' ? t.homeJourneyExit : t.fieldArena }}
               <small v-if="gate.id === 'journey'">{{ t.fieldSoon }}</small>
             </span>

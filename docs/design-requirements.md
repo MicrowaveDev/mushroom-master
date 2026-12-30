@@ -20,6 +20,7 @@ Last verified against source materials: 2026-04-13.
 - **1-E.** Worldbuilding should consistently reinforce the core cycle of **growth, decay, transformation, and reuse**.
 
 - **1-F.** For the opt-in [Roots clearing](meadow-art-direction.md), frame a quiet sunlit center with cool forest depth, giant fungi and foreground roots. Worn grass fades at each threshold. Keep the southern boundary closed and the right bank readable. Check both the empty first visit and the furnished plot. For §15-Y1 use G4-C after the overview. At 390×844 and 1440×900 Thalla is about 62 CSS px tall and the full Arena arch about 268 px. The right edge can crop the arch. Its label must remain readable. Preserve the relative world scale on smaller screens.
+  - G4-S uses wooden signs on the inside posts, facing the clearing. Keep the localized Journey status on a second plank. For initial help use outlined warm lettering, two small sparks and a gold pointer above the mushroom. A brief illustrated hand can replace the pointer while idle. Keep the cap unobstructed. Once learned, use small ascending sleep marks. Use the same camera and physical proportions as G4-C.
 
 ---
 

@@ -256,8 +256,20 @@ class Meadow extends Phaser.Scene {
         (g.x + g.width / 2 >= view.area.x && g.y + g.height / 2 >= view.area.y));
       if (view.reference) {
         for (const gate of targets) {
-          const right = Math.min(this.scale.width, gate.x + gate.width);
+          // Anchor to the uncut arch, even when only the inner post is visible.
+          const arena = gate.id === 'arena';
+          const edge = gate.x + gate.width;
+          const x = arena ? gate.x + 36 * view.scale : edge - 36 * view.scale;
+          const y = (arena ? 138 : 143) * view.scale;
+          const right = Math.min(this.scale.width, edge);
           gate.x = Math.max(0, gate.x);
+          const scale = Math.max(.65, Math.min(1, view.scale * 1.25));
+          gate.sign = {
+            left: (x - gate.x - (arena ? 45 : 76) * scale) + 'px',
+            top: (y - (arena ? 3 : 24) * scale) + 'px',
+            width: (arena ? 90 : 152) * scale + 'px',
+            height: (arena ? 54 : 84) * scale + 'px'
+          };
           gate.width = Math.max(0, right - gate.x);
         }
       }
@@ -507,7 +519,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
       scene.press = { event, point: scene.view.fromClient({ clientX, clientY }, rect) };
       setTimeout(() => { if (scene.press?.event === event) scene.press = null; }, 0);
     },
-    reveal(plane) {
+    reveal(plane, finished) {
       const scene = game.scene.scenes[0];
       // Keep projected DOM controls aligned with the actual Phaser camera.
       // No new textures, input delays or render loop during the approach.
@@ -523,6 +535,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
         if (!disposed && scene.view.arrive) scene.arrive(1);
         if (!disposed) scene.cameras.main.setZoom(scene.view.zoom);
         plane.style.removeProperty('transform');
+        finished?.();
       };
       const step = (_, delta) => {
         if (held) return;

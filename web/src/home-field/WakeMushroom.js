@@ -1,4 +1,5 @@
 import { useId } from 'vue';
+import { WakeGuide } from './ClearingSigns.js';
 
 const copy = {
   ru: { action: 'Разбуди гриб', result: 'Гриб проснулся!' },
@@ -7,7 +8,10 @@ const copy = {
 
 export const WakeMushroom = {
   name: 'WakeMushroom',
+  components: { WakeGuide },
   props: {
+    clearing: Boolean,
+    sleep: Boolean,
     x: { type: Number, required: true },
     y: { type: Number, required: true },
     lang: { type: String, default: 'ru' },
@@ -75,7 +79,9 @@ export const WakeMushroom = {
           <path fill="#c1cd64" d="M14 50L22 54L23 56ZM18 47L24 54L23 55ZM42 56L51 49L47 54Z"/>
         </svg>
         <span class="wake-sparks" aria-hidden="true"></span>
-        <span v-if="hint && !pending && !awake" class="wake-hint" :class="{ below: y < 82 || below }"
+        <WakeGuide v-if="clearing && (hint || sleep) && !pending && !awake"
+          :sleep="sleep" :lang="lang" :action="text.action" :reduced="reduced" />
+        <span v-else-if="hint && !pending && !awake" class="wake-hint" :class="{ below: y < 82 || below }"
           aria-hidden="true">{{ text.action }}</span>
       </button>
       <span class="wake-result" role="status" aria-live="polite" aria-atomic="true">{{ awake ? text.result : '' }}</span>

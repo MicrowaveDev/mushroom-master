@@ -34,7 +34,7 @@
   box-shadow: 0 0 0 5px #163a30;
 }
 
-.wake-mushroom svg {
+.wake-mushroom button > svg:first-child {
   display: block;
   width: 100%;
   height: 100%;
@@ -144,7 +144,48 @@
 }
 
 /* Only the painting follows the camera. Preserve the button and text. */
-.wake-mushroom :is(svg, .wake-sparks), .wake-mushroom button::before {
+.wake-mushroom :is(svg:first-child, .wake-sparks), .wake-mushroom button::before {
   scale: var(--world-scale, 1);
 }
 .wake-mushroom .wake-sparks { transform-origin: 20px 16px; }
+
+.field-gate .gate-sign, .wake-mushroom .wake-guide {
+  position: absolute;
+  overflow: visible;
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 1.4px #23140985);
+  transition: none;
+}
+
+.wake-mushroom .wake-guide {
+  bottom: calc(50% + 29px * var(--world-scale, 1));
+  left: 50%;
+  translate: -50% 0;
+  height: 44px;
+  width: 128px;
+}
+.wake-mushroom:lang(en) .wake-guide { width: 180px; }
+.wake-mushroom .wake-guide.wake-zzz { width: 44px; margin-left: 14px; }
+.wake-hand { visibility: hidden; }
+
+@media (max-width: 350px), (max-height: 620px) {
+  .wake-mushroom .wake-guide { scale: .9; transform-origin: bottom; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .wake-lesson .wake-title { animation: wake-lift 1.8s 4s ease-in-out; }
+  html:not(.reduced-motion) .wake-lesson .wake-arrow { animation: wake-hide 1.8s 4s; }
+  html:not(.reduced-motion) .wake-lesson .wake-hand { animation: wake-tap 1.8s 4s ease-in-out; }
+}
+
+@keyframes wake-lift {
+  15%, 85% { transform: translateY(-30px); }
+}
+@keyframes wake-hide {
+  0%, 100% { visibility: hidden; }
+}
+@keyframes wake-tap {
+  0%, 14%, 86%, 100% { visibility: hidden; opacity: 0; }
+  20%, 50%, 80% { visibility: visible; opacity: 1; transform: translateY(-7px); }
+  35%, 65% { visibility: visible; opacity: 1; transform: translateY(0); }
+}
