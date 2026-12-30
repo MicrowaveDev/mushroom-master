@@ -27,3 +27,6 @@ tmp/social-preview-variations/*
 .agent/tasks/artifact-simple-regeneration/raw/
 .agent/tasks/artifact-simple-regeneration/*.png
 .agent/tasks/artifact-image-system/phase-*/raw/
+
+# Local Playwright evidence and expiry receipts
+/.agent/cache/

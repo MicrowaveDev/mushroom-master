@@ -1,3 +1,4 @@
+import { evidenceDir } from '../../../tests/game/evidence-path.js';
 import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
@@ -10,8 +11,6 @@ import { captureScreenshot } from '../../../tests/game/screenshot-capture.js';
 
 const wide = process.env.PLAYWRIGHT_TEST_BACKEND_PORT === '23818';
 const port = wide ? 23818 : 23809;
-const raw = wide ? import.meta.dirname + '/../base-8b/raw/recovery'
-  : process.env.BASE6_DEMO === '1' ? 'tmp/base6-demo' : import.meta.dirname + '/raw';
 const lamp = 'mushroom_lantern';
 const house = 'mushroom_house';
 const endpoint = '/api/home-base';
@@ -41,7 +40,7 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
   const before = await bootstrap();
   const shot = async (name, description) => {
     await page.mouse.move(0, 0);
-    await captureScreenshot(page, raw, name + '.png', { description });
+    await captureScreenshot(page, evidenceDir(), name + '.png', { description });
   };
   const reload = async () => {
     await page.reload();
@@ -157,7 +156,7 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
     expect(row.foot).toEqual(report[0].foot);
     expect(row.size.height).toBeCloseTo(report[0].size.height, 2);
   }
-  await writeFile(raw + '/rollback.json', JSON.stringify({ report, saved }, null, 2));
+  await writeFile(evidenceDir() + '/rollback.json', JSON.stringify({ report, saved }, null, 2));
   await tap('open');
   await shot('restored-plot', 'Both objects restored in their new locations');
   await tap('back');
@@ -210,7 +209,7 @@ test('[Req 15-B6/C/I/J/K] re-edit, disable, restore and resume on one account', 
     expect(metrics.first).toBeGreaterThan(0);
     timings.push({ pilot, ...metrics });
   }
-  await writeFile(raw + '/timings.json', JSON.stringify(timings, null, 2));
+  await writeFile(evidenceDir() + '/timings.json', JSON.stringify(timings, null, 2));
   await reload();
   await page.route('**/api/game-run/start', async route => {
     const response = await route.fetch();

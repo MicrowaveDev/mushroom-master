@@ -1,14 +1,13 @@
+import { evidencePath } from './evidence-path.js';
 import path from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { contact, radius } from '../../app/shared/home-field/geometry.js';
 import { open } from './home-base-fixture.js';
 import { useEstateArt } from './home-base-art.js';
 import { api } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw/walk');
 test.skip(process.env.HOME_BASE_FOREST !== '1' || process.env.HOME_BASE_PILOT !== '1', 'Needs isolated tree studies');
 test.use({ hasTouch: true, video: { mode: 'on', size: { width: 1440, height: 900 } } });
 
@@ -89,7 +88,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900]]) test.describe(St
         expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize().width);
         expect(b.y).toBeGreaterThanOrEqual(0);
         expect(b.y + b.height).toBeLessThan((await action.boundingBox()).y);
-        await captureScreenshot(page, raw, width + '-' + name + '.png', { description: 'Forest edge · ' + name });
+        await captureScreenshot(page, null, width + '-' + name + '.png', { description: 'Forest edge · ' + name });
         states[name] = snapshot;
         return snapshot;
       }
@@ -169,10 +168,10 @@ for (const [width, height] of [[348,620],[390,844],[1440,900]]) test.describe(St
       try {
         await expect(page.getByRole('dialog')).toBeVisible({ timeout: 12000 });
       } finally {
-        await writeFile(path.join(raw, width + '-journey.json'), JSON.stringify(
+        await writeFile(evidencePath(width + '-journey.json'), JSON.stringify(
           await stage.evaluate(el => ({ entries: el.entries, gates: el.gates })), null, 2));
       }
-      await captureScreenshot(page, raw, width + '-gate.png', { description: 'Journey reached after return' });
+      await captureScreenshot(page, null, width + '-gate.png', { description: 'Journey reached after return' });
       if (width === 1440) {
         // Emulate the delayed click even on frames where the browser already dispatched it.
         const dialog = page.getByRole('dialog');
@@ -191,7 +190,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900]]) test.describe(St
         if (data.walls.some(r => contact(foot, foot, r) <= 1)) throw Error('Collision at ' + JSON.stringify(foot));
       }
       expect(errors).toEqual([]);
-      await writeFile(path.join(raw, width + '-trace.json'), JSON.stringify({ ...data, radius, states, ...trace }, null, 2));
+      await writeFile(evidencePath(width + '-trace.json'), JSON.stringify({ ...data, radius, states, ...trace }, null, 2));
     });
 });
 
@@ -209,5 +208,5 @@ test('[Req 15-R2/W] inspect the whole glade in the live renderer', async ({ page
     const { view } = el.fieldGame.scene.scenes[0];
     return [view.project({ x:0, y:0 }),view.project({ x:2560, y:2560 })];
   })).toEqual([{ x:0, y:0 },{ x:1280, y:1280 }]);
-  await captureScreenshot(page, raw, 'world.png', { description:'Phaser overview · review framing, HUD hidden' });
+  await captureScreenshot(page, null, 'world.png', { description:'Phaser overview · review framing, HUD hidden' });
 });

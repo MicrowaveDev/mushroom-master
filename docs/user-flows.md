@@ -1,5 +1,10 @@
 # User Flows
 
+Для новых прогонов действует [регламент хранения доказательств](evidence-retention-plan.md#operating-procedure).
+Старые пути raw обозначают имена кадров. Ищите новые пары в
+`.agent/cache/runs/<id>/raw/` по manifest.json. Закрепляйте эталоны и открытые регрессии.
+История решений не заменяет независимую проверку текущих файлов и повтор после исправлений.
+
 **Type:** Authoritative screen-flow spec for E2E test coverage.
 **Scope:** What the user sees, does, and expects at each step. Every flow
 is a testable sequence: if a step's assertions fail, it's a bug.

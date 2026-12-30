@@ -326,7 +326,7 @@ For fusion-catalog expansions, do not final-handoff while new fusion-only artifa
 - Prefer `@click.stop` assertions (e.g. sell button) over drag-to-shop for undo/refund flows.
 - Name tests by the user journey they cover, not by the technical mechanism: "full shop flow: buy, undo, place, persist on refresh, save, battle" — not "drag-and-drop API fires correctly".
 - **Dual-viewport screenshots are required for screens whose layout is touched in the current PR.** Mobile: `page.setViewportSize({ width: 375, height: 667 })`. Desktop: `page.setViewportSize({ width: 1280, height: 800 })`. Use the `saveShotDual()` helper in `tests/game/solo-run.spec.js` / `screenshots.spec.js`. Cross-check against the "Above the fold (mobile)" and "Desktop note" blocks in [docs/user-flows.md](docs/user-flows.md) — if a critical action or info element listed there is not visible in the screenshot, it's a layout bug to flag. Pre-existing single-viewport baselines for screens not touched in the current PR may stay until the next time that screen is edited. New baselines must always be dual.
-- Use `await page.screenshot({ path: 'screenshots/<flow>-<step>-mobile.png' })` and `screenshots/<flow>-<step>-desktop.png`. These screenshots are evidence artifacts that reviewers and agents can inspect without running the suite.
+- Use captureScreenshot with distinct mobile and desktop filenames in the isolated run. These screenshots are evidence artifacts that reviewers and agents can inspect without running the suite.
 
 ### Backend Scenario vs Unit Test Rules
 
@@ -399,6 +399,12 @@ These rules govern `tests/game/*.test.js` (Node.js `node:test` runner) — the b
 
 ### Repo-Local Proof Loop
 
+Follow [Mushroom evidence retention](docs/evidence-retention-plan.md#operating-procedure).
+Set EVIDENCE_TASK, EVIDENCE_AC and EVIDENCE_COMMAND for reviewed runs.
+Use a new run for each attempt, pin baselines and unresolved issues,
+and commit compact manifests with independent decisions. Never overwrite
+sealed raw or treat history or an expiry receipt as current verification.
+
 For non-trivial, multi-stage, or resume-likely work, keep durable proof inside the repository under:
 
 - `.agent/tasks/<task-id>/`
@@ -410,7 +416,7 @@ Recommended task artifact set:
 - `evidence.json`
 - `verdict.json`
 - `problems.md` when verification is not fully passing
-- `raw/` for command outputs, screenshots, timestamp captures, and other proof artifacts
+- `manifest.json` binding the run, revision, AC, command and temporary file hashes
 
 Use this workflow when:
 
@@ -462,7 +468,7 @@ Evidence expectations:
   - `UNKNOWN`
 - every claimed `PASS` must cite concrete proof from the current repository state
 - `FAIL` and `UNKNOWN` must explain the missing proof or contradiction
-- raw proof belongs in files under `.agent/tasks/<task-id>/raw/`, not only in prose
+- temporary proof belongs in `.agent/cache/runs/<id>/raw/` with the reviewed manifest in Git
 - every claimed visual `PASS` must cite the current screenshot file path and the command that regenerated it
 
 Recommended raw artifacts:

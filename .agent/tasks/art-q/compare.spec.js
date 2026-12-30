@@ -1,15 +1,17 @@
+import { evidenceDir } from '../../../tests/game/evidence-path.js';
 import fs from 'node:fs';
 import {test, expect} from '@playwright/test';
 import {createSession,resetDevDb,api} from '../../../tests/game/e2e-helpers.js';
 import {captureScreenshot} from '../../../tests/game/screenshot-capture.js';
 const root='.agent/home-field-workspace/candidates/art-q-v1/latest/';
-const out='.agent/tasks/art-q/raw/';
+
 const metrics=JSON.parse(fs.readFileSync(root+'metrics.json'));
 const sources=Object.entries(metrics).map(([id,m])=>[id,m.size,'data:image/png;base64,'+fs.readFileSync(root+id+'.png').toString('base64')]);
 for(const [width,height,dpr] of [[390,844,1],[390,844,2],[1440,900,1]]) {
   test.describe(width+'@'+dpr,()=>{
     test.use({viewport:{width,height},deviceScaleFactor:dpr});
     test('Phaser comparison, locked pose and size',async({page,request})=>{
+      const out = evidenceDir() + '/';
       await resetDevDb(request);
       const user=await createSession(request,{});
       await api(request,user.sessionKey,'/api/active-character','PUT',{mushroomId:'thalla'});

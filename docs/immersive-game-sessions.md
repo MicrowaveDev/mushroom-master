@@ -1,5 +1,10 @@
 # Mushroom Battles · Immersive game screens
 
+Для новых прогонов действует [регламент хранения доказательств](evidence-retention-plan.md#operating-procedure).
+Старые пути raw обозначают имена кадров. Ищите новые пары в
+`.agent/cache/runs/<id>/raw/` по manifest.json. Закрепляйте эталоны и открытые регрессии.
+История решений не заменяет независимую проверку текущих файлов и повтор после исправлений.
+
 2026-12-13 · [Issue #11](https://github.com/MicrowaveDev/mushroom-master/issues/11) · [Home field baseline](home-field-sessions.md) · [G7](../.agent/tasks/home-field-g7/verdict.json)
 
 ## Delivery
@@ -35,7 +40,7 @@ For H1–H17, run one **new local Codex project chat per row**, in order. The co
 ## Shared acceptance
 
 - Read [requirements](game-requirements.md), [design](design-requirements.md), [flows](user-flows.md) and the local UI workflow. Keep the new presentation limited to closed-pilot builds and explicit local development/test equivalents. Exercise the actual pilot without query flags. Preserve the ordinary build, Classic, forced rollback, unsupported hero fallback, existing direct links and admin/dev tools. No public switch, deployment, live purchases or messages. Keep #12 and the existing Thalla B3 approval boundary. Reuse approved assets. Do not change run, economy, inventory, authentication or entitlement rules.
-- Follow [independent proof review](home-field-sessions.md#review) in .agent/tasks/home-field-hN/ (lowercase actual ID). Freeze spec.md with numbered checks before edits. Capture fresh before/after evidence using disposable isolated SQLite and staged test output, preserving prior evidence. Provide evidence.md, evidence.json, raw/reviewed.sha256 relative to Mushroom root including source and checks, handoff.md, and verdict.json with independent AC findings. Review exact bytes again after fixes. Reconcile superseded checks against their historical revision. Keep bulky outputs local. On CHANGES or BLOCKED record problems.md, remedy and repeat before the next dependent row.
+- Follow [independent proof review](home-field-sessions.md#review) in .agent/tasks/home-field-hN/ (lowercase actual ID). Freeze spec.md with numbered checks before edits. Capture fresh before/after evidence using disposable isolated SQLite and staged test output, preserving prior evidence. Provide evidence.md, evidence.json, manifest.json plus source and check hashes relative to Mushroom root, handoff.md, and verdict.json with independent AC findings. Review exact bytes again after fixes. Reconcile superseded checks against their historical revision. Keep bulky outputs local. On CHANGES or BLOCKED record problems.md, remedy and repeat before the next dependent row.
 - For UI use RU/EN, 390×844 touch and 1440×900 desktop captures plus 375×667 checks, Telegram insets, keyboard focus order, reduced motion, viewport resize, no horizontal overflow or obstruction. Use native accessible controls, clear focus, comfortable hit areas, internal scrolling for long lists, one visible close action, consistent Escape, browser and Telegram Back. Avoid multiple stacked windows. Verify loading, absent data and retry paths as applicable. Use current screenshots with JSON, not archive assumptions. Run game:test, game:build, closed-pilot build and relevant game:test:e2e cases for code, with suite registration and flow docs as needed. H1 is a prototype review only.
 - PASS applies to local acceptance only. Physical Telegram, real payment providers, the five-newcomer study and the daily-limit decision remain separate before expansion. No simulated users reported as people.
 

@@ -31,12 +31,13 @@ export function parsePlaywrightRunnerArgs(argv) {
 }
 
 export function buildPlaywrightArgs({ suite }) {
-  return ['playwright', 'test', ...PLAYWRIGHT_SUITES[suite], '--config=tests/game/playwright.config.js', '--reporter=line'];
+  return ['playwright', 'test', ...PLAYWRIGHT_SUITES[suite], '--config=tests/game/playwright.config.js'];
 }
 
 export function buildPlaywrightEnv({ suite, debug, backendPort, frontendPort }, env = process.env) {
   return {
     ...env,
+    EVIDENCE_COMMAND: env.EVIDENCE_COMMAND || 'npm run game:test:' + suite,
     PLAYWRIGHT_TEST_BACKEND_PORT: String(backendPort),
     PLAYWRIGHT_TEST_FRONTEND_PORT: String(frontendPort),
     PLAYWRIGHT_SCREEN_DEBUG: suite === 'screens' && debug ? '1' : env.PLAYWRIGHT_SCREEN_DEBUG || '',

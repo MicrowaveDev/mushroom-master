@@ -1,11 +1,9 @@
-import path from 'node:path';
+import { evidencePath } from './evidence-path.js';
 import fs from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/home-field-e2a-dev/raw');
 
 async function open(page, request, preference) {
   await resetDevDb(request);
@@ -47,7 +45,7 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     await page.setViewportSize(viewport);
     const stage = await open(page, request);
     const wait = async fn => page.waitForFunction(fn, await stage.elementHandle());
-    const shot = name => captureScreenshot(page, path.join(raw, 'screenshots'), size + '-' + name + '.png',
+    const shot = name => captureScreenshot(page, null, size + '-' + name + '.png',
       { description: 'Thalla B · ' + size + ' · ' + name });
     await expect(stage).toBeInViewport({ ratio: 1 });
     await wait(el => [8, 9].every(i => el.frames.some(f => f.frame === i)));
@@ -70,7 +68,7 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
       await expect.poll(() => stage.evaluate(el => el.frames.at(-1).frame)).toBe(first - 2);
     }
     const frames = await stage.evaluate(el => el.frames);
-    await fs.writeFile(path.join(raw, size + '.json'), JSON.stringify(frames));
+    await fs.writeFile(evidencePath(size + '.json'), JSON.stringify(frames));
     for (const f of frames) {
       expect(f.key).toBe('thalla-draft');
       expect(f.anchored).toBe(true);

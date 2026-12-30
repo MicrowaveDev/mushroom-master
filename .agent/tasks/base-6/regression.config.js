@@ -1,23 +1,7 @@
 import base from '../../../tests/game/playwright.config.js';
-import fs from 'node:fs';
-import path from 'node:path';
 
 if (process.env.PLAYWRIGHT_TEST_BACKEND_PORT !== '23809' ||
     process.env.PLAYWRIGHT_TEST_FRONTEND_PORT !== '23909') throw Error('Use isolated ports');
-const dir = path.join(import.meta.dirname, 'raw/specs');
-fs.mkdirSync(dir, { recursive: true });
-for (const name of ['base-art','field-first','field-camera','field-movement','field-thalla','field-estate','field-effects','base-editor','base-return']) {
-  const file = 'home-' + name + '.spec.js';
-  let code = fs.readFileSync('tests/game/' + file, 'utf8');
-  if (name === 'base-editor' && process.env.HOME_BASE_ART === '1') {
-    code = "import { useEstateArt } from './home-base-art.js';\n" + code +
-      '\ntest.beforeEach(async ({ page }) => useEstateArt(page));\n';
-  }
-  const destination = process.env.HOME_BASE_ART === '1' ? 'regression' : 'without-art';
-  code = code.replaceAll('.agent/tasks/', '.agent/tasks/base-6/raw/' + destination + '/');
-  fs.writeFileSync(path.join(dir, file), code
-    .replaceAll("from '../../", "from '../../../../../")
-    .replaceAll("from './", "from '../../../../../tests/game/"));
-}
-export default { ...base, testDir: dir, testMatch: '*.spec.js',
-  outputDir: path.join(import.meta.dirname,'raw/results'), retries: 0, reporter: 'list' };
+// The shared specs already isolate captures and install the estate art hook.
+const cases = ['base-art','field-first','field-camera','field-movement','field-thalla','field-estate','field-effects','base-editor','base-return'];
+export default { ...base, testMatch: cases.map(name => 'home-' + name + '.spec.js'), retries: 0 };

@@ -1,12 +1,10 @@
-import path from 'node:path';
+import { evidencePath } from './evidence-path.js';
 import fs from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import map from '../../app/shared/home-field/home-field-map.json' with { type: 'json' };
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/home-field-b/raw');
 test.use({ hasTouch: true });
 
 async function open(page, request, mobile, debug = false) {
@@ -59,8 +57,7 @@ async function open(page, request, mobile, debug = false) {
   }, { x, y });
   async function save(name) {
     const trace = await stage.evaluate(el => el.trace);
-    await fs.mkdir(raw, { recursive: true });
-    await fs.writeFile(path.join(raw, name + '.json'), JSON.stringify(trace));
+    await fs.writeFile(evidencePath(name + '.json'), JSON.stringify(trace));
     expect(calls).toEqual([]);
     expect(trace.clipped).toBeFalsy();
     expect(trace.frames.some(p => map.collision.some(r =>
@@ -91,7 +88,7 @@ async function capture(page, stage, name, description) {
     expect(b.y + b.height <= box.y + player.y || b.y >= box.y + player.y + player.height ||
       b.x + b.width <= box.x + player.x || b.x >= box.x + player.x + player.width).toBe(true);
   }
-  await captureScreenshot(page, path.join(raw, 'screenshots'), name + '.png', { description });
+  await captureScreenshot(page, null, name + '.png', { description });
 }
 
 for (const { id, approach } of map.hotspots) {

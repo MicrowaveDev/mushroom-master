@@ -7,7 +7,6 @@ if (env.PLAYWRIGHT_TEST_BACKEND_PORT !== '23812' || env.PLAYWRIGHT_TEST_FRONTEND
 
 export default {
   ...base, testDir: import.meta.dirname, projects: [{ name: 'yard', testMatch: '**/yard.spec.js' }],
-  webServer: [base.webServer[1]], retries: 0, reporter: 'list',
+  webServer: [base.webServer[1]], retries: 0,
   use: { ...base.use, hasTouch: true, video: 'off' },
-  outputDir: import.meta.dirname + '/raw/results'
 };

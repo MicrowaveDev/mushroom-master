@@ -1,3 +1,4 @@
+import { evidencePath } from './evidence-path.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 
@@ -48,7 +49,7 @@ test('[Req 15-C/G/K/M] walk, back stack and keyboard entry require a separate co
   const back = id('arena-road-back');
   await expect(back).toHaveAccessibleName('На поляну');
   expect((await back.boundingBox()).x).toBeLessThan(40);
-  await page.screenshot({ path: test.info().outputPath('road-mobile.png') });
+  await page.screenshot({ path: evidencePath('road-mobile.png') });
   await id('field-menu').click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.goBack();
@@ -84,7 +85,7 @@ test('[Req 15-C/L] static Home preserves the active run across system Back', asy
   await expect(action).toHaveText('Продолжить забег');
   await expect(id('field-retry')).toBeHidden();
   await expect(id('gate-journey')).toBeHidden();
-  await page.screenshot({ path: test.info().outputPath('road-desktop.png') });
+  await page.screenshot({ path: evidencePath('road-desktop.png') });
   await page.goBack();
   await expect(road).toBeHidden();
   await expect(id('field-retry')).toBeVisible();

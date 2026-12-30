@@ -1,4 +1,3 @@
-import path from 'node:path';
 import base from '../../../tests/game/playwright.config.js';
 
 if (process.env.PLAYWRIGHT_TEST_BACKEND_PORT !== '23810' ||
@@ -10,5 +9,5 @@ export default {
   ...base, testDir: import.meta.dirname, testMatch: 'shop.spec.js',
   webServer: [base.webServer[1]], // Run Express with the isolated simulator in the worker.
   use: { ...base.use, viewport: { width: 390, height: 844 }, hasTouch: true, video: 'on' },
-  outputDir: path.join(import.meta.dirname, 'raw/shop'), retries: 0, reporter: 'list'
+  retries: 0
 };

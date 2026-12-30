@@ -1,3 +1,4 @@
+import { evidenceDir } from '../../../tests/game/evidence-path.js';
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -7,14 +8,13 @@ import map from '../../../app/shared/home-field/home-field-map.json' with { type
 import registry from '../art-q/evidence.json' with { type: 'json' };
 import { check, grid, objects, variants } from './geometry.js';
 
-const raw = import.meta.dirname + '/raw';
 const art = ['house', 'lamp'].map((id) => {
   const data = fs.readFileSync((process.env.ART_Q_ROOT ?? '../../../' + registry.root) + '/' + id + '.png');
   expect(createHash('sha256').update(data).digest('hex')).toBe(registry.assets[id].sha256);
   return 'data:image/png;base64,' + data.toString('base64');
 });
 test('continuous sweeps', () => {
-  fs.writeFileSync(raw + '/routes.json', JSON.stringify(check(), null, 2) + '\n');
+  fs.writeFileSync(evidenceDir() + '/routes.json', JSON.stringify(check(), null, 2) + '\n');
 });
 for (const [width, height] of [
   [348, 620],
@@ -44,7 +44,7 @@ for (const [width, height] of [
             await expect(page.getByTestId('gate-' + id)).toBeInViewport({ ratio: 1 });
             await page.getByTestId('gate-' + id).click({ trial: true });
           }
-        if (!plot && name === 'estate') await captureScreenshot(page, raw, width + '-control.png');
+        if (!plot && name === 'estate') await captureScreenshot(page, evidenceDir(), width + '-control.png');
         const metrics = await stage.evaluate(
           async (el, { map, art, items, grid, name, plot }) => {
             const s = el.fieldGame.scene.scenes[0],
@@ -231,8 +231,8 @@ for (const [width, height] of [
         );
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
         const key = width + '-' + name + '-' + (plot ? 'plot' : 'center');
-        await captureScreenshot(page, raw, key + '.png', { description: 'BASE-0 concept ' + key });
-        const file = raw + '/' + key + '.json',
+        await captureScreenshot(page, evidenceDir(), key + '.png', { description: 'BASE-0 concept ' + key });
+        const file = evidenceDir() + '/' + key + '.json',
           meta = JSON.parse(fs.readFileSync(file));
         fs.writeFileSync(file, JSON.stringify({ ...meta, ...metrics }, null, 2) + '\n');
         expect(meta.brokenImages).toEqual([]);

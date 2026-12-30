@@ -1,11 +1,10 @@
+import { evidencePath } from './evidence-path.js';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw/estate');
 test.use({ hasTouch: true });
 
 async function open(page, request, expanded) {
@@ -78,7 +77,7 @@ for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
       expect(state.player.x + state.player.width).toBeLessThanOrEqual(page.viewportSize().width);
       expect(state.player.y + state.player.height).toBeLessThan((await action.boundingBox()).y);
       await action.click({ trial: true });
-      await captureScreenshot(page, raw, width + '-' + name + '.png', { description: 'Estate walk ' + name });
+      await captureScreenshot(page, null, width + '-' + name + '.png', { description: 'Estate walk ' + name });
       return state;
     }
     // The arrival animation briefly squashes the player after the veil fades.
@@ -149,7 +148,7 @@ for (const [width, height] of [[348, 620], [390, 844], [1440, 900]]) {
     await expect(page.getByTestId('arena-road')).toBeHidden();
     await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.target)).toBeNull();
     expect(await page.evaluate(() => window.battles)).toBe(2);
-    await fs.writeFile(path.join(raw, width + '-walk.json'), JSON.stringify(states, null, 2));
+    await fs.writeFile(evidencePath(width + '-walk.json'), JSON.stringify(states, null, 2));
   });
 }
 
@@ -165,8 +164,8 @@ test('[Req 15-C/J/M] Arena shortcut and menu preserve yard position', async ({ p
   const crossing = await sample(stage);
   expect(crossing.gates).toHaveLength(2);
   for (const gate of crossing.gates) expect(gate.error).toBeLessThan(0.05);
-  await captureScreenshot(page, raw, '390-crossing.png', { description: 'Both gates at the previous right boundary' });
-  await fs.writeFile(path.join(raw, 'crossing.json'), JSON.stringify(crossing, null, 2));
+  await captureScreenshot(page, null, '390-crossing.png', { description: 'Both gates at the previous right boundary' });
+  await fs.writeFile(evidencePath('crossing.json'), JSON.stringify(crossing, null, 2));
 
   const entry = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1464, y: 704 }));
   await page.touchscreen.tap(entry.x, entry.y);
@@ -182,8 +181,8 @@ test('[Req 15-C/J/M] Arena shortcut and menu preserve yard position', async ({ p
   expect(await page.evaluate(({ x, y, width, height }) =>
     document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.field-gate')?.dataset.gate,
   archBox)).toBe('journey');
-  await captureScreenshot(page, raw, '390-entrance.png', { description: 'Journey caption at the estate entrance' });
-  await fs.writeFile(path.join(raw, 'entrance.json'), JSON.stringify({ ...entrance, archBox, caption }, null, 2));
+  await captureScreenshot(page, null, '390-entrance.png', { description: 'Journey caption at the estate entrance' });
+  await fs.writeFile(evidencePath('entrance.json'), JSON.stringify({ ...entrance, archBox, caption }, null, 2));
   await journey.press('Enter');
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -208,7 +207,7 @@ test('[Req 15-C/J/M] Arena shortcut and menu preserve yard position', async ({ p
   await expect(page.getByTestId('field-action')).toHaveText('To the arena');
   expect(await page.evaluate(() => window.battles)).toBe(1);
   expect((await sample(stage)).foot).toEqual(before.foot);
-  await captureScreenshot(page, raw, '390-en.png', { description: 'Arena after closing the menu in the yard' });
+  await captureScreenshot(page, null, '390-en.png', { description: 'Arena after closing the menu in the yard' });
   await expect(page.getByTestId('gate-arena')).toHaveCount(0);
   const via = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 1840, y: 760 }));
   await page.touchscreen.tap(via.x, via.y);
@@ -261,6 +260,5 @@ test('[Req 15-B] compare first render and walking frames with and without the pa
     expect(timings.x).toBeGreaterThan(896);
     results.push({ expanded, ready, ...timings });
   }
-  await fs.mkdir(raw, { recursive: true });
-  await fs.writeFile(path.join(raw, 'timing.json'), JSON.stringify(results, null, 2));
+  await fs.writeFile(evidencePath('timing.json'), JSON.stringify(results, null, 2));
 });

@@ -1,3 +1,4 @@
+import { evidenceDir } from '../../../tests/game/evidence-path.js';
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb } from '../../../tests/game/e2e-helpers.js';
@@ -7,11 +8,6 @@ import { batch, grass, json, sha } from './batch.js';
 
 const env = process.env;
 const rows = batch(env.ESTATE_GRASS && json(env.ESTATE_GRASS), env.ESTATE_PROPS && json(env.ESTATE_PROPS));
-const raw = env.ESTATE_GRASS || env.ESTATE_PROPS
-  ? '.agent/home-field-workspace/review/estate-' + sha(JSON.stringify(rows)).slice(0, 16)
-  : import.meta.dirname + '/raw';
-fs.mkdirSync(raw, { recursive: true });
-
 async function draw(stage, items) {
   return stage.evaluate(async (el, { items, rows }) => {
     const scene = el.fieldGame.scene.scenes[0];
@@ -74,6 +70,7 @@ async function draw(stage, items) {
 
 for (const [width, height] of [[348,620],[390,844],[1440,900]]) {
   test('estate combined ' + width, async ({ page, request }) => {
+    const raw = evidenceDir();
     await resetDevDb(request);
     const { sessionKey } = await createSession(request, {});
     await api(request, sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
@@ -144,6 +141,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900]]) {
 
 // The standard halo sheet has a fixed 256px cell. Keep the 512px house intact.
 test('estate cutouts on four mattes', async ({ page }) => {
+  const raw = evidenceDir();
   const assets = Object.entries(rows).filter(([,row]) => row.side);
   await page.setViewportSize({ width: 1200, height: assets.length * 288 });
   await page.evaluate(entries => {

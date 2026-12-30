@@ -1,10 +1,8 @@
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
-const folder = process.env.COMMUNITY_CAPTURE_DIR || path.join(repoRoot, '.agent/tasks/home-field-h6/raw/frames');
 const inbox = '/api/friends/challenges';
 const tab = (page, key) => page.locator('[data-tab="' + key + '"]');
 
@@ -58,7 +56,7 @@ async function shot(page, name) {
       overflow: panel.scrollWidth-panel.clientWidth, count: controls.length, issues };
   });
   console.log(name, layout);
-  await captureScreenshot(page, folder, name+'.png', { description: 'Community '+name, fullPage: false });
+  await captureScreenshot(page, null, name+'.png', { description: 'Community '+name, fullPage: false });
   expect(layout.issues).toEqual([]);
   expect(layout.overflow).toBeLessThanOrEqual(1);
   expect(layout.edges[0]).toBeGreaterThanOrEqual(34);
@@ -120,7 +118,7 @@ for (const [width,height] of [[375,667],[390,844],[1440,900],[1280,800]]) {
       await home(page);
       await expect(page.locator('.bell-count')).toHaveText('1');
       await page.waitForFunction(() => document.querySelector('[data-testid=home-field-stage]').fieldGame.scene.scenes[0].children.getByName('player').alpha === 1);
-      await captureScreenshot(page, folder, width+'-incoming-bell.png', { description:'Challenge on entry', fullPage:false });
+      await captureScreenshot(page, null, width+'-incoming-bell.png', { description:'Challenge on entry', fullPage:false });
       for (const lang of ['ru','en']) {
         const prefix = width+'-'+lang+'-';
         await open(page,'friends');
@@ -351,7 +349,7 @@ test('[Req 8-A, 8-F] a failed inbox refresh keeps the friend code and suspends a
   await expect(badge).toHaveCount(0);
   await api(request,b.sessionKey,inbox,'POST',{friendPlayerId:a.player.id});
   await expect(badge).toHaveText('1',{timeout:12000});
-  await captureScreenshot(page, folder, '375-bell.png', { description:'New challenge received while walking', fullPage:false });
+  await captureScreenshot(page, null, '375-bell.png', { description:'New challenge received while walking', fullPage:false });
   await open(page,'notifications');
   const accept = page.locator('[data-accept]');
   await expect(accept).toBeEnabled();

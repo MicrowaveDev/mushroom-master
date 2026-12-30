@@ -35,6 +35,12 @@
   ],
   "families": [
     {
+      "id": "evidence",
+      "lifecycle": "operational",
+      "mutation": "mixed",
+      "commands": ["evidence:status", "evidence:verify", "evidence:pin", "evidence:cleanup", "evidence:close", "evidence:replace"]
+    },
+    {
       "id": "lore-maintenance",
       "lifecycle": "operational",
       "mutation": "data",

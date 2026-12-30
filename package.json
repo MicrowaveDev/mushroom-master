@@ -4,6 +4,13 @@
   "description": "Fetch Telegram channel messages, OCR screenshots, repost extracted text, archive markdown, and export mushroom lore PDFs.",
   "type": "module",
   "scripts": {
+    "evidence:status": "python3 -B app/scripts/operations/evidence.py status",
+    "evidence:verify": "python3 -B app/scripts/operations/evidence.py verify",
+    "evidence:pin": "python3 -B app/scripts/operations/evidence.py pin",
+    "evidence:cleanup": "python3 -B app/scripts/operations/evidence.py cleanup",
+    "evidence:close": "python3 -B app/scripts/operations/evidence.py close",
+    "evidence:replace": "python3 -B app/scripts/operations/evidence.py replace",
+
     "fetch": "node src/commands/run.js fetch",
     "regenerate": "node src/commands/run.js regenerate",
     "update-text-message": "node src/commands/run.js update-text-message",

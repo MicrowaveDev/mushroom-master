@@ -7,7 +7,6 @@ if (
 export default {
   ...base,
   testDir: import.meta.dirname,
-  outputDir: import.meta.dirname + '/../../home-field-workspace/art-0-results',
   use: { ...base.use, launchOptions: { ...base.use.launchOptions, args: ['--disable-gpu'] } },
   testMatch: 'scene.spec.js',
   retries: 0,

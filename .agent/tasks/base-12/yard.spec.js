@@ -1,3 +1,4 @@
+import { evidenceDir } from '../../../tests/game/evidence-path.js';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
 import { writeFile, readFile } from 'node:fs/promises';
@@ -11,7 +12,6 @@ import { benchId, moss, yard } from '../../../tests/game/home-base-yard.js';
 import { captureScreenshot } from '../../../tests/game/screenshot-capture.js';
 
 // Preserve the reviewed frames on reruns.
-const raw = import.meta.dirname + '/raw/verify';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const assets = verifiedArt(true, true, true);
 let server;
@@ -94,8 +94,8 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
       const shot = async name => {
         await page.mouse.move(0,0);
         const file = width + '-' + name;
-        await captureScreenshot(page, raw, file + '.png', { description: 'Forest Edge A · ' + name });
-        const sidecar = JSON.parse(await readFile(raw + '/' + file + '.json'));
+        await captureScreenshot(page, null, file + '.png', { description: 'Forest Edge A · ' + name });
+        const sidecar = JSON.parse(await readFile(evidenceDir() + '/' + file + '.json'));
         expect(sidecar).toMatchObject({ brokenImages: [], overflowX: false, rawStatusTokens: [], document: { scrollY: 0 } });
       };
       async function walk(x, y) {
@@ -241,7 +241,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
       await Promise.all(responses);
       for (const [file, bytes] of assets) expect(loaded[file]).toBe(hash(bytes));
       expect(errors).toEqual([]);
-      await writeFile(raw + '/' + width + '-proof.json', JSON.stringify({ loaded, confirmed, scene, rhythm, saved }, null, 2));
+      await writeFile(evidenceDir() + '/' + width + '-proof.json', JSON.stringify({ loaded, confirmed, scene, rhythm, saved }, null, 2));
     });
   });
 }
@@ -277,7 +277,7 @@ test('[Req 15-B2/B3/B6] leave a north exit or return safely on a remote enclosur
   await ui('cell-8').tap();
   await expect(ui('place')).toBeDisabled();
   await expect(ui('status')).toHaveText('Оставьте Тхалле выход');
-  await captureScreenshot(page, raw, 'north.png', { description: 'Trapped foot at the north edge' });
+  await captureScreenshot(page, null, 'north.png', { description: 'Trapped foot at the north edge' });
   await ui('cell-9').tap();
   await expect(ui('place')).toBeEnabled();
   const remote = await save(1, [home, light, seat]);

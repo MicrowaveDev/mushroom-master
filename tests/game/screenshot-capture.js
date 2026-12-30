@@ -1,5 +1,6 @@
 import fs from 'fs/promises';
-import path from 'path';
+import { evidenceDir, evidencePath } from './evidence-path.js';
+import { forestEdgeEnv } from './forest-edge-env.js';
 import { expect } from '@playwright/test';
 
 // Shared screenshot helper used by all four game specs. Two things make this
@@ -22,7 +23,7 @@ import { expect } from '@playwright/test';
 // always exist on disk, even when a downstream assertion fails.
 
 export async function captureScreenshot(page, dir, name, options = {}) {
-  await fs.mkdir(dir, { recursive: true });
+  dir = options.forestEdge ? forestEdgeEnv().output : evidenceDir();
 
   if (!options.preserveScroll) {
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -65,7 +66,9 @@ export async function captureScreenshot(page, dir, name, options = {}) {
     };
   });
 
-  await page.screenshot({ path: path.join(dir, name), fullPage: options.fullPage ?? true });
+  await fs.writeFile(evidencePath(name, dir), await page.screenshot({
+    fullPage: options.fullPage ?? true
+  }), { flag: 'wx' });
 
   const manifest = {
     screenshot: name,
@@ -78,11 +81,11 @@ export async function captureScreenshot(page, dir, name, options = {}) {
     rawStatusTokens: diagnostics.rawStatusTokens
   };
   const jsonName = name.replace(/\.png$/, '.json');
-  await fs.writeFile(path.join(dir, jsonName), JSON.stringify(manifest, null, 2) + '\n');
+  await fs.writeFile(evidencePath(jsonName, dir), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
 }
 
 export async function captureElementScreenshot(page, dir, selector, name) {
-  await fs.mkdir(dir, { recursive: true });
+  dir = evidenceDir();
   const locator = page.locator(selector);
   await expect(locator).toBeVisible();
 
@@ -112,17 +115,17 @@ export async function captureElementScreenshot(page, dir, selector, name) {
     };
   });
 
-  await locator.screenshot({ path: path.join(dir, name) });
+  await fs.writeFile(evidencePath(name, dir), await locator.screenshot(), { flag: 'wx' });
 
   const jsonName = name.replace(/\.png$/, '.json');
-  await fs.writeFile(path.join(dir, jsonName), JSON.stringify({
+  await fs.writeFile(evidencePath(jsonName, dir), JSON.stringify({
     screenshot: name,
     selector,
     viewport: diagnostics.viewport,
     element: diagnostics.element,
     headings: diagnostics.headings,
     brokenImages: diagnostics.broken
-  }, null, 2) + '\n');
+  }, null, 2) + '\n', { flag: 'wx' });
 }
 
 export async function assertImagesLoaded(page) {

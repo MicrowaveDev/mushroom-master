@@ -144,7 +144,7 @@ test('[Req 15-B] [Req 15-B2] [Req 15-B3] [Req 15-B4] [Req 15-C] [Req 15-D] [Req 
       'journey-message': 'Closed Journey and a way back to the meadow',
       'resume': 'Continue the active run after ten starts'
     }[name] || 'First visit, both signs and movement hint at ' + name;
-    await captureScreenshot(page, output, name + '.png', { description });
+    await captureScreenshot(page, output, name + '.png', { description, forestEdge: true });
     expect(JSON.parse(await readFile(path.join(output, name + '.json')))).toMatchObject({
       brokenImages: [], overflowX: false, rawStatusTokens: [], document: { scrollY: 0 }
     });
