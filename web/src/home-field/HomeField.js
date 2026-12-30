@@ -107,7 +107,7 @@ export const HomeField = {
     'state.bootstrap.homeBase'(base) {
       if (this.ready && this.canEdit) this.field.apply(base.placements);
     },
-    heroId() { this.failed = false; }
+    heroId() { this.failed = this.portraitFailed = false; }
   },
   methods: {
     async drawField() {
@@ -193,6 +193,10 @@ export const HomeField = {
           if (vm.canEdit) vm.field.apply(vm.state.bootstrap.homeBase.placements);
           host.querySelector('canvas')?.addEventListener('webglcontextlost', () => fail('webgl'), { once: true, signal });
           vm.ready = true;
+          // Retry is a renderer choice, not a lesson in walking.
+          if (previous && vm.shortClearing && !vm.awake && !vm.wakeKnown && !vm.learned) {
+            vm.wakeDismissed = false;
+          }
           vm.placeMushroom();
           if (vm.roots && !vm.wakePoint && !vm.road && !vm.drawer && !document.hidden) return fail('schema');
           if (vm.drawer || vm.road) vm.field.cover(true);
@@ -478,9 +482,9 @@ export const HomeField = {
           </button>
         </div>
         <div ref="play" class="field-play" data-testid="field-play">
-          <div v-if="rootsStill" v-show="!road" ref="space" class="roots-space">
-            <img v-if="!portraitFailed" class="roots-hero" :src="pose(heroId)" alt="" @error="portraitFailed = true">
-            <img v-else-if="hero.imagePath" class="static-fighter" :src="stats.activePortraitUrl || hero.imagePath"
+          <div v-if="rootsStill" v-show="!road" ref="space" class="roots-space" aria-hidden="true" :data-initial="hero?.name[state.lang]?.[0]">
+            <img v-if="!portraitFailed" class="roots-hero" :key="heroId" :src="pose(heroId)" @load="$event.target.dataset.ready = '1'" alt="" @error="portraitFailed = true">
+            <img v-else-if="hero.imagePath" class="static-fighter" @load="$event.target.dataset.ready = '1'" :src="stats.activePortraitUrl || hero.imagePath"
               :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }" alt="">
           </div>
           <template v-if="staticReason && !road">
@@ -499,8 +503,9 @@ export const HomeField = {
           <div class="field-info">
             <button ref="squad" data-testid="field-squad" class="field-hero" aria-controls="field-panel" aria-haspopup="dialog"
               :aria-expanded="drawer === 'squad'" :disabled="busy" @click="openDrawer('squad')">
-              <span v-if="hero?.imagePath" class="field-face">
-                <img :src="stats.activePortraitUrl || hero.imagePath" alt=""
+              <span v-if="hero?.imagePath" class="field-face" aria-hidden="true" :data-initial="hero.name[state.lang]?.[0]">
+                <img :key="stats.activePortraitUrl || hero.imagePath" @load="$event.target.dataset.ready = '1'"
+                  :src="stats.activePortraitUrl || hero.imagePath" alt=""
                   :class="{ 'field-skin': stats.activePortrait && stats.activePortrait !== 'default' }"
                   :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }">
               </span>

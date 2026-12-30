@@ -202,6 +202,27 @@ for (const [name, failure] of Object.entries({
   });
 }
 
+test('[Req 15-L] slow static Home keeps the saved run usable while fighter images load', async ({ page, request }) => {
+  const active = await setupActive(page, request, { roots: true, forceFallback: true });
+  const held = Promise.withResolvers();
+  await page.route(/\/(?:assets\/thalla-[\w-]+|portraits\/thalla\/default)\.png/, async route => {
+    await held.promise;
+    await route.continue();
+  });
+  const images = page.locator('.roots-space img, .field-face img');
+  try {
+    await page.goto('/home', { waitUntil: 'domcontentloaded' });
+    await expect(images).toHaveCount(2);
+    for (const img of await images.all()) {
+      await expect(img).toHaveCSS('visibility', 'hidden');
+      expect(await img.evaluate(el => getComputedStyle(el.parentElement, '::before').content)).toMatch(/[ТT]/);
+    }
+    await page.getByTestId('field-action').click({ trial: true });
+  } finally { held.resolve(); }
+  for (const img of await images.all()) await expect(img).toBeVisible();
+  await resume(page, request, active);
+});
+
 test('[Req 15-L] retry a lost scene module without reloading Home or replacing the saved run', async ({ page, request }) => {
   const config = { roots: false };
   const active = await setupActive(page, request, config);
@@ -221,6 +242,8 @@ test('[Req 15-L] retry a lost scene module without reloading Home or replacing t
   await retry.click();
   await ready(page);
   expect(imports().length).toBeGreaterThan(attempts);
+  await expect(page.locator('.wake-title')).toBeVisible();
+  await expect(page.getByTestId('field-ring')).toHaveCount(0);
   await expect(page.getByTestId('wake-mushroom')).toBeVisible();
   expect(await page.evaluate(() => window.logs[0][1].reason)).toBe('atlas');
   await resume(page, request, active);
