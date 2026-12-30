@@ -1,0 +1,28 @@
+{
+  "reviewer": "/root/g2visual",
+  "verdict": "PASS",
+  "manifestSha256": "777b0c1ed32c332e56cc0917aa52405908500691795f11406548fb6ae80f5a30",
+  "criteria": {
+    "Estate": {
+      "status": "PASS",
+      "evidence": [
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-47e4ea3dd5c0e55d37b2-0-0/B-arrival.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-47e4ea3dd5c0e55d37b2-0-0/B-desktop.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-47e4ea3dd5c0e55d37b2-0-0/B-phone.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-47e4ea3dd5c0e55d37b2-0-0/B-shore.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-47e4ea3dd5c0e55d37b2-0-0/B-yard.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-ad5d50bf0348ee8c7bba-0-0/C-arrival.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-ad5d50bf0348ee8c7bba-0-0/C-desktop.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-ad5d50bf0348ee8c7bba-0-0/C-phone.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-ad5d50bf0348ee8c7bba-0-0/C-shore.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-ad5d50bf0348ee8c7bba-0-0/C-yard.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-d0185fd77723f0217b50-0-0/A-arrival.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-d0185fd77723f0217b50-0-0/A-desktop.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-d0185fd77723f0217b50-0-0/A-phone.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-d0185fd77723f0217b50-0-0/A-shore.png",
+        ".agent/cache/runs/29116c03ccaf48369097ab81df5da3fa/raw/0d46e112647948debcd8-d0185fd77723f0217b50-0-0/A-yard.png"
+      ],
+      "finding": "A/B/C arrival covers the viewport. Both gates, hero, mushroom and dock readable in play. Dry landing around (2524,1120), return to x=896 without dialogs or placement changes. All 15 sidecars clean. Arrival flash briefly obscures Thalla. No owner approval implied."
+    }
+  }
+}
