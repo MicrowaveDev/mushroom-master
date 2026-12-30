@@ -8,8 +8,8 @@ export function forestEdgeEnv(env = process.env) {
   const output = env.FOREST_EDGE_OUTPUT;
   const mode = env.FOREST_EDGE_MODE;
   if (!['interactive', 'check'].includes(mode) ||
-      !output || path.dirname(output) !== path.join(repoRoot, '.agent/tasks/field-2/raw') ||
-      !/^run-[A-Za-z0-9]{6}$/.test(path.basename(output)) ||
+      !output || !/^[a-f0-9]{32}\/raw\/forest-edge$/.test(
+        path.relative(path.join(repoRoot, '.agent/cache/runs'), output)) || output !== path.resolve(output) ||
       env.SQLITE_STORAGE !== path.join(output, 'field.sqlite') ||
       env.DOTENV_CONFIG_PATH !== devNull || env.DATABASE_URL !== '' ||
       env.PLAYWRIGHT_TEST_BACKEND_PORT !== '23814' || env.PLAYWRIGHT_TEST_FRONTEND_PORT !== '23914') {

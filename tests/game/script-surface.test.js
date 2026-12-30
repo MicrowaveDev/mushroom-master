@@ -184,5 +184,5 @@ test('[scripts] documentation and manifest cover the supported command surface',
     encoding: 'utf8'
   });
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /Script documentation OK: 85 commands in 11 families and 6 directories/);
+  assert.match(result.stdout, /Script documentation OK: 86 commands in 11 families and 6 directories/);
 });

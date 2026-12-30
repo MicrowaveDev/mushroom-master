@@ -8,6 +8,7 @@
     "evidence:verify": "python3 -B app/scripts/operations/evidence.py verify",
     "evidence:pin": "python3 -B app/scripts/operations/evidence.py pin",
     "evidence:cleanup": "python3 -B app/scripts/operations/evidence.py cleanup",
+    "evidence:resolve": "python3 -B app/scripts/operations/evidence.py resolve",
     "evidence:close": "python3 -B app/scripts/operations/evidence.py close",
     "evidence:replace": "python3 -B app/scripts/operations/evidence.py replace",
 

@@ -38,7 +38,7 @@
       "id": "evidence",
       "lifecycle": "operational",
       "mutation": "mixed",
-      "commands": ["evidence:status", "evidence:verify", "evidence:pin", "evidence:cleanup", "evidence:close", "evidence:replace"]
+      "commands": ["evidence:status", "evidence:verify", "evidence:pin", "evidence:cleanup", "evidence:close", "evidence:replace", "evidence:resolve"]
     },
     {
       "id": "lore-maintenance",

@@ -47,7 +47,7 @@ Stop after those three tiles. Do not generate path or edge tiles until the grass
 npm run game:home-field:validate -- --check-files --check-connectors --check-review
 npm run game:home-field:sheet
 npm run game:home-field:adjacency
-npx playwright test --config=tests/game/playwright.config.js tests/game/home-field-preview.spec.js --reporter=line
+npx playwright test --config=tests/game/playwright.config.js tests/game/home-field-preview.spec.js
 ```
 
 Use `npm run game:home-field:next -- --preset=terrain-production` only after the grass-family stop gate is accepted.

@@ -1,10 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { repoRoot } from '../../app/shared/repo-root.js';
-
-export function evidence(...args) {
-  return execFileSync('python3', ['-B', 'app/scripts/operations/evidence.py', ...args],
-    { cwd: repoRoot, encoding: 'utf8' }).trim();
-}
+import { evidence } from '../../app/scripts/lib/evidence-run.js';
 
 export default class EvidenceReporter {
   async onEnd({ status }) {

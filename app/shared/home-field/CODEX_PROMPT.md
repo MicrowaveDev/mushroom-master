@@ -79,7 +79,7 @@ npm run game:home-field:validate -- --check-files --check-connectors --check-rev
 npm run game:home-field:sheet
 npm run game:home-field:grass-family-sheet
 npm run game:home-field:adjacency
-npx playwright test --config=tests/game/playwright.config.js tests/game/home-field-preview.spec.js --reporter=line
+npx playwright test --config=tests/game/playwright.config.js tests/game/home-field-preview.spec.js
 ```
 
 It may fix mechanical produce issues by rerunning produce with the printed flags. It must not mark assets approved.

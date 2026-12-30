@@ -1,3 +1,4 @@
+import { evidence } from '../lib/evidence-run.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer';
@@ -499,6 +500,7 @@ async function main() {
     highlightChanged,
     writeManifest
   } = parseArgs(process.argv.slice(2));
+  evidence('prepare');
   const sections = buildArtifactSections();
   const inputs = artifactInputEntries(sections);
   const previousManifest = writeManifest ? readPreviousManifest(manifestPath) : null;
