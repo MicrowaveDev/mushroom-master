@@ -668,7 +668,7 @@ test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portrait
     await portraits();
     await page.clock.runFor(replayMs);
     await expect(stage).toHaveAttribute('data-replay-index','2');
-    await shot(page,'portrait-hit');
+    await shot(page,bad.path ? 'portrait-hit-wrong-size' : 'portrait-hit-corrupt');
     await stage.locator('.arena-hit').tap();
     await expect(stage.locator('.arena-expanded')).toBeVisible();
     await expect(stage).toHaveAttribute('data-paused','true');
