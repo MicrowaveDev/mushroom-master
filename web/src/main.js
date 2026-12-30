@@ -397,8 +397,14 @@ const App = {
     const devTools = useDevTools(state);
 
     const useRecap = computed(() => state.screen === 'runComplete');
+    const meadowReturn = ref(null);
+    provide('meadowReturn', meadowReturn);
     function handleRunComplete() {
       if (state.startingRun) return;
+      const mode = state.gameRun?.mode || state.gameRunResult?.mode;
+      const endReason = state.gameRun?.endReason || state.gameRunResult?.endReason;
+      meadowReturn.value = mode === 'solo' && ['max_losses', 'max_rounds'].includes(endReason)
+        ? state.bootstrap?.player?.id : null;
       state.gameRun = null;
       state.gameRunResult = null;
       state.gameRunRounds = [];
@@ -481,6 +487,8 @@ const App = {
       if (!state.bootstrapReady || windowOpen.value || inArena.value || useRecap.value) return null;
       if (useWorkshop.value && (state.fusionRevealQueue?.length || backpackInteraction.state.contextMenuOpen)) return null;
       const step = tutorial.activeStep;
+      if (state.screen === 'home' && state.bootstrap.homeField?.roots === true &&
+          (state.bootstrap.activeCharacterId || state.bootstrap.activeMushroomId) && step?.id === 'buy_first_item') return null;
       if (useWorkshop.value && step?.id === 'buy_first_item') return { ...step, body: gs.t.value.workshopBuy };
       if (step?.id === 'home_start') {
         const anchored = { ...step, anchorSelector: '[data-testid="field-action"]', anchorFallbackSelector: '.field-dock' };
@@ -493,6 +501,7 @@ const App = {
       }
       return step;
     });
+    provide('meadowTutorial', tutorialStep);
     function requestPrepExit() {
       if (!prepBook.value) return;
       gameRun.requestAbandonRun();
@@ -766,6 +775,7 @@ const App = {
       if (status === 'authenticated' && !firstPick.value) revealScene();
     }, { flush: 'post' });
     watch(() => state.screen, async (screen, oldScreen) => {
+      if (screen !== 'home') meadowReturn.value = null;
       if (screen !== 'characters') state.firstRunFailure = null;
       if (screen !== 'prep') backpackInteraction.cancel();
       if (oldScreen === 'replay' && screen !== 'replay') replay.stopReplay();

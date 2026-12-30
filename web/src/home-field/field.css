@@ -969,3 +969,39 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   font: 800 1rem/1.3 'Woodland Nunito', sans-serif;
   min-height: 46px;
 }
+
+.field-contents, .roots-action { display: contents; }
+.roots-plane, .roots-still, .roots-glint, .roots-light {
+  position: absolute;
+  inset: 0;
+}
+.roots-still, .roots-glint, .roots-light { pointer-events: none; }
+.roots-glint {
+  opacity: 0;
+  background: radial-gradient(ellipse at 63% 54%, #ffdc8077, transparent 33%);
+}
+.roots-light { box-shadow: inset 0 0 12vmin #ffdf847a; }
+.field-shell .field-play:has(.roots-space) {
+  gap: 0;
+  min-height: 0;
+  padding-bottom: 8px;
+}
+.roots-space {
+  flex: 1;
+  width: 100%;
+  position: relative;
+}
+.roots-space img {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - min(15%, 70px));
+  transform: translate(-50%, -50%);
+  width: min(32vw, 20dvh, 156px);
+  max-height: 95%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 3px #18372755);
+}
+.field-shell .roots-space + .field-recovery button {
+  padding: 4px 8px;
+  min-height: 44px;
+}

@@ -1,5 +1,7 @@
 import { createMushroomGameApiClient } from '../api.js';
 import { baseCopy } from './base/copy.js';
+import { WakeMushroom } from './WakeMushroom.js';
+import { rootsVisit } from './roots-visit.js';
 import { ArenaRoad } from './ArenaRoad.js';
 import { FieldWindow, illustrations } from './FieldWindow.js';
 import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-view-model';
@@ -8,7 +10,8 @@ import { fallback, fieldMode, fieldSheet } from './eligibility.js';
 
 export const HomeField = {
   name: 'HomeField',
-  components: { ArenaRoad, FieldWindow },
+  mixins: [rootsVisit],
+  components: { ArenaRoad, FieldWindow, WakeMushroom },
   notificationIcon: illustrations.notifications,
   props: ['getMushroom', 'portraitPosition', 't', 'state', 'performArena', 'actions', 'activityGroups', 'getArtifact', 'resolveWalletSurface'],
   emits: ['hold', 'base', 'remount'],
@@ -28,6 +31,9 @@ export const HomeField = {
   computed: {
     checkAvailability() { return this.staticReason === 'static' || this.staticReason === 'forced'; },
     offerLantern() {
+      return this.rootsGuidance && !this.awake && this.lanternAvailable;
+    },
+    lanternAvailable() {
       return this.ready && this.canEdit && this.learned && !this.arena.run &&
         !this.state.bootstrap.homeBase.introduced && !this.editing && !this.drawer && !this.busy;
     },
@@ -67,7 +73,7 @@ export const HomeField = {
         if (document.documentElement.classList.contains('reduced-motion') ||
             matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         // Only the scenery fades. The dock, history and focus switch immediately.
-        const fade = this.$refs.stage.parentElement.animate?.(
+        const fade = this.$refs.viewport.animate?.(
           [{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }
         );
         onCleanup(() => fade?.cancel());
@@ -90,6 +96,7 @@ export const HomeField = {
       const previous = this.staticReason;
       this.checked = !!previous;
       this.staticReason = '';
+      this.wakePoint = null;
       const host = this.$refs.stage;
       const controller = this.controller = new AbortController();
       const { signal } = controller;
@@ -104,6 +111,8 @@ export const HomeField = {
           this.actions.setWindowOpen(false);
         }
         clearTimeout(this.timer);
+        if (this.ready) this.stopRoots();
+        this.wakePoint = null;
         this.staticReason = reason;
         this.unsubscribe?.();
         this.unsubscribe = null;
@@ -165,11 +174,15 @@ export const HomeField = {
           if (vm.canEdit) vm.field.apply(vm.state.bootstrap.homeBase.placements);
           host.querySelector('canvas')?.addEventListener('webglcontextlost', () => fail('webgl'), { once: true, signal });
           vm.ready = true;
+          vm.placeMushroom();
+          if (vm.roots && !vm.wakePoint && !vm.road && !vm.drawer && !document.hidden) return fail('schema');
           if (vm.drawer || vm.road) vm.field.cover(true);
         }, (targets, cue, houseCue) => {
+          if (signal.aborted) return;
           this.houseCue = houseCue;
           this.targets = targets;
           this.cue = cue;
+          this.placeMushroom();
         }, () => this.heroId, assets, fail, bounds => { this.bounds = bounds; });
       } catch (error) {
         fail(error?.reason === 'schema' ? 'schema' : reason);
@@ -230,6 +243,7 @@ export const HomeField = {
       else this.$nextTick(() => this.$refs.build?.focus({ preventScroll: true }));
     },
     walked() {
+      if (this.roots) this.wakeDismissed = true;
       if (!this.hero || this.learned) return;
       this.learned = true;
       try { if (this.progressKey) localStorage.setItem(this.progressKey, '1'); } catch { /* Keep this visit usable. */ }
@@ -258,6 +272,7 @@ export const HomeField = {
       if (!this.busy && !this.drawer) this.$refs.windows.open(name, origin);
     },
     keyboard(event) {
+      if (this.rootsVisible) this.rootsInput(event);
       if (this.editing) {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -370,31 +385,42 @@ export const HomeField = {
     this.field = null;
   },
   template: `
-    <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="field?.interrupt()" @keydown.capture="field?.interrupt()">
-      <div class="field-window" :inert="editing || road" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-empty': !hero }">
-        <div ref="stage" :style="{ visibility: road ? 'hidden' : null }" :data-testid="staticReason ? 'field-static' : 'home-field-stage'" :aria-busy="!ready && !staticReason" style="height:100%"></div>
+    <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="rootsInput" @keydown.capture="!rootsVisible && field?.interrupt()">
+      <div ref="viewport" class="field-window" :inert="editing || road" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-empty': !hero }">
+        <div ref="plane" :class="roots && !road ? 'roots-plane' : 'field-contents'">
+          <div ref="stage" :style="{ visibility: road ? 'hidden' : null }" :data-testid="staticReason ? 'field-static' : 'home-field-stage'" :aria-busy="!ready && !staticReason" style="height:100%"></div>
+          <canvas v-if="rootsStill" ref="still" aria-hidden="true" class="roots-still" v-show="!road"></canvas>
+          <template v-if="rootsVisible">
+            <div class="roots-glint" ref="glint" aria-hidden="true"></div>
+            <div v-if="awake" class="roots-light" aria-hidden="true"></div>
+            <div v-if="wakePoint && (ready || rootsStill)" class="roots-action" @pointerdown.stop>
+              <WakeMushroom :x="wakePoint.x" :y="wakePoint.y" :lang="state.lang" :awake="awake"
+                :pending="approaching" :hint="wakeHint" :reduced="rootsReduced" @wake="wake" />
+            </div>
+          </template>
+          <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
+            :style="{ left: houseCue.x + 'px', top: houseCue.y + 'px' }">
+          <template v-if="rootsGuidance && !road && !editing && ready && hero && cue && !learned && !busy && !drawer">
+            <span class="field-ring" aria-hidden="true" data-testid="field-ring"
+              :style="{ left: cue.x + 'px', top: cue.y + 'px' }"></span>
+            <span class="field-hint" role="status" data-testid="field-hint" :class="{ 'field-hint-side': cue.side }"
+              :style="{ left: cue.labelX + 'px', top: cue.labelY + 'px' }">{{ touch ? t.fieldTap : t.fieldClick }}</span>
+          </template>
+          <button type="button" v-for="gate in road || editing ? [] : targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
+            :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
+            :aria-label="gate.id === 'arena' ? action : journey"
+            :aria-disabled="busy"
+            @keydown.enter="$event.repeat && $event.preventDefault()" @click="!$event.detail && activate(gate.id)"
+            :style="{ left: gate.x + 'px', top: gate.y + 'px', width: gate.width + 'px', height: gate.height + 'px' }">
+            <span v-if="gate.board" :class="gate.board" :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">
+              {{ gate.id === 'journey' ? t.homeJourneyExit : t.fieldArena }}
+              <small v-if="gate.id === 'journey'">{{ t.fieldSoon }}</small>
+            </span>
+            <span v-else :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">{{ gate.id === 'journey' ? journey : t.fieldArena }}</span>
+          </button>
+          <span v-if="!road && !ready && !staticReason" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
+        </div>
         <ArenaRoad ref="road" v-if="road" :bootstrap="state.bootstrap" />
-        <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
-          :style="{ left: houseCue.x + 'px', top: houseCue.y + 'px' }">
-        <template v-if="!road && !editing && ready && hero && cue && !learned && !busy && !drawer">
-          <span class="field-ring" aria-hidden="true" data-testid="field-ring"
-            :style="{ left: cue.x + 'px', top: cue.y + 'px' }"></span>
-          <span class="field-hint" role="status" data-testid="field-hint" :class="{ 'field-hint-side': cue.side }"
-            :style="{ left: cue.labelX + 'px', top: cue.labelY + 'px' }">{{ touch ? t.fieldTap : t.fieldClick }}</span>
-        </template>
-        <button type="button" v-for="gate in road || editing ? [] : targets" :key="gate.id" class="field-gate" :data-gate="gate.id"
-          :class="'field-gate--' + gate.id" :data-testid="'gate-' + gate.id"
-          :aria-label="gate.id === 'arena' ? action : journey"
-          :aria-disabled="busy"
-          @keydown.enter="$event.repeat && $event.preventDefault()" @click="!$event.detail && activate(gate.id)"
-          :style="{ left: gate.x + 'px', top: gate.y + 'px', width: gate.width + 'px', height: gate.height + 'px' }">
-          <span v-if="gate.board" :class="gate.board" :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">
-            {{ gate.id === 'journey' ? t.homeJourneyExit : t.fieldArena }}
-            <small v-if="gate.id === 'journey'">{{ t.fieldSoon }}</small>
-          </span>
-          <span v-else :style="{ '--gate-center': (gate.x + gate.width / 2) + 'px' }">{{ gate.id === 'journey' ? journey : t.fieldArena }}</span>
-        </button>
-        <span v-if="!road && !ready && !staticReason" role="status" style="position:absolute;inset:40% 0;text-align:center;color:white">{{ t.homeFieldLoading }}</span>
       </div>
       <div class="field-hud" :inert="editing" :style="{ opacity: editing ? 0 : null }">
         <div v-if="offerLantern" class="base-invite" data-testid="base-invite" role="group" :aria-label="copy.first">
@@ -424,9 +450,14 @@ export const HomeField = {
             </svg>
           </button>
         </div>
-        <div class="field-play" data-testid="field-play">
+        <div ref="play" class="field-play" data-testid="field-play">
+          <div v-if="rootsStill" v-show="!road" ref="space" class="roots-space">
+            <img v-if="!portraitFailed" class="roots-hero" :src="pose(heroId)" alt="" @error="portraitFailed = true">
+            <img v-else-if="hero.imagePath" class="static-fighter" :src="stats.activePortraitUrl || hero.imagePath"
+              :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }" alt="">
+          </div>
           <template v-if="staticReason && !road">
-            <img v-if="hero?.imagePath && !portraitFailed" class="static-fighter" alt=""
+            <img v-if="!roots && hero?.imagePath && !portraitFailed" class="static-fighter" alt=""
               :src="stats.activePortraitUrl || hero.imagePath"
               :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }"
               @error="portraitFailed = true">
@@ -447,7 +478,8 @@ export const HomeField = {
                   :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }">
               </span>
               <span><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
-                <small v-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>
+                <small v-if="roots && arena.run && !road" data-testid="field-round">{{ t.round }} {{ arena.run.currentRound || 1 }}</small>
+                <small v-else-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>
                 <span class="field-sr">{{ t.fieldSquad }}</span>
               </span>
             </button>
