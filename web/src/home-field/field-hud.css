@@ -356,3 +356,8 @@
 @media (max-height: 540px) {
   .field-play .static-fighter { display: none; }
 }
+
+/* A brief invitation on the grass after first contact. */
+html:not(.reduced-motion) .field-shell .field-ring.field-grass {
+  animation-iteration-count: 2;
+}

@@ -288,9 +288,11 @@ class Meadow extends Phaser.Scene {
       const { x, y } = walk.foot;
       // Discard catch-up time after a stall instead of jumping across the field.
       const walkDelta = Math.min(delta, 50);
+      // A collision or gate entry can cancel the route inside update.
+      const manual = walk.manual;
       const distance = walk.update(reduced ? Infinity : walkDelta, this.view);
       this.game.contact?.update();
-      if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
+      if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked', manual);
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
       if (!this.game.editing && !this.arriving && this.view.follow(walk.foot.x, walk.foot.y, reduced ? Infinity : walkDelta)) {
         const { focus } = this.view;
@@ -558,6 +560,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
     },
     wake: () => game.contact?.wake() ?? Promise.resolve(false),
     cancelWake: () => game.contact?.cancel(),
+    grassPoint: () => game.scene.scenes[0].view.project({ x: 945, y: 610 }),
     rootsPoint: () => game.contact?.point() ?? null,
     edit: editing => game.edit(editing),
     pan: (dx, dy) => game.pan(dx, dy),

@@ -39,7 +39,7 @@ export function bindInput(scene, walk, effects) {
     if (gate && (down || !scene.game.fieldAssets.roots)) {
       if (down || gate !== lastGate) events.emit('field-target', { gate, requestId: walk.nextId, pressed: down });
     } else {
-      walk.move(shoreTarget(scene.game.fieldAssets, scene.view, p) ?? p);
+      walk.ground(shoreTarget(scene.game.fieldAssets, scene.view, p) ?? p);
     }
     lastGate = gate;
   }

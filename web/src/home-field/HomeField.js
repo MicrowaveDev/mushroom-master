@@ -245,7 +245,8 @@ export const HomeField = {
       if (closed) this.$emit('base', null);
       else this.$nextTick(() => this.$refs.build?.focus({ preventScroll: true }));
     },
-    walked() {
+    walked(manual) {
+      if (this.shortClearing && !manual) return;
       if (this.roots && !(this.shortClearing && this.approaching)) this.wakeDismissed = true;
       if (!this.hero || this.learned) return;
       this.learned = true;
@@ -403,7 +404,11 @@ export const HomeField = {
           </template>
           <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
             :style="{ left: houseCue.x + 'px', top: houseCue.y + 'px' }">
-          <template v-if="rootsGuidance && !road && !editing && ready && hero && cue && !learned && !busy && !drawer">
+          <span v-if="grassCue && rootsGuidance && shortClearing && !learned" class="field-ring field-grass" data-testid="field-ring"
+            :style="{ left: grassCue.x + 'px', top: grassCue.y + 'px' }">
+            <span class="field-sr" role="status">{{ touch ? t.fieldTap : t.fieldClick }}</span>
+          </span>
+          <template v-if="rootsGuidance && !(shortClearing && (awake || wakeKnown)) && !road && !editing && ready && hero && cue && !learned && !busy && !drawer">
             <span class="field-ring" aria-hidden="true" data-testid="field-ring"
               :style="{ left: cue.x + 'px', top: cue.y + 'px' }"></span>
             <span class="field-hint" role="status" data-testid="field-hint" :class="{ 'field-hint-side': cue.side }"
@@ -482,7 +487,7 @@ export const HomeField = {
                   :style="{ objectPosition: actions.portraitPositionFor(hero.id, stats.activePortrait) }">
               </span>
               <span><strong>{{ hero?.name[state.lang] || t.homeArenaPickMushroom }}</strong>
-                <small v-if="roots && arena.run && !road" data-testid="field-round">{{ t.round }} {{ arena.run.currentRound || 1 }}</small>
+                <small v-if="roots && arena.run && !road" data-testid="field-round">{{ t.fieldSavedRound.replace('{round}', arena.run.currentRound || 1) }}</small>
                 <small v-else-if="hero">{{ t.level }} {{ stats.level || 1 }}</small>
                 <span class="field-sr">{{ t.fieldSquad }}</span>
               </span>

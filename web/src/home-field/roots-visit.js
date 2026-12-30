@@ -12,7 +12,7 @@ export const rootsVisit = {
   data() {
     return {
       rendererConfig: null, awake: this.rootsSession.awakeFor != null && this.rootsSession.awakeFor === this.state.bootstrap.player?.id, approaching: false, wakePoint: null, wakeDismissed: false,
-      arriving: false, wakeKnown: false, blurred: false, stillReady: false, hidden: document.hidden, systemReduced: false, visited: false
+      grassCue: null, arriving: false, wakeKnown: false, blurred: false, stillReady: false, hidden: document.hidden, systemReduced: false, visited: false
     };
   },
   computed: {
@@ -29,7 +29,7 @@ export const rootsVisit = {
     clearingReady() { return this.visited && !this.arriving && !this.blurred; },
     wakeSleep() {
       return this.shortClearing && this.clearingReady && this.wakeKnown && !this.approaching && !this.awake &&
-        this.rootsVisible && !!this.wakePoint && this.learned;
+        this.rootsVisible && !!this.wakePoint;
     },
     wakeHint() {
       if (this.shortClearing && (!this.clearingReady || this.wakeKnown)) return false;
@@ -135,7 +135,12 @@ export const rootsVisit = {
       this.hidden = document.hidden;
       if (this.hidden) this.stopRoots();
     },
+    clearGrass() {
+      clearTimeout(this.grassTimer);
+      this.grassCue = null;
+    },
     placeMushroom() {
+      if (this.grassCue && this.shortClearing) this.grassCue = this.field.grassPoint();
       if (!this.roots) return;
       if (this.rootsStill) {
         const space = this.$refs.space?.getBoundingClientRect();
@@ -160,6 +165,7 @@ export const rootsVisit = {
       if (this.roots) this.skipArrival = true;
     },
     stopRoots() {
+      this.clearGrass();
       this.stopArrival();
       if (this.approaching) {
         this.approaching = false;
@@ -190,6 +196,15 @@ export const rootsVisit = {
       this.rootsSession.awakeFor = player;
       if (!player) return;
       const key = 'mushroom-roots-woken:' + player;
+      // Leave the first 1.5 s to the bloom. Interruptions consume this
+      // opportunity, never restart it on focus, a new hero or a later visit.
+      if (this.shortClearing && !this.learned && !this.wakeKnown && !visits.has(key)) {
+        this.grassTimer = setTimeout(() => {
+          if (!this.shortClearing || !this.rootsGuidance || this.learned) return;
+          this.grassCue = this.field.grassPoint();
+          this.grassTimer = setTimeout(this.clearGrass, 4000);
+        }, 1650);
+      }
       visits.add(key);
       try { localStorage.setItem(key, '1'); } catch { /* Memory only. */ }
     },

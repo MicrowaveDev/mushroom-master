@@ -45,7 +45,7 @@ test('[Req 15-Y, 15-B] pause before purchase, interrupt the approach, wake, resu
   await id('workshop-home').tap();
   await expect(id('home-field-stage')).toHaveAttribute('aria-busy', 'false');
   await expect(button).toHaveAccessibleName('Разбуди гриб');
-  await expect(id('field-round')).toContainText('1');
+  await expect(id('field-round')).toHaveText('Раунд 1 сохранён');
   await expect(buy).toBeHidden();
   await expect(id('field-ring')).toBeHidden();
   await button.tap();
@@ -57,6 +57,16 @@ test('[Req 15-Y, 15-B] pause before purchase, interrupt the approach, wake, resu
   await expect(button).toHaveAccessibleName('Гриб проснулся!');
   await expect(id('field-ring')).toBeHidden();
   await shot(page, 'awake');
+  if (process.env.HOME_BASE_PILOT === '0') {
+    const ring = id('field-ring');
+    await expect(ring).toBeInViewport({ ratio: 1 });
+    await expect(id('field-hint')).toHaveCount(0);
+    const box = await ring.boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(ring).toHaveCount(0);
+    await expect.poll(() => id('home-field-stage').evaluate(el =>
+      el.fieldGame.scene.scenes[0].walk.foot.y)).toBeCloseTo(610, -1);
+  }
   await id('field-action').tap();
   await expect(button).toBeHidden();
   await expect(id('field-action')).toHaveText('Продолжить забег');
@@ -83,6 +93,7 @@ for (const still of [false, true]) {
     await id('workshop-home').click();
     await expect(id(still ? 'field-static' : 'home-field-stage')).toBeVisible();
     await expect(button).toHaveAccessibleName('Wake the mushroom');
+    await expect(id('field-round')).toHaveText('Round 1 saved');
     for (const [width, height] of [[320,568],[348,620],[375,667],[390,844],[1280,800],[1440,900]]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -152,6 +163,7 @@ test('[Req 15-Y/M] switching fighters on Home preserves the bloom, not the other
     await id('squad-' + hero).click();
     await id('squad-confirm').click();
     await expect(button).toHaveAccessibleName('Гриб проснулся!');
+    await expect(id('field-ring')).toHaveCount(0);
     await expect(id('field-round')).toHaveCount(hero === 'thalla' ? 1 : 0);
   }
 });

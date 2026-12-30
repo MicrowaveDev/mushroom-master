@@ -189,3 +189,43 @@
   20%, 50%, 80% { visibility: visible; opacity: 1; transform: translateY(-17px) scale(.9); }
   35%, 65% { visibility: visible; opacity: 1; transform: translateY(-11px) scale(.9); }
 }
+
+/* The clearing settles before the walking hint. Keep the flowers at rest. */
+.wake-mushroom.clearing.awake > button { pointer-events: none; }
+
+html:not(.reduced-motion) .wake-mushroom.clearing.awake .wake-sparks {
+  animation: none;
+}
+
+.wake-wave, .wake-spores { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced-motion) .wake-mushroom:not(.reduced) .wake-wave {
+    transform-origin: 32px 55px;
+    animation: wake-wave 1.05s ease-out;
+  }
+
+  html:not(.reduced-motion) .wake-mushroom:not(.reduced) .wake-spores {
+    filter: drop-shadow(0 0 2px #fff68d) drop-shadow(0 0 5px #ffad30);
+    animation: wake-fade 1.32s ease-out;
+  }
+
+  .wake-spores circle {
+    animation: wake-scatter 1.32s cubic-bezier(.15,.55,.44,1) both;
+  }
+}
+
+@keyframes wake-wave {
+  from { transform: scale(.2); opacity: 0; }
+  20%, 52% { opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+@keyframes wake-fade {
+  0%, 100% { opacity: 0; }
+  15%, 55% { opacity: 1; }
+}
+
+@keyframes wake-scatter {
+  to { transform: translate(var(--dx), var(--dy)); }
+}

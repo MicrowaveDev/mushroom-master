@@ -8,10 +8,11 @@ export function createWalk(map, hero, emit) {
   let occupied;
   let sequence = 0;
   let steering = false;
+  let manual = false;
 
   function cancel(reason) {
     path = [];
-    steering = false;
+    manual = steering = false;
     const previous = pending;
     pending = null;
     if (previous) emit('field-cancel', { requestId: previous.requestId, reason });
@@ -34,7 +35,7 @@ export function createWalk(map, hero, emit) {
     }
     // A restored foot can already be on a threshold before the first sweep.
     if (map.roots === true) occupied = map.hotspots.find(h => inside(foot, h.rect))?.id;
-    steering = direct;
+    manual = steering = direct;
     path = direct ? [destination] : route(map, foot, clampPoint(destination, map.walkBounds));
   }
 
@@ -102,6 +103,11 @@ export function createWalk(map, hero, emit) {
 
   return {
     foot, move, update, cancel,
+    get manual() { return manual; },
+    ground(point) {
+      move(point);
+      manual = true;
+    },
     get target() { return path.at(-1) ?? null; },
     get nextId() { return sequence + 1; },
     targetGate({ gate, requestId, pressed }) {

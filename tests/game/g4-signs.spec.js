@@ -72,10 +72,14 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) test.descri
       const scene = el.fieldGame.scene.scenes[0];
       return !scene.walk.target && !scene.arriving;
     })).toBe(true);
+    const walked = () => page.evaluate(() => Object.keys(localStorage).some(k => k.startsWith('mushroom-field-walked:')));
+    expect(await walked()).toBe(false);
     await activate(board.locator('text'));
     await expect(id('arena-road')).toBeVisible();
     await activate(id('arena-road-back'));
     await expect(id('arena-road')).toBeHidden();
+    expect(await walked()).toBe(false);
+    await expect(id('field-ring')).toHaveCount(0);
     expect(await page.evaluate(() => window.battles)).toBe(0);
   });
 });

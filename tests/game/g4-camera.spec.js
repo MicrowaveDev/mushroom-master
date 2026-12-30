@@ -124,6 +124,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(width + '
     await stage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect((await state()).arriving).toBe(false);
     expect((await state()).zoom).toBe(play.zoom);
+    await expect(id('field-ring')).toHaveCount(0);
     await expect(cap.locator('.wake-sleep text')).toHaveText(['z', 'z', 'Z']);
     await expect(cap.locator('.wake-title')).toHaveCount(0);
     await expect(cap).toHaveAccessibleName('Разбуди гриб');
