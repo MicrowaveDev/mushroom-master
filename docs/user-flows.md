@@ -1257,3 +1257,11 @@ the cap stays shut and retry. After contact, reload and check sleep marks on
 the sleeping mushroom. Activate the Arena sign and back out of the road.
 Walk west if needed. Activate the Journey sign and dismiss the preview.
 Verify keyboard access, smaller screens and reduced motion without a gesture.
+
+### R5 · [Req 15-Y1]
+
+Leave Workshop with a saved round. Check the saved status. Wake the mushroom
+before walking. Observe the brief response, lasting trace and delayed grass cue.
+Tap grass, return via the road and resume the same run. Repeat with manual walking
+first, cancellation, reduced motion and a menu interruption. Check that the burst
+does not replay and guidance does not compete or obstruct the controls.
