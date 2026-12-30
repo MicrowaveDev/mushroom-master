@@ -529,6 +529,10 @@ Step 1: Home
     - [Req 15-N] Returning Home after the run refreshes progress and balances.
 
 Step 1a: Static Home and renderer recovery
+  [Req 15-L] Interrupt the initial scene module request with a run in progress.
+  Restore the connection. Retry respects forced fallback. After the server allows
+  animation again, retry restores the field on the same page. Resume the same run.
+
   [Req 15-L] Open /home with HOME_FIELD_ENABLED=false, a renderer other
   than phaser, HOME_FIELD_FORCE_FALLBACK=true or an unsupported selection.
   Keep the Home HUD over a static backdrop. Verify field-static, field-retry

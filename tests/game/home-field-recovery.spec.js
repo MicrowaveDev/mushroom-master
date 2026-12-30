@@ -203,7 +203,7 @@ for (const [name, failure] of Object.entries({
 }
 
 test('[Req 15-L] retry a lost scene module without reloading Home or replacing the saved run', async ({ page, request }) => {
-  const config = { roots: true };
+  const config = { roots: false };
   const active = await setupActive(page, request, config);
   await page.route(engine, route => route.abort());
   await page.goto('/home');
@@ -217,6 +217,7 @@ test('[Req 15-L] retry a lost scene module without reloading Home or replacing t
   await expect.poll(() => page.evaluate(() => window.logs.at(-1)?.[1]?.reason)).toBe('forced');
   expect(imports()).toHaveLength(attempts);
   config.forceFallback = false;
+  config.roots = true;
   await retry.click();
   await ready(page);
   expect(imports().length).toBeGreaterThan(attempts);

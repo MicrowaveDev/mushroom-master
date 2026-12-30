@@ -79,6 +79,14 @@ function fieldAssets(pilot) {
   });
   return {
     name: 'field-assets',
+    // Expose the hashed entry name for a user-initiated retry without
+    // requesting the engine before the first visit to Home.
+    transformIndexHtml(_, { bundle }) {
+      const field = Object.values(bundle).find(chunk =>
+        chunk.type === 'chunk' && chunk.facadeModuleId?.endsWith('/home-field/mountField.js'));
+      if (!field) throw new Error('Missing Home field entry');
+      return [{ tag: 'meta', attrs: { name: 'home-field-entry', content: field.fileName } }];
+    },
     config: () => ({ define: {
       'import.meta.env.ROAD_POSES': JSON.stringify(Object.fromEntries(roads.map(({ id, url }) => [id, url]))),
       'import.meta.env.FIELD_SHEETS': JSON.stringify(sheets.map(({ source, ...entry }) => entry))

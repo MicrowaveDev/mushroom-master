@@ -9,6 +9,24 @@ import { resolveWalletBalance } from '@microwavedev/backpack-game-core/client-vi
 import { arenaIntent, arenaState } from './ui/arena.js';
 import { fallback, fieldMode, fieldSheet } from './eligibility.js';
 
+// A browser can cache a failed module fetch for the lifetime of the page.
+// Only a failed import needs a new URL. Reuse a successful load across heroes.
+let fieldModule;
+let failedImports = 0;
+function loadField() {
+  if (fieldModule) return fieldModule;
+  const entry = failedImports && document.head.querySelector('meta[name="home-field-entry"]')?.content;
+  const loading = entry && /^assets\/mountField-[\w-]+\.js$/.test(entry)
+    ? import(/* @vite-ignore */ new URL('/' + entry + '?retry=' + failedImports, location.origin).href)
+    : import('./mountField.js');
+  fieldModule = loading.catch(error => {
+    failedImports++;
+    fieldModule = null;
+    throw error;
+  });
+  return fieldModule;
+}
+
 export const HomeField = {
   name: 'HomeField',
   mixins: [rootsVisit],
@@ -136,7 +154,7 @@ export const HomeField = {
       try {
         const bootstrap = this.state.bootstrap;
         let config = this.rendererConfig ?? bootstrap.homeField;
-        if (['schema', 'forced', 'static'].includes(previous)) {
+        if (previous) {
           // Refresh only the renderer configuration. Never reapply a run snapshot.
           const fresh = await createMushroomGameApiClient(this.state.sessionKey).getRoute('bootstrap', {}, { signal });
           if (expired()) return;
@@ -148,7 +166,7 @@ export const HomeField = {
         // Phaser itself probes 2D contexts during module evaluation.
         if (!document.createElement('canvas').getContext('2d')) return fail(reason);
         reason = 'atlas';
-        const scene = await import('./mountField.js');
+        const scene = await loadField();
         if (expired()) return;
         this.editor = scene;
         const expanded = this.expanded = this.wantsEstate;
