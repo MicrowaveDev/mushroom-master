@@ -7,7 +7,6 @@ if (
 export default {
   ...base,
   testDir: import.meta.dirname,
-  outputDir: import.meta.dirname + '/results',
   use: { ...base.use, launchOptions: { ...base.use.launchOptions, args: ['--disable-gpu'] } },
   testMatch: 'scene.spec.js',
   retries: 0,

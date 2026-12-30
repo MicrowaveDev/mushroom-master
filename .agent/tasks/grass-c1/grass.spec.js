@@ -1,3 +1,4 @@
+import { evidenceDir } from '../../../tests/game/evidence-path.js';
 // Reuse BASE-12's test-only SQLite server, ownership fixture and six scenarios.
 import './yard.spec.js';
 import { test, expect } from '@playwright/test';
@@ -13,7 +14,6 @@ import { captureScreenshot } from '../../../tests/game/screenshot-capture.js';
 const file = '.agent/home-field-workspace/candidates/grass-c1/latest/d.png';
 const hash = data => createHash('sha256').update(data).digest('hex');
 const present = existsSync(file);
-const raw = import.meta.dirname + '/raw/' + (present ? 'after' : 'before');
 
 for (const [width,height] of [[348,620],[390,844],[1440,900]]) {
   test('[Req 15-B2/B3/B4] C1 walk and turn ' + width, async ({ page, request }) => {
@@ -119,11 +119,11 @@ for (const [width,height] of [[348,620],[390,844],[1440,900]]) {
       expect(Math.min(...state.margins)).toBeGreaterThan(-0.01);
       if (width === 348) expect(state.font).toBe('20px');
       const path = width + '-' + name;
-      await captureScreenshot(page, raw, path+'.png', { description: 'Forest Edge A · '+name });
-      expect(JSON.parse(readFileSync(raw+'/'+path+'.json'))).toMatchObject({
+      await captureScreenshot(page, evidenceDir(), path+'.png', { description: 'Forest Edge A · '+name });
+      expect(JSON.parse(readFileSync(evidenceDir()+'/'+path+'.json'))).toMatchObject({
         brokenImages: [], overflowX: false, rawStatusTokens: [], document: { scrollY: 0 }
       });
-      data.frames[name] = { ...state, sha256: hash(readFileSync(raw+'/'+path+'.png')) };
+      data.frames[name] = { ...state, sha256: hash(readFileSync(evidenceDir()+'/'+path+'.png')) };
     };
     const gate = id => page.getByTestId('gate-'+id);
     for (const button of [gate('arena'),gate('journey'),ui('open'),page.getByTestId('field-action')])
@@ -200,7 +200,7 @@ for (const [width,height] of [[348,620],[390,844],[1440,900]]) {
     data.loaded = await Promise.all(loaded);
     expect(data.loaded).toEqual(present ? [hash(readFileSync(file)),hash(readFileSync(file))] : []);
     expect(errors).toEqual([]);
-    writeFileSync(raw+'/'+width+'.json',JSON.stringify(data,null,2));
+    writeFileSync(evidenceDir()+'/'+width+'.json',JSON.stringify(data,null,2));
   });
 }
 
@@ -221,6 +221,6 @@ test('[Req 15-B2/B3] estate without local art keeps the pilot tiles and editor',
     const {children,textures} = el.fieldGame.scene.scenes[0];
     return !textures.exists('grass-c1') && children.list.some(c=>c.depth===-1 && c.texture.key==='grass_base_01');
   })).toBe(true);
-  await captureScreenshot(page,import.meta.dirname+'/raw','no-art.png',{description:'Forest Edge without local art'});
+  await captureScreenshot(page,evidenceDir(),'no-art.png',{description:'Forest Edge without local art'});
   expect(local).toEqual([]);
 });

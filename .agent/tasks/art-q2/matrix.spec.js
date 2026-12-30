@@ -1,3 +1,4 @@
+import { evidenceDir } from '../../../tests/game/evidence-path.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -6,7 +7,6 @@ import { api, createSession, resetDevDb, waitForPrepReady } from '../../../tests
 import { captureScreenshot } from '../../../tests/game/screenshot-capture.js';
 import registry from '../art-q/evidence.json' with { type:'json' };
 
-const raw = path.join(import.meta.dirname,'raw');
 const root = path.resolve(process.env.ART_Q_ROOT || '../../../' + registry.root);
 const cases = [[348,620,1],[390,844,1],[390,844,2],[1440,900,1]];
 const read = variant => {
@@ -111,13 +111,13 @@ for(const [width,height,dpr] of cases) for(const variant of ['A','B128','C']) {
   test('[Req 15-A/B/G/I] '+name,async({browser,request})=>{
     const viewport={width,height};
     const context=await browser.newContext({baseURL:'http://127.0.0.1:23902',viewport,deviceScaleFactor:dpr,
-      hasTouch:width<500,recordVideo:width===390?{dir:raw,size:viewport}:undefined});
+      hasTouch:width<500,recordVideo:width===390?{dir:evidenceDir(),size:viewport}:undefined});
     const page=await context.newPage(),video=page.video();
     try {
       const {stage,info}=await open(page,request,variant);
       if(page.viewportSize().width===348) expect(info.rootFont).toBe("20px");
       await page.waitForFunction(()=>performance.now()>window.q2.first+1700);
-      const shot=suffix=>captureScreenshot(page,raw,name+'-'+suffix+'.png',{description:name+' '+suffix});
+      const shot=suffix=>captureScreenshot(page,evidenceDir(),name+'-'+suffix+'.png',{description:name+' '+suffix});
       await shot('spawn');
       await stage.evaluate(observe);
       const handle=await stage.elementHandle();
@@ -134,8 +134,8 @@ for(const [width,height,dpr] of cases) for(const variant of ['A','B128','C']) {
       await stage.evaluate(el=>el.fieldGame.scene.scenes[0].walk.move({x:896,y:760}));
       await page.waitForFunction(el=>el.trace.at(-1)[2]===896,handle);
       const {image,...data}=await stage.evaluate(el=>el.finish());
-      fs.writeFileSync(path.join(raw,name+'.png'),Buffer.from(image,'base64'));
-      fs.writeFileSync(path.join(raw,name+'.json'),JSON.stringify({info,...data}));
+      fs.writeFileSync(path.join(evidenceDir(),name+'.png'),Buffer.from(image,'base64'));
+      fs.writeFileSync(path.join(evidenceDir(),name+'.json'),JSON.stringify({info,...data}));
       expect(data.slots.sort((a,b)=>a-b)).toEqual(Array.from({length:33},(_,i)=>i));
       expect(data.frames.filter(a=>!a[9]||a[10]>0.1||['down','up','left','right'][a[1]>>3]!==a[11])).toHaveLength(0);
       expect(Math.max(...data.frames.map(a=>a[6]))).toBeGreaterThan(20);
@@ -151,7 +151,7 @@ for(const [width,height,dpr] of cases) for(const variant of ['A','B128','C']) {
       await shot('turn');
     } finally {
       await context.close();
-      if(video) fs.renameSync(await video.path(),path.join(raw,name+'.webm'));
+      if(video) fs.renameSync(await video.path(),path.join(evidenceDir(),name+'.webm'));
     }
   });
 }
@@ -168,7 +168,7 @@ test.describe('mobile',()=>{
       const {frames}=await stage.evaluate(el=>el.finish());
       expect([...new Set(frames.map(f=>f[1]))]).toEqual([8,24]);
       expect(frames.every(a=>a[9]&&!a[8]&&!a[12]&&[896,1050].includes(a[2]))).toBeTruthy();
-      fs.writeFileSync(path.join(raw,variant+'-'+preference+'.json'),JSON.stringify({info,frames}));
+      fs.writeFileSync(path.join(evidenceDir(),variant+'-'+preference+'.json'),JSON.stringify({info,frames}));
     });
   }
   test('[Req 15-C/F/K] candidate C · Journey, Arena and Back',async({page,request})=>{
@@ -185,7 +185,7 @@ test.describe('mobile',()=>{
     await waitForPrepReady(page);
     await page.goBack();
     await expect(stage).toHaveAttribute('aria-busy','false');
-    await captureScreenshot(page,raw,'continue.png',{description:'C after Arena Back'});
+    await captureScreenshot(page,evidenceDir(),'continue.png',{description:'C after Arena Back'});
     await id('gate-arena').tap();
     await waitForPrepReady(page);
     expect(starts).toEqual(['solo']);
@@ -211,7 +211,7 @@ test.describe('mobile',()=>{
       });
       console.log(variant,height,actual);
       expect(actual).toBeCloseTo(height);
-      await captureScreenshot(page,raw,variant+'-'+height+'.png',{description:'target '+height+' measured '+actual});
+      await captureScreenshot(page,evidenceDir(),variant+'-'+height+'.png',{description:'target '+height+' measured '+actual});
     }
   });
 });
@@ -242,7 +242,7 @@ test.describe('mobile timing',()=>{
         g.events.on('postrender',record);
       }));
       expect(times.length).toBeGreaterThan(30);
-      fs.writeFileSync(path.join(raw,order+'-'+variant+'.json'),JSON.stringify({info,times}));
+      fs.writeFileSync(path.join(evidenceDir(),order+'-'+variant+'.json'),JSON.stringify({info,times}));
     });
   }
 });
@@ -263,7 +263,7 @@ test.describe('mobile limits',()=>{
       await expect(button).toBeDisabled();
       await expect(button).toHaveAccessibleName('Дневной лимит исчерпан');
     }
-    await captureScreenshot(page,raw,'cap.png',{description:'C · 10/10'});
+    await captureScreenshot(page,evidenceDir(),'cap.png',{description:'C · 10/10'});
     await stage.evaluate(el=>el.fieldGame.events.emit('field-entry',{gate:'arena',requestId:1,heroId:'thalla'}));
     await expect(page.getByRole('dialog')).toContainText('Сегодня нельзя');
     expect(starts).toEqual([]);
@@ -281,7 +281,7 @@ test.describe('mobile limits',()=>{
       // Frame 16 extends 36px left, frame 24 extends 39px right (alpha >=32).
       expect(foot.x-36*unit).toBeGreaterThan(0);
       expect(foot.x+39*unit).toBeLessThan(390);
-      await captureScreenshot(page,raw,'edge-'+x+'.png',{description:'C · x='+x});
+      await captureScreenshot(page,evidenceDir(),'edge-'+x+'.png',{description:'C · x='+x});
     }
   });
 });
@@ -309,7 +309,7 @@ test.describe('mobile limits · flag',()=>{
       g.events.on('postrender',tick);
     }));
     expect(times.length).toBeGreaterThan(30);
-    fs.writeFileSync(path.join(raw,'flag-'+variant+'.json'),JSON.stringify({info,times}));
-    await captureScreenshot(page,raw,'control-'+variant+'.png',{description:'After walk '+page.url()});
+    fs.writeFileSync(path.join(evidenceDir(),'flag-'+variant+'.json'),JSON.stringify({info,times}));
+    await captureScreenshot(page,evidenceDir(),'control-'+variant+'.png',{description:'After walk '+page.url()});
   });
 });

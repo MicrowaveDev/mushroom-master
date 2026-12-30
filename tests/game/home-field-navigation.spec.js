@@ -1,6 +1,4 @@
-import path from 'node:path';
 import { test, expect } from '@playwright/test';
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
 
@@ -15,7 +13,6 @@ async function openPilot(page) {
   await expect(page).toHaveURL(/\/home$/);
 }
 
-const folder = process.env.FIELD_NAV_OUTPUT || path.join(repoRoot, '.agent/tasks/home-field-h3/raw/navigation');
 const paths = {
   squad: ['.squad-face', 'Герои', 'Heroes'],
   wallet: ['.home-wallet-bundle', 'Кошелёк', 'Wallet'],
@@ -49,7 +46,7 @@ async function capture(page, name, description) {
       overflow: panel.scrollWidth - panel.clientWidth, blocked, scrollY };
   });
   console.log(name, metrics);
-  await captureScreenshot(page, folder, name + '.png', { description, fullPage: false });
+  await captureScreenshot(page, null, name + '.png', { description, fullPage: false });
   expect(metrics.edges[0]).toBeGreaterThanOrEqual(34);
   expect(Math.min(...metrics.edges.slice(1))).toBeGreaterThanOrEqual(14);
   expect(metrics.scrollY).toBe(0);
@@ -208,7 +205,7 @@ for (const [width, height] of [[390,844], [1440,900], [375,667], [430,932]]) {
       await expect(role).toBeVisible();
       await expect(role).not.toHaveText(/^(defensive|control|aggressive|balanced)$/);
       await assertImagesLoaded(page);
-      await captureScreenshot(page, folder, width + '-squad.png', { description: 'First round in Squad', fullPage: false });
+      await captureScreenshot(page, null, width + '-squad.png', { description: 'First round in Squad', fullPage: false });
       await page.keyboard.press('Escape');
       await expect(page.getByTestId('field-squad')).toBeFocused();
       await expect(stage).toHaveAttribute('aria-busy', 'false');
@@ -270,7 +267,7 @@ test('[Req 15-B/J/K] H3a woodland menu focus and narrow touch targets', async ({
     await expect(close).toBeFocused();
     await expect(close).toHaveCSS('outline-style', 'none');
     await expect(dialog).toHaveCSS('animation-name', 'none');
-    await captureScreenshot(page, folder, 'menu-touch.png', {
+    await captureScreenshot(page, null, 'menu-touch.png', {
       description: 'Menu after tap with focus on Close', fullPage: false
     });
     const menuEntries = Object.keys(paths).slice(3);

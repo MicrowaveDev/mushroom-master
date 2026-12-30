@@ -1,5 +1,10 @@
 # Home Field · Agent sessions
 
+Для новых прогонов действует [регламент хранения доказательств](evidence-retention-plan.md#operating-procedure).
+Старые пути raw обозначают имена кадров. Ищите новые пары в
+`.agent/cache/runs/<id>/raw/` по manifest.json. Закрепляйте эталоны и открытые регрессии.
+История решений не заменяет независимую проверку текущих файлов и повтор после исправлений.
+
 ## Source of truth
 
 The user wants separate agent sessions, concrete completion criteria and independent subagent review of every result. This is the execution companion to the [playable launch plan](home-field-playable-plan.md). Its scope, release checks and open daily-limit decision still apply. A session is complete only when the checks below pass and an independent reviewer accepts the exact result. Track delivery in [issue #11](https://github.com/MicrowaveDev/mushroom-master/issues/11) and the ledger below.
@@ -50,7 +55,7 @@ B, C and D can proceed independently after A2. E1 can proceed while C is blocked
 Use the [repository proof loop](../AGENTS.md#repo-local-proof-loop) for every session. Alongside its product scope each owner maintains `.agent/tasks/home-field-<lowercase-id>/` (e.g. `home-field-e2a`). Resume in that same directory.
 
 1. Before implementation freeze `spec.md` with the request, scope, constraints, non-goals, assumptions and checks. Assign stable AC1, AC2, … to each independently testable Done condition, review challenge and applicable shared check.
-2. After implementation capture fresh results in `raw/` and summarize per AC in `evidence.md` and `evidence.json`. Use PASS, FAIL or UNKNOWN with commands, paths and the reviewed revision. Include screenshot regeneration commands and sidecars. Keep candidate originals in their designated workspace and record hashes. Exclude credentials and private account data.
+2. After implementation capture fresh results in the isolated run and summarize per AC in `evidence.md` and `evidence.json`. Use PASS, FAIL or UNKNOWN with commands, paths and the reviewed revision. Include screenshot regeneration commands and sidecars. Keep candidate originals in their designated workspace and record hashes. Exclude credentials and private account data.
 3. The independent reviewer verifies current files and reruns safe checks where practical. The coordinator saves the returned AC → evidence → finding matrix and overall review decision in `verdict.json` and links it in the ledger. FAIL maps to CHANGES, missing proof to BLOCKED. For any non-PASS write `problems.md` with reproduction, expected and actual behavior, affected files and smallest repair per AC. Refresh proof after fixes and repeat independent review.
 
 Every owner runs the session checks first. For code, run `npm run game:test` and `npm run game:build`. For changed UI run relevant Playwright flows via `npm run game:test:e2e`, with fresh 390 × 844 and 1440 × 900 captures and executable visibility, reachability and non-overlap assertions. Prefix tests with matching requirement IDs. C uses candidate evidence instead of runtime build checks. Record command results, including skipped or unavailable checks. Keep test accounts isolated.

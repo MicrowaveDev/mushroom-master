@@ -1,5 +1,5 @@
 import fs from 'fs/promises';
-import path from 'path';
+import { evidencePath } from './evidence-path.js';
 
 /**
  * Shared helpers for Playwright E2E specs.
@@ -41,8 +41,7 @@ export async function api(request, sessionKey, url, method = 'GET', data = undef
 
 export function makeSaveShot(screenshotDir) {
   return async function saveShot(page, name) {
-    await fs.mkdir(screenshotDir, { recursive: true });
-    await page.screenshot({ path: path.join(screenshotDir, name), fullPage: true });
+    await fs.writeFile(evidencePath(name), await page.screenshot({ fullPage: true }), { flag: 'wx' });
   };
 }
 

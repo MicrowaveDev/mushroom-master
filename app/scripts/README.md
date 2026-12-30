@@ -312,3 +312,10 @@ Use `-- --base PATH --out PATH --layout middle-bottom --style storybook`,
 `-- --all-layouts` or `-- --all-styles` for review variants.
 `-- --production` writes the configured production JPEG.
 The legacy `telegram` style remains an alias for the core `sky` style.
+
+<!-- command-family:evidence -->
+## Mushroom proof retention
+
+Use Python 3.9+ on POSIX. See [retention](../../docs/evidence-retention-plan.md)
+for npm run evidence:status, npm run evidence:verify, npm run evidence:pin,
+npm run evidence:close, npm run evidence:replace and npm run evidence:cleanup.

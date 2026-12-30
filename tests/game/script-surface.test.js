@@ -119,8 +119,7 @@ test('[scripts] Playwright runner builds suite arguments and isolated environmen
   assert.deepEqual(buildPlaywrightArgs({ suite: 'e2e' }), [
     'playwright',
     'test',
-    '--config=tests/game/playwright.config.js',
-    '--reporter=line'
+    '--config=tests/game/playwright.config.js'
   ]);
   const env = buildPlaywrightEnv({ suite: 'screens', debug: true, backendPort: 4101, frontendPort: 4102 }, {});
   assert.equal(env.PLAYWRIGHT_TEST_BACKEND_PORT, '4101');
@@ -185,5 +184,5 @@ test('[scripts] documentation and manifest cover the supported command surface',
     encoding: 'utf8'
   });
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /Script documentation OK: 79 commands in 10 families and 6 directories/);
+  assert.match(result.stdout, /Script documentation OK: 85 commands in 11 families and 6 directories/);
 });

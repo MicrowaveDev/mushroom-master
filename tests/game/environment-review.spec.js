@@ -1,3 +1,5 @@
+import { evidencePath } from './evidence-path.js';
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test, expect } from '@playwright/test';
@@ -37,7 +39,7 @@ test('Environment review · compare local originals, crops and arena guides offl
       expect(await first.evaluate(el => getComputedStyle(el, '::before').display)).toBe('none');
       await expect(page.locator('.frame img').last()).toHaveCSS('object-fit', 'cover');
       if (process.env.ENVIRONMENT_REVIEW_PROOF && ((width === 375) === (value === 'phone'))) {
-        await page.locator('main').screenshot({ path: path.join(process.env.ENVIRONMENT_REVIEW_PROOF, value + '.jpg'), quality: 80 });
+        await writeFile(evidencePath(value + '.jpg'), await page.locator('main').screenshot({ type: 'jpeg', quality: 80 }), { flag: 'wx' });
       }
       await keep.uncheck();
     }

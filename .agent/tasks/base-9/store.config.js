@@ -14,5 +14,5 @@ export default {
   ],
   webServer: [base.webServer[1]], // Each isolated worker owns its Express app and access flags.
   use: { ...base.use, viewport: { width: 390, height: 844 }, hasTouch: true, video: 'off' },
-  outputDir: path.join(import.meta.dirname, 'raw/local-results'), retries: 0, reporter: 'list'
+  retries: 0
 };

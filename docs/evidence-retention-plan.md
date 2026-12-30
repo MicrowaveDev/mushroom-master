@@ -1,0 +1,116 @@
+# Mushroom evidence retention
+
+Session 01a2c84b-fab2-7d73-af77-67e56709e1e9, /private/tmp/mm-evidence-c84b,
+ops/evidence-retention from origin/main 7b852d9d4b5eaae4854b8a93d2e65ede0e1e1819.
+Only coordinator edits schema, plan and code, operates cleanup and publishes PR.
+Original ~/workspace/microwave-hub/mushroom-master remains on main with unrelated
+base-8-trees and base-8a. No changes to core, hub, old seals or decisions.
+
+1. consumers (read only) identify live inputs and writers before migration.
+2. Coordinator isolates runs, implements retention and checks fresh vs historical evidence.
+3. migration and safety reviewers independently check coverage and deletion boundaries.
+4. After negative tests, clean checkout checks, npm test and scripts:docs:check,
+   preview then apply verified eligible pairs on original only. Compare journal, hashes,
+   logical bytes and df, record exceptions. Push PR only, no merge.
+
+## Operating procedure
+
+Use npm from the Mushroom root with POSIX Python 3.9+. Do not replay old shell
+scripts in a reviewed checkout. Use a disposable worktree at the recorded
+revision with its pinned core and isolated database. Old output overrides are
+labels or enable flags only. Read the run ID printed by Playwright and find
+the original filenames under the test ID, retry and repetition in
+`.agent/cache/runs/<id>/raw/`. Forest Edge keeps its own exclusive run
+directory with the database and paired manifest. It is outside automatic expiry.
+
+1. Freeze `.agent/tasks/<task>/spec.md` before work. For a review capture set
+   `EVIDENCE_TASK`, `EVIDENCE_AC` (one criterion or named matrix per run) and
+   `EVIDENCE_COMMAND` to the exact safe reproduction command including opt-ins.
+   Never include credentials. Run the normal game alias. Example
+
+   ```sh
+   EVIDENCE_TASK=shop-check EVIDENCE_AC=AC1 \
+     EVIDENCE_COMMAND='npm run game:test:screens' npm run game:test:screens
+   npm run evidence:status
+   npm run evidence:verify -- "$run"
+   npm run evidence:pin -- "$run"
+   ```
+
+2. The run manifest records task, HEAD, run, AC, purpose, start/end Unix times,
+   command, result, retention and SHA-256 by path. Record dirty source hashes,
+   core revision and test conditions in evidence. Commit the exact manifest
+   alongside spec.md, evidence.md and evidence.json. Keep previous bundles
+   under distinct task IDs. Pin inputs, comparisons, unique art and unresolved
+   regressions immediately by task or run ID. Keep irreplaceable originals
+   outside cache. Pins have no timer. Only an explicit replacement decision
+   permits retiring a reference. Never use a default suite as a durable baseline.
+3. Independent reviewer checks current bytes, source, AC coverage, sidecars
+   and pixels, and repeats relevant checks. Record reviewer, verdict,
+   manifestSha256 and criteria keyed by AC with status, evidence and finding
+   in verdict.json. Missing proof blocks acceptance. A failure requires
+   CHANGES and problems.md. Commit the verdict before
+   `npm run evidence:close -- "$run"`. Close checks the committed bundle,
+   never grants approval. After fixes use a new run and independent decision.
+4. `npm run evidence:replace -- OLD NEW` starts the 48-hour clock for a
+   superseded passing draft with a newer complete run of the same task and AC.
+   Reviewed proof expires seven days after closure. Ordinary passing
+   `playwright` regression runs close on suite completion. Failed, interrupted,
+   active and reporter-overridden runs remain protected. A 2 GB decimal
+   budget is advisory. Before and after suites and at close, only eligible
+   managed files expire. Unknown files are never swept to meet the budget.
+5. Inspect `npm run evidence:cleanup -- --dry-run` and its per-file JSON,
+   then `npm run evidence:cleanup -- --apply`. A stale plan requires another
+   preview. The local lock serializes writers. Stop external writers before
+   manual migration. Each batch moves to private staging, checks identities
+   and hashes, publishes a separate receipt in `.agent/cache/expiry/` and
+   only then unlinks files. After interruption inspect pending directories
+   and use `npm run evidence:cleanup -- --recover pending-<id>` to restore
+   uncommitted moves or finish committed expiry. Never overwrite conflicts.
+   Keep the cache metadata and expiry journal when moving the checkout.
+
+## Verification boundaries
+
+- `npm run evidence:verify -- RUN` checks current bytes. A legacy task ID
+  checks only that task's own raw entries in reviewed.sha256. The report
+  distinguishes verified, corrupt, missing and expired. All except verified
+  fail current verification. Only an exact path and digest receipt proves
+  local expiry. Another checkout without receipts cannot infer expiry.
+- `npm run evidence:verify -- --history TASK` checks the committed decision
+  and manifest binding even on a clean checkout. It makes no claim about
+  raw bytes, historical product files or current acceptance. For superseded
+  sources compare Git blobs at the recorded product and core revisions.
+- `npm run evidence:verify -- --fresh` runs the full current E2E suite.
+  For a scoped repeat use the recorded command and verify the new ID.
+  Reproduction never edits an earlier verdict or implies pixel identity.
+- One-time migration adds `--legacy` to both cleanup commands. It uses a
+  finite inventory of closed pre-15 December tasks, checks Git verdicts and
+  seals, and requires recognized screenshot pairs. Drafts have a separate
+  frozen inventory and verified replacements. Original H13-recheck/inputs.py,
+  H6-fix, H12-fix, H17 verify.py and old full shasum checks require their
+  original bytes. Links in old findings and galleries can expire. Do not
+  weaken these checks or substitute a history result for a fresh review.
+  Preserve H17 gallery inputs, H24 acceptance, C2 comparisons, C6 history
+  references, tree originals, ART-P and the candidate workspace.
+
+## Execution log
+
+- /root/consumers audited dependencies. /root/migration checked the disk and CSV.
+  /root/safety found 16 extra drafts in the first preview and reviewed recovery.
+  Fixed the selection and anchored both filenames and hashes. The final review
+  approved 23,918 files, including 964 draft files with no replacement overlap.
+- The coordinator applied the reviewed code in the original main checkout.
+  The local migration.json SHA-256 was
+  1c3d12d18b5dd2f308bc55b3b56d0f564d2c66b31f6a54bce0b9eb76b8b7ee8a.
+  Receipt .agent/cache/expiry/pending-a8b650891d4d4fc686750130e7379540.json
+  matches every entry. 11,477 reviewed and 482 superseded pairs expired.
+  Outside cache, 106,929 files / 23,013,823,839 bytes became 83,011 /
+  18,056,425,912. All surviving identities, sizes and modification times matched.
+  Rehashed 9,593 retained entries and confirmed zero further candidates.
+  df available rose from 81,109,508 to 84,673,004 KiB. APFS clones and
+  concurrent disk activity make this distinct from logical size.
+- Local migration.json lists held files with reasons. All 175 divergent pairs
+  remain, including 60 H3, 44 H4, 52 H6, 7 B, 8 E2A-dev and 4 E2B.
+  Non-PASS, unknown, unbound and younger tasks outside the finite list were
+  never candidates. The historical H13 and B5 CHANGES archives remain intact.
+- /root/consumers requested changes to legacy Playwright configs and expired
+  draft handling. See the [proof bundle](../.agent/tasks/evidence-retention/spec.md).

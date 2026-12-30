@@ -1,13 +1,11 @@
-import path from 'node:path';
+import { evidencePath } from './evidence-path.js';
 import fs from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import map from '../../app/shared/home-field/home-field-map.json' with { type: 'json' };
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/home-field-e2a/raw');
-const save = (name, data) => fs.writeFile(path.join(raw, name + '.json'), JSON.stringify(data));
+const save = (name, data) => fs.writeFile(evidencePath(name + '.json'), JSON.stringify(data));
 
 async function holdDeparture(page) {
   await page.evaluate(() => {
@@ -26,7 +24,6 @@ async function holdDeparture(page) {
 }
 
 async function open(page, request, preference) {
-  await fs.mkdir(raw, { recursive: true });
   await resetDevDb(request);
   const user = await createSession(request, {});
   await api(request, user.sessionKey, '/api/active-character', 'PUT', { mushroomId: 'thalla' });
@@ -92,7 +89,7 @@ for (const [size, viewport] of Object.entries({ mobile: { width: 390, height: 84
     await page.setViewportSize(viewport);
     const { el, wait, frames, click } = await open(page, request);
     const shot = async name => {
-      await captureScreenshot(page, path.join(raw, 'screenshots'), size + '-' + name + '.png',
+      await captureScreenshot(page, null, size + '-' + name + '.png',
         { description: 'Thalla B · ' + name + ' · ' + size });
       if (name !== 'behind-left') await el.evaluate(host => host.fieldGame.resume());
     };

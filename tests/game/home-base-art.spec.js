@@ -1,12 +1,10 @@
-import path from 'node:path';
+import { evidenceDir, evidencePath } from './evidence-path.js';
 import { writeFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { captureScreenshot } from './screenshot-capture.js';
 import { open } from './home-base-fixture.js';
 import { useEstateArt } from './home-base-art.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/base-8b/raw/art');
 const lamp = 'mushroom_lantern';
 const house = 'mushroom_house';
 test.skip(process.env.HOME_BASE_ART !== '1', 'Local ART-P and ART-Q files required');
@@ -58,7 +56,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900]]) {
         frame.cutWidth === 128 && frame.cutHeight === 128 && frame.cutX === i % 8 * 128 &&
         frame.cutY === Math.floor(i / 8) * 128) && lids.scaleX === player.scaleX * 2 && lids.scaleY === player.scaleY * 2;
     })).toBe(true);
-    const shot = name => captureScreenshot(page, raw, width + '-' + name + '.png', { description: 'Estate ' + name });
+    const shot = name => captureScreenshot(page, null, width + '-' + name + '.png', { description: 'Estate ' + name });
     await furnish(ui);
     await shot('editor');
     await ui('back').tap();
@@ -118,7 +116,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900]]) {
     await shot('approach');
     const state = results.plot = await pose(stage, 1950, 754);
     await shot('plot');
-    await writeFile(path.join(raw, width + '-state.json'), JSON.stringify(results, null, 2));
+    await writeFile(evidencePath(width + '-state.json'), JSON.stringify(results, null, 2));
     const before = await frame();
     const { anchor, height: size } = state.props[0];
     await page.touchscreen.tap(anchor.x, anchor.y - size / 2);
@@ -175,7 +173,7 @@ test('[Req 15-B4] no simultaneous effects, reduced motion and fresh pause', asyn
   }, { duration, target });
   expect(await simulate(120000)).toEqual(['firefly', 'lamp']);
   expect(await simulate(120000, 'firefly')).toContain('firefly');
-  await captureScreenshot(page, raw, 'firefly.png', { description: 'Firefly on the live meadow' });
+  await captureScreenshot(page, null, 'firefly.png', { description: 'Firefly on the live meadow' });
   await page.getByTestId('field-menu').click();
   await expect(page.getByTestId('field-profile')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -214,7 +212,7 @@ test('[Req 15-B4] 60 seconds per density on phone and desktop', async ({ browser
     await expect(ui('status')).toHaveText('Сохранено');
     for (const [width, height] of [[390,844],[1440,900]]) {
       const size = { width, height };
-      const context = await browser.newContext({ baseURL, viewport: size, recordVideo: { dir: raw, size } });
+      const context = await browser.newContext({ baseURL, viewport: size, recordVideo: { dir: evidenceDir(), size } });
       const view = await context.newPage();
       await useEstateArt(view);
       await view.addInitScript(({ sessionKey, density }) => {
@@ -227,7 +225,7 @@ test('[Req 15-B4] 60 seconds per density on phone and desktop', async ({ browser
       await stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.move({ x: 1840, y: 762 }));
       await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x), { timeout: 15000 }).toBe(1840);
       const name = width + '-' + density;
-      await captureScreenshot(view, raw, name + '.png', { description: 'Quiet ' + density + ' yard' });
+      await captureScreenshot(view, null, name + '.png', { description: 'Quiet ' + density + ' yard' });
       await stage.evaluate(el => {
         const game = el.fieldGame;
         const { children } = game.scene.scenes[0];
@@ -251,9 +249,9 @@ test('[Req 15-B4] 60 seconds per density on phone and desktop', async ({ browser
     await view.waitForFunction(() => document.querySelector('[data-testid=home-field-stage]').trace.duration >= 60500,
       null, { timeout: 75000 });
     const trace = await stage.evaluate(el => el.trace);
-    await writeFile(path.join(raw, name + '-events.json'), JSON.stringify(trace, null, 2));
+    await writeFile(evidencePath(name + '-events.json'), JSON.stringify(trace, null, 2));
     await context.close();
-    await view.video().saveAs(path.join(raw, name + '.webm'));
+    await view.video().saveAs(evidencePath(name + '.webm'));
     await view.video().delete();
     expect(trace.events.length).toBeGreaterThan(1);
     expect(trace.events.every(event => event.active.length <= 1)).toBe(true);
@@ -312,5 +310,5 @@ test('[Req 15-B4] compare first render and walking with the pilot off and on', a
     results.push({ enabled, ...metrics });
     await page.unroute(route);
   }
-  await writeFile(path.join(raw, 'timing.json'), JSON.stringify(results, null, 2));
+  await writeFile(evidencePath('timing.json'), JSON.stringify(results, null, 2));
 });

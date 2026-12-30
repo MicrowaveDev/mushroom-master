@@ -125,7 +125,6 @@ export async function runHomeFieldPreview(argv = process.argv.slice(2)) {
     ...(config.estate
       ? ['--config=.agent/tasks/art-0/playwright.config.js']
       : ['--config=tests/game/playwright.config.js', 'tests/game/home-field-candidate-preview.spec.js']),
-    '--reporter=line'
   ], { cwd: repoRoot, stdio: 'inherit', env: config.env });
   child.on('exit', (code, signal) => {
     if (signal) return process.kill(process.pid, signal);

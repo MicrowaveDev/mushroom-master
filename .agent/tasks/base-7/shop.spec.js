@@ -1,3 +1,4 @@
+import { evidenceDir } from '../../../tests/game/evidence-path.js';
 import { writeFile } from 'node:fs/promises';
 import supertest from 'supertest';
 import { once } from 'node:events';
@@ -12,7 +13,6 @@ import { captureScreenshot } from '../../../tests/game/screenshot-capture.js';
 import { endpoint, isolated, simulator } from './simulator.js';
 
 const port = Number(process.env.PLAYWRIGHT_TEST_BACKEND_PORT);
-const raw = import.meta.dirname + (port === 23818 ? '/../base-8b/raw/store' : '/raw');
 const id = 'oyster_bench';
 const order = { id, price: 5 };
 const demo = process.env.BASE7_DEMO === '1';
@@ -72,7 +72,7 @@ async function ready(page, request, amount, width, row = 1) {
   const shot = async name => {
     await page.mouse.move(0,0);
     if (demo || check) return;
-    await captureScreenshot(page, raw, width + '-' + name + '.png', { description: 'Estate simulator · ' + name });
+    await captureScreenshot(page, null, width + '-' + name + '.png', { description: 'Estate simulator · ' + name });
   };
   const headers = { 'X-Session-Key': sessionKey };
   const buy = (data = order) => request.post(endpoint, { headers, data });
@@ -234,7 +234,7 @@ for (const [width, height] of [[348,620],[390,844],[1440,900],[375,667],[1280,80
       expect(bench.origin).toBe(192);
       expect(bench.w).toBeCloseTo(Math.max(47, 123 * bench.zoom));
       const gap = Math.abs(bench.y - lamp.y) * bench.zoom - (row ? bench.h : lamp.h);
-      if (!check) await writeFile(raw + '/' + width + '-' + row + '.json', JSON.stringify({ saved, props, gap },null,2));
+      if (!check) await writeFile(evidenceDir() + '/' + width + '-' + row + '.json', JSON.stringify({ saved, props, gap },null,2));
       await snap('walk');
       expect(gap).toBeGreaterThanOrEqual(2.99);
       await shop();

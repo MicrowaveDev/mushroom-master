@@ -1,12 +1,11 @@
+import { evidencePath } from './evidence-path.js';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import map from '../../app/shared/home-field/home-field-map.json' with { type: 'json' };
-import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
 
-const raw = path.join(repoRoot, '.agent/tasks/home-field-e1/raw');
 const start = '/api/game-run/start';
 const sizes = { mobile: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
 
@@ -49,7 +48,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
     test.use({ viewport, hasTouch: size === 'mobile' });
     test('[Req 15-K] [Req 15-N] walk, start solo, resume and abandon', async ({ page, request }) => {
       const { stage, foot, mutations, action, gate } = await open(page, request);
-      const shot = name => captureScreenshot(page, path.join(raw, 'screenshots'), size + '-' + name + '.png',
+      const shot = name => captureScreenshot(page, null, size + '-' + name + '.png',
         { description: 'Authenticated field · ' + size + ' · ' + name });
       await geometry(page);
       expect(await foot()).toMatchObject(map.spawn);
@@ -122,7 +121,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
       await geometry(page);
       await shot('return');
       expect(mutations).toEqual([start, '/api/game-run/' + run.id + '/abandon']);
-      await fs.writeFile(path.join(raw, size + '.json'), JSON.stringify({ mutations, prep, resumed, balances, spawn }, null, 2));
+      await fs.writeFile(evidencePath(size + '.json'), JSON.stringify({ mutations, prep, resumed, balances, spawn }, null, 2));
     });
   });
 }

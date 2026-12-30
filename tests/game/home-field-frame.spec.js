@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { frameServer } from './frame-server.js';
 
+import { evidencePath } from './evidence-path.js';
 const output = process.env.FRAME_OUTPUT;
 const sizes = [[348,620],[375,667],[390,844],[1280,800],[1280,900],[1440,900]];
 const ids = { C:'frame.mushroom_edge', A:'frame.mycelium', B:'frame.amber_leaves' };
@@ -10,7 +11,7 @@ let server;
 test.use({ hasTouch:true });
 test.beforeAll(async () => {
   server = await frameServer();
-  if (output) fs.mkdirSync(output,{recursive:true});
+
 });
 test.afterAll(async () => server?.close());
 
@@ -62,9 +63,9 @@ async function inspect(page, name, save) {
       animations:panel.getAnimations({subtree:true}).length };
   });
   if (output && save) {
-    const path = output+'/'+name;
-    fs.writeFileSync(path+'.json',JSON.stringify(data,null,2));
-    await page.screenshot({path:path+'.png'});
+
+    fs.writeFileSync(evidencePath(name+'.json'),JSON.stringify(data,null,2));
+    fs.writeFileSync(evidencePath(name+'.png'), await page.screenshot(), {flag:'wx'});
   }
   const { panel, controls, corners, width, height } = data;
   assert.equal(data.overflow,0,name);
@@ -206,7 +207,7 @@ for (const lang of ['ru','en']) test('[Req 14-I] local recap frames '+lang,async
     }
   }
   assert.deepEqual(errors,[]);
-  if (output) fs.writeFileSync(output+'/'+lang+'-matrix.json',JSON.stringify(rows,null,2));
+  if (output) fs.writeFileSync(evidencePath(lang+'-matrix.json'),JSON.stringify(rows,null,2));
 });
 
 for (const lang of ['ru','en']) test('[Req 12, 14-I] compact recap keeps details above actions '+lang,async ({page})=>{
