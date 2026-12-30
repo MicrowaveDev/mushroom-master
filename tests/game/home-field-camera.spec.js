@@ -167,7 +167,7 @@ test('[Req 15-B] [Req 15-J] [Req 15-R2] gates, labels and pointer alignment surv
   const stage = page.getByTestId('home-field-stage');
   await expect(stage).toHaveAttribute('aria-busy', 'false');
   const first = await stage.locator('canvas').elementHandle();
-  for (const [width, height] of [[1280, 800], [390, 844], [320, 480], [480, 320], [320, 568], [568, 320], [844, 390], [390, 844], [1440, 900], [900, 1440]]) {
+  for (const [width, height, label] of [[1280, 800], [390, 844], [320, 480], [480, 320], [320, 568], [568, 320], [844, 390], [390, 844, '390-return'], [1440, 900], [900, 1440]]) {
     await page.setViewportSize({ width, height });
     await checkLayout(page, stage);
     if (width === 568) {
@@ -178,7 +178,7 @@ test('[Req 15-B] [Req 15-J] [Req 15-R2] gates, labels and pointer alignment surv
       await checkLayout(page, stage);
     }
     if (width !== 1280) {
-      await captureScreenshot(page, screenshots, (height === 480 ? '320-short' : width) + '.png', {
+      await captureScreenshot(page, screenshots, (label ?? (height === 480 ? '320-short' : width)) + '.png', {
         description: 'First movement hint and ring clear of gates, Thalla and floating controls.'
       });
     }

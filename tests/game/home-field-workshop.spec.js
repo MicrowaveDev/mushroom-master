@@ -568,7 +568,7 @@ test('[Req 4-J] H9 touch sale cancels without loss, then refunds the item on dro
   const send = (type,point) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
   await shot(page,'sale-375-start');
   const before = await saleLayout(page);
-  const dragToSale = async () => {
+  const dragToSale = async (label) => {
     await expect(stored).toBeVisible();
     const box = await stored.boundingBox();
     const start = {x:box.x+box.width/2,y:box.y+box.height/2};
@@ -580,7 +580,7 @@ test('[Req 4-J] H9 touch sale cancels without loss, then refunds the item on dro
     await expect(sale).toHaveText(/· 1$/);
     await expect(page.locator('.sell-zone')).toHaveCount(0);
     expect(await saleLayout(page)).toEqual(before);
-    await shot(page,'sale-375-drag');
+    await shot(page,label);
     const target = await sale.boundingBox();
     const ready = await page.locator('.prep-ready-btn').boundingBox();
     expect(target.y).toBeLessThanOrEqual(ready.y);
@@ -590,7 +590,7 @@ test('[Req 4-J] H9 touch sale cancels without loss, then refunds the item on dro
     await expect(sale).toHaveClass(/backpack-interaction-drop-active/);
   };
   const paid = await current();
-  await dragToSale();
+  await dragToSale('sale-375-drag');
   await shot(page,'sale-375-hover');
   await assertCovered(page,'.recipe-trigger,.prep-ready-btn');
   await send('touchCancel');
@@ -600,7 +600,7 @@ test('[Req 4-J] H9 touch sale cancels without loss, then refunds the item on dro
   const canceled = await current();
   expect(canceled.loadoutItems).toEqual(paid.loadoutItems);
   expect(canceled.player.coins).toBe(initial-1);
-  await dragToSale();
+  await dragToSale('sale-375-drag-retry');
   await send('touchEnd');
   await expect(stored).toHaveCount(0);
   await expect(page.locator('.workshop-sale-coin')).toHaveCount(0);
