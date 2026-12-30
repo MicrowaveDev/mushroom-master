@@ -33,7 +33,7 @@ export function rootsMap(field) {
       const offset = (gate.x - map.spawn.x) * .26;
       const shift = Math.round(offset);
       gate.artX = gate.x + offset;
-      gate.scale = .86 * 1.17;
+      gate.archFactor = 1.17;
       gate.x += shift;
       wall(gate.id).x += shift;
       const target = map.hotspots.find(t => t.id === gate.id);

@@ -175,11 +175,14 @@ class Meadow extends Phaser.Scene {
       const { id, assetId, y } = obj;
       const x = obj.artX ?? obj.x;
       this.textures.get(assetId).add(id, 0, ...frames[id]);
-      if (!obj.base) this.add.ellipse(x, y + 124, 312, 54, 0x243524, 0.24).setDepth(y);
-      const sprite = this.add.image(x, y, assetId, id).setName(id).setScale(obj.scale ?? 0.86).setDepth(y + 140);
+      // Scale about the threshold, leaving the contact shadow on the ground.
+      const factor = obj.archFactor ?? 1;
+      const centerY = y + 141 * (1 - factor);
+      if (!obj.base) this.add.ellipse(x, y + 124, 312, 54, 0x243524, 0.24).setScale(factor).setDepth(y);
+      const sprite = this.add.image(x, centerY, assetId, id).setName(id).setScale((obj.scale ?? 0.86) * factor).setDepth(y + 140);
       const light = id === 'arena'
-        ? this.add.image(x, y + 14, 'gold').setDisplaySize(164, 250)
-        : this.add.image(x, y - 18, 'mist').setDisplaySize(66, 116);
+        ? this.add.image(x, centerY + 14 * factor, 'gold').setDisplaySize(164, 250)
+        : this.add.image(x, centerY - 18 * factor, 'mist').setDisplaySize(66, 116);
       light.setDepth(y + 141).setName(id + '-light');
       gates.push({ sprite, light, base: obj.base, board: obj.board,
         labelKey: map.hotspots.find(h => h.id === obj.hotspotId).labelKey });
@@ -507,6 +510,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
       // No new textures, input delays or render loop during the approach.
       let elapsed = 0;
       let active = true;
+      let held = false;
       scene.arriving = true;
       const cancel = () => {
         if (!active) return;
@@ -518,6 +522,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
         plane.style.removeProperty('transform');
       };
       const step = (_, delta) => {
+        if (held) return;
         elapsed += Math.min(delta, 50);
         if (elapsed >= 1450 || game.covered || game.effects.reduced()) return cancel();
         const t = Math.max(0, (elapsed - 200) / 1250);
@@ -528,7 +533,12 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
       };
       scene.events.on('update', step);
       step(0, 0);
-      return { cancel };
+      return { cancel, hold(event) {
+        if (!active) return;
+        held = true;
+        event.target.setPointerCapture(event.pointerId);
+        event.target.addEventListener('lostpointercapture', () => { held = false; }, { once: true });
+      } };
     },
     wake: () => game.contact?.wake() ?? Promise.resolve(false),
     cancelWake: () => game.contact?.cancel(),

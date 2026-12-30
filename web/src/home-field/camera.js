@@ -126,7 +126,7 @@ function clearingCamera(width, height, area, map, reference) {
   const feet = portrait ? Math.min(y + h - 90 * scale, height / 2 + 168.16 * scale) : y + h * .68;
   const startX = cx - bias - spawn.x * zoom;
   const startY = feet - spawnY * zoom;
-  const overview = Math.min(.79, w / (1020 * zoom));
+  const overview = Math.min(.79, w / (1160 * zoom));
   const wideX = cx - spawn.x * zoom * overview;
   const wideY = y + h / 2 + 120 * scale * overview - spawnY * zoom * overview;
   const origin = {};

@@ -158,11 +158,11 @@ export const rootsVisit = {
       // A press on a moving button must survive until its click. On the
       // canvas, let input resolve the displayed world point before snapping.
       if (event.type === 'pointerdown' && event.target.closest?.('.roots-action')) {
-        event.target.setPointerCapture?.(event.pointerId);
+        this.zoom?.hold(event);
+        return;
       }
       if (event.type === 'pointerdown') this.field?.rememberPress(event);
       this.stopArrival();
-      if (event.type === 'pointerdown' && event.target.closest?.('.roots-action')) return;
       if (event.type === 'pointerdown' || /^(Arrow|Key[WASD]$)/.test(event.code)) {
         this.stopRoots();
         this.wakeDismissed = true;
