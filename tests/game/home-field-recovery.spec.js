@@ -202,6 +202,29 @@ for (const [name, failure] of Object.entries({
   });
 }
 
+test('[Req 15-L] retry a lost scene module without reloading Home or replacing the saved run', async ({ page, request }) => {
+  const config = { roots: true };
+  const active = await setupActive(page, request, config);
+  await page.route(engine, route => route.abort());
+  await page.goto('/home');
+  await staticField(page, 'atlas');
+  const retry = page.getByTestId('field-retry');
+  await page.unroute(engine);
+  const imports = () => active.urls.filter(url => engine.test(url));
+  const attempts = imports().length;
+  config.forceFallback = true;
+  await retry.click();
+  await expect.poll(() => page.evaluate(() => window.logs.at(-1)?.[1]?.reason)).toBe('forced');
+  expect(imports()).toHaveLength(attempts);
+  config.forceFallback = false;
+  await retry.click();
+  await ready(page);
+  expect(imports().length).toBeGreaterThan(attempts);
+  await expect(page.getByTestId('wake-mushroom')).toBeVisible();
+  expect(await page.evaluate(() => window.logs[0][1].reason)).toBe('atlas');
+  await resume(page, request, active);
+});
+
 test('[Req 15-L] retry restores the animated field without starting or replacing the active run', async ({ page, request }) => {
   const active = await setupActive(page, request);
   // The loader may retry a failed image before declaring the scene unavailable.

@@ -8,9 +8,11 @@ test.skip(process.env.HOME_FIELD_G2 !== 'true' || process.env.HOME_FIELD_ENABLED
 for (const [width, height, reduced = false] of [[320, 568, true], [375, 667], [390, 844], [1280, 800], [1440, 900]]) {
   test.describe(width + '×' + height, () => {
     const mobile = width < 400;
-    test.use({ hasTouch: mobile, viewport: { width, height }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    test.use({ hasTouch: mobile, viewport: { width, height } });
 
     test('[Req 15-Y1] wake once, revisit the flowers after the menu, walk and resume the saved round', async ({ page, request }) => {
+      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+      expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(reduced);
       await resetDevDb(request);
       const { sessionKey } = await createSession(request, {});
       const bootstrap = () => api(request, sessionKey, '/api/bootstrap');
@@ -32,6 +34,14 @@ for (const [width, height, reduced = false] of [[320, 568, true], [375, 667], [3
       async function shot(name) {
         console.log('R5 bloom', width, name);
         await captureScreenshot(page, '', 'bloom-' + width + '-' + name + '.png', { description: 'R5 ' + name });
+      }
+
+      async function revisit() {
+        await activate(id('field-menu'));
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await expect(cap).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(flowers).toBeVisible();
       }
 
       await page.goto('/characters');
@@ -58,6 +68,10 @@ for (const [width, height, reduced = false] of [[320, 568, true], [375, 667], [3
         expect(times.length).toBeGreaterThan(1);
         expect(Math.max(...times)).toBeLessThanOrEqual(1500);
         await shot('contact');
+        if (width === 375) {
+          await expect(cap.locator('.wake-spores')).toBeAttached();
+          await revisit();
+        }
       }
       await expect(cap.locator('.wake-spores, .wake-wave')).toHaveCount(0);
       await expect(flowers).toBeInViewport({ ratio: .99 });
@@ -69,11 +83,7 @@ for (const [width, height, reduced = false] of [[320, 568, true], [375, 667], [3
       await assertNoHorizontalOverflow(page);
       await shot('awake');
 
-      await activate(id('field-menu'));
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await expect(cap).toHaveCount(0);
-      await page.keyboard.press('Escape');
-      await expect(flowers).toBeVisible();
+      if (width !== 375) await revisit();
       const x = await foot();
       const target = await flowers.boundingBox();
       const point = [target.x + target.width - 6, target.y + target.height / 2];

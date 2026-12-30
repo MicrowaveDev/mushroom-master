@@ -7,9 +7,13 @@ test.skip(process.env.HOME_FIELD_G2 !== 'true' || process.env.HOME_FIELD_ENABLED
 
 for (const [width, height] of [[320,568], [375,667], [1280,800]]) test.describe(width + '×' + height, () => {
   const mobile = width < 400;
-  test.use({ hasTouch: mobile, viewport: { width, height }, reducedMotion: width === 320 ? 'reduce' : 'no-preference' });
+  test.use({ hasTouch: mobile, viewport: { width, height } });
 
   test('[Req 15-Y1] first bloom, delayed grass target, interruption and sleeping return', async ({ page, request }) => {
+    if (width === 320) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+    }
     const { frame, stage } = await open(page, request, false);
     const id = name => page.getByTestId(name);
     const cap = id('wake-mushroom');
@@ -43,6 +47,9 @@ for (const [width, height] of [[320,568], [375,667], [1280,800]]) test.describe(
     if (width === 375) {
       await page.touchscreen.tap(x, y);
       await expect.poll(async () => (await frame()).foot.y).toBeCloseTo(610, -1);
+    } else if (width === 320) {
+      await expect(ring).toHaveCount(0, { timeout: 5000 });
+      await expect(page.locator('.wake-mushroom.awake')).toBeVisible();
     } else {
       await activate(id('field-menu'));
       await expect(page.getByRole('dialog')).toBeVisible();
@@ -50,6 +57,10 @@ for (const [width, height] of [[320,568], [375,667], [1280,800]]) test.describe(
       await expect(page.locator('.wake-mushroom.awake')).toBeVisible();
     }
     await expect(ring).toHaveCount(0);
+    if (width === 1280) {
+      await page.waitForTimeout(2000);
+      await expect(ring).toHaveCount(0);
+    }
     await page.reload();
     await expect(cap.locator('.wake-sleep text')).toHaveText(['z', 'z', 'Z']);
     await activate(cap.locator('.wake-sleep'));
@@ -67,6 +78,21 @@ test('[Req 15-Y1] steer away during approach, retry without a walking reminder',
   await page.keyboard.down('ArrowLeft');
   await expect.poll(async () => (await frame()).foot.x, { intervals: [20] }).toBeLessThan(890);
   await page.keyboard.up('ArrowLeft');
+  await expect(cap).toHaveAttribute('aria-disabled', 'false');
+  await cap.click();
+  await expect(page.locator('.wake-mushroom.awake')).toBeVisible();
+  await page.waitForTimeout(2000);
+  await expect(page.getByTestId('field-ring')).toHaveCount(0);
+});
+
+test('[Req 15-Y1] walking on grass first teaches movement even with reduced motion', async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { frame, stage } = await open(page, request, false);
+  const cap = page.getByTestId('wake-mushroom');
+  await expect(cap.locator('.wake-title')).toBeVisible();
+  const point = await stage.evaluate(el => el.fieldGame.scene.scenes[0].view.project({ x: 820, y: 760 }));
+  await page.mouse.click(point.x, point.y);
+  await expect.poll(async () => (await frame()).foot.x).toBeCloseTo(820, -1);
   await expect(cap).toHaveAttribute('aria-disabled', 'false');
   await cap.click();
   await expect(page.locator('.wake-mushroom.awake')).toBeVisible();
