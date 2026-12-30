@@ -84,10 +84,12 @@ export function createWalk(map, hero, emit) {
       const entered = map.hotspots.find(h => h.id !== occupied && contact(start, foot, h.rect, 0) <= 1);
       occupied = map.hotspots.find(h => inside(foot, h.rect))?.id;
       // A targeted walk finishes at the authored approach before the road
-      // pauses the scene. Free movement enters at first contact.
+      // pauses the scene. On Roots, steering can enter at first contact,
+      // but a ground tap or drag near the threshold isn't a portal press.
       if (pending.gate === 'arena') {
         if (!path.length && occupied === 'arena') emit('field-entry', pending);
-      } else if (entered && (!pending.gate || pending.gate === entered.id)) {
+      } else if (entered && (!pending.gate || pending.gate === entered.id) &&
+          (!map.roots || steering || pending.gate)) {
         emit('field-entry', { ...pending, gate: entered.id });
       }
       if (hit <= 1 || bounded.x !== next.x || bounded.y !== next.y) {

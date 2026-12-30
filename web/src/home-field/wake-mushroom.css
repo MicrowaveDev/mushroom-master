@@ -142,3 +142,9 @@
   35%, 60% { opacity: 1; }
   to { transform: translate(4px, -10px); opacity: 0; }
 }
+
+/* Only the painting follows the camera. Preserve the button and text. */
+.wake-mushroom :is(svg, .wake-sparks), .wake-mushroom button::before {
+  scale: var(--world-scale, 1);
+}
+.wake-mushroom .wake-sparks { transform-origin: 20px 16px; }

@@ -27,13 +27,13 @@ export function rootsContact(scene, walk) {
       const area = view.area;
       if (x < area.x + 22 || x > area.x + area.width - 22 ||
           y < area.y + 44 || y > area.y + area.height - 16) return null;
-      return { x, y: y - 16, below: y + 60 < area.y + area.height };
+      return { x, scale: view.scale, y: y - 16 * (view.scale ?? 1), below: y + 60 < area.y + area.height };
     },
     wake() {
       if (game.covered || game.editing || globalThis.document?.hidden || active) return Promise.resolve(false);
       return new Promise(resolve => {
         const id = walk.nextId;
-        const gap = Math.min(130, 44 / (scene.view?.zoom || 1));
+        const gap = Math.min(130, 44 * (scene.view?.scale ?? 1) / (scene.view?.zoom || 1));
         const approach = { x: mushroom.x - gap, y: mushroom.y };
         active = { id, resolve, approach };
         walk.move(approach, null, id);

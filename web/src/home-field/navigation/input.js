@@ -14,6 +14,7 @@ export function bindInput(scene, walk, effects) {
   const keys = new Set();
   let pointer;
   let lastGate;
+  let press;
   // Drop held keys and captured drags as well as an unfinished gate route.
   function stopForControls() {
     keys.clear();
@@ -25,15 +26,17 @@ export function bindInput(scene, walk, effects) {
     hud.addEventListener(type, stopForControls, options);
   }
   function point(event) {
+    if (scene.press?.event === event) return scene.press.point;
     return scene.view.fromClient(event, canvas.getBoundingClientRect());
   }
   function aim(event, down) {
     const p = point(event);
-    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const hit = down && scene.press?.event === event ? event.target
+      : document.elementFromPoint(event.clientX, event.clientY);
     if (hit?.closest('.field-hud, dialog')) return stopForControls();
     const gate = hit?.closest('.field-gate')?.dataset.gate;
     if (down) effects.tap(p);
-    if (gate) {
+    if (gate && (down || !scene.game.fieldAssets.roots)) {
       if (down || gate !== lastGate) events.emit('field-target', { gate, requestId: walk.nextId, pressed: down });
     } else {
       walk.move(shoreTarget(scene.game.fieldAssets, scene.view, p) ?? p);
@@ -49,12 +52,17 @@ export function bindInput(scene, walk, effects) {
       return;
     }
     keys.clear();
+    press = scene.game.fieldAssets.roots ? { x: event.clientX, y: event.clientY } : null;
     pointer = event.pointerId;
     field.setPointerCapture(pointer);
     aim(event, true);
+    scene.press = null;
   }, options);
   field.addEventListener('pointermove', event => {
-    if (pointer === event.pointerId) aim(event, false);
+    if (pointer !== event.pointerId) return;
+    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 6) return;
+    press = null;
+    aim(event, false);
   }, options);
   field.addEventListener('lostpointercapture', event => {
     if (pointer === event.pointerId) pointer = null;

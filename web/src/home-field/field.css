@@ -1007,3 +1007,8 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   padding: 4px 8px;
   min-height: 44px;
 }
+
+.roots-plane .field-gate span {
+  translate: clamp(calc(50% + var(--fl) - var(--gate-center)), 0px,
+    calc(100cqw - var(--fr) - var(--gate-center) - 50%)) 0;
+}

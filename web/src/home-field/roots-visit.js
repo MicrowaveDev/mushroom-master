@@ -55,7 +55,7 @@ export const rootsVisit = {
           if (this.rootsSession.greeted === player) return;
           this.rootsSession.greeted = player;
           if (this.rootsReduced || this.skipArrival) return;
-          if (!seen && !this.learned) {
+          if (!seen) {
             this.zoom = this.field?.reveal(this.$refs.plane);
           }
           if (this.meadowReturn === player) {
@@ -155,6 +155,12 @@ export const rootsVisit = {
     rootsInput(event) {
       this.field?.interrupt();
       if (!this.rootsVisible) return;
+      // A press on a moving button must survive until its click. On the
+      // canvas, let input resolve the displayed world point before snapping.
+      if (event.type === 'pointerdown' && event.target.closest?.('.roots-action')) {
+        event.target.setPointerCapture?.(event.pointerId);
+      }
+      if (event.type === 'pointerdown') this.field?.rememberPress(event);
       this.stopArrival();
       if (event.type === 'pointerdown' && event.target.closest?.('.roots-action')) return;
       if (event.type === 'pointerdown' || /^(Arrow|Key[WASD]$)/.test(event.code)) {

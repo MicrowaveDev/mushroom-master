@@ -24,10 +24,11 @@ export function clearing(scene, map, objects) {
   }
 
   return (width, height, view) => {
-    const { origin, zoom, project, base } = view;
+    const { zoom, project, base } = view;
+    const origin = view.cache ?? view.origin;
     // Overscan for the first visit. Only the camera moves during the reveal.
-    const extraX = scene.game.fieldAssets.roots ? Math.ceil(scene.scale.width * .15) : 0;
-    const extraY = scene.game.fieldAssets.roots ? Math.ceil(scene.scale.height * .15) : 0;
+    const extraX = scene.game.fieldAssets.roots && !view.cache ? Math.ceil(scene.scale.width * .15) : 0;
+    const extraY = scene.game.fieldAssets.roots && !view.cache ? Math.ceil(scene.scale.height * .15) : 0;
     width += extraX * 2;
     height += extraY * 2;
     if (map.camera.followFrom || scene.game.fieldAssets.roots) {
@@ -42,7 +43,7 @@ export function clearing(scene, map, objects) {
     if (scene.game.fieldAssets.roots) {
       paintRoots(ctx, { ...view, project(p) {
         const pos = project(p);
-        return { x: pos.x + extraX, y: pos.y + extraY };
+        return { x: pos.x + extraX + origin.x - view.origin.x, y: pos.y + extraY + origin.y - view.origin.y };
       } }, map, width, height, scene.game.fieldAssets.variant);
       texture.refresh();
       return;

@@ -394,7 +394,7 @@ export const HomeField = {
             <div class="roots-glint" ref="glint" aria-hidden="true"></div>
             <div v-if="awake" class="roots-light" aria-hidden="true"></div>
             <div v-if="wakePoint && (ready || rootsStill)" class="roots-action" @pointerdown.stop>
-              <WakeMushroom :x="wakePoint.x" :y="wakePoint.y" :lang="state.lang" :awake="awake"
+              <WakeMushroom :style="{ '--world-scale': wakePoint.scale }" :x="wakePoint.x" :y="wakePoint.y" :lang="state.lang" :awake="awake"
                 :below="!!wakePoint.below" :pending="approaching" :hint="wakeHint" :reduced="rootsReduced" @wake="wake" />
             </div>
           </template>

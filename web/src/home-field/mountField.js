@@ -172,7 +172,8 @@ class Meadow extends Phaser.Scene {
         if (obj.id.startsWith('sprout')) sprouts.push(prop);
         continue;
       }
-      const { id, assetId, x, y } = obj;
+      const { id, assetId, y } = obj;
+      const x = obj.artX ?? obj.x;
       this.textures.get(assetId).add(id, 0, ...frames[id]);
       if (!obj.base) this.add.ellipse(x, y + 124, 312, 54, 0x243524, 0.24).setDepth(y);
       const sprite = this.add.image(x, y, assetId, id).setName(id).setScale(obj.scale ?? 0.86).setDepth(y + 140);
@@ -250,7 +251,21 @@ class Meadow extends Phaser.Scene {
         id: sprite.name, labelKey, board, ...view.bounds(sprite.getBounds())
       })).filter(g => !map.camera.followFrom ||
         (g.x + g.width / 2 >= view.area.x && g.y + g.height / 2 >= view.area.y));
-      this.game.events.emit('field-layout', targets, cue, yard && yard.journalCue());
+      if (view.reference) {
+        for (const gate of targets) {
+          const right = Math.min(this.scale.width, gate.x + gate.width);
+          gate.x = Math.max(0, gate.x);
+          gate.width = Math.max(0, right - gate.x);
+        }
+      }
+      this.game.events.emit('field-layout', view.reference ? targets.filter(g => g.width >= 44) : targets, cue, yard && yard.journalCue());
+    };
+    this.arrive = progress => {
+      const view = this.view;
+      view.arrive(progress);
+      this.cameras.main.setZoom(view.zoom).centerOn(view.focus.x, view.focus.y);
+      effects.positionVeil(view);
+      publishGates();
     };
     this.events.on('update', (_, delta) => {
       const reduced = effects.reduced();
@@ -262,7 +277,7 @@ class Meadow extends Phaser.Scene {
       this.game.contact?.update();
       if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
-      if (!this.game.editing && this.view.follow(walk.foot.x, walk.foot.y)) {
+      if (!this.game.editing && !this.arriving && this.view.follow(walk.foot.x, walk.foot.y, reduced ? Infinity : walkDelta)) {
         const { focus } = this.view;
         this.cameras.main.centerOn(focus.x, focus.y);
         effects.positionVeil(this.view);
@@ -292,7 +307,8 @@ class Meadow extends Phaser.Scene {
         x: frame.x - host.x, y: frame.y - host.y, width: frame.width, height: frame.height
       }, map, plot) : normal;
       this.cameras.main.setZoom(view.zoom);
-      ground(width + view.travel, height + view.travelY, view);
+      if (view.reference) ground(1440, 900, view.reference);
+      else ground(width + view.travel, height + view.travelY, view);
       shade(width + view.travel, height + view.travelY, view);
       for (const { prop, y } of props) prop.setY(view.worldY(y)).setDepth(view.worldY(y));
       for (const { sprite, light, base } of gates) {
@@ -311,7 +327,8 @@ class Meadow extends Phaser.Scene {
       // the opaque half-width (about 22 frame units) in the 92-unit gap.
       const centreRoom = map.trails ? Math.max((gap - 2) / footY, 3.9 * normal.zoom)
         : (gap - (compact ? 4 : 26)) / footY;
-      heroScale = Math.min(80 / visibleHeight, sideRoom / visibleWidth, headRoom / footY, centreRoom) / view.zoom;
+      heroScale = view.reference ? 62.4 / visibleHeight / view.reference.zoom
+        : Math.min(80 / visibleHeight, sideRoom / visibleWidth, headRoom / footY, centreRoom) / view.zoom;
       if (frame) {
         view.center(editCenter || { x: 1832, y: map.spawn.y });
         editCenter = frameCenter(view);
@@ -474,25 +491,43 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
     game.isPaused = covered || document.hidden;
   }
   return { dispose, cover,
+    rememberPress(event) {
+      const scene = game.scene.scenes[0];
+      if (!scene?.arriving) return;
+      const rect = game.canvas.getBoundingClientRect();
+      const ratio = scene.cameras.main.zoom / scene.view.zoom;
+      const clientX = rect.left + rect.width / 2 + (event.clientX - rect.left - rect.width / 2) / ratio;
+      const clientY = rect.top + rect.height / 2 + (event.clientY - rect.top - rect.height / 2) / ratio;
+      scene.press = { event, point: scene.view.fromClient({ clientX, clientY }, rect) };
+      setTimeout(() => { if (scene.press?.event === event) scene.press = null; }, 0);
+    },
     reveal(plane) {
       const scene = game.scene.scenes[0];
       // Keep projected DOM controls aligned with the actual Phaser camera.
       // No new textures, input delays or render loop during the approach.
       let elapsed = 0;
+      let active = true;
+      scene.arriving = true;
       const cancel = () => {
+        if (!active) return;
+        active = false;
+        scene.arriving = false;
         scene.events.off('update', step);
+        if (!disposed && scene.view.arrive) scene.arrive(1);
         if (!disposed) scene.cameras.main.setZoom(scene.view.zoom);
         plane.style.removeProperty('transform');
       };
       const step = (_, delta) => {
         elapsed += Math.min(delta, 50);
         if (elapsed >= 1450 || game.covered || game.effects.reduced()) return cancel();
+        const t = Math.max(0, (elapsed - 200) / 1250);
+        if (scene.view.arrive) return scene.arrive(t * t * (3 - 2 * t));
         const scale = 1 - .21 * (1 - elapsed / 1450) ** 2.4;
         scene.cameras.main.setZoom(scene.view.zoom * scale);
         plane.style.transform = 'scale(' + scale + ')';
       };
-      step(0, 0);
       scene.events.on('update', step);
+      step(0, 0);
       return { cancel };
     },
     wake: () => game.contact?.wake() ?? Promise.resolve(false),

@@ -1,11 +1,13 @@
 // Placement and walking share a projection. Camera travel only translates it:
 // the terrain, shadows and walking speed never depend on the current scroll.
 export function fieldCamera(width, height, area, map, plot) {
+  if (map.roots && !map.camera.followFrom && !plot) {
+    // All crops use the same projection bands, inverse and walk costs.
+    const reference = fieldCamera(1440, 900, { x: 32, y: 78, width: 1376, height: 662 }, { ...map, roots: false });
+    return clearingCamera(width, height, area, map, reference);
+  }
   const { x, y, width: w, height: h } = area;
-  // Reveal the bank in the initial portrait frame while keeping both arches
-  // inside the play area. No extra offset in the editor or the scrolling plot.
-  const shore = map.roots && !map.camera.followFrom && h > w;
-  const center = map.camera.initialTarget.x + (shore ? 58 : 0);
+  const center = map.camera.initialTarget.x;
   const levels = !plot && map.camera.gates;
   const gate = levels?.far ?? map.layers.find(l => l.id === 'objects').objects.find(o => o.hotspotId).y;
   const base = levels?.near ?? Math.max(...map.collision.filter(c => map.hotspots.some(g => g.id === c.id)).map(c => c.y + c.h));
@@ -22,7 +24,7 @@ export function fieldCamera(width, height, area, map, plot) {
   // 238 units of far arch, at least 84 between bases and 192 to spawn.
   const zoom = levels ? Math.min(w / 1040, rise / (levels.farHeight + 84 + 192), .82)
     : plot ? Math.max(0.4, Math.min(0.815, w / 800, h / 420))
-    : Math.min(w / (shore ? 1160 : 1040), h / 814, portrait ? 0.85 : 1);
+    : Math.min(w / 1040, h / 814, portrait ? 0.85 : 1);
   // Keep the far sign in the safe frame. Compress the ground between
   // thresholds on shallow screens, never the arch sprites themselves.
   const arch = levels ? Math.min(feet - 36,
@@ -75,13 +77,15 @@ export function fieldCamera(width, height, area, map, plot) {
     center(point) {
       return pan(x + w / 2 - point.x * zoom - origin.x, y + h / 2 - worldY(point.y) * zoom - origin.y);
     },
-    follow(footX, footY = spawn) {
+    follow(footX, footY = spawn, ms = Infinity) {
       if (!expanded || plot) return false;
       // As the last walking lane comes into view, expose the water past the wall.
       const reveal = map.roots ? Math.max(0, footX - (limit.x + limit.w - 480)) * .56 : 0;
       const dx = Math.max(0, footX - map.camera.followFrom + reveal) * zoom;
       const dy = Math.max(0, (footY - spawn) * zoom - margin);
-      return scrollTo(startX - dx, startY - dy);
+      const ease = map.roots ? 1 - Math.exp(-ms / 80) : 1;
+      return scrollTo(approach(origin.x, startX - Math.min(travel, dx), ease),
+        approach(origin.y, startY - Math.min(travelY, dy), ease));
     },
     project: p => ({ x: origin.x + p.x * zoom, y: origin.y + worldY(p.y) * zoom }),
     // Measure walking cost only up to the next change of projection.
@@ -103,4 +107,79 @@ export function fieldCamera(width, height, area, map, plot) {
       });
     }
   };
+}
+
+function approach(value, target, ease) {
+  return ease === 1 || Math.abs(target - value) < .02 ? target : value + (target - value) * ease;
+}
+
+function clearingCamera(width, height, area, map, reference) {
+  const { x, y, width: w, height: h } = area;
+  const { spawn, walkBounds: limit } = map;
+  const cx = x + w / 2;
+  const portrait = h > w;
+  const scale = Math.min(1, w / 320, h / (portrait ? 560 : 662));
+  const zoom = reference.zoom * scale;
+  const spawnY = reference.worldY(spawn.y);
+  // A portrait crop keeps the mushroom and the eastern threshold in sight.
+  const bias = Math.min(97 * scale, Math.max(0, (1040 * scale - w) / 2));
+  const feet = portrait ? Math.min(y + h - 90 * scale, height / 2 + 168.16 * scale) : y + h * .68;
+  const startX = cx - bias - spawn.x * zoom;
+  const startY = feet - spawnY * zoom;
+  const overview = Math.min(.79, w / (1020 * zoom));
+  const wideX = cx - spawn.x * zoom * overview;
+  const wideY = y + h / 2 + 120 * scale * overview - spawnY * zoom * overview;
+  const origin = {};
+  const focus = {};
+  const dead = Math.max(0, w / 2 - 200 * scale - bias);
+  function targetX(px) {
+    const d = (px - spawn.x) * zoom;
+    // Release the initial bias gradually, centering the hero near either edge.
+    const offset = bias * Math.max(0, 1 - Math.abs(d) / (310 * scale));
+    return cx - spawn.x * zoom - offset - Math.sign(d) * Math.max(0, Math.abs(d) - dead);
+  }
+  function targetY(py) {
+    const d = (reference.worldY(py) - spawnY) * zoom;
+    return startY - Math.max(d - (y + h - feet - 42 * scale), Math.min(0, d + feet - y - 130 * scale));
+  }
+  // Union of the overview and both extremes of travel, in gameplay pixels.
+  const left = Math.max(targetX(limit.x), wideX / overview, startX);
+  const top = Math.max(targetY(limit.y), wideY / overview, startY);
+  const right = Math.max(width - targetX(limit.x + limit.w), (width - wideX) / overview, width - startX);
+  const bottom = Math.max(height - targetY(limit.y + limit.h), (height - wideY) / overview, height - startY);
+  const view = {
+    area, origin, focus, zoom, base: reference.base, worldY: reference.worldY, walkBand: reference.walkBand,
+    reference, scale, travel: left + right - width, travelY: top + bottom - height,
+    cache: { x: left, y: top },
+    arrive(t) {
+      this.scale = scale * (overview + (1 - overview) * t);
+      this.zoom = reference.zoom * this.scale;
+      place(wideX + (startX - wideX) * t, wideY + (startY - wideY) * t);
+    },
+    follow(px, py = spawn.y, ms = Infinity) {
+      const ease = 1 - Math.exp(-ms / 85);
+      return place(approach(origin.x, targetX(px), ease), approach(origin.y, targetY(py), ease));
+    },
+    project: p => ({ x: origin.x + p.x * view.zoom, y: origin.y + reference.worldY(p.y) * view.zoom }),
+    bounds: b => ({ x: origin.x + b.x * view.zoom, y: origin.y + b.y * view.zoom,
+      width: b.width * view.zoom, height: b.height * view.zoom }),
+    invert: p => reference.invert({
+      x: reference.origin.x + (p.x - origin.x) / view.scale,
+      y: reference.origin.y + (p.y - origin.y) / view.scale
+    }),
+    fromClient(event, rect) {
+      return this.invert({ x: (event.clientX - rect.left) * width / rect.width,
+        y: (event.clientY - rect.top) * height / rect.height });
+    }
+  };
+  function place(left, top) {
+    const changed = origin.x !== left || origin.y !== top;
+    origin.x = left;
+    origin.y = top;
+    focus.x = (Math.round(width / 2) - left) / view.zoom;
+    focus.y = (Math.round(height / 2) - top) / view.zoom;
+    return changed;
+  }
+  place(startX, startY);
+  return view;
 }

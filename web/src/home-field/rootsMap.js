@@ -24,6 +24,26 @@ export function rootsMap(field) {
       if (prop.id === 'amber-east' || prop.id === 'mushroom_cluster_violet_1') prop.x += grid.w;
     }
   } else {
+    // G3-B uses integral collision geometry. Preserve subpixel art alignment
+    // separately so the map still passes the same schema as the source.
+    bounds.x -= 166;
+    bounds.w += 332;
+    wall('leftMushrooms').w = bounds.x - 32;
+    for (const gate of layer.objects.filter(o => o.hotspotId)) {
+      const offset = (gate.x - map.spawn.x) * .26;
+      const shift = Math.round(offset);
+      gate.artX = gate.x + offset;
+      gate.scale = .86 * 1.17;
+      gate.x += shift;
+      wall(gate.id).x += shift;
+      const target = map.hotspots.find(t => t.id === gate.id);
+      target.rect.x += shift;
+      target.approach.x += shift;
+    }
+    // The painted rim replaces these props. Their old invisible solids
+    // would otherwise block the newly exposed lanes.
+    map.collision = map.collision.filter(c => !['bush_dark_bottom_left', 'bush_dark_bottom_right',
+      'mushroom_cluster_amber_1', 'mushroom_cluster_violet_1'].includes(c.id));
     // The short camera uses fallen_branch.y as its last projection bend.
     // Move the whole foreground to the bottom rim, including its solids.
     const bottom = wall('bottomEdge').y;

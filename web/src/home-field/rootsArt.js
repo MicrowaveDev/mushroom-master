@@ -82,7 +82,21 @@ function threshold(brush, { x, y, end, arena }) {
 
 function grove(ctx, brush, scene, variant) {
   const { cap, root, spray, fern, rand, glow } = brush;
-  const { left, top, bottom, right, bank, minX, maxX, minY, maxY } = scene;
+  const { left, top, bottom, right, bank } = scene;
+  const { minX, maxX, minY, maxY } = scene.reference || scene;
+  // Continue beyond the original overscan without advancing the desktop seed.
+  if (scene.reference) {
+    const far = brushes(ctx);
+    for (let y = minY - 180; y > scene.minY - 240; y -= 146) {
+      for (let x = minX; x < maxX; x += 172) {
+        far.spray(x, y + far.rand() * 65, 175 + far.rand() * 60);
+        if (far.rand() < .4) far.cap(x, y, 65 + far.rand() * 80, -.13, false);
+      }
+    }
+    for (let y = maxY + 120; y < scene.maxY + 170; y += 137) {
+      for (let x = minX; x < maxX; x += 170) far.spray(x, y + far.rand() * 74, 224);
+    }
+  }
   // Depth behind the caps on tall displays. Use an independent brush
   // so a different crop cannot shift the foreground planting.
   const back = brushes(ctx);
@@ -93,7 +107,7 @@ function grove(ctx, brush, scene, variant) {
     }
   }
   ctx.fillStyle = brush.fade(0, top - 540, 0, top - 74, '#071625c9', '#0b304900');
-  ctx.fillRect(minX, minY, maxX - minX, top - 74 - minY);
+  ctx.fillRect(minX, scene.minY, maxX - minX, top - 74 - scene.minY);
   // Distant colonies seen through breaks in the nearer foliage.
   glow(left + 538, top - 285, 710, 540, '#38768a9c');
   for (let x = left - 430; x < right + 480; x += 125 + rand() * 165) {
@@ -185,7 +199,7 @@ function compose(ctx, scene, variant) {
   ctx.fill('evenodd');
   grass(ctx, brush, scene);
   grove(ctx, brush, scene, variant);
-  const shade = brush.fade(0, minY, 0, maxY, '#07152b85', '#061b2b00', '#061b2b00', '#061b2b00', '#030f20ab');
+  const shade = brush.fade(0, scene.reference?.minY ?? minY, 0, scene.reference?.maxY ?? maxY, '#07152b85', '#061b2b00', '#061b2b00', '#061b2b00', '#030f20ab');
   ctx.fillStyle = shade;
   ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
   for (const gate of scene.gates) threshold(brush, gate);
@@ -202,11 +216,16 @@ export function paintRoots(ctx, view, map, width, height, variant = 'B') {
     arena: id === 'arena', x: approach.x, end: row(approach.y),
     y: row(id === 'journey' ? map.camera.gates?.far ?? view.base : view.base)
   }));
+  const ref = view.reference;
+  const reference = ref && {
+    minX: (-216 - ref.origin.x) / ref.zoom, maxX: (1656 - ref.origin.x) / ref.zoom,
+    minY: (-135 - ref.origin.y) / ref.zoom, maxY: (1035 - ref.origin.y) / ref.zoom
+  };
   ctx.save();
   ctx.translate(origin.x, origin.y);
   ctx.scale(zoom, zoom);
   compose(ctx, {
-    left: x, right: x + w, top: row(y), bottom: row(y + h),
+    reference, left: x, right: x + w, top: row(y), bottom: row(y + h),
     bank: row(map.camera.followFrom != null ? 1120 : 760),
     hero: { x: map.spawn.x, y: row(map.spawn.y) }, gates,
     minX: -origin.x / zoom, maxX: (width - origin.x) / zoom,
