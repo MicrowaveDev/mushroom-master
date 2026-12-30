@@ -352,10 +352,13 @@ class Meadow extends Phaser.Scene {
       const feet = view.project(map.spawn);
       const room = area.y + area.height - feet.y;
       const side = room < 78 && area.width >= 400;
+      // G4-C frames the hero left of centre. Keep the full movement
+      // instruction within the safe area after the mushroom hint is dismissed.
+      const cueX = view.reference && !side ? area.x + area.width / 2 : feet.x;
       publishGates({
-        x: side ? feet.x + 60 : feet.x,
+        x: side ? feet.x + 60 : cueX,
         y: feet.y + (side ? 0 : Math.min(40, room - 54)),
-        labelX: feet.x - (side ? 118 : 0),
+        labelX: cueX - (side ? 118 : 0),
         labelY: feet.y + (side ? -16 : Math.min(58, room - 38)),
         side
       });

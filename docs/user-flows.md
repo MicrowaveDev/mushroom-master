@@ -1237,3 +1237,13 @@ The mushroom never changes the balance. Repeat with reduced motion, keyboard,
 forced fallback, RU/EN and rotation. On still Home the mushroom opens directly.
 For this opt-in scene replace the G5 fork and G6 ring expectations during the first hint
 as described in the [transition table](meadow-release-plan.md#r0-transition).
+
+### G4-C follow camera · [Req 15-Y1]
+
+On a fresh interactive short clearing watch both gates come into view. After the move,
+the phone shows the Arena edge. Walk left to reveal Journey, open its preview and
+dismiss it. Approach Arena and go back from the road without confirming. Approach
+the mushroom explicitly. Walk to the eastern bank and back. Check the same actions
+by mouse at 1440×900. Repeat the visit without the overview. A reduced-motion visit
+starts in play. With construction enabled, place a lantern and house, close the
+editor, walk, reload and verify that both placements persist.

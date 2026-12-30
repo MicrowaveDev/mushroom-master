@@ -86,7 +86,10 @@ for (const still of [false, true]) {
     for (const [width, height] of [[320,568],[348,620],[375,667],[390,844],[1280,800],[1440,900]]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      for (const control of [button, id('field-action'), id('gate-journey'), still ? id('field-retry') : id('gate-arena')]) {
+      const controls = [button, id('field-action'), still ? id('field-retry') : id('gate-arena')];
+      if (still || width >= 1280) controls.push(id('gate-journey'));
+      else await expect(id('gate-journey')).toHaveCount(0);
+      for (const control of controls) {
         await expect(control).toBeInViewport({ ratio: .95 });
         await control.click({ trial: true, timeout: 3000 });
       }
@@ -153,9 +156,19 @@ test('[Req 15-Y/B2] pond taps stop on dry land after rotation and return safely'
   await expect(stage).toHaveAttribute('aria-busy','false');
   for (const [width, height] of [[390,844],[1440,900]]) {
     await page.setViewportSize({ width, height });
-    await page.waitForFunction(w => document.querySelector('[data-testid=home-field-stage]').fieldGame.scale.width === w, width);
-    for (const [x, target] of [[1440,1284],[896,896]]) {
-      const touch = await stage.evaluate((el, x) => el.fieldGame.scene.scenes[0].view.project({ x, y:760 }), x);
+    // Phaser updates its size before Vue has moved the dock and the camera
+    // has reprojected the field. Take the next tap from the rendered view.
+    await expect.poll(() => stage.evaluate(el => {
+      const scene = el.fieldGame.scene.scenes[0];
+      const { x, y } = scene.view.project(scene.walk.foot);
+      return [scene.scale.width, Math.round(x), Math.round(y)];
+    })).toEqual(width === 390 ? [390, 98, 590] : [1440, 720, 528]);
+    const steps = width === 390 ? [1170, 1330, 1430, 1570, 1280, 1140, 990, 896] : [1570, 896];
+    for (const x of steps) {
+      const target = x === 1570 ? 1450 : x;
+      const touch = await stage.evaluate((el, x) => el.fieldGame.scene.scenes[0].view.project({ x, y: 760 }), x);
+      expect(touch.x).toBeGreaterThan(0);
+      expect(touch.x).toBeLessThan(width);
       await page.touchscreen.tap(touch.x,touch.y);
       await expect.poll(() => stage.evaluate(el => el.fieldGame.scene.scenes[0].walk.foot.x)).toBeCloseTo(target,-1);
       await expect(id('arena-road')).toBeHidden();

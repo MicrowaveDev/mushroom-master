@@ -181,7 +181,9 @@ export const HomeField = {
           if (signal.aborted) return;
           this.houseCue = houseCue;
           this.targets = targets;
-          this.cue = cue;
+          // Moving-camera frames only publish hit targets. Keep the last
+          // spawn hint until the player actually walks or the layout changes.
+          if (cue || !this.roots) this.cue = cue;
           this.placeMushroom();
         }, () => this.heroId, assets, fail, bounds => { this.bounds = bounds; });
       } catch (error) {

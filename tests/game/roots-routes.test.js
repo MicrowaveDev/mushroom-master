@@ -52,14 +52,20 @@ for (const [name, source] of [
   const original = structuredClone(source);
   const map = rootsMap(source);
   const expanded = !!source.camera.followFrom;
-  const shore = expanded ? { x: 2524, y: 1120 } : { x: 1284, y: 760 };
-  const right = expanded ? 2552 : 1312;
+  const shore = expanded ? { x: 2524, y: 1120 } : { x: 1450, y: 760 };
+  const right = expanded ? 2552 : 1478;
   const bottom = expanded ? 1912 : 928;
 
   test(`[Req 15-B/B2/B3/Q3] G2 ${name} preserves the original and projects the dry margins`, () => {
     assert.deepEqual(source, original);
     assert.equal(map.roots, true);
-    assert.deepEqual(map.hotspots, source.hotspots);
+    for (const gate of source.hotspots) {
+      const shift = expanded ? 0 : gate.id === 'arena' ? 74 : -74;
+      assert.deepEqual(map.hotspots.find(h => h.id === gate.id), {
+        ...gate, approach: { ...gate.approach, x: gate.approach.x + shift },
+        rect: { ...gate.rect, x: gate.rect.x + shift }
+      });
+    }
     assert.deepEqual(validateAll(assets, map).errors, []);
     assert.deepEqual(validateTileConnectors(assets, map).errors, []);
     assert.equal(map.walkBounds.x + map.walkBounds.w, right);
@@ -124,6 +130,7 @@ for (const [name, source] of [
         reach(spawn);
         assert.deepEqual(events, []);
         reach(approach);
+        assert.deepEqual(events, [], 'ground tap near the threshold');
         walk.targetGate({ gate: id, requestId: walk.nextId, pressed: true });
         settle();
         reach(spawn);
@@ -132,10 +139,38 @@ for (const [name, source] of [
         reach({ x: approach.x, y: spawn.y });
         walk.steer(0, -1);
         settle();
-        assert.deepEqual(events, [id, id, id, id, 'collision']);
+        assert.deepEqual(events, [id, id, id, 'collision']);
         events.length = 0;
         reach(spawn);
       }
     }
   });
 }
+
+test('[Req 15-Y/B2] every zoom frame inverts client taps through all projection bands', () => {
+  const map = rootsMap(field);
+  for (const [width, height, x, y, w, h] of [[390,844,14,60,362,643], [1440,900,32,78,1376,662]]) {
+    const view = fieldCamera(width, height, { x, y, width: w, height: h }, map);
+    const rect = { left: 10, top: 17, width: width / 2, height: height / 2 };
+    let zoom = 0;
+    for (let i = 0; i <= 20; i++) {
+      view.arrive(i / 20);
+      assert.ok(view.zoom > zoom);
+      zoom = view.zoom;
+      for (const [row, projected] of [[350,350], [600,560.674286], [760,678.16], [850,803.136121], [1000,995.884713]]) {
+        assert.ok(Math.abs(view.worldY(row) - projected) < .000001);
+        const point = view.project({ x: mushroom.x, y: row });
+        const hit = view.fromClient({ clientX: rect.left + point.x / 2, clientY: rect.top + point.y / 2 }, rect);
+        assert.ok(Math.hypot(hit.x - mushroom.x, hit.y - row) < 1e-7);
+      }
+    }
+    const start = { ...view.origin };
+    view.follow(538, 536, 16);
+    const step = view.origin.x;
+    view.follow(538, 536);
+    if (width === 390) assert.ok(start.x < step && step < view.origin.x);
+    else assert.equal(step, start.x);
+    view.follow(spawn.x, spawn.y);
+    assert.deepEqual(view.origin, start);
+  }
+});

@@ -86,6 +86,16 @@ function grove(ctx, brush, scene, variant) {
   const { minX, maxX, minY, maxY } = scene.reference || scene;
   // Continue beyond the original overscan without advancing the desktop seed.
   if (scene.reference) {
+    // Fill panoramic and rotated views behind the reference trees. Keep
+    // this brush independent so resizing never reseeds the primary grove.
+    const sides = brushes(ctx);
+    for (const [edge, reach, sign] of [[minX, minX - scene.minX, -1], [maxX, scene.maxX - maxX, 1]]) {
+      for (let d = 96; d < reach + 190; d += 172) {
+        for (let y = top + Math.floor((scene.minY - top) / 140) * 140; y < scene.maxY + 180; y += 140) {
+          sides.spray(edge + sign * (d + sides.rand() * 48), y + sides.rand() * 70, 180 + sides.rand() * 70);
+        }
+      }
+    }
     const far = brushes(ctx);
     for (let y = minY - 180; y > scene.minY - 240; y -= 146) {
       for (let x = minX; x < maxX; x += 172) {
@@ -107,7 +117,7 @@ function grove(ctx, brush, scene, variant) {
     }
   }
   ctx.fillStyle = brush.fade(0, top - 540, 0, top - 74, '#071625c9', '#0b304900');
-  ctx.fillRect(minX, scene.minY, maxX - minX, top - 74 - scene.minY);
+  ctx.fillRect(scene.minX, scene.minY, scene.maxX - scene.minX, top - 74 - scene.minY);
   // Distant colonies seen through breaks in the nearer foliage.
   glow(left + 538, top - 285, 710, 540, '#38768a9c');
   for (let x = left - 430; x < right + 480; x += 125 + rand() * 165) {

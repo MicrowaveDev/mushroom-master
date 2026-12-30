@@ -19,7 +19,7 @@ Last verified against source materials: 2026-04-13.
 - **1-D.** The setting must feel **organic, symbiotic, and slightly entropic**, not industrial, medieval-generic, or sci-fi-clean.
 - **1-E.** Worldbuilding should consistently reinforce the core cycle of **growth, decay, transformation, and reuse**.
 
-- **1-F.** For the opt-in [Roots clearing](meadow-art-direction.md), frame a quiet sunlit center with cool forest depth, giant fungi and foreground roots. Worn grass fades at each threshold. Keep the southern boundary closed and the right bank readable. Check both the empty first visit and the furnished plot.
+- **1-F.** For the opt-in [Roots clearing](meadow-art-direction.md), frame a quiet sunlit center with cool forest depth, giant fungi and foreground roots. Worn grass fades at each threshold. Keep the southern boundary closed and the right bank readable. Check both the empty first visit and the furnished plot. For §15-Y1 use G4-C after the overview. At 390×844 and 1440×900 Thalla is about 62 CSS px tall and the full Arena arch about 268 px. The right edge can crop the arch. Its label must remain readable. Preserve the relative world scale on smaller screens.
 
 ---
 
