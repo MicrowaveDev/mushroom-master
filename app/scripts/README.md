@@ -166,7 +166,7 @@ the house to open Journal or use Decorate to edit. Close the tab to exit.
 preferences, both entrances, Journal, the editor, the walk back and solo
 start/resume. Prior starts do not lock the entrance.
 Each run prints a fresh directory under
-`.agent/tasks/field-2/raw/`. It contains `start.png`, screenshot diagnostics
+`.agent/cache/runs/<id>/raw/forest-edge/`. It contains `start.png`, screenshot diagnostics
 and `manifest.json` with the Git revision, placements, Phaser frame geometry
 and hashes of all 12 local PNG responses. Checks also save viewport captures,
 `yard.png`, `editor.png`, `return.png` and `daily-limit.png`. Missing or
@@ -318,4 +318,6 @@ The legacy `telegram` style remains an alias for the core `sky` style.
 
 Use Python 3.9+ on POSIX. See [retention](../../docs/evidence-retention-plan.md)
 for npm run evidence:status, npm run evidence:verify, npm run evidence:pin,
-npm run evidence:close, npm run evidence:replace and npm run evidence:cleanup.
+npm run evidence:close, npm run evidence:replace, npm run evidence:resolve
+and npm run evidence:cleanup. Keep the configured reporters. Only resolve
+unneeded failures after investigation. Pin comparisons before expiry.

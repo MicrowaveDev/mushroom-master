@@ -404,6 +404,12 @@ Set EVIDENCE_TASK, EVIDENCE_AC and EVIDENCE_COMMAND for reviewed runs.
 Use a new run for each attempt, pin baselines and unresolved issues,
 and commit compact manifests with independent decisions. Never overwrite
 sealed raw or treat history or an expiry receipt as current verification.
+Use the configured reporters. Do not pass a reporter override. Inspect the
+printed cache run and pin comparisons before seven days. Only after confirming
+a failure or abandoned attempt is no longer needed, use
+`npm run evidence:resolve -- RUN`. Never resolve live or unresolved work.
+Investigate warnings about skipped records or cache size. Never sweep old
+workspaces, test-results or tmp builds by name.
 
 For non-trivial, multi-stage, or resume-likely work, keep durable proof inside the repository under:
 

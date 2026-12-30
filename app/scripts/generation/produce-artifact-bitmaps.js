@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { evidence } from '../lib/evidence-run.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { runChildProcessSync } from '@microwavedev/backpack-game-core/tooling/runners';
@@ -61,6 +62,7 @@ for (const id of ids) {
   if (!fs.existsSync(sourceFor(id))) throw new Error(`Missing raw source: ${sourceFor(id)}`);
 }
 
+evidence('prepare');
 // Never follow a redirected workspace into public assets. Each run keeps its own version.
 for (const dir of [path.dirname(path.dirname(outDir)), path.dirname(outDir), outDir]) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir);

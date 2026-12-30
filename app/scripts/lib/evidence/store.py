@@ -3,8 +3,10 @@ import contextlib
 import fcntl
 import hashlib
 import json
+import math
 import os
 import stat
+import sys
 import subprocess
 import re
 import time
@@ -16,6 +18,9 @@ CACHE = Path('.agent/cache')
 RUNS = CACHE/'runs'
 LOG = CACHE/'expiry'
 DAY = 86400
+FAILURES = {'failed', 'timedout', 'interrupted', 'unconfirmed'}
+RECORD_ERRORS = (ValueError, KeyError, OSError, TypeError, AttributeError, RuntimeError, OverflowError)
+LIMIT = 2_000_000_000
 ELIGIBLE = {'expired reviewed capture', 'superseded draft', 'expired run'}
 
 
@@ -87,8 +92,14 @@ def tracked():
 def receipts():
     if not safe(LOG).exists():
         return set()
-    return {(r['path'], r['sha256']) for batch in LOG.glob('*.json')
-            for r in read(batch)['files']}
+    result = set()
+    for batch in LOG.glob('*.json'):
+        record = read(batch)
+        check(record['id'] == batch.stem and record['files'], batch)
+        for row in record['files']:
+            check(re.fullmatch('[a-f0-9]{64}', row['sha256']), batch)
+            result.add((row['path'], row['sha256']))
+    return result
 
 
 def verify_files(rows):
@@ -105,7 +116,47 @@ def verify_files(rows):
 
 
 def pins():
-    return set(read(CACHE/'pins.json', []))
+    values = read(safe(CACHE/'pins.json'), [])
+    check(isinstance(values, list) and all(isinstance(v, str) for v in values), 'invalid pins')
+    return set(values)
+
+
+def warn(message):
+    print(f'evidence warning: {message}', file=sys.stderr)
+
+
+def cache_size():
+    size = 0
+    for root, _, names in os.walk(CACHE, onerror=warn):
+        for name in names:
+            try:
+                entry = (Path(root)/name).lstat()
+                if stat.S_ISREG(entry.st_mode):
+                    size += entry.st_size
+            except OSError as error:
+                warn(error)
+    if size > LIMIT:
+        warn(f'managed cache exceeds 2 GB ({size} bytes), inspect npm run evidence:status')
+    return size
+
+
+def retained(at, days):
+    check(type(at) in (float, int) and math.isfinite(at) and at > 0, 'invalid retention timestamp')
+    return at + days*DAY > time.time()
+
+
+def inactive(pid, group=False):
+    check(type(pid) is int and pid > 1, 'missing owner')
+    try:
+        os.kill(-pid if group else pid, 0)
+    except ProcessLookupError:
+        return True
+    return False
+
+
+def bundle(m):
+    check(re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]*', m['task']), 'task')
+    return safe(Path('.agent/tasks')/m['task']/'manifest.json')
 
 
 def authorize(m, seal, replacement):
@@ -113,10 +164,14 @@ def authorize(m, seal, replacement):
     if replacement:
         check(re.fullmatch('[a-f0-9]{32}', replacement), 'replacement')
         newer = read(RUNS/replacement/'manifest.json')
-        check(newer and newer['task'] == m['task'] and newer['ac'] == m['ac']
+        check(newer and newer['run'] == replacement and newer['task'] == m['task'] and newer['ac'] == m['ac']
               and newer['started'] > m['started'] and newer['result'] == 'passed'
+              and all(safe(name).is_relative_to(RUNS/replacement/'raw') for name in newer['files'])
               and set(verify_files(newer['files']).values()) == {'verified'}, 'invalid replacement')
-        check(not safe(Path('.agent/tasks')/m['task']/'manifest.json').exists(), 'review bundle exists')
+        current = bundle(m)
+        if current.exists():
+            check(snapshot(current)['sha256'] == snapshot(RUNS/replacement/'manifest.json')['sha256'],
+                  'review bundle differs from replacement')
     else:
         task = safe(Path('.agent/tasks')/m['task'])
         v = read(task/'verdict.json')
@@ -142,42 +197,62 @@ def inventory(legacy):
         return
     expired = receipts()
     for run in sorted(RUNS.iterdir()):
-        manifest = safe(run/'manifest.json')
-        m = read(manifest)
-        state = read(run/'closed.json', {})
-        if not m or not state or run.name in protected or m.get('task') in protected:
-            yield 'active, unknown or pinned', [{'path': str(run)}]
-            continue
-        reason = state.get('reason')
-        if (reason not in ('expired run', 'superseded draft') or
-                m.get('run') != run.name or m.get('result') != 'passed' or
-                m.get('purpose') != 'temporary' or state.get('seal') != snapshot(manifest)['sha256'] or
-                state['at'] + (7 if reason == 'expired run' else 2)*DAY > time.time()):
-            yield 'protected or within retention', [{'path': str(run)}]
-            continue
-        check(re.fullmatch('[a-f0-9]{32}', run.name), run)
-        if all((name, sha) in expired and not os.path.lexists(name) for name, sha in m['files'].items()):
-            continue
-        if state.get('suite'):
-            check(m['task'] == 'playwright' and reason == 'expired run', run)
-        else:
-            check(bool(state.get('replacement')) == (reason == 'superseded draft'), run)
-            try:
-                authorize(m, state['seal'], state.get('replacement'))
-            except (ValueError, KeyError, OSError, TypeError, subprocess.CalledProcessError):
-                yield 'review or replacement unavailable', [{'path': str(run)}]
-                continue
-        items = []
-        for name, sha in m['files'].items():
-            path = safe(name)
-            check(path.is_relative_to(run/'raw') and path.suffix in ('.png', '.json', '.jpg', '.webm'), path)
-            if not path.exists() and (name, sha) in expired:
-                continue
-            f = snapshot(path)
-            check(name not in index and sha == f['sha256'], name)
-            items.append(f)
+        try:
+            reason, items = inspect_run(run, protected, index, expired)
+        except RECORD_ERRORS as error:
+            warn(f'keeping {run}: {error}')
+            reason, items = 'damaged or unsafe run', [{'path': str(run)}]
         if items:
             yield reason, items
+
+
+def inspect_run(run, protected, index, expired):
+    kept = [{'path': str(run)}]
+    manifest = safe(run/'manifest.json')
+    m = read(manifest)
+    state = read(run/'closed.json')
+    if m is None:
+        check(state is None and read(run/'active.json')['run'] == run.name, 'missing manifest or active record')
+        return 'active', kept
+    check(re.fullmatch('[a-f0-9]{32}', run.name) and m['run'] == run.name and
+          isinstance(m['files'], dict) and m['purpose'] == 'temporary', manifest)
+    if state is None or run.name in protected or m['task'] in protected:
+        return 'open or pinned', kept
+    reason = state['reason']
+    check(reason in ('expired run', 'superseded draft'), manifest)
+    if retained(state['at'], 7 if reason == 'expired run' else 2):
+        return 'within retention', kept
+    if all((name, sha) in expired and not os.path.lexists(name) for name, sha in m['files'].items()):
+        return None, []
+    check(state['seal'] == snapshot(manifest)['sha256'], manifest)
+    if state.get('resolved'):
+        check(reason == 'expired run' and m['result'] in FAILURES and not bundle(m).exists(), run)
+    elif state.get('suite'):
+        check(m['result'] == 'passed' and reason == 'expired run' and
+              (m['task'] == 'playwright' or m.get('scratch') == m['task']) and not bundle(m).exists(), run)
+    else:
+        check(m['result'] == 'passed' and bool(state.get('replacement')) == (reason == 'superseded draft'), run)
+        try:
+            authorize(m, state['seal'], state.get('replacement'))
+        except (ValueError, KeyError, OSError, TypeError, subprocess.CalledProcessError) as error:
+            warn(f'keeping {run}: {error}')
+            return 'review or replacement unavailable', kept
+    items = []
+    for name, sha in m['files'].items():
+        path = safe(name)
+        check(path.is_relative_to(run/'raw') and raw_file(path), path)
+        if not path.exists() and (name, sha) in expired:
+            continue
+        f = snapshot(path)
+        check(name not in index and sha == f['sha256'], name)
+        items.append(f)
+    return reason, items
+
+
+def raw_file(path):
+    return path.suffix in ('.png', '.json', '.jpg', '.webm') or (
+        path.parts[:3] == RUNS.parts and len(path.parts) > 6 and path.parts[5] in ('results', 'forest-edge') and
+        path.suffix in ('.sqlite', '.sqlite-shm', '.sqlite-wal', '.sqlite-journal', '.zip', '.md', '.txt', '.log', '.jpeg'))
 
 
 def preview(legacy):
@@ -185,7 +260,8 @@ def preview(legacy):
     for reason, group in inventory(legacy):
         for f in group:
             (files if reason in ELIGIBLE else kept).append(dict(f, reason=reason))
-    return dict(files=files, kept=kept, legacy=legacy, root=os.getcwd(), revision=git('rev-parse','HEAD').decode().strip())
+    from . import builds
+    return dict(files=files, kept=kept, builds=[] if legacy else list(builds.preview()), legacy=legacy, root=os.getcwd(), revision=git('rev-parse','HEAD').decode().strip())
 
 
 @contextlib.contextmanager
@@ -237,7 +313,7 @@ def recover(staging):
                 parts = path.parts
                 check((parts[:2] == ('.agent','tasks') and parts[2] in TASKS and parts[3] == 'raw')
                       or (parts[:3] == RUNS.parts and parts[4] == 'raw'), path)
-                check(path.suffix in ('.png','.json','.jpg','.webm'), path)
+                check(raw_file(path), path)
                 if not committed:
                     with parent_fd(path) as src:
                         try:
@@ -257,6 +333,9 @@ def recover(staging):
 
 def apply(plan):
     check(not list(CACHE.glob('pending-*')), 'pending transaction, use --recover')
+    from . import builds
+    for build in plan['builds']:
+        builds.remove(build)
     if not plan['files']:
         return
     safe(LOG).mkdir(exist_ok=True)
@@ -281,6 +360,11 @@ def apply(plan):
 
 
 def automatic():
-    plan = preview(False)
-    if plan['files']:
+    cache_size()
+    try:
+        plan = preview(False)
+    except RECORD_ERRORS as error:
+        warn(f'automatic cleanup skipped: {error}')
+        return
+    if plan['files'] or plan['builds']:
         apply(plan)

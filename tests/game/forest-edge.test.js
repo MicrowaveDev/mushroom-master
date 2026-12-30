@@ -20,7 +20,7 @@ test('Forest Edge keeps browser selection but drops database, credentials and la
   for (const key of ['TELEGRAM_BOT_TOKEN', 'HOME_FIELD_CANDIDATE_ROOT', 'HOME_FIELD_CANDIDATE_IDS', 'PLAYWRIGHT_SPEC', 'SQLITE_STORAGE']) {
     assert.equal(env[key], undefined);
   }
-  const output = path.join(repoRoot, '.agent/tasks/field-2/raw/run-123abc');
+  const output = path.join(repoRoot, '.agent/cache/runs', 'a'.repeat(32), 'raw/forest-edge');
   const valid = { ...env, FOREST_EDGE_OUTPUT: output, SQLITE_STORAGE: path.join(output, 'field.sqlite') };
   assert.deepEqual(forestEdgeEnv(valid), { mode: 'interactive', output, baseURL: 'http://127.0.0.1:23914' });
   assert.equal(previewConfig([scope, '--check'], {}).env.FOREST_EDGE_MODE, 'check');

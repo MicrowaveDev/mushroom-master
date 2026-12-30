@@ -95,7 +95,7 @@ Validation run:
 npm run game:artifacts:sheet
 npm run game:artifacts:validate -- --all
 npm run game:artifacts:next
-npx playwright test tests/game/artifact-bitmap-screenshots.spec.js --config=tests/game/playwright.config.js --reporter=line
+npx playwright test tests/game/artifact-bitmap-screenshots.spec.js --config=tests/game/playwright.config.js
 ```
 
 Observed result:

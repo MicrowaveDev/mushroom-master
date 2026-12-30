@@ -152,10 +152,10 @@ Use this deterministic thumbnail review sheet for mobile-size readability checks
 npm run game:artifacts:thumbnail-review
 ```
 
-Until the image set is explicitly approved for production, the script writes local evidence to:
+Use the printed path and pin any comparison run before seven days, or choose an explicit `--out=PATH`. The default path is
 
 ```text
-.agent/tasks/artifact-image-system/phase-1/raw/thumbnail-review.png
+.agent/cache/runs/<id>/raw/thumbnail-review.png
 ```
 
 Check the sheet against the [required sizes](#visual-acceptance). The sheet checks rendered widths of 32, 38, 48 and 64 CSS pixels before capture. Inspect transparent, prep/grid and grayscale views. It also shows role, shine, footprint, and warning markers derived from the shared visual classification metadata.

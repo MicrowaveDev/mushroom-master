@@ -20,8 +20,13 @@ scripts in a reviewed checkout. Use a disposable worktree at the recorded
 revision with its pinned core and isolated database. Old output overrides are
 labels or enable flags only. Read the run ID printed by Playwright and find
 the original filenames under the test ID, retry and repetition in
-`.agent/cache/runs/<id>/raw/`. Forest Edge keeps its own exclusive run
-directory with the database and paired manifest. It is outside automatic expiry.
+`.agent/cache/runs/<id>/raw/`. Keep the configured reporters. Playwright results go under `raw/results`.
+Forest Edge keeps the database, captures, results and paired manifest under
+`raw/forest-edge`. Home Field staging and default artifact thumbnail sheets use
+their own runs. Successful temporary runs close for seven-day retention.
+Use explicit thumbnail `--out=PATH` outside cache for durable output. Sources,
+processed artifact candidates, comparison sheets, review manifests and older
+workspace and test-results folders stay outside automatic expiry.
 
 1. Freeze `.agent/tasks/<task>/spec.md` before work. For a review capture set
    `EVIDENCE_TASK`, `EVIDENCE_AC` (one criterion or named matrix per run) and
@@ -53,11 +58,18 @@ directory with the database and paired manifest. It is outside automatic expiry.
    never grants approval. After fixes use a new run and independent decision.
 4. `npm run evidence:replace -- OLD NEW` starts the 48-hour clock for a
    superseded passing draft with a newer complete run of the same task and AC.
-   Reviewed proof expires seven days after closure. Ordinary passing
+   A new task manifest must match the replacement byte for byte. A mismatch
+   protects the draft. Reviewed proof expires seven days after closure. Ordinary passing
    `playwright` regression runs close on suite completion. Failed, interrupted,
-   active and reporter-overridden runs remain protected. A 2 GB decimal
-   budget is advisory. Before and after suites and at close, only eligible
-   managed files expire. Unknown files are never swept to meet the budget.
+   active and reporter-overridden runs remain protected. Once investigated,
+   use `npm run evidence:resolve -- RUN` only for an unneeded failure or
+   abandoned run with a recorded, stopped owner. This starts seven days
+   without granting a PASS. Pins and task bundles block resolution. Old
+   open runs without owner information remain protected.
+   Status and cleanup warn above 2 GB decimal across the cache. Automatic
+   cleanup runs before heavy work and after capture. A damaged run is kept
+   with a warning. A broken shared journal or pin list suspends automatic
+   deletion. Fix the record before manual cleanup. Never delete to meet a budget.
 5. Inspect `npm run evidence:cleanup -- --dry-run` and its per-file JSON,
    then `npm run evidence:cleanup -- --apply`. A stale plan requires another
    preview. The local lock serializes writers. Stop external writers before
@@ -67,6 +79,14 @@ directory with the database and paired manifest. It is outside automatic expiry.
    and use `npm run evidence:cleanup -- --recover pending-<id>` to restore
    uncommitted moves or finish committed expiry. Never overwrite conflicts.
    Keep the cache metadata and expiry journal when moving the checkout.
+
+6. Playwright registers its exclusive `tmp/playwright-UUID` before Vite and
+   seals the file inventory after a successful build. Normal teardown removes
+   the build. After a crash cleanup can reclaim an unchanged sealed build
+   after seven days only when both the runner and web server group are gone.
+   Builds are listed separately in the preview and rechecked before removal.
+   Unsealed partial builds, unmarked directories, tracked files, links and
+   changed builds stay for inspection. Build removal has no raw expiry receipt.
 
 ## Verification boundaries
 

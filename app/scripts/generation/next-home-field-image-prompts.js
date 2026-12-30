@@ -600,7 +600,7 @@ function formatAssetPrompt({ asset, promptEntry, anchor, idx, total, fieldContex
     lines.push('  npm run game:home-field:validate -- --check-files --check-connectors --check-review');
     lines.push('  npm run game:home-field:sheet');
     lines.push('  npm run game:home-field:adjacency');
-    lines.push('  npx playwright test --config=tests/game/playwright.config.js tests/game/home-field-preview.spec.js --reporter=line');
+    lines.push('  npx playwright test --config=tests/game/playwright.config.js tests/game/home-field-preview.spec.js');
   }
   if (isThallaChibiLocalSourceCandidate(asset, { chibiCandidate })) {
     lines.push('Until those pass and the contact sheet, alpha/readability sheets, and candidate preview look at least as crisp and finished as the approved props, do not commit the image; request a new supplied complete 8x4 local source or an intentional future method change.');

@@ -158,7 +158,7 @@ Playable Home · Forest Edge paths (FIELD-3, local home-field-test)
   opening and closing the panels. The first movement dismisses the cue.
   Start on the Arena sign and resume through the arch. Prior starts never lock the entrance. Only one start request is sent.
   Run npm run game:home-field:preview -- --scope=forest-edge --check
-  Screenshots and manifest live in .agent/tasks/field-2/raw/run-*/
+  Screenshots and manifest live in .agent/cache/runs/<id>/raw/forest-edge/
 
 Playable Home · Forest Edge (BASE-8B, isolated home-field-test)
   [Req 15-B2/B3/B4/B6/G/H] Enter Home with Thalla and one mycelium. See both gates, the original

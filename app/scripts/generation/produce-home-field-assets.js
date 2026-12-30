@@ -19,6 +19,7 @@
  * raw source path.
  */
 
+import { scratch } from '../lib/evidence-run.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -222,7 +223,7 @@ function processStaticEntry(entry, opts) {
     return { id: entry.id, ok: false, reason: `raw missing: ${entry.sourcePath}` };
   }
 
-  const stagedPath = path.join(workspace, 'processed', `${entry.id}.staged.png`);
+  const stagedPath = path.join(opts.staging, `${entry.id}.staged.png`);
   ensureDir(path.dirname(stagedPath));
 
   if (opts.chromaKey) {
@@ -494,9 +495,10 @@ function main() {
   }
 
   console.log(`Producing ${targets.length} asset${targets.length === 1 ? '' : 's'}...`);
+  const run = scratch('home-field');
   const results = [];
   for (const target of targets) {
-    const r = processEntry(target, { chromaKey, candidate, candidateRoot, resize, seamlessTerrain, cropCenter, quietTerrain });
+    const r = processEntry(target, { staging: run.raw, chromaKey, candidate, candidateRoot, resize, seamlessTerrain, cropCenter, quietTerrain });
     if (r.ok) {
       console.log(`  ${target.id}: OK [${r.mode || 'static'}] -> ${r.output}${r.alpha ? ` (${r.alpha})` : ''}`);
     } else {
@@ -527,6 +529,7 @@ function main() {
       console.log('Next: `npm run game:home-field:validate -- --check-files` then `npm run game:home-field:sheet`.');
     }
   }
+  run.finish(!failed.length);
   process.exit(failed.length === 0 ? 0 : 1);
 }
 

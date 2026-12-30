@@ -1,3 +1,4 @@
+import { scratch, evidence } from '../lib/evidence-run.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer';
@@ -12,25 +13,17 @@ import {
   repoRoot
 } from '../lib/artifact-sheet-helpers.js';
 
-const defaultOutPath = path.join(
-  repoRoot,
-  '.agent',
-  'tasks',
-  'artifact-image-system',
-  'phase-1',
-  'raw',
-  'thumbnail-review.png'
-);
-
 const THUMBNAIL_SIZES = [32, 38, 48, 64];
 const SCREENSHOT_TILE_HEIGHT = 1400;
 const SECTION_CHUNK_SIZE = 8;
 function parseArgs(argv) {
   const blind = argv.includes('--blind');
   const outArg = argv.find((arg) => arg.startsWith('--out='));
+  if (outArg) evidence('prepare');
+  const run = outArg ? null : scratch('artifact-thumbnails');
   return {
-    blind,
-    outPath: outArg ? path.resolve(outArg.slice('--out='.length)) : blind ? defaultOutPath.replace('.png', '-blind.png') : defaultOutPath
+    run, blind,
+    outPath: outArg ? path.resolve(outArg.slice('--out='.length)) : path.join(run.raw, blind ? 'thumbnail-review-blind.png' : 'thumbnail-review.png')
   };
 }
 
@@ -275,7 +268,7 @@ function renderHtml(sections, { showHeader = true, blind } = {}) {
 }
 
 async function main() {
-  const { outPath, blind } = parseArgs(process.argv.slice(2));
+  const { outPath, blind, run } = parseArgs(process.argv.slice(2));
   const sections = buildArtifactSections();
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
@@ -306,6 +299,7 @@ async function main() {
   } finally {
     await browser.close();
   }
+  run?.finish(true);
 }
 
 main().catch((error) => {

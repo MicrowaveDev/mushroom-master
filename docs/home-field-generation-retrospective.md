@@ -362,7 +362,7 @@ Handled:
    ```bash
    npm run game:home-field:validate -- --check-files --check-connectors --check-review
    npm run game:home-field:sheet
-   npx playwright test --config=tests/game/playwright.config.js tests/game/home-field-preview.spec.js --reporter=line
+   npx playwright test --config=tests/game/playwright.config.js tests/game/home-field-preview.spec.js
    ```
 
 4. Open the current contact sheet:

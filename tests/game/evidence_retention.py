@@ -1,5 +1,8 @@
+from functools import cache
 import os
-import json
+import uuid
+import time
+import runpy
 from pathlib import Path
 import tempfile
 import subprocess
@@ -9,7 +12,7 @@ from unittest.mock import patch
 
 scripts = Path('app/scripts').resolve()
 sys.path.insert(0, str(scripts/'lib'))
-from evidence import store as s
+from evidence import builds, store as s
 
 
 class Retention(unittest.TestCase):
@@ -30,6 +33,7 @@ class Retention(unittest.TestCase):
     def cli(self, *args, fail=False, **env):
         result = subprocess.run([sys.executable,'-B',scripts/'operations/evidence.py', *args],
             env={**os.environ, 'EVIDENCE_TASK':'playwright', **env}, capture_output=True, text=True)
+        self.stderr = result.stderr
         self.assertEqual(result.returncode == 0, not fail, result.stderr)
         return result.stdout.strip()
 
@@ -77,17 +81,125 @@ class Retention(unittest.TestCase):
         self.cli('verify','../escape',fail=True)
         self.png.unlink()
         self.png.symlink_to(self.meta.absolute())
-        self.cli('cleanup','--dry-run',fail=True)
+        self.assertIn('damaged', self.cli('cleanup','--dry-run'))
         self.png.unlink()
         self.png.write_bytes(b'capture')
         self.png.parent.rename(self.run_dir/'moved')
         self.png.parent.symlink_to('moved')
-        self.cli('cleanup','--dry-run',fail=True)
+        self.assertIn('damaged', self.cli('cleanup','--dry-run'))
 
     def test_tracked(self):
         s.git('add',str(self.png))
-        self.cli('cleanup','--dry-run',fail=True)
+        self.assertIn('damaged', self.cli('cleanup','--dry-run'))
+        self.cli('cleanup','--apply')
         self.assertTrue(self.png.exists())
+
+    def test_bad_record_is_local(self):
+        self.png.unlink()
+        bad = s.RUNS/self.capture()
+        self.assertIn('warning', self.stderr)
+        (bad/'manifest.json').write_text('{')
+        good = s.RUNS/self.capture()
+        self.closed = good/'closed.json'
+        self.age()
+        self.cli('begin')
+        self.assertIn('warning', self.stderr)
+        self.assertFalse((good/'raw/a.png').exists())
+        self.assertTrue(self.meta.exists() and (bad/'raw/a.png').exists())
+
+    def test_invalid_clock_and_pins(self):
+        for value in (True, float('nan')):
+            s.write(self.closed, dict(s.read(self.closed), at=value))
+            self.assertIn('damaged', self.cli('cleanup', '--dry-run'))
+        s.write(self.closed, dict(s.read(self.closed), at=time.time()-8*s.DAY))
+        s.write(s.CACHE/'pins.json', self.run_id)
+        self.cli('begin')
+        self.assertIn('cleanup skipped', self.stderr)
+        self.assertTrue(self.png.exists())
+
+    def test_bad_journal_blocks_deletion_only(self):
+        self.cli('cleanup', '--dry-run')
+        s.LOG.mkdir()
+        (s.LOG/'damaged.json').write_text('{')
+        self.capture()
+        self.assertIn('cleanup skipped', self.stderr)
+        self.cli('cleanup', '--apply', fail=True)
+        self.cli('verify', self.run_id, fail=True)
+        self.assertTrue(self.png.exists())
+
+    def test_resolve(self):
+        failed = self.capture(status='failed')
+        unresolved = self.capture(status='interrupted')
+        self.cli('resolve', failed)
+        abandoned = self.cli('begin')
+        self.cli('resolve', abandoned, fail=True)
+        active = s.RUNS/abandoned/'active.json'
+        s.write(active, dict(s.read(active), owner=99999999))
+        (active.parent/'raw/a.png').write_bytes(b'old')
+        self.cli('resolve', abandoned)
+        self.cli('pin', abandoned)
+        with patch.object(time, 'time', return_value=time.time()+8*s.DAY):
+            s.automatic()
+        self.assertFalse((s.RUNS/failed/'raw/a.png').exists())
+        for key in (unresolved, abandoned):
+            self.assertTrue((s.RUNS/key/'raw/a.png').exists())
+
+    def test_runs_and_budget(self):
+        self.cli('pin', self.run_id)
+        with (s.CACHE/'large').open('wb') as sparse:
+            sparse.truncate(s.LIMIT+1)
+        self.cli('begin')
+        self.assertIn('2 GB', self.stderr)
+        (s.CACHE/'large').unlink()
+        now = time.time()
+        # This temporary repository does not change HEAD or index during the loop.
+        cli = runpy.run_path(str(scripts/'operations/evidence.py'))
+        frozen_git = cache(s.git)
+        cli['revision'].__globals__['git'] = frozen_git
+        with patch('builtins.print'), patch.dict(os.environ, EVIDENCE_TASK='playwright'), \
+                patch.object(time, 'time', return_value=now), patch.object(s, 'git', frozen_git), s.locked():
+            for _ in range(100):
+                key = uuid.uuid4().hex
+                cli['begin'](run_id=key)
+                run = s.RUNS/key
+                (run/'raw/results').mkdir()
+                (run/'raw/results/trace.zip').write_bytes(b'x')
+                cli['finish'](run, 'passed')
+        with patch.object(time, 'time', return_value=now+7*s.DAY-1):
+            s.automatic()
+            self.assertFalse(s.receipts())
+        with patch.object(time, 'time', return_value=now+8*s.DAY):
+            s.automatic()
+            s.automatic()
+        self.assertEqual(len(s.receipts()), 100)
+        self.assertTrue(self.png.exists())
+
+    def test_orphans(self):
+        keys = [uuid.uuid4().hex for _ in range(7)]
+        for key in keys:
+            builds.register(key, os.getpid())
+            path = builds.directory(key)/'dist'
+            path.mkdir()
+            (path/'index.html').write_bytes(b'x')
+            builds.seal(key)
+            marker = builds.MARKERS/(key+'.json')
+            if key != keys[0]:
+                s.write(marker, dict(s.read(marker), owner=99999999, group=99999999))
+        self.assertFalse(list(builds.preview()))
+        (builds.directory(keys[1])/'dist/extra').touch()
+        (builds.MARKERS/(keys[2]+'.json')).unlink()
+        self.cli('pin', keys[3])
+        marker = builds.MARKERS/(keys[4]+'.json')
+        s.write(marker, dict(s.read(marker), group=os.getpgrp()))
+        marker = builds.MARKERS/(keys[5]+'.json')
+        s.write(marker, dict(s.read(marker), at=float('nan')))
+        with patch.object(time, 'time', return_value=time.time()+8*s.DAY):
+            plan = s.preview(False)
+            self.assertEqual([m['id'] for m in plan['builds']], keys[-1:])
+            s.apply(plan)
+        self.assertFalse(builds.directory(keys[-1]).exists())
+        for key in keys[:-1]:
+            self.assertTrue(builds.directory(key).exists())
 
     def test_race(self):
         plan = s.preview(False)
@@ -126,10 +238,16 @@ class Retention(unittest.TestCase):
         self.cli('close',first,fail=True)
         self.cli('replace',first,second)
         self.closed = s.RUNS/first/'closed.json'
+        current = Path('.agent/tasks/draft/manifest.json')
+        current.parent.mkdir(parents=True)
+        current.write_bytes((s.RUNS/second/'manifest.json').read_bytes())
         self.age(1)
         self.assertFalse(s.preview(False)['files'])
         self.age(1.1)
         self.assertEqual(len(s.preview(False)['files']),2)
+        current.write_bytes((s.RUNS/first/'manifest.json').read_bytes())
+        self.assertFalse(s.preview(False)['files'])
+        current.write_bytes((s.RUNS/second/'manifest.json').read_bytes())
         (s.RUNS/second/'raw/a.png').unlink()
         self.assertIn('replacement unavailable', self.cli('cleanup','--dry-run'))
         self.capture(task='independent')

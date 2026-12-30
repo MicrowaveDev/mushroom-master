@@ -11,6 +11,7 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'lib'))
+from evidence import builds, store
 from evidence.archive import decision, git
 from evidence.store import (authorize, CACHE, RUNS, apply, automatic, check, locked, pins, preview,
                             read, recover, safe, snapshot, verify_files, write)
@@ -25,30 +26,34 @@ def revision():
     return git('rev-parse', 'HEAD').decode().strip()
 
 
-def begin():
+def begin(scratch=None, run_id=None):
     automatic()
-    run = RUNS/uuid.uuid4().hex
+    check(scratch in (None, 'home-field', 'artifact-thumbnails', 'forest-edge'), 'unknown scratch')
+    check(run_id is None or re.fullmatch('[a-f0-9]{32}', run_id), 'invalid run id')
+    run = RUNS/(run_id or uuid.uuid4().hex)
     run.mkdir()
     (run/'raw').mkdir()
-    write(run/'active.json', dict(task=ident(os.getenv('EVIDENCE_TASK', 'playwright')),
+    write(run/'active.json', dict(task=ident(os.getenv('EVIDENCE_TASK') or scratch or 'playwright'),
+          owner=os.getppid(), scratch=scratch,
           revision=revision(), started=time.time(), run=run.name,
           ac=os.getenv('EVIDENCE_AC', 'regression'), purpose='temporary',
-          command=os.getenv('EVIDENCE_COMMAND', 'npm run game:test:e2e'),
+          command=os.getenv('EVIDENCE_COMMAND') or 'npm run ' + os.getenv('npm_lifecycle_event', 'game:test:e2e'),
           retention={'afterCloseDays': 7, 'afterReplacementHours': 48}))
     print(run.name)
 
 
-def finish(run, result):
+def finish(run, result, abandoned=False):
     path = run/'manifest.json'
-    check(not path.exists() and result in ('passed', 'failed', 'timedout', 'interrupted', 'unconfirmed'), result)
+    check(not path.exists() and result in store.FAILURES | {'passed'}, result)
     m = read(run/'active.json')
+    check(m['run'] == run.name, run)
     files = {}
     for p in sorted(safe(run/'raw').rglob('*')):
         if not safe(p).is_dir():
             files[str(p)] = snapshot(p)['sha256']
-    check(m['revision'] == revision(), 'revision changed')
+    check(abandoned or m['revision'] == revision(), 'revision changed')
     write(path, dict(m, files=files, result=result, ended=time.time()))
-    if result == 'passed' and m['task'] == 'playwright' and files:
+    if result == 'passed' and (m['task'] == 'playwright' or m['task'] == m.get('scratch')):
         write(run/'closed.json', dict(at=time.time(), seal=snapshot(path)['sha256'],
               reason='expired run', suite=True))
     automatic()
@@ -106,7 +111,38 @@ def close(run, replacement):
     automatic()
 
 
+def resolve(run):
+    check(re.fullmatch('[a-f0-9]{32}', run.name) and not (run/'closed.json').exists(), run)
+    m = read(run/'manifest.json')
+    if m is None:
+        m = read(run/'active.json')
+        check(m and store.inactive(m['owner']), 'owner still active')
+        if m.get('scratch') == 'forest-edge':
+            check(store.inactive(read(run/'child.json'), group=True), 'preview still active')
+        check(not store.bundle(m).exists() and not {run.name, m['task']} & pins(), 'protected')
+        finish(run, 'interrupted', abandoned=True)
+        m = read(run/'manifest.json')
+    check(m['run'] == run.name and m['result'] in store.FAILURES and
+          not store.bundle(m).exists() and not {run.name, m['task']} & pins(), 'protected')
+    check(all(v == 'verified' for v in verify_files(m['files']).values()), 'incomplete run')
+    write(run/'closed.json', dict(at=time.time(), seal=snapshot(run/'manifest.json')['sha256'],
+          reason='expired run', resolved=True))
+
+
+def status():
+    runs = {}
+    for run in RUNS.iterdir():
+        try:
+            runs[run.name] = read(run/'closed.json') or (read(run/'manifest.json') or {}).get('result', 'open')
+        except store.RECORD_ERRORS as error:
+            store.warn(f'{run}: {error}')
+            runs[run.name] = 'damaged'
+    size = store.cache_size()
+    print(json.dumps(dict(bytes=size, overBudget=size > store.LIMIT, pins=sorted(pins()), runs=runs)))
+
+
 def cleanup(args):
+    store.cache_size()
     report = CACHE/('migration.json' if args.legacy else 'cleanup.json')
     plan = preview(args.legacy)
     if args.dry_run:
@@ -114,13 +150,13 @@ def cleanup(args):
     else:
         check(read(report) == plan, 'preview missing or stale, repeat dry-run')
         apply(plan)
-    print(json.dumps(dict(report=str(report), files=len(plan['files']),
+    print(json.dumps(dict(report=str(report), builds=len(plan['builds']), files=len(plan['files']),
           bytes=sum(f['size'] for f in plan['files']), kept=Counter(f['reason'] for f in plan['kept']))))
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices='begin finish status verify close replace pin cleanup'.split())
+    parser.add_argument('action', choices='begin prepare build resolve finish status verify close replace pin cleanup'.split())
     parser.add_argument('target', nargs='?')
     parser.add_argument('value', nargs='?')
     parser.add_argument('--legacy', action='store_true')
@@ -128,17 +164,27 @@ def main():
     for flag in ('dry-run','apply','recover','history','fresh'):
         modes.add_argument('--'+flag, action='store_true')
     args = parser.parse_intermixed_args()
+    if args.action == 'prepare' and not CACHE.exists():
+        return
     check(Path(git('rev-parse','--show-toplevel').decode().strip()).resolve() == Path.cwd(), 'use repo root')
     if args.action == 'verify' and args.fresh:
         subprocess.run(['npm','run','game:test:e2e'], check=True)
         return
     with locked():
         if args.action == 'begin':
-            begin()
+            begin(None if args.target == 'suite' else args.target, args.value)
+        elif args.action == 'build':
+            if args.value:
+                automatic()
+                builds.register(args.target, args.value)
+            else:
+                builds.seal(args.target)
+        elif args.action == 'prepare':
+            automatic()
+        elif args.action == 'resolve':
+            resolve(RUNS/ident(args.target))
         elif args.action == 'status':
-            size = sum(safe(p).stat().st_size for p in RUNS.rglob('*') if p.is_file())
-            print(json.dumps(dict(bytes=size, overBudget=size > 2_000_000_000, pins=sorted(pins()),
-                  runs={p.name:read(p/'closed.json', 'open') for p in RUNS.iterdir()})))
+            status()
         elif args.action == 'cleanup':
             if args.recover:
                 recover(CACHE/ident(args.target))

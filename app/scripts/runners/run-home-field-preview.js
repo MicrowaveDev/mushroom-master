@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync } from 'node:fs';
-import { devNull } from 'node:os';
+import { scratch } from '../lib/evidence-run.js';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { devNull, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { repoRoot } from '../../shared/repo-root.js';
@@ -44,7 +45,7 @@ export const HOME_FIELD_PREVIEW_USAGE = `Usage: npm run game:home-field:preview 
       Walk with arrows or clicks. Close the tab to finish.
   --check
       Forest Edge only. Verify the walk headlessly and exit.
-      PNGs and manifest: .agent/tasks/field-2/raw/<run>/
+      PNGs and manifest: .agent/cache/runs/<run>/raw/forest-edge/
   --help, -h
       Show this help.`;
 
@@ -102,21 +103,27 @@ export async function runHomeFieldPreview(argv = process.argv.slice(2)) {
   if (config.scope === 'forest-edge') {
     const { forestEdgeArt } = await import('../../../tests/game/home-base-art.js');
     forestEdgeArt(); // Fail before launching Chromium, Vite or SQLite.
-    const raw = path.join(repoRoot, '.agent/tasks/field-2/raw');
-    mkdirSync(raw, { recursive: true });
-    const output = mkdtempSync(path.join(raw, 'run-'));
+    const run = scratch('forest-edge');
+    const output = path.join(run.raw, 'forest-edge');
+    mkdirSync(output);
     console.log(`Forest Edge · ${config.env.FOREST_EDGE_MODE} · ${output}`);
     const cli = fileURLToPath(import.meta.resolve('@playwright/test/cli'));
+    const temp = mkdtempSync(path.join(tmpdir(), 'forest-edge-'));
     const child = spawn(process.execPath, [cli, 'test', '--config=tests/game/forest-edge.config.js'], {
       // Let Playwright handle one interrupt and tear down its Vite process group.
       detached: process.platform !== 'win32', cwd: repoRoot, stdio: 'inherit',
       env: {
         ...config.env, FOREST_EDGE_OUTPUT: output, SQLITE_STORAGE: path.join(output, 'field.sqlite'),
-        TMPDIR: output, npm_config_cache: path.join(output, 'npm')
+        TMPDIR: temp, npm_config_cache: path.join(temp, 'npm')
       }
     });
+    writeFileSync(path.join(run.raw, '../child.json'), JSON.stringify(child.pid), { flag: 'wx' });
     for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill('SIGINT'));
-    child.on('exit', code => { process.exitCode = code ?? 1; });
+    child.on('exit', code => {
+      process.exitCode = code ?? 1;
+      rmSync(temp, { recursive: true, force: true });
+      run.finish(code === 0);
+    });
     return;
   }
   const child = spawn('npx', [

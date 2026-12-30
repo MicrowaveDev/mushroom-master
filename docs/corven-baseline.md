@@ -36,7 +36,7 @@ Mushroom `630fb667`, core `428c8ce`, Node 22.21.1. **Оставить +1/+2 дл
 
 ```sh
 DATABASE_URL='' npm run game:test
-DATABASE_URL='' MUSHROOM_MASTER_ASSET_OFFLINE=true npx playwright test --config=tests/game/playwright.config.js --grep 'loads complete arena pairs|legacy replay restores all default pairs|both final views' --reporter=line
+DATABASE_URL='' MUSHROOM_MASTER_ASSET_OFFLINE=true npx playwright test --config=tests/game/playwright.config.js --grep 'loads complete arena pairs|legacy replay restores all default pairs|both final views'
 node docs/corven-probe.mjs > tmp/cor0-repeat.csv
 cmp docs/corven-probe.csv tmp/cor0-repeat.csv
 git -C vendor/backpack-game-core status --short
