@@ -23,7 +23,7 @@ export function estateLayer(scene, map, walk) {
   // Static pools on the worn trail. Use the same projection as the ground,
   // even where the camera stretches the band below the hero.
   const trail = scene.add.container().setName('lantern-trail').setVisible(false);
-  const pools = scene.game.fieldAssets.landscape?.guide(map) ??
+  const pools = map.roots ? [[1180, 756]] : scene.game.fieldAssets.landscape?.guide(map) ??
     [1120, 1200, 1296, 1410, 1530, 1660, 1794].map(x => [x, 754]);
   for (const [x] of pools) {
     trail.add(scene.add.image(x, 0, 'gold').setDisplaySize(132, 62).setAlpha(0.32));

@@ -74,7 +74,7 @@ export function brushes(ctx) {
     function strand(offset, width, color) {
       const start = (offset + width) * .28 + 44;
       const middle = offset * .65 - 90 * bend;
-      const knee = end + bend * 56 + offset * .36;
+      const knee = end + bend * 24 + offset * .38;
       shape(`M0 ${offset * .28 + 44} C160 ${middle} 228 ${knee} 345 ${end - 15 + offset * .42}
         Q420 ${end - 51 + offset * .23} 500 ${end} Q433 ${end - 51 + offset * .23 + width * .21} 345 ${end - 15 + (width + offset) * .42}
         C229 ${knee + width * .73} 151 ${middle + width} 0 ${start}Z`, color);
@@ -83,9 +83,16 @@ export function brushes(ctx) {
     strand(0, 95, fade(0, 0, 480, end, '#3a3242', '#806457', '#474046', '#a58056'));
     for (let i = 0; i < 31; i++) {
       const h = rand() * 90;
-      strand(h, 1 + rand() * 9, h > 49 || i % 3 ? '#100f2685' : '#f3bb7775');
+      strand(h, 1 + rand() * 9, h > 49 || i % 3 ? '#100f264b' : '#f3bb7742');
     }
-    strand(3, 5, '#d7ae6a99');
+    // Sparsely lit moss islands break up the bark at the crown.
+    for (let i = 0; i < 33; i++) {
+      const t = (i * 43 % 101) / 101;
+      const a = 1 - t;
+      const px = 480*t*a*a + 684*t*t*a + 345*t*t*t;
+      const py = 44*a*a*a - 270*bend*t*a*a + 3*(end + bend*24)*t*t*a + (end-15)*t*t*t;
+      oval(px, py+3, 7+4*Math.sin(i), 4+2*Math.cos(i), i % 3 ? '#284142aa' : '#a69c59aa');
+    }
     strand(58, 44, '#10172585');
     strand(85, 24, '#071927aa');
     ctx.restore();

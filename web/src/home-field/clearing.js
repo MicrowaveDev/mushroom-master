@@ -1,3 +1,4 @@
+import { paintRoots } from './rootsArt.js';
 import { paintGlade } from './glade.js';
 
 // One scene-owned light/shade texture, repainted only on layout. Work in CSS
@@ -24,15 +25,28 @@ export function clearing(scene, map, objects) {
 
   return (width, height, view) => {
     const { origin, zoom, project, base } = view;
-    if (map.camera.followFrom) {
+    // Overscan for the first visit. Only the camera moves during the reveal.
+    const extraX = scene.game.fieldAssets.roots ? Math.ceil(scene.scale.width * .15) : 0;
+    const extraY = scene.game.fieldAssets.roots ? Math.ceil(scene.scale.height * .15) : 0;
+    width += extraX * 2;
+    height += extraY * 2;
+    if (map.camera.followFrom || scene.game.fieldAssets.roots) {
       // The moving camera can see over two frames in both dimensions.
       // Keep one bounded layer and never upload it while following the hero.
       texture.setSize(Math.min(2048, Math.ceil(width)), Math.min(2048, Math.ceil(height)));
       layer.setSizeToFrame();
     }
-    layer.setPosition(-origin.x / zoom, -origin.y / zoom).setDisplaySize(width / zoom, height / zoom);
+    layer.setPosition((-origin.x - extraX) / zoom, (-origin.y - extraY) / zoom).setDisplaySize(width / zoom, height / zoom);
     ctx.setTransform(texture.width / width, 0, 0, texture.height / height, 0, 0);
     ctx.clearRect(0, 0, width, height);
+    if (scene.game.fieldAssets.roots) {
+      paintRoots(ctx, { ...view, project(p) {
+        const pos = project(p);
+        return { x: pos.x + extraX, y: pos.y + extraY };
+      } }, map, width, height, scene.game.fieldAssets.variant);
+      texture.refresh();
+      return;
+    }
     if (map.camera.followFrom) {
       const { grass } = scene.game.fieldAssets;
       if (grass) {

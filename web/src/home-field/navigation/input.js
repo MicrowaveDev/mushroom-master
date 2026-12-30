@@ -1,3 +1,5 @@
+import { shoreTarget } from '../rootsArtWater.js';
+
 const directions = {
   ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
   ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1]
@@ -34,7 +36,7 @@ export function bindInput(scene, walk, effects) {
     if (gate) {
       if (down || gate !== lastGate) events.emit('field-target', { gate, requestId: walk.nextId, pressed: down });
     } else {
-      walk.move(p);
+      walk.move(shoreTarget(scene.game.fieldAssets, scene.view, p) ?? p);
     }
     lastGate = gate;
   }

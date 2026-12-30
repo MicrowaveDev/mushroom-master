@@ -4,11 +4,8 @@ export function pond(ctx, brush, x, y, variant) {
   const { rand, glow, fade, oval, root, fern, spray, shape } = brush;
   ctx.save();
   ctx.translate(x, y);
-  if (variant === 'A') ctx.scale(.68, .64);
-  if (variant === 'C') ctx.scale(.87, .85);
-  const shore = new Path2D(`M0 0 C0 -78 108 -60 136 -121 S208 -133 247 -197
-    C326 -241 478 -173 448 -99 C410 -20 526 47 445 120
-    C391 171 345 134 305 184 C236 239 138 187 125 142 C99 100 0 97 0 0Z`);
+  const { sx, sy, shore } = pondShape(variant);
+  ctx.scale(sx, sy);
   glow(220, 0, 350, 330, '#0c2032ed');
   ctx.lineWidth = 56;
   ctx.strokeStyle = '#283b34';
@@ -98,4 +95,29 @@ export function pond(ctx, brush, x, y, variant) {
     }
   }
   ctx.restore();
+}
+
+
+// Share the drawn silhouette with input. Use projected world Y because the
+// shallow foreground and the band above spawn have different camera slopes.
+function pondShape(variant) {
+  const [sx, sy] = variant === 'A' ? [.68, .64] : variant === 'C' ? [.87, .85] : [1, 1];
+  const shore = new Path2D(`M0 0 C0 -78 108 -60 136 -121 S208 -133 247 -197
+    C326 -241 478 -173 448 -99 C410 -20 526 47 445 120
+    C391 171 345 134 305 184 C236 239 138 187 125 142 C99 100 0 97 0 0Z`);
+  return { sx, sy, shore };
+}
+
+let hitContext;
+export function shoreTarget({ map, roots, variant }, view, point) {
+  if (!roots) return;
+  const edge = map.walkBounds.x + map.walkBounds.w;
+  const x = point.x - edge - 32;
+  if (x < 0 || x > 540) return;
+  const y = map.camera.followFrom ? 1120 : 760;
+  const { sx, sy, shore } = pondShape(variant);
+  hitContext ??= document.createElement('canvas').getContext('2d');
+  if (hitContext?.isPointInPath(shore, x / sx, (view.worldY(point.y) - view.worldY(y)) / sy)) {
+    return { x: edge - 28, y };
+  }
 }

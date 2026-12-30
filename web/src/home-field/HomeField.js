@@ -387,15 +387,15 @@ export const HomeField = {
   template: `
     <section :class="{ 'squad-open': drawer === 'squad' || drawer === 'wallet' }" data-testid="home-field" class="field-shell" @pointerdown.capture="rootsInput" @keydown.capture="!rootsVisible && field?.interrupt()">
       <div ref="viewport" class="field-window" :inert="editing || road" tabindex="-1" @pointerdown.capture="busy && $event.stopImmediatePropagation()" :class="{ 'field-empty': !hero }">
+        <div ref="stage" :style="{ visibility: road ? 'hidden' : null }" :data-testid="staticReason ? 'field-static' : 'home-field-stage'" :aria-busy="!ready && !staticReason" style="height:100%"></div>
         <div ref="plane" :class="roots && !road ? 'roots-plane' : 'field-contents'">
-          <div ref="stage" :style="{ visibility: road ? 'hidden' : null }" :data-testid="staticReason ? 'field-static' : 'home-field-stage'" :aria-busy="!ready && !staticReason" style="height:100%"></div>
           <canvas v-if="rootsStill" ref="still" aria-hidden="true" class="roots-still" v-show="!road"></canvas>
           <template v-if="rootsVisible">
             <div class="roots-glint" ref="glint" aria-hidden="true"></div>
             <div v-if="awake" class="roots-light" aria-hidden="true"></div>
             <div v-if="wakePoint && (ready || rootsStill)" class="roots-action" @pointerdown.stop>
               <WakeMushroom :x="wakePoint.x" :y="wakePoint.y" :lang="state.lang" :awake="awake"
-                :pending="approaching" :hint="wakeHint" :reduced="rootsReduced" @wake="wake" />
+                :below="!!wakePoint.below" :pending="approaching" :hint="wakeHint" :reduced="rootsReduced" @wake="wake" />
             </div>
           </template>
           <img v-if="houseCue && !editing && !drawer && canEdit" class="house-journal" alt="" :src="bookIcon"
@@ -463,7 +463,7 @@ export const HomeField = {
               @error="portraitFailed = true">
             <div class="field-recovery">
               <span v-if="checked" role="status">{{ t.fieldStill }}</span>
-              <button ref="retry" type="button" data-testid="field-retry" :disabled="busy" @click="drawField">{{ checkAvailability ? t.fieldCheckAnimation : t.homeFieldOpen }}</button>
+              <button ref="retry" type="button" data-testid="field-retry" :disabled="busy" @click="drawField">{{ roots ? t.fieldRetryMotion : checkAvailability ? t.fieldCheckAnimation : t.homeFieldOpen }}</button>
               <button type="button" data-testid="gate-journey" :disabled="busy" @click="activate('journey', $event.currentTarget)">{{ journey }}</button>
             </div>
           </template>

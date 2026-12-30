@@ -2,7 +2,10 @@
 // the terrain, shadows and walking speed never depend on the current scroll.
 export function fieldCamera(width, height, area, map, plot) {
   const { x, y, width: w, height: h } = area;
-  const center = map.camera.initialTarget.x;
+  // Reveal the bank in the initial portrait frame while keeping both arches
+  // inside the play area. No extra offset in the editor or the scrolling plot.
+  const shore = map.roots && !map.camera.followFrom && h > w;
+  const center = map.camera.initialTarget.x + (shore ? 58 : 0);
   const levels = !plot && map.camera.gates;
   const gate = levels?.far ?? map.layers.find(l => l.id === 'objects').objects.find(o => o.hotspotId).y;
   const base = levels?.near ?? Math.max(...map.collision.filter(c => map.hotspots.some(g => g.id === c.id)).map(c => c.y + c.h));
@@ -19,7 +22,7 @@ export function fieldCamera(width, height, area, map, plot) {
   // 238 units of far arch, at least 84 between bases and 192 to spawn.
   const zoom = levels ? Math.min(w / 1040, rise / (levels.farHeight + 84 + 192), .82)
     : plot ? Math.max(0.4, Math.min(0.815, w / 800, h / 420))
-    : Math.min(w / 1040, h / 814, portrait ? 0.85 : 1);
+    : Math.min(w / (shore ? 1160 : 1040), h / 814, portrait ? 0.85 : 1);
   // Keep the far sign in the safe frame. Compress the ground between
   // thresholds on shallow screens, never the arch sprites themselves.
   const arch = levels ? Math.min(feet - 36,
@@ -74,7 +77,9 @@ export function fieldCamera(width, height, area, map, plot) {
     },
     follow(footX, footY = spawn) {
       if (!expanded || plot) return false;
-      const dx = Math.max(0, footX - map.camera.followFrom) * zoom;
+      // As the last walking lane comes into view, expose the water past the wall.
+      const reveal = map.roots ? Math.max(0, footX - (limit.x + limit.w - 480)) * .56 : 0;
+      const dx = Math.max(0, footX - map.camera.followFrom + reveal) * zoom;
       const dy = Math.max(0, (footY - spawn) * zoom - margin);
       return scrollTo(startX - dx, startY - dy);
     },

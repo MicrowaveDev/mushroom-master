@@ -1,5 +1,4 @@
 import { useId } from 'vue';
-import './wake-mushroom.css';
 
 const copy = {
   ru: { action: 'Разбуди гриб', result: 'Гриб проснулся!' },
@@ -15,6 +14,7 @@ export const WakeMushroom = {
     awake: Boolean,
     pending: Boolean,
     hint: Boolean,
+    below: Boolean,
     reduced: Boolean
   },
   emits: ['wake'],
@@ -75,7 +75,7 @@ export const WakeMushroom = {
           <path fill="#c1cd64" d="M14 50L22 54L23 56ZM18 47L24 54L23 55ZM42 56L51 49L47 54Z"/>
         </svg>
         <span class="wake-sparks" aria-hidden="true"></span>
-        <span v-if="hint && !pending && !awake" class="wake-hint" :class="{ below: y < 82 }"
+        <span v-if="hint && !pending && !awake" class="wake-hint" :class="{ below: y < 82 || below }"
           aria-hidden="true">{{ text.action }}</span>
       </button>
       <span class="wake-result" role="status" aria-live="polite" aria-atomic="true">{{ awake ? text.result : '' }}</span>

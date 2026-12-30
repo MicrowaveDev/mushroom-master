@@ -1225,3 +1225,15 @@ Escape restores the same step. Auto-place advances it. See home-field-tutorial.s
 Tutorial steps are scoped to their screen. Leaving preparation hides guidance
 without marking it seen. Browser Back and Forward restore the unfinished step.
 On Home the Arena action stays reachable. Only a working scene teaches walking.
+
+## Roots candidate · HOME_FIELD_G2=true
+
+[Req 15-Y] See [the return cases](meadow-release-plan.md#returns) and roots-home.spec.js.
+Choose a fighter, enter Workshop and leave before buying. The occupied run stays available.
+On Home, tap the mushroom, interrupt with Menu, close it and retry. The opened cap
+is visible on contact. Continue via Arena and its confirmation. Check the same run,
+round, player, shop and backpack. Complete solo separately and return via recap.
+The mushroom never changes the balance. Repeat with reduced motion, keyboard,
+forced fallback, RU/EN and rotation. On still Home the mushroom opens directly.
+For this opt-in scene replace the G5 fork and G6 ring expectations during the first hint
+as described in the [transition table](meadow-release-plan.md#r0-transition).

@@ -78,8 +78,11 @@ export function meadowEffects(scene, player, gates, sprouts) {
       this.positionVeil(view);
     },
     positionVeil({ origin, zoom }) {
-      veil.setPosition(-origin.x / zoom, -origin.y / zoom)
-        .setDisplaySize(scene.scale.width / zoom, scene.scale.height / zoom);
+      // Include the wide first frame of the Roots camera move.
+      const { width, height } = scene.scale;
+      const pad = scene.game.fieldAssets?.roots ? .15 : 0;
+      veil.setPosition(-(origin.x + width * pad) / zoom, -(origin.y + height * pad) / zoom)
+        .setDisplaySize(width * (1 + 2 * pad) / zoom, height * (1 + 2 * pad) / zoom);
     },
     journey() { interrupt(); rustle = 0; },
     tap(p) {

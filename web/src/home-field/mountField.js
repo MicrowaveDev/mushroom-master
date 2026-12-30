@@ -7,6 +7,8 @@ import { bindInput } from './navigation/input.js';
 import Phaser from 'phaser';
 import { estateLayer, plot } from './base/scene.js';
 import { plantedOrigin } from './base/contact.js';
+import { rootsMap } from './rootsMap.js';
+import { rootsContact } from './rootsContact.js';
 import { estateMap } from './estate.js';
 import original from '../../../app/shared/home-field/home-field-map.json';
 import registry from '../../../app/shared/home-field/home-field-assets.json';
@@ -51,13 +53,15 @@ async function verifiedBytes(url, expected, signal) {
 
 export async function prepareField(config, hero, sheet, signal, expanded = false) {
   if ((hero ?? null) !== (sheet?.id ?? null)) throw new Error('Missing field sheet');
-  const map = expanded && sheet ? estateMap(original) : original;
+  let map = expanded && sheet ? estateMap(original) : original;
   let landscape;
   if (import.meta.env.MODE === 'home-field-test' && expanded && sheet?.pilot &&
       window.estateArt === true && window.estateLayout === 'forest-edge') {
     landscape = await import('./forest-trails.js');
     landscape.forestEdge(map);
   }
+  const roots = config.roots === true && !!sheet;
+  if (roots) map = rootsMap(map);
   if (config.mapVersion !== 'home_field_v' + map.version || !config.assetVersion || !validateAll(registry, map).ok) {
     throw Object.assign(new Error('Invalid field configuration'), { reason: 'schema' });
   }
@@ -87,7 +91,9 @@ export async function prepareField(config, hero, sheet, signal, expanded = false
     art = await import('./base/art.js');
     art.prepare(atlas);
   }
-  return { map, landscape, art, atlas, sheet, image, suffix, terrain, objects, critical, signal };
+  const variant = import.meta.env.MODE === 'home-field-test' && ['A', 'C'].includes(window.rootsVariant)
+    ? window.rootsVariant : 'B';
+  return { map, roots, variant, landscape, art, atlas, sheet, image, suffix, terrain, objects, critical, signal };
 }
 
 class Meadow extends Phaser.Scene {
@@ -157,6 +163,7 @@ class Meadow extends Phaser.Scene {
         continue;
       }
       if (!obj.hotspotId) {
+        if (this.game.fieldAssets.roots && !map.camera.followFrom) continue;
         const size = obj.size ?? (obj.id.startsWith('bush') ? 330 : obj.id.startsWith('sprout') ? 110 : obj.assetId === marker ? 118 : 184);
         const originY = obj.planted ? plantedOrigin(obj.assetId) : obj.size ? 1 : obj.y > 800 ? 0.68 : 0.5;
         const prop = this.add.image(obj.x, obj.y, obj.assetId).setOrigin(0.5, originY)
@@ -190,6 +197,7 @@ class Meadow extends Phaser.Scene {
     const debug = (import.meta.env.DEV || import.meta.env.MODE === 'home-field-test') &&
       new URLSearchParams(location.search).has('fieldDebug') && this.add.graphics().setDepth(20000);
     const walk = this.walk = createWalk(map, this.game.hero, (name, payload) => this.game.events.emit(name, payload));
+    if (this.game.fieldAssets.roots) this.game.contact = rootsContact(this, walk);
     const yard = map.camera.followFrom && estateLayer(this, map, walk);
     const effects = this.game.effects = meadowEffects(this, player, gates, sprouts);
     this.game.unbindInput = bindInput(this, walk, effects);
@@ -251,6 +259,7 @@ class Meadow extends Phaser.Scene {
       // Discard catch-up time after a stall instead of jumping across the field.
       const walkDelta = Math.min(delta, 50);
       const distance = walk.update(reduced ? Infinity : walkDelta, this.view);
+      this.game.contact?.update();
       if (x !== walk.foot.x || y !== walk.foot.y) this.game.events.emit('field-walked');
       const moved = walk.foot.x !== player.x || this.view.worldY(walk.foot.y) !== player.y;
       if (!this.game.editing && this.view.follow(walk.foot.x, walk.foot.y)) {
@@ -377,6 +386,7 @@ class FieldGame extends Phaser.Game {
     const syncVisibility = () => {
       const hidden = document.hidden;
       if (hidden) {
+        this.contact?.cancel();
         this.yard?.reset();
       }
       // onHidden/onVisible reset loop timing and emit pause/resume. Gate
@@ -449,6 +459,7 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
   const dispose = () => {
     disposed = true;
     game.effects = null;
+    game.contact?.dispose();
     game.unbindInput?.();
     resize.disconnect();
     if (baseLayout) game.events.off('base-layout', baseLayout);
@@ -463,6 +474,30 @@ export function mountField(host, ready, layout, hero, assets, fail, baseLayout) 
     game.isPaused = covered || document.hidden;
   }
   return { dispose, cover,
+    reveal(plane) {
+      const scene = game.scene.scenes[0];
+      // Keep projected DOM controls aligned with the actual Phaser camera.
+      // No new textures, input delays or render loop during the approach.
+      let elapsed = 0;
+      const cancel = () => {
+        scene.events.off('update', step);
+        if (!disposed) scene.cameras.main.setZoom(scene.view.zoom);
+        plane.style.removeProperty('transform');
+      };
+      const step = (_, delta) => {
+        elapsed += Math.min(delta, 50);
+        if (elapsed >= 1450 || game.covered || game.effects.reduced()) return cancel();
+        const scale = 1 - .21 * (1 - elapsed / 1450) ** 2.4;
+        scene.cameras.main.setZoom(scene.view.zoom * scale);
+        plane.style.transform = 'scale(' + scale + ')';
+      };
+      step(0, 0);
+      scene.events.on('update', step);
+      return { cancel };
+    },
+    wake: () => game.contact?.wake() ?? Promise.resolve(false),
+    cancelWake: () => game.contact?.cancel(),
+    rootsPoint: () => game.contact?.point() ?? null,
     edit: editing => game.edit(editing),
     pan: (dx, dy) => game.pan(dx, dy),
     icon: id => assets.art?.icon(id),

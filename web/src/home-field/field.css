@@ -1,3 +1,4 @@
+@import './wake-mushroom.css';
 @import './battle-reactions.css';
 @import './chronicle.css';
 @import './arena-road.css';
@@ -975,7 +976,8 @@ html:has(.field-shell), body:has(.field-shell), #app:has(.field-shell), .shell:h
   position: absolute;
   inset: 0;
 }
-.roots-still, .roots-glint, .roots-light { pointer-events: none; }
+.roots-plane, .roots-still, .roots-glint, .roots-light { pointer-events: none; }
+.roots-plane .field-gate { pointer-events: auto; }
 .roots-glint {
   opacity: 0;
   background: radial-gradient(ellipse at 63% 54%, #ffdc8077, transparent 33%);

@@ -52,8 +52,8 @@
 }
 
 .wake-mushroom.awake button::before {
-  inset: -65% -105% -80%;
-  background: radial-gradient(ellipse, #fff6a6 5%, #ffdb6199 30%, transparent 70%);
+  inset: -42% -72% -55% -36%;
+  background: radial-gradient(ellipse, #fff6a6 4%, #ffdb6166 28%, transparent 70%);
 }
 
 .wake-crown {

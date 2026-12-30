@@ -116,7 +116,9 @@ function grove(ctx, brush, scene, variant) {
     for (let x = right + 581; x < maxX + 201; x += 226) back.spray(x, y, 218);
     copse(left - 283, y, 145 + rand() * 108);
     copse(left - 88 - rand() * 79, y + 81, 92 + rand() * 43);
-    copse(right + 189, y, 154 + rand() * 78);
+    // Leave a tapering gap between groups at the waterline.
+    const inset = Math.max(0, 1 - Math.abs(y - bank) / 275);
+    copse(right + 189 + 250 * inset, y, 154 + rand() * 78);
     copse(right + 413, y + 63, 209);
   }
 
@@ -140,6 +142,14 @@ function grove(ctx, brush, scene, variant) {
   root(right + 291, high - 193, -300, 235, 87, -1);
   copse(right + 293, high - 142, 113);
   copse(right + 44, high - 16, 95);
+  // A low shelf of damp moss gives the character a visible place to stand.
+  glow(right - 45, bank, 172, 103, '#97ae56');
+  glow(right + 14, bank, 111, 58, '#ccb472');
+  for (let i = 0; i < 38; i++) {
+    const x = right + 22 - back.rand() * 83;
+    const y = bank + (back.rand() - .5) * 92;
+    back.oval(x, y, 2 + back.rand() * 7, 2, i % 2 ? '#f5da8670' : '#3a50295c');
+  }
   pond(ctx, brush, right + 32, bank, variant);
 
   const heavy = variant === 'C';
@@ -208,12 +218,12 @@ export function paintRoots(ctx, view, map, width, height, variant = 'B') {
 export function paintStill(canvas, variant = 'B') {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
-  if (!width || !height) return;
+  if (!width || !height) return false;
   const ratio = Math.min(2, window.devicePixelRatio || 1, 2048 / Math.max(width, height));
   canvas.width = Math.ceil(width * ratio);
   canvas.height = Math.ceil(height * ratio);
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return false;
   const scale = Math.min(width / 1000, height / 1100);
   const w = width / scale;
   const h = height / scale;
@@ -225,4 +235,5 @@ export function paintStill(canvas, variant = 'B') {
     minX: 0, minY: 0, maxX: w, maxY: h, bank: h * .56,
     hero: { x: w / 2, y: h * .55 }, gates: []
   }, variant);
+  return true;
 }

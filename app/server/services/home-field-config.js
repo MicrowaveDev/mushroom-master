@@ -6,6 +6,7 @@
  * cache-bust asset fetches via the assetVersion query string.
  *
  * Env vars:
+ *   HOME_FIELD_G2              "true" => Roots on interactive and static Home
  *   HOME_FIELD_ENABLED         "true" => interactive scene enabled (default "false")
  *   HOME_FIELD_RENDERER        "phaser" only valid value for v1 (default "phaser")
  *   HOME_FIELD_FORCE_FALLBACK  "true" => force static Home without disabling the game
@@ -60,6 +61,7 @@ export function getHomeFieldConfig() {
   const renderer = process.env.HOME_FIELD_RENDERER || 'phaser';
   return {
     enabled,
+    ...(process.env.HOME_FIELD_G2 === 'true' ? { roots: true } : {}),
     renderer,
     forceFallback,
     mapVersion: computeMapVersion(),

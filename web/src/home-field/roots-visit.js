@@ -5,17 +5,18 @@ const visits = new Set();
 
 export const rootsVisit = {
   inject: {
+    rootsSession: { default: () => ({}) },
     meadowTutorial: { default: null },
     meadowReturn: { default: null }
   },
   data() {
     return {
-      awake: false, approaching: false, wakePoint: null, wakeDismissed: false,
+      rendererConfig: null, awake: this.rootsSession.awakeFor != null && this.rootsSession.awakeFor === this.state.bootstrap.player?.id, approaching: false, wakePoint: null, wakeDismissed: false,
       stillReady: false, hidden: document.hidden, systemReduced: false, visited: false
     };
   },
   computed: {
-    roots() { return this.state.bootstrap.homeField?.roots === true && !!this.hero; },
+    roots() { return (this.rendererConfig ?? this.state.bootstrap.homeField)?.roots === true && !!this.hero; },
     rootsReduced() { return this.systemReduced || !!this.state.bootstrap.settings?.reducedMotion; },
     rootsVisible() {
       return this.roots && !this.hidden && this.state.screen === 'home' && !this.drawer &&
@@ -51,10 +52,11 @@ export const rootsVisit = {
           if (!seen) {
             try { localStorage.setItem(key, '1'); } catch { /* Memory only. */ }
           }
+          if (this.rootsSession.greeted === player) return;
+          this.rootsSession.greeted = player;
           if (this.rootsReduced || this.skipArrival) return;
           if (!seen && !this.learned) {
-            this.zoom = this.$refs.plane.animate?.([{ transform: 'scale(.95)' }, { transform: 'none' }],
-              { duration: 1250, easing: 'ease-out' });
+            this.zoom = this.field?.reveal(this.$refs.plane);
           }
           if (this.meadowReturn === player) {
             this.glint = this.$refs.glint.animate?.([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], 1100);
@@ -82,8 +84,8 @@ export const rootsVisit = {
           canvas.width = canvas.clientWidth;
           canvas.height = canvas.clientHeight;
           try {
-            await paint(canvas);
-            if (!disposed) this.stillReady = true;
+            const painted = paint(canvas);
+            if (!disposed) this.stillReady = painted;
           } catch { /* Keep the forest backdrop, pose and direct action. */ }
         };
         this.placeMushroom();
@@ -125,8 +127,9 @@ export const rootsVisit = {
         if (!space) return;
         const { left, top } = this.$refs.viewport.getBoundingClientRect();
         this.wakePoint = {
-          x: space.left - left + space.width / 2 + Math.min(space.width * .19, 86),
-          y: space.top - top + space.height * .58
+          x: space.left - left + space.width / 2 + Math.min(space.width * .155, 80),
+          below: space.height >= 176,
+          y: space.top - top + space.height * .55
         };
       } else if (this.ready) {
         const point = this.field.rootsPoint();
@@ -159,11 +162,15 @@ export const rootsVisit = {
         this.wakeDismissed = true;
       }
     },
+    bloom() {
+      this.awake = true;
+      this.rootsSession.awakeFor = this.state.bootstrap.player?.id;
+    },
     async wake() {
       if (!this.rootsVisible || this.awake || this.approaching || !this.wakePoint || (!this.ready && !this.rootsStill)) return;
       this.stopArrival();
       if (this.rootsStill) {
-        this.awake = true;
+        this.bloom();
         return;
       }
       const contact = this.contact = Symbol();
@@ -172,7 +179,7 @@ export const rootsVisit = {
       try { reached = await this.field.wake(); } catch { /* Offer the action again. */ }
       if (this.contact !== contact || !this.rootsVisible) return;
       this.approaching = false;
-      this.awake = reached === true;
+      if (reached === true) this.bloom();
       this.wakeDismissed = false;
     }
   }

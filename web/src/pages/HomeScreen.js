@@ -22,10 +22,12 @@ export const HomeScreen = {
     'fieldActions', 'activityGroups', 'startFieldRun', 'resumeFieldRun', 'state', 't', 'getArtifact', 'getMushroom', 'portraitPosition'
   ],
   data: () => ({ fieldVersion: 0, heldKey: null }),
+  // A change of fighter remounts Phaser but does not end this Home visit.
+  provide() { return { rootsSession: { awakeFor: null, greeted: null } }; },
   computed: {
     fieldKey() {
       const bootstrap = this.normalizedState.bootstrap;
-      return [bootstrap.player?.id, bootstrap.activeCharacterId, fieldMode(bootstrap), fieldSheet(bootstrap)?.key, this.fieldVersion].join(':');
+      return [bootstrap.player?.id, bootstrap.activeCharacterId, fieldMode(bootstrap), bootstrap.homeField?.roots === true, fieldSheet(bootstrap)?.key, this.fieldVersion].join(':');
     },
     normalizedState() {
       const source = this.state;
