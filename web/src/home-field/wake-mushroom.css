@@ -179,13 +179,13 @@
 }
 
 @keyframes wake-lift {
-  15%, 85% { transform: translateY(-30px); }
+  15%, 85% { transform: translateY(-46px); }
 }
 @keyframes wake-hide {
   0%, 100% { visibility: hidden; }
 }
 @keyframes wake-tap {
-  0%, 14%, 86%, 100% { visibility: hidden; opacity: 0; }
-  20%, 50%, 80% { visibility: visible; opacity: 1; transform: translateY(-7px); }
-  35%, 65% { visibility: visible; opacity: 1; transform: translateY(0); }
+  0%, 14%, 86%, 100% { visibility: hidden; opacity: 0; transform: translateY(-17px) scale(.9); }
+  20%, 50%, 80% { visibility: visible; opacity: 1; transform: translateY(-17px) scale(.9); }
+  35%, 65% { visibility: visible; opacity: 1; transform: translateY(-11px) scale(.9); }
 }

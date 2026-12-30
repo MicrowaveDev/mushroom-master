@@ -9,7 +9,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(width + '
   const mobile = width === 390;
   test.use({ hasTouch: mobile, viewport: { width, height } });
 
-  test('[Req 15-Y/B2/G/H/I] overview, mushroom, west portal, water, arena and return', async ({ page, request }) => {
+  test('[Req 15-Y1] [Req 15-Y/B2/G/H/I] overview, mushroom, west portal, water, arena and return', async ({ page, request }) => {
     await page.addInitScript(() => { localStorage.mushroomPreferredLang = 'ru'; });
     const { stage } = await open(page, request, false);
     const id = name => page.getByTestId(name);
@@ -31,6 +31,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(width + '
     const wide = await state();
     expect(wide.journey.x).toBeGreaterThan(0);
     expect(wide.arena.x + wide.arena.width).toBeLessThan(width);
+    await expect(page.locator('.wake-guide')).toHaveCount(0);
     await frame('overview');
     await expect.poll(async () => (await state()).arriving).toBe(false);
     const play = await state();
@@ -49,7 +50,9 @@ for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(width + '
     expect(play.spawn.y).toBeCloseTo(mobile ? 590.16 : 528.16);
     const cap = id('wake-mushroom');
     expect((await cap.boundingBox()).width).toBe(56);
-    expect((await cap.locator('svg').boundingBox()).height).toBe(56);
+    expect((await cap.locator('svg:first-child').boundingBox()).height).toBe(56);
+    await expect(cap.locator('.wake-title')).toHaveText('Разбуди гриб');
+    await expect(id('field-hint')).toHaveCount(0);
     await frame('play');
     await activate(id('field-menu'));
     await expect(page.getByRole('dialog')).toBeVisible();
@@ -88,8 +91,17 @@ for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(width + '
     await expect(cap).toHaveAccessibleName('Гриб проснулся!');
     for (const x of mobile ? [930, 840, 740, 630] : [630]) await walk(x);
     await expect.poll(() => stage.evaluate(el => el.track.settled)).toBe(true);
+    const board = id('gate-journey').locator('.gate-sign');
+    await expect(board.locator('text')).toHaveText(['Путешествие', 'Скоро']);
+    await expect(board).toBeInViewport({ ratio: 1 });
     await frame('west');
-    await activate(id('gate-journey'));
+    // The outer end projects beyond the clipped gate. It must still be a gate press.
+    const gate = await id('gate-journey').boundingBox();
+    const plank = await board.locator('text').first().boundingBox();
+    const x = plank.x + plank.width - 6, y = plank.y + plank.height / 2;
+    expect(x).toBeGreaterThan(gate.x + gate.width);
+    if (mobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -112,6 +124,14 @@ for (const [width, height] of [[390, 844], [1440, 900]]) test.describe(width + '
     await stage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect((await state()).arriving).toBe(false);
     expect((await state()).zoom).toBe(play.zoom);
+    await expect(cap.locator('.wake-sleep text')).toHaveText(['z', 'z', 'Z']);
+    await expect(cap.locator('.wake-title')).toHaveCount(0);
+    await expect(cap).toHaveAccessibleName('Разбуди гриб');
+    await expect.poll(() => stage.evaluate(el =>
+      el.fieldGame.scene.scenes[0].children.getByName('veil').alpha)).toBe(0);
+    await frame('sleep');
+    await activate(cap.locator('.wake-sleep'));
+    await expect(cap).toHaveAccessibleName('Гриб проснулся!');
   });
 
   test('[Req 15-Y/B2] a ground press during arrival keeps its displayed destination', async ({ page, request }) => {

@@ -76,7 +76,7 @@ test('[Req 15-Y, 15-B] pause before purchase, interrupt the approach, wake, resu
 });
 
 for (const still of [false, true]) {
-  test('[Req 15-Y/L] keyboard, reduced motion and safe layout · ' + (still ? 'fallback' : 'interactive'), async ({ page, request }) => {
+  test('[Req 15-Y1] [Req 15-Y/L] keyboard, reduced motion and safe layout · ' + (still ? 'fallback' : 'interactive'), async ({ page, request }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const { id, button } = await start(page, request, { still, lang: 'en' });
     await id('workshop-menu').click();
@@ -92,6 +92,15 @@ for (const still of [false, true]) {
       for (const control of controls) {
         await expect(control).toBeInViewport({ ratio: .95 });
         await control.click({ trial: true, timeout: 3000 });
+      }
+      if (!still && process.env.HOME_BASE_PILOT === '0') {
+        await expect(button.locator('.wake-title')).toHaveText('Wake the mushroom');
+        await expect(button.locator('.wake-arrow')).toBeVisible();
+        await expect(button.locator('.wake-hand')).toHaveCount(0);
+        await expect(id('gate-arena').locator('.gate-sign text')).toHaveText('Arena');
+        if (width >= 1280) await expect(id('gate-journey').locator('.gate-sign text')).toHaveText(['Journey', 'Soon']);
+      } else if (still) {
+        await expect(button.locator('.wake-hint')).toHaveText('Wake the mushroom');
       }
       await shot(page, (still ? 'still-' : 'play-') + width);
     }

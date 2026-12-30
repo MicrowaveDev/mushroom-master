@@ -81,6 +81,7 @@ export const WakeGuide = {
       </g>
       <template v-else>
         <g class="wake-title">
+          <rect :x="lang === 'en' ? -90 : -64" y="-43" :width="lang === 'en' ? 180 : 128" height="28" fill="transparent"/>
           <text font-family="Woodland Alegreya" font-weight="800" font-size="17" y="-22"
             fill="#fff6c4" stroke="#27311b" stroke-width="4" paint-order="stroke">{{ action }}</text>
           <path v-for="s in [-1,1]" :key="s" :transform="'translate(' + s*(lang === 'en'?83:57) + ' ' + (s<0?-29:-25) + ') scale(' + (s < 0 ? .8 : .65) + ')'"
