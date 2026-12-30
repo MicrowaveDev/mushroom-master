@@ -114,3 +114,9 @@ directory with the database and paired manifest. It is outside automatic expiry.
   never candidates. The historical H13 and B5 CHANGES archives remain intact.
 - /root/consumers requested changes to legacy Playwright configs and expired
   draft handling. See the [proof bundle](../.agent/tasks/evidence-retention/spec.md).
+- Verified eb9198e3 after repairs. /root/consumers returned independent
+  PASS on all three criteria. See [results](../.agent/tasks/evidence-retention/evidence.md)
+  and [decision](../.agent/tasks/evidence-retention/verdict.json).
+  The final screen run stays in the original local cache for its retention
+  period. The scratch checkout and earlier experimental builds are disposable.
+  PR handoff on ops/evidence-retention only. No merge or hub pointer update.

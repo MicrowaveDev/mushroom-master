@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS",
+  "reviewer": "/root/consumers",
+  "revision": "eb9198e30c9df6fa52d007663da089d7e3ecf1ad",
+  "manifestSha256": "466495b5cd2cfa02c4206066d8de3b6f47466bd8cbcd519091fb27563eb24330",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":"manifest.json","finding":"Independently checked 90 files and 45 pairs. Legacy configs no longer write raw/specs or clean raw. Output override rejected."},
+    "AC2": {"status":"PASS","evidence":"evidence.json","finding":"Journaled drafts skip dependency validation. Missing replacements are held. Suite passed 1379 tests."},
+    "AC3": {"status":"PASS","evidence":"evidence.md","finding":"Matched 23918 records to expiry journal, confirmed absence and zero remaining candidates, C6 references, C2 comparisons and H17 links."}
+  }
+}

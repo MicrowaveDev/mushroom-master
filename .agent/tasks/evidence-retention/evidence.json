@@ -1,0 +1,6 @@
+{
+  "revision": "eb9198e30c9df6fa52d007663da089d7e3ecf1ad",
+  "AC1": {"status":"PASS","command":"npm run game:test:screens","manifest":"manifest.json","files":90},
+  "AC2": {"status":"PASS","commands":["npm test","npm run scripts:docs:check","npm run evidence:verify -- --history home-field-h17"],"tests":1379,"legacyDecisions":56},
+  "AC3": {"status":"PASS","previewSha256":"1c3d12d18b5dd2f308bc55b3b56d0f564d2c66b31f6a54bce0b9eb76b8b7ee8a","receipt":".agent/cache/expiry/pending-a8b650891d4d4fc686750130e7379540.json","expiredFiles":23918,"expiredBytes":4957397927,"remainingEligible":0}
+}
