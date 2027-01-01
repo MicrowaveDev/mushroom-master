@@ -65,5 +65,6 @@ export async function settledReadyResponse(route) {
   const opening = await route.fetch();
   const { data } = await opening.json();
   if (!data.pendingReaction) return opening;
-  return route.fetch({ postData: { reactionId: data.pendingReaction.id, action: 'skip' } });
+  return route.fetch({ postData: { reactionId: data.pendingReaction.id,
+    windowId: data.pendingReaction.windowId, action: data.pendingReaction.windowId ? 'auto' : 'skip' } });
 }

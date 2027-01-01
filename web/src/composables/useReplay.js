@@ -68,7 +68,8 @@ export function useReplay(state, goTo, getMushroom) {
     eventCount: state.currentBattle?.events?.length || 0,
     replayIndex: state.replayIndex,
     replaySpeed: state.replaySpeed || preferredReplaySpeed(),
-    settings: state.bootstrap?.settings || null,
+    settings: state.currentBattle?.liveReaction?.battleSpeed
+      ? { battleSpeed: state.currentBattle.liveReaction.battleSpeed } : state.bootstrap?.settings || null,
     defaultDelayMs: DEFAULT_REPLAY_AUTOPLAY_MS,
     fastDelayMs: DEFAULT_REPLAY_AUTOPLAY_FAST_MS
   });
@@ -77,8 +78,8 @@ export function useReplay(state, goTo, getMushroom) {
     stopReplay();
     const live = state.currentBattle?.liveReaction;
     if (live && live.phase !== 'prefix') return;
-    if (live && state.replaySpeed >= 4) {
-      live.send('skip');
+    if (live && (live.automatic || state.replaySpeed >= 4)) {
+      live.send('auto');
       return;
     }
     const { delay } = timing();
@@ -131,11 +132,12 @@ export function useReplay(state, goTo, getMushroom) {
       persistReplaySpeed(viewState.replaySpeed);
     }
     const live = state.currentBattle?.liveReaction;
-    if (live && state.replaySpeed >= 4) {
+    if (live && (live.automatic || state.replaySpeed >= 4)) {
+      live.automatic = true;
       // Changing speed while paused must not auto-resume via settlement.
       if (live.phase === 'prefix' && !state.replayTimer) return;
       stopReplay();
-      live.send('skip');
+      live.send('auto');
     } else if (state.replayTimer) {
       autoplayReplay();
     }

@@ -69,7 +69,7 @@ test('[Req 6-M] reloading a settled reaction keeps purchases made in the next ro
 });
 
 for (const action of ['answer', 'skip']) {
-  test('[Req 6-M] lost Ready and ' + action + ' responses retry the original unranked requests', async t => {
+  test('[Req 6-M] lost Ready and ' + action + ' responses retry the original rated requests', async t => {
     const { state, run, calls, replay } = setup(t, (body, count) => {
       if (count === 1 || count === 4) throw new TypeError('Connection lost');
       if (body.action === 'open') return { pendingReaction: { ...pending, sequence, expiresAt: 2051 } };
@@ -77,7 +77,7 @@ for (const action of ['answer', 'skip']) {
     });
     await run.signalReady(1);
     replay.stopReplay();
-    assert.deepEqual(calls, Array(2).fill({ roundNumber: 3, reactions: true }));
+    assert.deepEqual(calls, Array(2).fill({ roundNumber: 3, reactions: true, periodic: true }));
     state.replayIndex = 1;
     assert.equal(replay.replayFinished.value, false);
     const live = state.currentBattle.liveReaction;
@@ -125,4 +125,37 @@ test('[Req 6-M] reconnect cannot extend the window, leaving discards an in-fligh
   assert.equal(state.gameRun.currentRound, 3);
   assert.equal(state.screen, 'prep');
   assert.equal(state.reactionFrame, null);
+});
+
+test('[Req 6-M] restore a newer window after a lost response and bind input only to that window', async t => {
+  const first = { ...pending, windowId: 'w1', startIndex: 0 };
+  const second = {
+    ...pending, windowId: 'w2', startIndex: 2, eventIndex: 16,
+    battle: { id: pending.id, events: [...result.battle.events, ...Array(12).fill({})] }
+  };
+  const { state, run, replay, calls } = setup(t, body => {
+    if (!body.action) return { pendingReaction: first };
+    if (body.action === 'resume') return { pendingReaction: second };
+    if (body.action === 'open') return { pendingReaction: { ...second, sequence, expiresAt: 5651 } };
+    return { ...result, battle: { ...result.battle, events: [...second.battle.events, {}, {}] } };
+  });
+  await run.signalReady();
+  replay.stopReplay();
+  const stale = state.currentBattle.liveReaction;
+  assert.equal(history.state.reaction.windowId, 'w1');
+  assert.equal(await run.resumeReaction('reaction'), true);
+  replay.stopReplay();
+  assert.equal(calls.at(-1).windowId, 'w1');
+  assert.equal(history.state.reaction.windowId, 'w2');
+  assert.equal(state.replayIndex, 2);
+  assert.equal(state.currentBattle.events.length, 16);
+  await stale.send('answer', sequence);
+  assert.equal(calls.length, 2);
+  const current = state.currentBattle.liveReaction;
+  state.replayIndex = 15;
+  await current.send('open');
+  await current.send('answer', sequence);
+  assert.deepEqual(calls.slice(2).map(({action,windowId}) => [action,windowId]), [['open','w2'],['answer','w2']]);
+  assert.equal(state.replayIndex, 16);
+  assert.equal(state.gameRun.currentRound, 4);
 });

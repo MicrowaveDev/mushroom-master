@@ -1,3 +1,4 @@
+import { DatabaseSync } from 'node:sqlite';
 import { simulateBattle } from '../../app/server/services/battle-engine.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady, MOBILE_VIEWPORT, DESKTOP_VIEWPORT } from './e2e-helpers.js';
@@ -10,11 +11,26 @@ async function setup(page, request, lang, reducedMotion = false, speed) {
   await resetDevDb(request);
   const session = await createSession(request, { telegramId: 31701, username: 'reflex' });
   const call = (path, method, data) => api(request, session.sessionKey, path, method, data);
-  await call('/api/active-character', 'PUT', { mushroomId: 'axilin' });
+  await call('/api/active-character', 'PUT', { mushroomId: 'lomie' });
   const run = await call('/api/game-run/start', 'POST', { mode: 'solo' });
-  if (enabled) {
-    await call('/api/dev/game-run/'+run.id+'/force-shop','POST',{ artifactIds: ['sporeblade'] });
-    await call('/api/game-run/'+run.id+'/buy','POST',{ artifactId:'sporeblade', placement:{ x:2, y:0, rotated:0 } });
+  if (enabled && !speed) {
+    // Limit this isolated QA run to a defensive ghost. Short random fights
+    // can legitimately end before the second scheduled attack.
+    const id = process.env.MUSHROOM_CAPTURE_RUN;
+    expect(id).toMatch(/^[a-f0-9]{32}$/);
+    const db = new DatabaseSync('.agent/cache/runtime/' + id + '/game.sqlite', { readOnly: false });
+    try {
+      expect(db.prepare('UPDATE game_runs SET ghost_roster_json = ? WHERE id = ?')
+        .run(JSON.stringify(['lomie', 'thalla']), run.id).changes).toBe(1);
+    } finally { db.close(); }
+    const ghost = await createSession(request, { telegramId: 31702, username: 'guard' });
+    const opponent = (path, method, data) => api(request, ghost.sessionKey, path, method, data);
+    await opponent('/api/active-character', 'PUT', { mushroomId: 'thalla' });
+    const other = await opponent('/api/game-run/start', 'POST', { mode: 'solo' });
+    for (const [player, game] of [[opponent, other], [call, run]]) {
+      await player('/api/dev/game-run/'+game.id+'/force-shop','POST',{ artifactIds: ['loam_scale','bark_plate','sporeblade'] });
+      await player('/api/game-run/'+game.id+'/buy','POST',{ artifactId:'loam_scale', placement:{ x:2, y:0, rotated:0 } });
+    }
   }
   await page.addInitScript(({key, lang}) => {
     localStorage.setItem('sessionKey', key);
@@ -27,6 +43,14 @@ async function setup(page, request, lang, reducedMotion = false, speed) {
   await page.goto('/prep');
   await waitForPrepReady(page);
   return {call, run};
+}
+
+async function finishFast(page, result) {
+  await expect(page.getByTestId('reaction-pad')).toHaveCount(0);
+  const settled = result.pendingReaction && page.waitForResponse(r =>
+    r.url().endsWith('/ready') && r.request().postDataJSON().action === 'auto');
+  await page.locator('.arena .replay-speed-btn').last().click();
+  return settled ? (await (await settled).json()).data : result;
 }
 
 async function shot(page, name) {
@@ -89,9 +113,12 @@ if (!enabled) {
         page.setDefaultTimeout(6000);
         if (!mobile) await page.emulateMedia({ reducedMotion: 'reduce' });
         const {call} = await setup(page,request,lang);
+        await expect(page.locator('#entry-splash')).toHaveCount(0);
+        await expect(page.locator('.prep-ready-btn')).toBeInViewport({ratio:1});
+        await shot(page, 'workshop-' + device);
         const first = page.waitForRequest(r => r.url().endsWith('/ready'));
         await page.locator('.prep-ready-btn').click();
-        expect((await first).postDataJSON()).toEqual({roundNumber:1,reactions:true});
+        expect((await first).postDataJSON()).toMatchObject({roundNumber:1,reactions:true,periodic:true});
         await expect(page.locator('.reaction-choice')).toHaveCount(0);
         const actors = page.locator('.arena-scene .arena-actor');
         await expect(actors).toHaveCount(2);
@@ -137,20 +164,47 @@ if (!enabled) {
           if (mobile) await page.getByTestId('reaction-'+d).tap();
           else await page.keyboard.press('Arrow'+d[0].toUpperCase()+d.slice(1));
         }
-        const {data} = await (await response).json();
-        expect(data.battle.ratedScope).toBe('one_sided');
-        expect(data.lastRound.ratingAfter).not.toBe(data.lastRound.ratingBefore);
-        const hit = data.battle.events.find(e => e.reaction);
+        const {data: {pendingReaction: next}} = await (await response).json();
+        expect(next.sequence).toEqual([]);
+        const hit = next.battle.events.find(e => e.reaction);
         expect(hit.reaction.kind).toBe(kind);
         await expect(page.getByTestId('reaction-result')).toContainText(hit.reaction.before+' → '+hit.damage);
-        await page.locator('.arena .replay-speed-btn').last().click();
+        const stage = page.locator('.arena-stage');
+        const index = Number(await stage.getAttribute('data-replay-index'));
+        expect(index).toBe(next.startIndex);
+        const play = stage.locator('.arena-play');
+        await play.click();
+        const paused = await stage.getAttribute('data-replay-index');
+        await page.waitForTimeout(700);
+        await expect(stage).toHaveAttribute('data-replay-index', paused);
+        await play.click();
+        await expect(pad).toBeVisible({timeout:20000});
+        await checkPad(pad, lang);
+        await shot(page, 'second-input-' + device);
+        const second = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === 'answer');
+        const more = await pad.getByTestId('reaction-step').evaluateAll(nodes => nodes.map(n => n.dataset.direction));
+        for (const d of more) {
+          if (mobile) await page.getByTestId('reaction-'+d).tap();
+          else await page.keyboard.press('Arrow'+d[0].toUpperCase()+d.slice(1));
+        }
+        const accepted = await second;
+        expect(accepted.request().postDataJSON().windowId).toBe(next.windowId);
+        const data = await finishFast(page, (await accepted.json()).data);
+        expect(data.battle.events.filter(e => e.reaction)).toHaveLength(2);
+        expect(data.battle.ratedScope).toBe('one_sided');
+        expect(data.lastRound.ratingAfter).not.toBe(data.lastRound.ratingBefore);
         await expect(page.getByTestId('replay-rewards')).toBeVisible({timeout:30000});
+        await expect(page.locator('.reward-values > div')).toHaveCount(3);
+        await expect(page.locator('.replay-result-button-full')).toBeInViewport({ratio:1});
+        await page.locator('.round-sheet').evaluate(el => Promise.all(el.getAnimations({subtree:true})
+          .filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
+        await shot(page, 'rewards-' + device);
         expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(2);
         await page.goto('/replay/'+data.battle.id);
         await page.reload();
-        await expect.poll(async () => Number(await page.locator('.arena-stage').getAttribute('data-replay-index'))).toBeGreaterThanOrEqual(data.battle.events.indexOf(hit));
+        await expect.poll(async () => Number(await page.locator('.arena-stage').getAttribute('data-replay-index')), {timeout:15000}).toBeGreaterThanOrEqual(next.battle.events.indexOf(hit));
         await page.locator('.arena-log-toggle').click();
-        await page.locator('.turn-stamp select').selectOption(String(data.battle.events.indexOf(hit)));
+        await page.locator('.turn-stamp select').selectOption(String(next.battle.events.indexOf(hit)));
         await expect(page.getByTestId('reaction-log')).toContainText(hit.reaction.before+' → '+hit.damage);
         await expect(pad).toHaveCount(0);
         await shot(page, 'log-' + device);
@@ -171,7 +225,7 @@ if (!enabled) {
       return route.continue();
     });
     await page.locator('.prep-ready-btn').click();
-    await expect(page.getByTestId('reaction-retry')).toBeInViewport({ratio:1});
+    await expect(page.getByTestId('reaction-retry')).toBeInViewport({ratio:1, timeout:15000});
     const pending = (await call('/api/bootstrap')).pendingReaction;
     expect(pending.gameRunId).toBe(run.id);
     await page.reload();
@@ -185,11 +239,44 @@ if (!enabled) {
     await page.getByTestId('reaction-skip').click();
     const response = await skipped;
     expect(response.request().postDataJSON().reactionId).toBe(pending.id);
-    const {data} = await response.json();
+    const data = await finishFast(page, (await response.json()).data);
     expect(data.battle.events.some(e => e.reaction)).toBe(false);
     expect(data.battle.ratedScope).toBe('one_sided');
     expect(data.lastRound.ratingAfter).not.toBe(data.lastRound.ratingBefore);
     await expect(page.getByTestId('reaction-pad')).toHaveCount(0);
+    expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(2);
+  });
+
+  test('[Req 6-M] a lost accepted answer joins the next prefix and 4× settles only once', async ({page,request}) => {
+    const { call } = await setup(page,request,'en');
+    const requests = [];
+    let next;
+    await page.route('**/ready', async route => {
+      const body = route.request().postDataJSON();
+      if (body.action === 'answer') {
+        requests.push(body);
+        if (!next) {
+          next = (await (await route.fetch()).json()).data.pendingReaction;
+          return route.abort('failed');
+        }
+      }
+      return route.continue();
+    });
+    await page.locator('.prep-ready-btn').click();
+    const pad = page.getByTestId('reaction-pad');
+    await expect(pad).toBeVisible({timeout:15000});
+    const dirs = await pad.getByTestId('reaction-step').evaluateAll(nodes => nodes.map(n => n.dataset.direction));
+    for (const d of dirs) await page.keyboard.press('Arrow'+d[0].toUpperCase()+d.slice(1));
+    await page.getByTestId('reaction-retry').click();
+    await expect(page.getByTestId('reaction-result')).toBeVisible();
+    expect(requests).toEqual([requests[0],requests[0]]);
+    const response = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === 'auto');
+    await page.locator('.arena .replay-speed-btn').nth(1).click();
+    const auto = await response;
+    expect(auto.request().postDataJSON().windowId).toBe(next.windowId);
+    const {data} = await auto.json();
+    expect(data.battle.events.filter(e => e.reaction)).toHaveLength(1);
+    await expect(page.getByTestId('replay-rewards')).toBeVisible({timeout:40000});
     expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(2);
   });
 
@@ -200,19 +287,20 @@ if (!enabled) {
       await page.locator('.prep-ready-btn').click();
       const pad = page.getByTestId('reaction-pad');
       await expect(pad).toBeVisible({timeout:15000});
-      const settled = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === 'skip');
+      const settled = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === (action === 'mistake' ? 'answer' : 'auto'));
       if (action === 'mistake') {
         const first = await pad.getByTestId('reaction-step').first().getAttribute('data-direction');
         await page.keyboard.press(first === 'left' ? 'KeyD' : 'KeyA');
       } else {
         await page.locator('.arena .replay-speed-btn').last().click();
       }
-      const { data } = await (await settled).json();
+      const result = (await (await settled).json()).data;
+      const data = action === 'mistake' ? await finishFast(page, result) : result;
       expect(data.battle.events.some(e => e.reaction)).toBe(false);
       expect(data.battle.ratedScope).toBe('one_sided');
       expect(data.lastRound.ratingAfter).not.toBe(data.lastRound.ratingBefore);
       await expect(pad).toHaveCount(0);
-      if (action === 'mistake') await page.locator('.arena .replay-speed-btn').last().click();
+
       await expect(page.getByTestId('replay-rewards')).toBeVisible({timeout:30000});
       expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(2);
     });
@@ -226,18 +314,27 @@ const productionTempo = process.env.VITE_REPLAY_AUTOPLAY_MS === '1200' &&
 
 async function fixture(page, kind, scenario) {
   const attack = kind === 'attack';
-  const eventIndex = attack ? 2 : 3;
+  const zero = scenario === 'minimum';
+  const eventIndex = zero ? 5 : attack ? 2 : 3;
   const sequence = ['left', 'up', attack ? 'right' : 'left'];
   const fighter = mushroomId => ({
     playerId: mushroomId, mushroomId, portraitId: 'default', activePortrait: 'default',
     loadout: { items: [0,1,2].map(y => ({ artifactId: 'sporeblade', x: 0, y, width: 2, height: 1 })) }
   });
   const snapshots = { left: fighter('thalla'), right: fighter('lomie') };
+  if (zero) {
+    snapshots.left = fighter('lomie');
+    snapshots.left.loadout.items = [0,1,2].map(x => ({artifactId:'loam_scale',x,y:0,width:1,height:1}));
+    snapshots.right = fighter('thalla');
+    snapshots.right.loadout.items = [];
+  }
   const ordinary = simulateBattle(snapshots, 'seed-0').events;
-  const { events } = simulateBattle(snapshots, 'seed-0', { eventIndex, kind });
+  const reaction = { eventIndex, kind };
+  const { events } = simulateBattle(snapshots, 'seed-0', zero ? {reactions:[reaction]} : reaction);
   const hit = events[eventIndex];
   expect(hit.reaction.kind).toBe(kind);
   const pending = {
+    ...(zero ? {windowId:'minimum'} : {}),
     id: 'reaction-motion', eventIndex, kind, sequence: [], serverNow: 0, expiresAt: null,
     battle: { id: 'reaction-motion', snapshots, events: ordinary.slice(0, eventIndex) }
   };
@@ -307,6 +404,21 @@ async function windup(page,speed,kind,eventIndex) {
 }
 
 if (enabled && productionTempo) {
+  test('[Req 6-M] minimum damage dodge shows zero separately from armor', async ({page,request}) => {
+    await page.setViewportSize(MOBILE_VIEWPORT);
+    await setup(page,request,'ru',true);
+    const { eventIndex, release, hit } = await fixture(page,'dodge','minimum');
+    const { stage, pad } = await windup(page,2,'dodge',eventIndex);
+    await page.clock.runFor(200);
+    await expect(pad).toBeVisible();
+    release();
+    for (const key of ['KeyA','KeyW','KeyA']) await page.keyboard.press(key);
+    await expect(page.getByTestId('reaction-result')).toHaveText('Уворот · 1 → 0');
+    await expect(stage.locator('.arena-loss span')).toHaveText('0');
+    await expect(stage.locator('.arena-block')).toHaveText(String(hit.blockedDamage));
+    await shot(page,'dodge-zero');
+  });
+
   for (const [width, height, speed] of [[320,568,2], [375,667,1], [1280,800,2], [375,667,2]]) {
     for (const kind of ['attack','dodge']) {
       const name = 'motion-' + kind + '-' + width + '-x' + speed;

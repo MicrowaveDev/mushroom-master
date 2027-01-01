@@ -273,7 +273,7 @@ export default {
                       </template>
                       <template v-else>
                         <strong>{{ arena.names[side] }}<template v-if="row.blockedDamage"> · {{ ru ? 'Блок' : 'Block' }} {{ row.blockedDamage }}</template></strong>
-                        <small><b>−{{ row.damage }} HP</b>{{ stats(row) ? ' · ' + stats(row) : '' }}</small>
+                        <small><b>{{ row.damage ? '−' + row.damage : '0' }} HP</b>{{ stats(row) ? ' · ' + stats(row) : '' }}</small>
                       </template>
                       <small v-if="row.display?.characterNotes?.[side]">{{ row.display.characterNotes[side] }}</small>
                     </span>

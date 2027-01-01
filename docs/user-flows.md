@@ -676,7 +676,10 @@ Solo rounds from Step 2 to Step 3 [Req 6-M]
   4× or 8× starts an automatic round. Select 2× for reactions next round.
   All speeds use standard solo Elo, rewards and season progress exactly once,
   including skipped reactions and rounds without an eligible attack.
-  At a qualifying wind-up repeat three directions in 1.8 seconds. The pad is
+  On steps 2–4 repeat three directions within 5.4 seconds if an attack qualifies.
+  A long battle can offer up to four prompts. Expect the next one after 4–6
+  steps or later if required for six seconds of active 2× playback.
+  Each prompt resumes at its own strike. The pad is
   directly above your fighter. Neither fighter changes position for the prompt.
   Return to the first direction for dodge or continue around the pad for power.
   Watch the attacker slow into the wind-up. Each correct key responds at once.
@@ -684,7 +687,10 @@ Solo rounds from Step 2 to Step 3 [Req 6-M]
   Verify the dodge or powered strike at contact and the return to normal speed.
   With reduced motion, check the same steps and numbers without movement.
   Check the damage adjustment in the log after a successful input. Skip, wrong
-  input, expiry or switching to 4×/8× keeps ordinary damage. Reload after a
+  input, expiry or switching to 4×/8× keeps ordinary damage. Two consecutive
+  timeouts or selecting 4×/8× ends input for this battle. A wrong key or a
+  manual skip breaks the timeout streak. Pausing playback before a prompt
+  never starts the input clock. Reload after a
   disconnection and verify the same battle settles once without a second chance.
   With BATTLE_REACTIONS=0 or in challenges, combat remains automatic.
 

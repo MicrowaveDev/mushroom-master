@@ -18,7 +18,7 @@ function describe(row, names, ru) {
   if (row.blockedDamage > 0) details.push(ru ? `Блок ${row.blockedDamage}` : `${row.blockedDamage} blocked`);
   if (row.stunned && hp !== 0) details.push(ru ? 'Оглушение' : 'Stunned');
   const arrow = target === 'right' ? '→' : '←';
-  return [`${names.left} ${arrow} ${names.right}  ·  −${row.damage} HP`, details.join(' · ')].filter(Boolean).join('\n');
+  return [`${names.left} ${arrow} ${names.right}  ·  ${row.damage ? '−' + row.damage : '0'} HP`, details.join(' · ')].filter(Boolean).join('\n');
 }
 
 export default {
@@ -52,6 +52,10 @@ export default {
     }
   },
   mounted() {
+    // A paused or inspected prefix stays live. Never renew an input deadline.
+    if (this.full && this.state.currentBattle?.liveReaction?.windowId) {
+      this.lease = setInterval(() => this.state.currentBattle?.liveReaction?.keepalive(), 30000);
+    }
     // Listen before RoundRewards, including when a finished battle is reloaded
     // and its sheets are still decoding.
     window.addEventListener('popstate', this.popPanel, true);
@@ -59,6 +63,7 @@ export default {
     window.addEventListener('online', this.reconnect);
   },
   beforeUnmount() {
+    clearInterval(this.lease);
     window.removeEventListener('popstate', this.popPanel, true);
     document.removeEventListener('visibilitychange', this.reconnect);
     window.removeEventListener('online', this.reconnect);
@@ -153,6 +158,10 @@ export default {
     paused() { this.animate = false; }
   },
   methods: {
+    skipReaction(reason) {
+      if (this.live.windowId && reason === 'wrong') return this.live.send('answer', []);
+      this.live.send(this.live.windowId && reason === 'timeout' ? 'timeout' : 'skip');
+    },
     step(direction) {
       this.live.step();
       if (this.state.bootstrap.settings?.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -263,7 +272,7 @@ export default {
       </template>
       <BattleReactionPad v-if="live?.phase === 'input'" :sequence="live.sequence" :data-kind="live.kind"
         :labels="labels" :duration="reactionDuration" :deadline="live.deadline"
-        @step="step" @answer="live.send('answer', $event)" @skip="live.send('skip')" />
+        @step="step" @answer="live.send('answer', $event)" report-reason @skip="skipReaction" />
       <div v-else-if="live" class="reaction-wait" role="status">
         <button v-if="live.phase === 'retry'" data-testid="reaction-retry" @click="live.send('resume')">
           {{ ru ? 'Связь прервалась. Продолжить бой' : 'Connection lost. Resume battle' }}

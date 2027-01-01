@@ -32,7 +32,16 @@ export async function pendingReaction(playerId, gameRunId) {
   return rows.length ? { id: rows[0].id, gameRunId } : null;
 }
 
+async function saveHistory(client, playerId, history) {
+  await client.query(
+    `INSERT INTO player_reaction_history (player_id, history_json) VALUES ($1, $2)
+     ON CONFLICT (player_id) DO UPDATE SET history_json = EXCLUDED.history_json`,
+    [playerId, JSON.stringify(history)]
+  );
+}
+
 export const reactionStore = {
+  periodic: true,
   enabled: reactionsEnabled,
   rated: true,
   openTimeoutMs: 120_000,
@@ -67,28 +76,32 @@ export const reactionStore = {
        VALUES ($1, $2, $3, $4, $5, $6)`,
       [state.id, gameRunId, playerId, round, state.openBy, JSON.stringify(state)]
     );
-    await client.query(
-      `INSERT INTO player_reaction_history (player_id, history_json) VALUES ($1, $2)
-       ON CONFLICT (player_id) DO UPDATE SET history_json = EXCLUDED.history_json`,
-      [playerId, JSON.stringify(history)]
-    );
+    await saveHistory(client, playerId, history);
+  },
+
+  async advance(client, playerId, state, history) {
+    await reactionStore.open(client, state);
+    await saveHistory(client, playerId, history);
   },
 
   async open(client, state) {
     await client.query('UPDATE battle_reactions SET expires_at = $2, state_json = $3 WHERE id = $1',
-      [state.id, state.expiresAt, JSON.stringify(state)]);
+      [state.id, state.expiresAt ?? state.openBy, JSON.stringify(state)]);
   },
 
-  async finish(client, gameRunId, playerId, round, id, result) {
+  async finish(client, gameRunId, playerId, round, id, result, state) {
     // Canonical events are stored once by recordBattle, including on retries.
     const { battle, ...receipt } = result;
     if (id) {
       // Keep aggregate-friendly timing and outcome only, discarding the
       // private draft and the sequence. Retries read the original receipt.
-      const { rows } = await client.query('SELECT state_json FROM battle_reactions WHERE id = $1', [id]);
-      const { kind, openBy, expiresAt, eventIndex } = JSON.parse(rows[0].state_json);
+      const { kind, openBy, expiresAt, eventIndex, outcomes, schedule } = state;
       const now = Date.now();
-      const summary = {
+      const summary = outcomes ? {
+        schedule,
+        windows: outcomes.some(hit => hit.eventIndex === eventIndex) ? outcomes
+          : [...outcomes, { kind, eventIndex, outcome: 'automatic' }]
+      } : {
         kind,
         outcome: battle.events[eventIndex]?.reaction ? 'success' : 'skipped',
         elapsedMs: Math.max(0, now - (openBy - reactionStore.openTimeoutMs)),

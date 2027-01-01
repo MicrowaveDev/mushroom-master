@@ -295,19 +295,19 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
   }
 
-  function postReaction(gameRunId, reactionId, action, input) {
+  function postReaction(gameRunId, reactionId, action, input, windowId) {
     const api = gameApi();
     return fieldRequest(({ signal }) => api.request(api.routePath('gameRunReady', { gameRunId }), {
-      method: 'POST', signal, body: { reactionId, action, input }
+      method: 'POST', signal, body: { reactionId, action, input, windowId }
     }));
   }
 
   // Pending battles are live only on this navigation. Never decorate a
   // recorded event with callbacks or let a late response replace another run.
-  async function playPrefix(pending, speed, restoring = false) {
-    const { id, battle, sequence, kind, eventIndex } = pending;
+  async function playPrefix(pending, speed, restoring = false, previousIndex = null) {
+    const { id, battle, sequence, kind, eventIndex, windowId } = pending;
     const gameRunId = state.gameRun.id;
-    state.bootstrap.pendingReaction = { id, gameRunId, speed };
+    state.bootstrap.pendingReaction = { id, windowId, gameRunId, speed };
     const session = state.sessionKey;
     const active = () => state.sessionKey === session && state.gameRun?.id === gameRunId &&
       state.screen === 'replay' && state.currentBattle?.liveReaction?.send === send && !!state.replayRequest;
@@ -316,18 +316,29 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     async function send(action, input) {
       if (!active()) return;
       const live = state.currentBattle.liveReaction;
+      if (action === 'auto') live.automatic = true;
       if (live.busy) return;
+      if (live.automatic && !decision) action = windowId ? 'auto' : 'skip';
       // Once the player has answered or skipped, a transport retry must
       // settle that exact decision, never reopen a second input attempt.
       if (decision) ({ action, input } = decision);
-      else if (action === 'answer' || action === 'skip') decision = { action, input };
+      else if (['answer','skip','timeout','auto'].includes(action)) decision = { action, input };
       live.busy = true;
-      live.answering = action === 'answer';
+      live.answering = action === 'answer' && input?.length === 3;
       live.phase = 'waiting';
       try {
-        const response = await postReaction(gameRunId, id, action, input);
+        const response = await postReaction(gameRunId, id, action, input, windowId);
         if (!active()) return;
         const window = response.pendingReaction;
+        if (window && window.windowId !== windowId) {
+          // A successful POST may have lost its response. Always join the
+          // returned window, starting with the first unseen recorded frame.
+          await playPrefix(window, state.replaySpeed, true, eventIndex);
+          if (live.automatic && state.currentBattle?.liveReaction?.send !== send) {
+            state.currentBattle?.liveReaction?.send('auto');
+          }
+          return;
+        }
         if (window) {
           if (!window.expiresAt) {
             live.busy = false;
@@ -335,9 +346,9 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
           }
           live.sequence = window.sequence;
           live.deadline = Math.min(live.deadline || Infinity, performance.now() + remaining(window));
-          if (state.replaySpeed >= 4) {
+          if (live.automatic || state.replaySpeed >= 4) {
             live.busy = false;
-            return await send('skip');
+            return await send('auto');
           }
           live.phase = 'input';
           return;
@@ -358,16 +369,23 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
     const opened = pending.expiresAt != null;
     battle.liveReaction = {
-      sequence, kind, send, eventIndex, step: haptics.selectionChanged,
+      sequence, kind, send, eventIndex, windowId, battleSpeed: pending.battleSpeed,
+      keepalive: () => {
+        if (windowId && active() && state.currentBattle.liveReaction.phase === 'prefix') {
+          postReaction(gameRunId, id, 'keepalive', undefined, windowId).catch(() => {});
+        }
+      },
+      step: haptics.selectionChanged,
       phase: opened ? 'input' : 'prefix',
       deadline: opened ? performance.now() + remaining(pending) : null
     };
     await loadReplay(id, {
-      battle, speed, startIndex: opened ? eventIndex - 1 : 0,
+      battle, speed, startIndex: opened ? eventIndex - 1 : previousIndex ?? pending.startIndex ?? 0,
+      reactionIndex: previousIndex,
       routeOptions: { replaceHistory: restoring, skipTransition: true }
     });
     if (active()) history.replaceState({
-      ...history.state, reaction: { id, gameRunId, speed, playerId: state.bootstrap.player.id }
+      ...history.state, reaction: { id, windowId, gameRunId, speed, playerId: state.bootstrap.player.id }
     }, '');
   }
 
@@ -383,7 +401,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     state.replayRequest = request;
     const current = () => state.sessionKey === session && state.replayRequest === request;
     try {
-      const response = await postReaction(gameRunId, id, 'resume');
+      const response = await postReaction(gameRunId, id, 'resume', undefined, pending.windowId);
       if (!current()) return true;
       if (!state.gameRun && response.lastRound) {
         const run = await fieldRequest(options => gameApi().getRoute('gameRun', { gameRunId }, options));
@@ -431,7 +449,8 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       const api = gameApi();
       const path = api.routePath('gameRunReady', { gameRunId: run.id });
       const body = state.bootstrap?.battleReactions && run.mode === 'solo'
-        ? { roundNumber: run.currentRound, reactions: !!reactions } : undefined;
+        ? { roundNumber: run.currentRound, reactions: !!reactions,
+            ...(reactions ? { periodic: true, battleSpeed: state.bootstrap.settings?.battleSpeed } : {}) } : undefined;
       let data;
       if (reactions) {
         // A dropped first response can hide an already locked round. Repeat

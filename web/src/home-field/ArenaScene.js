@@ -10,6 +10,7 @@ export default {
   computed: {
     bonuses() { return { left: this.items('left'), right: this.items('right') }; },
     hit() { return this.event?.type === 'action' ? this.event : null; },
+    dodged() { return this.hit?.reaction?.kind === 'dodge' && this.hit.damage === 0; },
     ru() { return this.replayView.state.lang === 'ru'; },
     eventLabel() {
       const { actorSide, targetSide, damage, blockedDamage, stunned, state } = this.event;
@@ -36,6 +37,7 @@ export default {
     action(side) {
       if (!this.hit) return 'idle';
       if (this.hit.actorSide === side) return 'attack';
+      if (this.dodged) return 'idle';
       if (!this.hit.damage) return 'block';
       return this.hit.blockedDamage ? 'guard' : 'recoil';
     },
@@ -110,13 +112,13 @@ export default {
             {{ quote || (ru ? 'Пропуск хода' : 'Turn skipped') }}
           </button>
           <template v-else-if="hit?.targetSide === side">
-            <button v-if="hit.blockedDamage || !hit.damage" type="button" class="arena-block"
-              :class="{ 'arena-hit arena-loss': !hit.damage }" :aria-label="eventLabel" aria-haspopup="dialog" @click="inspect">
+            <button v-if="hit.blockedDamage || (!hit.damage && !dodged)" type="button" class="arena-block"
+              :class="{ 'arena-hit arena-loss': !hit.damage && !dodged }" :aria-label="eventLabel" aria-haspopup="dialog" @click="inspect">
               <i aria-hidden="true"></i>{{ hit.blockedDamage || 0 }}
             </button>
-            <button v-if="hit.damage" type="button" class="arena-loss arena-hit"
+            <button v-if="hit.damage || dodged" type="button" class="arena-loss arena-hit"
               :aria-label="eventLabel" aria-haspopup="dialog" @click="inspect">
-              <span>−{{ hit.damage }}</span>
+              <span>{{ dodged ? '0' : '−' + hit.damage }}</span>
             </button>
           </template>
         </div>

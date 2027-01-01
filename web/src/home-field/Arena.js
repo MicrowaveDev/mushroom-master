@@ -43,6 +43,7 @@ export default {
           ['characterId', 'mushroomId', 'portraitId', 'activePortrait'].every(key =>
             frame.snapshots[side][key] === battle.snapshots?.[side]?.[key]))) {
           this.sheets = frame.sheets;
+          if (battle.liveReaction) battle.liveReaction.sheets = frame.sheets;
           return;
         }
         this.sheets = undefined;

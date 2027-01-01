@@ -1,0 +1,31 @@
+{
+  "core": "41c177095ecc146cf9991570b2fe856a8211d4b5",
+  "base": "cb46ab12fb229298a0839c9b9c5cc936f3755b9a",
+  "AC1": {
+    "status": "PASS",
+    "proof": "vendor/backpack-game-core/tests/battle-reactions.test.js, npm test 567/567, npm pack --dry-run"
+  },
+  "AC2": {
+    "status": "PASS",
+    "proof": "tests/game/periodic-reactions.test.js, tests/web/reaction-recovery.test.js, npm run game:test 849/849"
+  },
+  "AC3": {
+    "status": "PASS",
+    "proof": "tests/game/battle-reactions.spec.js, tests/game/home-field-speed.spec.js, Chromium 27/27",
+    "run": "e9bae73a113145318d3f7179327cfcc1",
+    "sha256": {
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-d51f76e2cb17c80fb6d7-0-0/workshop-mobile.png": "ddcc4b8866fb729fc4d2df61acd2d9dc8a1be65315a25fdf75fb3bd640064304",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-5c39dfa6fa047406c77e-0-0/workshop-desktop.png": "f86fb0677d2598169a405e87dede37d889da5a891e61f38cceef8bf23ee75bed",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-d51f76e2cb17c80fb6d7-0-0/input-mobile.png": "52c34664fae1659281cb897710e64bd6ffae68c86cb22c3dd4d22f657087edc5",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-5c39dfa6fa047406c77e-0-0/input-desktop.png": "307da419f58f299e26e058c84dd02b6d4c96c54266f19d2e8fac5a99866d7ab9",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-d51f76e2cb17c80fb6d7-0-0/second-input-mobile.png": "fcb6dc6bc47b1173d0664e54fc4fda302c249238405fa378f81bc3ecdb6d62b7",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-5c39dfa6fa047406c77e-0-0/second-input-desktop.png": "af95d6e08a922802bc67c23fc7b5693b7060942cbc9879c8d1e7e2851aa0a9f4",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-d51f76e2cb17c80fb6d7-0-0/rewards-mobile.png": "2c39b78dea5046d0d30e702de9b34c751c002ae941ed006656fded2c18438de0",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-5c39dfa6fa047406c77e-0-0/rewards-desktop.png": "30afaee65850c3d1bf48190e11facb774a88cf3ee4746fbb36a7ff1423ef5e57",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-d51f76e2cb17c80fb6d7-0-0/log-mobile.png": "3157991c8bacf3a5a57bf7ea8bba9604f819a9498c5cd4c6ce6a2d5179c6b775",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-5c39dfa6fa047406c77e-0-0/log-desktop.png": "71f4c024deb48a1eda2b79ab85b6d913d1a17a2ba224a6e354012772f89ed241",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-73da58eb2aa1d9628824-0-0/input-narrow.png": "6357402c65e0d422863ae21b1262934ec4f25c9c88888b02d600124f71215ee7",
+      ".agent/cache/runs/e9bae73a113145318d3f7179327cfcc1/raw/c476b9c4041913a32630-dfe85e5607b0320e04fa-0-0/dodge-zero.png": "3179a80e7f4cdb30f8913c256ed7e0aac5f6fdd27f888d1afb12505e89b3adf2"
+    }
+  }
+}

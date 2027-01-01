@@ -27,7 +27,9 @@ test('[Req 13-E/G] slow down the first fight, return to workshop and restore the
     await route.fulfill({ response, json });
   });
   const writes = [];
+  const decisions = [];
   page.on('request', r => {
+    if (r.url().endsWith('/ready') && r.postDataJSON()?.action) decisions.push(r.postDataJSON().action);
     if (r.url().endsWith('/api/settings') && r.method() === 'POST') writes.push(r.postDataJSON().replaySpeed);
   });
   await page.goto('/prep');
@@ -95,9 +97,13 @@ test('[Req 13-E/G] slow down the first fight, return to workshop and restore the
   }
   await active.tap();
   await expect(play).toContainText('1×');
+  // Choosing 8× while paused ended input even though the final toggle
+  // returned to 1×. Wait for the real auto response before advancing the
+  // browser clock by 20 frames (24s at normal tempo, past the 8s network limit).
+  expect(decisions).toEqual([]);
   await play.tap();
-  // A reaction can pause the clock-driven replay for real server requests.
-  // Allow the open and timeout responses to start their own timers.
+  await expect(play).toHaveAccessibleName(/(Пауза|Pause).*1×/);
+  expect(decisions).toEqual((process.env.BATTLE_REACTIONS || '1') === '1' ? ['auto'] : []);
   await expect.poll(async () => {
     await page.clock.runFor(replayMs * 20);
     return page.getByTestId('replay-rewards').isVisible();

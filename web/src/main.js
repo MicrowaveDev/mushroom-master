@@ -1160,7 +1160,7 @@ const App = {
 
         <replay-screen v-else-if="state.screen === 'replay' && state.currentBattle"
           :state="state" :t="t" :format-delta="formatDelta"
-          :layout="Arena" :round="arenaRound" :key="state.currentBattle.id"
+          :layout="Arena" :round="arenaRound" :key="state.currentBattle.liveReaction?.windowId || state.currentBattle.id"
           :active-event="activeEvent" :active-speech="arenaSpeech" :battle-status-text="battleStatusText"
           :replay-finished="replayFinished" :active-replay-state="activeReplayState" :visible-replay-events="visibleReplayEvents"
           :long-battle-speed-boost="longBattleSpeedBoost"
