@@ -4,9 +4,9 @@ import { api, createSession, resetDevDb, waitForPrepReady, MOBILE_VIEWPORT, DESK
 import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
 
 const dir = '.agent/tasks/reactions/raw';
-const enabled = process.env.BATTLE_REACTIONS === '1';
+const enabled = (process.env.BATTLE_REACTIONS || '1') === '1';
 
-async function setup(page, request, lang, reducedMotion = false) {
+async function setup(page, request, lang, reducedMotion = false, speed) {
   await resetDevDb(request);
   const session = await createSession(request, { telegramId: 31701, username: 'reflex' });
   const call = (path, method, data) => api(request, session.sessionKey, path, method, data);
@@ -20,15 +20,12 @@ async function setup(page, request, lang, reducedMotion = false) {
     localStorage.setItem('sessionKey', key);
     localStorage.setItem('mushroomPreferredLang', lang);
   }, {key: session.sessionKey, lang});
-  await page.route('**/api/bootstrap', async route => {
-    const json = await (await route.fetch()).json();
-    json.data.homeField.enabled = true;
-    json.data.settings.reducedMotion = reducedMotion;
-    await route.fulfill({ json });
-  });
+  if (speed || reducedMotion) await call('/api/settings','POST',{replaySpeed:speed,reducedMotion});
+  const bootstrap = await call('/api/bootstrap');
+  expect(bootstrap.battleReactions).toBe(enabled);
+  expect(bootstrap.settings.replaySpeed).toBe(speed ?? 2);
   await page.goto('/prep');
   await waitForPrepReady(page);
-  await page.locator('.prep-ready-btn').click();
   return {call, run};
 }
 
@@ -64,24 +61,38 @@ async function checkPad(pad, lang) {
 if (!enabled) {
   test('[Req 6-M] normal solo bypasses the pilot and goes straight to the replay', async ({page,request}) => {
     await setup(page,request,'ru');
+    await page.locator('.prep-ready-btn').click();
     await expect(page.locator('.arena-stage')).toBeVisible();
     await expect(page.getByTestId('reaction-start')).toHaveCount(0);
     await expect(page.getByTestId('reaction-pad')).toHaveCount(0);
   });
 } else {
+  for (const speed of [4,8]) {
+    test('[Req 6-M] saved speed ' + speed + ' starts a rated automatic round directly', async ({page,request}) => {
+      await setup(page,request,'en',false,speed);
+      const ready = page.waitForResponse(r => r.url().endsWith('/ready'));
+      await page.locator('.prep-ready-btn').click();
+      const response = await ready;
+      expect(response.request().postDataJSON()).toEqual({roundNumber:1,reactions:false});
+      const {data} = await response.json();
+      expect(data.battle.ratedScope).toBe('one_sided');
+      expect(data.lastRound.ratingAfter).not.toBe(data.lastRound.ratingBefore);
+      await expect(page.locator('.arena-stage')).toBeVisible();
+      await expect(page.getByTestId('reaction-pad')).toHaveCount(0);
+    });
+  }
   for (const [device, viewport, lang] of [['mobile', MOBILE_VIEWPORT, 'ru'], ['desktop', DESKTOP_VIEWPORT, 'en']]) {
     test.describe(device, () => {
       test.use({ viewport, hasTouch: device === 'mobile' });
-      test('[Req 6-M] choose reactions, follow the three directions, revisit the recorded hit', async ({page,request}) => {
+      test('[Req 6-M] start directly, follow the three directions, revisit the recorded hit', async ({page,request}) => {
         const mobile = device === 'mobile';
         page.setDefaultTimeout(6000);
         if (!mobile) await page.emulateMedia({ reducedMotion: 'reduce' });
         const {call} = await setup(page,request,lang);
-        for (const id of ['reaction-auto','reaction-start','reaction-start-1']) {
-          await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
-        }
-        await shot(page, 'choice-' + device);
-        await page.getByTestId(mobile ? 'reaction-start' : 'reaction-start-1').click();
+        const first = page.waitForRequest(r => r.url().endsWith('/ready'));
+        await page.locator('.prep-ready-btn').click();
+        expect((await first).postDataJSON()).toEqual({roundNumber:1,reactions:true});
+        await expect(page.locator('.reaction-choice')).toHaveCount(0);
         const actors = page.locator('.arena-scene .arena-actor');
         await expect(actors).toHaveCount(2);
         const positions = () => actors.evaluateAll(nodes => nodes.map(n => [n.offsetLeft, n.offsetTop, n.offsetParent.getBoundingClientRect().bottom]));
@@ -127,6 +138,8 @@ if (!enabled) {
           else await page.keyboard.press('Arrow'+d[0].toUpperCase()+d.slice(1));
         }
         const {data} = await (await response).json();
+        expect(data.battle.ratedScope).toBe('one_sided');
+        expect(data.lastRound.ratingAfter).not.toBe(data.lastRound.ratingBefore);
         const hit = data.battle.events.find(e => e.reaction);
         expect(hit.reaction.kind).toBe(kind);
         await expect(page.getByTestId('reaction-result')).toContainText(hit.reaction.before+' → '+hit.damage);
@@ -157,7 +170,7 @@ if (!enabled) {
       }
       return route.continue();
     });
-    await page.getByTestId('reaction-start').click();
+    await page.locator('.prep-ready-btn').click();
     await expect(page.getByTestId('reaction-retry')).toBeInViewport({ratio:1});
     const pending = (await call('/api/bootstrap')).pendingReaction;
     expect(pending.gameRunId).toBe(run.id);
@@ -174,7 +187,8 @@ if (!enabled) {
     expect(response.request().postDataJSON().reactionId).toBe(pending.id);
     const {data} = await response.json();
     expect(data.battle.events.some(e => e.reaction)).toBe(false);
-    expect(data.lastRound.ratingAfter).toBe(data.lastRound.ratingBefore);
+    expect(data.battle.ratedScope).toBe('one_sided');
+    expect(data.lastRound.ratingAfter).not.toBe(data.lastRound.ratingBefore);
     await expect(page.getByTestId('reaction-pad')).toHaveCount(0);
     expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(2);
   });
@@ -183,7 +197,7 @@ if (!enabled) {
     test('[Req 6-M] '+action+' continues the ordinary battle without a second chance', async ({page,request}) => {
       page.setDefaultTimeout(8000);
       const {call} = await setup(page,request,'en');
-      await page.getByTestId('reaction-start').click();
+      await page.locator('.prep-ready-btn').click();
       const pad = page.getByTestId('reaction-pad');
       await expect(pad).toBeVisible({timeout:15000});
       const settled = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === 'skip');
@@ -195,7 +209,8 @@ if (!enabled) {
       }
       const { data } = await (await settled).json();
       expect(data.battle.events.some(e => e.reaction)).toBe(false);
-      expect(data.lastRound.ratingAfter).toBe(data.lastRound.ratingBefore);
+      expect(data.battle.ratedScope).toBe('one_sided');
+      expect(data.lastRound.ratingAfter).not.toBe(data.lastRound.ratingBefore);
       await expect(pad).toHaveCount(0);
       if (action === 'mistake') await page.locator('.arena .replay-speed-btn').last().click();
       await expect(page.getByTestId('replay-rewards')).toBeVisible({timeout:30000});
@@ -278,10 +293,12 @@ async function windup(page,speed,kind,eventIndex) {
   const now = Date.now();
   await page.clock.install({time:new Date(now - 1000)});
   await page.clock.pauseAt(new Date(now));
-  await page.getByTestId(speed === 1 ? 'reaction-start-1' : 'reaction-start').click();
+  await page.locator('.prep-ready-btn').click();
   const stage = page.locator('.arena-stage');
   const pad = page.getByTestId('reaction-pad');
   await expect(stage).toHaveAttribute('data-art','sheets');
+  // 1× is a per-battle toggle, never a saved preference.
+  if (speed === 1) await stage.locator('.replay-speed-btn').first().click();
   const interval = 1200 / speed;
   await expect(stage.locator('.arena-scene')).toHaveCSS('--duration', interval + 'ms');
   await page.clock.runFor(interval * eventIndex);

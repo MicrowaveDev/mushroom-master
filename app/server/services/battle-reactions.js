@@ -3,7 +3,7 @@ import { getDb, query } from '../db.js';
 import { createId } from '../lib/utils.js';
 import { withRunLock } from './ready-manager.js';
 
-export const reactionsEnabled = () => process.env.BATTLE_REACTIONS === '1';
+export const reactionsEnabled = () => (process.env.BATTLE_REACTIONS || '1') === '1';
 
 // SQLite already reserves the writer in withTransaction. PostgreSQL needs
 // the same lock order across ready, the sweeper and preparation mutations.
@@ -33,6 +33,7 @@ export async function pendingReaction(playerId, gameRunId) {
 
 export const reactionStore = {
   enabled: reactionsEnabled,
+  rated: true,
   openTimeoutMs: 120_000,
   answerTimeoutMs: 1800 + 250, // input window plus a bounded network allowance
   select: selectReaction,

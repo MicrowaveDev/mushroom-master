@@ -7,6 +7,7 @@ import { messages } from '../i18n.js';
 import { normalizeRotation } from '../../../app/shared/bag-shape.js';
 import { calculateSeasonAbandonPenalty, calculateSeasonPoints } from '../../../app/shared/season-levels.js';
 import {
+  preferredReplaySpeed,
   gameRunCompletionResultViewState,
   gameRunReadyResultViewState,
   gameRunRoundTransitionViewState,
@@ -411,12 +412,13 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
   }
 
-  async function signalReady(speed) {
+  async function signalReady() {
     if (!state.gameRun || state.actionInFlight) return;
     state.actionInFlight = true;
     const run = state.gameRun;
     const session = state.sessionKey;
     const current = () => session === state.sessionKey && run.id === state.gameRun?.id;
+    const speed = preferredReplaySpeed(state.bootstrap?.settings);
     const reactions = state.bootstrap?.battleReactions && run.mode === 'solo' && (speed === 1 || speed === 2);
     try {
       state.error = '';
@@ -432,7 +434,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       let data;
       if (reactions) {
         // A dropped first response can hide an already locked round. Repeat
-        // only its exact unrated request, then offer read-only bootstrap retry.
+        // only its exact round request, then offer read-only bootstrap retry.
         const ready = () => fieldRequest(({ signal }) => api.request(path, { method: 'POST', body, signal }));
         try {
           data = await ready();

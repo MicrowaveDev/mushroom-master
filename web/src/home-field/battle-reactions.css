@@ -1,20 +1,5 @@
 /* The existing top HUD and bottom speed controls keep their tracks. During a
    reaction the two actors and the pad share the centre of the arena. */
-.field-dialog.reaction-choice {
-  width: min(390px, var(--span));
-  margin: auto;
-}
-.field-dialog.reaction-choice > header h2::after { display: none; }
-.field-dialog.reaction-choice > div {
-  padding: 18px;
-  overflow: auto;
-  color: var(--cream);
-  font: 700 1rem/1.35 var(--woodland-copy);
-}
-.field-dialog.reaction-choice strong { display: block; color: var(--honey); margin: 20px 0 6px; }
-.field-dialog.reaction-choice p { margin: 0 0 16px; }
-.field-dialog.reaction-choice > div > div { display: flex; gap: 10px; }
-.field-dialog.reaction-choice > div button,
 .arena-full .arena-stage .reaction-wait button {
   flex: 1;
   width: 100%;
@@ -25,12 +10,6 @@
   border: 1px solid #9accad;
   border-radius: 16px;
   font: 800 1rem/1.25 var(--woodland-copy);
-}
-.field-dialog.reaction-choice > div button.primary {
-  background: linear-gradient(#ffe6a0, #ffba53);
-  border-color: #fff2bd;
-  color: #452710;
-  box-shadow: 0 3px #99521e;
 }
 .arena-full .arena-stage[data-live] {
   position: relative;

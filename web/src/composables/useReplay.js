@@ -77,6 +77,10 @@ export function useReplay(state, goTo, getMushroom) {
     stopReplay();
     const live = state.currentBattle?.liveReaction;
     if (live && live.phase !== 'prefix') return;
+    if (live && state.replaySpeed >= 4) {
+      live.send('skip');
+      return;
+    }
     const { delay } = timing();
     state.replayTimer = window.setInterval(() => {
       const tick = replayAdvanceTickViewState({
@@ -128,6 +132,8 @@ export function useReplay(state, goTo, getMushroom) {
     }
     const live = state.currentBattle?.liveReaction;
     if (live && state.replaySpeed >= 4) {
+      // Changing speed while paused must not auto-resume via settlement.
+      if (live.phase === 'prefix' && !state.replayTimer) return;
       stopReplay();
       live.send('skip');
     } else if (state.replayTimer) {
@@ -157,7 +163,8 @@ export function useReplay(state, goTo, getMushroom) {
       });
       // A fresh Ready transition may animate battle_start. Reconnect, history,
       // URL restores and the detached Journal start on the recorded frame.
-      state.replayEntrance = state.screen === 'prep' && !options.routeOptions && options.navigate !== false;
+      state.replayEntrance = state.screen === 'prep' && options.navigate !== false &&
+        (!options.routeOptions || (!!battle.liveReaction && !options.routeOptions.replaceHistory));
       stopReplay();
       // The settled battle has a different screen key. Hand the new arena
       // just the interrupted frame, never a callback or a recorded effect.

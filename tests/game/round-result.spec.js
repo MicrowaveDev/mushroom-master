@@ -1,3 +1,4 @@
+import { settledReadyResponse } from './e2e-helpers.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
@@ -13,7 +14,7 @@ const outcomes = [
 // Keep the real Ready flow, fixing the last event and rewards in the client
 // response so rare draws and both directions of the rating change are covered.
 async function fixResult(route, { tone, winner, delta }, final) {
-  const response = await route.fetch();
+  const response = await settledReadyResponse(route);
   const json = await response.json();
   const { battle, lastRound, player } = json.data;
   const start = battle.events[0];

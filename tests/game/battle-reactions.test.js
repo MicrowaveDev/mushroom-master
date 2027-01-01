@@ -12,7 +12,7 @@ test('[Req 6-M] solo reaction survives reconnect, two tabs settle once and expir
     if (previous == null) delete process.env.BATTLE_REACTIONS;
     else process.env.BATTLE_REACTIONS = previous;
   });
-  process.env.BATTLE_REACTIONS = '1';
+  delete process.env.BATTLE_REACTIONS;
   await freshDb();
   const app = await createApp();
   const player = await createPlayer();
@@ -59,14 +59,16 @@ test('[Req 6-M] solo reaction survives reconnect, two tabs settle once and expir
   const answer = { ...open, action: 'answer', input: window.sequence };
   const [a,b] = await Promise.all([ready(answer), ready(answer)]);
   assert.equal(a.battle.id, b.battle.id);
-  assert.equal(a.battle.ratedScope, 'none');
+  assert.equal(a.battle.ratedScope, 'one_sided');
   assert.equal((await ready(start)).battle.id, a.battle.id);
   assert.deepEqual(a.battle.events.slice(0,pending.eventIndex), pending.battle.events);
   const hit = a.battle.events[pending.eventIndex];
   assert.equal(hit.reaction.kind, pending.kind);
   assert.equal(hit.damage, hit.reaction.before + (pending.kind === 'attack' ? 1 : -1));
   assert.equal((await rounds()).length, 1);
-  assert.deepEqual(await stats(), initial);
+  assert.equal(a.lastRound.ratingBefore, initial.rating);
+  assert.notEqual(a.lastRound.ratingAfter, initial.rating);
+  assert.deepEqual(await stats(), { rating: a.lastRound.ratingAfter, rated_battle_count: initial.rated_battle_count + 1 });
   assert.ok(!(await bootstrap()).pendingReaction);
 
   // Phase 3. A correct answer after the deadline cannot earn a bonus.
@@ -85,6 +87,7 @@ test('[Req 6-M] solo reaction survives reconnect, two tabs settle once and expir
     assert.ok(metric.elapsedMs >= metric.responseMs);
     assert.ok(!metric.sequence && !metric.draft);
   }
-  assert.deepEqual(await stats(), initial);
+  assert.equal(expired.lastRound.ratingBefore, a.lastRound.ratingAfter);
   assert.equal((await ready(answer)).battle.id, a.battle.id);
+  assert.deepEqual(await stats(), { rating: expired.lastRound.ratingAfter, rated_battle_count: initial.rated_battle_count + 2 });
 });

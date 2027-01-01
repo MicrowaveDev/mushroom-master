@@ -665,9 +665,12 @@ Step 2: Prep Screen (Round N)
     - signalReady() called → POST /api/game-run/:id/ready
     - Navigate to replay screen (automatic)
 
-Optional solo pilot before Step 3 [Req 6-M]
-  With BATTLE_REACTIONS=1 choose Auto or a 1×/2× round with reactions.
-  A reaction round leaves Elo unchanged. Rewards and season progress still apply.
+Solo rounds from Step 2 to Step 3 [Req 6-M]
+  Ready opens the arena with no mode prompt. The default 2× speed enables
+  reactions. Tap the active speed again for 1× during this round. A saved
+  4× or 8× starts an automatic round. Select 2× for reactions next round.
+  All speeds use standard solo Elo, rewards and season progress exactly once,
+  including skipped reactions and rounds without an eligible attack.
   At a qualifying wind-up repeat three directions in 1.8 seconds. The pad is
   directly above your fighter. Neither fighter changes position for the prompt.
   Return to the first direction for dodge or continue around the pad for power.
@@ -678,7 +681,7 @@ Optional solo pilot before Step 3 [Req 6-M]
   Check the damage adjustment in the log after a successful input. Skip, wrong
   input, expiry or switching to 4×/8× keeps ordinary damage. Reload after a
   disconnection and verify the same battle settles once without a second chance.
-  When the pilot is off, or for challenges, continue directly to the standard flow.
+  With BATTLE_REACTIONS=0 or in challenges, combat remains automatic.
 
 Step 3: Battle replay
   Screen: replay → ReplayScreen.js → Arena.js

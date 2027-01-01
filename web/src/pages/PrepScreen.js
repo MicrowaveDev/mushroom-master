@@ -1,7 +1,7 @@
 import { artifactBitmapPath } from '../artifacts/render.js';
 import { BAG_COLUMNS, BAG_ROWS } from '../constants.js';
 import { shapePrepScreenViewState } from '@microwavedev/backpack-game-core/client-view-model';
-import { GameDialog, BackpackInteractionControls, BackpackSaleAction, PrepScreen as CorePrepScreen } from '@microwavedev/backpack-game-core/vue/components';
+import { BackpackInteractionControls, BackpackSaleAction, PrepScreen as CorePrepScreen } from '@microwavedev/backpack-game-core/vue/components';
 import { WorkshopTutorial } from '../components/prep/WorkshopTutorial.js';
 import { WorkshopMenu } from '../components/prep/WorkshopMenu.js';
 import { RunHud } from '../components/prep/RunHud.js';
@@ -28,7 +28,7 @@ export const PrepScreen = {
     'fusion-reveal-complete'
   ],
   components: {
-    CorePrepScreen, GameDialog,
+    CorePrepScreen,
     BackpackInteractionControls,
     BackpackSaleAction,
     WorkshopMenu,
@@ -41,7 +41,7 @@ export const PrepScreen = {
     FusionReveal
   },
   data: () => ({
-    chooseBattle: false, desktop: false, receipt: null, menuOpen: false, expanded: false, hideViewTip: false,
+    desktop: false, receipt: null, menuOpen: false, expanded: false, hideViewTip: false,
     stockOverflow: false, atStart: true, atEnd: false, purchase: null, placingId: null, noRoom: false
   }),
   mounted() {
@@ -101,15 +101,6 @@ export const PrepScreen = {
     }
   },
   methods: {
-    ready() {
-      if (this.state.bootstrap?.battleReactions && this.state.gameRun.mode === 'solo' &&
-          !(this.state.bootstrap.settings?.replaySpeed >= 4)) this.chooseBattle = true;
-      else this.$emit('signal-ready');
-    },
-    battle(speed) {
-      this.chooseBattle = false;
-      this.$emit('signal-ready', speed);
-    },
     syncDesktop() { this.desktop = this.desktopQuery.matches; },
     statChips() {
       return Array.from(this.$el.querySelectorAll('.workshop-bonuses button'));
@@ -417,31 +408,13 @@ export const PrepScreen = {
           <prep-actions :inert="!desktop && saleVisible"
             :state="state"
             :t="state.gameRun.mode === 'solo' ? { ...t, ready: t.startBattle } : t"
-            @signal-ready="ready"
+            @signal-ready="$emit('signal-ready')"
             @abandon="$emit('abandon')"
           />
         </div>
       </template>
 
       <template #overlay>
-        <GameDialog v-if="chooseBattle" class="field-dialog reaction-choice"
-          :title="state.lang === 'ru' ? 'Режим боя' : 'Battle mode'" :close-label="t.close" @back="chooseBattle = false">
-          <div>
-            <button type="button" class="primary" data-testid="reaction-auto" @click="battle()">
-              {{ state.lang === 'ru' ? 'Автобой' : 'Auto battle' }}
-            </button>
-            <strong>{{ state.lang === 'ru' ? 'С реакциями · без изменения Elo' : 'Reactions · no Elo change' }}</strong>
-            <p>{{ state.lang === 'ru'
-              ? 'Когда время замедлится, повтори три стрелки на крестовине или клавиатуре. Уворот снижает урон на 1, усиление добавляет 1. Можно пропустить. Награды и очки сезона сохраняются.'
-              : 'When time slows, repeat three arrows on the pad or keyboard. Dodge reduces damage by 1. Power strike adds 1. Skipping is free. Rewards and season points still count.' }}</p>
-            <div>
-              <button v-for="speed in [1,2]" :key="speed" type="button"
-                :data-testid="speed === 2 ? 'reaction-start' : 'reaction-start-1'" @click="battle(speed)">
-                {{ state.lang === 'ru' ? 'В бой' : 'Fight' }} · {{ speed }}×
-              </button>
-            </div>
-          </div>
-        </GameDialog>
         <fusion-reveal
           v-if="state.fusionRevealQueue?.length"
           :key="state.fusionRevealQueue[0]?.id || state.fusionRevealQueue[0]?.recipeId || state.fusionRevealQueue.length"

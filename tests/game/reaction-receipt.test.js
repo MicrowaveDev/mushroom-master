@@ -14,13 +14,13 @@ test('[Req 6-M] retry a pilot round without an eligible strike after opting out'
   const before = await rating();
   const pilot = { reactions: true, roundNumber: 1 };
 
-  // No suitable strike. A complete unrated battle must still have a receipt.
+  // No suitable strike. A completed rated battle must still have a receipt.
   const enabled = t.mock.method(reactionStore, 'enabled', () => true);
   t.mock.method(reactionStore, 'select', () => null);
   const result = await ready(pilot);
-  assert.equal(result.battle.ratedScope, 'none');
+  assert.equal(result.battle.ratedScope, 'one_sided');
   assert.equal(result.currentRound, 2);
-  assert.deepEqual(await rating(), before);
+  assert.deepEqual(await rating(), { rating: result.lastRound.ratingAfter, rated_battle_count: before.rated_battle_count + 1 });
 
   // The response was lost. Retry after the flag changed, then try a new opt-in.
   enabled.mock.mockImplementation(() => false);
@@ -28,13 +28,13 @@ test('[Req 6-M] retry a pilot round without an eligible strike after opting out'
   await assert.rejects(ready({ ...pilot, roundNumber: 2 }), /disabled/);
   const rounds = await query('SELECT battle_id FROM game_rounds WHERE game_run_id = $1', [run.id]);
   assert.deepEqual(rounds.rows, [{ battle_id: result.battle.id }]);
-  assert.deepEqual(await rating(), before);
+  assert.deepEqual(await rating(), { rating: result.lastRound.ratingAfter, rated_battle_count: before.rated_battle_count + 1 });
 
-  // Explicit automatic play on the next round restores normal rating.
+  // Explicit automatic play on the next round also counts exactly once.
   const automatic = await ready({ roundNumber: 2 });
   assert.equal(automatic.lastRound.roundNumber, 2);
   assert.equal(automatic.battle.ratedScope, 'one_sided');
-  assert.equal((await rating()).rated_battle_count, before.rated_battle_count + 1);
+  assert.equal((await rating()).rated_battle_count, before.rated_battle_count + 2);
 });
 
 test('[Req 6-M] a disconnected pilot round settles on its original hero after shutdown of the pilot', async t => {

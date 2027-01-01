@@ -39,7 +39,7 @@ async function setup(page,request) {
   const counts={starts:0,ready:0,unlock:0};
   page.on('request',r=>{
     if(r.url().endsWith('/game-run/start')) counts.starts++;
-    if(r.url().endsWith('/ready')) counts.ready++;
+    if(r.url().endsWith('/ready') && !r.postDataJSON()?.reactionId) counts.ready++;
     if(r.url().endsWith('/client-events') && r.postDataJSON().event==='achievement_unlock') counts.unlock++;
   });
   return {call,user,counts};
@@ -401,11 +401,11 @@ for (const lang of ['ru', 'en']) {
     });
     for (let round = data.player.completedRounds; round < 9; round++) {
       await waitForPrepReady(page);
-      const ready = page.waitForResponse('**'+route+'/ready');
       await page.locator('.prep-ready-btn').tap();
-      data = (await (await ready).json()).data;
       await page.locator('.arena .replay-speed-btn').last().tap();
       await result(page);
+      // The first Ready response may only contain a pending reaction.
+      data = await call(route);
       await page.locator('.replay-result-button-full').tap();
       if (data.status === 'completed') break;
     }

@@ -9,19 +9,22 @@ export default {
   data() {
     const { state, round } = this.replayView;
     const { player, settings, gameRunHistory } = state.bootstrap;
-    const first = round?.roundNumber === 1 && state.gameRun?.mode === 'solo' &&
+    // A live reaction renders the arena before a round result exists.
+    const live = this.step === 'battle' && !!state.currentBattle?.liveReaction;
+    const number = live ? state.gameRun?.currentRound : round?.roundNumber;
+    const first = number === 1 && state.gameRun?.mode === 'solo' &&
       !gameRunHistory?.length && shouldStartTutorial(settings?.tutorial);
     const key = 'firstRound:' + player.id + ':' + this.step;
     const visible = first && !authStorage.getItem(key);
     if (visible) authStorage.setItem(key, 'seen');
-    return { visible };
+    return { visible, live };
   },
   computed: {
     text() { return firstRunCopy(this.replayView.state.lang); }
   },
   template: `
     <aside v-if="visible" class="round-hint" :data-testid="'hint-' + step">
-      <span>{{ text[step] }}</span>
+      <span>{{ live ? text.reaction : text[step] }}</span>
       <button type="button" @click="visible = false">{{ text.dismiss }}</button>
     </aside>
   `

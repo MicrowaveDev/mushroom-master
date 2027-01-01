@@ -1,3 +1,4 @@
+import { settledReadyResponse } from './e2e-helpers.js';
 import { overrideField } from './qa-conditions.js';
 import { replayLongBattleSpeedBoost } from '@microwavedev/backpack-game-core/client-view-model';
 import { createHash } from 'node:crypto';
@@ -58,7 +59,7 @@ test('[Req 13-B/C/E/F/G] workshop → arena, speed, disclosure, single continuat
   await expectCavern(page);
   expect((await cavern).ok()).toBe(true);
   let ready = 0;
-  page.on('request',r=>{if(r.url().endsWith('/ready')) ready++;});
+  page.on('request',r=>{if(r.url().endsWith('/ready') && !r.postDataJSON()?.reactionId) ready++;});
   const start = Date.now();
   await page.clock.install({ time:new Date(start-60000) });
   await page.clock.pauseAt(new Date(start));
@@ -845,7 +846,7 @@ test('[Req 13-B/C] ARENA-4 Ready entrance, reload, stopped poses and return to w
   await solo(page,request);
   let battle;
   await page.route('**/ready',async route=>{
-    const response=await route.fetch();
+    const response=await settledReadyResponse(route);
     const json=await response.json();
     battle=json.data.battle;
     const {left,right}=battle.snapshots;
