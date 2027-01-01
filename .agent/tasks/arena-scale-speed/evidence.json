@@ -1,0 +1,7 @@
+{
+  "raw": ".agent/cache/runs/arena-scale-speed-1798841325099/raw",
+  "browser": "NODE_ENV=test DATABASE_URL='' node .agent/tasks/arena-scale-speed/check.mjs",
+  "layout": {"status":"PASS","proof":["pad.png","compact.png","hit.png"]},
+  "timing": {"status":"PASS","proof":["tests/web/reaction-recovery.test.js","check.mjs"]},
+  "native": {"status":"UNKNOWN","reason":"Offline Chromium only"}
+}

@@ -54,19 +54,12 @@ for (const [width, height, lang] of [[348,620,'en'], [375,667,'ru'], [1280,800,'
       await expect(hintBody).toHaveText(lang === 'ru' ? /купить ещё.*рюкзак.*«В бой»/ : /buy more.*backpack.*Fight/);
     }
     await shot('before-battle','Optional shopping advice and immediate battle action',hintBody,ready);
-    const opening = page.waitForResponse(r => r.url().endsWith('/ready'));
     await ready.tap();
     const play = css('.arena-play');
     await play.tap();
     await expect(css('.arena-stage')).toHaveAttribute('data-paused','true');
-    const hint = id('hint-battle');
-    await expect(hint).toContainText(lang==='ru'?'Урон':'Damage');
-    if ((await (await opening).json()).data.pendingReaction) {
-      await expect(hint).toContainText(lang==='ru'?'три стрелки':'three arrows');
-    }
-    await shot('battle','Paused first fight with attack guidance and speed controls',hint.locator('button'),play,css('.replay-speed-btn').first());
-    await hint.locator('button').tap();
-    await expect(hint).toHaveCount(0);
+    await expect(id('hint-battle')).toHaveCount(0);
+    await shot('battle','Paused first fight with speed controls',play,css('.replay-speed-btn').first());
     await css('.replay-speed-btn').last().tap();
     await expect(css('.arena-stage')).toHaveAttribute('data-paused','true');
     await play.tap();

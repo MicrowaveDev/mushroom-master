@@ -51,7 +51,7 @@ export function useReplay(state, goTo, getMushroom) {
   const battleStatusText = computed(() => replayTimeline.value.battleStatusText);
   const visibleReplayEvents = computed(() => replayTimeline.value.visibleReplayEvents);
   const activeReplayState = computed(() => replayTimeline.value.activeReplayState);
-  const longBattleSpeedBoost = computed(() => replayTimeline.value.longBattleSpeedBoost);
+  const longBattleSpeedBoost = computed(() => timing().boost);
 
   function stopReplay() {
     if (state.replayTimer) {
@@ -66,10 +66,13 @@ export function useReplay(state, goTo, getMushroom) {
 
   const timing = () => replayAutoplayDelayViewState({
     eventCount: state.currentBattle?.events?.length || 0,
-    replayIndex: state.replayIndex,
+    // A live round (including its settled tail) stays at the chosen rate.
+    // Only recorded playback advances through the long-battle thresholds.
+    replayIndex: state.currentBattle?.liveReaction || state.currentBattle?.roundPlayback
+      ? 0 : state.replayIndex,
     replaySpeed: state.replaySpeed || preferredReplaySpeed(),
     settings: state.currentBattle?.liveReaction?.battleSpeed
-      ? { battleSpeed: state.currentBattle.liveReaction.battleSpeed } : state.bootstrap?.settings || null,
+      ? state.currentBattle.liveReaction : state.currentBattle?.roundPlayback || state.bootstrap?.settings || null,
     defaultDelayMs: DEFAULT_REPLAY_AUTOPLAY_MS,
     fastDelayMs: DEFAULT_REPLAY_AUTOPLAY_FAST_MS
   });
@@ -102,7 +105,7 @@ export function useReplay(state, goTo, getMushroom) {
         return;
       }
       state.replayIndex = tick.replayIndex;
-      if (tick.shouldRestartTimer) {
+      if (tick.shouldRestartTimer && timing().delay !== delay) {
         autoplayReplay();
       }
     }, delay);
@@ -180,7 +183,10 @@ export function useReplay(state, goTo, getMushroom) {
         ? { request: state.replayRequest, index: live.eventIndex, snapshots: previous.snapshots,
             sheets: live.sheets, pulses: live.pulses } : null;
       if (battle.liveReaction) battle.liveReaction.current = current;
-      state.currentBattle = viewState.currentBattle;
+      // Keep navigation-only timing off the stored battle and its events.
+      state.currentBattle = options.roundPlayback
+        ? { ...viewState.currentBattle, roundPlayback: options.roundPlayback }
+        : viewState.currentBattle;
       state.replayIndex = options.startIndex ?? viewState.replayIndex;
       state.replaySpeed = options.speed ?? viewState.replaySpeed;
       // Allow signalReady() to pre-fetch the replay payload without navigating

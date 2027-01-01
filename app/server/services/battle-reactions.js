@@ -44,6 +44,7 @@ export const reactionStore = {
   periodic: true,
   continueAfterTimeouts: true,
   spreadLongBattles: true,
+  constantReactionTempo: true,
   enabled: reactionsEnabled,
   rated: true,
   openTimeoutMs: 120_000,

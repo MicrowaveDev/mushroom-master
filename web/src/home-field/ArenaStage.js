@@ -264,6 +264,7 @@ export default {
       :data-replay-index="logRows[0]?.replayIndex"
       :data-lethal="replayView.activeReplayState?.[replayView.activeEvent?.targetSide]?.currentHealth === 0">
       <slot />
+      <div class="arena-space">
       <ArenaScene v-if="sheets" :key="state.currentBattle.id + '-' + state.replayIndex"
         :sheets="sheets" :names="names" :event="replayView.activeEvent" :speech="replayView.activeSpeech"
         :index="state.replayIndex" @show-event="showEvent" :motion="motion" :delay="timing.delay" :groups="groups" />
@@ -285,7 +286,8 @@ export default {
         <strong v-else-if="live.answering" data-testid="reaction-sent">{{ ru ? '3/3 · Проверяем…' : '3/3 · Checking…' }}</strong>
         <strong v-else>{{ ru ? 'Замедление…' : 'Slow motion…' }}</strong>
       </div>
-      <output v-else-if="full && replayView.activeEvent?.reaction" class="reaction-result" data-testid="reaction-result">
+      </div>
+      <output v-if="!live && full && replayView.activeEvent?.reaction" class="reaction-result" data-testid="reaction-result">
         {{ reactionLabel(replayView.activeEvent.reaction) }}
       </output>
       <i v-for="pulse in pulses" :key="pulse.id" class="reaction-pulse" aria-hidden="true"

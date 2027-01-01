@@ -366,6 +366,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
         await finishRound(response, {
           startIndex: Math.min(eventIndex, state.replayIndex + 1),
           reactionIndex: eventIndex,
+          roundPlayback: { battleSpeed: live.battleSpeed || state.bootstrap.settings?.battleSpeed },
           speed: state.replaySpeed,
           routeOptions: { replaceHistory: true, skipTransition: true }
         });
@@ -429,7 +430,10 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       if (response.pendingReaction) {
         await playPrefix(response.pendingReaction, pending.speed || 2, true);
       } else {
-        await finishRound(response, { routeOptions: { replaceHistory: true, skipTransition: true } });
+        await finishRound(response, {
+          roundPlayback: { battleSpeed: state.bootstrap.settings?.battleSpeed },
+          routeOptions: { replaceHistory: true, skipTransition: true }
+        });
       }
       return true;
     } catch {
@@ -484,7 +488,8 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       if (data.waiting) return;
       if (run.mode === 'challenge') return await receiveChallenge(data);
       if (data.pendingReaction) return await playPrefix(data.pendingReaction, speed || 2);
-      await finishRound(data, reactions ? { speed } : {});
+      await finishRound(data, state.bootstrap?.battleReactions && run.mode === 'solo'
+        ? { speed, roundPlayback: { battleSpeed: state.bootstrap.settings?.battleSpeed } } : {});
     } catch (error) {
       state.error = error.message || 'Could not resolve round';
       haptics.notify('error');

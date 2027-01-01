@@ -48,9 +48,8 @@ for (const { lang, width, height, prefix } of matrix) {
     await expect(page.locator('#tutorial-title-automatic_artifacts')).toBeVisible();
     await page.locator('.prep-ready-btn').click();
     await expect(page.locator('.replay-layout')).toBeVisible();
-    await expect(id('hint-battle')).toBeVisible();
+    await expect(id('hint-battle')).toHaveCount(0);
     await shot('arena');
-    await id('hint-battle').locator('button').click();
     await page.locator('.replay-speed-btn').last().click();
     await id('hint-rewards').locator('button').click({ timeout: 30000 });
     await page.locator('.replay-result-button-full').click({ timeout: 30000 });

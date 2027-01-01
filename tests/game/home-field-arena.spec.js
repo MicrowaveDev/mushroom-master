@@ -499,12 +499,12 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
   await advance();
   await advance();
   await expect(stage).toHaveAttribute('data-replay-index','2');
-  expect(battle.events[2]).toMatchObject({damage:3,blockedDamage:10,targetSide:'right'});
+  expect(battle.events[2]).toMatchObject({damage:4,blockedDamage:10,targetSide:'right'});
   const hp=stage.locator('.fighter--right .fighter-hp');
   const fill=stage.locator('.fighter--right .fighter-hp-meter > span:last-child');
   const trail=stage.locator('.fighter--right .arena-hp-trail');
-  await expect(hp).toHaveText('122/125 HP',{useInnerText:true});
-  await expect(scene.locator('[data-side=right] .arena-loss')).toHaveText('−3');
+  await expect(hp).toHaveText('121/125 HP',{useInnerText:true});
+  await expect(scene.locator('[data-side=right] .arena-loss')).toHaveText('−4');
   await expect(scene.locator('.arena-bonuses img')).toHaveCount(2);
   await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','none');
   for(const [width,height] of [[375,667],[320,568],[390,844],[1280,800],[1440,900]]) {
@@ -538,7 +538,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
   const details=stage.locator('.arena-history');
   await toggle.press('Enter');
   await expect(stage.locator('.arena-panel header button')).toBeFocused();
-  await expect(details).toContainText('122');
+  await expect(details).toContainText('121');
   await expect(details).toContainText('10');
   await page.clock.runFor(3000);
   await expect(stage).toHaveAttribute('data-replay-index','2');
@@ -571,7 +571,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
       await expect(page.locator('.arena-full > div > header span')).toHaveCSS('animation-name','arena-turn');
     }
     if(i===1 && ms<450) {
-      await expect(hp).toHaveText('122/125 HP');
+      await expect(hp).toHaveText('121/125 HP');
       await expect(trail).toHaveCount(0);
     }
     if(i===1 && ms>=450) {
@@ -593,9 +593,9 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
         await expect(block).toHaveCSS('visibility',before?'hidden':'visible');
         await expect(scene.locator('.arena-loss span')).toHaveCSS('opacity',before?'0':'1');
         await expect(scene.locator('[data-side=right] .arena-bonuses')).toHaveCSS('opacity',frame==='wind'?'0':'1');
-        await expect(hp).toHaveText(before?'125/125 HP':'122/125 HP',{useInnerText:true});
+        await expect(hp).toHaveText(before?'125/125 HP':'121/125 HP',{useInnerText:true});
         const fraction=await fill.evaluate(el=>el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width);
-        expect(fraction).toBeCloseTo(before?1:122/125,3);
+        expect(fraction).toBeCloseTo(before?1:121/125,3);
         if(before || frame==='return') await expect(trail).toHaveCSS('opacity','0');
         if(time===ms*.4) {
           await expect(trail).toHaveCSS('opacity','1');
@@ -616,11 +616,11 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
       }
       await at(ms*.08);
       await line.press('Enter');
-      await expect(hp).toHaveText('122/125 HP');
+      await expect(hp).toHaveText('121/125 HP');
       await expect(trail).toHaveCount(0);
       await expect(scene).toHaveAttribute('data-motion','still');
       await expect(stage).toHaveAttribute('data-replay-index','2');
-      await expect(scene.locator('.arena-loss')).toHaveText('−3');
+      await expect(scene.locator('.arena-loss')).toHaveText('−4');
       await expect(scene.locator('.arena-loss span')).toHaveCSS('opacity','1');
       await shot(page,'duel-paused');
       await expect(actor).toHaveCSS('animation-name','none');
@@ -770,7 +770,7 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   await page.clock.runFor(await delay());
   await expect(stage).toHaveAttribute('data-replay-index','5');
   await expect(scene).toHaveAttribute('data-motion','still');
-  await expect(scene.locator('.arena-hit')).toHaveText('−4');
+  await expect(scene.locator('.arena-hit')).toHaveText('−5');
   await expect(scene.locator('.arena-actor').first()).toHaveCSS('animation-name','none');
   await line.tap();
   await speed.first().tap();
@@ -780,7 +780,7 @@ test('[Req 13-E] ARENA-1 speed changes, seek, settings and exit',async({page,req
   await expect(stage).toHaveAttribute('data-replay-index','2');
   await expect(scene).toHaveAttribute('data-motion','still');
   await stage.locator('.arena-hit').tap();
-  await expect(stage.locator('.arena-history')).toContainText('122');
+  await expect(stage.locator('.arena-history')).toContainText('121');
   await expect(stage.locator('.arena-expanded')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await line.press('Enter');
@@ -812,7 +812,7 @@ test('[Req 13-E] ARENA-1 English, fast battle setting and reduced motion',async(
   await expect(page.locator('.arena-stage')).toHaveAttribute('data-replay-index','2');
   await expect(scene).toHaveAttribute('data-motion','still');
   await expect(page.locator('.arena header')).toContainText('Step 1');
-  await expect(page.locator('.arena-hit')).toHaveAccessibleName(/Thalla attacks.*Lomie.*Block 10.*Damage 3 HP/);
+  await expect(page.locator('.arena-hit')).toHaveAccessibleName(/Thalla attacks.*Lomie.*Block 10.*Damage 4 HP/);
   await expect(page.locator('.arena-bags-toggle')).toBeInViewport({ratio:1});
   await shot(page,'duel-en');
 });
@@ -908,7 +908,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   const scene=page.locator('.arena-scene');
   const ms=await scene.evaluate(el=>parseFloat(el.style.getPropertyValue('--duration')));
   await page.clock.runFor(ms*2);
-  expect(battle.events[2]).toMatchObject({damage:6,blockedDamage:13,actorSide:'left',targetSide:'right'});
+  expect(battle.events[2]).toMatchObject({damage:7,blockedDamage:13,actorSide:'left',targetSide:'right'});
   const lane=side=>scene.locator('.arena-lane[data-side='+side+']');
   await expect(lane('left').locator('[data-effect]')).toHaveAccessibleName(/Ломиэ · Спора Пустотного Кокона.*Заморозка при блоке · Цель — Тхалла/s);
   await expect(lane('right').locator('[data-effect=burn]')).toHaveAccessibleName(/Ожог при ударе · Цель — Ломиэ/);
@@ -947,7 +947,7 @@ test('[Req 6-K/L, 13-G] ARENA-3 block retaliates with freeze against the attacke
   await page.locator('.arena-hit').tap();
   await expect(scene.locator('svg:not([data-active=""])')).toHaveCount(0);
   const details=page.locator('.arena-history');
-  await expect(details).toContainText('125 → 119 HP');
+  await expect(details).toContainText('125 → 118 HP');
   await expect(details.locator('[data-trigger=block]')).toContainText('Заморозка');
   await details.locator('[data-kind=biostasis].arena-gear').tap();
   await expect(details).toContainText('Шанс оглушения +9%');
@@ -1073,10 +1073,10 @@ for (const lang of ['ru','en']) {
       await page.setViewportSize({width,height});
       await shot(page,lang+width);
       await expect(scene).not.toContainText(/[←→›]/);
-      await expect(scene.locator('.arena-hit')).toHaveText('−6');
+      await expect(scene.locator('.arena-hit')).toHaveText('−7');
       await expect(scene.locator('.arena-hit')).toHaveAccessibleName(lang==='ru'
-        ? /Тхалла атакует.*Ломиэ.*Блок 13.*Урон 6 HP.*Спора/s
-        : /Thalla attacks.*Lomie.*Block 13.*Damage 6 HP.*Spore/s);
+        ? /Тхалла атакует.*Ломиэ.*Блок 13.*Урон 7 HP.*Спора/s
+        : /Thalla attacks.*Lomie.*Block 13.*Damage 7 HP.*Spore/s);
       const buttons=await page.locator('.arena-play,.arena-stage .replay-speed-btn,.arena-log-toggle,.arena-bags-toggle').evaluateAll(nodes=>
         nodes.map(n=>{
           const r=n.getBoundingClientRect();
@@ -1143,7 +1143,7 @@ for (const lang of ['ru','en']) {
           await expect(dialog.locator('.arena-gear')).toHaveCount(3);
           await expect(dialog.locator('.arena-expanded .log-face')).toHaveCount(2);
           expect(await dialog.locator('img').evaluateAll(imgs=>imgs.every(img=>img.naturalWidth>0))).toBe(true);
-          expect(text.match(/−6 HP/g)).toHaveLength(1);
+          expect(text.match(/−7 HP/g)).toHaveLength(1);
           await expect(counter).toBeInViewport({ratio:1});
           expect(await dialog.locator('article').evaluate(el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight)).toBe(true);
           const seek=dialog.locator('.arena-seek');
@@ -1163,7 +1163,7 @@ for (const lang of ['ru','en']) {
           const picker=dialog.locator('select');
           await expect(picker).toHaveValue('2');
           await expect(dialog).not.toContainText('1×');
-          await expect(dialog).toContainText(lang==='ru'?'Сила удара · 19':'Attack power · 19');
+          await expect(dialog).toContainText(lang==='ru'?'Сила удара · 20':'Attack power · 20');
           await picker.press('1');
           await expect(dialog.locator('.arena-expanded')).toHaveAttribute('data-event','battle_start');
           await picker.selectOption('2');

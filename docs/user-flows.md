@@ -725,6 +725,10 @@ Step 3: Battle replay
   skipped turn, which has its own speech bubble.
   The full scene has one row with Play/Pause, 2×, 4×, 8×, book and bag.
   Tap the selected speed again for 1× on this replay only. Play/Pause shows 1×.
+  During a live solo round with reactions enabled the chosen speed holds
+  through the last hit, even after input ends. In a long recording,
+  Play/Pause shows the accelerated speed while the selected button keeps
+  the saved choice. The Journal retains its compact controls.
   The book opens the current event in the battle chronicle. Use the round/turn
   selector to inspect any recorded event without moving playback. The line
   shows the attack, block, recorded HP and effects grouped by their trigger.
@@ -779,9 +783,8 @@ Step 3: Battle replay
     - Standalone: navigate back to home
 
 Round rewards · H11 · Flow B and Flow C
-  The first replay explains automatic attacks, damage, pause and speed.
-  Dismiss the tip for this step. Skipping training in the workshop also
-  suppresses the replay and reward tips.
+  The first fight opens without a tip above the HUD. The first reward
+  retains its own dismissible tip unless training was skipped in the workshop.
   After each round the ribbon appears above both fighters. Medallions show
   the rewards. Tap the sealed scroll to compare both fighters over the rewards.
   Back returns focus to the scroll without replaying the reward animation. The action button names the next screen.

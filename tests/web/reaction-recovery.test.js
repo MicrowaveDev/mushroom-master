@@ -182,3 +182,47 @@ test('[Req 6-M] a retry returning an unopened prompt waits for visibility and th
   await live.send('open');
   assert.deepEqual(calls.map(call => call.action), [undefined, 'resume']);
 });
+test('[Req 6-M, 13-E] live prefixes and the settled tail hold 2× across long replay thresholds', async t => {
+  const events = Array.from({ length: 130 }, () => ({}));
+  const { state, run, replay } = setup(t, body => body.action === 'skip'
+    ? { ...result, battle: { ...result.battle, events } }
+    : { pendingReaction: { ...pending, eventIndex: 89, battle: { id: pending.id, events: events.slice(0,89) } } });
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  await run.signalReady();
+  t.mock.timers.tick(45 * 600);
+  assert.equal(state.replayIndex, 45);
+  assert.equal(replay.timing().delay, 600);
+  assert.equal(replay.longBattleSpeedBoost.value, 1);
+  t.mock.timers.tick(43 * 600);
+  assert.equal(state.replayIndex, 88);
+  await state.currentBattle.liveReaction.send('skip');
+  assert.equal(state.replayIndex, 89);
+  for (const index of [90, 120]) {
+    t.mock.timers.tick((index - state.replayIndex) * 600);
+    assert.equal(state.replayIndex, index);
+    assert.equal(replay.timing().delay, 600);
+    assert.equal(replay.timing().speed, 2);
+  }
+  assert.equal(state.bootstrap.settings.replaySpeed, 2);
+  // Reopening the exact same receipt uses recording timing again.
+  await replay.loadReplay('battle', { battle: state.gameRunResult.battle, startIndex: 90 });
+  assert.equal(replay.timing().speed, 6);
+  assert.equal(replay.timing().delay, 200);
+});
+
+for (const speed of [4, 8]) {
+  test('[Req 6-M] saved ' + speed + '× starts automatic combat at the selected rate', async t => {
+    const { state, run, calls, replay } = setup(t, () => ({
+      ...result, battle: { ...result.battle, events: Array.from({ length: 100 }, () => ({})) }
+    }));
+    state.bootstrap.settings.replaySpeed = speed;
+    await run.signalReady();
+    assert.equal(calls[0].reactions, false);
+    state.replayIndex = 90;
+    assert.equal(replay.timing().delay, 1200 / speed);
+    assert.equal(state.bootstrap.settings.replaySpeed, speed);
+    replay.setReplaySpeed(1);
+    assert.equal(replay.timing().speed, 1);
+    assert.equal(state.bootstrap.settings.replaySpeed, speed);
+  });
+}

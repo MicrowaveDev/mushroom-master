@@ -29,8 +29,14 @@ export default {
   computed: {
     t() { return this.replayView.t; },
     ru() { return this.arena.ru; },
-    normalSpeed() { return this.arena.state.replaySpeed === 1; },
-    playbackLabel() { return this.arena.playbackLabel + (this.normalSpeed ? ' · 1×' : ''); },
+    speedLabel() {
+      const { speed, selectedSpeed, boost, baseDelay, delay } = this.arena.timing;
+      if (boost === 1 && selectedSpeed !== 1) return '';
+      // The minimum timer interval can cap very fast recordings.
+      const actual = delay > Math.round(baseDelay / speed) ? baseDelay / delay : speed;
+      return actual + '×';
+    },
+    playbackLabel() { return this.arena.playbackLabel + (this.speedLabel ? ' · ' + this.speedLabel : ''); },
     bagsLabel() { return this.ru ? 'Рюкзаки' : 'Backpacks'; },
     battle() { return this.arena.state.currentBattle; },
     round() { return this.replayView.round?.roundNumber || this.battle.roundResult?.roundNumber; },
@@ -221,7 +227,7 @@ export default {
   template: `
     <button v-if="!arena.finished" :disabled="!!arena.live" class="arena-play" :aria-label="playbackLabel" :title="playbackLabel"
       @click="arena.togglePlayback">
-      <span aria-hidden="true">{{ arena.paused ? '▶' : 'Ⅱ' }}<small v-if="normalSpeed">1×</small></span>
+      <span aria-hidden="true">{{ arena.paused ? '▶' : 'Ⅱ' }}<small v-if="speedLabel">{{ speedLabel }}</small></span>
     </button>
     <button ref="book" :disabled="!!arena.live" class="arena-log-toggle" :title="chronicle" :aria-label="chronicle" aria-haspopup="dialog"
       @click="open('log', $event.currentTarget)"><img :src="journal" alt=""></button>

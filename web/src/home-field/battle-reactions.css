@@ -13,17 +13,12 @@
 }
 .arena-full .arena-stage[data-live] {
   position: relative;
-  --key: clamp(48px, 8dvh, 58px);
-  --floor: clamp(10px,4dvh,40px);
   --accent: #ffdc8c;
 }
 .arena-full .arena-stage[data-live=dodge] { --accent: #95f7ee; }
 /* Overlay the action area without changing the original scene tracks or
    the floor on which the two actors stand. */
 .arena-full .arena-stage[data-live] .arena-scene { pointer-events: none; }
-@media (max-width: 360px), (max-height: 610px) {
-  .arena-full .arena-stage[data-live] { --floor: 10px; }
-}
 .arena-full .arena-stage[data-live] .arena-lane > :not(.arena-actor),
 .arena-full .arena-stage[data-live] .arena-fx { display: none; }
 .arena-full .arena-stage[data-live] > button:disabled { opacity: .48; }
@@ -31,11 +26,10 @@
 .arena-full .arena-stage[data-art=sheets][data-live=attack] [data-side=left] .arena-sprite,
 .arena-full .arena-stage[data-art=sheets][data-live=dodge] [data-side=right] .arena-sprite { background-position: var(--wind); }
 /* Override the compact journal's two-column, scrollable section rule. */
-.arena-full .journal-duel.arena-stage > :is(.reaction-pad,.reaction-wait) {
+.arena-full .journal-duel.arena-stage .arena-space > :is(.reaction-pad,.reaction-wait) {
   order: 0;
   max-height: none;
   overflow: visible;
-  grid-area: 2 / 1 / 3 / -1;
   place-self: stretch;
   position: absolute;
   inset: 0 0 calc(var(--tile) + var(--floor) + 8px);
@@ -58,7 +52,7 @@
 }
 .arena-full .arena-stage .reaction-wait > * { grid-column: 1 / -1; align-self: center; }
 .arena-full .arena-stage :is(.reaction-wait,.reaction-pad) button { pointer-events: auto; }
-.arena-full .journal-duel.arena-stage > .reaction-pad {
+.arena-full .journal-duel.arena-stage .arena-space > .reaction-pad {
   --line: #90ebff;
   --lit: linear-gradient(#ffe49b,#ecaa52);
   --ink: #35210d;
@@ -73,7 +67,7 @@
   align-items: center;
   color: var(--cream);
 }
-.arena-full .journal-duel.arena-stage > .reaction-pad[data-kind=dodge] {
+.arena-full .journal-duel.arena-stage .arena-space > .reaction-pad[data-kind=dodge] {
   --lit: linear-gradient(#b1ffe2,#63deb9);
   --ink: #10352e;
   --rim: #d8fff1;
