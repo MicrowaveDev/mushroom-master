@@ -1,0 +1,6 @@
+{
+  "base": "7e1144ea897359459ff30bb846a6c46845237f94",
+  "AC1": {"status":"PASS","command":"python3 -B tests/game/evidence_retention.py","tests":17},
+  "AC2": {"status":"PASS","commands":["PLAYWRIGHT_SPEC=evidence-output.spec.js npm run game:test:e2e","npm run evidence:verify -- 4e183e8ff31f4ef8b910ae719fbf7779","node --test --test-name-pattern='produce rejects opaque checkerboard' tests/game/home-field-pipeline.test.js"],"workerSha256":"2e0ea7eb391ee849edcd58ed84916b65d0c5cab9415adb5b9748925128d3da0c"},
+  "AC3": {"status":"PASS","receipt":".agent/cache/expiry/pending-d9d717a8ecbe4652a04d473d249dbb06.json","receiptSha256":"7c015449ca01d50f84728decf7bf828640cfa31dfd8ecd46138f2ba2ad6050d1","expiredFiles":8586,"expiredBytes":2218325204,"remainingEligible":0}
+}

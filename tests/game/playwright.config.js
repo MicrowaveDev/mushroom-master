@@ -16,7 +16,12 @@ const testBackendOrigin = `http://127.0.0.1:${testBackendPort}`;
 const testFrontendOrigin = `http://127.0.0.1:${testFrontendPort}`;
 // Keep the test-only playground and its Phaser instrumentation out of web/dist.
 const uuid = randomUUID();
-const run = uuid.replaceAll('-', '');
+// Workers load this file again after globalSetup. Keep their error contexts
+// alongside the captures. Only the runner allocates (and clears) outputDir.
+const inherited = process.env.MUSHROOM_CAPTURE_RUN;
+const worker = process.send && process.env.TEST_WORKER_INDEX !== undefined &&
+  process.env.MUSHROOM_CAPTURE_PARENT === String(process.ppid);
+const run = worker && /^[a-f0-9]{32}$/.test(inherited) ? inherited : uuid.replaceAll('-', '');
 const build = path.join(repoRoot, 'tmp', 'playwright-' + uuid);
 const register = 'python3 -B app/scripts/operations/evidence.py build ' + run;
 const testDist = `../tmp/${path.basename(build)}/dist`;

@@ -10,6 +10,7 @@ export default function setup(config) {
   if (!config.metadata.forestEdge) {
     evidence('begin', 'suite', id);
     process.env.MUSHROOM_CAPTURE_RUN = id;
+    process.env.MUSHROOM_CAPTURE_PARENT = String(process.pid);
     console.log('Evidence:', path.join('.agent/cache/runs', id));
   }
   const dist = config.metadata.mushroomDist;

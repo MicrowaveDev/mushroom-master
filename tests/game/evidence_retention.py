@@ -135,6 +135,7 @@ class Retention(unittest.TestCase):
         self.cli('resolve', abandoned, fail=True)
         active = s.RUNS/abandoned/'active.json'
         s.write(active, dict(s.read(active), owner=99999999))
+        self.assertIn('stopped owner', self.cli('cleanup', '--dry-run'))
         (active.parent/'raw/a.png').write_bytes(b'old')
         self.cli('resolve', abandoned)
         self.cli('pin', abandoned)
@@ -143,6 +144,31 @@ class Retention(unittest.TestCase):
         self.assertFalse((s.RUNS/failed/'raw/a.png').exists())
         for key in (unresolved, abandoned):
             self.assertTrue((s.RUNS/key/'raw/a.png').exists())
+
+    def test_routine_window_and_legacy_opt_in(self):
+        manifest = self.run_dir/'manifest.json'
+        record = s.read(manifest)
+        self.assertEqual(record['retention']['afterCloseDays'], 1)
+        record['retention']['afterCloseDays'] = 7
+        s.write(manifest, record)
+        s.write(self.closed, dict(s.read(self.closed), at=time.time()-2*s.DAY,
+                                  seal=s.snapshot(manifest)['sha256']))
+        self.assertFalse(s.preview(False)['files'])
+        self.cli('cleanup', '--routine', '--dry-run')
+        self.cli('cleanup', '--apply', fail=True)
+        self.cli('cleanup', '--routine', '--apply')
+        self.assertFalse(self.png.exists())
+
+    def test_short_window_excludes_custom_and_resolved(self):
+        custom = self.cli('begin', EVIDENCE_AC='review')
+        failed = self.capture(status='failed')
+        self.assertEqual(s.read(s.RUNS/failed/'manifest.json')['retention']['afterCloseDays'], 7)
+        self.cli('resolve', failed)
+        (s.RUNS/custom/'raw/a.png').write_bytes(b'review')
+        self.cli('finish', custom, 'passed')
+        with patch.object(time, 'time', return_value=time.time()+2*s.DAY):
+            self.assertFalse(s.preview(False, True)['files'])
+        self.assertTrue((s.RUNS/custom/'raw/a.png').exists())
 
     def test_runs_and_budget(self):
         self.cli('pin', self.run_id)
@@ -165,10 +191,10 @@ class Retention(unittest.TestCase):
                 (run/'raw/results').mkdir()
                 (run/'raw/results/trace.zip').write_bytes(b'x')
                 cli['finish'](run, 'passed')
-        with patch.object(time, 'time', return_value=now+7*s.DAY-1):
+        with patch.object(time, 'time', return_value=now+s.DAY-1):
             s.automatic()
             self.assertFalse(s.receipts())
-        with patch.object(time, 'time', return_value=now+8*s.DAY):
+        with patch.object(time, 'time', return_value=now+s.DAY+1):
             s.automatic()
             s.automatic()
         self.assertEqual(len(s.receipts()), 100)

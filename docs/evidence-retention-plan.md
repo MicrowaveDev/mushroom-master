@@ -23,7 +23,7 @@ the original filenames under the test ID, retry and repetition in
 `.agent/cache/runs/<id>/raw/`. Keep the configured reporters. Playwright results go under `raw/results`.
 Forest Edge keeps the database, captures, results and paired manifest under
 `raw/forest-edge`. Home Field staging and default artifact thumbnail sheets use
-their own runs. Successful temporary runs close for seven-day retention.
+their own runs. Successful scratch runs close for seven-day retention.
 Use explicit thumbnail `--out=PATH` outside cache for durable output. Sources,
 processed artifact candidates, comparison sheets, review manifests and older
 workspace and test-results folders stay outside automatic expiry.
@@ -59,13 +59,19 @@ workspace and test-results folders stay outside automatic expiry.
 4. `npm run evidence:replace -- OLD NEW` starts the 48-hour clock for a
    superseded passing draft with a newer complete run of the same task and AC.
    A new task manifest must match the replacement byte for byte. A mismatch
-   protects the draft. Reviewed proof expires seven days after closure. Ordinary passing
-   `playwright` regression runs close on suite completion. Failed, interrupted,
-   active and reporter-overridden runs remain protected. Once investigated,
+   protects the draft. Reviewed proof expires seven days after closure. New passing
+   `playwright` suites with AC `regression` and no scratch task close on completion
+   and expire after 24 hours. Pin comparisons immediately. To include existing
+   seven-day default regression runs older than 24 hours, add `--routine` to
+   both preview and apply. This leaves ordinary expiry enabled and cannot
+   be combined with `--legacy`. Earlier runs otherwise keep their recorded window.
+   Worker diagnostics use the parent run ID so they enter the same manifest.
+   Failed, interrupted, active and reporter-overridden runs remain protected. Once investigated,
    use `npm run evidence:resolve -- RUN` only for an unneeded failure or
    abandoned run with a recorded, stopped owner. This starts seven days
    without granting a PASS. Pins and task bundles block resolution. Old
-   open runs without owner information remain protected.
+   open runs without owner information remain protected. A `stopped owner`
+   entry in the cleanup preview requires investigation before resolution.
    Status and cleanup warn above 2 GB decimal across the cache. Automatic
    cleanup runs before heavy work and after capture. A damaged run is kept
    with a warning. A broken shared journal or pin list suspends automatic

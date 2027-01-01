@@ -183,7 +183,11 @@ def authorize(m, seal, replacement):
             check(git('show', 'HEAD:' + str(path)) == path.read_bytes(), path)
 
 
-def inventory(legacy):
+def routine(m):
+    return m['task'] == 'playwright' and m.get('ac') == 'regression' and m.get('scratch') is None
+
+
+def inventory(legacy, short=False):
     protected, index = pins(), tracked()
     if legacy:
         groups = list(migration(snapshot, index, protected))
@@ -198,7 +202,7 @@ def inventory(legacy):
     expired = receipts()
     for run in sorted(RUNS.iterdir()):
         try:
-            reason, items = inspect_run(run, protected, index, expired)
+            reason, items = inspect_run(run, protected, index, expired, short)
         except RECORD_ERRORS as error:
             warn(f'keeping {run}: {error}')
             reason, items = 'damaged or unsafe run', [{'path': str(run)}]
@@ -206,24 +210,33 @@ def inventory(legacy):
             yield reason, items
 
 
-def inspect_run(run, protected, index, expired):
+def inspect_run(run, protected, index, expired, short=False):
     kept = [{'path': str(run)}]
     manifest = safe(run/'manifest.json')
     m = read(manifest)
     state = read(run/'closed.json')
     if m is None:
-        check(state is None and read(run/'active.json')['run'] == run.name, 'missing manifest or active record')
-        return 'active', kept
+        active = read(run/'active.json')
+        check(state is None and active and active['run'] == run.name, 'missing manifest or active record')
+        return ('stopped owner' if inactive(active['owner']) else 'active'), kept
     check(re.fullmatch('[a-f0-9]{32}', run.name) and m['run'] == run.name and
           isinstance(m['files'], dict) and m['purpose'] == 'temporary', manifest)
     if state is None or run.name in protected or m['task'] in protected:
         return 'open or pinned', kept
     reason = state['reason']
     check(reason in ('expired run', 'superseded draft'), manifest)
-    if retained(state['at'], 7 if reason == 'expired run' else 2):
-        return 'within retention', kept
+    days = 7 if reason == 'expired run' else 2
+    # Never infer a shorter review window from size or filenames. Older
+    # manifests require an explicit operator preview for the new policy.
+    if (state.get('suite') is True and not state.get('resolved') and
+            reason == 'expired run' and m['result'] == 'passed' and routine(m)
+            and (short or m.get('retention', {}).get('afterCloseDays') == 1)):
+        days = 1
+    within_window = retained(state['at'], days)
     if all((name, sha) in expired and not os.path.lexists(name) for name, sha in m['files'].items()):
         return None, []
+    if within_window:
+        return 'within retention', kept
     check(state['seal'] == snapshot(manifest)['sha256'], manifest)
     if state.get('resolved'):
         check(reason == 'expired run' and m['result'] in FAILURES and not bundle(m).exists(), run)
@@ -255,9 +268,9 @@ def raw_file(path):
         path.suffix in ('.sqlite', '.sqlite-shm', '.sqlite-wal', '.sqlite-journal', '.zip', '.md', '.txt', '.log', '.jpeg'))
 
 
-def preview(legacy):
+def preview(legacy, short=False):
     files, kept = [], []
-    for reason, group in inventory(legacy):
+    for reason, group in inventory(legacy, short):
         for f in group:
             (files if reason in ELIGIBLE else kept).append(dict(f, reason=reason))
     from . import builds

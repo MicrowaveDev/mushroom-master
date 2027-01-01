@@ -320,4 +320,5 @@ Use Python 3.9+ on POSIX. See [retention](../../docs/evidence-retention-plan.md)
 for npm run evidence:status, npm run evidence:verify, npm run evidence:pin,
 npm run evidence:close, npm run evidence:replace, npm run evidence:resolve
 and npm run evidence:cleanup. Keep the configured reporters. Only resolve
-unneeded failures after investigation. Pin comparisons before expiry.
+unneeded failures after investigation. Pin comparisons immediately. Successful default Playwright regressions
+expire after 24 hours. See the retention procedure for older runs and `--routine`.

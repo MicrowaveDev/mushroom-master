@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { evidence } from '../../app/scripts/lib/evidence-run.js';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { encodeDeterministicPng, readPngRgba, alphaStats, fileSha256 } from '../../app/scripts/lib/bitmap-image-toolkit.js';
 
@@ -725,6 +726,18 @@ test('[home-field] produce rejects opaque checkerboard-like prop mattes', () => 
     assert.notEqual(result.status, 0, 'opaque checkerboard matte should fail');
     assert.match(result.stderr, /checkerboard-like matte|no transparency detected/);
     assert.equal(fs.existsSync(outputAbs), false, 'failed opaque matte must not write app-facing output');
+    // This rejection is the expected outcome. Do not accumulate a permanent
+    // unresolved failure each time the negative fixture succeeds.
+    if (!process.env.EVIDENCE_TASK && !process.env.EVIDENCE_AC) {
+      const id = result.stdout.match(/Evidence: .*\/cache\/runs\/([a-f0-9]{32})\/raw/)?.[1];
+      assert.ok(id);
+      const dir = path.join(repoRoot, '.agent/cache/runs', id);
+      const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+      assert.equal(manifest.task, 'home-field');
+      assert.equal(manifest.result, 'failed');
+      assert.deepEqual(Object.keys(manifest.files), [`.agent/cache/runs/${id}/raw/chroma_fixture.staged.png`]);
+      evidence('resolve', id);
+    }
   } finally {
     fs.rmSync(fixtureDir, { recursive: true, force: true });
     fs.rmSync(path.dirname(rawPath), { recursive: true, force: true });

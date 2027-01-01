@@ -33,12 +33,13 @@ def begin(scratch=None, run_id=None):
     run = RUNS/(run_id or uuid.uuid4().hex)
     run.mkdir()
     (run/'raw').mkdir()
-    write(run/'active.json', dict(task=ident(os.getenv('EVIDENCE_TASK') or scratch or 'playwright'),
-          owner=os.getppid(), scratch=scratch,
-          revision=revision(), started=time.time(), run=run.name,
-          ac=os.getenv('EVIDENCE_AC', 'regression'), purpose='temporary',
-          command=os.getenv('EVIDENCE_COMMAND') or 'npm run ' + os.getenv('npm_lifecycle_event', 'game:test:e2e'),
-          retention={'afterCloseDays': 7, 'afterReplacementHours': 48}))
+    record = dict(
+        task=ident(os.getenv('EVIDENCE_TASK') or scratch or 'playwright'),
+        owner=os.getppid(), scratch=scratch, revision=revision(), started=time.time(), run=run.name,
+        ac=os.getenv('EVIDENCE_AC', 'regression'), purpose='temporary',
+        command=os.getenv('EVIDENCE_COMMAND') or 'npm run ' + os.getenv('npm_lifecycle_event', 'game:test:e2e'),
+        retention={'afterCloseDays': 7, 'afterReplacementHours': 48})
+    write(run/'active.json', record)
     print(run.name)
 
 
@@ -52,6 +53,8 @@ def finish(run, result, abandoned=False):
         if not safe(p).is_dir():
             files[str(p)] = snapshot(p)['sha256']
     check(abandoned or m['revision'] == revision(), 'revision changed')
+    if result == 'passed' and store.routine(m):
+        m['retention']['afterCloseDays'] = 1
     write(path, dict(m, files=files, result=result, ended=time.time()))
     if result == 'passed' and (m['task'] == 'playwright' or m['task'] == m.get('scratch')):
         write(run/'closed.json', dict(at=time.time(), seal=snapshot(path)['sha256'],
@@ -144,7 +147,9 @@ def status():
 def cleanup(args):
     store.cache_size()
     report = CACHE/('migration.json' if args.legacy else 'cleanup.json')
-    plan = preview(args.legacy)
+    plan = preview(args.legacy, args.routine)
+    if args.routine:
+        plan['routine'] = True
     if args.dry_run:
         write(report, plan)
     else:
@@ -159,7 +164,9 @@ def main():
     parser.add_argument('action', choices='begin prepare build resolve finish status verify close replace pin cleanup'.split())
     parser.add_argument('target', nargs='?')
     parser.add_argument('value', nargs='?')
-    parser.add_argument('--legacy', action='store_true')
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument('--legacy', action='store_true')
+    scope.add_argument('--routine', action='store_true', help='include older default passing regressions after 24 hours')
     modes = parser.add_mutually_exclusive_group()
     for flag in ('dry-run','apply','recover','history','fresh'):
         modes.add_argument('--'+flag, action='store_true')
