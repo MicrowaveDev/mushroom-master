@@ -164,6 +164,15 @@ def cleanup(args):
 
 
 def main():
+    # Private read-only bridge. Never enter locked(), which can initialize the cache.
+    if sys.argv[1:2] == ['pair']:
+        from evidence.comparison import pair
+        try:
+            print(json.dumps(pair(*sys.argv[2:])))
+        except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
+            reason = str(error) if type(error) is ValueError else 'missing, linked or malformed evidence'
+            print(json.dumps(dict(error=reason)))
+        return
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices='begin prepare build resolve finish status verify close replace pin cleanup'.split())
     parser.add_argument('target', nargs='?')
