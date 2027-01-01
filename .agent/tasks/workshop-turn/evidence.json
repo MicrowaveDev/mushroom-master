@@ -1,0 +1,37 @@
+{
+  "revision": "11ecb96a9899f9976e1d62a1972bbd52c655f009",
+  "core": "aaa0075d069a3c25ef9ab94d9b64fd0d5a5ccde7",
+  "sourceSHA256": {
+    "docs/game-requirements.md": "b43ce79600f1964a82c9cfb9c00c71449254da13807df159c3a7eaa48680ba50",
+    "docs/user-flows.md": "944152db3e2bbf7426dfb029188007aa95672feedb9e23f0ab4a23de8918cf86",
+    "tests/game/workshop-hook.spec.js": "98010fe9170960dc0cb7bf1e66a859fc92d161b7721b38c9c87dc45f4c4012ed",
+    "tests/game/workshop-auto.spec.js": "287729d4fc3b6baee4af1411e954dce248057cc086d31f7a646f75ba15936d11"
+  },
+  "checks": {
+    "original-375": {
+      "status": "PASS",
+      "proof": ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-350cc9b62333858346a0-0-0/original-375.png"
+    },
+    "turned-375": {
+      "status": "PASS",
+      "proof": ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-350cc9b62333858346a0-0-0/turned-375.png"
+    },
+    "original-1280": {
+      "status": "PASS",
+      "proof": ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-bd31d4dee97a62a90ff6-0-0/original-1280.png"
+    },
+    "turned-1280": {
+      "status": "PASS",
+      "proof": ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-bd31d4dee97a62a90ff6-0-0/turned-1280.png"
+    },
+    "in-place-375": {
+      "status": "PASS",
+      "proof": ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-8f4d6ca092643da02605-0-0/in-place-375.png"
+    },
+    "inventory": {
+      "status": "PASS",
+      "proof": ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/529e1edb0a98355f8bf6-7ed87431eea0582ebe17-0-0/inventory.png"
+    }
+  },
+  "command": "WORKSHOP_OUTPUT=.agent/tasks/workshop-turn/raw npx playwright test --config=tests/game/playwright.config.js tests/game/{workshop-hook,workshop-auto}.spec.js --grep 'loaded bag rotation|inventory review' --retries=0"
+}

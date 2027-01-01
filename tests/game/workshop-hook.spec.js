@@ -175,3 +175,102 @@ test('[Req 2-H] a seam goes to stock once and Auto carries both contained items 
     .toMatchObject([{x:3,y:1},{x:4,y:1}]);
   await expect(stock).toHaveCount(1);
 });
+
+for (const seam of [false, true]) {
+  const width = seam ? 1280 : 375;
+  test('[Req 2-H] loaded bag rotation with ' + (seam ? 'spanning wrap' : 'vertical pauldron'), async ({ page, request }) => {
+    await page.setViewportSize({ width, height: seam ? 800 : 667 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    page.setDefaultTimeout(5000);
+    const rows = await seed(request, page, seam);
+    const before = await rows();
+    const grid = page.getByTestId('unified-grid');
+    const activate = el => seam ? el.click() : el.tap();
+    const piece = id => grid.locator('[data-backpack-row-id="hook-' + id + '"] .artifact-piece');
+    const cell = (x, y) => grid.locator('[data-cell-x="' + x + '"][data-cell-y="' + y + '"]');
+    const writes = [];
+    page.on('request', req => {
+      if (req.method() === 'PUT' && req.url().endsWith('/api/artifact-loadout')) writes.push(req.postDataJSON());
+    });
+    const shot = async (name, description) => {
+      await assertNoHorizontalOverflow(page);
+      await captureScreenshot(page, process.env.WORKSHOP_OUTPUT || '.agent/tasks/workshop-turn/raw',
+        name + '-' + width + '.png', { fullPage: false, preserveScroll: true, description });
+    };
+    const draft = async () => {
+      await activate(piece(8));
+      await activate(page.getByTestId('backpack-bag-context'));
+      await activate(page.getByTestId('backpack-rotate'));
+      await expect(page.getByTestId('backpack-context-menu')).toContainText('Повернуто');
+      await activate(page.getByTestId('backpack-move'));
+    };
+    await shot('original', 'Rotated hook before a blocked turn, original contents and empty Stock');
+    await draft();
+    await page.keyboard.press('Escape');
+    expect(await rows()).toEqual(before);
+    await draft();
+    await activate(cell(5, 5));
+    await expect(page.getByTestId('backpack-context-menu')).toContainText('за край');
+    expect(writes).toHaveLength(0);
+    expect(await rows()).toEqual(before);
+    await activate(page.getByTestId('backpack-move'));
+    await activate(cell(0, 4));
+    const read = async id => (await rows()).find(row => row.id === 'hook-' + id);
+    await expect.poll(() => read(1)).toMatchObject({ x: 0, y: 4, rotated: 2 });
+    expect(writes).toHaveLength(1);
+    await page.reload();
+    await waitForPrepReady(page);
+    await expect(page.locator('#entry-splash')).toHaveCount(0);
+    expect(await read(8)).toMatchObject({ x: 2, y: 4, rotated: 1 });
+    expect(await read(9)).toMatchObject({ x: 2, y: 5, rotated: 1 });
+    await expect(piece(8).locator('.artifact-figure-bitmap')).toHaveCSS('transform', /^matrix\(0, 1, -1, 0,/);
+    const stock = page.locator('.container-item');
+    if (seam) {
+      await expect(stock).toHaveCount(1);
+      await expect(stock).toHaveAttribute('data-backpack-row-id', 'hook-12');
+      expect(await read(12)).toMatchObject({ x: -1, y: -1, rotated: 0, width: 2, height: 1 });
+    } else {
+      await expect(stock).toHaveCount(0);
+      expect(await read(12)).toEqual(before.find(row => row.id === 'hook-12'));
+      expect(await read(13)).toMatchObject({ x: 0, y: 5, rotated: 1, width: 2, height: 1 });
+    }
+    await shot('turned', seam ? 'Only the spanning wrap is in Stock after reload' :
+      'All three items turned with the hook, including the horizontal pauldron, after reload');
+  });
+}
+
+test('[Req 2-H] loaded bag rotation in place returns the pauldron after four turns', async ({ page, request }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  page.setDefaultTimeout(5000);
+  const rows = await seed(request, page);
+  const grid = page.getByTestId('unified-grid');
+  const item = grid.locator('[data-backpack-row-id="hook-13"] .artifact-piece');
+  await item.tap();
+  await page.getByTestId('backpack-move').tap();
+  await grid.locator('[data-cell-x="1"][data-cell-y="3"]').tap();
+  const pauldron = async () => (await rows()).find(row => row.id === 'hook-13');
+  await expect.poll(pauldron).toMatchObject({ x: 1, y: 3 });
+  const start = await rows();
+  for (const [rotated, x, y, width, height] of [
+    [1, 0, 4, 2, 1], [2, 0, 3, 1, 2], [3, 0, 3, 2, 1], [0, 1, 3, 1, 2]
+  ]) {
+    await item.tap();
+    await page.getByTestId('backpack-bag-context').tap();
+    await page.getByTestId('backpack-rotate').tap();
+    await expect.poll(pauldron).toMatchObject({ x, y, width, height, rotated });
+    await expect(page.locator('.container-item')).toHaveCount(0);
+    const bitmap = item.locator('.artifact-figure-bitmap');
+    const angle = await bitmap.evaluate(el => {
+      const matrix = new DOMMatrix(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform);
+      return (Math.round(Math.atan2(matrix.b, matrix.a) * 2 / Math.PI) + 4) % 4;
+    });
+    expect(angle).toBe(rotated);
+    if (rotated === 3) await captureScreenshot(page, process.env.WORKSHOP_OUTPUT || '.agent/tasks/workshop-turn/raw',
+      'in-place-375.png', { fullPage: false, preserveScroll: true,
+        description: 'Third clockwise turn of Amber in place. The pauldron occupies its top row and Stock stays empty.' });
+  }
+  await page.reload();
+  await waitForPrepReady(page);
+  expect(await rows()).toEqual(start);
+});

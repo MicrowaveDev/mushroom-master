@@ -159,6 +159,7 @@ test('[Req 2-A/I] inventory review covers both seeded variants of every fighter'
   );
   const cards = page.locator('.inventory-review-grid > article');
   await expect(cards).toHaveCount(samples.length);
+  await expect(page.locator('#entry-splash')).toHaveCount(0);
   const geometry = await cards.evaluateAll(nodes => nodes.map(card => {
     const grid = card.querySelector('.artifact-grid-board');
     const bounds = grid.getBoundingClientRect();

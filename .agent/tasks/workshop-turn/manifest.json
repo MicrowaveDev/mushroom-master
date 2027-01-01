@@ -1,0 +1,32 @@
+{
+  "ac": "2-H",
+  "command": "npx playwright test --config=tests/game/playwright.config.js tests/game/{workshop-hook,workshop-auto}.spec.js --grep 'loaded bag rotation|inventory review' --retries=0",
+  "ended": 1798844058.660383,
+  "files": {
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/529e1edb0a98355f8bf6-7ed87431eea0582ebe17-0-0/inventory.json": "edfb87ac7d701bc82b6ceb156ac9f9d600aebfb8fb192cfc1ebfd1f4d62c21d2",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/529e1edb0a98355f8bf6-7ed87431eea0582ebe17-0-0/inventory.png": "fee49797aa1a1073abc83f9572ead7e4ba86779da6d96248d5dc40c008662c85",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-350cc9b62333858346a0-0-0/original-375.json": "f13a93f09e7d66826404f2e8ad204578f93edea75edf1257b6067da80bf07cdc",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-350cc9b62333858346a0-0-0/original-375.png": "61fc4cc6f0d03e43005035191c18cffb579969058905aa5257ed7207007452c1",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-350cc9b62333858346a0-0-0/turned-375.json": "4792d8aebb8a9a792be9144e0ee89815e7546c4be9ef71dc6212d087d737a570",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-350cc9b62333858346a0-0-0/turned-375.png": "342491cf2dd3ccb77a0addc8ed2135c22e25dd6fa7d365135d5082a574648d29",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-8f4d6ca092643da02605-0-0/in-place-375.json": "f8465835cecc865f021dd8aa3b70015119ca7a05f2c71b46da1d3d73b14860b8",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-8f4d6ca092643da02605-0-0/in-place-375.png": "10430651a22e08128044cc1e50189ba7029dded36474c4550b840f1a77749d5b",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-bd31d4dee97a62a90ff6-0-0/original-1280.json": "adb489a1e3d9ef3d1b2073e117c36725bc372ed82f14442b37cb5768cda0a871",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-bd31d4dee97a62a90ff6-0-0/original-1280.png": "28a7932941257d606b283d0e4e6b03a6524e23639bb6d9a0261d5276de7f5a4d",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-bd31d4dee97a62a90ff6-0-0/turned-1280.json": "cddcc5b618237d28beab34c9cd9f9c9281bfc8544836bc3107accd0c430f96cf",
+    ".agent/cache/runs/f512659524624b1caafe56127906ab58/raw/5555bd2e9ebc07e2d08e-bd31d4dee97a62a90ff6-0-0/turned-1280.png": "e0d5e448afd86ae485c5a375b5946133120c7a8fba2a7cda4f6b2d3ae6a5010b"
+  },
+  "owner": 46709,
+  "purpose": "temporary",
+  "result": "passed",
+  "retention": {
+    "afterCloseDays": null,
+    "afterReplacementHours": 48
+  },
+  "revision": "11ecb96a9899f9976e1d62a1972bbd52c655f009",
+  "run": "f512659524624b1caafe56127906ab58",
+  "scratch": null,
+  "sequence": 52,
+  "started": 1798844051.492568,
+  "task": "workshop-turn"
+}
