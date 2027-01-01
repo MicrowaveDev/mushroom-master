@@ -96,8 +96,12 @@ test('[Req 13-E/G] slow down the first fight, return to workshop and restore the
   await active.tap();
   await expect(play).toContainText('1×');
   await play.tap();
-  await page.clock.runFor(replayMs * 200);
-  await expect(page.getByTestId('replay-rewards')).toBeVisible();
+  // A reaction can pause the clock-driven replay for real server requests.
+  // Allow the open and timeout responses to start their own timers.
+  await expect.poll(async () => {
+    await page.clock.runFor(replayMs * 20);
+    return page.getByTestId('replay-rewards').isVisible();
+  }, { intervals: [100], timeout: 10000 }).toBe(true);
   expect(writes).toEqual([8, 2, 4]);
   expect((await call('/api/bootstrap')).settings.replaySpeed).toBe(4);
   await page.locator('.round-sheet header button').tap();
