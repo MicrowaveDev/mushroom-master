@@ -689,6 +689,8 @@ Solo rounds from Step 2 to Step 3 [Req 6-M]
   Watch the attacker slow into the wind-up. Each correct key responds at once.
   After the third key, distinguish input completion from server confirmation.
   Verify the dodge or powered strike at contact and the return to normal speed.
+  In combat and replay, show HP saved by a dodge or bonus damage from a
+  power strike. Use the recorded damage difference. A dodge never heals.
   With reduced motion, check the same steps and numbers without movement.
   Check the damage adjustment in the log after a successful input. Skip, wrong
   input, expiry or switching to 4×/8× keeps ordinary damage. After two timeouts,

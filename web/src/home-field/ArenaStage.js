@@ -180,6 +180,14 @@ export default {
       }
       this.live.pulses = this.pulses;
     },
+    reactionResult({ kind, before, after }) {
+      if (kind === 'dodge') {
+        const saved = before - after;
+        return this.ru ? `Уворот! Сохранено ${saved} HP` : `Dodge! ${saved} HP saved`;
+      }
+      const bonus = after - before;
+      return this.ru ? `Мощный удар! +${bonus} к урону` : `Power strike! +${bonus} damage`;
+    },
     reactionLabel(reaction) {
       const title = reaction.kind === 'dodge' ? (this.ru ? 'Уворот' : 'Dodge') : (this.ru ? 'Усиление' : 'Power strike');
       return title + ' · ' + reaction.before + ' → ' + reaction.after;
@@ -288,7 +296,7 @@ export default {
       </div>
       </div>
       <output v-if="!live && full && replayView.activeEvent?.reaction" class="reaction-result" data-testid="reaction-result">
-        {{ reactionLabel(replayView.activeEvent.reaction) }}
+        {{ reactionResult(replayView.activeEvent.reaction) }}
       </output>
       <i v-for="pulse in pulses" :key="pulse.id" class="reaction-pulse" aria-hidden="true"
         :style="pulse.style" @animationend="pulses.splice(pulses.indexOf(pulse), 1)" />

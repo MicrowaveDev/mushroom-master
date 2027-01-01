@@ -7,6 +7,11 @@ import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } fro
 const dir = '.agent/tasks/reactions/raw';
 const enabled = (process.env.BATTLE_REACTIONS || '1') === '1';
 
+function expectedResult(kind, lang) {
+  if (kind === 'dodge') return lang === 'ru' ? 'Уворот! Сохранено 1 HP' : 'Dodge! 1 HP saved';
+  return lang === 'ru' ? 'Мощный удар! +1 к урону' : 'Power strike! +1 damage';
+}
+
 async function setup(page, request, lang, reducedMotion = false, speed, playThalla = false) {
   await resetDevDb(request);
   const session = await createSession(request, { telegramId: 31701, username: 'reflex' });
@@ -168,7 +173,7 @@ if (!enabled) {
         expect(next.sequence).toEqual([]);
         const hit = next.battle.events.find(e => e.reaction);
         expect(hit.reaction.kind).toBe(kind);
-        await expect(page.getByTestId('reaction-result')).toContainText(hit.reaction.before+' → '+hit.damage);
+        await expect(page.getByTestId('reaction-result')).toHaveText(expectedResult(kind, lang));
         const stage = page.locator('.arena-stage');
         const index = Number(await stage.getAttribute('data-replay-index'));
         expect(index).toBe(next.startIndex);
@@ -483,7 +488,7 @@ if (enabled && productionTempo) {
     await expect(pad).toBeVisible();
     release();
     for (const key of ['KeyA','KeyW','KeyA']) await page.keyboard.press(key);
-    await expect(page.getByTestId('reaction-result')).toHaveText('Уворот · 1 → 0');
+    await expect(page.getByTestId('reaction-result')).toHaveText('Уворот! Сохранено 1 HP');
     await expect(stage.locator('.arena-loss span')).toHaveText('0');
     await expect(stage.locator('.arena-block')).toHaveText(String(hit.blockedDamage));
     await shot(page,'dodge-zero');
@@ -550,7 +555,8 @@ if (enabled && productionTempo) {
         await shot(page,name + '-waiting');
         release();
         await expect(stage).toHaveAttribute('data-release',kind);
-        await expect(page.getByTestId('reaction-result')).toContainText(hit.reaction.before + ' → ' + hit.damage);
+        await expect(page.getByTestId('reaction-result')).toHaveText(expectedResult(kind, lang));
+        await expect(page.getByTestId('reaction-result')).toBeInViewport({ratio:1});
         expect(actions).toEqual(['open','answer']);
         const impact = interval * .4;
         const start = await sample(stage,0);
@@ -614,7 +620,7 @@ if (enabled && productionTempo) {
     await expect(page.getByTestId('reaction-sent')).toBeVisible();
     release();
     await expect(stage).toHaveAttribute('data-release','attack');
-    await expect(page.getByTestId('reaction-result')).toHaveText('Усиление · 13 → 14');
+    await expect(page.getByTestId('reaction-result')).toHaveText('Мощный удар! +1 к урону');
     expect(actions).toEqual(['open','answer','answer']);
   });
 
@@ -648,7 +654,7 @@ if (enabled && productionTempo) {
       await expect(pad).toHaveCount(0);
       await expect(page.getByTestId('reaction-sent')).toHaveCount(0);
       if (reduced || scenario === 'portrait') {
-        await expect(page.getByTestId('reaction-result')).toHaveText('Power strike · 13 → 14');
+        await expect(page.getByTestId('reaction-result')).toHaveText('Power strike! +1 damage');
         if (reduced) {
           expect(await spores()).toBe('none');
           await expect(stage.locator('.reaction-pulse')).toHaveCount(0);
