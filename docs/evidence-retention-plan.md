@@ -23,7 +23,7 @@ the original filenames under the test ID, retry and repetition in
 `.agent/cache/runs/<id>/raw/`. Keep the configured reporters. Playwright results go under `raw/results`.
 Forest Edge keeps the database, captures, results and paired manifest under
 `raw/forest-edge`. Home Field staging and default artifact thumbnail sheets use
-their own runs. Successful scratch runs close for seven-day retention.
+their own runs. New successful default scratch runs close for 24-hour retention.
 Use explicit thumbnail `--out=PATH` outside cache for durable output. Sources,
 processed artifact candidates, comparison sheets, review manifests and older
 workspace and test-results folders stay outside automatic expiry.
@@ -59,7 +59,13 @@ workspace and test-results folders stay outside automatic expiry.
 4. `npm run evidence:replace -- OLD NEW` starts the 48-hour clock for a
    superseded passing draft with a newer complete run of the same task and AC.
    A new task manifest must match the replacement byte for byte. A mismatch
-   protects the draft. Reviewed proof expires seven days after closure. New passing
+   protects the draft. Close a focused final run containing the acceptance
+   captures and their sidecars. Keep broad regression passes in separate
+   default runs. Replace each obsolete named draft explicitly, even after
+   a successful rerun. An open task is never inferred obsolete by age.
+   Closed independent PASS runs stay indefinitely, including prior closures
+   whose files still exist. Pin necessary comparison runs separately.
+   New passing
    `playwright` suites with AC `regression` and no scratch task close on completion
    and expire after 24 hours. Pin comparisons immediately. To include existing
    seven-day default regression runs older than 24 hours, add `--routine` to
@@ -68,8 +74,12 @@ workspace and test-results folders stay outside automatic expiry.
    Worker diagnostics use the parent run ID so they enter the same manifest.
    Failed, interrupted, active and reporter-overridden runs remain protected. Once investigated,
    use `npm run evidence:resolve -- RUN` only for an unneeded failure or
-   abandoned run with a recorded, stopped owner. This starts seven days
-   without granting a PASS. Pins and task bundles block resolution. Old
+   abandoned run with a recorded, stopped owner. New resolutions expire
+   after 24 hours. Previous resolutions retain their seven-day window.
+   To reclaim reviewed failures immediately, use
+   `npm run evidence:cleanup -- --resolved --dry-run`, inspect the report,
+   then `npm run evidence:cleanup -- --resolved --apply`. This scope skips
+   builds and all other runs. Resolution never grants a PASS. Pins and task bundles block resolution. Old
    open runs without owner information remain protected. A `stopped owner`
    entry in the cleanup preview requires investigation before resolution.
    Status and cleanup warn above 2 GB decimal across the cache. Automatic
@@ -146,3 +156,25 @@ workspace and test-results folders stay outside automatic expiry.
   The final screen run stays in the original local cache for its retention
   period. The scratch checkout and earlier experimental builds are disposable.
   PR handoff on ops/evidence-retention only. No merge or hub pointer update.
+
+## Historical QA audit, issue #24
+
+The January 2027 audit supersedes the earlier H13 storage note. It was
+a one-time review of local files at c10d0c60. Future cleanup never scans
+old workspaces by name. Keep the approved gallery, required comparisons,
+failure examples, unresolved cases and replacement sources. Use the runner
+for disposable captures and link to it from the review instead of copying
+intermediate PNGs into a workspace.
+
+- Expired 3,730 historical screenshot pairs. Of these, 1,989 had explicit
+  successors with matching screenshot names, viewports and descriptions.
+  The remaining 1,741 were intermediate workspace checks reviewed separately.
+  The local qa-audit receipt in `.agent/cache/expiry/` lists exact paths and
+  hashes. A successor can differ visually and cannot restore the old bytes.
+- H13 full, repeat and targeted passes lost 1,176 pairs after checking the
+  original and final digests, the CHANGES decision and its PASS recheck.
+  Final captures, failure examples, test results and both decision seals
+  remain. H13 raw verification reports 2,063 verified and 2,352 expired.
+  The original full H13 input check requires the old bytes.
+- The separate resolved-only preview expired 3,546 files in 18 previously
+  investigated runs. The next ordinary and resolved previews were empty.

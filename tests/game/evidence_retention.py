@@ -159,11 +159,15 @@ class Retention(unittest.TestCase):
         self.cli('cleanup', '--routine', '--apply')
         self.assertFalse(self.png.exists())
 
-    def test_short_window_excludes_custom_and_resolved(self):
+    def test_short_window_excludes_custom_and_legacy_resolved(self):
         custom = self.cli('begin', EVIDENCE_AC='review')
         failed = self.capture(status='failed')
         self.assertEqual(s.read(s.RUNS/failed/'manifest.json')['retention']['afterCloseDays'], 7)
         self.cli('resolve', failed)
+        closed = s.RUNS/failed/'closed.json'
+        legacy = s.read(closed)
+        del legacy['afterResolveDays']
+        s.write(closed, legacy)
         (s.RUNS/custom/'raw/a.png').write_bytes(b'review')
         self.cli('finish', custom, 'passed')
         with patch.object(time, 'time', return_value=time.time()+2*s.DAY):
@@ -277,6 +281,83 @@ class Retention(unittest.TestCase):
         (s.RUNS/second/'raw/a.png').unlink()
         self.assertIn('replacement unavailable', self.cli('cleanup','--dry-run'))
         self.capture(task='independent')
+
+    def test_final_acceptance_survives_automatic_and_manual_cleanup(self):
+        run = self.capture(task='acceptance')
+        folder = Path('.agent/tasks/acceptance')
+        folder.mkdir(parents=True)
+        manifest = folder/'manifest.json'
+        manifest.write_bytes((s.RUNS/run/'manifest.json').read_bytes())
+        s.write(folder/'verdict.json', dict(verdict='PASS', reviewer='reviewer',
+                manifestSha256=s.snapshot(manifest)['sha256'], criteria={'regression': {'status': 'PASS'}}))
+        for name in ('spec.md', 'evidence.md', 'evidence.json'):
+            (folder/name).write_text('{}')
+        s.git('add', str(folder))
+        s.git('-c','user.name=Tester','-c','user.email=test@example.com','commit','-qm','acceptance')
+        self.cli('close', run)
+        self.closed = s.RUNS/run/'closed.json'
+        self.assertEqual(s.read(self.closed)['reason'], 'final acceptance')
+        self.age(365)
+        self.assertIn('final acceptance', self.cli('cleanup','--dry-run'))
+        s.write(self.closed, dict(s.read(self.closed), reason='expired run'))
+        s.automatic()
+        self.assertIn('final acceptance', self.cli('cleanup','--dry-run'))
+        self.cli('cleanup','--apply')
+        self.cli('verify', run)
+
+    def test_resolved_only_requires_preview_and_respects_pins(self):
+        failed = self.capture(status='failed')
+        untouched = self.capture(status='interrupted')
+        self.cli('resolve', failed)
+        other = self.capture()
+        self.closed = s.RUNS/other/'closed.json'
+        self.age()
+        self.cli('cleanup','--resolved','--dry-run')
+        self.cli('cleanup','--apply', fail=True)
+        self.cli('pin', failed)
+        self.cli('cleanup','--resolved','--apply', fail=True)
+        self.cli('verify', failed)
+        another = self.capture(status='failed')
+        self.cli('resolve', another)
+        routine = self.capture()
+        self.closed = s.RUNS/routine/'closed.json'
+        self.age()
+        self.cli('cleanup','--resolved','--dry-run')
+        self.cli('cleanup','--resolved','--apply')
+        self.assertIn('expired', self.cli('verify', another, fail=True))
+        self.cli('verify', routine)
+        self.cli('verify', untouched)
+        self.cli('verify', failed)
+
+    def test_malformed_resolution_does_not_shorten_retention(self):
+        failed = self.capture(status='failed')
+        self.cli('resolve', failed)
+        self.closed = s.RUNS/failed/'closed.json'
+        self.age(2)
+        s.write(self.closed, dict(s.read(self.closed), afterResolveDays=True))
+        self.assertIn('damaged or unsafe run', self.cli('cleanup','--resolved','--dry-run'))
+        s.automatic()
+        self.cli('verify', failed)
+
+    def test_new_scratch_and_resolved_window(self):
+        scratch = self.cli('begin','home-field', EVIDENCE_TASK='')
+        (s.RUNS/scratch/'raw/a.png').write_bytes(b'preview')
+        self.cli('finish', scratch, 'passed')
+        failed = self.capture(status='failed')
+        old = self.capture(status='failed')
+        for run in (failed, old):
+            self.cli('resolve', run)
+        state = s.RUNS/old/'closed.json'
+        prior = s.read(state)
+        del prior['afterResolveDays']
+        s.write(state, prior)
+        with patch.object(time,'time',return_value=time.time()+23*3600):
+            self.assertFalse(s.preview(False)['files'])
+        with patch.object(time,'time',return_value=time.time()+25*3600):
+            s.automatic()
+        for run in (failed, scratch):
+            self.assertIn('expired', self.cli('verify', run, fail=True))
+        self.cli('verify',old)
 
     def test_expired_draft_does_not_block_accepted_successor(self):
         self.cli('pin', self.run_id)

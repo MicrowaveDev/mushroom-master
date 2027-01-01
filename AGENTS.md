@@ -416,7 +416,10 @@ and commit compact manifests with independent decisions. Never overwrite
 sealed raw or treat history or an expiry receipt as current verification.
 Use the configured reporters. Do not pass a reporter override. Inspect the
 printed cache run and pin comparisons immediately. Default successful
-Playwright regressions expire after 24 hours. Reviewed runs retain seven days.
+Playwright regressions and scratch runs expire after 24 hours. Keep the final
+acceptance in a focused run and close it after independent PASS for permanent
+retention. Use `evidence:replace` for superseded named drafts. Keep intermediate
+screenshots in managed runs, never in task or art workspaces.
 Only after confirming a failure or abandoned attempt is no longer needed, use
 `npm run evidence:resolve -- RUN`. Never resolve live or unresolved work.
 Investigate warnings about skipped records or cache size. Never sweep old

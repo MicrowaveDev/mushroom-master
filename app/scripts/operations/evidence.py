@@ -55,6 +55,8 @@ def finish(run, result, abandoned=False):
     check(abandoned or m['revision'] == revision(), 'revision changed')
     if result == 'passed' and store.routine(m):
         m['retention']['afterCloseDays'] = 1
+    if m['task'] != 'playwright' and m['task'] != m.get('scratch'):
+        m['retention']['afterCloseDays'] = None
     write(path, dict(m, files=files, result=result, ended=time.time()))
     if result == 'passed' and (m['task'] == 'playwright' or m['task'] == m.get('scratch')):
         write(run/'closed.json', dict(at=time.time(), seal=snapshot(path)['sha256'],
@@ -110,7 +112,7 @@ def close(run, replacement):
     seal = snapshot(manifest)['sha256']
     authorize(m, seal, replacement)
     write(run/'closed.json', dict(at=time.time(), seal=seal, replacement=replacement,
-          reason='superseded draft' if replacement else 'expired run'))
+          reason='superseded draft' if replacement else 'final acceptance'))
     automatic()
 
 
@@ -129,7 +131,7 @@ def resolve(run):
           not store.bundle(m).exists() and not {run.name, m['task']} & pins(), 'protected')
     check(all(v == 'verified' for v in verify_files(m['files']).values()), 'incomplete run')
     write(run/'closed.json', dict(at=time.time(), seal=snapshot(run/'manifest.json')['sha256'],
-          reason='expired run', resolved=True))
+          reason='expired run', resolved=True, afterResolveDays=1))
 
 
 def status():
@@ -147,7 +149,9 @@ def status():
 def cleanup(args):
     store.cache_size()
     report = CACHE/('migration.json' if args.legacy else 'cleanup.json')
-    plan = preview(args.legacy, args.routine)
+    plan = preview(args.legacy, args.routine, args.resolved)
+    if args.resolved:
+        plan['resolved'] = True
     if args.routine:
         plan['routine'] = True
     if args.dry_run:
@@ -166,6 +170,7 @@ def main():
     parser.add_argument('value', nargs='?')
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument('--legacy', action='store_true')
+    scope.add_argument('--resolved', action='store_true', help='expire only explicitly resolved failures now')
     scope.add_argument('--routine', action='store_true', help='include older default passing regressions after 24 hours')
     modes = parser.add_mutually_exclusive_group()
     for flag in ('dry-run','apply','recover','history','fresh'):

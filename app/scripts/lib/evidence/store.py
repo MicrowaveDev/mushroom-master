@@ -184,10 +184,13 @@ def authorize(m, seal, replacement):
 
 
 def routine(m):
-    return m['task'] == 'playwright' and m.get('ac') == 'regression' and m.get('scratch') is None
+    scratch = m.get('scratch')
+    return m.get('ac') == 'regression' and (
+        (scratch is None and m['task'] == 'playwright') or
+        (scratch in ('home-field', 'artifact-thumbnails', 'forest-edge') and m['task'] == scratch))
 
 
-def inventory(legacy, short=False):
+def inventory(legacy, short=False, resolved=False):
     protected, index = pins(), tracked()
     if legacy:
         groups = list(migration(snapshot, index, protected))
@@ -202,7 +205,7 @@ def inventory(legacy, short=False):
     expired = receipts()
     for run in sorted(RUNS.iterdir()):
         try:
-            reason, items = inspect_run(run, protected, index, expired, short)
+            reason, items = inspect_run(run, protected, index, expired, short, resolved)
         except RECORD_ERRORS as error:
             warn(f'keeping {run}: {error}')
             reason, items = 'damaged or unsafe run', [{'path': str(run)}]
@@ -210,7 +213,7 @@ def inventory(legacy, short=False):
             yield reason, items
 
 
-def inspect_run(run, protected, index, expired, short=False):
+def inspect_run(run, protected, index, expired, short=False, resolved=False):
     kept = [{'path': str(run)}]
     manifest = safe(run/'manifest.json')
     m = read(manifest)
@@ -221,25 +224,41 @@ def inspect_run(run, protected, index, expired, short=False):
         return ('stopped owner' if inactive(active['owner']) else 'active'), kept
     check(re.fullmatch('[a-f0-9]{32}', run.name) and m['run'] == run.name and
           isinstance(m['files'], dict) and m['purpose'] == 'temporary', manifest)
+    if resolved and (not state or state.get('resolved') is not True):
+        return None, []
     if state is None or run.name in protected or m['task'] in protected:
         return 'open or pinned', kept
+    if all((name, sha) in expired and not os.path.lexists(name) for name, sha in m['files'].items()):
+        return None, []
     reason = state['reason']
-    check(reason in ('expired run', 'superseded draft'), manifest)
+    check(reason in ('expired run', 'superseded draft', 'final acceptance'), manifest)
+    if reason == 'final acceptance':
+        check(not state.get('suite') and not state.get('resolved'), run)
+    if state.get('resolved'):
+        check(state['resolved'] is True and not state.get('suite') and not state.get('replacement')
+              and reason == 'expired run' and m['result'] in FAILURES, run)
+    elif not state.get('suite') and reason in ('expired run', 'final acceptance'):
+        # Only close() creates this record, after verifying the committed PASS.
+        check(m['result'] == 'passed' and not state.get('replacement')
+              and state['seal'] == snapshot(manifest)['sha256'], run)
+        return 'final acceptance', kept
     days = 7 if reason == 'expired run' else 2
     # Never infer a shorter review window from size or filenames. Older
     # manifests require an explicit operator preview for the new policy.
     if (state.get('suite') is True and not state.get('resolved') and
             reason == 'expired run' and m['result'] == 'passed' and routine(m)
-            and (short or m.get('retention', {}).get('afterCloseDays') == 1)):
+            and ((short and m.get('scratch') is None) or m.get('retention', {}).get('afterCloseDays') == 1)):
         days = 1
+    if state.get('resolved'):
+        window = state.get('afterResolveDays', 7)
+        check(type(window) is int and window in (1, 7), run)
+        days = 0 if resolved else window
     within_window = retained(state['at'], days)
-    if all((name, sha) in expired and not os.path.lexists(name) for name, sha in m['files'].items()):
-        return None, []
     if within_window:
         return 'within retention', kept
     check(state['seal'] == snapshot(manifest)['sha256'], manifest)
     if state.get('resolved'):
-        check(reason == 'expired run' and m['result'] in FAILURES and not bundle(m).exists(), run)
+        check(not bundle(m).exists(), run)
     elif state.get('suite'):
         check(m['result'] == 'passed' and reason == 'expired run' and
               (m['task'] == 'playwright' or m.get('scratch') == m['task']) and not bundle(m).exists(), run)
@@ -268,13 +287,13 @@ def raw_file(path):
         path.suffix in ('.sqlite', '.sqlite-shm', '.sqlite-wal', '.sqlite-journal', '.zip', '.md', '.txt', '.log', '.jpeg'))
 
 
-def preview(legacy, short=False):
+def preview(legacy, short=False, resolved=False):
     files, kept = [], []
-    for reason, group in inventory(legacy, short):
+    for reason, group in inventory(legacy, short, resolved):
         for f in group:
             (files if reason in ELIGIBLE else kept).append(dict(f, reason=reason))
     from . import builds
-    return dict(files=files, kept=kept, builds=[] if legacy else list(builds.preview()), legacy=legacy, root=os.getcwd(), revision=git('rev-parse','HEAD').decode().strip())
+    return dict(files=files, kept=kept, builds=[] if legacy or resolved else list(builds.preview()), legacy=legacy, root=os.getcwd(), revision=git('rev-parse','HEAD').decode().strip())
 
 
 @contextlib.contextmanager
