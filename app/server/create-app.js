@@ -1,3 +1,4 @@
+import { servePortraits } from './lib/portrait-delivery.js';
 import { googleReturnCsp, googleReturnHtml } from './google-return.js';
 import { characterId, portraitAssetId } from './lib/morra.js';
 import 'dotenv/config';
@@ -177,40 +178,6 @@ function ensureDistFreshOrRebuild() {
   });
   if (result.status !== 0) {
     throw new Error('[create-app] auto-rebuild failed; refusing to serve stale dist');
-  }
-}
-
-// Sync authored assets (web/public) into the built tree (web/dist) at boot.
-// Express serves /dist as the root, and vite only copies /public → /dist on
-// `vite build`. Without this step, dropping a new portrait into /public has
-// no effect in dev until the next full build — which is exactly the "new
-// default.png isn't the new default" trap. Walk /public/portraits and copy
-// every file whose bytes or mtime differ from its /dist counterpart so the
-// authored tree is always authoritative in dev.
-function syncPublicPortraitsToDist() {
-  const srcRoot = path.join(webPublic, 'portraits');
-  const dstRoot = path.join(webDist, 'portraits');
-  if (!fs.existsSync(srcRoot)) return;
-  fs.mkdirSync(dstRoot, { recursive: true });
-  for (const entry of fs.readdirSync(srcRoot, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const srcDir = path.join(srcRoot, entry.name);
-    const dstDir = path.join(dstRoot, entry.name);
-    fs.mkdirSync(dstDir, { recursive: true });
-    for (const file of fs.readdirSync(srcDir)) {
-      const srcFile = path.join(srcDir, file);
-      const dstFile = path.join(dstDir, file);
-      const srcStat = fs.statSync(srcFile);
-      let shouldCopy = true;
-      if (fs.existsSync(dstFile)) {
-        const dstStat = fs.statSync(dstFile);
-        shouldCopy = srcStat.size !== dstStat.size || srcStat.mtimeMs > dstStat.mtimeMs;
-      }
-      if (shouldCopy) {
-        fs.copyFileSync(srcFile, dstFile);
-        fs.utimesSync(dstFile, srcStat.atime, srcStat.mtime);
-      }
-    }
   }
 }
 
@@ -758,7 +725,6 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
   // Test backends serve the API alongside an isolated Vite preview.
   if (!['test', 'test-sqlite'].includes(process.env.NODE_ENV) && !process.env.NODE_TEST_CONTEXT) {
     ensureDistFreshOrRebuild();
-    syncPublicPortraitsToDist();
     await ensureSocialPreviewCache();
   }
   const app = express();
@@ -775,7 +741,7 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
     if (req.body?.characterId === 'morga') req.body.characterId = 'morra';
     next();
   });
-  app.use('/portraits/morga', express.static(path.join(webPublic, 'portraits/morra')));
+  app.use('/portraits', servePortraits());
   app.use(requestLogger());
   app.use(authenticateRequest);
 
@@ -1988,20 +1954,6 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
   if (process.env.NODE_ENV !== 'production') {
     app.use('/data', express.static(path.join(repoRoot, 'data')));
   }
-  // Portrait files are authored in web/public/portraits and bundled into
-  // web/dist/portraits by vite build. Serve the authored tree directly so
-  // dropping a new default.png into /public/ is live immediately — no
-  // vite build, no restart. The no-cache headers mean the browser will
-  // refetch on every page load, so even if portraitUrl's ?v=<mtime>
-  // cache-buster ever went stale, the user still sees fresh bytes.
-  app.use(
-    '/portraits',
-    (_req, res, next) => {
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      next();
-    },
-    express.static(path.join(webPublic, 'portraits'))
-  );
   app.use(
     '/gacha-plan',
     (_req, res, next) => {

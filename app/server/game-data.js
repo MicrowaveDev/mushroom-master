@@ -1,3 +1,4 @@
+import { portraitVersion } from './lib/portrait-delivery.js';
 import { characterId } from './lib/morra.js';
 // Numeric constants live in app/shared/config.js so the client can
 // import the same values without dragging the full game-data artifact/mushroom
@@ -13,24 +14,8 @@ export { CHARACTER_XP_LEVEL_CURVE, MYCELIUM_LEVEL_CURVE };
 const __gameDataFile = fileURLToPath(import.meta.url);
 const __publicDir = path.resolve(path.dirname(__gameDataFile), '..', '..', 'web', 'public');
 
-// Portrait URL handling is split in two so "drop a new file, it IS the
-// default" works without any server restart:
-//
-// 1. resolvePortraitPath(id, variant) — called at module load. Does
-//    extension discovery: scans web/public/portraits/<id>/ for
-//    <variant>.{png,jpg,jpeg,webp} and returns the bare URL of the first
-//    file that exists on disk. The result is frozen into mushrooms[] and
-//    PORTRAIT_VARIANTS so the rest of the server never has to think about
-//    file extensions.
-//
-// 2. portraitUrl(id, variant) — called at REQUEST time by the response
-//    shapers (getBootstrap, /api/characters, player-service progression).
-//    Stats the current file and appends "?v=<mtime-ms-base36>" so a file
-//    replaced between requests shows up immediately on the next fetch.
-//    No cache-buster hand-management, no module reload, no restart.
-//
-// `stat` is effectively free on a warm FS, and there are only ~15 portrait
-// files total. The 6 stats per /api/bootstrap call are not a hot path.
+// Bare catalog paths stay compatible. Responses re-discover the extension
+// and version the current source, including live replacements.
 const PORTRAIT_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
 
 function findPortraitFilename(mushroomId, variant) {
@@ -60,15 +45,15 @@ export function portraitUrl(mushroomId, variant = 'default') {
   const bare = resolvePortraitPath(mushroomId, variant);
   try {
     const filePath = path.join(__publicDir, bare.replace(/^\/+/, ''));
-    const mtimeMs = fs.statSync(filePath).mtimeMs;
-    return `${bare}?v=${Math.floor(mtimeMs).toString(36)}`;
+    const { version } = portraitVersion(filePath);
+    return `${bare}?v=${version}`;
   } catch {
     return bare;
   }
 }
 
 // Return a shallow copy of the mushrooms array with imagePath re-stamped
-// from the current mtime of each portrait file on disk. Response shapers
+// from the current revision of each portrait file on disk. Response shapers
 // use this instead of touching the frozen module-level mushrooms array,
 // so HTTP responses always carry the latest cache-buster.
 export function mushroomsForResponse() {
@@ -76,7 +61,7 @@ export function mushroomsForResponse() {
 }
 
 // Same idea for PORTRAIT_VARIANTS. Returns a new {id: variant[]} map with
-// each variant's `path` re-stamped from the current file mtime. Callers
+// each variant's `path` re-stamped from the current file revision. Callers
 // that need fresh URLs for a single mushroom can destructure with bracket
 // access: portraitVariantsForResponse()[mushroomId].
 export function portraitVariantsForResponse() {

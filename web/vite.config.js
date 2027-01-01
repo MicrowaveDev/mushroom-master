@@ -1,3 +1,4 @@
+import { portraitAssets } from './portrait-build.js';
 import { entrySplash } from '../app/shared/entry-splash.js';
 import { pilotAtlas } from './home-field-pilot.js';
 import { createHash } from 'node:crypto';
@@ -13,6 +14,7 @@ const backendOrigin = process.env.VITE_BACKEND_ORIGIN || 'http://127.0.0.1:3021'
 
 const proxy = {
   '/api': backendOrigin,
+  '/portraits': backendOrigin,
   '/data': backendOrigin,
   '/gacha-plan': backendOrigin
 };
@@ -91,7 +93,8 @@ function fieldAssets(pilot) {
       'import.meta.env.ROAD_POSES': JSON.stringify(Object.fromEntries(roads.map(({ id, url }) => [id, url]))),
       'import.meta.env.FIELD_SHEETS': JSON.stringify(sheets.map(({ source, ...entry }) => entry))
     } }),
-    buildStart() {
+    async buildStart() {
+      for await (const asset of portraitAssets()) this.emitFile(asset);
       for (const { url, source } of [...sheets, ...roads]) this.emitFile({ type: 'asset', fileName: url.slice(1), source });
       for (const family of ['alegreya', 'nunito']) {
         const fileName = 'fonts/' + family + '-LICENSE.txt';

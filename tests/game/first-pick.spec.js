@@ -56,6 +56,22 @@ for (const lang of ['ru', 'en']) {
       console.log('First pick', lang, width);
       await page.setViewportSize({ width, height });
       await page.evaluate(() => document.fonts.ready);
+      // The WebP keeps x=25–75%, y=0–37.5% and pads the rest. Check
+      // the actual CSS window for every fighter, including Corven.
+      await faces.evaluateAll(buttons => Promise.all(buttons.map(b => b.querySelector('img').decode())));
+      const windows = await faces.evaluateAll(buttons => buttons.map(button => {
+        const image = button.querySelector('img');
+        const box = image.parentElement.getBoundingClientRect();
+        const art = image.getBoundingClientRect();
+        return [(box.left - art.left) / art.width, (box.right - art.left) / art.width,
+          (box.top - art.top) / art.height, (box.bottom - art.top) / art.height];
+      }));
+      for (const [left, right, top, bottom] of windows) {
+        expect(left).toBeGreaterThan(0.25);
+        expect(right).toBeLessThan(0.75);
+        expect(top).toBeGreaterThan(0);
+        expect(bottom).toBeLessThan(0.375);
+      }
       const positions = [];
       for (const id of heroes) {
         const face = page.getByTestId('squad-' + id);

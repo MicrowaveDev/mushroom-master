@@ -20,7 +20,7 @@ import {
 //  - Bare module-level paths (mushrooms[].imagePath, PORTRAIT_VARIANTS)
 //    have no ?v= suffix and are what you'd read at module load.
 //  - Response-shaped paths (mushroomsForResponse, portraitVariantsForResponse)
-//    carry a ?v=<mtime-base36> cache-buster applied at response time, so a
+//    carry a ?v=<content hash + mtime> cache-buster applied at response time, so a
 //    file replaced mid-session invalidates the browser cache immediately
 //    on the next /api/bootstrap without a server restart.
 const __filename = fileURLToPath(import.meta.url);
@@ -37,7 +37,7 @@ function expectCacheBuster(urlPath) {
   assert.match(
     urlPath,
     /\?v=[0-9a-z]+$/,
-    `expected portrait URL "${urlPath}" to carry a ?v=<mtime> cache-buster`
+    `expected portrait URL "${urlPath}" to carry a ?v=<revision> cache-buster`
   );
 }
 

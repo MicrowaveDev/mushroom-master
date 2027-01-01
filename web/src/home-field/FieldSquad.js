@@ -48,6 +48,12 @@ export const FieldSquad = {
     }
   },
   methods: {
+    // At 320% zoom a 100px button needs 320 source pixels at 1x.
+    // Keep full-size art for the large preview and unversioned snapshots.
+    faceSources(url) {
+      if (!url?.startsWith('/portraits/') || !url.includes('?v=')) return;
+      return url + '&face=384 1x, ' + url + '&face=768 2x';
+    },
     skinName,
     move(event) {
       if (this.pending || (!this.standalone && this.roster.length !== 7)) return;
@@ -140,7 +146,7 @@ export const FieldSquad = {
           <button v-for="h in roster" :key="h.id" class="squad-face" :data-testid="'squad-' + h.id"
             :tabindex="standalone && h.id !== hero.id ? -1 : 0" :aria-pressed="hero.id === h.id" :aria-current="h.id === active?.id"
             :title="h.name[state.lang]" :aria-label="h.name[state.lang]" :disabled="pending" @click="preview = h.id; previousRowId = null; failed = false">
-            <span :class="h.id"><img :src="h.imagePath" alt=""></span>
+            <span :class="h.id"><img :srcset="faceSources(h.imagePath)" :src="h.imagePath" alt=""></span>
             <b v-if="standalone ? h.id === hero.id : h.id === active?.id" aria-hidden="true">✓</b>
           </button>
         </div>
