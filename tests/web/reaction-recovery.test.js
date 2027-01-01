@@ -159,3 +159,26 @@ test('[Req 6-M] restore a newer window after a lost response and bind input only
   assert.equal(state.replayIndex, 16);
   assert.equal(state.gameRun.currentRound, 4);
 });
+
+test('[Req 6-M] a retry returning an unopened prompt waits for visibility and the same navigation', async t => {
+  const { state, run, replay, calls } = setup(t, () => ({ pendingReaction: pending }));
+  await run.signalReady(2);
+  replay.stopReplay();
+  const live = state.currentBattle.liveReaction;
+  const original = globalThis.document;
+  globalThis.document = { hidden: true };
+  t.after(() => {
+    if (original === undefined) delete globalThis.document;
+    else globalThis.document = original;
+  });
+  live.phase = 'retry';
+  await live.send('resume');
+  assert.equal(live.phase, 'windup');
+  assert.equal(live.openPending, true);
+  assert.equal(live.deadline, null);
+  assert.deepEqual(live.sequence, []);
+  globalThis.document.hidden = false;
+  replay.beginReplayLoad();
+  await live.send('open');
+  assert.deepEqual(calls.map(call => call.action), [undefined, 'resume']);
+});

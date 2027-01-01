@@ -310,7 +310,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     state.bootstrap.pendingReaction = { id, windowId, gameRunId, speed };
     const session = state.sessionKey;
     const active = () => state.sessionKey === session && state.gameRun?.id === gameRunId &&
-      state.screen === 'replay' && state.currentBattle?.liveReaction?.send === send && !!state.replayRequest;
+      state.screen === 'replay' && state.currentBattle?.liveReaction?.send === send && state.currentBattle.liveReaction.current();
     const remaining = p => Math.max(0, Math.min(REACTION_INPUT_MS, p.expiresAt - p.serverNow));
     let decision = null;
     async function send(action, input) {
@@ -323,6 +323,14 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       // settle that exact decision, never reopen a second input attempt.
       if (decision) ({ action, input } = decision);
       else if (['answer','skip','timeout','auto'].includes(action)) decision = { action, input };
+      // A retry can return the same unopened window after the tab went
+      // into the background. Do not start its server clock there.
+      if (action === 'open' && globalThis.document?.hidden) {
+        live.phase = 'windup';
+        live.openPending = true;
+        return;
+      }
+      live.openPending = false;
       live.busy = true;
       live.answering = action === 'answer' && input?.length === 3;
       live.phase = 'waiting';

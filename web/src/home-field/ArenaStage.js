@@ -185,7 +185,12 @@ export default {
       return title + ' · ' + reaction.before + ' → ' + reaction.after;
     },
     reconnect() {
-      if (!document.hidden && this.live && ['input','retry'].includes(this.live.phase)) this.live.send('resume');
+      const live = this.live;
+      if (document.hidden || !live) return;
+      if (live.phase === 'windup' && live.openPending) live.send('open');
+      // Keep the mounted pad and its partial input until the original deadline.
+      // Its first animation frame after backgrounding also checks expiry.
+      if (live.phase === 'retry') live.send('resume');
     },
     showEvent(origin, index, effect, owner) {
       const row = this.logRows.find(item => item.replayIndex === index);

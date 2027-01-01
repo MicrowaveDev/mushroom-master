@@ -82,7 +82,7 @@ test('[Req 6-M, 10-A] four ordered windows, stale requests, last millisecond ans
   }
 });
 
-test('[Req 6-M] a wrong key interrupts the timeout streak and two successive expiries end input', async t => {
+test('[Req 6-M] wrong and late answers leave damage unchanged through the fourth window', async t => {
   const { first, send, read, clock } = await setup(t);
   let current = first;
   for (const action of ['timeout','answer','timeout']) {
@@ -120,14 +120,21 @@ test('[Req 6-M, 10-A] paused prefix renews without opening, disconnected input s
   assert.deepEqual((await read()).windows.map(w => w.outcome), ['timeout','automatic']);
 });
 
-test('[Req 6-M] the second consecutive timer ends a long battle before the third prompt', async t => {
+test('[Req 6-M] answer the third prompt after two expiries and settle the round once', async t => {
   const { first, read, send, clock } = await setup(t);
   const a = (await send(first, 'open')).pendingReaction;
   clock.now = a.expiresAt;
   const second = (await send(a, 'resume')).pendingReaction;
   const b = (await send(second, 'open')).pendingReaction;
   clock.now = b.expiresAt;
-  const { battle } = await send(b, 'resume');
-  assert.ok(battle.events.at(-1).step > battle.events[b.eventIndex].step + 6);
-  assert.deepEqual((await read()).windows.map(w => w.outcome), ['timeout','timeout']);
+  const third = (await send(b, 'resume')).pendingReaction;
+  assert.deepEqual(third.sequence, []);
+  assert.equal(third.expiresAt, null);
+  assert.equal((await send(b, 'timeout')).pendingReaction.windowId, third.windowId);
+  const c = (await send(third, 'open')).pendingReaction;
+  const fourth = (await send(c, 'answer', c.sequence)).pendingReaction;
+  const { battle } = await send(fourth, 'auto');
+  assert.equal(battle.events[c.eventIndex].reaction.kind, c.kind);
+  assert.equal((await send(c, 'answer', c.sequence)).battle.id, battle.id);
+  assert.deepEqual((await read()).windows.map(w => w.outcome), ['timeout','timeout','success','automatic']);
 });

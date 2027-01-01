@@ -7,11 +7,11 @@ import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } fro
 const dir = '.agent/tasks/reactions/raw';
 const enabled = (process.env.BATTLE_REACTIONS || '1') === '1';
 
-async function setup(page, request, lang, reducedMotion = false, speed) {
+async function setup(page, request, lang, reducedMotion = false, speed, playThalla = false) {
   await resetDevDb(request);
   const session = await createSession(request, { telegramId: 31701, username: 'reflex' });
   const call = (path, method, data) => api(request, session.sessionKey, path, method, data);
-  await call('/api/active-character', 'PUT', { mushroomId: 'lomie' });
+  await call('/api/active-character', 'PUT', { mushroomId: playThalla ? 'thalla' : 'lomie' });
   const run = await call('/api/game-run/start', 'POST', { mode: 'solo' });
   if (enabled && !speed) {
     // Limit this isolated QA run to a defensive ghost. Short random fights
@@ -25,7 +25,7 @@ async function setup(page, request, lang, reducedMotion = false, speed) {
     } finally { db.close(); }
     const ghost = await createSession(request, { telegramId: 31702, username: 'guard' });
     const opponent = (path, method, data) => api(request, ghost.sessionKey, path, method, data);
-    await opponent('/api/active-character', 'PUT', { mushroomId: 'thalla' });
+    await opponent('/api/active-character', 'PUT', { mushroomId: playThalla ? 'lomie' : 'thalla' });
     const other = await opponent('/api/game-run/start', 'POST', { mode: 'solo' });
     for (const [player, game] of [[opponent, other], [call, run]]) {
       await player('/api/dev/game-run/'+game.id+'/force-shop','POST',{ artifactIds: ['loam_scale','bark_plate','sporeblade'] });
@@ -211,6 +211,76 @@ if (!enabled) {
       });
     });
   }
+
+  test('[Req 6-M] return to a visible wind-up and answer after two timeouts', async ({page,request}) => {
+    await page.setViewportSize({width:1498,height:775});
+    const {call} = await setup(page,request,'ru',false,undefined,true);
+    const pad = page.getByTestId('reaction-pad');
+    const actions = [];
+    page.on('request', request => {
+      if (request.url().endsWith('/ready')) {
+        const {action, windowId} = request.postDataJSON();
+        if (action) actions.push({action, windowId});
+      }
+    });
+    // Headless Chromium keeps every tab visible. Exercise the browser event
+    // while letting the real timers, network and SQLite server keep running.
+    const hide = hidden => page.evaluate(hidden => {
+      Object.defineProperties(document, {
+        hidden: {configurable:true, value:hidden},
+        visibilityState: {configurable:true, value:hidden ? 'hidden' : 'visible'}
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    const response = action => page.waitForResponse(r => r.url().endsWith('/ready') &&
+      r.request().postDataJSON().action === action, {timeout:30000});
+    const ready = response(undefined);
+    await page.locator('.prep-ready-btn').click();
+    let pending = (await (await ready).json()).data.pendingReaction;
+    await hide(true);
+    await expect(page.locator('.arena-stage')).toHaveAttribute('data-live', /attack|dodge/, {timeout:15000});
+    await page.waitForTimeout(300); // past the 200 ms wind-up
+    expect(actions).toEqual([]);
+    await expect(pad).toHaveCount(0);
+    for (let i = 0; i < 3; i++) {
+      expect(pending.sequence).toEqual([]);
+      const opening = response('open');
+      if (!i) await hide(false);
+      const opened = (await (await opening).json()).data.pendingReaction;
+      expect(opened.windowId).toBe(pending.windowId);
+      await expect(pad).toBeVisible();
+      await expect.poll(() => pad.locator('button').evaluateAll(nodes => nodes.filter(node => {
+        const r = node.getBoundingClientRect();
+        return !document.hidden && !node.disabled && node.checkVisibility({opacityProperty:true}) &&
+          r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+          node.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+      }).length)).toBe(5);
+      const action = i < 2 ? 'timeout' : 'answer';
+      const settled = response(action);
+      if (i === 0) await shot(page,'visible-after-windup');
+      if (i === 2) {
+        const steps = pad.getByTestId('reaction-step');
+        for (let j = 0; j < 3; j++) {
+          const direction = await steps.nth(j).getAttribute('data-direction');
+          await pad.getByTestId('reaction-' + direction).click();
+          if (j === 0) {
+            await hide(true);
+            await hide(false);
+            await expect(pad.locator('.done')).toHaveCount(1);
+            await shot(page,'third-window-return');
+          }
+        }
+      }
+      const result = (await (await settled).json()).data;
+      expect(actions.slice(2*i)).toEqual(['open',action].map(action => ({action,windowId:opened.windowId})));
+      if (i < 2) pending = result.pendingReaction;
+      else {
+        const final = await finishFast(page,result);
+        expect(final.battle.events[opened.eventIndex].reaction.kind).toBe(opened.kind);
+        expect((await call('/api/bootstrap')).activeGameRun.currentRound).toBe(2);
+      }
+    }
+  });
 
   test('[Req 6-M] recover a disconnected wind-up on a narrow phone and skip without replaying the input', async ({page,request}) => {
     await page.setViewportSize({width:320,height:568});
@@ -544,7 +614,7 @@ if (enabled && productionTempo) {
     await expect(page.getByTestId('reaction-sent')).toBeVisible();
     release();
     await expect(stage).toHaveAttribute('data-release','attack');
-    await expect(page.getByTestId('reaction-result')).toHaveText('Усиление · 12 → 13');
+    await expect(page.getByTestId('reaction-result')).toHaveText('Усиление · 13 → 14');
     expect(actions).toEqual(['open','answer','answer']);
   });
 
@@ -578,7 +648,7 @@ if (enabled && productionTempo) {
       await expect(pad).toHaveCount(0);
       await expect(page.getByTestId('reaction-sent')).toHaveCount(0);
       if (reduced || scenario === 'portrait') {
-        await expect(page.getByTestId('reaction-result')).toHaveText('Power strike · 12 → 13');
+        await expect(page.getByTestId('reaction-result')).toHaveText('Power strike · 13 → 14');
         if (reduced) {
           expect(await spores()).toBe('none');
           await expect(stage.locator('.reaction-pulse')).toHaveCount(0);

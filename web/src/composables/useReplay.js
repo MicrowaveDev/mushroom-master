@@ -93,7 +93,10 @@ export function useReplay(state, goTo, getMushroom) {
         if (live && live.phase === 'prefix') {
           live.phase = 'windup';
           setTimeout(() => {
-            if (live.phase === 'windup') live.send('open');
+            if (live.phase !== 'windup' || state.screen !== 'replay' ||
+                state.currentBattle?.liveReaction !== live || !live.current()) return;
+            if (globalThis.document?.hidden) live.openPending = true;
+            else live.send('open');
           }, 200);
         }
         return;
@@ -176,6 +179,7 @@ export function useReplay(state, goTo, getMushroom) {
         options.startIndex === live.eventIndex && state.replayIndex === live.eventIndex - 1
         ? { request: state.replayRequest, index: live.eventIndex, snapshots: previous.snapshots,
             sheets: live.sheets, pulses: live.pulses } : null;
+      if (battle.liveReaction) battle.liveReaction.current = current;
       state.currentBattle = viewState.currentBattle;
       state.replayIndex = options.startIndex ?? viewState.replayIndex;
       state.replaySpeed = options.speed ?? viewState.replaySpeed;

@@ -1,0 +1,33 @@
+{
+  "base": "43e16c17e15e542c0b3eb801f72db1439ecadf47",
+  "core": "d7b1d620b4393b704bd42b92c097e7a3f1cc3e2a",
+  "source": {
+    "app/server/services/battle-reactions.js": "845f08ca38d1bd8cfaeea16245284e57bbd10cee1310ae950e45715f0e54691b",
+    "tests/game/battle-reactions.spec.js": "93bc6e50ff455a8a93af21e7575270742897a9ac6df8af1f998ca62777174a55",
+    "tests/game/periodic-reactions.test.js": "43b25d088d2e59cd4f9afbbac44acdae32ff4465f624ca9c28d1b5346aa03846",
+    "tests/web/reaction-recovery.test.js": "1a20b89ca4d106c4b7af81ff70b3b045398883df78e9ab336b7f1fd4365b37da",
+    "web/src/composables/useGameRun.js": "0bf502f601222116759a38a0e29ea77208d3903dfac9950ccc94b731900098e2",
+    "web/src/composables/useReplay.js": "840b9d851c3410898e5332ca39db6f6f036b7db457e08a7745121a2131a3f601",
+    "web/src/home-field/ArenaStage.js": "2700eab3c19b218ed18f44e09a659e4c2619cce183e732e39b199891a08a4273"
+  },
+  "cdd556a4b7ba42acba1be0ebfe574a32": {
+    "status": "passed",
+    "manifestSha256": "7ee394648ce881fda98d737b952f721369f4af13b923f66f66125f698262f39c",
+    "screenshots": {
+      ".agent/cache/runs/cdd556a4b7ba42acba1be0ebfe574a32/raw/0796ebc1b60166e31439-576c458f1f7e725c2062-0-0/round-4-1498-1.png": "4cb609e4a8fe4a58c2dcaf85ec056d532413c254e411e2aadca9d9e3bdb36637",
+      ".agent/cache/runs/cdd556a4b7ba42acba1be0ebfe574a32/raw/0796ebc1b60166e31439-576c458f1f7e725c2062-0-0/round-4-1498-3.png": "f2970c57619efb2271d424a9fd3f117e1e5318d1577b07ace8ae7497fea8f3b5",
+      ".agent/cache/runs/cdd556a4b7ba42acba1be0ebfe574a32/raw/0796ebc1b60166e31439-5debceba8ae891060304-0-0/round-1-375-3.png": "1c9a301b3e0743abb7b6effbc9b75933b12abd0b173f5917b0adf1f1689dd953"
+    }
+  },
+  "bca3d462a97a4f549f88c3b99eefba82": {
+    "status": "passed",
+    "manifestSha256": "bc1e6101d48bc298dfd9955df911305f9af8269009f7c1dcb68336b0634ce4c5",
+    "screenshots": {
+      ".agent/cache/runs/bca3d462a97a4f549f88c3b99eefba82/raw/c476b9c4041913a32630-434d985a237dcffd4d59-0-0/third-window-return.png": "735fdfc81b9b038a750ec9f0f81f6cc4a710ad7093441a5c175441843048c5f8",
+      ".agent/cache/runs/bca3d462a97a4f549f88c3b99eefba82/raw/c476b9c4041913a32630-434d985a237dcffd4d59-0-0/visible-after-windup.png": "5ecfc8069b467f81e4a2934499ef75a9bf0bfff754873801f4c3a484379aace8",
+      ".agent/cache/runs/bca3d462a97a4f549f88c3b99eefba82/raw/c476b9c4041913a32630-5c39dfa6fa047406c77e-0-0/input-desktop.png": "894775225dbf361cac00d90b84546ebabe632ad9efc51f83f321b852d214f52a",
+      ".agent/cache/runs/bca3d462a97a4f549f88c3b99eefba82/raw/c476b9c4041913a32630-73da58eb2aa1d9628824-0-0/input-narrow.png": "5293f1841d4d6975af796e80a83dbd529ea3231b4bd0cc85327d08c136a18685",
+      ".agent/cache/runs/bca3d462a97a4f549f88c3b99eefba82/raw/c476b9c4041913a32630-d51f76e2cb17c80fb6d7-0-0/input-mobile.png": "7c3ed034c29414091faee8257c19aefef3cf7b28ec6e192f9ec0b2e1b4405a7a"
+    }
+  }
+}

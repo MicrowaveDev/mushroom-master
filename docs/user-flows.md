@@ -691,9 +691,11 @@ Solo rounds from Step 2 to Step 3 [Req 6-M]
   Verify the dodge or powered strike at contact and the return to normal speed.
   With reduced motion, check the same steps and numbers without movement.
   Check the damage adjustment in the log after a successful input. Skip, wrong
-  input, expiry or switching to 4×/8× keeps ordinary damage. Two consecutive
-  timeouts or selecting 4×/8× ends input for this battle. A wrong key or a
-  manual skip breaks the timeout streak. Pausing playback before a prompt
+  input, expiry or switching to 4×/8× keeps ordinary damage. After two timeouts,
+  answer the next eligible prompt. Selecting 4×/8× ends input for this battle.
+  Hide the tab during wind-up and return to one prompt on the active arena.
+  Switch tabs after the first direction and continue with the same time left
+  less the time spent away. An expired prompt cannot be retried. Pausing playback before a prompt
   never starts the input clock. Reload after a
   disconnection and verify the same battle settles once without a second chance.
   With BATTLE_REACTIONS=0 or in challenges, combat remains automatic.
