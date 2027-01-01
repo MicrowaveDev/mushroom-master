@@ -1,7 +1,14 @@
+x-mushroom-logging: &mushroom-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *mushroom-logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mushroom_battles}
       POSTGRES_USER: ${POSTGRES_USER:-mushroom_user}
@@ -19,6 +26,7 @@ services:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
+    logging: *mushroom-logging
     depends_on:
       postgres:
         condition: service_healthy
