@@ -678,7 +678,11 @@ Solo rounds from Step 2 to Step 3 [Req 6-M]
   including skipped reactions and rounds without an eligible attack.
   On steps 2–4 repeat three directions within 5.4 seconds if an attack qualifies.
   A long battle can offer up to four prompts. Expect the next one after 4–6
-  steps or later if required for six seconds of active 2× playback.
+  steps or later for six seconds of active 2× playback. In projected battles
+  of 30+ steps the last two prompts spread out across the remaining playback.
+  After the first recorded armor wear, the turn header says “Armor weakens”.
+  Tap a hit or open the book to see the target’s wear for that hit. Older
+  replays without wear keep their original numbers and labels.
   Each prompt resumes at its own strike. The pad is
   directly above your fighter. Neither fighter changes position for the prompt.
   Return to the first direction for dodge or continue around the pad for power.

@@ -65,67 +65,34 @@ test('[Req 6-G] last action event state matches battle_end state when battle end
   assert.fail('No death-ending battle found in 200 seeds');
 });
 
-test('[Req 6-H] step_cap ending has both combatants alive with endReason set', () => {
-  // Heavy armor plus stun keeps both sides alive long enough to hit the cap
-  // even after STEP_CAP was raised to 150.
-  for (let i = 0; i < 50; i++) {
-    const result = simulateBattle(
-      makeSnapshot('lomie', 'lomie',
-        [item('bark_plate', 0, 0), item('biostasis_crown_seed', 1, 0)],
-        [item('bark_plate', 0, 0), item('biostasis_crown_seed', 1, 0)]
-      ),
-      `cap-${i}`
-    );
-    const lastEvent = result.events[result.events.length - 1];
-    if (lastEvent.endReason === 'step_cap' && lastEvent.winnerSide) {
-      assert.equal(lastEvent.type, 'battle_end');
-      assert.ok(lastEvent.state.left.currentHealth > 0, 'Left should be alive');
-      assert.ok(lastEvent.state.right.currentHealth > 0, 'Right should be alive');
-      assert.ok(lastEvent.narration.includes('Step limit'), 'Narration should mention step limit');
-      return;
-    }
-  }
-  // With STEP_CAP=150 most battles resolve by death; skip test gracefully if no step_cap found
+test('[Req 6-H] low attack and stuns still allow the HP percentage tiebreak at 150', () => {
+  // Permanent armor alone no longer sustains a stalemate. Both players
+  // sacrifice eight attack for stun so even unblocked hits deal one.
+  const gear = () => Array.from({ length: 4 }, (_, i) => item('spark_spore', 2*(i%2), 2*Math.floor(i/2), 2, 2));
+  const result = simulateBattle(makeSnapshot('lomie', 'lomie', gear(), gear()), 'cap-0');
+  const end = result.events.at(-1);
+  assert.equal(end.type, 'battle_end');
+  assert.equal(end.endReason, 'step_cap');
+  assert.equal(end.step, 150);
+  assert.match(end.narration, /Step limit/);
+  const { left, right } = end.state;
+  assert.ok(left.currentHealth > 0 && right.currentHealth > 0);
+  const delta = left.currentHealth / left.maxHealth - right.currentHealth / right.maxHealth;
+  assert.notEqual(delta, 0);
+  assert.equal(end.winnerSide, delta > 0 ? 'left' : 'right');
 });
 
-test('[Req 6-H] step_cap winner is the side with the higher HP%', () => {
-  // Pin the tiebreaker rule: when the battle reaches STEP_CAP without a death,
-  // the winner is determined by higher HP%. Force this scenario reliably by:
-  //   1. Mirror Lomie (max HP = 125) with bark_plate on both sides so
-  //      damage stays low.
-  //   2. Give both sides biostasis_crown_seed so stuns skip enough actions for
-  //      both to survive to step 150, while seeded RNG still creates an unequal
-  //      final HP% at cap.
-  let assertedAtLeastOnce = false;
-  for (let i = 0; i < 200; i++) {
-    const result = simulateBattle(
-      makeSnapshot('lomie', 'lomie',
-        [item('bark_plate', 0, 0), item('biostasis_crown_seed', 1, 0)],
-        [item('bark_plate', 0, 0), item('biostasis_crown_seed', 1, 0)]
-      ),
-      `hp-pct-${i}`
-    );
-    const lastEvent = result.events[result.events.length - 1];
-    if (lastEvent.endReason !== 'step_cap' || !lastEvent.winnerSide) continue;
-
-    const left = lastEvent.state.left;
-    const right = lastEvent.state.right;
-    const leftPct = left.currentHealth / left.maxHealth;
-    const rightPct = right.currentHealth / right.maxHealth;
-    if (leftPct === rightPct) continue; // ignore exact ties — rule covers strict greater
-
-    const expectedWinner = leftPct > rightPct ? 'left' : 'right';
-    assert.equal(
-      lastEvent.winnerSide,
-      expectedWinner,
-      `step_cap winner should be the side with higher HP% (left=${leftPct.toFixed(3)} right=${rightPct.toFixed(3)})`
-    );
-    assertedAtLeastOnce = true;
-  }
-  assert.ok(
-    assertedAtLeastOnce,
-    'Expected at least one step_cap battle with unequal HP% to verify the tiebreaker'
-  );
+test('[Req 6-D] wear starts after step 15 and breaks a defensive mirror without consuming shields', () => {
+  const gear = () => [item('loam_scale'), item('bark_plate', 1)];
+  const result = simulateBattle(makeSnapshot('lomie', 'lomie', gear(), gear()), 'wear');
+  const hit = step => result.events.find(e => e.step === step && e.type === 'action');
+  assert.equal(hit(15).armorWear, undefined);
+  assert.equal(hit(16).armorWear, 1);
+  assert.equal(hit(18).armorWear, 1);
+  assert.equal(hit(19).armorWear, 2);
+  assert.equal(hit(43).armorWear, 10);
+  assert.equal(result.endReason, 'death');
+  assert.ok(result.finalStep < 55);
 });
 
 test('[Req 6-G] battle_end endReason is "death" when loser hits 0 HP', () => {
@@ -236,9 +203,6 @@ test('[Req 6-C] damage is at least 1 even against high armor', () => {
 // --- Req 6-D: Armor-ignore abilities (Kirt's Clean Strike) ---
 
 test('[Req 6-D] Kirt ignores 2 points of enemy armor', () => {
-  // Kirt (ATK 12) vs Lomie (DEF 5 + bark_plate +2 = 7)
-  // Without ignore: max(1, 12 - 7) = 5
-  // With ignore 2: max(1, 12 - (7-2)) = max(1, 12-5) = 7
   const result = simulateBattle(
     makeSnapshot('kirt', 'lomie',
       [],
@@ -250,13 +214,9 @@ test('[Req 6-D] Kirt ignores 2 points of enemy armor', () => {
     (e) => e.type === 'action' && e.actorSide === 'left' && e.actionName === 'Clean Strike'
   );
   assert.ok(kirtAttack, 'Kirt should use Clean Strike');
-  // Lomie first-hit reduction (-3) may apply too, but the armor-ignore is verified
-  // by checking Kirt's damage is higher than it would be without ignore
-  // Without ignore: max(1, 12 - 7) = 5. With ignore: max(1, 12 - 5) = 7
-  // If first hit: max(1, 7 - 3) = 4. Without ignore first hit: max(1, 5 - 3) = 2
-  // Either way Kirt's damage should be > min damage
-  assert.ok(kirtAttack.damage >= 4, `Kirt should deal at least 4 damage with armor ignore, got ${kirtAttack.damage}`);
-  assert.equal(typeof kirtAttack.blockedDamage, 'number');
+  // 11 attack, 7 armor, 2 penetration, 3 first-hit mitigation.
+  assert.equal(kirtAttack.damage, 3);
+  assert.equal(kirtAttack.blockedDamage, 8);
 });
 
 // --- Req 6-E: Stun chance capped at MAX_STUN_CHANCE (35%) ---
@@ -435,8 +395,7 @@ test('[Req 6-L] lore artifact battle effects are emitted as replay metadata', ()
   );
 });
 
-test('[Req 1-B] battle ends at STEP_CAP (150) with endReason step_cap', () => {
-  // Two very tanky mushrooms with high armor — battle should hit step cap
+test('[Req 1-B] an armored duel stays within the step limit', () => {
   const snapshot = makeSnapshot('lomie', 'lomie',
     [item('bark_plate', 0, 0), item('root_shell', 1, 0, 2, 2), item('truffle_bulwark', 0, 2, 2, 2)],
     [item('bark_plate', 0, 0), item('root_shell', 1, 0, 2, 2), item('truffle_bulwark', 0, 2, 2, 2)]

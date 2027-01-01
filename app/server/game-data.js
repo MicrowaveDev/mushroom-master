@@ -291,7 +291,7 @@ export const artifacts = [
     width: 1,
     height: 2,
     price: 2,
-    bonus: { stunChance: 14, damage: -1 }
+    bonus: { stunChance: 14, damage: 1 }
   },
   {
     id: 'thunder_gill',
@@ -1075,7 +1075,7 @@ export const artifacts = [
     width: 1,
     height: 1,
     price: 1,
-    bonus: { armor: 3, damage: 1 },
+    bonus: { armor: 2, damage: 1 },
     description: {
       ru: 'Черная чешуя Кирт не ждет атаки: она царапает первой.',
       en: 'Kirt black scale does not wait for the attack; it scratches first.'
@@ -1182,7 +1182,7 @@ export const artifacts = [
     height: 2,
     price: 3,
     fusionOnly: true,
-    bonus: { stunChance: 18, speed: 2, armor: -2 },
+    bonus: { stunChance: 18, speed: 2, damage: 2 },
     description: {
       ru: 'Колокол Морры звонит только в начале, но эхо хватает на весь обмен ударами.',
       en: 'Morra bell rings only at the opening, but its echo lasts through the exchange.'
@@ -1264,7 +1264,7 @@ export const artifacts = [
     height: 2,
     price: 3,
     fusionOnly: true,
-    bonus: { armor: 7, damage: 3, speed: -1 },
+    bonus: { armor: 6, damage: 2, speed: -1 },
     description: {
       ru: 'Бомба Грота не взрывается: янтарная смола заставляет ее цвести наружу броней.',
       en: 'The Grotto bomb does not burst; amber resin makes it bloom outward as armor.'
@@ -1376,7 +1376,7 @@ export const artifacts = [
     height: 2,
     price: 3,
     fusionOnly: true,
-    bonus: { damage: 7, armor: 3, speed: -1 },
+    bonus: { damage: 6, armor: 2, speed: -1 },
     description: {
       ru: 'Гнилой свет Тхаллы, закрытый фарфором Даламара, горит медленно и больно.',
       en: 'Thalla rotlight sealed behind Dalamar porcelain burns slowly and painfully.'
@@ -1790,7 +1790,7 @@ export const artifacts = [
     width: 1,
     height: 2,
     price: 2,
-    bonus: { armor: 5, damage: 2, speed: -1 },
+    bonus: { armor: 4, damage: 1, speed: -1 },
     description: {
       ru: 'В дымчатом стекле фонаря на миг проступают ветви исчезнувшей рощи.',
       en: 'For a moment, the branches of a vanished grove appear in the smoky glass.'
@@ -1827,7 +1827,7 @@ export const artifacts = [
     height: 1,
     price: 1,
     starterOnly: true,
-    bonus: { stunChance: 4, damage: 1 }
+    bonus: { stunChance: 4, damage: 2 }
   },
   {
     id: 'settling_guard',
@@ -1837,7 +1837,7 @@ export const artifacts = [
     height: 1,
     price: 1,
     starterOnly: true,
-    bonus: { armor: 2 }
+    bonus: { armor: 1 }
   },
   {
     id: 'ferment_phial',
@@ -2415,7 +2415,7 @@ export const mushrooms = [
     affinity: { strong: ['stun'], medium: ['damage'], weak: ['armor'] },
     imagePath: resolvePortraitPath('thalla'),
     loreSlug: 'thalla',
-    baseStats: { health: 100, attack: 11, speed: 7, defense: 2 },
+    baseStats: { health: 100, attack: 12, speed: 7, defense: 2 },
     passive: {
       name: { ru: 'Эхо Споры', en: 'Spore Echo' },
       description: {
@@ -2488,7 +2488,7 @@ export const mushrooms = [
     affinity: { strong: ['damage', 'armor'], medium: ['stun'], weak: [] },
     imagePath: resolvePortraitPath('kirt'),
     loreSlug: 'kirt',
-    baseStats: { health: 105, attack: 12, speed: 6, defense: 3 },
+    baseStats: { health: 105, attack: 11, speed: 6, defense: 3 },
     passive: {
       name: { ru: 'Размеренный Ритм', en: 'Measured Rhythm' },
       description: {
@@ -2512,7 +2512,7 @@ export const mushrooms = [
     affinity: { strong: ['damage', 'stun'], medium: [], weak: ['armor'] },
     imagePath: resolvePortraitPath('morra'),
     loreSlug: 'morra',
-    baseStats: { health: 85, attack: 13, speed: 10, defense: 0 },
+    baseStats: { health: 90, attack: 13, speed: 10, defense: 0 },
     passive: {
       name: { ru: 'Первый Цвет', en: 'First Bloom' },
       description: {
@@ -2523,8 +2523,8 @@ export const mushrooms = [
     active: {
       name: { ru: 'Вспышка Шляпки', en: 'Flash Cap' },
       description: {
-        ru: 'В ничьей по скорости Морра ходит первой и получает +10% шанса оглушения для удара.',
-        en: 'Breaks speed ties in her favor and gains +10% stun chance on that attack.'
+        ru: 'Морра получает +10% к шансу оглушения при каждом ударе. При равной скорости она ходит первой.',
+        en: 'Gains +10% stun chance on every hit and acts first on speed ties.'
       }
     }
   },
@@ -2657,9 +2657,9 @@ export function getEligibleCharacterItems(mushroomId, level) {
 export const STARTER_PRESETS = {
   thalla:  ['spore_lash',      'spore_needle'],
   lomie:   ['settling_guard',  'bark_plate'],
-  axilin:  ['ferment_phial',   'sporeblade'],
+  axilin:  ['ferment_phial',   'spore_needle'],
   kirt:    ['measured_strike', 'moss_ring'],
-  morra:   ['flash_cap',       'haste_wisp'],
+  morra:   ['flash_cap',       'sporeblade'],
   dalamar: ['entropy_shard',   'shock_puff'],
   corven:  ['corven_last_note', 'sporeblade']
 };
@@ -2668,32 +2668,32 @@ export const STARTER_PRESETS = {
 // All variants use two price-1 items so total preset cost stays at 2.
 export const STARTER_PRESET_VARIANTS = {
   thalla: [
-    { id: 'default', requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard' }, items: ['spore_lash', 'spore_needle'] },
+    { id: 'default', requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard' }, items: STARTER_PRESETS.thalla },
     { id: 'stun',    requiredLevel: 5,  name: { ru: 'Контроль', en: 'Control'  }, items: ['spore_lash', 'glimmer_cap'] },
     { id: 'aggro',   requiredLevel: 10, name: { ru: 'Натиск',   en: 'Aggro'    }, items: ['spore_lash', 'sporeblade'] }
   ],
   lomie: [
-    { id: 'default', requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard' }, items: ['settling_guard', 'bark_plate'] },
+    { id: 'default', requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard' }, items: STARTER_PRESETS.lomie },
     { id: 'quick',   requiredLevel: 5,  name: { ru: 'Ловкость',  en: 'Quick'   }, items: ['settling_guard', 'haste_wisp'] },
     { id: 'hybrid',  requiredLevel: 10, name: { ru: 'Баланс',   en: 'Hybrid'   }, items: ['settling_guard', 'moss_ring'] }
   ],
   axilin: [
-    { id: 'default', requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard' }, items: ['ferment_phial', 'sporeblade'] },
+    { id: 'default', requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard' }, items: STARTER_PRESETS.axilin },
     { id: 'speedy',  requiredLevel: 5,  name: { ru: 'Порыв',    en: 'Speedy'   }, items: ['ferment_phial', 'haste_wisp'] },
     { id: 'tough',   requiredLevel: 10, name: { ru: 'Стойкость', en: 'Tough'   }, items: ['ferment_phial', 'moss_ring'] }
   ],
   kirt: [
-    { id: 'default',    requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard'   }, items: ['measured_strike', 'moss_ring'] },
+    { id: 'default',    requiredLevel: 0,  name: { ru: 'Стандарт', en: 'Standard'   }, items: STARTER_PRESETS.kirt },
     { id: 'aggressive', requiredLevel: 5,  name: { ru: 'Агрессия', en: 'Aggressive' }, items: ['measured_strike', 'spore_needle'] },
     { id: 'control',    requiredLevel: 10, name: { ru: 'Контроль', en: 'Control'    }, items: ['measured_strike', 'shock_puff'] }
   ],
   morra: [
-    { id: 'default',  requiredLevel: 0,  name: { ru: 'Стандарт',  en: 'Standard' }, items: ['flash_cap', 'haste_wisp'] },
+    { id: 'default',  requiredLevel: 0,  name: { ru: 'Стандарт',  en: 'Standard' }, items: STARTER_PRESETS.morra },
     { id: 'burst',    requiredLevel: 5,  name: { ru: 'Вспышка',   en: 'Burst'    }, items: ['flash_cap', 'spore_needle'] },
     { id: 'lockdown', requiredLevel: 10, name: { ru: 'Оглушение', en: 'Lockdown' }, items: ['flash_cap', 'glimmer_cap'] }
   ],
   dalamar: [
-    { id: 'default',   requiredLevel: 0,  name: { ru: 'Стандарт',   en: 'Standard'  }, items: ['entropy_shard', 'shock_puff'] },
+    { id: 'default',   requiredLevel: 0,  name: { ru: 'Стандарт',   en: 'Standard'  }, items: STARTER_PRESETS.dalamar },
     { id: 'defensive', requiredLevel: 5,  name: { ru: 'Защита',     en: 'Defensive' }, items: ['entropy_shard', 'bark_plate'] },
     { id: 'balanced',  requiredLevel: 10, name: { ru: 'Равновесие', en: 'Balanced'  }, items: ['entropy_shard', 'moss_ring'] }
   ],

@@ -42,6 +42,7 @@ async function saveHistory(client, playerId, history) {
 
 export const reactionStore = {
   periodic: true,
+  spreadLongBattles: true,
   enabled: reactionsEnabled,
   rated: true,
   openTimeoutMs: 120_000,

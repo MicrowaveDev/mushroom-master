@@ -29,6 +29,10 @@ export function formatReplayEvent(event, battle, resolveName, resolveActionName,
   const display = formatCoreEvent(event, battle, resolveName, resolveActionName, lang);
   if (event?.type !== 'action') return display;
   const notes = characterNotes(event, lang === 'ru');
+  if (event.armorWear > 0) {
+    const wear = lang === 'ru' ? `Износ брони · −${event.armorWear}` : `Armor wear · −${event.armorWear}`;
+    notes[event.targetSide] = [wear, notes[event.targetSide]].filter(Boolean).join(' · ');
+  }
   if (!Object.keys(notes).length) return display;
   return { ...display, characterNotes: notes };
 }

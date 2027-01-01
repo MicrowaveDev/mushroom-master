@@ -57,3 +57,16 @@ test('[Req 6-L, 13-G] replay action bubble narrates lore effects caused during t
   );
   assert.equal(display.logText, 'Кирт использует Чистый удар: 11 урона, оглушение. Эффекты: ЯД, УЗЫ, ИНЕЙ +1 ещё.');
 });
+
+test('[Req 6-D, 13-G] wear comes from recorded hits and coexists with Echo in both languages', () => {
+  const hit = { type: 'action', actorSide: 'left', targetSide: 'right', damage: 2, step: 45 };
+  for (const [lang, text] of [['ru', 'Износ брони'], ['en', 'Armor wear']]) {
+    const format = event => formatReplayEvent(event, battle, nameFor, actionFor, lang);
+    assert.equal(format(hit).characterNotes, undefined);
+    const notes = format({ ...hit, armorWear: 5, characterEffects: [{
+      characterId: 'corven', sourceSide: 'right', skill: 'echo_of_ash', phase: 'grant', amount: 2
+    }] }).characterNotes;
+    assert.ok(notes.right.startsWith(text + ' · −5'));
+    assert.match(notes.right, /\+2/);
+  }
+});

@@ -34,7 +34,8 @@ async function setup(t) {
 test('[Req 6-M, 10-A] four ordered windows, stale requests, last millisecond answer and one reward', async t => {
   const { first, read, progress, send, clock, restart } = await setup(t);
   const before = await progress();
-  const { schedule } = await read();
+  const { schedule, spreadLongBattles } = await read();
+  assert.equal(spreadLongBattles, true);
   let current = first;
   let previous = [];
   const reactions = [];

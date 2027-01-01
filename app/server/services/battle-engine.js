@@ -18,6 +18,12 @@ const battleEnginePort = createMushroomBattleEnginePort({
   buildArtifactSummary,
   createRng,
   stepCap: STEP_CAP,
+  // Every three steps from step 16, bypass another tenth of permanent
+  // defense remaining after penetration. Temporary shields still work.
+  armorWear(step, defense) {
+    const tenths = Math.min(10, Math.max(0, Math.ceil((step - 15) / 3)));
+    return Math.floor(defense * tenths / 10);
+  },
   maxStunChance: MAX_STUN_CHANCE
 });
 

@@ -11,7 +11,7 @@ import {
   mushrooms,
   WIKI_TIER_THRESHOLDS,
   PORTRAIT_VARIANTS,
-  STARTER_PRESET_VARIANTS,
+  STARTER_PRESET_VARIANTS, STARTER_PRESETS, getArtifactById, getStarterPresetCost,
   getStarterPreset
 } from '../../app/server/game-data.js';
 import { getWikiEntry } from '../../app/server/wiki.js';
@@ -321,6 +321,23 @@ test('[Req 14-G] V1 STARTER_PRESET_VARIANTS: every mushroom has 3 variants; firs
     assert.equal(variants.length, 3, `${id} must have 3 preset variants`);
     assert.equal(variants[0].id, 'default', `${id} first variant must be 'default'`);
     assert.equal(variants[0].requiredLevel, 0, `${id} default preset requires level 0`);
+  }
+});
+
+test('[Req 3-A, 3-B, 4-N, 14-G] default companions and all unlocks fit the same two cells and budget', () => {
+  assert.deepEqual(STARTER_PRESETS.axilin, ['ferment_phial', 'spore_needle']);
+  assert.deepEqual(STARTER_PRESETS.morra, ['flash_cap', 'sporeblade']);
+  for (const [id, variants] of Object.entries(STARTER_PRESET_VARIANTS)) {
+    assert.equal(getStarterPresetCost(id), 2);
+    assert.deepEqual(variants[0].items, STARTER_PRESETS[id]);
+    for (const variant of variants) {
+      getStarterPreset(id, variant.id).forEach(({ artifactId, x, y, width, height }, index) => {
+        const gear = getArtifactById(artifactId);
+        assert.deepEqual([x, y, width, height, gear.price], [index, 0, 1, 1, 1]);
+        assert.equal(!!gear.starterOnly, index === 0);
+        assert.ok(gear.name.ru && gear.name.en && gear.description.ru && gear.description.en);
+      });
+    }
   }
 });
 

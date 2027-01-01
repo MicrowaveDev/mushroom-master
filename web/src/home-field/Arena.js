@@ -30,6 +30,10 @@ export default {
       // and when the server swaps in the settled battle.
       return this.logRows.find(row => row.step)?.step ?? (this.replayView.state.currentBattle.liveReaction ? 1 : null);
     },
+    wearLabel() {
+      if (!this.logRows.some(row => row.armorWear > 0)) return '';
+      return this.replayView.state.lang === 'ru' ? ' · Броня слабеет' : ' · Armor weakens';
+    },
     showResult() { return !!this.result && !this.resultCollapsed; },
     result() { return this.finished && this.replayView.round; }
   },
@@ -68,7 +72,7 @@ export default {
         <header>
           <h1>{{ t.fieldArena }}</h1>
           <strong v-if="round">{{ t.round }} {{ round }}</strong>
-          <span v-if="step && !showResult">{{ t.step }} {{ step }}</span>
+          <span v-if="step && !showResult">{{ t.step }} {{ step }}{{ wearLabel }}</span>
         </header>
         <RoundHint v-if="!finished" step="battle" />
         <ArenaStage :key="replayView.state.currentBattle.id" :full="true" :pair="sheets" :frame="frame" :log-rows="logRows" :finished="finished" @select-log-row="$emit('select-log-row', $event)">

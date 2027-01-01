@@ -65,11 +65,11 @@ Membership is not stored. It is derived from overlap between item cells and acti
 
 | Mushroom | Signature item | Existing item |
 |---|---|---|
-| Thalla | Spore Lash (stun: +4% stun, +1 dmg) | Spore Needle (+2 dmg) |
-| Lomie | Settling Guard (armor: +2 armor) | Bark Plate (+2 armor) |
-| Axilin | Ferment Phial (damage: +2 dmg, +1 spd) | Sporeblade (+3 dmg) |
+| Thalla | Spore Lash (stun: +4% stun, +2 dmg) | Spore Needle (+2 dmg) |
+| Lomie | Settling Guard (armor: +1 armor) | Bark Plate (+2 armor) |
+| Axilin | Ferment Phial (damage: +2 dmg, +1 spd) | Spore Needle (+2 dmg) |
 | Kirt | Measured Strike (damage: +1 dmg, +1 armor) | Moss Ring (+1 dmg, +1 armor) |
-| Morra | Flash Cap (stun: +6% stun, +1 dmg) | Haste Wisp (+1 spd) |
+| Morra | Flash Cap (stun: +6% stun, +1 dmg) | Sporeblade (+3 dmg) |
 | Dalamar | Entropy Shard (stun: +5% stun, +1 armor) | Shock Puff (+8% stun) |
 | Corven | Last Note (+7% stun, +1 speed) | Sporeblade (+3 damage) |
 
@@ -168,7 +168,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 - **6-A.** Each step, one combatant acts, then (if alive) the other acts.
 - **6-B.** Action order determined by **speed** stat. Ties broken by: Morra's tie-break passive → base speed → random 50/50.
 - **6-C.** **Damage dealt** = `max(1, attacker_attack + buffs − defender_armor)` before any confirmed 6-M adjustment.
-- **6-D.** Armor-ignore abilities (e.g. Kirt's Clean Strike) reduce effective armor before the formula.
+- **6-D.** Armor-ignore abilities (e.g. Kirt's Clean Strike) reduce effective armor before the formula. From step 16, bypass 10% of the remaining nonnegative permanent defense, increasing by 10 percentage points every three steps up to 100% on step 43. Round the amount bypassed down. Wear never consumes temporary shields or changes the base stat. Record positive amounts in `armorWear`. Show the weakening cue after the first such visible hit and the exact amount in the target’s log entry. Never infer wear on saved hits without this field.
 - **6-E.** **Stun check** after damage: `stunChance = artifact_stun% + ability_bonus%`, capped at **35%** (`MAX_STUN_CHANCE`).
 - **6-F.** If stunned, the defender skips their next action; the stun flag clears after one skip.
 - **6-G.** Battle ends on **death** (0 HP) with `endReason = 'death'`.
@@ -177,7 +177,7 @@ Membership is not stored. It is derived from overlap between item cells and acti
 - **6-J.** Dalamar's Ashen Veil passive reduces the enemy's defense by 1 after each successful hit, floored at 0.
 - **6-K.** Replay `action` events include artifact attribution for placed non-bag artifacts that contributed positive attack damage, stun chance, or target armor to that action. The attribution is explanatory replay metadata only: it does not change combat math, does not include bag artifacts or container items, and replay clients must continue to render older battle events where the attribution field is absent.
 - **6-L.** Lore-linked artifacts may emit replay-only `effectTags` when their existing stat contribution matters in the action. These tags drive momentary visual effects such as poison, frost, ash, ferment, flash, or biostasis, but they do not add hidden damage, turn skips, stat scaling, or persistent status unless a future requirement explicitly defines that mechanic.
-- **6-M.** Ready starts solo combat directly. Reactions are enabled by default at 2× and remain available at temporary 1×. Starting at 4×/8× or disabling BATTLE_REACTIONS starts automatic combat. Up to four attacks pause playback for three directional inputs in 5.4 seconds each. Freeze a first target step of 2–4 and three gaps of 4–6 steps. Use an eligible attack on steps 2–4, falling back to an earlier eligible opening if the fight ends early. Count each gap from the previous offered hit. Wait for the first eligible step after both the gap and six seconds of active 2× playback including automatic acceleration and the battle speed setting. Never insert an idle delay. Eligible hits deal at least one damage after mitigation. Exclude lethal outgoing attacks. Two consecutive input timeouts or switching to 4×/8× ends input for the round. Wrong directions and manual skips reset the timeout streak. Dodge returns to the first direction and subtracts one damage, including from one to zero, without crediting extra block. Power continues around the pad and adds one. Only the server settles the round, including on timeout or reconnect. Wrong input or skipping leaves damage unchanged. Ease into the wind-up, acknowledge each correct step immediately and show local completion separately from server confirmation. On confirmation, synchronize the dodge or powered strike and its effects with the recorded hit. Keep static feedback with reduced motion. Show the recorded change during playback without reopening input. Keep challenges and automatic rounds unchanged.
+- **6-M.** Ready starts solo combat directly. Reactions are enabled by default at 2× and remain available at temporary 1×. Starting at 4×/8× or disabling BATTLE_REACTIONS starts automatic combat. Up to four attacks pause playback for three directional inputs in 5.4 seconds each. Freeze a first target step of 2–4 and three minimum gaps of 4–6 steps. Use an eligible attack on steps 2–4, falling back to an earlier eligible opening if the fight ends early. Count each gap from the previous offered hit. Wait for the first eligible step after both the gap and six seconds of active 2× playback including automatic acceleration and the battle speed setting. For a server draft of at least 30 steps, also delay the third prompt until halfway through the remaining playback time to the last target, and the fourth until that target. The target is the start of the step one final frozen gap before the projected end. Recalculate from the private draft after each response and expose only released events. Never insert an idle delay. Eligible hits deal at least one damage after mitigation. Exclude lethal outgoing attacks. Two consecutive input timeouts or switching to 4×/8× ends input for the round. Wrong directions and manual skips reset the timeout streak. Dodge returns to the first direction and subtracts one damage, including from one to zero, without crediting extra block. Power continues around the pad and adds one. Only the server settles the round, including on timeout or reconnect. Wrong input or skipping leaves damage unchanged. Ease into the wind-up, acknowledge each correct step immediately and show local completion separately from server confirmation. On confirmation, synchronize the dodge or powered strike and its effects with the recorded hit. Keep static feedback with reduced motion. Show the recorded change during playback without reopening input. Keep challenges and automatic rounds unchanged.
 
 ### Character Abilities
 
@@ -197,11 +197,11 @@ For both Corven effects compare double the current HP against max HP. Record eff
 
 | Mushroom | HP | ATK | SPD | DEF | Style |
 |---|---|---|---|---|---|
-| Thalla | 100 | 11 | 7 | 2 | Control |
+| Thalla | 100 | 12 | 7 | 2 | Control |
 | Lomie | 125 | 9 | 4 | 5 | Defensive |
 | Axilin | 90 | 15 | 8 | 1 | Aggressive |
-| Kirt | 105 | 12 | 6 | 3 | Balanced |
-| Morra | 85 | 13 | 10 | 0 | Aggressive |
+| Kirt | 105 | 11 | 6 | 3 | Balanced |
+| Morra | 90 | 13 | 10 | 0 | Aggressive |
 | Dalamar | 100 | 10 | 5 | 3 | Control |
 | Corven | 75 | 15 | 6 | 4 | Balanced |
 
