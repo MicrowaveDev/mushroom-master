@@ -53,8 +53,11 @@ test('[Req 6-M] solo reaction survives reconnect, two tabs settle once and expir
   assert.ok((await request(app).post(base+'/abandon').set(auth(player)).send({})).status >= 400);
 
   // Phase 2. Resume cannot extend the window. Race two valid submissions.
+  const beforeOpen = Date.now();
   const window = (await ready(open)).pendingReaction;
   assert.equal(window.sequence.length, 3);
+  assert.ok(window.expiresAt >= beforeOpen + 5400 + 250);
+  assert.ok(window.expiresAt <= window.serverNow + 5400 + 250);
   assert.equal((await ready(open)).pendingReaction.expiresAt, window.expiresAt);
   const answer = { ...open, action: 'answer', input: window.sequence };
   const [a,b] = await Promise.all([ready(answer), ready(answer)]);

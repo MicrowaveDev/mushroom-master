@@ -1,3 +1,4 @@
+import { REACTION_INPUT_MS } from '../../shared/battle-reaction-timing.js';
 import { selectReaction } from '@microwavedev/backpack-game-core/modules/battle';
 import { getDb, query } from '../db.js';
 import { createId } from '../lib/utils.js';
@@ -35,7 +36,7 @@ export const reactionStore = {
   enabled: reactionsEnabled,
   rated: true,
   openTimeoutMs: 120_000,
-  answerTimeoutMs: 1800 + 250, // input window plus a bounded network allowance
+  answerTimeoutMs: REACTION_INPUT_MS + 250, // input window plus a bounded network allowance
   select: selectReaction,
   assertEditable: assertRoundEditable,
 

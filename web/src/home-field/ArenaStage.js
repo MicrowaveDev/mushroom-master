@@ -1,3 +1,4 @@
+import { REACTION_INPUT_MS } from '../../../app/shared/battle-reaction-timing.js';
 import { BattleReactionPad } from '@microwavedev/backpack-game-core/vue/components';
 import ArenaPanel from './ArenaPanel.js';
 import ArenaScene from './ArenaScene.js';
@@ -31,6 +32,7 @@ export default {
     const { state } = this.replayView;
     const continuing = !!this.frame && !!this.pair;
     return {
+      reactionDuration: REACTION_INPUT_MS,
       panel: '', awaitingStart: false, seeking: false, continuing,
       animate: continuing || (!!state.replayEntrance && state.replayIndex === 0),
       pulseId: 0,
@@ -260,7 +262,7 @@ export default {
         </div>
       </template>
       <BattleReactionPad v-if="live?.phase === 'input'" :sequence="live.sequence" :data-kind="live.kind"
-        :labels="labels" :duration="1800" :deadline="live.deadline"
+        :labels="labels" :duration="reactionDuration" :deadline="live.deadline"
         @step="step" @answer="live.send('answer', $event)" @skip="live.send('skip')" />
       <div v-else-if="live" class="reaction-wait" role="status">
         <button v-if="live.phase === 'retry'" data-testid="reaction-retry" @click="live.send('resume')">

@@ -253,7 +253,7 @@ async function fixture(page, kind, scenario) {
       return send({ pendingReaction: pending });
     }
     actions.push(body.action);
-    if (body.action === 'open') return send({ pendingReaction: { ...pending, sequence, expiresAt: 1800 } });
+    if (body.action === 'open') return send({ pendingReaction: { ...pending, sequence, expiresAt: 5400 } });
     if (body.action === 'answer') {
       expect(body.input).toEqual(sequence);
       if (scenario === 'retry' && actions.length === 2) return route.abort('failed');
@@ -452,7 +452,7 @@ if (enabled && productionTempo) {
       const answer = reduced || ['portrait','late'].includes(scenario);
       if (fast) await stage.locator('.replay-speed-btn').nth(scenario === '4x' ? 1 : 2).click();
       else if (scenario === 'timeout') {
-        await page.clock.runFor(1799);
+        await page.clock.runFor(5399);
         await expect(pad).toBeVisible();
         await page.clock.runFor(20);
       } else if (answer) {

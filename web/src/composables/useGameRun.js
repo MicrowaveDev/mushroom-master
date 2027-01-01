@@ -1,3 +1,4 @@
+import { REACTION_INPUT_MS } from '../../../app/shared/battle-reaction-timing.js';
 import { getBackpackLoadoutRevision } from '@microwavedev/backpack-game-core/modules/loadout';
 import { authStorage } from './authStorage.js';
 import { mushroomBackpackRows } from './useBackpackInteraction.js';
@@ -310,7 +311,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     const session = state.sessionKey;
     const active = () => state.sessionKey === session && state.gameRun?.id === gameRunId &&
       state.screen === 'replay' && state.currentBattle?.liveReaction?.send === send && !!state.replayRequest;
-    const remaining = p => Math.max(0, Math.min(1800, p.expiresAt - p.serverNow));
+    const remaining = p => Math.max(0, Math.min(REACTION_INPUT_MS, p.expiresAt - p.serverNow));
     let decision = null;
     async function send(action, input) {
       if (!active()) return;
