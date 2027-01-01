@@ -1,0 +1,134 @@
+{
+  "samples": 32,
+  "rounds": {
+    "1": {
+      "n": 1344,
+      "wins": 923,
+      "costLeft": 9408,
+      "costRight": 6720,
+      "long": 61,
+      "reachedLimit": 0,
+      "quantiles": [
+        8,
+        20,
+        105
+      ],
+      "heroes": {
+        "thalla": {
+          "score": 94,
+          "n": 192
+        },
+        "lomie": {
+          "score": 151,
+          "n": 192
+        },
+        "axilin": {
+          "score": 163,
+          "n": 192
+        },
+        "kirt": {
+          "score": 156,
+          "n": 192
+        },
+        "morra": {
+          "score": 77,
+          "n": 192
+        },
+        "dalamar": {
+          "score": 128,
+          "n": 192
+        },
+        "corven": {
+          "score": 154,
+          "n": 192
+        }
+      }
+    },
+    "5": {
+      "n": 1344,
+      "wins": 814,
+      "costLeft": 38753,
+      "costRight": 33298,
+      "long": 85,
+      "reachedLimit": 1,
+      "quantiles": [
+        6,
+        20,
+        131
+      ],
+      "heroes": {
+        "thalla": {
+          "score": 61,
+          "n": 192
+        },
+        "lomie": {
+          "score": 142,
+          "n": 192
+        },
+        "axilin": {
+          "score": 136,
+          "n": 192
+        },
+        "kirt": {
+          "score": 153,
+          "n": 192
+        },
+        "morra": {
+          "score": 72,
+          "n": 192
+        },
+        "dalamar": {
+          "score": 101,
+          "n": 192
+        },
+        "corven": {
+          "score": 149,
+          "n": 192
+        }
+      }
+    },
+    "9": {
+      "n": 1344,
+      "wins": 800,
+      "costLeft": 68596,
+      "costRight": 61481,
+      "long": 85,
+      "reachedLimit": 0,
+      "quantiles": [
+        4,
+        17,
+        134
+      ],
+      "heroes": {
+        "thalla": {
+          "score": 59,
+          "n": 192
+        },
+        "lomie": {
+          "score": 129,
+          "n": 192
+        },
+        "axilin": {
+          "score": 127,
+          "n": 192
+        },
+        "kirt": {
+          "score": 153,
+          "n": 192
+        },
+        "morra": {
+          "score": 91,
+          "n": 192
+        },
+        "dalamar": {
+          "score": 80,
+          "n": 192
+        },
+        "corven": {
+          "score": 161,
+          "n": 192
+        }
+      }
+    }
+  }
+}

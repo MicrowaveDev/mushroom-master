@@ -1,6 +1,6 @@
 # Mushroom Battles — Game Balance Notes
 
-[Итоги балансировки и команды проверки](../.agent/tasks/balance-pass/report.md) · [Правила игры](game-requirements.md#6-combat-mechanics)
+[Итоги балансировки и команды проверки](../.agent/tasks/balance-pass/report.md) · [Контрольная серия с ботами](../.agent/tasks/balance-pass/ghost-check.md) · [Правила игры](game-requirements.md#6-combat-mechanics)
 
 This document describes the tunable constants that control game feel, the design rationale behind each decision, and a log of balance issues that have been reported and how they were handled.
 
