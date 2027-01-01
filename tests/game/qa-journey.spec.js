@@ -15,6 +15,14 @@ for (const { lang, width, height, prefix } of matrix) {
     }, { sessionKey, lang });
     const id = name => page.getByTestId(name);
     async function shot(step) {
+      await expect(page.locator('#entry-splash')).toHaveCount(0);
+      if (step === 'hero' || step === 'workshop') {
+        // Wait for entry fades without freezing the idle hero or hint loops.
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForFunction(() => !document.getAnimations().some(animation =>
+          animation.playState === 'running' && Number.isFinite(animation.effect?.getComputedTiming().endTime)));
+        await (step === 'hero' ? id('squad-confirm') : id('workshop-menu')).click({ trial: true });
+      }
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await assertImagesLoaded(page);
       await assertNoHorizontalOverflow(page);
