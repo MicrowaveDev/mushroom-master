@@ -152,7 +152,7 @@ Use this deterministic thumbnail review sheet for mobile-size readability checks
 npm run game:artifacts:thumbnail-review
 ```
 
-Use the printed path and pin any comparison run immediately (24-hour default expiry), or choose an explicit `--out=PATH`. The default path is
+Use the printed path for routine review (24-hour default expiry). Pin irreplaceable evidence immediately or choose an explicit `--out=PATH` for a requested export. The default path is
 
 ```text
 .agent/cache/runs/<id>/raw/thumbnail-review.png

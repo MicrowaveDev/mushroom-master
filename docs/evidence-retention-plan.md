@@ -45,7 +45,7 @@ workspace and test-results folders stay outside automatic expiry.
    command, result, retention and SHA-256 by path. Record dirty source hashes,
    core revision and test conditions in evidence. Commit the exact manifest
    alongside spec.md, evidence.md and evidence.json. Keep previous bundles
-   under distinct task IDs. Pin inputs, comparisons, unique art and unresolved
+   under distinct task IDs. Pin irreplaceable inputs, unique art and unresolved
    regressions immediately by task or run ID. Keep irreplaceable originals
    outside cache. Pins have no timer. Only an explicit replacement decision
    permits retiring a reference. Never use a default suite as a durable baseline.
@@ -64,10 +64,12 @@ workspace and test-results folders stay outside automatic expiry.
    default runs. Replace each obsolete named draft explicitly, even after
    a successful rerun. An open task is never inferred obsolete by age.
    Closed independent PASS runs stay indefinitely, including prior closures
-   whose files still exist. Pin necessary comparison runs separately.
+   whose files still exist. Leave [routine comparisons](compare-scenes.md)
+   unpinned. Use the in-memory check or offline review and export only on
+   request. Pin a specific run if it becomes irreplaceable evidence.
    New passing
    `playwright` suites with AC `regression` and no scratch task close on completion
-   and expire after 24 hours. Pin comparisons immediately. To include existing
+   and expire after 24 hours. To include existing
    seven-day default regression runs older than 24 hours, add `--routine` to
    both preview and apply. This leaves ordinary expiry enabled and cannot
    be combined with `--legacy`. Earlier runs otherwise keep their recorded window.

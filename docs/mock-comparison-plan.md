@@ -90,3 +90,25 @@ The following constraints apply to A and B.
   ARENA-1 seed-0 scene / duel-375.png. Verify all three on real runs.
 - Shared workspace /Users/microwavedev/workspace/microwave-hub. One writer
   per file. Coordinator records outcomes below.
+
+### Verified delivery
+
+Implementation session 01a2d1a6-3da3-7fb3-9cef-5e6de740faa7 completed A
+at 148fc0a and B at 7de056f8 on main. Independent review caught the
+export path ambiguity, option-like destinations, scroll diagnostics and
+a flaky Escape test. Fixes verified. [Operator recipes](compare-scenes.md).
+
+- The same App Master match demo created 12 PNGs and a report before A.
+  After A it left no comparison files. The negative control changed 6,269
+  pixels. Re-export failed without changing existing hashes. Root tests
+  37/37, pack dry run and Chromium checks passed.
+- Two sequential 3/3 runs at 5acd399f, da95266202ff4b6eb6acd33abb81f3a1
+  and 90a2594479fa4236a888b87a26c0a59e, used normal retention. Independent
+  replay verified both seals, all three offline reviews and unchanged hashes
+  of 66 run and journal files. Workshop and estate matched. Arena differed
+  by 1,120 pixels despite the same battle state. Cause unknown.
+- Focused Mushroom checks 14/14 and script documentation passed. The full
+  unit suite passed 1,391/1,393. Two existing gacha tests reproduced
+  separately with January 1, 2027 fixture expiries. No gacha changes.
+- Coordinator aligned retention guidance. No historical deletion, pinning,
+  owner approval, deployment or npm publication.

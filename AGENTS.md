@@ -411,11 +411,13 @@ Use the proof workflow below for QA captures.
 
 Follow [Mushroom evidence retention](docs/evidence-retention-plan.md#operating-procedure).
 Set EVIDENCE_TASK, EVIDENCE_AC and EVIDENCE_COMMAND for reviewed runs.
-Use a new run for each attempt, pin baselines and unresolved issues,
+Use a new run for each attempt, pin irreplaceable baselines and unresolved issues,
 and commit compact manifests with independent decisions. Never overwrite
 sealed raw or treat history or an expiry receipt as current verification.
 Use the configured reporters. Do not pass a reporter override. Inspect the
-printed cache run and pin comparisons immediately. Default successful
+printed cache run. For [routine comparisons](docs/compare-scenes.md) use
+`npm run -s evidence:compare -- RUN_A RUN_B SCENE.png` with optional
+`--review`. Leave these runs unpinned and export only on request. Default successful
 Playwright regressions and scratch runs expire after 24 hours. Keep the final
 acceptance in a focused run and close it after independent PASS for permanent
 retention. Use `evidence:replace` for superseded named drafts. Keep intermediate
