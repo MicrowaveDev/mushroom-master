@@ -307,6 +307,24 @@
 .workshop .backpack-context-heading {font:700 1.16rem/1.2 var(--woodland-heading);color:var(--honey)}
 .workshop .backpack-interaction-menu button:focus-visible {outline-color:var(--honey)}
 .workshop.in-stock [data-testid=backpack-storage] {display:none}
+/* Leave the Stock strip reachable while switching between items. */
+.workshop.in-stock .backpack-interaction-menu {
+  left:calc(50% - min(28vw, 360px)) !important;
+}
+@media (max-width:860px) {
+  .workshop.in-stock .backpack-interaction-menu {
+    left:calc((100vw + var(--fl) - var(--fr) - var(--rail)) / 2) !important;
+    width:min(292px,calc(100vw - var(--fl) - var(--fr) - var(--rail) - 24px));
+  }
+  /* The menu already shows the reason. Keep its live announcement off the heading. */
+  .workshop.in-stock:not(.placing) .backpack-interaction-menu:has(.backpack-context-reason) + .backpack-interaction-reason {
+    clip-path:inset(50%);
+  }
+  .workshop.in-stock:not(.placing) .backpack-interaction-menu {
+    top:calc(var(--ft) + 88px) !important;
+    transform:translateX(-50%);
+  }
+}
 .workshop .prep-opponent-status {font:700 1rem/1.3 var(--woodland-copy)}
 
 @media (min-width:861px) {
@@ -442,7 +460,7 @@
   min-width:0;
   border-radius:14px;
 }
-.workshop:not(.placing) .workshop-actions .recipe-trigger {
+.workshop .workshop-actions:not(.has-stock-actions) .recipe-trigger {
   background:#21463f;
   border:1px solid #54766a;
   min-height:48px;
@@ -451,12 +469,12 @@
   width:24px;
   height:24px;
 }
-.prep-screen.workshop.placing .workshop-actions {
+.prep-screen.workshop .workshop-actions.has-stock-actions {
   grid-template-columns:repeat(4,minmax(0,1fr));
   border-top:none;
   gap:4px;
 }
-.workshop.placing .workshop-actions button:not(.ghost) {
+.workshop .workshop-actions.has-stock-actions button:not(.ghost) {
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -474,16 +492,16 @@
   border-radius:12px;
   font:800 .8125rem/1.2 var(--woodland-copy);
 }
-.workshop.placing .workshop-actions img,.workshop.placing .workshop-actions .prep-ready-btn::before {
+.workshop .workshop-actions.has-stock-actions img,.workshop .workshop-actions.has-stock-actions .prep-ready-btn::before {
   width:29px;
   height:29px;
 }
-.workshop.placing .workshop-actions button.prep-ready-btn {background:#245845}
-.workshop.placing .workshop-actions button[data-testid=workshop-auto] {
+.workshop .workshop-actions.has-stock-actions button.prep-ready-btn {background:#245845}
+.workshop .workshop-actions.has-stock-actions button[data-testid=workshop-auto] {
   background:var(--woodland-gold);
   color:var(--woodland-ink);
 }
-.workshop.placing .workshop-actions [data-testid=workshop-auto]:focus-visible {outline-color:var(--pine)}
+.workshop .workshop-actions.has-stock-actions [data-testid=workshop-auto]:focus-visible {outline-color:var(--pine)}
 .workshop .placement-item {display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
 .workshop .placement-item img {width:60px;height:60px;object-fit:contain}
 .workshop .placement-item strong {display:block;color:var(--honey);font-size:1rem;margin-bottom:4px}
@@ -493,12 +511,12 @@
     grid-template-rows:auto 1fr auto;
   }
   .workshop:not(.show-offers) .prep-workspace {grid-template-rows:auto 1fr;align-items:stretch}
-  .prep-screen.workshop.placing .workshop-actions {padding-bottom:10px}
+  .prep-screen.workshop .workshop-actions.has-stock-actions {padding-bottom:10px}
   .workshop.placing .prep-shop-column {align-content:stretch;grid-template-rows:1fr}
   .workshop .workshop-actions .prep-ready-btn {font-size:1.0625rem}
   @media (max-height:610px) {
     .prep-screen.workshop {padding-top:3px}
-    .workshop.placing .workshop-actions button:not(.ghost) {font-size:.75rem}
+    .workshop .workshop-actions.has-stock-actions button:not(.ghost) {font-size:.75rem}
   }
 }
 
@@ -664,7 +682,7 @@
     border:1px dashed var(--line);
   }
   .prep-screen.workshop .workshop-actions,
-  .prep-screen.workshop.placing .workshop-actions {
+  .prep-screen.workshop .workshop-actions.has-stock-actions {
     position:relative;
     bottom:auto;
     display:flex;

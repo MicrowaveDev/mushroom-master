@@ -618,7 +618,12 @@ Step 2: Prep Screen (Round N)
       copy of a starter item. Choose a cell or Auto place. Back to shop
       cancels placement and keeps the purchase. Select the item for the
       usual Move, Rotate, Auto place and Sell actions.
-      Move from Stock also shows the placement footer. A rejected tap or board
+      Opening the Stock menu keeps the shop on screen and shows footer Auto.
+      Switch between slots with the menu open. Both Auto buttons target the
+      last selected instance, even for identical copies. With no space, keep
+      the selection, reason and Auto available. Cancel or successful placement
+      clears the selection and hides Auto. Move enters cell selection and
+      hides the shop on phones. A rejected tap or board
       drop keeps the same instance selected. Auto tries the current orientation
       across the board before rotating Stock clockwise. Tap the suggested anchor
       to accept that fit. If no orientation fits, free space and try again.

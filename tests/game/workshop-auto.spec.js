@@ -11,7 +11,7 @@ const shot = async (page, name, description) => {
     name + '.png', { fullPage: false, preserveScroll: true, description });
 };
 
-async function purchase(page, request, width, height, full = false) {
+async function purchase(page, request, width, height, { full = false, extraStock = false } = {}) {
   await resetDevDb(request);
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -31,6 +31,10 @@ async function purchase(page, request, width, height, full = false) {
   if (full) {
     await force(['spore_needle']);
     await call(buy, 'POST', { artifactId: 'spore_needle', placement: { x: 2, y: 1, rotated: 0 } });
+  }
+  if (extraStock) {
+    await force([wrap]);
+    await call(buy, 'POST', { artifactId: wrap });
   }
   await force([wrap, 'spore_needle']);
   const before = await current();
@@ -93,6 +97,51 @@ for (const [width, height] of [[320, 568], [375, 667], [1280, 800]]) {
     await verify();
     await shot(page, 'placed-' + width,
       'After reload the item is vertical in the third column and the placement footer has closed.');
+  });
+}
+
+for (const [width, height] of [[320, 568], [375, 667], [1280, 800]]) {
+  test('[Req 2-I/K] switch Stock copies and use footer Auto at ' + width, async ({ page, request }) => {
+    const { auto, stock, id, saves, verify } = await purchase(page, request, width, height, { extraStock: true });
+    const activate = element => width > 860 ? element.click() : element.tap();
+    const centerExposed = element => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    };
+    const other = page.locator('.container-item:not([aria-pressed=true])');
+    const first = await other.getAttribute('data-backpack-row-id');
+    expect(first).toBeTruthy();
+    expect(first).not.toBe(id);
+    const select = async rowId => {
+      await activate(page.locator('.container-item[data-backpack-row-id="' + rowId + '"]'));
+      await expect(stock).toHaveAttribute('data-backpack-row-id', rowId);
+      await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
+      await expect(auto).toBeInViewport({ ratio: 1 });
+      await expect(auto).toBeEnabled();
+      expect(await other.evaluate(centerExposed)).toBe(true);
+    };
+    await select(first);
+    await activate(page.getByTestId('workshop-return'));
+    await expect(auto).toHaveCount(0);
+    await select(first);
+    const offer = page.locator('[data-backpack-shop-id=spore_needle]');
+    expect(await offer.evaluate(centerExposed)).toBe(true);
+    await select(id);
+    await select(first);
+    await select(id);
+    const menu = await page.getByTestId('backpack-context-menu').boundingBox();
+    expect(menu.x + menu.width).toBeLessThanOrEqual((await stock.boundingBox()).x);
+    await expect(page.locator('.artifact-inventory-grid .cell')).toHaveCount(36);
+    await expect(page.getByTestId('prep-ready')).toBeInViewport();
+    for (const action of ['move', 'rotate', 'auto-place', 'sell']) {
+      await expect(page.getByTestId('backpack-' + action)).toBeEnabled();
+    }
+    expect(saves).toHaveLength(0);
+    await shot(page, 'switch-' + width, 'Second Stock copy selected with context actions, shop and footer Auto.');
+    await activate(auto);
+    await verify();
+    await expect(page.locator('.container-item[data-backpack-row-id="' + first + '"]')).toBeVisible();
+    await shot(page, 'switch-reload-' + width, 'After reload the first copy remains in Stock and the second is vertical.');
   });
 }
 
@@ -173,7 +222,7 @@ test('[Req 2-I/K] explicit rotation keeps stock for keyboard context Auto', asyn
 });
 
 test('[Req 2-I/K] no space retains stock with zero writes and supports Escape', async ({ page, request }) => {
-  const { auto, stock, saves, current, mine, id, purchases } = await purchase(page, request, 375, 667, true);
+  const { auto, stock, saves, current, mine, id, purchases } = await purchase(page, request, 375, 667, { full: true });
   await expect(page.locator('.artifact-inventory-grid .artifact-grid-cell--preview-valid')).toHaveCount(0);
   await expect(page.locator('.artifact-inventory-header')).toContainText(/Нет места|No space/);
   await auto.tap();
@@ -181,6 +230,17 @@ test('[Req 2-I/K] no space retains stock with zero writes and supports Escape', 
   await expect(stock).toBeVisible();
   await shot(page, 'full',
       'The blocked middle cell prevents both orientations. The item stays in stock and Auto remains available.');
+  await page.keyboard.press('Escape');
+  await expect(auto).toHaveCount(0);
+  await page.locator('.container-item[data-backpack-row-id="' + id + '"]').tap();
+  await auto.tap();
+  await expect(page.getByTestId('backpack-placement-reason')).toContainText(/Нет подходящего|No suitable/);
+  const reason = page.getByTestId('backpack-context-menu').locator('.backpack-context-reason');
+  await expect(reason).toContainText(/Нет подходящего|No suitable/);
+  await expect(reason).toBeInViewport({ ratio: 1 });
+  await expect(stock).toHaveAttribute('data-backpack-row-id', id);
+  await expect(auto).toBeInViewport({ ratio: 1 });
+  await shot(page, 'full-menu', 'Footer Auto keeps the selected Stock item and no-space reason in the open menu.');
   await page.keyboard.press('Escape');
   await expect(auto).toHaveCount(0);
   expect(saves).toHaveLength(0);

@@ -229,6 +229,10 @@ export const PrepScreen = {
       if (this.state.lang === 'ru') return bag ? 'Расширь рюкзак' : 'Найди свободное место';
       return bag ? 'Expand your backpack' : 'Find a free spot';
     },
+    // A Stock menu can use footer Auto without entering Move or hiding the shop.
+    showStockActions() {
+      return !!this.placingId || !!(this.selectedStorageItem && this.interaction.state.contextMenuOpen);
+    },
     readyStockId() {
       const { selectedId, busy, dragVisual, contextMenuOpen, messageCode } = this.interaction.state;
       if (busy || dragVisual || !this.selectedStorageItem) return null;
@@ -385,11 +389,11 @@ export const PrepScreen = {
       </template>
 
       <template #actions>
-        <div class="workshop-actions">
+        <div class="workshop-actions" :class="{ 'has-stock-actions': showStockActions }">
           <teleport v-if="saleVisible" to=".workshop .prep-shop-column" :disabled="!desktop">
             <backpack-sale-action :interaction="interaction" :labels="t.backpackInteraction" @click.capture.stop.prevent />
           </teleport>
-          <div v-if="placingId" class="workshop-placement" :inert="!desktop && saleVisible" data-backpack-context-action>
+          <div v-if="showStockActions" class="workshop-placement" :inert="!desktop && saleVisible" data-backpack-context-action>
             <button data-testid="workshop-return" :disabled="interaction.isBusy()" @click="interaction.cancel()">
               <img src="/ui/workshop/shop.svg" alt="">{{ desktop && state.lang === 'ru' ? 'В магазин' : t.shop }}
             </button>
