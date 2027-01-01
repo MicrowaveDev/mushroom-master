@@ -44,7 +44,7 @@ test('[Req 15-L] anonymous Home, static field and public preview request no fiel
   });
   await page.goto('/home');
   await expect(page.getByTestId('field-static')).toBeVisible();
-  await page.goto('/home-field-preview?field=1');
+  await page.goto('/home-field-preview?field=1', { waitUntil: 'networkidle' });
   await expect(page.getByTestId('home-field-preview')).toBeVisible();
   expect(loaded).toEqual([]);
 });
