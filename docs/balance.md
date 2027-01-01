@@ -1,5 +1,7 @@
 # Mushroom Battles — Game Balance Notes
 
+[Итоги балансировки и команды проверки](../.agent/tasks/balance-pass/report.md) · [Правила игры](game-requirements.md#6-combat-mechanics)
+
 This document describes the tunable constants that control game feel, the design rationale behind each decision, and a log of balance issues that have been reported and how they were handled.
 
 The goal is to keep the game **competitive but not punishing** — a duel between two players that produces a clear winner within 9 rounds without feeling either grindy or luck-dependent.
@@ -26,19 +28,19 @@ Terminology — used consistently in code and UI:
 
 ## 2. Balance Constants
 
-All constants live in [app/server/game-data.js](../app/server/game-data.js).
+See [shared configuration](../app/shared/config.js) and the [character and item catalog](../app/server/game-data.js).
 
 | Constant | Value | Meaning |
 |----------|-------|---------|
 | `MAX_ROUNDS_PER_RUN` | **9** | Rounds before the game is force-ended at max rounds |
 | `STARTING_LIVES` | **5** | A player is eliminated after losing 5 rounds |
 | `STEP_CAP` | **150** | Combat steps before a battle is decided by HP percentage |
-| `MAX_ARTIFACT_COINS` | **5** | Per-round income ceiling (matches `ROUND_INCOME[0]`) |
+| `MAX_ARTIFACT_COINS` | **5** | Initial reference budget (matches `ROUND_INCOME[0]`) |
 | `SHOP_OFFER_SIZE` | **5** | Items in the shop each round |
 | `ROUND_INCOME` | `[5, 5, 5, 6, 6, 7, 7, 8, 8]` | Coins awarded at the start of each round |
-| `GHOST_BUDGET_DISCOUNT` | **0.12** | Ghost opponents get 12% less budget than the player |
+| `GHOST_BUDGET_DISCOUNT` | **0.12** | Discount before grace and minimum bot budget |
 | `MAX_STUN_CHANCE` | **35** | Hard cap on stun % (prevents lock-down builds) |
-| `DAILY_BATTLE_LIMIT` | **10** | Max games started per player per day |
+| `DAILY_BATTLE_LIMIT` | **Unlimited** | No daily start cap |
 
 ### Why 9 rounds and 5 lives?
 
@@ -86,29 +88,22 @@ const base = min(playerSpent, cumulativeIncome) * (1 - GHOST_BUDGET_DISCOUNT);
 const ghostBudget = max(3, floor(base * graceFactor));
 ```
 
-### Why this formula?
+### What the budget measures
 
-Each piece of the formula fixes a specific past issue:
-
-1. **`playerSpent`** — base the budget on what the player has *actually invested* in their loadout, not their leftover coins. A saver shouldn't face tougher ghosts for holding back; an aggressive buyer shouldn't face pushovers.
-2. **`min(playerSpent, cumulativeIncome)`** — caps the ghost so it can never exceed the cumulative income curve. Prevents an outlier snapshot from a heavy-spending veteran from appearing in round 1.
-3. **`(1 - GHOST_BUDGET_DISCOUNT)`** — ghost always gets 12% less than the player. Power fantasy tilt, so the average player wins more than 50% of fair matchups.
-4. **`graceFactor`** — rounds 1 and 2 are "learning rounds". Ghost budget is 70% / 85% of normal, giving the player a clear advantage while they learn the game.
-5. **`max(3, …)`** — a floor of 3 coins ensures the ghost can always afford at least one item (no zero-item opponents).
-
-### Expected behavior
-
-- **Round 1**: ghost has ~40-50% of the player's power. Most players should win.
-- **Round 2**: ghost has ~70% of the player's power. Most players should still win.
-- **Round 3+**: ghost matches the player's investment curve (with the 12% tilt).
-- **Round 9**: cumulative max budget is 50 coins — serious end-game fights.
+Only generated bots use this purchase allowance. A matching saved opponent
+uses the recorded gear. The 12% discount applies before the early-round
+multiplier, rounding and floor. Bot presets add two coins of value outside
+this allowance. Thus a first-round player with just the free pair can face
+a bot with a three-coin allowance plus its own free pair. At the maximum
+ninth-round income of 57 the purchase allowance reaches 50. Neither number
+predicts the probability of winning.
 
 ---
 
 ## 4. Starter Loadout
 
-Every character starts round 1 with a **2-item signature preset** — two
-free, lore-tied artifacts that are unique to that mushroom. The rest of
+Every character starts round 1 with a **2-item signature preset** — one
+signature and one ordinary companion, both free. The rest of
 the 3×3 grid (9 cells) starts empty; the player fills it by buying from
 the shop with their round-1 income (`ROUND_INCOME[0] = 5` coins).
 
@@ -119,15 +114,16 @@ Presets live in [game-data.js](../app/server/game-data.js) under
 |---|---|---|
 | Thalla (Тхалла) — control/stun | Spore Lash (Споровый Хлыст) | Spore Needle |
 | Lomie (Ломиэ) — defensive | Settling Guard (Оседающий Щит) | Bark Plate |
-| Axilin (Аксилин) — aggressive | Ferment Phial (Ферментная Фляга) | Sporeblade |
+| Axilin (Аксилин) — aggressive | Ferment Phial (Ферментная Фляга) | Spore Needle |
 | Kirt (Кирт) — balanced | Measured Strike (Размеренный Удар) | Moss Ring |
-| Morra (Морра) — damage/stun | Flash Cap (Вспышка Шляпки) | Haste Wisp |
+| Morra (Морра) — damage/stun | Flash Cap (Вспышка Шляпки) | Sporeblade |
+| Dalamar (Даламар) | Entropy Shard | Shock Puff |
+| Corven (Корвен) | Last Note | Sporeblade |
 
-Each signature item is a 1×1, price-1 artifact marked `starterOnly: true`
-in `game-data.js`. They are placed at `(0,0)` and `(1,0)` on run start
-and **never appear in shop rolls or ghost loadouts** — the
-`combatArtifacts` and bot-loadout pools both filter out `starterOnly`
-items.
+Each item costs one coin for budget validation and fills one cell. The
+signature at (0,0) is starter-only. Its companion at (1,0) stays in the
+shop pool. Ghosts receive their own pair before purchases. Level 5 and 10
+variants use the same footprint and cost.
 
 ### Why a 2-item preset?
 
@@ -137,16 +133,15 @@ items.
   "Flash Cap" active).
 - **Room to shop.** Two placed items on a 9-cell grid leave seven empty
   cells — the shop loop is still the main round-1 decision.
-- **Balance-safe ghost scaling.** Ghost budget in `resolveRound()` scales
+- **Balance-safe ghost scaling.** Bot budget in `createRunGhostBudgetPlan()` scales
   with `playerSpent` (the sum of `getArtifactPrice()` over the round-1
-  loadout, floored at 3). Two price-1 preset items contribute 2 to
+  loadout). Two price-1 preset items contribute 2 to
   `playerSpent` before the player buys anything; the ghost scales
   proportionally with no tuning needed.
 
 ### Character switches
 
-`selectActiveMushroom()` seeds the starter preset on **first** character
-pick. Switching characters afterward never overwrites an existing
+`startGameRun()` seeds the selected variant when a run starts. Switching characters afterward never overwrites an existing
 non-empty loadout — the player's carefully built grid is preserved.
 
 ---
@@ -164,7 +159,27 @@ The "loss counter" model is simpler to explain and display than a damage-scaling
 
 ---
 
-## 6. Battle Step Cap
+## 6. Armor, reactions and the step cap
+
+**Износ брони.** Первые 15 ходов броня работает полностью. На ходах 16–18
+удар обходит 10% постоянной защиты, оставшейся после пробивания, затем
+ещё по 10 п. п. каждые три хода. На 43-м ходу доля достигает 100%.
+Округляем величину износа вниз, отдельно для каждого удара. Например,
+при 12 защиты и пробивании 2 на 19-м ходу износ равен 2. Без временного
+щита остаётся 8 защиты. Временная броня Ломиэ и Корвен износу не подвержена.
+После первого такого удара рядом с ходом появляется «Броня слабеет».
+В хронике под целью видна величина износа. Урон и блок уже учитывают её.
+Старые записи показывают сохранённые события без пересчёта.
+
+**Реакции в соло.** До четырёх окон. Первое на ходах 2–4, затем минимум
+4–6 ходов от фактического окна и 6 секунд воспроизведения при ×2 с ускорением.
+Если в текущем расчёте от 30 ходов, сервер целится четвёртым окном за
+последний выбранный интервал до конца, третьим — в середину времени от
+второго до этой цели. После ответа прогноз обновляется. Игрок видит только
+уже открытые события. На ввод трёх направлений даётся 5,4 с. Успех меняет
+урон после блока на +1 или −1, вплоть до нуля. Два тайм-аута подряд или
+переход на ×4/×8 завершают ввод. Рейтинг начисляется один раз за раунд.
+Оглушение по-прежнему ограничено 35%.
 
 `STEP_CAP = 150` means a battle can run up to 150 combat steps before being decided by HP percentage. This was raised from 12 (too low — many builds hit the cap without a decisive winner) to 120 during the combat rework, then to 150 after replay auto-speed gained a 4x stage at replay index 120.
 
@@ -184,15 +199,15 @@ When a battle ends via step cap (not death), the replay log and result show **"�
 
 ## 8. Opponent Mushroom Selection
 
-Ghost opponents cycle through a **round-robin** of the 4 non-player mushrooms per game. This is shuffled once per game (seeded by `gameRunId`) and then cycled by round number, so each opponent mushroom is seen before any repeats.
+Ghost opponents cycle through a **round-robin** of the other mushrooms in the run roster per game. This is shuffled once per game (seeded by `gameRunId`) and then cycled by round number, so each opponent mushroom is seen before any repeats.
 
 ```js
 opponentMushroomIds = mushrooms.filter(m => m.id !== playerMushroomId);
 shuffledOrder = shuffle(opponentMushroomIds, seed: gameRunId);
-opponentThisRound = shuffledOrder[(roundNumber - 1) % 4];
+opponentThisRound = shuffledOrder[(roundNumber - 1) % shuffledOrder.length];
 ```
 
-This guarantees variety and prevents the player from fighting the same character twice in 4 rounds. Originally opponents were picked by pure RNG per round, which led to "every opponent is Morra" streaks.
+This guarantees variety and prevents the player from fighting the same character twice before completing the cycle. Originally opponents were picked by pure RNG per round, which led to "every opponent is Morra" streaks.
 
 ---
 
@@ -278,7 +293,7 @@ When the game feels off, check these levers in order of impact:
 
 1. **`ROUND_INCOME`** — the most powerful lever. Lowering round 1-2 income slows early snowball; raising late-round income speeds up the end-game.
 2. **`GHOST_BUDGET_DISCOUNT`** — raise to tilt the game toward the player (more wins), lower toward 0 for competitive parity.
-3. **Grace factors** in `getRunGhostSnapshot` — controls round 1-2 difficulty independently.
+3. **Grace factors** in `createRunGhostBudgetPlan` — controls round 1-2 difficulty independently.
 4. **`STARTING_LIVES`** — more lives = longer games, more comeback room, but may feel grindy.
 5. **`MAX_ROUNDS_PER_RUN`** — shorter games feel snappier; longer games give more strategic depth.
 6. **Artifact prices / bonuses** in [game-data.js](../app/server/game-data.js) — character balancing by buffing/nerfing specific items.
@@ -293,9 +308,9 @@ When we add telemetry, track these numbers per game:
 
 | Metric | Target | Action if below/above |
 |--------|--------|----------------------|
-| Round 1 win rate | 60-70% | Too low → raise grace factor. Too high → reduce it. |
+| Round 1 win rate | 60-70% | Too low → reduce the bot multiplier if above the floor. Too high → raise it. |
 | Round 5 win rate | 50-55% | Too low → raise round income or widen grace. Too high → buff ghosts mid-game. |
-| Games ending round 5 (5 losses) | <20% | Too high → raise starting lives or grace factors. |
+| Games ending round 5 (5 losses) | <20% | Too high → review starting lives or reduce bot multipliers. |
 | Games ending round 9 (max rounds) | 30-40% | Too low → STEP_CAP rebalance or ghost power curve. |
 | Average rounds per game | 7-8 | Too low → game is too punishing. Too high → too grindy. |
 

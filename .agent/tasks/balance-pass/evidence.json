@@ -1,0 +1,26 @@
+{
+  "AC1": {
+    "status": "PASS",
+    "proof": "final.json, tests/game/mushroom-progression.test.js"
+  },
+  "AC2": {
+    "status": "PASS",
+    "proof": "before.json, final.json, tests/game/battle-engine.test.js"
+  },
+  "AC3": {
+    "status": "PASS",
+    "proof": "items and full in before.json and final.json"
+  },
+  "AC4": {
+    "status": "PASS",
+    "proof": "fixed.json, final.json, tests/game/periodic-reactions.test.js"
+  },
+  "AC5": {
+    "status": "PASS",
+    "proof": "evidence.md, flow.mjs, manifest.json (offline Chromium only)"
+  },
+  "AC6": {
+    "status": "PASS",
+    "proof": "report.md, docs/balance.md"
+  }
+}
