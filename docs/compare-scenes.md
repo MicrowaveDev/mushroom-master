@@ -1,12 +1,54 @@
-# Compare two local Mushroom Battles captures
+# Review local Mushroom Battles captures
 
-[План P0–P1 для последнего успешного снимка и эталона](qa-latest-plan.md) описывает предстоящие изменения. Ниже приведены действующие команды.
+Use the Mushroom root, Node 22.13+ (tested with 22.21.1), POSIX Python 3.9+
+and `npm ci`. The QA runner uses Node SQLite and the configured Puppeteer Chrome.
+The public `@microwavedev/app-master/compare` export is loaded on demand
+from the trusted hub sibling `../app-master` at 148fc0a or later. No example
+install is needed. A standalone checkout can capture and inspect latest.
+If the sibling is unavailable a baseline comparison reports an error.
 
-Use the Mushroom root, Node 22, POSIX Python 3.9+, installed game dependencies
-and the configured Puppeteer Chrome. Initialize the trusted hub sibling
-`../app-master` at 148fc0a or later. Run `npm ci` in its `examples/compare`
-directory and provision that example's Playwright Chromium for interactive
-review. Only the development runner imports the example. No game build needs it.
+## Last successful capture
+
+```sh
+PLAYWRIGHT_SPEC=qa-journey.spec.js npm run game:test:e2e
+npm run -s evidence:compare -- latest
+npm run -s evidence:compare -- latest --review
+QA_SCENES=ru-375-hero.png,en-1280-arena.png PLAYWRIGHT_SPEC=qa-journey.spec.js npm run game:test:e2e
+```
+
+The [journey matrix](../tests/game/qa-matrix.js) covers Thalla selection,
+Workshop, arena replay, meadow and resume at 375×667 and 1280×800 in RU and EN.
+It enables the interactive field in bootstrap. Shop offers, opponents and
+animation timing can vary. A pixel change needs inspection.
+
+Ordinary suites update the scenes they capture. QA_SCENES accepts a comma-separated
+list of exact PNG basenames or full keys from the JSON listing. A basename can
+select several tests. Use the key for one precise variant. Filter specs separately
+with PLAYWRIGHT_SPEC. Omitted scenes stay available. The retired list covers
+only the exhaustive solo-journey catalog and its supported conditions. Other
+opt-in specs have no exhaustive catalog. No row is deleted by catalog checks.
+
+The read-only window opens on Latest. Choose a scene and switch images with
+the buttons. Unavailable images are disabled. Escape closes the window.
+Reopen if the selected record changed. The CLI lists the key, SHA-256, run,
+revision, conditions, diagnostic metadata and comparison status. A failed
+comparison or missing baseline leaves latest available. Changes do not fail
+game tests. Storage failures are reported separately.
+
+Only the owner can decide to approve a specific reviewed capture. Agents must
+never run the approval command for real evidence. The owner supplies the exact
+key, run and hash from the same reviewed row. A stale selection is rejected.
+This replaces the local comparison reference only. Final acceptance still
+requires the independent [retention procedure](evidence-retention-plan.md).
+
+```sh
+npm run -s evidence:compare -- latest --approve KEY RUN SHA256
+npm run -s evidence:compare -- latest --export KEY NEW_DIR
+```
+
+Export creates a new directory outside .agent, web/public and web/dist.
+It writes actual.png and, when available, reference.png and diff.png.
+The legacy two-ID workflow follows below.
 
 ## Capture twice
 
@@ -55,14 +97,13 @@ leave no comparison files. For an empty temporary directory during a check,
 prefix npm with `NODE_DISABLE_COMPILE_CACHE=1` to suppress npm's own Node
 compile cache. Close review with Escape or the window control. Export
 needs a fresh directory outside .agent with an existing parent and saves
-reference.png, actual.png and diff.png for equal dimensions.
+reference.png and actual.png. A diff.png is written only for changed pixels at equal dimensions.
 
 Read the JSON summary. Exit 0 and `ok: true` concern pixel equality only.
 Exit 1 reports changed pixels or image size. Exit 2 means invalid evidence
 or setup. Inspect both revisions, broken image and status token counts,
 horizontal overflow and scrollY. A true scrollMismatch can explain a shift
-when H9 or H10 preserves scroll. Null means unknown. Browser, core, language
-and seed are unknown from the manifest alone. Compare your recorded conditions.
+when H9 or H10 preserves scroll. Null means unknown. Schema 1 captures require matching conditions on both sides. Two legacy captures remain comparable using their original descriptions and viewports. Mixed schemas are incompatible. Record core and seed separately.
 Fonts, assets, timing and compositing can affect pixels even on identical HEADs.
 A difference alone cannot establish a regression.
 

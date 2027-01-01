@@ -106,6 +106,19 @@ workspace and test-results folders stay outside automatic expiry.
    Unsealed partial builds, unmarked directories, tracked files, links and
    changed builds stay for inspection. Build removal has no raw expiry receipt.
 
+7. The reporter reserves an increasing sequence before startup. Successful
+   attempts in a confirmed passing run may update .agent/cache/scenes.sqlite
+   after the manifest seal, file hashes, PNG, sidecar and UI checks pass.
+   A transaction replaces one key, deduplicates PNG bytes, compares against
+   the explicit baseline and drops unused images. SQLite can reuse freed
+   pages. Keep the sequence file with the database. Neither participates in
+   raw expiry. See [review commands](compare-scenes.md).
+   Each backend uses a private runtime directory for SQLite and uploads.
+   Normal exit removes owned files. Subsequent runs can reclaim marked
+   leftovers with stopped backend and runner, matching directory identity,
+   recognized files and no pin. Investigate unexpected writes in place.
+   Browser diagnostics remain subject to the existing raw retention rules.
+
 ## Verification boundaries
 
 - `npm run evidence:verify -- RUN` checks current bytes. A legacy task ID

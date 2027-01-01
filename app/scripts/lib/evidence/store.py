@@ -37,12 +37,12 @@ def safe(path):
 
 
 @contextlib.contextmanager
-def locked():
+def locked(wait=False):
     for path in (CACHE.parent, CACHE, RUNS):
         safe(path).mkdir(exist_ok=True)
     fd = os.open(CACHE, os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(fd, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
         yield
     finally:
         os.close(fd)

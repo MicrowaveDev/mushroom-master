@@ -241,6 +241,9 @@ test('[Req 14-F] support admin gacha tab can author, validate, and publish a dat
   await page.getByTestId('gacha-plan-upload').click();
   await expect(page.getByTestId('support-admin-status')).toContainText('Gacha plan image uploaded.');
   await expect(page.getByTestId('gacha-plan-items')).toContainText('planned_portrait.thalla');
+  const thumbnail = page.getByTestId('gacha-plan-thumb').first();
+  await expect(thumbnail).toHaveAttribute('src', /^\/gacha-plan\/e2e_gacha_season\//);
+  await thumbnail.evaluate(image => image.decode());
   await expect(page.getByTestId('gacha-plan-coverage')).toContainText('1 / 5');
   await expect(page.getByTestId('gacha-plan-item-chance').first()).toContainText('100.0%');
 

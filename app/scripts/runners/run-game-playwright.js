@@ -52,8 +52,8 @@ export async function runGamePlaywright(argv = process.argv.slice(2)) {
     console.log(PLAYWRIGHT_RUNNER_USAGE);
     return;
   }
-  const backendPort = await findFreePort(Number(process.env.PLAYWRIGHT_TEST_BACKEND_PORT || 3321));
-  const frontendPort = await findFreePort(Number(process.env.PLAYWRIGHT_TEST_FRONTEND_PORT || 4374));
+  const backendPort = await findFreePort(Number(process.env.PLAYWRIGHT_TEST_BACKEND_PORT || 0));
+  const frontendPort = await findFreePort(Number(process.env.PLAYWRIGHT_TEST_FRONTEND_PORT || 0));
   const label = `game:test:${options.suite}`;
   console.log(`[${label}] backend port ${backendPort}`);
   console.log(`[${label}] frontend port ${frontendPort}`);

@@ -1,28 +1,52 @@
+import { fieldFlags, selected } from './qa-conditions.js';
 import fs from 'fs/promises';
 import { evidenceDir, evidencePath } from './evidence-path.js';
 import { forestEdgeEnv } from './forest-edge-env.js';
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-// Shared screenshot helper used by all four game specs. Two things make this
-// different from a plain `page.screenshot()`:
-//
-// 1. Before the capture, it injects a red outline + semi-transparent fill on
-//    every <img> whose `naturalWidth === 0`. Broken portraits become visually
-//    obvious at any zoom level, so an agent reviewing a thumbnail can't miss
-//    them. (The previous `onboarding-desktop.png` that shipped broken Thalla /
-//    Lomie / Kirt portraits slipped past review precisely because the
-//    placeholder icons were too small to notice in a fullPage capture.)
-//
-// 2. Alongside the .png, it writes a .json sidecar manifest listing the
-//    viewport, visible headings, and every broken-image src. An agent can
-//    grep the sidecar instead of squinting at pixels — and the broken-image
-//    list is the authoritative answer, not a judgment call.
-//
-// Tests may still call `assertImagesLoaded(page)` if they want a hard
-// failure. Capture itself never throws so the annotated image and manifest
-// always exist on disk, even when a downstream assertion fails.
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+
+const digest = value => createHash('sha256').update(value).digest('hex');
+
+async function save(page, dir, name, png, diagnostics, options = {}) {
+  const info = test.info();
+  const context = await page.evaluate(() => ({
+    language: document.documentElement.lang.split('-')[0] || 'und',
+    dpr: devicePixelRatio,
+    theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+    motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'normal',
+    touch: navigator.maxTouchPoints > 0,
+    estate: window.fieldEstate === true,
+    fieldOverride: new URLSearchParams(location.search).get('field') === '1',
+    field: document.querySelector('[data-testid="field-static"]') ? 'static' :
+      document.querySelector('[data-testid="home-field-stage"]') ? 'stage' : 'none'
+  }));
+  const conditions = {
+    scenario: options.scenario || [path.basename(info.file), ...info.titlePath.slice(1)].join('/'),
+    state: name, project: info.project.name || 'default',
+    browser: page.context().browser()?.browserType().name() || 'chromium',
+    ...diagnostics.viewport, ...context,
+    ...fieldFlags(process.env),
+    fixture: options.fixture || 'default',
+    mode: diagnostics.selector || (options.fullPage === false ? 'viewport' : 'page')
+  };
+  const manifest = {
+    ...diagnostics, schema: 1, screenshot: name, conditions, key: digest(JSON.stringify(conditions)),
+    run: process.env.MUSHROOM_CAPTURE_RUN, seq: Number(process.env.MUSHROOM_SEQUENCE),
+    testId: info.testId, retry: info.retry, repeat: info.repeatEachIndex, worker: info.workerIndex,
+    revision: process.env.MUSHROOM_REVISION, captured: new Date().toISOString(),
+    description: options.description || info.title + ' · ' + name.slice(0,-4).replace(/[-_]/g,' '),
+    sha: digest(png), pixels: { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
+  };
+  if (!options.forestEdge && !selected(name, manifest.key)) return;
+  await fs.writeFile(evidencePath(name, dir), png, { flag: 'wx' });
+  await fs.writeFile(evidencePath(name.replace(/\.png$/, '.json'), dir),
+    JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
+}
 
 export async function captureScreenshot(page, dir, name, options = {}) {
+  if (!options.forestEdge && !selected(name)) return;
   dir = options.forestEdge ? forestEdgeEnv().output : evidenceDir();
 
   if (!options.preserveScroll) {
@@ -47,7 +71,7 @@ export async function captureScreenshot(page, dir, name, options = {}) {
     const doc = document.documentElement;
     const bodyText = document.body?.innerText || '';
     const rawStatusTokens = Array.from(new Set(
-      (bodyText.match(/\b(pending|accepted|declined|completed|abandoned|active)\b/gi) || [])
+      (bodyText.match(/^(pending|accepted|declined|completed|abandoned|active)$/gm) || [])
         .map((token) => token.toLowerCase())
     ));
     return {
@@ -66,25 +90,19 @@ export async function captureScreenshot(page, dir, name, options = {}) {
     };
   });
 
-  await fs.writeFile(evidencePath(name, dir), await page.screenshot({
-    fullPage: options.fullPage ?? true
-  }), { flag: 'wx' });
-
-  const manifest = {
-    screenshot: name,
-    ...(options.description ? { description: options.description } : {}),
+  await save(page, dir, name, await page.screenshot({ fullPage: options.fullPage ?? true }), {
+    ...options.metrics,
     viewport: diagnostics.viewport,
     headings: diagnostics.headings,
     brokenImages: diagnostics.broken,
     document: diagnostics.document,
     overflowX: diagnostics.overflowX,
     rawStatusTokens: diagnostics.rawStatusTokens
-  };
-  const jsonName = name.replace(/\.png$/, '.json');
-  await fs.writeFile(evidencePath(jsonName, dir), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
+  }, options);
 }
 
 export async function captureElementScreenshot(page, dir, selector, name) {
+  if (!selected(name)) return;
   dir = evidenceDir();
   const locator = page.locator(selector);
   await expect(locator).toBeVisible();
@@ -115,17 +133,14 @@ export async function captureElementScreenshot(page, dir, selector, name) {
     };
   });
 
-  await fs.writeFile(evidencePath(name, dir), await locator.screenshot(), { flag: 'wx' });
-
-  const jsonName = name.replace(/\.png$/, '.json');
-  await fs.writeFile(evidencePath(jsonName, dir), JSON.stringify({
-    screenshot: name,
-    selector,
-    viewport: diagnostics.viewport,
-    element: diagnostics.element,
-    headings: diagnostics.headings,
-    brokenImages: diagnostics.broken
-  }, null, 2) + '\n', { flag: 'wx' });
+  await save(page, dir, name, await locator.screenshot(), {
+    selector, viewport: diagnostics.viewport, element: diagnostics.element,
+    headings: diagnostics.headings, brokenImages: diagnostics.broken,
+    ...await page.evaluate(() => ({
+      document: { scrollY }, overflowX: document.documentElement.scrollWidth > innerWidth,
+      rawStatusTokens: [...new Set(document.body.innerText.match(/^(pending|accepted|declined|completed|abandoned|active)$/gm) || [])]
+    }))
+  });
 }
 
 export async function assertImagesLoaded(page) {

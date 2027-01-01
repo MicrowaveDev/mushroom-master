@@ -84,8 +84,26 @@ def remove(m):
     marker = MARKERS/(m['id']+'.json')
     result = eligible(marker)
     check(result and result[0] == m, 'stale build')
+    discard(marker, m, result[1])
+
+
+def finish_owned(key):
+    path = directory(key)
+    marker = safe(MARKERS/(key+'.json'))
+    m = read(marker)
+    if not m:
+        check(not path.exists(), 'unregistered build')
+        return
+    check(m['owner'] == os.getppid() and m['root'] == os.getcwd() and m['id'] == key
+          and m['identity'] == identity(path), path)
+    digest, entries = contents(path)
+    check(m['seal'] == digest, f'unexpected writes to {path}')
+    discard(marker, m, entries)
+
+
+def discard(marker, m, entries):
     # Never recursively sweep unknown additions.
-    for entry, before in reversed(result[1].items()):
+    for entry, before in reversed(entries.items()):
         with parent_fd(entry) as fd:
             now = os.stat(entry.name, dir_fd=fd, follow_symlinks=False)
             check(os.path.samestat(before, now), entry)

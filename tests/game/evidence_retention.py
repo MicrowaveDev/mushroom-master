@@ -1,4 +1,5 @@
 from functools import cache
+from base64 import b64decode
 import os
 import uuid
 import time
@@ -49,6 +50,23 @@ class Retention(unittest.TestCase):
         data = s.read(self.closed)
         data['at'] -= days*s.DAY
         s.write(self.closed, data)
+
+    def test_ten_routine_runs(self):
+        runs = []
+        for i in range(10):
+            run = self.cli('begin', EVIDENCE_TASK='playwright')
+            raw = s.RUNS/run/'raw'
+            (raw/'a.png').write_bytes(b64decode(
+                'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAACklEQVR4AWPAAAAAEgABKPhxBgAAAABJRU5ErkJggg=='))
+            (raw/'a.json').write_bytes(b'{}')
+            self.cli('finish', run, 'passed')
+            runs.append(run)
+            if i in (0, 9):
+                print('raw bytes', i+1, sum(p.stat().st_size for run in runs
+                      for p in (s.RUNS/run/'raw').iterdir()))
+        with patch.object(time, 'time', return_value=time.time()+25*s.DAY/24):
+            s.automatic()
+        self.assertFalse(any(p.is_file() for run in runs for p in (s.RUNS/run/'raw').rglob('*')))
 
     def test_expiry(self):
         self.cli('verify', self.run_id)

@@ -39,6 +39,8 @@ def begin(scratch=None, run_id=None):
         ac=os.getenv('EVIDENCE_AC', 'regression'), purpose='temporary',
         command=os.getenv('EVIDENCE_COMMAND') or 'npm run ' + os.getenv('npm_lifecycle_event', 'game:test:e2e'),
         retention={'afterCloseDays': 7, 'afterReplacementHours': 48})
+    if run_id and not scratch:
+        record['sequence'] = int(os.getenv('MUSHROOM_SEQUENCE', '0'))
     write(run/'active.json', record)
     print(run.name)
 
@@ -58,10 +60,13 @@ def finish(run, result, abandoned=False):
     if m['task'] != 'playwright' and m['task'] != m.get('scratch'):
         m['retention']['afterCloseDays'] = None
     write(path, dict(m, files=files, result=result, ended=time.time()))
+    seal = snapshot(path)['sha256']
     if result == 'passed' and (m['task'] == 'playwright' or m['task'] == m.get('scratch')):
-        write(run/'closed.json', dict(at=time.time(), seal=snapshot(path)['sha256'],
+        write(run/'closed.json', dict(at=time.time(), seal=seal,
               reason='expired run', suite=True))
     automatic()
+    if m.get('sequence'):
+        print(seal)
 
 
 def verify(args):
@@ -174,7 +179,7 @@ def main():
             print(json.dumps(dict(error=reason)))
         return
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices='begin prepare build resolve finish status verify close replace pin cleanup'.split())
+    parser.add_argument('action', choices='discard-build reserve begin prepare build resolve finish status verify close replace pin cleanup'.split())
     parser.add_argument('target', nargs='?')
     parser.add_argument('value', nargs='?')
     scope = parser.add_mutually_exclusive_group()
@@ -191,8 +196,14 @@ def main():
     if args.action == 'verify' and args.fresh:
         subprocess.run(['npm','run','game:test:e2e'], check=True)
         return
-    with locked():
-        if args.action == 'begin':
+    with locked(wait=args.action in ('reserve', 'begin', 'finish', 'build', 'discard-build')):
+        if args.action == 'discard-build':
+            builds.finish_owned(args.target)
+        elif args.action == 'reserve':
+            sequence = read(CACHE/'sequence.json', 0) + 1
+            write(CACHE/'sequence.json', sequence)
+            print(sequence)
+        elif args.action == 'begin':
             begin(None if args.target == 'suite' else args.target, args.value)
         elif args.action == 'build':
             if args.value:

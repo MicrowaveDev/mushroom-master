@@ -39,18 +39,19 @@ async function seedRuntimePlanPack({
   planItemId = 'sim_runtime_plan_item',
   assetId = `planned_portrait.thalla.${planItemId}`
 } = {}) {
+  const tomorrow = new Date(Date.now() + 86400000).toISOString();
   const now = new Date().toISOString();
   await query(
     `INSERT INTO asset_gacha_seasons
      (id, name_json, status, starts_at, ends_at, metadata_json, created_by, created_at, updated_at)
-     VALUES ($1, $2, 'active', '2026-01-01T00:00:00.000Z', '2027-01-01T00:00:00.000Z', '{}', 'test', $3, $3)`,
-    [seasonId, JSON.stringify({ en: 'Runtime Simulation Season' }), now]
+     VALUES ($1, $2, 'active', '2026-01-01T00:00:00.000Z', $4, '{}', 'test', $3, $3)`,
+    [seasonId, JSON.stringify({ en: 'Runtime Simulation Season' }), now, tomorrow]
   );
   await query(
     `INSERT INTO asset_gacha_collections
      (id, season_id, name_json, status, starts_at, ends_at, metadata_json, created_by, created_at, updated_at)
-     VALUES ($1, $2, $3, 'active', '2026-01-01T00:00:00.000Z', '2027-01-01T00:00:00.000Z', '{}', 'test', $4, $4)`,
-    [collectionId, seasonId, JSON.stringify({ en: 'Runtime Simulation Collection' }), now]
+     VALUES ($1, $2, $3, 'active', '2026-01-01T00:00:00.000Z', $5, '{}', 'test', $4, $4)`,
+    [collectionId, seasonId, JSON.stringify({ en: 'Runtime Simulation Collection' }), now, tomorrow]
   );
   await query(
     `INSERT INTO asset_gacha_plan_items
@@ -67,7 +68,7 @@ async function seedRuntimePlanPack({
       rarity_weights_json, slots_json, guarantees_json, pity_rules_json, duplicate_policy_json,
       burn_rules_json, metadata_json, created_by, reviewed_by, reviewed_at, created_at, updated_at)
      VALUES ($1, $2, $3, $4, 'active', 'approved', '2026-01-01T00:00:00.000Z',
-      '2027-01-01T00:00:00.000Z', 'soft_coin', 11, 1, $5,
+      $8, 'soft_coin', 11, 1, $5,
       NULL, NULL, NULL, NULL, NULL, NULL, $6, 'test', 'reviewer', $7, $7, $7)`,
     [
       packId,
@@ -76,7 +77,7 @@ async function seedRuntimePlanPack({
       JSON.stringify({ en: 'Runtime Simulation Pack' }),
       `${packId}:db:v1`,
       JSON.stringify({ disclosure: { en: 'Contains runtime plan assets.' } }),
-      now
+      now, tomorrow
     ]
   );
   await query(

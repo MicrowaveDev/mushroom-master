@@ -321,7 +321,9 @@ for npm run evidence:status, npm run evidence:verify, npm run evidence:pin,
 npm run evidence:close, npm run evidence:replace, npm run evidence:resolve
 and npm run evidence:cleanup. Keep the configured reporters. Only resolve
 unneeded failures after investigation. Pin irreplaceable review evidence immediately.
-For disposable checks use `npm run evidence:compare -- RUN_A RUN_B SCENE.png`
+Review the latest successful scenes with
+`npm run evidence:compare -- latest --review`. Only the owner approves
+a baseline. For disposable checks use `npm run evidence:compare -- RUN_A RUN_B SCENE.png`
 and the [three local comparison recipes](../../docs/compare-scenes.md). Successful default Playwright regressions
 and scratch runs expire after 24 hours. Closed final acceptance stays indefinitely.
 See the retention procedure for older runs, `--resolved` and `--routine`.

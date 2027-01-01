@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
@@ -14,6 +17,15 @@ import { getPlayerState, selectActiveMushroom } from '../../app/server/services/
 import { supportGrantAsset } from '../../app/server/services/support-ops-service.js';
 import { grantCurrencyForPlayer } from '../../app/server/services/wallet-service.js';
 import { createPlayer, freshDb } from './helpers.js';
+
+const uploads = mkdtempSync(join(tmpdir(), 'qa-gacha-'));
+const previousRoot = process.env.GACHA_PLAN_PUBLIC_ROOT;
+process.env.GACHA_PLAN_PUBLIC_ROOT = uploads;
+test.after(() => {
+  if (previousRoot === undefined) delete process.env.GACHA_PLAN_PUBLIC_ROOT;
+  else process.env.GACHA_PLAN_PUBLIC_ROOT = previousRoot;
+  rmSync(uploads, { recursive: true });
+});
 
 async function withEnv(overrides, work) {
   const previous = {};
@@ -348,8 +360,8 @@ test('[Req 14-F] gacha admin API promotes ready season plan images into runtime 
         collectionId,
         name: { en: 'Promoted Plan Pack' },
         status: 'active',
-        startsAt: '2026-01-01T00:00:00.000Z',
-        endsAt: '2027-01-01T00:00:00.000Z',
+        startsAt: new Date(Date.now() - 86400000).toISOString(),
+        endsAt: new Date(Date.now() + 86400000).toISOString(),
         rollPriceAmount: 17,
         rollSize: 1,
         metadata: {

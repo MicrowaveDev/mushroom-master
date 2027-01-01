@@ -114,5 +114,8 @@
     "telegram": "^2.26.22",
     "vite": "^8.0.3",
     "vue": "^3.5.31"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0"
   }
 }

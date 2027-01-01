@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { frameServer } from './frame-server.js';
 
 import { evidencePath } from './evidence-path.js';
+import { captureScreenshot } from './screenshot-capture.js';
 const output = process.env.FRAME_OUTPUT;
 const sizes = [[348,620],[375,667],[390,844],[1280,800],[1280,900],[1440,900]];
 const ids = { C:'frame.mushroom_edge', A:'frame.mycelium', B:'frame.amber_leaves' };
@@ -64,8 +65,7 @@ async function inspect(page, name, save) {
   });
   if (output && save) {
 
-    fs.writeFileSync(evidencePath(name+'.json'),JSON.stringify(data,null,2));
-    fs.writeFileSync(evidencePath(name+'.png'), await page.screenshot(), {flag:'wx'});
+    await captureScreenshot(page, null, name+'.png', { metrics: data, preserveScroll: true, fullPage: false });
   }
   const { panel, controls, corners, width, height } = data;
   assert.equal(data.overflow,0,name);

@@ -415,7 +415,11 @@ Use a new run for each attempt, pin irreplaceable baselines and unresolved issue
 and commit compact manifests with independent decisions. Never overwrite
 sealed raw or treat history or an expiry receipt as current verification.
 Use the configured reporters. Do not pass a reporter override. Inspect the
-printed cache run. For [routine comparisons](docs/compare-scenes.md) use
+printed cache run. Ordinary passing tests publish validated latest scenes.
+Use `npm run -s evidence:compare -- latest --review` without replaying the game.
+Use QA_SCENES with exact keys or PNG names to limit a capture. Keep baseline
+approval with the owner. Never approve a live scene, change a seal or infer
+retirement from a partial suite. For [routine comparisons](docs/compare-scenes.md) use
 `npm run -s evidence:compare -- RUN_A RUN_B SCENE.png` with optional
 `--review`. Leave these runs unpinned and export only on request. Default successful
 Playwright regressions and scratch runs expire after 24 hours. Keep the final

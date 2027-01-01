@@ -19,7 +19,7 @@ test('sealed Playwright comparisons are read-only and fail closed', t => {
   t.after(() => rmSync(temp, { recursive: true }));
   const cwd = path.join(temp, 'game');
   const file = name => path.join(cwd, name);
-  for (const name of [runner, 'app/scripts/operations/evidence.py', 'app/scripts/lib/evidence', 'app/shared/repo-root.js'])
+  for (const name of [runner, 'app/scripts/lib/scene-pair.js', 'app/scripts/lib/scenes.js', 'app/scripts/lib/scene-review.js', 'tests/game/qa-matrix.js', 'app/scripts/operations/evidence.py', 'app/scripts/lib/evidence', 'app/shared/repo-root.js'])
     cpSync(path.join(repoRoot, name), file(name), { recursive: true });
   const scene = 'step.png';
   function run(status, ...args) {
@@ -29,11 +29,13 @@ test('sealed Playwright comparisons are read-only and fail closed', t => {
   }
   const args = [a, b, scene];
   assert.match(run(2, ...args).reason, /app-master/);
+  symlinkSync(path.join(repoRoot, 'node_modules'), path.join(temp,'node_modules'));
+  assert.deepEqual(run(0,'latest').rows, []);
+  assert.match(run(0,'latest','--review').message,/No successful/);
+  assert.equal(existsSync(file('.agent')),false);
   const sibling = path.resolve(repoRoot, '../app-master');
-  if (!existsSync(path.join(sibling, 'examples/compare/node_modules/sharp')))
-    return t.skip('Integration requires the sibling comparison example');
-  symlinkSync(sibling, path.join(temp, 'app-master'));
-
+  if (!existsSync(path.join(sibling,'compare.js'))) return t.skip('Requires the hub sibling');
+  symlinkSync(sibling, path.join(temp,'app-master'));
   const root = id => '.agent/cache/runs/' + id;
   function seed(id, { png = red, meta = {}, change = () => {} } = {}) {
     const dir = root(id) + '/raw/test-0-0';
@@ -54,6 +56,14 @@ test('sealed Playwright comparisons are read-only and fail closed', t => {
   symlinkSync(file('.agent'), file('linked'));
   const snapshot = () => readdirSync(cwd, { recursive: true, withFileTypes: true })
     .map(entry => [entry.name, entry.isFile() && hash(readFileSync(path.join(entry.parentPath, entry.name)))]);
+  for (const dir of ['public','dist']) {
+    mkdirSync(file('web/'+dir),{recursive:true});
+    symlinkSync(file('web/'+dir),file(dir));
+    for (const target of ['web/'+dir+'/out',dir+'/out']) {
+      assert.match(run(2,'latest','--export',hash(red),target).reason,/outside game/);
+      assert.match(run(2,...args,'--export',target).reason,/outside game/);
+    }
+  }
   const before = snapshot();
   for (let i = 0; i < 2; i++) assert.equal(run(0, ...args).changed, 0);
   for (const dest of ['--review', '.AGENT', '.AGENT/sub', 'linked/out', '.agent/cache/new'])

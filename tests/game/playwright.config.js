@@ -25,13 +25,13 @@ const run = worker && /^[a-f0-9]{32}$/.test(inherited) ? inherited : uuid.replac
 const build = path.join(repoRoot, 'tmp', 'playwright-' + uuid);
 const register = 'python3 -B app/scripts/operations/evidence.py build ' + run;
 const testDist = `../tmp/${path.basename(build)}/dist`;
-const testSqliteStorage = `tmp/playwright-e2e-${testBackendPort}.sqlite`;
+const runtime = `.agent/cache/runtime/${run}`;
 const replayAutoplayMs = process.env.VITE_REPLAY_AUTOPLAY_MS || '320';
 const replayAutoplayFastMs = process.env.VITE_REPLAY_AUTOPLAY_FAST_MS || '180';
 
 export default defineConfig({
   outputDir: path.join(repoRoot, '.agent/cache/runs', run, 'raw/results'),
-  metadata: { mushroomDist: build, run },
+  metadata: { run },
   globalSetup: path.join(repoRoot, 'tests/game/evidence-setup.js'),
   reporter: [['line'], [path.join(repoRoot, 'tests/game/evidence-reporter.js')]],
   testDir: path.join(repoRoot, 'tests/game'),
@@ -71,7 +71,10 @@ export default defineConfig({
       // call /api/dev/reset, which deletes/recreates SQLITE_STORAGE; sharing
       // the default dev sqlite file leaves an already-running dev backend
       // holding a stale handle and turns later shop buys into SQLITE_READONLY.
-      command: `PAYMENT_SUPPORT_URL=https://support.example/pay PAYMENT_TERMS_URL=https://terms.example/pay SUPPORT_ADMIN_API_TOKEN=e2e-support SQLITE_STORAGE=${testSqliteStorage} PORT=${testBackendPort} node app/server/start.js`,
+      command: `PAYMENT_SUPPORT_URL=https://support.example/pay PAYMENT_TERMS_URL=https://terms.example/pay SUPPORT_ADMIN_API_TOKEN=e2e-support QA_RUNNER=${process.pid} NODE_ENV=test-sqlite DATABASE_URL= SQLITE_STORAGE=${runtime}/game.sqlite GACHA_PLAN_PUBLIC_ROOT=${runtime}/uploads PORT=${testBackendPort} node tests/game/qa-server.js`,
+      env: Object.fromEntries(['HOME_FIELD_G2','HOME_BASE_PILOT','HOME_FIELD_ENABLED',
+        'HOME_FIELD_FORCE_FALLBACK','HOME_FIELD_RENDERER'].map(name => [name, process.env[name] || ''])),
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
       port: testBackendPort,
       reuseExistingServer: false,
       cwd: repoRoot

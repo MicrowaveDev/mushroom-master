@@ -755,9 +755,12 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
   googleAuthConfig(); // Fail startup on an explicitly enabled but invalid Google configuration.
   await getDb();
   startReactionSweep(runRuntimeService.resolveRound, log);
-  ensureDistFreshOrRebuild();
-  syncPublicPortraitsToDist();
-  await ensureSocialPreviewCache();
+  // Test backends serve the API alongside an isolated Vite preview.
+  if (!['test', 'test-sqlite'].includes(process.env.NODE_ENV) && !process.env.NODE_TEST_CONTEXT) {
+    ensureDistFreshOrRebuild();
+    syncPublicPortraitsToDist();
+    await ensureSocialPreviewCache();
+  }
   const app = express();
   app.use(express.json({
     limit: '2mb',

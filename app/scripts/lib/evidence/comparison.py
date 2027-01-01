@@ -72,7 +72,12 @@ def scene(run, name, expired):
           and type(meta['overflowX']) is bool, 'invalid diagnostics')
     scroll = meta.get('document', {}).get('scrollY')
     check(scroll is None or (type(scroll) in (float, int) and math.isfinite(scroll)), 'invalid scroll')
-    return dict(scrollY=scroll, run=run, revision=m['revision'], screenshot=name, description=meta['description'],
+    if 'schema' in meta:
+        check(meta['schema'] == 1 and meta['run'] == run and meta['revision'] == m['revision']
+              and meta['sha'] == files[str(selected[name])] and meta['conditions']['state'] == name
+              and meta['key'] == hashlib.sha256(json.dumps(meta['conditions'], ensure_ascii=False,
+                  separators=(',', ':')).encode()).hexdigest(), 'invalid capture metadata')
+    return dict(conditions=meta.get('conditions'), scrollY=scroll, run=run, revision=m['revision'], screenshot=name, description=meta['description'],
                 viewport={k: viewport[k] for k in ('width', 'height')},
                 brokenImages=len(meta['brokenImages']), rawStatusTokens=len(meta['rawStatusTokens']),
                 overflowX=meta['overflowX'], png=base64.b64encode(content(name)).decode())
@@ -84,4 +89,5 @@ def pair(a, b, name):
     left, right = (scene(run, name, expired) for run in (a, b))
     check(left['description'] == right['description'], 'scene mismatch')
     check(left['viewport'] == right['viewport'], 'viewport mismatch')
+    check(left['conditions'] == right['conditions'], 'incompatible capture conditions')
     return [left, right]

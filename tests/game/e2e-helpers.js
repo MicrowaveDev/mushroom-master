@@ -1,5 +1,4 @@
-import fs from 'fs/promises';
-import { evidencePath } from './evidence-path.js';
+import { captureScreenshot } from './screenshot-capture.js';
 
 /**
  * Shared helpers for Playwright E2E specs.
@@ -41,7 +40,7 @@ export async function api(request, sessionKey, url, method = 'GET', data = undef
 
 export function makeSaveShot(screenshotDir) {
   return async function saveShot(page, name) {
-    await fs.writeFile(evidencePath(name), await page.screenshot({ fullPage: true }), { flag: 'wx' });
+    await captureScreenshot(page, screenshotDir, name, { preserveScroll: true });
   };
 }
 

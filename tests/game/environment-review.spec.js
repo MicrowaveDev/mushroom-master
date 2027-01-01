@@ -1,5 +1,4 @@
-import { evidencePath } from './evidence-path.js';
-import { writeFile } from 'node:fs/promises';
+import { captureElementScreenshot } from './screenshot-capture.js';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test, expect } from '@playwright/test';
@@ -39,7 +38,7 @@ test('Environment review · compare local originals, crops and arena guides offl
       expect(await first.evaluate(el => getComputedStyle(el, '::before').display)).toBe('none');
       await expect(page.locator('.frame img').last()).toHaveCSS('object-fit', 'cover');
       if (process.env.ENVIRONMENT_REVIEW_PROOF && ((width === 375) === (value === 'phone'))) {
-        await writeFile(evidencePath(value + '.jpg'), await page.locator('main').screenshot({ type: 'jpeg', quality: 80 }), { flag: 'wx' });
+        await captureElementScreenshot(page, null, 'main', value + '.png');
       }
       await keep.uncheck();
     }

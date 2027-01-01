@@ -7,7 +7,7 @@ test('[e2e-db] Playwright backend uses isolated sqlite storage', () => {
   assert.ok(backend?.command, 'backend webServer command must exist');
   assert.match(
     backend.command,
-    /SQLITE_STORAGE=tmp\/playwright-e2e-\$\{?testBackendPort\}?|SQLITE_STORAGE=tmp\/playwright-e2e-\d+\.sqlite/,
+    /SQLITE_STORAGE=\.agent\/cache\/runtime\/([a-f0-9]{32})\/game\.sqlite GACHA_PLAN_PUBLIC_ROOT=\.agent\/cache\/runtime\/\1\/uploads/,
     'Playwright must not reset the live dev sqlite database'
   );
   assert.doesNotMatch(
