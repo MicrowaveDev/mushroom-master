@@ -11,8 +11,8 @@ const copy = {
     close: 'Скрыть подсказку', options: 'Подсказки', skip: 'Пропустить',
     buy_first_item: 'Покупка появится в запасе.',
     down: 'Прокрутить к предложениям', up: 'Прокрутить к клеткам рюкзака',
-    place_artifact: 'Нажми на предмет в запасе и выбери «Переместить» или «Разместить автоматически».',
-    place_bag: 'Нажми на сумку в запасе и выбери «Переместить» или «Разместить автоматически».',
+    place_artifact: 'Нажми на предмет в запасе.',
+    place_bag: 'Нажми на сумку в запасе.',
     itemTitle: 'Размести предмет',
     bagTitle: 'Расширь поле',
     move: 'Нажми на свободную клетку в рюкзаке.',
@@ -28,8 +28,8 @@ const copy = {
     close: 'Hide hint', options: 'Hints', skip: 'Skip tutorial',
     buy_first_item: 'Your purchase goes to Stock.',
     down: 'Scroll to offers', up: 'Scroll to backpack cells',
-    place_artifact: 'Tap the item in Stock and choose Move or Auto place.',
-    place_bag: 'Tap the bag in Stock and choose Move or Auto place.',
+    place_artifact: 'Tap the item in Stock.',
+    place_bag: 'Tap the bag in Stock.',
     itemTitle: 'Place your item',
     bagTitle: 'Expand your backpack',
     move: 'Tap a free cell in the backpack.',
@@ -101,14 +101,15 @@ export const WorkshopTutorial = {
     document.removeEventListener('keydown', this.escape);
   },
   watch: {
-    'step.id': 'reveal', selected: 'reveal', lang: 'reveal',
+    'step.id': 'reveal', selected: 'reveal', placing: 'reveal', noRoom: 'reveal', lang: 'reveal',
     offers: 'reveal', expanded: 'reveal', busy: 'reveal', coins: 'reveal'
   },
   methods: {
     pose,
     goal() {
       const shop = this.$refs.hint.closest('.workshop');
-      if (this.selected) return shop.querySelector('.artifact-inventory-grid');
+      if (this.selected) return shop.querySelector(this.placing && !this.noRoom
+        ? '[data-testid=workshop-auto]' : '.artifact-inventory-grid');
       if (this.shopStep) return this.target;
       if (this.step.id === 'automatic_artifacts') {
         return [...shop.querySelectorAll('.artifact-inventory-grid [data-artifact-row-id]')].at(-1)
@@ -176,7 +177,7 @@ export const WorkshopTutorial = {
       ], timing);
     },
     scrollToGoal() {
-      const goal = this.goal();
+      const goal = this.selected ? this.$el.closest('.workshop').querySelector('.artifact-inventory-grid') : this.goal();
       goal?.scrollIntoView({ block: 'center' });
       // The board itself is a container. Continue keyboard placement on a cell.
       const cell = goal?.querySelector('button.artifact-grid-cell--preview-valid') ||
@@ -231,7 +232,7 @@ export const WorkshopTutorial = {
           </button>
           <button v-if="direction" type="button" class="tutorial-scroll" data-testid="tutorial-scroll"
             :aria-label="scrollLabel" :title="scrollLabel" @click="scrollToGoal">{{ direction === 'up' ? '↑' : '↓' }}</button>
-          <button v-if="!selected && !step.actionRequired" type="button" class="tutorial-popup-primary" @click="$emit('dismiss')">{{ step.primaryLabel }}</button>
+          <button v-if="selected || !step.actionRequired" type="button" class="tutorial-popup-primary" data-testid="hint-got-it" @click="$emit('dismiss')">{{ step.primaryLabel }}</button>
           <button v-else type="button" class="guide-skip" @click="$emit('skip')">{{ text.skip }}</button>
         </div>
         <div ref="options" id="workshop-hints" popover="auto" @keydown.esc.stop>

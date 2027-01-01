@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { pruneAutoPlacementEvents } from './lib/auto-placement-events.js';
 import { createApp } from './create-app.js';
 import { pruneExpiredAuthRecords } from './auth.js';
 import { ensureTelegramWebhook } from './bot-gateway.js';
@@ -10,6 +11,11 @@ const app = await createApp();
 // Run ghost snapshot prune on startup and then every 24 hours.
 const PRUNE_INTERVAL_MS = 24 * 60 * 60 * 1000;
 async function runPrune() {
+  try {
+    await pruneAutoPlacementEvents();
+  } catch (err) {
+    console.error('Auto placement prune failed:', err.message);
+  }
   try {
     const result = await pruneExpiredAuthRecords();
     if (result.prunedSessions > 0 || result.prunedAuthCodes > 0) {

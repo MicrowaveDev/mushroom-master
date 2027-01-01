@@ -1,3 +1,4 @@
+import { autoPlacementDetail } from './lib/auto-placement-events.js';
 import { servePortraits } from './lib/portrait-delivery.js';
 import { googleReturnCsp, googleReturnHtml } from './google-return.js';
 import { characterId, portraitAssetId } from './lib/morra.js';
@@ -913,12 +914,15 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
     requireAuth,
     asyncRoute(async (req, res) => {
       const event = typeof req.body?.event === 'string' ? req.body.event.slice(0, 80) : 'unknown';
+      const detail = req.body?.detail && typeof req.body.detail === 'object' ? req.body.detail : {};
+      const auto = autoPlacementDetail(event, detail);
+      if (auto === false) return res.status(400).json({ success: false, error: 'Invalid Auto event' });
       log.info({
         kind: 'client_event',
         event,
         playerId: req.user.id,
         gameRunId: req.body?.gameRunId || null,
-        detail: req.body?.detail && typeof req.body.detail === 'object' ? req.body.detail : {}
+        detail: auto ? { attemptId: auto.attemptId, outcome: auto.outcome } : detail
       });
       await dbQuery(
         `INSERT INTO client_events (id, player_id, event, game_run_id, detail_json, created_at)
@@ -928,7 +932,7 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
           req.user.id,
           event,
           req.body?.gameRunId || null,
-          JSON.stringify(req.body?.detail && typeof req.body.detail === 'object' ? req.body.detail : {}),
+          JSON.stringify(auto || detail),
           nowIso()
         ]
       );

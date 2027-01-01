@@ -626,8 +626,9 @@ Step 2: Prep Screen (Round N)
     - The current fighter names the first affordable non-bag offer. The bag
       hint names the first affordable bag. Only that card is highlighted.
       Ready remains available with a quieter outline until placement. Closing the hint dismisses one step, Skip ends training.
-      After purchase read the hint beside the board or below it. Use the up arrow
-      for hidden cells. Escape closes the item menu and restores the hint.
+      After purchase the guide points to footer Auto when a fit exists. The scroll arrow
+      still reveals hidden cells for manual placement. Escape closes the
+      item menu and restores the Stock hint.
       After placement, suggest buying and packing more items before Fight
       only if another non-bag item is affordable. Players can still fight immediately.
       After reload, open the purchased item in Storage and choose Move
@@ -1209,7 +1210,11 @@ pulses settle into a static outline. Either reduced-motion preference skips
 the pulses and movement.
 When no qualifying offer remains, defer the hint without marking it read
 or blocking other steps. Placement takes priority. The guide points to stock
-on recovery, to the grid during placement and to equipment after placement.
+on recovery without mentioning hidden actions. During placement point
+to footer Auto when a fit exists. Put the bubble directly above Auto where
+it clears the bonuses, otherwise alongside it on desktop. Keep the arrow
+short and Auto tappable. Got it dismisses this step only. After placement
+point to equipment.
 Check free cells, Auto, and the next purchase. The guide may use the inactive
 shop during placement. Tapping the bubble must never activate an item below
 it. Neither the grid nor the offers should move when the hint changes.
@@ -1223,8 +1228,34 @@ the narrow 320px layout and both languages.
 
 On Home, opening a window defers the current hint until the last
 page closes. After returning from challenge prep, the hint leaves Continue
-reachable. In the workshop, opening the item menu defers the placement hint.
-Escape restores the same step. Auto-place advances it. See home-field-tutorial.spec.js.
+reachable. In the workshop, opening the Stock menu replaces the placement bubble
+with one short prompt immediately above Auto place for that item or bag.
+Escape restores the step. Move returns to cell selection. A confirmed save
+advances training. Suppress prompts during drag, dialogs and disabled training. See home-field-tutorial.spec.js.
+
+**AUTO-1 · Workshop regression (2-G, 2-K)** — Corven, solo round one.
+Place Hyphae Corset Lace at (0,1), refresh, buy Moss Pouch with the last
+two coins. Both Auto paths activated that row at (3,0) in local tests. Its stored
+1×2 dimensions give a horizontal mask at rotation zero, opening (3,0) and
+(4,0). All four neighbours stayed fixed across reload. The original silent failure
+did not reproduce locally. The guide did point at the grid and restored
+battle advice before the waiting bag. See workshop-moss.spec.js,
+workshop-auto.spec.js and backpack-interaction-adapter.test.js.
+All 71 focused browser checks passed, including above-button placement at
+861×774, side placement at 1024×774 and 1498×774, and touch at 320px.
+
+**AUTO-2 · Diagnosis (2-G)** — Round loadouts do not retain each edit.
+Filter `client_events` by player and run. Pair `auto_start` and `auto_result`
+by `detail_json.attemptId` (also the loadout PUT request ID). Delivery is
+best effort and may be out of order or incomplete. Both include round and
+source (`footer` or `menu`). Start rows are [artifactId, x, y, width, height,
+rotation, active]. Stock uses (−1,−1). The zero-based selected index
+distinguishes duplicates (−1 if absent). At most 256 rows are sent, retaining
+the selection and marking truncation. Result includes outcome, confirmed
+coordinates when available and HTTP status on rejection. No raw inventory
+in application logs. Startup and daily cleanup remove only these events
+older than 14 days. The retention test kept 13-day records and unrelated
+achievements, then removed 15-day Auto records (auto-placement-events.test.js).
 
 Tutorial steps are scoped to their screen. Leaving preparation hides guidance
 without marking it seen. Browser Back and Forward restore the unfinished step.

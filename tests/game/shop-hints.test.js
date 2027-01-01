@@ -50,3 +50,15 @@ test('Buying a bag before the first artifact gives placement priority and keeps 
   assert.equal(tutorial.activeStep.id, 'buy_first_item');
   assert.equal(tutorial.state.queuedSteps.length, 0);
 });
+
+test('[Req 2-G] restored bag takes priority over battle advice with zero coins', async () => {
+  const { tutorial, state, sync } = workshop();
+  state.gameRun.player.coins = 0;
+  await tutorial.emit({ type: 'artifact_placed' });
+  await tutorial.emit({ type: 'bag_bought' });
+  sync();
+  assert.equal(tutorial.activeStep.id, 'place_bag');
+  await tutorial.emit({ type: 'bag_placed' });
+  sync();
+  assert.equal(tutorial.activeStep.id, 'automatic_artifacts');
+});

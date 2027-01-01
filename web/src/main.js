@@ -280,7 +280,7 @@ const App = {
         telegram.impact('light');
         const previous = previousRows.find((row) => row.id === item.id);
         if (action !== 'place' || !previous || previous.x >= 0) return;
-        workshop.value?.confirmPlacement();
+        workshop.value?.confirmPlacement(item.id);
         const artifact = gs.getArtifact(item.artifactId);
         if (!artifact) return;
         const events = createArtifactPlacedTutorialEvents({
@@ -485,7 +485,7 @@ const App = {
       // Unmount the popup (including its document Escape listener), not the
       // tutorial session, while a dialog or battle owns focus.
       if (!state.bootstrapReady || windowOpen.value || inArena.value || useRecap.value) return null;
-      if (useWorkshop.value && (state.fusionRevealQueue?.length || backpackInteraction.state.contextMenuOpen)) return null;
+      if (useWorkshop.value && state.fusionRevealQueue?.length) return null;
       const step = tutorial.activeStep;
       if (state.screen === 'home' && state.bootstrap.homeField?.roots === true &&
           (state.bootstrap.activeCharacterId || state.bootstrap.activeMushroomId) && step?.id === 'buy_first_item') return null;

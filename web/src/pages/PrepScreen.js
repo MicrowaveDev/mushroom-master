@@ -140,7 +140,14 @@ export const PrepScreen = {
       if (placement) this.confirmPlacement();
       else this.highlight(this.$refs.storage?.$el.querySelector('.container-item[aria-pressed=true]'));
     },
-    confirmPlacement() {
+    confirmPlacement(rowId) {
+      // Bags add cells without changing any stat chip.
+      for (const row of this.bagRows) {
+        if (!rowId || row.bagId !== rowId) continue;
+        for (const x of row.enabledCells) {
+          this.highlight(this.$el.querySelector(`.artifact-inventory-grid [data-cell-x="${x}"][data-cell-y="${row.row}"]`));
+        }
+      }
       if (!this.previousStats) return;
       for (const chip of this.statChips()) {
         if (!this.previousStats.has(chip.getAttribute('aria-label'))) this.highlight(chip);
@@ -218,6 +225,18 @@ export const PrepScreen = {
     tutorialHero() {
       const id = this.state.gameRun.player.mushroomId ?? this.state.gameRun.mushroomId ?? this.state.bootstrap.activeMushroomId;
       return this.state.bootstrap.mushrooms.find(hero => hero.id === id);
+    },
+    showGuide() {
+      const { dragVisual, busy, contextMenuOpen } = this.interaction.state;
+      return this.tutorialStep && !this.menuOpen && !dragVisual && !busy && !contextMenuOpen;
+    },
+    menuGuide() {
+      if (!this.tutorialStep || this.menuOpen || !this.interaction.state.contextMenuOpen ||
+          this.interaction.state.dragVisual || this.interaction.state.messageCode || !this.selectedStorageItem) return '';
+      const bag = this.selectedStorageItem.family === 'bag';
+      if (this.tutorialStep.id !== (bag ? 'place_bag' : 'place_artifact')) return '';
+      if (this.state.lang === 'ru') return bag ? 'Расширь рюкзак' : 'Найди свободное место';
+      return bag ? 'Expand your backpack' : 'Find a free spot';
     },
     readyStockId() {
       const { selectedId, busy, dragVisual, contextMenuOpen, messageCode } = this.interaction.state;
@@ -305,6 +324,10 @@ export const PrepScreen = {
         <backpack-interaction-controls @keydown.capture="skipStorageAction" :interaction="interaction"
           :labels="{ ...t.backpackInteraction, storage: state.lang === 'ru' ? 'В запас' : 'To stock' }" :name-for-item="(item) => getArtifact(item.artifactId)?.name?.[state.lang] || getArtifact(item.artifactId)?.name?.en || item.artifactId" />
 
+        <teleport v-if="menuGuide" defer to=".workshop .backpack-interaction-menu">
+          <span class="menu-auto-guide" role="status" data-testid="menu-auto-guide">{{ menuGuide }}</span>
+        </teleport>
+
         <backpack-zone :placement-hint="placementHint"
           :interaction="interaction"
           :state="state"
@@ -328,7 +351,7 @@ export const PrepScreen = {
       </template>
 
       <template #shop>
-        <workshop-tutorial v-if="tutorialStep && !menuOpen && !interaction.state.dragVisual"
+        <workshop-tutorial v-if="showGuide"
           :coins="state.gameRun.player.coins" :offers="state.gameRunShopOffer" :expanded="expanded" :busy="state.actionInFlight"
           :hero="tutorialHero" :reduced-motion="state.bootstrap.settings?.reducedMotion"
           :step="tutorialStep" :can-buy-more="canBuyMore" :lang="state.lang" :battle-label="state.gameRun.mode === 'solo' ? t.startBattle : t.ready"
@@ -380,8 +403,9 @@ export const PrepScreen = {
               <img src="/ui/workshop/shop.svg" alt="">{{ desktop && state.lang === 'ru' ? 'В магазин' : t.shop }}
             </button>
             <button ref="auto" data-testid="workshop-auto" :disabled="interaction.isBusy()"
+              :aria-describedby="showGuide && !noRoom ? 'tutorial-body-' + tutorialStep.id : null"
               :aria-label="state.lang === 'ru' ? 'Авторазмещение' : t.backpackInteraction.autoPlace"
-              @click="interaction.autoPlace()">
+              @click="interaction.autoPlace('footer')">
               <img src="/ui/workshop/auto.svg" alt="">{{ state.lang === 'ru' ? 'Авто' : 'Auto' }}
             </button>
           </div>

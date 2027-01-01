@@ -9,7 +9,10 @@ export function syncShopHints(session, state, gs) {
   if (!session.active || state.screen !== 'prep' || !state.gameRun) return;
   const { activeStepId, activePayload, queuedSteps } = session;
   const pending = activeStepId ? [{ stepId: activeStepId, payload: activePayload }, ...queuedSteps] : queuedSteps;
-  if (!pending.some(entry => shopHints.includes(entry.stepId))) return;
+  // A restored run can queue placement behind first-battle advice even
+  // when there are no affordable offers left.
+  const placement = pending.find(entry => ['place_artifact', 'place_bag'].includes(entry.stepId));
+  if (!placement && !pending.some(entry => shopHints.includes(entry.stepId))) return;
   const coins = state.gameRun.player?.coins || 0;
   const offers = shapeShopItemRows({
     offer: state.gameRunShopOffer,
@@ -23,7 +26,6 @@ export function syncShopHints(session, state, gs) {
     if (stepId === 'refresh_shop') return coins >= prepRefreshCost(state.gameRunRefreshCount);
     return true;
   }
-  const placement = pending.find(entry => ['place_artifact', 'place_bag'].includes(entry.stepId));
   const next = placement || pending.find(available);
   if ((next?.stepId ?? null) === activeStepId) return;
   session.activeStepId = next?.stepId ?? null;

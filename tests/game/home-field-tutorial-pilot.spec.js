@@ -168,7 +168,7 @@ for (const [width, height, mode] of [[348,620,'auto'], [375,667,'manual'], [390,
           resume();
           await expect(place).toBeVisible();
           await expect(tip).toContainText(/запасе|Stock/);
-          await expect(tip).toContainText(/Переместить|Move/);
+          await expect(tip).not.toContainText(/Авто|Auto place/);
           await expect(page.locator('#entry-splash')).toHaveCount(0);
           await shot('restored');
           await item.tap();
@@ -273,7 +273,8 @@ for (const [hero, width, height, lang] of [
       expect(await grid.boundingBox()).toEqual(before);
       const box = await tip.boundingBox();
       const actions = await page.locator('.workshop-actions').boundingBox();
-      expect(box.y + box.height).toBeLessThanOrEqual(actions.y);
+      const beside = await tip.evaluate(el=>el.hasAttribute('data-beside'));
+      if (!beside) expect(box.y + box.height).toBeLessThanOrEqual(actions.y);
       if (step === 'buy_first_item') {
         const target = page.locator('[data-guide-target]');
         await expect(target).toHaveCSS('animation-name','none');
@@ -288,10 +289,21 @@ for (const [hero, width, height, lang] of [
         const stats = await page.locator('.artifact-inventory-footer').boundingBox();
         expect(box.y).toBeGreaterThanOrEqual(stats.y+stats.height);
       } else {
-        expect(box.x-before.x-before.width).toBeCloseTo(14,0);
+        const stats = await page.locator('.artifact-inventory-footer').boundingBox();
+        for (const selector of ['.tutorial-popup', '.guide-hero']) {
+          const part = await tip.locator(selector).boundingBox();
+          expect(part.x >= before.x + before.width || part.y >= stats.y + stats.height).toBe(true);
+        }
         const tail = await tip.locator('.guide-tail').boundingBox();
-        expect(tail.x).toBeGreaterThanOrEqual(before.x+before.width);
-        expect(tail.x).toBeLessThan(box.x);
+        const auto = await page.getByTestId('workshop-auto').boundingBox();
+        if (beside) {
+          expect(tail.y + tail.height / 2).toBeCloseTo(auto.y + auto.height / 2, 0);
+          expect(tail.x).toBeGreaterThan(auto.x + auto.width);
+          expect(box.x + box.width).toBeLessThan((await page.getByTestId('prep-book').boundingBox()).x);
+        } else {
+          expect(tail.x + tail.width / 2).toBeCloseTo(auto.x + auto.width / 2, 0);
+          expect(tail.y + tail.height).toBeLessThan(auto.y);
+        }
       }
       await captureScreenshot(page,folder,hero+'-'+width+'-'+step+'.png',{fullPage:false,preserveScroll:true,description:hero+' '+step});
     };

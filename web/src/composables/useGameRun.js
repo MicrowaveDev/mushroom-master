@@ -99,7 +99,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     return payload;
   }
 
-  function enqueueRunLoadoutSave({ strict = false, expectedLoadoutRevision } = {}) {
+  function enqueueRunLoadoutSave({ strict = false, expectedLoadoutRevision, attemptId } = {}) {
     if (!state.gameRun || !state.bootstrap?.activeMushroomId) return Promise.resolve(null);
     const snapshot = {
       gameRunId: state.gameRun.id,
@@ -112,6 +112,7 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
       const api = gameApi();
       return api.request(api.routePath('artifactLoadout'), {
         method: 'PUT',
+        ...(attemptId ? { headers: { 'X-Request-Id': attemptId } } : {}),
         body: snapshot
       });
     });
@@ -742,8 +743,8 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     projectRunLoadout(state.gameRun);
   }
 
-  async function persistRunLoadout({ strict = false, expectedLoadoutRevision } = {}) {
-    return enqueueRunLoadoutSave({ strict, expectedLoadoutRevision });
+  async function persistRunLoadout({ strict = false, expectedLoadoutRevision, attemptId } = {}) {
+    return enqueueRunLoadoutSave({ strict, expectedLoadoutRevision, attemptId });
   }
 
   return {

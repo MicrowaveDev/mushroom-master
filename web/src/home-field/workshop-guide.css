@@ -284,3 +284,50 @@
   }
   .workshop.show-offers .guide-shop ~ .artifact-shop .shop-item {scroll-margin-block:0}
 }
+
+/* The stock menu is a one-column grid. Reserve a line immediately before
+   Auto so the cue cannot cover a button, even on a 320px phone. */
+.workshop .menu-auto-guide {
+  grid-row:4;
+  justify-self:center;
+  position:relative;
+  border-radius:12px;
+  padding:5px 14px;
+  margin:2px 0 6px;
+  color:#423020;
+  background:#ffe5ad;
+  font:800 .9rem/1.3 var(--woodland-copy);
+  pointer-events:none;
+}
+.workshop .menu-auto-guide::after {
+  content:"";
+  position:absolute;
+  top:100%;
+  left:calc(50% - 8px);
+  border:8px solid transparent;
+  border-top-color:#ffe5ad;
+}
+/* Let the arrow cross the sticky footer padding without intercepting taps. */
+.workshop .workshop-tutorial[data-auto] {z-index:70}
+.workshop .workshop-tutorial[data-auto][data-side=down] .guide-tail {
+  top:calc(var(--pointer-y) - 20px);
+}
+@media (min-width:861px) {
+  .workshop .workshop-tutorial[data-above] {width:390px;--portrait:64px}
+  .workshop .workshop-tutorial[data-beside] {
+    width:min(410px,var(--guide-room));
+    --portrait:clamp(60px,calc(var(--guide-room) - 236px),80px);
+    --hero-y:calc(100% - 34px);
+  }
+  .workshop .workshop-tutorial:is([data-beside],[data-above]) .guide-hero {width:min(86px,calc(var(--portrait) + 10px))}
+  .workshop .workshop-tutorial:is([data-beside],[data-above]) .guide-heading {min-height:26px;padding-right:34px}
+  .workshop .workshop-tutorial:is([data-beside],[data-above]) .guide-dismiss {position:absolute;top:0;right:5px}
+  .workshop .workshop-tutorial:is([data-beside],[data-above]) .tutorial-popup-title {font-size:1.16rem;padding-right:26px}
+  .workshop .workshop-tutorial:is([data-beside],[data-above]) .tutorial-popup-body {margin:3px 0 5px;font-size:.88rem}
+  .workshop .workshop-tutorial[data-beside] .guide-heading {padding-top:5px}
+  .workshop .workshop-tutorial[data-beside] .hint-options {padding-inline:3px}
+  .workshop .workshop-tutorial[data-beside] button.tutorial-popup-primary {min-width:80px;margin-right:2px}
+  /* Keep controls in the gap above the transparent footer. */
+  .workshop .prep-shop-column:has([data-beside]) {z-index:70;pointer-events:none}
+  .workshop .prep-shop-column:has([data-beside]) > :not(.workshop-tutorial) {pointer-events:auto}
+}

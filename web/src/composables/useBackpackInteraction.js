@@ -1,3 +1,4 @@
+import { beginAutoPlacement } from './autoPlacementEvents.js';
 import { shapeShopItemRows } from '@microwavedev/backpack-game-core/client-view-model';
 import { getArtifactPrice } from '../artifacts/grid.js';
 import { getBackpackLoadoutRevision, getBackpackItemDimensions } from '@microwavedev/backpack-game-core/modules/loadout';
@@ -30,7 +31,10 @@ export function mushroomBackpackRows(state, getArtifact) {
 
 export function useMushroomBackpackInteraction({ state, interactionState, getArtifact,
   effectiveRows, persistRunLoadout, onCommitted, onSell, getSellPrice, onConflict, onPurchase }) {
-  return createBackpackInteraction({
+  // Core calls commitRows synchronously before its first await. Capture only
+  // that call so a later manual save cannot inherit the diagnostic ID.
+  let pendingAuto;
+  const interaction = createBackpackInteraction({
     ignoreEvent: event => !!event.target?.closest?.('[data-book-trigger], .prep-book'),
     state: interactionState,
     getRows: () => mushroomBackpackRows(state, getArtifact),
@@ -43,6 +47,7 @@ export function useMushroomBackpackInteraction({ state, interactionState, getArt
     canInteract: () => !state.actionInFlight,
     isLockedBag: (row) => row.artifactId === 'starter_bag',
     async commitRows(rows) {
+      const auto = pendingAuto;
       // Purchase responses add an owned instance to the projected buckets but do
       // not return a full loadout. Existing persisted rows retain authoritative
       // dimensions (bag catalog dimensions may differ from its displayed mask).
@@ -58,18 +63,29 @@ export function useMushroomBackpackInteraction({ state, interactionState, getArt
         containerItems: projected.containerItems, rotatedBags: projected.rotatedBags });
       state.actionInFlight = true;
       try {
-        const saved = await persistRunLoadout({ strict: true, expectedLoadoutRevision });
-        if (!saved) { Object.assign(state, previous); return false; }
-        const confirmedRows = saved.loadoutItems || rows;
+        const saved = await persistRunLoadout({ strict: true, expectedLoadoutRevision, attemptId: auto?.attemptId });
+        // A successful HTTP response alone cannot complete a placement.
+        // Match the purchased instance, not a sibling with the same catalog ID.
+        const confirmedRows = saved?.loadoutItems;
+        const placed = rows.find(row => row.x >= 0 && previousRows.some(old => old.id === row.id && old.x < 0));
+        if (!Array.isArray(confirmedRows) || saved.id !== state.gameRun.id ||
+            (placed && !confirmedRows.some(row => row.id === placed.id && row.artifactId === placed.artifactId &&
+              row.x === placed.x && row.y === placed.y && row.rotated === placed.rotated &&
+              (!bags.has(placed.artifactId) || row.active)))) {
+          Object.assign(state, previous);
+          auto?.finish(saved ? 'unconfirmed' : 'not_sent');
+          return false;
+        }
         const confirmed = projectLoadoutItems(confirmedRows, bags, getArtifact);
         Object.assign(state, { builderItems: confirmed.builderItems, activeBags: confirmed.activeBags,
           containerItems: confirmed.containerItems, rotatedBags: confirmed.rotatedBags });
-        if (saved.loadoutItems) Object.assign(state.gameRun, saved);
-        else state.gameRun.loadoutItems = confirmedRows;
+        Object.assign(state.gameRun, saved);
         state.error = '';
+        auto?.finish('confirmed', confirmedRows.find(row => String(row.id) === interactionState.selectedId));
         return true;
       } catch (error) {
         Object.assign(state, previous);
+        auto?.finish(error.status ? 'http_error' : 'network_error', null, error.status);
         if (error.status === 409) await onConflict?.();
         return false;
       } finally {
@@ -79,4 +95,25 @@ export function useMushroomBackpackInteraction({ state, interactionState, getArt
     onCommitted,
     onSell
   });
+  const place = interaction.autoPlace;
+  interaction.autoPlace = async (source = 'menu') => {
+    let auto;
+    try { auto = beginAutoPlacement(state, interaction, source); } catch { /* Optional reporting. */ }
+    const blocked = interaction.isBusy();
+    try {
+      pendingAuto = auto;
+      const result = place();
+      pendingAuto = null;
+      const ok = await result;
+      const reason = interactionState.messageCode;
+      auto?.finish(ok ? 'unchanged' : !blocked && ['no_space', 'locked'].includes(reason) ? reason : 'blocked');
+      return ok;
+    } catch (error) {
+      auto?.finish('client_error');
+      throw error;
+    } finally {
+      if (pendingAuto === auto) pendingAuto = null;
+    }
+  };
+  return interaction;
 }

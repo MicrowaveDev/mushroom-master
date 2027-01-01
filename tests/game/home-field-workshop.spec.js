@@ -341,7 +341,7 @@ test('[Req 2-G, 4-E] H9 tutorial buy, placement, skip and mask gaps', async ({pa
   await expect(popup).toContainText(/нажми на товар, чтобы купить|tap an item to buy it/i);
   await page.locator('[data-tutorial-anchor=shop-affordable-artifact]').tap();
   await expect(popup).toContainText(/размести предмет|place your item/i);
-  await reachable(page,'.guide-skip');
+  await reachable(page,'[data-testid=hint-got-it]');
   await shot(page,'tutorial');
   await page.locator('.workshop-bonus button').first().tap();
   await expect(page.locator('.workshop-bonus [role=tooltip]')).toBeVisible();

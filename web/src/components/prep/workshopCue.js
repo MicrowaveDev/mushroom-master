@@ -11,6 +11,19 @@ export function positionWorkshopCue(group, goal, step, selected) {
   const grid = box('.artifact-inventory-grid');
   const actions = box('.workshop-actions');
   const desktop = matchMedia('(min-width: 861px)').matches;
+  const auto = goal.matches('[data-testid=workshop-auto]');
+  const rect = goal.getBoundingClientRect();
+  const space = auto && desktop ? box('.recipe-trigger').left - rect.right - gap * 2 : 0;
+  // Measure the compact bubble before choosing its side. A narrow desktop
+  // has spare height below the bonuses, a wide one has room in the footer.
+  const stats = box('.artifact-inventory-footer');
+  group.removeAttribute('data-beside');
+  group.toggleAttribute('data-above', auto && desktop);
+  const above = auto && desktop && rect.top - stats.bottom >= group.offsetHeight + gap + 4;
+  const beside = auto && desktop && !above && !shop.querySelector('.prep-opponent-status');
+  group.toggleAttribute('data-above', above);
+  group.toggleAttribute('data-beside', beside);
+  if (beside) group.style.setProperty('--guide-room', Math.max(space, 270) + 'px');
   const width = group.offsetWidth;
   const height = group.offsetHeight;
   const card = goal.matches('.shop-item');
@@ -23,8 +36,7 @@ export function positionWorkshopCue(group, goal, step, selected) {
     const room = innerHeight - bar.bottom - actions.height - height - header.height - 48;
     column.style.setProperty('--guide-list-height', Math.max(100, room) + 'px');
   }
-  const rect = goal.getBoundingClientRect();
-  const preview = selected && box('.artifact-inventory-grid .artifact-grid-cell--preview-valid');
+  const preview = !auto && selected && box('.artifact-inventory-grid .artifact-grid-cell--preview-valid');
   const aim = preview || rect;
   const x = aim.left + aim.width / 2;
   const y = rect.top + rect.height / 2;
@@ -38,11 +50,32 @@ export function positionWorkshopCue(group, goal, step, selected) {
     if (rect.top < Math.max(list.top, header.bottom) - 1) direction = 'up';
     else if (rect.bottom > Math.min(list.bottom, actions.top) + 1) direction = 'down';
   } else if (document.documentElement.scrollHeight > innerHeight && (card || selected)) {
-    if (rect.bottom > actions.top) direction = 'down';
-    else if (rect.top < bar.bottom) direction = 'up';
+    const destination = selected ? grid : rect;
+    if (destination.bottom > actions.top) direction = 'down';
+    else if (destination.top < bar.bottom) direction = 'up';
   }
 
-  if (selected) {
+  // Auto is the cue target. Scrolling still reveals cells for manual placement.
+  if (beside) {
+    side = 'left';
+    left = rect.right + gap;
+    top = rect.bottom - height;
+  } else if (auto) {
+    side = 'down';
+    top = rect.top - gap - height;
+    if (above) {
+      left = Math.max(grid.left, x - width / 2 - 32);
+    } else if (desktop) {
+      left = grid.right + gap;
+      top = Math.min(top, actions.top - height - 4);
+      for (const item of shop.querySelectorAll('.container-item')) {
+        const slot = item.getBoundingClientRect();
+        if (slot.bottom > top && slot.top < top + height) left = Math.max(left, slot.right + gap);
+      }
+    } else {
+      top = Math.max(top, stats.bottom + 4);
+    }
+  } else if (selected) {
     // All cells must stay available, including positions outside the base bag.
     if (desktop) {
       side = 'left';
@@ -96,13 +129,14 @@ export function positionWorkshopCue(group, goal, step, selected) {
 
   // A header or a neighbouring offer may separate the speaker and the
   // target. In that case put the pointer at the target, not on the obstacle.
-  const detached = (side === 'down' && (card || step === 'refresh_shop'))
+  const detached = (auto && !beside) || (side === 'down' && (card || step === 'refresh_shop'))
     || (side === 'right' && rect.left - left - width > gap + 1);
   const horizontal = side === 'left' || side === 'right';
-  const right = horizontal ? side === 'right' : x > left + width / 2;
+  const right = !above && (horizontal ? side === 'right' : x > left + width / 2);
   group.dataset.side = side;
-  group.toggleAttribute('data-hide-tail', hud || !!direction);
+  group.toggleAttribute('data-hide-tail', hud || (!auto && !!direction));
   group.toggleAttribute('data-detached', detached);
+  group.toggleAttribute('data-auto', auto);
   const pointerX = (side === 'down' ? x : rect.left - (card ? 0 : gap)) - left;
   const pointerY = (side === 'down' ? rect.top : y) - top;
   group.style.setProperty('--pointer-x', pointerX + 'px');
