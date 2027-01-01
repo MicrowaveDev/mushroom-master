@@ -6,7 +6,7 @@ import { getHomeFieldConfig } from '../../app/server/services/home-field-config.
 import { createWalk } from '../../web/src/home-field/navigation/walk.js';
 import { rootsContact } from '../../web/src/home-field/rootsContact.js';
 
-test('[Req 15-Y] Roots is opt-in and does not override the Phaser kill switch', () => {
+test('[Req 15-Y] Roots can be disabled and does not override the Phaser kill switch', () => {
   const prior = process.env;
   try {
     process.env = { ...prior, HOME_FIELD_FORCE_FALLBACK: 'true', HOME_FIELD_G2: 'false' };

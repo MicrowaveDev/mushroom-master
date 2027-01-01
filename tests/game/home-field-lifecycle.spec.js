@@ -1,6 +1,7 @@
+import { overrideField } from './qa-conditions.js';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './previous-meadow.js';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot, assertImagesLoaded, assertNoHorizontalOverflow } from './screenshot-capture.js';
@@ -35,6 +36,12 @@ test('[Req 15-L] anonymous Home, static field and public preview request no fiel
   await page.goto(field, { waitUntil: 'networkidle' });
   await expect(page.getByTestId('home-field')).toHaveCount(0);
   await authenticate(page, request);
+  await page.route('**/api/bootstrap', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    overrideField(page, json.data.homeField, { enabled: false, roots: false });
+    await route.fulfill({ response, json });
+  });
   await page.goto('/home');
   await expect(page.getByTestId('field-static')).toBeVisible();
   await page.goto('/home-field-preview?field=1');

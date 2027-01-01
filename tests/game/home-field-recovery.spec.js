@@ -1,3 +1,4 @@
+import { overrideField } from './qa-conditions.js';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
@@ -17,7 +18,7 @@ async function setup(page, request, overrides = {}, hero = 'thalla') {
   await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
-    Object.assign(json.data.homeField, { enabled: true }, overrides);
+    overrideField(page, json.data.homeField, { enabled: true, ...overrides });
     await route.fulfill({ response, json });
   });
   await page.addInitScript(key => {
@@ -73,7 +74,7 @@ async function resume(page, request, { sessionKey, urls, runId }, expectedStarts
   expect(starts(urls)).toHaveLength(expectedStarts);
 }
 
-async function staticField(page, reason) {
+async function staticField(page, reason, roots = process.env.HOME_FIELD_G2 !== 'false') {
   // Wait for the authoritative bootstrap before checking the fallback reason.
   if (reason) await page.waitForFunction(() => window.logs.length, null, { timeout: 6800 });
   else await page.waitForLoadState('networkidle');
@@ -85,7 +86,10 @@ async function staticField(page, reason) {
   await expect(page.getByTestId('home-screen')).toHaveCount(0);
   await expect(page.getByTestId('home-field-reopen')).toHaveCount(0);
   await expect(page).toHaveURL(/\/home$/);
-  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(stage(page)).toHaveCount(0);
+  await expect(page.locator('canvas:not(.roots-still)')).toHaveCount(0);
+  await expect(page.locator('canvas.roots-still[aria-hidden=true]')).toHaveCount(roots ? 1 : 0);
+  if (roots) await expect(page.getByTestId('wake-mushroom')).toBeVisible();
   const logs = await page.evaluate(() => window.logs.map(([event, data, time]) => [event, data, time - (window.start ?? time)]));
   console.log('static field', logs);
   expect(logs.map(row => row.slice(0, 2))).toEqual(reason ? [['home_field_fallback', { reason }]] : []);
@@ -228,7 +232,7 @@ test('[Req 15-L] retry a lost scene module without reloading Home or replacing t
   const active = await setupActive(page, request, config);
   await page.route(engine, route => route.abort());
   await page.goto('/home');
-  await staticField(page, 'atlas');
+  await staticField(page, 'atlas', false);
   const retry = page.getByTestId('field-retry');
   await page.unroute(engine);
   const imports = () => active.urls.filter(url => engine.test(url));
@@ -309,7 +313,7 @@ for (const late of ['import', 'image']) {
 }
 
 test('[Req 15-L] missing decoration once on Canvas', async ({ page, request }) => {
-  await setup(page, request);
+  await setup(page, request, { roots: false });
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -329,7 +333,7 @@ test('[Req 15-L] missing decoration once on Canvas', async ({ page, request }) =
 
 for (const [size, viewport] of Object.entries(sizes)) {
   test('[Req 15-B] [Req 15-L] versioned field and working static fallback ' + size, async ({ page, request }) => {
-    const session = await setup(page, request);
+    const session = await setup(page, request, { roots: false });
     const { urls } = session;
     await page.setViewportSize(viewport);
     await page.goto('/home');
@@ -359,7 +363,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
     await captureScreenshot(page, shots, size + '-field.png', { description: 'Eligible pilot Home' });
     await page.route(/journey_gate_under_construction.png\?/, route => route.abort());
     await page.reload();
-    await staticField(page, 'atlas');
+    await staticField(page, 'atlas', false);
     await assertImagesLoaded(page);
     const start = page.getByTestId('field-action');
     await start.scrollIntoViewIfNeeded();
@@ -367,7 +371,7 @@ for (const [size, viewport] of Object.entries(sizes)) {
     await captureScreenshot(page, shots, size + '-static.png', { description: 'Static field after missing gate' });
     const runId = await startRun(page, start);
     await page.goto('/home');
-    await staticField(page, 'atlas');
+    await staticField(page, 'atlas', false);
     await resume(page, request, { ...session, runId }, 1);
   });
 }

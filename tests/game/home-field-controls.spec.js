@@ -1,3 +1,4 @@
+import { overrideField } from './qa-conditions.js';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
@@ -15,6 +16,7 @@ async function open(page, request, { size = 'mobile', active, empty } = {}) {
   await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
+    overrideField(page, json.data.homeField, { roots: false });
     const b = json.data;
     if (empty) b.activeCharacterId = b.activeMushroomId = null;
     // A cached response from before the cap was removed must not lock field actions.

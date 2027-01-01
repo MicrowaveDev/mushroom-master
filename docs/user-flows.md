@@ -1230,7 +1230,14 @@ Tutorial steps are scoped to their screen. Leaving preparation hides guidance
 without marking it seen. Browser Back and Forward restore the unfinished step.
 On Home the Arena action stays reachable. Only a working scene teaches walking.
 
-## Roots candidate · HOME_FIELD_G2=true
+## Roots by default · HOME_FIELD_G2=true
+
+With no Home environment variables the first pick opens the tutorial Workshop.
+Buy, place, fight, view rewards and pause round two. Check the prompt, contact,
+saved round and same run after road confirmation in RU and EN at 375×667 and
+1280×800 (`qa-journey.spec.js`). The legacy camera and grass fixtures exercise
+the previous meadow with roots absent. Explicit false on both switches restores
+the previous static Home. Forced fallback alone preserves the Roots action.
 
 [Req 15-Y] See [the return cases](meadow-release-plan.md#returns) and roots-home.spec.js.
 Choose a fighter, enter Workshop and leave before buying. The occupied run stays available.

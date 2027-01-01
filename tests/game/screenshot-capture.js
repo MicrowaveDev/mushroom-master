@@ -27,7 +27,7 @@ async function save(page, dir, name, png, diagnostics, options = {}) {
     state: name, project: info.project.name || 'default',
     browser: page.context().browser()?.browserType().name() || 'chromium',
     ...diagnostics.viewport, ...context,
-    ...fieldFlags(process.env),
+    ...fieldFlags(process.env, page),
     fixture: options.fixture || 'default',
     mode: diagnostics.selector || (options.fullPage === false ? 'viewport' : 'page')
   };

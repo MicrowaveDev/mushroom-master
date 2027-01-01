@@ -176,7 +176,9 @@ test('[Req 15-J/M] switch to a static meadow and restore Thalla’s own run', as
   await page.getByTestId('squad-confirm').click();
   await expect(page.getByTestId('field-static')).toBeVisible();
   await expect(page.getByTestId('field-squad')).toContainText('Ломиэ');
-  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('canvas:not(.roots-still)')).toHaveCount(0);
+  await expect(page.getByTestId('home-field-stage')).toHaveCount(0);
+  await expect(page.locator('canvas.roots-still')).toHaveCount(process.env.HOME_FIELD_G2 === 'false' ? 0 : 1);
   expect((await call('/api/bootstrap')).activeMushroomId).toBe('lomie');
   await page.getByTestId('field-squad').click();
   await page.getByTestId('squad-thalla').click();

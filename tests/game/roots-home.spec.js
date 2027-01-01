@@ -1,3 +1,4 @@
+import { overrideField } from './qa-conditions.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { assertImagesLoaded, assertNoHorizontalOverflow, captureScreenshot } from './screenshot-capture.js';
@@ -14,7 +15,7 @@ async function start(page, request, { still = false, lang = 'ru', tutorialEnable
   await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
-    Object.assign(json.data.homeField, { roots: true, enabled: true, forceFallback: still });
+    overrideField(page, json.data.homeField, { roots: true, enabled: true, forceFallback: still });
     await route.fulfill({ response, json });
   });
   const id = name => page.getByTestId(name);

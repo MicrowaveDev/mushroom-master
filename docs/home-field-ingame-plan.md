@@ -544,7 +544,7 @@ Response gains a single new top-level field:
 
 Source values:
 
-- `enabled` = `process.env.HOME_FIELD_ENABLED === 'true'`
+- `enabled` = `(process.env.HOME_FIELD_ENABLED || 'true') === 'true'`
 - `renderer` = `process.env.HOME_FIELD_RENDERER || 'phaser'` (only `phaser` is valid in v1)
 - `forceFallback` = `process.env.HOME_FIELD_FORCE_FALLBACK === 'true'` (kill switch)
 - `mapVersion` = `home-field-map.json` `version` field (currently `1`, prefixed `"home_field_v"`)

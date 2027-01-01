@@ -1,3 +1,4 @@
+import { overrideField } from './qa-conditions.js';
 import { captureScreenshot } from './screenshot-capture.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
@@ -23,7 +24,7 @@ async function openHome(page, request, { empty, active, still } = {}) {
   await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
-    json.data.homeField.enabled = !still;
+    overrideField(page, json.data.homeField, { enabled: !still });
     await route.fulfill({ response, json });
   });
   await page.goto('/home');

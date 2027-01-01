@@ -1,6 +1,7 @@
+import { overrideField } from './qa-conditions.js';
 import { evidencePath } from './evidence-path.js';
 import fs from 'node:fs/promises';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './previous-meadow.js';
 import map from '../../app/shared/home-field/home-field-map.json' with { type: 'json' };
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
@@ -32,6 +33,7 @@ async function open(page, request, preference) {
   if (preference === 'app') await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
+    overrideField(page, json.data.homeField, { roots: false });
     json.data.settings.reducedMotion = true;
     await route.fulfill({ response, json });
   });

@@ -1,13 +1,27 @@
-// The server and capture worker must see the same flags even when the
-// developer's .env contains other values. Pass only known test variants.
-export function fieldFlags(env) {
+// Capture the effective bootstrap when a test explicitly exercises a
+// different presentation. Never copy profile or session data to metadata.
+const presentations = new WeakMap();
+
+export function overrideField(page, config, patch) {
+  Object.assign(config, patch);
+  if (!config.roots) delete config.roots;
+  presentations.set(page, {
+    roots: config.roots === true,
+    enabled: config.enabled === true,
+    fallback: config.forceFallback === true,
+    renderer: config.renderer
+  });
+}
+
+export function fieldFlags(env, page) {
+  const field = presentations.get(page);
   return {
-    renderer: (env.HOME_FIELD_RENDERER || 'phaser') === 'phaser' ? 'phaser' : 'unsupported',
+    renderer: (field?.renderer ?? (env.HOME_FIELD_RENDERER || 'phaser')) === 'phaser' ? 'phaser' : 'unsupported',
     flags: {
-      roots: env.HOME_FIELD_G2 === 'true',
+      roots: field?.roots ?? (env.HOME_FIELD_G2 || 'true') === 'true',
       pilot: env.HOME_BASE_PILOT === '1',
-      enabled: env.HOME_FIELD_ENABLED === 'true',
-      fallback: env.HOME_FIELD_FORCE_FALLBACK === 'true'
+      enabled: field?.enabled ?? (env.HOME_FIELD_ENABLED || 'true') === 'true',
+      fallback: field?.fallback ?? env.HOME_FIELD_FORCE_FALLBACK === 'true'
     }
   };
 }

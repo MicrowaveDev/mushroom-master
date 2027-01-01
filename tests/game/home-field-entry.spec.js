@@ -1,3 +1,4 @@
+import { overrideField } from './qa-conditions.js';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { repoRoot } from '../../app/shared/repo-root.js';
@@ -187,7 +188,7 @@ test('[Req 15-A, 15-L] missing roster retry, unsupported first pick and forced r
   await expect(page.locator('canvas')).toHaveCount(0);
   await page.route('**/api/bootstrap',async r=>{
     const data=await (await r.fetch()).json();
-    data.data.homeField.forceFallback=true;
+    overrideField(page, data.data.homeField, { forceFallback: true });
     data.data.activeCharacterId=data.data.activeMushroomId=null;
     await r.fulfill({json:data});
   });

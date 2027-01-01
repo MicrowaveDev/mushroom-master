@@ -1,3 +1,4 @@
+import { overrideField } from './qa-conditions.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot, assertNoHorizontalOverflow } from './screenshot-capture.js';
@@ -21,7 +22,7 @@ async function login(page, session, pilot) {
   await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
-    if (json.data?.homeField) json.data.homeField.enabled = pilot;
+    if (json.data?.homeField) overrideField(page, json.data.homeField, { enabled: pilot });
     await route.fulfill({ response, json });
   });
 }

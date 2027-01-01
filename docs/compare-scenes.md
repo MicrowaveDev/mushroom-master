@@ -16,9 +16,11 @@ npm run -s evidence:compare -- latest --review
 QA_SCENES=ru-375-hero.png,en-1280-arena.png PLAYWRIGHT_SPEC=qa-journey.spec.js npm run game:test:e2e
 ```
 
-The [journey matrix](../tests/game/qa-matrix.js) covers Thalla selection,
-Workshop, arena replay, meadow and resume at 375×667 and 1280×800 in RU and EN.
-It enables the interactive field in bootstrap. Shop offers, opponents and
+The [journey matrix](../tests/game/qa-matrix.js) covers first pick, the guided
+purchase, arena replay, Roots before and after contact, and resume at 375×667
+and 1280×800 in RU and EN. Use release defaults with no pilot. It reads the
+server bootstrap unchanged. Filter for fixture `thalla-tutorial` to distinguish
+these 20 captures from the retired `thalla-no-tutorial` route. Shop offers, opponents and
 animation timing can vary. A pixel change needs inspection.
 
 Ordinary suites update the scenes they capture. QA_SCENES accepts a comma-separated

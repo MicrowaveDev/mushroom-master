@@ -6,7 +6,7 @@ This is the Telegram launch checklist for Mushroom Battles. The game should also
 
 - The production auth button uses a one-time Telegram bot-code handoff for web users.
 - The backend still supports signed Telegram Mini App `initData`, but a Mini App is not required for normal web login.
-- Visitors outside Telegram can create a browser-backed web session through `/api/auth/web`; the frontend stores a local browser id so progress survives normal page reloads and session renewal on the same device/browser.
+- The server accepts browser-backed sessions through `/api/auth/web`. The browser-session and development buttons are only shown when local development auth is enabled. The production screen offers Telegram and optionally Google.
 - Public auth endpoints are IP rate-limited in production to reduce account-creation and auth-code abuse.
 - Auth links are generated as `https://t.me/<bot>?start=auth-<code>`, so they only require the bot username and webhook.
 - Friend invites now use Telegram's native share link inside Telegram clients before falling back to browser share/clipboard.
@@ -16,6 +16,23 @@ This is the Telegram launch checklist for Mushroom Battles. The game should also
 - The frontend captures `tgGameChatId`, `tgGameMessageId`, and `tgInlineMessageId` from Telegram Game launch URLs and reports the season score when a run completes.
 - The HTML shell includes basic SEO, Open Graph, Twitter, and structured metadata for web search and Telegram link previews.
 - Static SEO files ship from `web/public`: `robots.txt`, `sitemap.xml`, and `manifest.webmanifest`.
+
+## Meadow release configuration
+
+The server and production Compose default to `HOME_FIELD_ENABLED=true`,
+`HOME_FIELD_G2=true`, `HOME_FIELD_RENDERER=phaser` and
+`HOME_FIELD_FORCE_FALLBACK=false`. Keep HOME_BASE_PILOT unset or 0.
+Check effective environment values before rollout. Existing explicit false
+values still win. Confirm enabled, roots, renderer and forceFallback in an
+authenticated bootstrap and exercise the real first visit with a saved run.
+
+For a graphics incident set HOME_FIELD_FORCE_FALLBACK=true. Roots remains
+available on static Home. For the previous presentation explicitly set
+HOME_FIELD_G2=false. Also set HOME_FIELD_ENABLED=false for previous static Home.
+Apply the environment change to the app process, refresh bootstrap and verify
+the same player, run, shop and wallet. Restoring defaults requires clearing
+explicit overrides and starting the app process with the updated configuration.
+See [R6](meadow-release-plan.md) for local evidence and outstanding device checks.
 
 ## BotFather Setup
 

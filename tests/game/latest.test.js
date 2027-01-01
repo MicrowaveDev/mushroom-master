@@ -151,8 +151,9 @@ test('retirement is limited to the complete journey matrix, including conditions
   const { retiredScenes, catalog } = await import('./qa-matrix.js');
   const conditions = {...catalog[0],scenario:'solo-journey'};
   const rows = [conditions,{...conditions,width:123},{...conditions,fixture:'old'},
-    {...conditions,scenario:'another'},{...conditions,renderer:'unsupported'}];
-  assert.deepEqual(retiredScenes(rows.map((conditions,key) => ({conditions,key}))),[1,2,4]);
+    {...conditions,scenario:'another'},{...conditions,renderer:'unsupported'},
+    {...conditions,flags:{...conditions.flags,roots:false}}];
+  assert.deepEqual(retiredScenes(rows.map((conditions,key) => ({conditions,key}))),[1,2,4,5]);
 });
 
 test('same PNG name in two scenarios and different server modes can be selected independently', async () => {
@@ -161,11 +162,25 @@ test('same PNG name in two scenarios and different server modes can be selected 
   const key = sceneKey(conditions);
   assert.ok(selected('step.png', key, key));
   for (const patch of [{scenario:'road'}, ...[
-    {HOME_FIELD_G2:'true'}, {HOME_BASE_PILOT:'1'}, {HOME_FIELD_RENDERER:'static'},
-    {HOME_FIELD_ENABLED:'true'}, {HOME_FIELD_FORCE_FALLBACK:'true'}
+    {HOME_FIELD_G2:'false'}, {HOME_BASE_PILOT:'1'}, {HOME_FIELD_RENDERER:'static'},
+    {HOME_FIELD_ENABLED:'false'}, {HOME_FIELD_FORCE_FALLBACK:'true'}
   ].map(fieldFlags)]) {
     const other = sceneKey({...conditions,...patch});
     assert.notEqual(key,other);
     assert.equal(selected('step.png',other,key),false);
   }
+});
+
+test('capture flags follow previous, forced and restored Home on the same page', async () => {
+  const { fieldFlags, overrideField } = await import('./qa-conditions.js');
+  const page = {};
+  const config = { enabled: true, roots: true, renderer: 'phaser' };
+  overrideField(page, config, { roots: false, enabled: false });
+  assert.deepEqual(fieldFlags({}, page).flags, { enabled: false, roots: false, pilot: false, fallback: false });
+  assert.equal(config.roots, undefined);
+  assert.equal(fieldFlags({}, {}).flags.roots, true);
+  overrideField(page, config, { enabled: true, roots: true, forceFallback: true });
+  assert.deepEqual(fieldFlags({}, page).flags, { enabled: true, roots: true, pilot: false, fallback: true });
+  overrideField(page, config, { forceFallback: false });
+  assert.deepEqual(fieldFlags({}, page), fieldFlags({}));
 });

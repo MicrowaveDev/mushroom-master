@@ -1,3 +1,4 @@
+import { overrideField } from './qa-conditions.js';
 import { test, expect } from '@playwright/test';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 
@@ -23,7 +24,9 @@ for (const lang of ['ru', 'en']) {
         if (offline && reads === 2) return route.abort('failed');
         const response = await route.fetch();
         const json = await response.json();
-        json.data.homeField.enabled = true;
+        // The lost-response case also exercises the original grass cue.
+        overrideField(page, json.data.homeField, fault === 'lost'
+          ? { enabled: true, roots: false } : { enabled: true });
         await route.fulfill({ response, json });
       });
       await page.goto('/home');

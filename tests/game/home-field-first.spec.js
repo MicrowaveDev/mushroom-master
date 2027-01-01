@@ -1,5 +1,6 @@
+import { overrideField } from './qa-conditions.js';
 import path from 'node:path';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './previous-meadow.js';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
@@ -82,6 +83,7 @@ for (const setting of ['system', 'player']) {
     else await page.route('**/api/bootstrap', async route => {
       const response = await route.fetch();
       const json = await response.json();
+      overrideField(page, json.data.homeField, { roots: false });
       json.data.settings.reducedMotion = true;
       await route.fulfill({ response, json });
     });

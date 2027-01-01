@@ -1,5 +1,6 @@
+import { overrideField } from './qa-conditions.js';
 import path from 'node:path';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './previous-meadow.js';
 import { repoRoot } from '../../app/shared/repo-root.js';
 import { api, createSession, resetDevDb, waitForPrepReady } from './e2e-helpers.js';
 import { captureScreenshot } from './screenshot-capture.js';
@@ -131,6 +132,7 @@ test('[Req 15-B] narrow balances stay legible through rotation', async ({ page, 
   await page.route('**/api/bootstrap', async route => {
     const response = await route.fetch();
     const json = await response.json();
+    overrideField(page, json.data.homeField, { roots: false });
     json.data.wallet.balances.soft_coin = 987654321;
     json.data.progression.thalla.progressionCurrency = 123456789;
     await route.fulfill({ response, json });

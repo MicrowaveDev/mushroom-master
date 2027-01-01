@@ -1,3 +1,4 @@
+import { overrideField } from './qa-conditions.js';
 import { replayLongBattleSpeedBoost } from '@microwavedev/backpack-game-core/client-view-model';
 import { createHash } from 'node:crypto';
 import { mushrooms, PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
@@ -328,7 +329,7 @@ test('[Req 13-B, 15-L] H10 static field keeps Workshop and Arena on resume and R
   await page.route('**/api/bootstrap',async route=>{
     const response = await route.fetch();
     const json = await response.json();
-    json.data.homeField.forceFallback = true;
+    overrideField(page, json.data.homeField, { forceFallback: true });
     await route.fulfill({response,json});
   });
   await page.goto('/home');

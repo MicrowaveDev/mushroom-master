@@ -49,3 +49,29 @@ test('[Req 15-L] bootstrap honors HOME_FIELD_FORCE_FALLBACK kill switch', async 
     resetHomeFieldConfigCache();
   }
 });
+
+test('[Req 15-A/L/Y] release defaults and explicit rollback match capture conditions', async () => {
+  const { fieldFlags } = await import('./qa-conditions.js');
+  const { getHomeFieldConfig } = await import('../../app/server/services/home-field-config.js');
+  const prior = process.env;
+  try {
+    for (const [env, enabled, roots, fallback] of [
+      [{}, true, true, false],
+      [{ HOME_FIELD_ENABLED: '', HOME_FIELD_G2: '' }, true, true, false],
+      [{ HOME_FIELD_ENABLED: 'false' }, false, true, false],
+      [{ HOME_FIELD_G2: 'false' }, true, false, false],
+      [{ HOME_FIELD_ENABLED: 'false', HOME_FIELD_G2: 'false' }, false, false, false],
+      [{ HOME_FIELD_FORCE_FALLBACK: 'true' }, true, true, true]
+    ]) {
+      process.env = env;
+      const config = getHomeFieldConfig();
+      assert.equal(config.enabled, enabled);
+      assert.equal(config.roots, roots || undefined);
+      assert.equal(config.forceFallback, fallback);
+      assert.equal(config.renderer, 'phaser');
+      assert.deepEqual(fieldFlags(env), { renderer: 'phaser', flags: { enabled, roots, fallback, pilot: false } });
+    }
+  } finally {
+    process.env = prior;
+  }
+});
