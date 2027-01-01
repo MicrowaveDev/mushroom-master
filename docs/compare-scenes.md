@@ -1,5 +1,7 @@
 # Compare two local Mushroom Battles captures
 
+[План P0–P1 для последнего успешного снимка и эталона](qa-latest-plan.md) описывает предстоящие изменения. Ниже приведены действующие команды.
+
 Use the Mushroom root, Node 22, POSIX Python 3.9+, installed game dependencies
 and the configured Puppeteer Chrome. Initialize the trusted hub sibling
 `../app-master` at 148fc0a or later. Run `npm ci` in its `examples/compare`
