@@ -15,8 +15,9 @@ export default class EvidenceReporter {
     this.run = config.metadata.run;
     process.env.MUSHROOM_SEQUENCE = evidence('reserve');
     reapRuntime();
-    this.stop = watchBoundaries(() => { this.changed = true; });
-    this.before = inventory();
+    this.boundaries = { run: this.run, strict: !!process.env.CI };
+    this.stop = watchBoundaries(() => { this.changed = true; }, repoRoot, this.boundaries);
+    this.before = inventory(repoRoot, this.boundaries);
   }
 
   onTestEnd(test, result) {
@@ -28,7 +29,7 @@ export default class EvidenceReporter {
 
   check(label) {
     this.changed = false;
-    const next = inventory();
+    const next = inventory(repoRoot, this.boundaries);
     if (this.before) this.leaks.push(...changes(this.before, next, label));
     this.before = next;
   }

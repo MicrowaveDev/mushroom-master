@@ -28,7 +28,9 @@ export function* runtimeEntries(dir, prefix = '') {
   for (const child of fs.readdirSync(path.join(dir,prefix))) {
     const name = path.join(prefix, child);
     const file = path.join(dir,name);
-    const stat = fs.lstatSync(file);
+    // SQLite can unlink a rollback journal between readdir and lstat.
+    const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+    if (!stat) continue;
     yield { name, file, stat };
     if (stat.isDirectory() && /^uploads(\/[\w-]+)?$/.test(name)) yield* runtimeEntries(dir, name);
   }
