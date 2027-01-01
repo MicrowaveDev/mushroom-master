@@ -654,6 +654,8 @@ Expected behavior:
 - refreshes the corresponding archived markdown file
 - stores the tags under `## Hashtags`
 
+For OCR records, use `npm run set-ocr-hashtags -- --ids 5,6,7 --hashtags "#general_lore"`.
+
 When tagging:
 
 - prefer concise stable character keys such as `thalla`, `lomie`, `kirt`
@@ -685,7 +687,7 @@ When inspecting the generated lore and page images, prioritize:
 
 When proposing or applying fixes:
 
-1. Prefer deterministic hashtag routing and markdown normalization before prompt changes.
+1. Check hashtag routing, source Markdown normalization and OCR cleanup before changing lore prompts.
 2. Prefer deterministic post-generation preservation rules before prompt changes when the generated markdown drops required names or compresses away short source-grounded entities.
 3. Prefer deterministic renderer/layout fixes before prompt changes for visual issues.
 4. Prefer source markdown and OCR text over manifest/image-description fields when resolving character content.
