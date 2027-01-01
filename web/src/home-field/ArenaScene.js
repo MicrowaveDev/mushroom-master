@@ -37,7 +37,7 @@ export default {
     action(side) {
       if (!this.hit) return 'idle';
       if (this.hit.actorSide === side) return 'attack';
-      if (this.dodged) return 'idle';
+      if (this.hit.reaction?.kind === 'dodge') return 'idle';
       if (!this.hit.damage) return 'block';
       return this.hit.blockedDamage ? 'guard' : 'recoil';
     },
@@ -139,6 +139,10 @@ export default {
               <path d="M26 13 Q-5 53 24 93 Q3 54 26 13Z" fill="#f3ffff"/>
             </g>
             <g data-fx="contact">
+              <g v-if="hit?.reaction?.kind === 'attack'" fill="#fff5aa" stroke="#ffb02e" stroke-width="1">
+                <path d="M5 10 10 49 5 97 0 49Z M-35 56 5 51 46 56 5 61Z"/>
+                <circle cx="5" cy="56" r="24" fill="none" stroke="#ffe88a" stroke-width="2"/>
+              </g>
               <path d="M4 50 -11 29 7 45 15 34 12 49 29 45 14 56 26 73 9 64 1 83 0 65 -21 71 -5 57 -19 48Z" fill="#ffb448" stroke="#fff094" stroke-width="1.5"/>
               <path d="M5 51 -3 39 8 51 18 49 11 56 16 65 6 60 2 70 2 60 -10 64 1 55 -7 52Z" fill="#fffdf3"/>
             </g>

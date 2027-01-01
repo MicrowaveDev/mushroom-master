@@ -378,7 +378,8 @@ export function useGameRun(state, goTo, getArtifact, refreshBootstrap, loadRepla
     }
     const opened = pending.expiresAt != null;
     battle.liveReaction = {
-      sequence, kind, send, eventIndex, windowId, battleSpeed: pending.battleSpeed,
+      sequence, kind, send, eventIndex, windowId, firstPrompt: !(previousIndex ?? pending.startIndex),
+      battleSpeed: pending.battleSpeed,
       keepalive: () => {
         if (windowId && active() && state.currentBattle.liveReaction.phase === 'prefix') {
           postReaction(gameRunId, id, 'keepalive', undefined, windowId).catch(() => {});

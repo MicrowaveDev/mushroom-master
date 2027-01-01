@@ -141,6 +141,8 @@ if (!enabled) {
             node.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2))];
         }));
         await checkPad(pad, lang);
+        const hint = lang === 'ru' ? 'Повтори стрелки' : 'Repeat the arrows';
+        await expect(pad).toContainText(hint);
         await shot(page, 'input-' + device);
         expect(await positions()).toEqual(before);
         const hero = await actors.first().boundingBox();
@@ -185,6 +187,7 @@ if (!enabled) {
         await play.click();
         await expect(pad).toBeVisible({timeout:20000});
         await checkPad(pad, lang);
+        await expect(pad).not.toContainText(hint);
         await shot(page, 'second-input-' + device);
         const second = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === 'answer');
         const more = await pad.getByTestId('reaction-step').evaluateAll(nodes => nodes.map(n => n.dataset.direction));
@@ -409,7 +412,7 @@ async function fixture(page, kind, scenario) {
   const hit = events[eventIndex];
   expect(hit.reaction.kind).toBe(kind);
   const pending = {
-    ...(zero ? {windowId:'minimum'} : {}),
+    ...(['minimum','wrong','timeout','late','skip'].includes(scenario) ? {windowId:scenario} : {}),
     id: 'reaction-motion', eventIndex, kind, sequence: [], serverNow: 0, expiresAt: null,
     battle: { id: 'reaction-motion', snapshots, events: ordinary.slice(0, eventIndex) }
   };
@@ -426,12 +429,13 @@ async function fixture(page, kind, scenario) {
     }
     actions.push(body.action);
     if (body.action === 'open') return send({ pendingReaction: { ...pending, sequence, expiresAt: 5400 } });
-    if (body.action === 'answer') {
+    if (body.action === 'answer' && scenario === 'wrong') expect(body.input).toEqual([]);
+    else if (body.action === 'answer') {
       expect(body.input).toEqual(sequence);
       if (scenario === 'retry' && actions.length === 2) return route.abort('failed');
       await gate.promise;
     }
-    const resolved = body.action === 'answer' && scenario !== 'late' ? events : ordinary;
+    const resolved = body.action === 'answer' && !['late','wrong'].includes(scenario) ? events : ordinary;
     const finalSnapshots = scenario === 'portrait'
       ? { ...snapshots, left: { ...snapshots.left, activePortrait: 'unregistered' } } : snapshots;
     return send({ ...round, battle: { ...round.battle, snapshots: finalSnapshots, events: resolved } });
@@ -504,6 +508,9 @@ if (enabled && productionTempo) {
         await setup(page,request,lang);
         const {hit,eventIndex,actions,release} = await fixture(page,kind);
         const {stage,pad,interval} = await windup(page,speed,kind,eventIndex);
+        // Chromium drops finished non-filling animations from getAnimations().
+        // Freeze at creation so sampling also sees the brief strike on busy workers.
+        await page.addStyleTag({ content: '.arena-stage[data-release] .arena-scene * { animation-play-state: paused !important; }' });
         const actor = kind === 'attack' ? 0 : 1;
         const mid = (await sample(stage,100))[actor];
         const wind = (await sample(stage,200))[actor];
@@ -513,6 +520,13 @@ if (enabled && productionTempo) {
         await page.clock.runFor(200);
         await expect(pad).toBeVisible();
         await checkPad(pad,lang);
+        const prompt = pad.getByRole('status');
+        await expect(prompt).toContainText(lang === 'ru' ? 'Повтори стрелки' : 'Repeat the arrows');
+        const title = await prompt.boundingBox();
+        const steps = await pad.locator('.reaction-steps').boundingBox();
+        expect(title.y + title.height).toBeLessThanOrEqual(steps.y);
+        expect(title.y).toBeGreaterThanOrEqual((await pad.boundingBox()).y - 1);
+        await shot(page,name + '-input');
         // Observe the two rings synchronously so even a busy screenshot
         // worker cannot miss their 110 ms lifetime or the final pad teardown.
         await stage.evaluate(el => {
@@ -571,17 +585,35 @@ if (enabled && productionTempo) {
         expect(Math.abs(approaching[actor].x)).toBeGreaterThan(10);
         expect(Math.abs(contact[actor].x)).toBeGreaterThan(Math.abs(approaching[actor].x));
         await expect(stage.locator('.arena-loss')).toBeVisible();
+        const notice = await page.getByTestId('reaction-result').boundingBox();
+        const counters = await stage.locator('.arena-bonuses button').evaluateAll(nodes =>
+          nodes.map(n => n.getBoundingClientRect().top));
+        expect(notice.y + notice.height).toBeLessThanOrEqual(Math.min(...counters));
         await shot(page,name + '-contact');
         const held = await sample(stage,impact + 50);
         expect(held[actor].x).toBeCloseTo(contact[actor].x,1);
         const bounce = await sample(stage,impact + 115);
         if (kind === 'dodge') {
+          const defender = stage.locator('.arena-lane[data-side=left]');
+          await expect(defender).toHaveAttribute('data-action','idle');
+          await expect(defender.locator('.arena-sprite')).toHaveCSS('background-position-x','0%');
+          await expect(defender.locator('.arena-loss span')).toHaveText('−' + hit.damage);
+          await expect(defender.locator('[data-fx=contact]')).toHaveCSS('opacity','0');
           expect(bounce[0].animations).not.toContain('arena-react');
           expect(bounce[0].x).toBeLessThan(-10);
           expect(bounce[0].y).toBeLessThan(-8);
           expect(bounce[0].filter).toContain('drop-shadow');
           await shot(page,name + '-hop');
-        } else expect(contact[0].filter).toContain('drop-shadow');
+        } else {
+          expect(approaching[0].filter).toContain('drop-shadow');
+          expect(contact[0].filter).toContain('drop-shadow');
+          const flash = stage.locator('[data-side=right] [data-fx=contact]');
+          await sample(stage,impact - 1);
+          await expect(flash).toHaveCSS('opacity','0');
+          await sample(stage,impact);
+          await expect(flash).toHaveCSS('opacity','1');
+          await expect(flash.locator('circle')).toBeVisible();
+        }
         const end = await sample(stage,interval - 1);
         for (const pose of end) {
           expect(Math.abs(pose.x)).toBeLessThan(1);
@@ -604,6 +636,24 @@ if (enabled && productionTempo) {
 }
 
 if (enabled && productionTempo) {
+  test('[Req 6-M] motion-rapid accepts three consecutive presses once in one frame', async ({page,request}) => {
+    await page.setViewportSize(MOBILE_VIEWPORT);
+    await setup(page,request,'ru');
+    const {eventIndex,actions,release} = await fixture(page,'dodge');
+    const {pad} = await windup(page,2,'dodge',eventIndex);
+    await page.clock.runFor(200);
+    await expect(pad).toBeVisible();
+    await pad.evaluate(() => {
+      for (const code of ['KeyA','KeyW','KeyA','KeyD']) {
+        for (const type of ['keydown','keyup']) window.dispatchEvent(new KeyboardEvent(type,{code}));
+      }
+    });
+    await expect(page.getByTestId('reaction-sent')).toBeVisible();
+    release();
+    await expect(page.getByTestId('reaction-result')).toHaveText(expectedResult('dodge','ru'));
+    expect(actions).toEqual(['open','answer']);
+  });
+
   test('[Req 6-M] motion-retry resends only the submitted combination after a lost answer', async ({page,request}) => {
     await page.setViewportSize(MOBILE_VIEWPORT);
     await setup(page,request,'ru');
@@ -624,11 +674,13 @@ if (enabled && productionTempo) {
     expect(actions).toEqual(['open','answer','answer']);
   });
 
-  for (const scenario of ['skip','timeout','late','4x','8x','system','setting','portrait']) {
-    test('[Req 6-M] motion-' + scenario + ' settles once with the correct feedback', async ({page,request}) => {
+  for (const variant of ['skip','wrong','timeout','late','wrong-ru','timeout-ru','late-ru','4x','8x','system','setting','portrait']) {
+    const [scenario,lang = 'en'] = variant.split('-');
+    test('[Req 6-M] motion-' + variant + ' settles once with the correct feedback', async ({page,request}) => {
       page.setDefaultTimeout(5000);
       if (scenario === 'system') await page.emulateMedia({ reducedMotion: 'reduce' });
-      await setup(page,request,'en',scenario === 'setting');
+      await page.setViewportSize(lang === 'ru' ? MOBILE_VIEWPORT : DESKTOP_VIEWPORT);
+      await setup(page,request,lang,scenario === 'setting');
       const {eventIndex,actions,release} = await fixture(page,'attack',scenario);
       const {stage,pad} = await windup(page,2,'attack',eventIndex);
       const spores = () => stage.locator('.arena-actor').first().evaluate(n => getComputedStyle(n,'::after').content);
@@ -639,6 +691,7 @@ if (enabled && productionTempo) {
       const fast = ['4x','8x'].includes(scenario);
       const answer = reduced || ['portrait','late'].includes(scenario);
       if (fast) await stage.locator('.replay-speed-btn').nth(scenario === '4x' ? 1 : 2).click();
+      else if (scenario === 'wrong') await page.keyboard.press('KeyD');
       else if (scenario === 'timeout') {
         await page.clock.runFor(5399);
         await expect(pad).toBeVisible();
@@ -650,9 +703,19 @@ if (enabled && productionTempo) {
         await page.keyboard.press('KeyD');
       } else await page.getByTestId('reaction-skip').click();
       await expect(stage).toHaveAttribute('data-replay-index',String(eventIndex));
-      expect(actions).toEqual(['open',answer ? 'answer' : 'skip']);
+      const action = scenario === 'timeout' ? 'timeout' : (answer || scenario === 'wrong') ? 'answer' : 'skip';
+      expect(actions).toEqual(['open',action]);
       await expect(pad).toHaveCount(0);
       await expect(page.getByTestId('reaction-sent')).toHaveCount(0);
+      const miss = page.getByTestId('reaction-miss');
+      const messages = lang === 'ru'
+        ? {wrong:'Не та стрелка',timeout:'Время вышло',late:'Реакция не засчитана'}
+        : {wrong:'Wrong arrow',timeout:'Time’s up',late:'Reaction not applied'};
+      if (messages[scenario]) {
+        await expect(miss).toHaveText(messages[scenario]);
+        await expect(miss).toBeInViewport({ratio:1});
+      } else await expect(miss).toHaveCount(0);
+      if (messages[scenario] || ['skip','setting'].includes(scenario)) await shot(page,'motion-' + variant);
       if (reduced || scenario === 'portrait') {
         await expect(page.getByTestId('reaction-result')).toHaveText('Power strike! +1 damage');
         if (reduced) {

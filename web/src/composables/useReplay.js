@@ -181,7 +181,7 @@ export function useReplay(state, goTo, getMushroom) {
       state.reactionFrame = live && options.reactionIndex === live.eventIndex &&
         options.startIndex === live.eventIndex && state.replayIndex === live.eventIndex - 1
         ? { request: state.replayRequest, index: live.eventIndex, snapshots: previous.snapshots,
-            sheets: live.sheets, pulses: live.pulses } : null;
+            sheets: live.sheets, pulses: live.pulses, miss: live.miss, answered: live.answering } : null;
       if (battle.liveReaction) battle.liveReaction.current = current;
       // Keep navigation-only timing off the stored battle and its events.
       state.currentBattle = options.roundPlayback

@@ -77,11 +77,19 @@ export default {
       const live = this.full && this.state.currentBattle?.liveReaction;
       return live && live.phase !== 'prefix' ? live : null;
     },
+    missLabel() {
+      if (!this.frame || this.state.replayIndex !== this.frame.index || this.strike?.reaction) return '';
+      if (this.frame.miss === 'wrong') return this.ru ? 'Не та стрелка' : 'Wrong arrow';
+      if (this.frame.miss === 'timeout') return this.ru ? 'Время вышло' : 'Time’s up';
+      if (this.frame.answered) return this.ru ? 'Реакция не засчитана' : 'Reaction not applied';
+      return '';
+    },
     labels() {
       const dodge = this.live.kind === 'dodge';
+      const hint = this.live.firstPrompt ? (this.ru ? 'Повтори стрелки' : 'Repeat the arrows') + '\n' : '';
       return this.ru
-        ? { prompt: dodge ? 'Уклонись' : 'Усиль удар', skip: dodge ? 'Пропустить уворот' : 'Пропустить усиление', up: 'Вверх', right: 'Вправо', down: 'Вниз', left: 'Влево' }
-        : { prompt: dodge ? 'Dodge' : 'Power strike', skip: dodge ? 'Skip dodge' : 'Skip power strike', up: 'Up', right: 'Right', down: 'Down', left: 'Left' };
+        ? { prompt: hint + (dodge ? 'Уклонись' : 'Усиль удар'), skip: dodge ? 'Пропустить уворот' : 'Пропустить усиление', up: 'Вверх', right: 'Вправо', down: 'Вниз', left: 'Влево' }
+        : { prompt: hint + (dodge ? 'Dodge' : 'Power strike'), skip: dodge ? 'Skip dodge' : 'Skip power strike', up: 'Up', right: 'Right', down: 'Down', left: 'Left' };
     },
     t() { return this.replayView.t; },
     paused() { return !this.finished && !this.awaitingStart && !this.state.replayTimer; },
@@ -159,6 +167,7 @@ export default {
   },
   methods: {
     skipReaction(reason) {
+      this.live.miss = reason;
       if (this.live.windowId && reason === 'wrong') return this.live.send('answer', []);
       this.live.send(this.live.windowId && reason === 'timeout' ? 'timeout' : 'skip');
     },
@@ -284,7 +293,7 @@ export default {
           <span v-if="pendingStuns.includes(side)" class="arena-stun" :data-side="side">{{ t.artifactFamily_stun }}</span>
         </div>
       </template>
-      <BattleReactionPad v-if="live?.phase === 'input'" :sequence="live.sequence" :data-kind="live.kind"
+      <BattleReactionPad v-if="live?.phase === 'input'" :sequence="live.sequence" :data-kind="live.kind" :data-first="live.firstPrompt"
         :labels="labels" :duration="reactionDuration" :deadline="live.deadline"
         @step="step" @answer="live.send('answer', $event)" report-reason @skip="skipReaction" />
       <div v-else-if="live" class="reaction-wait" role="status">
@@ -298,6 +307,7 @@ export default {
       <output v-if="!live && full && replayView.activeEvent?.reaction" class="reaction-result" data-testid="reaction-result">
         {{ reactionResult(replayView.activeEvent.reaction) }}
       </output>
+      <output v-else-if="!live && full && missLabel" class="reaction-result" data-testid="reaction-miss">{{ missLabel }}</output>
       <i v-for="pulse in pulses" :key="pulse.id" class="reaction-pulse" aria-hidden="true"
         :style="pulse.style" @animationend="pulses.splice(pulses.indexOf(pulse), 1)" />
       <ArenaPanel v-if="sheets" ref="controls" />

@@ -37,7 +37,7 @@ export function fxFor(event, side, effects) {
   if (event?.type !== 'action') return [];
   const active = new Set();
   if (event.targetSide === side) {
-    if (event.damage > 0) active.add('contact');
+    if (event.damage > 0 && event.reaction?.kind !== 'dodge') active.add('contact');
     if (event.blockedDamage > 0) active.add('guard');
   }
   for (const tag of effects) if (tag.targetSide === side) active.add(tag.id);
