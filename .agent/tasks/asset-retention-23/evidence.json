@@ -1,0 +1,8 @@
+{
+  "base": "7a78f3ac6cd02f68bc85092376e01754f3954319",
+  "AC1": {"status":"PASS","command":"npm run --silent assets:status","baselineFiles":78062,"baselineBytes":18489918584,"outputVerified":178,"outputUnverified":12},
+  "AC2": {"status":"PASS","test":"tests/game/asset_retention.py test_flow and test_many","retirementDays":14},
+  "AC3": {"status":"PASS","command":"python3 -B tests/game/asset_retention.py","tests":13,"realEligible":0},
+  "AC4": {"status":"PASS","maps":"docs/asset-retention-plan.md#restore-local-history","filesRemoved":510,"logicalBytes":187507193,"restoreVerified":510},
+  "AC5": {"status":"PASS","checks":["npm run scripts:docs:check","node --test tests/game/script-surface.test.js","git diff --check"],"suiteExceptions":"problems.md"}
+}

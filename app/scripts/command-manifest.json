@@ -35,6 +35,12 @@
   ],
   "families": [
     {
+      "id": "asset-retention",
+      "lifecycle": "operational",
+      "mutation": "mixed",
+      "commands": ["assets:status", "assets:draft", "assets:retire", "assets:cleanup"]
+    },
+    {
       "id": "evidence",
       "lifecycle": "operational",
       "mutation": "mixed",

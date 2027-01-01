@@ -322,3 +322,9 @@ npm run evidence:close, npm run evidence:replace, npm run evidence:resolve
 and npm run evidence:cleanup. Keep the configured reporters. Only resolve
 unneeded failures after investigation. Pin comparisons immediately. Successful default Playwright regressions
 expire after 24 hours. See the retention procedure for older runs and `--routine`.
+
+<!-- command-family:asset-retention -->
+## Local PNG versions
+
+Run `npm run assets:status` for JSON inventory. [Local art retention](../../docs/asset-retention.md)
+covers `npm run assets:draft`, `npm run assets:retire` and `npm run assets:cleanup`.

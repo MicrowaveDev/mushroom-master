@@ -397,6 +397,16 @@ These rules govern `tests/game/*.test.js` (Node.js `node:test` runner) — the b
   - a fresh screenshot of the review surface was regenerated in the same pass
 - If an inventory looks wrong in a replay, results card, or home summary, first verify whether the data itself is invalid on the inventory-review screen before tuning card layout CSS.
 
+### Local asset versions
+
+Check [local art retention](docs/asset-retention.md) and `npm run assets:status -- --id <id>`
+before replacing art. For new disposable fitted artifact PNGs use `assets:draft`.
+Keep the source export and approvals outside the disposable attempt. Pin shared
+inputs with `.keep`. Use `assets:retire` only after explicit sign-off. After
+14 days inspect `assets:cleanup -- --dry-run` before applying its preview.
+Leave historical workspaces, seasonal art and Home Field inputs in place.
+Use the proof workflow below for QA captures.
+
 ### Repo-Local Proof Loop
 
 Follow [Mushroom evidence retention](docs/evidence-retention-plan.md#operating-procedure).

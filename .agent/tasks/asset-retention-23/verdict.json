@@ -1,0 +1,12 @@
+{
+  "reviewer": "/root/review_plan",
+  "verdict": "PASS",
+  "scope": "Managed cleanup safety after repair and historical copy eligibility. Coordinator verified integration, restoration and inventory. Suite exceptions are recorded separately.",
+  "criteria": {
+    "AC1": {"status":"PASS","evidence":"evidence.json"},
+    "AC2": {"status":"PASS","evidence":"evidence.md"},
+    "AC3": {"status":"PASS","evidence":"evidence.md"},
+    "AC4": {"status":"PASS","evidence":"evidence.md"},
+    "AC5": {"status":"PASS","evidence":"evidence.json"}
+  }
+}
