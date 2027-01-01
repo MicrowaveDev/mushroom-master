@@ -2,7 +2,8 @@ export const messages = {
   ru: {
     backpackInteraction: {
       move: 'Переместить',
-      bagContentsHint: 'В хранилище перейдут предметы: {count}',
+      selectBag: 'Выбрать сумку ·',
+      bagContentsHint: 'В запас перейдут предметы: {count}',
       sell: 'Продать', rotate: 'Повернуть', storage: 'В хранилище', autoPlace: 'Разместить автоматически',
       reasons: {
         occupied: 'Это место занято.', uncovered: 'Все клетки предмета должны находиться в сумках.',
@@ -398,7 +399,8 @@ export const messages = {
     characterItem: 'Особый',
     fusionPendingHint: 'Сольётся после этого раунда',
     fusionCandidateHint: 'Можно слить по рецепту',
-    bagDragHint: 'Тяни сумку за свободную клетку; её предметы перейдут в хранилище. Нажми название, чтобы выбрать сумку.',
+    bagMoveHint: 'Выберите левый верхний угол сумки. Вещи на стыке уйдут в запас.',
+    bagDragHint: 'Тяни сумку за свободную клетку. Предметы на стыке уйдут в запас. Выбери сумку в меню предмета.',
     bagDragBlocked: 'Сначала освободите сумку, чтобы её переместить',
     runOutcomeWin: 'Победа',
     runOutcomeLoss: 'Поражение',
@@ -452,6 +454,7 @@ export const messages = {
   en: {
     backpackInteraction: {
       move: 'Move',
+      selectBag: 'Select bag ·',
       bagContentsHint: '{count} items will move to Storage',
       sell: 'Sell', rotate: 'Rotate', storage: 'To storage', autoPlace: 'Auto place',
       reasons: {
@@ -848,7 +851,8 @@ export const messages = {
     characterItem: 'Signature',
     fusionPendingHint: 'Will fuse after this round',
     fusionCandidateHint: 'Can fuse by recipe',
-    bagDragHint: 'Drag an empty bag cell; its items move to Storage. Select the bag label for more actions.',
+    bagMoveHint: 'Choose the top left corner. Items spanning bags go to stock.',
+    bagDragHint: 'Drag an empty bag cell. Items spanning bags go to stock. Select the bag from an item menu.',
     bagDragBlocked: 'Empty the bag to move it',
     runOutcomeWin: 'Victory',
     runOutcomeLoss: 'Defeat',

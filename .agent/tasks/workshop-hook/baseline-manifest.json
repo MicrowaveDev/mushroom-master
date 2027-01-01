@@ -1,0 +1,34 @@
+{
+  "ac": "2-H",
+  "command": "npx playwright test --config=tests/game/playwright.config.js tests/game/workshop-hook.spec.js --retries=0",
+  "ended": 1798842998.985891,
+  "files": {
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/full-375.json": "06c4f326656e1f403c15190aeb0f5c6b44c8201d622ccc0d6db791388f932fc7",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/full-375.png": "71c25a7fb6da023d4a595e6896701ec96e5508f57b28fdf50df8ee3d6eeb22bb",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/moved-375.json": "8e30bece58fd43b14b2245993e11754fa8806a95e097fb4c1dd0d67a1ee8e45c",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/moved-375.png": "44dc0e6c9f26f17d9eb91891f7ec1df12b50d47d807c6d8f3d2f84dc39247112",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/two-375.json": "7be7109c7c516284921db2269cf4bff69da3e9a9ddfccbc8ea5b97e913d925e7",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/two-375.png": "e25839e7bd99d8d6bcc228b0e2c5b63d48be68b7af23356549e38f41bfe15835",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-f5d62b69ef37de16e08e-0-0/full-1280.json": "4d48bcf27728d308bc591910d3fe2351b25a080df6f632c1b8b7574c6f1283cc",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-f5d62b69ef37de16e08e-0-0/full-1280.png": "aaf95534ad3d5c9a41bf2739cc306bc1d445e6197d55eb95ed0de37c610fc25f",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-f5d62b69ef37de16e08e-0-0/moved-1280.json": "090f9a9a2db248bd12d7e838cdd8aba473aebd395735b374476d52ee764ee803",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-f5d62b69ef37de16e08e-0-0/moved-1280.png": "095aa6e7edd9440e0f3aa1b4649ece18c00677edfc9b866f7b85fd4097c5bf9a",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-f5d62b69ef37de16e08e-0-0/two-1280.json": "653ea3ad305407677caf77551b66a757117709b461d1bda32ba3c9646dfc6c6d",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/5555bd2e9ebc07e2d08e-f5d62b69ef37de16e08e-0-0/two-1280.png": "17f855a20d244786a3fb0b2873d73912025f9bad40ffef5abe7e4d14d501aa1b",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/results/workshop-hook--Req-2-H-loaded-hook-at-1280/error-context.md": "11998e1b3125eb3441c34b74f5235353691a9af240b13cc0c7c5118f1e3fd5f0",
+    ".agent/cache/runs/0e1ce772867a4887942ba6ff126903a7/raw/results/workshop-hook--Req-2-H-loaded-hook-at-375/error-context.md": "7b61dfabf5e4376dc901630d9123104ef3fac22f7d44145c4eca53b15d216dd9"
+  },
+  "owner": 94810,
+  "purpose": "temporary",
+  "result": "failed",
+  "retention": {
+    "afterCloseDays": null,
+    "afterReplacementHours": 48
+  },
+  "revision": "63e7ad2217024305455168060891db3813bf58d0",
+  "run": "0e1ce772867a4887942ba6ff126903a7",
+  "scratch": null,
+  "sequence": 43,
+  "started": 1798842993.33649,
+  "task": "workshop-hook"
+}

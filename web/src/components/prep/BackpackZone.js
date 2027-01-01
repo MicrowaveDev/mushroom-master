@@ -14,6 +14,11 @@ export const BackpackZone = {
     'deactivate-bag', 'rotate-bag', 'bag-chip-drag-start'
   ],
   computed: {
+    movingBag() {
+      const current = this.interaction?.state;
+      return current?.selectedId && !current.contextMenuOpen && !current.busy && !current.dragVisual
+        && this.state.activeBags.some(bag => String(bag.id) === current.selectedId);
+    },
     activeContainerChips() {
       return (this.state.activeBags || [])
         .filter((bag) => bag.artifactId !== 'starter_bag')
@@ -64,7 +69,7 @@ export const BackpackZone = {
     <CoreBackpackZone
       :interaction="interaction"
       :items="state.builderItems"
-      :active-containers="activeContainerChips"
+      :active-containers="interaction ? [] : activeContainerChips"
       :totals="builderTotals"
       :total-rows="totalRows"
       :bag-rows="bagRows"
@@ -120,7 +125,10 @@ export const BackpackZone = {
         />
       </template>
       <template #footer="{ totals, ariaLabel }">
-        <workshop-bonuses
+        <div v-if="movingBag" class="workshop-bonuses bag-move-hint" role="status" data-testid="bag-move-hint">
+          {{ t.bagMoveHint }}
+        </div>
+        <workshop-bonuses v-else
           :totals="totals"
           :lang="state.lang"
           :aria-label="ariaLabel"

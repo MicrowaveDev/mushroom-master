@@ -281,14 +281,6 @@
   outline:2px solid var(--honey);
   outline-offset:-2px;
 }
-.workshop .active-bags-bar .active-bag-chip {
-  font:800 .85rem/1.3 var(--woodland-copy);
-  padding:6px 12px;
-  background:#243e40;
-  color:var(--cream);
-  border:1px solid #809689;
-  border-radius:12px;
-}
 .workshop .backpack-interaction-menu {
   left:50% !important;
   transform:translate(-50%,-50%);
@@ -315,10 +307,6 @@
   .workshop.in-stock .backpack-interaction-menu {
     left:calc((100vw + var(--fl) - var(--fr) - var(--rail)) / 2) !important;
     width:min(292px,calc(100vw - var(--fl) - var(--fr) - var(--rail) - 24px));
-  }
-  /* The menu already shows the reason. Keep its live announcement off the heading. */
-  .workshop.in-stock:not(.placing) .backpack-interaction-menu:has(.backpack-context-reason) + .backpack-interaction-reason {
-    clip-path:inset(50%);
   }
   .workshop.in-stock:not(.placing) .backpack-interaction-menu {
     top:calc(var(--ft) + 88px) !important;
@@ -779,4 +767,20 @@
 /* The dragged art is teleported to the body, directly over the refund. */
 body:has(.workshop .backpack-sale-action.backpack-interaction-drop-active) .backpack-drag-visual {
   opacity:.18;
+}
+
+/* Allow the supporting bag action to wrap above Sell on short phones. */
+@media (min-height:451px) {
+  .workshop .backpack-interaction-menu:has([data-testid=backpack-bag-context]) {
+    max-height:calc(100dvh - var(--ft) - var(--fb) - 144px) !important;
+  }
+}
+/* Announce the same error once visually, inside the open menu. */
+.workshop .backpack-interaction-menu:has(.backpack-context-reason) + .backpack-interaction-reason {
+  clip-path:inset(50%);
+}
+.workshop .bag-move-hint {
+  font:700 14px/1.14 var(--woodland-copy);
+  text-align:center;
+  color:var(--honey);
 }

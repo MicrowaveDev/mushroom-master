@@ -298,7 +298,7 @@ test('[Req 5-A, 5-C, 2-B, 12-D] bag activation, expansion, and reload persistenc
   // Unified grid: BAG_COLUMNS × BAG_ROWS = 6×6 = 36 cells when no bag has
   // been activated yet. The base inventory occupies the top-left 3×3 (9
   // cells); the remaining 27 cells are empty bag area (visible drop
-  // targets for bag-chip drag).
+  // targets for bag placement).
   const inventoryGrid = page.locator('.artifact-inventory-grid .artifact-grid-background');
   const baseCells = await inventoryGrid.locator('> *').count();
   expect(baseCells).toBe(36);
@@ -322,13 +322,13 @@ test('[Req 5-A, 5-C, 2-B, 12-D] bag activation, expansion, and reload persistenc
   const containerCountAfter = await page.locator('.artifact-container-zone .container-item').count();
   expect(containerCountAfter).toBe(containerCountBefore - 1);
 
-  // Bag should be active: chip bar visible with 1 bag
-  await expect(page.locator('.active-bags-bar')).toBeVisible();
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  // One bag watermark, no persistent list
+  await expect(page.locator('.active-bags-bar')).toHaveCount(0);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
 
   // Bag cells (= 4 slot cells for amber_satchel 2x2) appear in the grid.
   // amber anchors at (3, 0) under the unified packer — alongside the base
-  // inventory — so the total cell count stays at 18 (no row added).
+  // inventory — so the total cell count stays at 36 (no row added).
   const bagCells = inventoryGrid.locator('.artifact-grid-cell--bag');
   const bagCellCount = await bagCells.count();
   expect(bagCellCount).toBe(4);
@@ -343,8 +343,8 @@ test('[Req 5-A, 5-C, 2-B, 12-D] bag activation, expansion, and reload persistenc
   await waitForPrepReady(page);
 
   // Bag state survived reload
-  await expect(page.locator('.active-bags-bar')).toBeVisible();
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  await expect(page.locator('.active-bags-bar')).toHaveCount(0);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
   expect(await page.locator('.artifact-grid-cell--bag').count()).toBe(bagCellCount);
   expect(await page.locator('.artifact-grid-cell, .artifact-grid-cell--bag').count()).toBe(cellsBefore);
   expect(await page.locator('.inventory-pieces .artifact-piece').count()).toBe(placedBefore);
@@ -581,7 +581,7 @@ test('items, bags, and sell state all survive page reload', async ({ page, reque
   await page.locator('.artifact-container-zone .container-item[data-artifact-id="moss_pouch"]').click();
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-auto-place').click();
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
 
   await forceShopAndBuy(page, request, player.sessionKey, runId, 'amber_satchel');
   await expect(page.locator('.artifact-container-zone .container-item[data-artifact-id="amber_satchel"]')).toBeVisible();
@@ -590,7 +590,7 @@ test('items, bags, and sell state all survive page reload', async ({ page, reque
   await waitForPrepReady(page);
 
   // 1 active bag (moss_pouch), 1 container bag (amber_satchel)
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
   await expect(page.locator('.artifact-container-zone .container-item[data-artifact-id="amber_satchel"]')).toBeVisible();
 
   await saveShot(page, 'solo-two-bags-sell-after-reload.png');
@@ -599,7 +599,7 @@ test('items, bags, and sell state all survive page reload', async ({ page, reque
   const bs2 = await api(request, player.sessionKey, '/api/bootstrap');
   await sellContainerItemViaApi(page, request, player.sessionKey, bs2.activeGameRun.id, 'amber_satchel');
   await expect(page.locator('.artifact-container-zone .container-item[data-artifact-id="amber_satchel"]')).toHaveCount(0, { timeout: 5000 });
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
 
   await saveShot(page, 'solo-bag-sell-after-reload.png');
 });
@@ -639,11 +639,11 @@ test('[Req 2-F, 2-G, 2-H] unified grid packs bags alongside the base inventory',
   await page.locator('.artifact-container-zone .container-item[data-artifact-id="moss_pouch"]').first().click();
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-auto-place').click();
-  await expect(page.locator('.active-bag-chip[data-bag-row-id]')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
   await page.locator('.artifact-container-zone .container-item[data-artifact-id="amber_satchel"]').first().click();
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-auto-place').click();
-  await expect(page.locator('.active-bag-chip[data-bag-row-id]')).toHaveCount(2);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(2);
 
   // The unified grid renders one block (no separate inventory + bag-zone
   // sections). Selector targets it via the data-testid the renderer adds.
@@ -671,13 +671,13 @@ test('[Req 2-F, 2-G, 2-H] unified grid packs bags alongside the base inventory',
   const baseInvCell = grid.locator(`.artifact-grid-cell[data-cell-x="0"][data-cell-y="0"]`);
   await expect(baseInvCell).toHaveClass(/artifact-grid-cell--base-inv/);
 
-  // Chips select bags; shared pointer handling replaces native HTML drag.
-  const mossChip = page.locator('.active-bag-chip[data-bag-row-id]', { hasText: /moss|пакет|мох/i }).first();
-  const amberChip = page.locator('.active-bag-chip[data-bag-row-id]', { hasText: /amber|сумка|янтар/i }).first();
-  await expect(mossChip).toHaveAttribute('draggable', 'false');
-  await expect(mossChip).toHaveAttribute('data-bag-locked', 'false');
-  await expect(amberChip).toHaveAttribute('draggable', 'false');
-  await expect(amberChip).toHaveAttribute('data-bag-locked', 'false');
+  // Free cells open the exact bag directly, with no persistent list.
+  await expect(page.locator('.active-bags-bar')).toHaveCount(0);
+  for (const [slot, name] of [[mossFirstSlot, /moss|мох/i], [amberFirstSlot, /amber|янтар/i]]) {
+    await slot.click();
+    await expect(page.getByTestId('backpack-context-menu')).toHaveAttribute('aria-label', name);
+    await page.keyboard.press('Escape');
+  }
 
   await page.setViewportSize(MOBILE_VIEWPORT);
   await saveShot(page, 'bag-zone-01-alongside-mobile.png');
@@ -687,7 +687,7 @@ test('[Req 2-F, 2-G, 2-H] unified grid packs bags alongside the base inventory',
   // --- Reload persistence: bags re-pack to the same alongside layout ---
   await page.reload({ waitUntil: 'networkidle' });
   await waitForPrepReady(page);
-  await expect(page.locator('.active-bag-chip[data-bag-row-id]')).toHaveCount(2);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(2);
   await expect(grid).toBeVisible();
   // Server preserves bag declaration order (sort_order); the projection's
   // 2D first-fit packer re-derives the same anchors deterministically.
@@ -726,7 +726,7 @@ test('[Req 2-F] tetromino-bag mask gaps render visibly (no hidden grid holes)', 
   await page.locator('.artifact-container-zone .container-item[data-artifact-id="trefoil_sack"]').first().click();
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-auto-place').click();
-  await expect(page.locator('.active-bag-chip[data-bag-row-id]')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
 
   const grid = page.locator('[data-testid="unified-grid"]');
   // trefoil shape [[1,1,1],[0,1,0]] at anchor (3, 0): slots at
@@ -839,7 +839,7 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
   if (await page.getByTestId('backpack-move').isVisible()) await page.getByTestId('backpack-move').click();
   await cell(3, 0).click();
   await expect(page.getByTestId('backpack-context-menu')).toBeHidden();
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
   const bag = (await rows()).find((row) => row.artifactId === 'moss_pouch');
 
   // Put the initial item into the pouch before dragging its free second cell.
@@ -877,7 +877,12 @@ test('backpack controls: select, place, move bag by pointer, reject and persist'
 
   // A quarter-turn followed by another save validates the canonical revision
   // across rotated bag dimensions as well as a preceding purchased instance.
-  const bagContext = page.getByTestId('backpack-bag-context').filter({ hasText: /moss|пакет|мох/i });
+  await expect.poll(async () => (await rows()).find(row => row.id === item.id)).toMatchObject({ x:3, y:3 });
+  const carried = grid.locator(`[data-backpack-row-id="${item.id}"] .artifact-piece`);
+  await carried.click();
+  await page.getByTestId('backpack-storage').click();
+  await expect.poll(async () => (await rows()).find(row => row.id === item.id).x).toBe(-1);
+  const bagContext = cell(3, 3);
   await bagContext.click();
   await page.getByTestId('backpack-rotate').click();
   await expect.poll(async () => (await rows()).find((row) => row.id === bag.id).rotated).toBe(1);

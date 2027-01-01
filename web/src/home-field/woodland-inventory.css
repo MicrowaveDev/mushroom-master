@@ -23,3 +23,8 @@
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
 }
 :is(.workshop, .arena-backpacks) .artifact-grid-bag-watermark { opacity: .82; }
+/* Cells sit above the watermark and below the pieces. Keep the gold border
+   and free cells intact, even where two rotated bounding boxes intersect. */
+.workshop .artifact-grid-cell--bag.artifact-grid-cell--occupied:not(.artifact-grid-cell--preview) {
+  background: rgba(36, 61, 69, .83) !important;
+}

@@ -276,7 +276,7 @@ test('[Req 4-L] cannot sell a bag that has items in it', async ({ page, request,
   if (await page.getByTestId('backpack-move').isVisible()) await page.getByTestId('backpack-move').click();
   await page.locator('[data-testid="unified-grid"] [data-cell-x="3"][data-cell-y="0"]').click();
   await expect(page.getByTestId('backpack-context-menu')).toBeHidden();
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
 
   await page.locator('.prep-screen .shop-item[data-artifact-id="spore_needle"]').click();
   const containerItem = page.locator('.artifact-container-zone .container-item[data-artifact-id="spore_needle"]');
@@ -293,19 +293,19 @@ test('[Req 4-L] cannot sell a bag that has items in it', async ({ page, request,
   expect([bagRow.x, bagRow.y, bagRow.active]).toEqual([3, 0, true]);
 
   // Removing the occupied bag would uncover its item and is rejected inline.
-  const bagChip = page.locator('.active-bag-chip').first();
-  await bagChip.click();
+  await page.getByTestId('unified-grid').locator(`[data-backpack-row-id="${placedItem.id}"] .artifact-piece`).click();
+  await page.getByTestId('backpack-bag-context').click();
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-storage').click();
   await expect(page.getByTestId('backpack-placement-reason')).toHaveText(/uncovered|вне сумок/i);
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
 
   // Selling that exact bag also exercises the existing server rejection.
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
   await page.getByTestId('backpack-sell').click();
   await expect(page.getByTestId('error-notification')).toBeVisible();
   await expect(page.getByTestId('backpack-context-menu')).toBeVisible();
-  await expect(page.locator('.active-bag-chip')).toHaveCount(1);
+  await expect(page.locator('.artifact-inventory-grid .artifact-grid-bag-watermark')).toHaveCount(1);
   const persisted = await api(request, player.sessionKey, '/api/bootstrap');
   expect(persisted.activeGameRun.loadoutItems).toEqual(rowsBeforeRefusal);
   await expect(page.locator('.prep-screen')).toBeVisible();

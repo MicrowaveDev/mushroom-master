@@ -646,7 +646,7 @@ test('[Req 7-G] bot ghost fallback writes real rows into game_run_loadout_items'
 });
 
 
-test('[Req 2-H] bag relocation commits evacuation and guards stale full-state saves', async () => {
+test('[Req 2-H] bag relocation carries whole items and guards stale full-state saves', async () => {
   await freshDb();
   const { playerId, run } = await bootPlayerInRun();
   await seedRunLoadout(playerId, run.id, [
@@ -665,8 +665,8 @@ test('[Req 2-H] bag relocation commits evacuation and guards stale full-state sa
   const moved = before.map((row) => row.id === 'moving-bag' ? { ...row, y: 3 } : { ...row });
   await applyRunLoadoutPlacements(playerId, run.id, moved, { expectedRound: 1, expectedLoadoutRevision: revision });
   const saved = await readCurrentRoundItems(null, run.id, playerId, 1);
-  assert.equal(saved.find((row) => row.id === 'moving-content').x, -1);
-  assert.equal(saved.find((row) => row.id === 'moving-content').y, -1);
+  assert.equal(saved.find((row) => row.id === 'moving-content').x, 3);
+  assert.equal(saved.find((row) => row.id === 'moving-content').y, 3);
   assert.equal(saved.find((row) => row.id === 'moving-content').rotated, 1);
   assert.equal(saved.find((row) => row.id === 'other-content').x, 0);
   assert.deepEqual(saved.map((row) => row.id), before.map((row) => row.id));

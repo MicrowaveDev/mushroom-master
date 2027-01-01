@@ -37,6 +37,7 @@ export function useMushroomBackpackInteraction({ state, interactionState, getArt
   const interaction = createBackpackInteraction({
     ignoreEvent: event => !!event.target?.closest?.('[data-book-trigger], .prep-book'),
     state: interactionState,
+    carryBagContents: true,
     getRows: () => mushroomBackpackRows(state, getArtifact),
     getArtifact,
     getShopRows: () => shapeShopItemRows({ offer: state.gameRunShopOffer, getArtifact, getArtifactPrice, availableBudget: state.gameRun?.player?.coins || 0 }),

@@ -1,0 +1,57 @@
+{
+  "revision": "63e7ad2217024305455168060891db3813bf58d0",
+  "core": "1aa464ae6ca2311209aa9e93b83b42394dd604c0",
+  "sourceSHA256": {
+    "docs/game-requirements.md": "b947d7a37692fc13964ca20ab28da15358b9ae5272f51697aae8cac4e055507b",
+    "docs/user-flows.md": "db3cf0869d4908aa48a4cf0da5a129c2ba9f1fb92d4d8419d14481d5f33f8fa1",
+    "tests/game/coverage-gaps.spec.js": "851e05f6605e95dc8d894eecfde6916d601a0e4d7e8a2a101fecb5b11273b137",
+    "tests/game/home-field-workshop.spec.js": "8c4b1af81904594523f950a895232722478ccb75b4818cce10fec87efd632979",
+    "tests/game/loadout-refactor.test.js": "9b35a4cb6d2ac4fed3c248dd6298e7f758cef79aba2d71e1ab73b29fbd5f761b",
+    "tests/game/solo-run.spec.js": "6862b23e91b00a86eea2f1b6f01c5b6af252f42e4d1e4bec97010c426e3864b5",
+    "web/src/components/prep/BackpackZone.js": "2b0983e200c06c6a69c2d32a205db6aff5964e72461eb52020d383816effb8de",
+    "web/src/composables/useBackpackInteraction.js": "92ef824949c66d94e6eb32707845b409409b57fa476dd33d790b67bc3abab27f",
+    "web/src/home-field/woodland-inventory.css": "f674739e385157a8045786ddf4bd035a32aee23b3ccd7080b8dddb453d4c9aac",
+    "web/src/home-field/workshop-side.css": "83a2bf00b7c33c286beaf7fbb9e721680510dd9fbe706b31ff0bc1483e87ec4a",
+    "web/src/home-field/workshop.css": "40bc3cc463fafb0ffdeb0eae87c465b5a01982f3f7839744e5c4b6c8faab5268",
+    "web/src/i18n.js": "565eb65e2db4eb55cba9cd8d341fb12cf56c4ede4acd26dcb150cd36059d8118",
+    "tests/game/workshop-hook.spec.js": "963f3e9657c0dbd38b51c730791361156f0cc2b27e43768776abc52f18db05f6"
+  },
+  "checks": {
+    "selection": {
+      "status": "PASS",
+      "proof": [
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/full-375.png",
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-f091fa5cd0e6427d105d-0-0/item-320.png",
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/bag-375.png"
+      ]
+    },
+    "move": {
+      "status": "PASS",
+      "proof": [
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/two-375.png",
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-f091fa5cd0e6427d105d-0-0/choose-320.png",
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/moved-375.png",
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-f5d62b69ef37de16e08e-0-0/moved-1280.png"
+      ]
+    },
+    "reject": {
+      "status": "PASS",
+      "proof": [
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-3df98523338cc935112b-0-0/invalid-375.png"
+      ]
+    },
+    "seam": {
+      "status": "PASS",
+      "proof": [
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/5555bd2e9ebc07e2d08e-a110818cb9b4874c79fd-0-0/seam-375.png"
+      ]
+    },
+    "inventory": {
+      "status": "PASS",
+      "proof": [
+        ".agent/cache/runs/ed6bccfe2d7144618eba0ccd366f2a03/raw/529e1edb0a98355f8bf6-7ed87431eea0582ebe17-0-0/inventory.png"
+      ]
+    }
+  },
+  "command": "WORKSHOP_OUTPUT=.agent/tasks/workshop-hook/raw npx playwright test --config=tests/game/playwright.config.js tests/game/{workshop-hook,workshop-auto,solo-run,coverage-gaps,home-field-workshop}.spec.js --grep 'loaded hook|a seam goes|inventory review|rejected tap|2-I|bag activation|items, bags|unified grid packs|tetromino-bag|backpack controls|cannot sell a bag|H9 rejected and accepted|2-H/K' --retries=0"
+}

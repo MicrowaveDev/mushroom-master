@@ -302,7 +302,7 @@ for (const touch of [false,true]) {
     const bag = async ()=>(await current()).loadoutItems.find(i=>i.artifactId==='moss_pouch');
     await expect.poll(bag).toMatchObject({active:true,x:3,y:3});
     expect((await current()).player.coins).toBeLessThan(initial.player.coins);
-    await page.getByTestId('backpack-bag-context').click();
+    await page.getByTestId('unified-grid').locator('[data-cell-x="3"][data-cell-y="3"]').click();
     await page.getByTestId('backpack-rotate').click();
     await expect.poll(bag).toMatchObject({rotated:1});
     await page.reload({waitUntil:'networkidle'});

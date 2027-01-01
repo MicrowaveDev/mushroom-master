@@ -645,7 +645,7 @@ Step 2: Prep Screen (Round N)
     - Round HUD: "Раунд N" / "Round N"
     - Stats HUD: Coins C, Wins W, Lives L
     - The abandonment confirmation shows the projected rank penalty.
-    - [Req 2-A, 2-F] Unified grid, `BAG_COLUMNS = 6` wide — the base inventory occupies the top-left 3×3 (9 cells) and is always visible; the remaining cells are empty bag area (faint dashed borders, drop targets for bag chips). With no extra bags activated, at least 36 cells render.
+    - [Req 2-A, 2-F] Unified grid, `BAG_COLUMNS = 6` wide — the base inventory occupies the top-left 3×3 (9 cells) and is always visible; the remaining cells are empty bag area (faint dashed borders, drop targets for bags). With no extra bags activated, at least 36 cells render.
     - [Req 3-A, 3-B] Round 1: 2 preset items at base-inventory (0,0) and (1,0)
     - Container zone (purchased but unplaced items)
     - [Req 4-D] Shop with 5 items + prices
@@ -663,7 +663,7 @@ Step 2: Prep Screen (Round N)
     - [Req 2-G] Buying and activating a bag runs the 2D first-fit packer: bags land alongside the base inventory in the first free cell (e.g. `(3, 0)` for a 2×1 bag), not below it, and the grid only extends downward when no alongside slot fits.
     - Tapping an item or bag in Storage or Backpack selects its exact instance and opens a single-column context menu without mutation. Move keeps it selected for a destination cell; Rotate, Auto-place, Storage and permitted priced Sell are in the menu. Outside input and Escape dismiss it.
     - Pointer drag shows the artifact or bag artwork under the grabbed point, preserves the grabbed cell, previews the whole footprint, and persists a valid drop immediately. Invalid drops leave the original placement unchanged and explain the conflicting cells.
-    - [Req 2-H] Drag a bag by an empty usable cell; an occupied cell grabs its item. Tap alone does not move a bag. The starter bag is fixed. A bag label provides an accessible selection fallback even when full. Successful moves put every whole item intersecting its old mask into Storage in one save; invalid drops, no-op drops and cancellation change nothing. Preview highlights affected items and shows their count before release.
+    - [Req 2-H] Drag a bag by an empty usable cell; an occupied cell grabs its item. Tap alone does not move a bag. The starter bag is fixed. Tap a free cell for bag actions or choose any supporting bag from the item menu by touch, mouse or keyboard. No permanent label list. Only occupied cells dim bag art. Move, drag and Auto carry items wholly inside the original rotated mask by the same offset. Items across a seam go to Storage intact in the same save; invalid drops, no-op drops and cancellation change nothing. Preview highlights affected items and shows their count before release.
     - Selection opens a floating menu within the viewport. Dragging into Storage returns an item. The sale target shows its refund before release. Escape or outside input cancels selection.
     - A single item may span adjacent bags when every footprint cell is covered and empty.
     - Placement, rotation and removal persist across reload; failed saves roll back the client position. A stale loadout revision reloads the authoritative run and its Storage instead of overwriting another write. Existing persisted bag dimensions remain part of that revision, even when the rendered mask has a different physical orientation.

@@ -577,11 +577,10 @@ html.reduced-motion .workshop * { animation: none !important; transition: none !
 /* Crossing a closed cell on the way to Sell keeps the red preview, without
    covering the first row. The reason is visible again on a rejected drop. */
 .workshop:has(.backpack-sale-slot) .backpack-interaction-reason { visibility: hidden; }
-.workshop:where(:not(:has(.backpack-sale-slot))) .prep-loadout-column:has(.backpack-interaction-reason) .artifact-inventory-header { visibility: hidden; }
+.workshop:where(:not(:has(.backpack-sale-slot))) .prep-loadout-column:has(.backpack-interaction-reason):not(:has(.backpack-context-reason)) .artifact-inventory-header { visibility: hidden; }
 /* The core keeps the last rejection live briefly, even during a new valid preview. */
 body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .workshop .backpack-interaction-reason { display: none; }
 body:has(.backpack-purchase-cost:not(.backpack-purchase-cost--invalid)) .workshop .artifact-inventory-header { visibility: visible; }
-.workshop .backpack-bag-context-label { color: var(--cream); }
 @media (max-width: 860px) and (max-height: 710px) {
   .workshop .artifact-inventory-grid { --board-gap: 3px; --artifact-cell-size: min(12vw, 38px); }
   .workshop .prep-topbar { padding: 0; }
