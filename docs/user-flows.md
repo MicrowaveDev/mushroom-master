@@ -686,11 +686,16 @@ Solo rounds from Step 2 to Step 3 [Req 6-M]
   Each prompt resumes at its own strike. The pad is
   directly above your fighter. Neither fighter changes position for the prompt.
   Return to the first direction for dodge or continue around the pad for power.
+  The first prompt of the fight says “Repeat the arrows”. Later prompts show the action only.
   Watch the attacker slow into the wind-up. Each correct key responds at once.
   After the third key, distinguish input completion from server confirmation.
   Verify the dodge or powered strike at contact and the return to normal speed.
   In combat and replay, show HP saved by a dodge or bonus damage from a
   power strike. Use the recorded damage difference. A dodge never heals.
+  A successful dodge leaves a turquoise trail without a recoil pose even
+  when some damage remains. A power strike glows gold and flashes at contact.
+  Distinguish a wrong arrow, timeout and an unconfirmed combination.
+  A voluntary skip shows no error. Temporary errors stay out of saved replays.
   With reduced motion, check the same steps and numbers without movement.
   Check the damage adjustment in the log after a successful input. Skip, wrong
   input, expiry or switching to 4×/8× keeps ordinary damage. After two timeouts,
