@@ -1,4 +1,4 @@
-import { visitOpenVapor } from './openvapor.js';
+import { isOpenVaporFrame, visitOpenVapor } from './openvapor.js';
 import { syncShopHints } from './components/prep/shopHints.js';
 import { prepareSaleFlight } from './components/prep/sale-flight.js';
 import { authStorage } from './composables/authStorage.js';
@@ -734,7 +734,9 @@ const App = {
       emitPrepTutorial,
       { immediate: true }
     );
+    const openVaporFrame = ref(isOpenVaporFrame());
     void visitOpenVapor().then(language => {
+      if (language) openVaporFrame.value = true;
       if (language && !readPreferredLanguage() && !state.sessionKey) state.lang = language;
     });
     let languageSaveTimer = null;
@@ -954,7 +956,7 @@ const App = {
     };
 
     return {
-      failedReplay, openArena, Arena, arenaFighter, arenaSpeech, arenaRound,
+      openVaporFrame, failedReplay, openArena, Arena, arenaFighter, arenaSpeech, arenaRound,
       useRecap, prepBook, useWorkshop, requestPrepExit, fieldActions, state, ...gs, ...shop, ...gameRun, ...replay, ...social, backpackInteraction,
       workshop,
       buyRunShopItem: buyRunShopItemWithTutorial,
@@ -1029,7 +1031,7 @@ const App = {
         <auth-screen
           v-else
           class="entry"
-          :state="state" :t="t" :is-local-dev-auth-enabled="isLocalDevAuthEnabled"
+          :state="state" :t="t" :open-vapor-frame="openVaporFrame" :is-local-dev-auth-enabled="isLocalDevAuthEnabled"
           @scene="state.authBackdrop = $event"
           @login-telegram="loginViaTelegram"
           @login-browser="loginViaBrowserCode"

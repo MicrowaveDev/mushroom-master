@@ -4,7 +4,7 @@ import request from 'supertest';
 import sharp from 'sharp';
 import { createApp } from '../../app/server/create-app.js';
 import { freshDb } from './helpers.js';
-import { visitOpenVapor } from '../../web/src/openvapor.js';
+import { isOpenVaporFrame, visitOpenVapor } from '../../web/src/openvapor.js';
 
 test('OpenVapor embeds only the game root and reads the public card without a session', async () => {
   await freshDb();
@@ -43,4 +43,15 @@ test('platform hint requires both the OpenVapor origin and the actual parent', a
   send(host.parent, 'https://example.org', 'en');
   send(host.parent, origin, 'ru');
   assert.equal(await result, 'ru');
+});
+
+test('guest entry is scoped to the catalog frame even before publication', () => {
+  const host = { parent: {}, location: {}, document: { referrer: 'https://openvapor.app/game' } };
+  assert.equal(isOpenVaporFrame(host), true);
+  host.document.referrer = 'https://openvapor.app.example.org/';
+  assert.equal(isOpenVaporFrame(host), false);
+  host.location.ancestorOrigins = ['https://openvapor.app'];
+  assert.equal(isOpenVaporFrame(host), true);
+  host.parent = host;
+  assert.equal(isOpenVaporFrame(host), false);
 });

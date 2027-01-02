@@ -17,7 +17,7 @@ function nextScene() {
 export const AuthScreen = {
   name: 'MushroomAuthScreen',
   components: { DriftingBackground, SceneLights, CoreAuthScreen, GoogleIdentityButton },
-  props: ['state', 't', 'isLocalDevAuthEnabled'],
+  props: ['state', 't', 'openVaporFrame', 'isLocalDevAuthEnabled'],
   emits: ['scene', 'login-telegram', 'login-browser', 'login-dev', 'cancel-telegram-code'],
   computed: {
     googleAuthEnabled() {
@@ -112,7 +112,10 @@ export const AuthScreen = {
           <img :src="logo" :alt="t.authTitle" width="1200" height="400">
           ${domainMark()}
         </h1>
-        <div class="auth-actions">
+        <div v-if="openVaporFrame" class="auth-actions">
+          <button class="primary auth-cta" @click="$emit('login-browser')">{{ t.authGuest }}</button>
+        </div>
+        <div v-else class="auth-actions">
           <button class="primary auth-cta" @click="$emit('login-telegram')">
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.1c.3-1.6-.6-2-2-1.5L2 9.6c-1.5.6-1.4 1.4-.2 1.8l4.7 1.5L17.6 6c.6-.4 1.1-.2.6.3L9 14.5l-.4 5c.6 0 .9-.3 1.3-.6l2.4-2.4 5 3.7c1 .6 1.8.3 2-.9z"/></svg>
             {{ t.authTelegram }}

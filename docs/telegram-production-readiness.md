@@ -6,7 +6,7 @@ This is the Telegram launch checklist for Mushroom Battles. The game should also
 
 - The production auth button uses a one-time Telegram bot-code handoff for web users.
 - The backend still supports signed Telegram Mini App `initData`, but a Mini App is not required for normal web login.
-- The server accepts browser-backed sessions through `/api/auth/web`. The browser-session and development buttons are only shown when local development auth is enabled. The production screen offers Telegram and optionally Google.
+- The server accepts browser-backed sessions through `/api/auth/web`. The standalone production screen offers Telegram and optionally Google. The OpenVapor frame offers browser guest play only. Its profile and ticket are never used as credentials. The development session button remains local only.
 - Public auth endpoints are IP rate-limited in production to reduce account-creation and auth-code abuse.
 - Auth links are generated as `https://t.me/<bot>?start=auth-<code>`, so they only require the bot username and webhook.
 - Friend invites now use Telegram's native share link inside Telegram clients before falling back to browser share/clipboard.

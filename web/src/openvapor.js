@@ -1,5 +1,13 @@
 const origin = 'https://openvapor.app';
 
+// A display hint for catalog previews before the platform replies.
+export function isOpenVaporFrame(host = window) {
+  if (host.parent === host) return false;
+  const parentOrigin = host.location.ancestorOrigins?.[0];
+  if (parentOrigin) return parentOrigin === origin;
+  return host.document.referrer.startsWith(origin + '/');
+}
+
 // Only a locale hint is needed. Never use the platform profile as a login.
 export function visitOpenVapor(host = window) {
   return new Promise(resolve => {
