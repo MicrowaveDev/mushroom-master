@@ -151,6 +151,20 @@ if (!enabled) {
         expect(keys.y + keys.height).toBeLessThanOrEqual(hero.y);
         expect(layout).toEqual(Array(5).fill([true,true,true,true]));
         const response = page.waitForResponse(r => r.url().endsWith('/ready') && r.request().postDataJSON().action === 'answer', {timeout:5000});
+        // Capture both values on the same DOM update. The 180 ms test clock
+        // can advance between two separate Playwright round trips.
+        await page.evaluate(() => {
+          const observer = new MutationObserver(() => {
+            const result = document.querySelector('[data-testid="reaction-result"]');
+            if (!result || !result.checkVisibility()) return;
+            window.firstReaction = {
+              text: result.textContent.trim(),
+              index: Number(result.closest('.arena-stage').dataset.replayIndex)
+            };
+            observer.disconnect();
+          });
+          observer.observe(document.body, {subtree:true, childList:true});
+        });
         const visualState = () => pad.evaluate(el => {
           const steps = [...el.querySelectorAll('.reaction-steps span')];
           const next = steps.find(s => s.hasAttribute('aria-current')).dataset.direction;
@@ -175,10 +189,10 @@ if (!enabled) {
         expect(next.sequence).toEqual([]);
         const hit = next.battle.events.find(e => e.reaction);
         expect(hit.reaction.kind).toBe(kind);
-        await expect(page.getByTestId('reaction-result')).toHaveText(expectedResult(kind, lang));
+        await expect.poll(() => page.evaluate(() => window.firstReaction)).toEqual({
+          text: expectedResult(kind, lang), index: next.startIndex
+        });
         const stage = page.locator('.arena-stage');
-        const index = Number(await stage.getAttribute('data-replay-index'));
-        expect(index).toBe(next.startIndex);
         const play = stage.locator('.arena-play');
         await play.click();
         const paused = await stage.getAttribute('data-replay-index');
