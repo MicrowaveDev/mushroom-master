@@ -78,7 +78,7 @@ At desktop zoom the 600 ms study still slides. Compare a phase driven by screen 
 
 [Sheet registry](../web/src/home-field/duel/sheets.js) · [state selection](../web/src/home-field/ArenaScene.js) · [animation](../web/src/home-field/arena.css)
 
-One transparent 640×128 strip per supported view. Five 128×128 cells with feet aligned to the bottom edge y=124. The last occupied row at alpha ≥127 is 123 (zero-based). Reserve the final four rows below the soles, matching both pilot strips. Face the opponent. The pilot registers [Thalla on the left](../web/src/home-field/duel/thalla.png) and [Lomie on the right](../web/src/home-field/duel/lomie.png), default skins. Verify the actual side before reuse. Preserve asymmetric markings and grips.
+One transparent 1280×256 lossless WebP strip per supported view. Five 256×256 cells with feet aligned to the bottom edge y=248. The last occupied row at alpha ≥127 is 247 (zero-based). Reserve the final eight rows below the soles, matching both pilot strips. Face the opponent. The pilot registers [Thalla on the left](../web/src/home-field/duel/thalla.webp) and [Lomie on the right](../web/src/home-field/duel/lomie.webp), default skins. Verify the actual side before reuse. Preserve asymmetric markings and grips.
 
 | Slot | Draw in this order |
 | --- | --- |
@@ -114,7 +114,7 @@ Follow the [recap workflow](run-recap-chibi.md) for two standalone illustrations
 
 Default skin, two independently drawn views. Stage left faces right, stage right faces left. Use the same-view idle (slot 0) in the [arena registry](../web/src/home-field/duel/sheets.js) and [viewer](character-motion.html#arena/600/attack/3) for the starting silhouette. Keep all asymmetries, grip and costume. No horizontal flips. Use [the same checks](home-field-chibi-style-reference.md#silhouette-review) as for combat. Corven uses the approved [graphic variant В](reference/home-field/corven/graphic.png). The viewer loads both finals from the client registry paths. Earlier studies illustrate gestures only.
 
-Each separate transparent 384×128 strip contains three 128 px cells. Align ground contact to y=124 exclusive at alpha ≥127. Keep the same head scale through all three, including kneeling. No platforms, shadows, text, VFX or HUD. No reuse of run recap art.
+Each separate transparent 768×256 lossless WebP strip contains three 256 px cells. Align ground contact to y=248 exclusive at alpha ≥127. Keep the same head scale through all three, including kneeling. No platforms, shadows, text, VFX or HUD. No reuse of run recap art.
 - 0 win — confident joyful, lift the signature object or free arm, grounded stance. Keep equipment attached.
 - 1 loss — exhausted, bowed head, one knee down, equipment lowered. Stable support, no mid-hit freeze.
 - 2 draw — two planted feet, loosened shoulders, lowered hands, catching breath, composed neutral face. Distinct from guard, defeat and idle.

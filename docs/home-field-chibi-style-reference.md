@@ -37,7 +37,7 @@ console.log(chibiIdentity(process.argv[2]), style.chibiFit);
 JS
 ```
 
-For a combat study retain the design references, identity, silhouette and marking rules. Change the motion link to `docs/character-motion.md#arena`. Replace field movement, camera and export instructions with the agreed arena pose, view and 128 px export. Before calling the tool, check the exact prompt against the applicable output. Set `transparent_background: true` on the call. The reviewer compares the saved request with the output and checks the actual attachments. Missing references, abbreviated rules or conflicting pose directions require correction before proceeding.
+For a combat study retain the design references, identity, silhouette and marking rules. Change the motion link to `docs/character-motion.md#arena`. Replace field movement, camera and export instructions with the agreed arena pose, view and 256 px export. Before calling the tool, check the exact prompt against the applicable output. Set `transparent_background: true` on the call. The reviewer compares the saved request with the output and checks the actual attachments. Missing references, abbreviated rules or conflicting pose directions require correction before proceeding.
 
 ## Pattern continuity
 
@@ -49,7 +49,7 @@ Show the idle frame beside each pose at native resolution and enlarged. Then pla
 
 In field sprites simplify B’s ear to its bare contour on both sides. Never move the hoop to the nearer ear when turning. The pose reference establishes the grip and silhouette, while the field accessory rules below govern this simplification.
 
-Thalla, Lomie, Axilin, Kirt, Morra and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected [hero profile](../app/shared/character-styles/). Use the game portrait for likeness and apply recorded design corrections such as [Lomie’s luminous cap openings](design-requirements.md#6-lomië-requirements). The grid and walk cycle in [§11](design-requirements.md#11-home-field-chibi-requirements) apply only to the field. Derived combat poses preserve the same apparent age, proportions and markings but use the [arena export contract](arena-plan.md#arena-2--боевые-тайлы) with 128 px cells.
+Thalla, Lomie, Axilin, Kirt, Morra and Dalamar share [style.chibiFit](../app/shared/home-field/home-field-style-anchor.json). The queue and prompt renderer combine it with the selected [hero profile](../app/shared/character-styles/). Use the game portrait for likeness and apply recorded design corrections such as [Lomie’s luminous cap openings](design-requirements.md#6-lomië-requirements). The grid and walk cycle in [§11](design-requirements.md#11-home-field-chibi-requirements) apply only to the field. Derived combat poses preserve the same apparent age, proportions and markings but use the [arena export contract](character-motion.md#arena) with 256 px cells.
 
 Soft hand-drawn elevated 2.5D field chibi with childlike features, a youthful rounded face and expressive eyes in the hero’s own portrait color. Head about half the visible height, overall width roughly 60–65% of height excluding accessories (guides only). Slim body, visible waist, readable arms and both legs, planted feet, simple masses and a warm dark outline. Target 80 CSS px visible height on mobile, check 76–92 CSS px with 64x64 frames. The temporary 52px mushroom sets no scale. Preserve age and appearance outside Home Field.
 

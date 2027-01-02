@@ -15,7 +15,7 @@ const sources = JSON.parse(readFileSync(path.join(dir, 'sources.json')));
 
 for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
   test('[Req 13-E, 15-L] ' + mode + ' loads complete arena pairs for every known portrait', async ({ page }) => {
-    // Bundle only the real loader and its PNG imports, without a test hook in the game.
+    // Bundle only the real loader and its WebP imports, without a test hook in the game.
     const [bundle] = await build({
       root: repoRoot, configFile: false, publicDir: false, mode, logLevel: 'error',
       build: {
@@ -73,20 +73,20 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
       }
       // Measure both strips at native scale and exercise the independent fallback.
       const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 128;
+      canvas.width = canvas.height = 256;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       for (const [view, url] of Object.entries(urls)) {
         const image = new Image();
         image.src = url;
         await image.decode();
         const count = view.endsWith('/finals') ? 3 : 5;
-        if (image.width !== count * 128 || image.height !== 128) throw Error(view + ' dimensions');
+        if (image.width !== count * 256 || image.height !== 256) throw Error(view + ' dimensions');
         for (let pose = 0; pose < count; pose++) {
-          ctx.clearRect(0, 0, 128, 128);
-          ctx.drawImage(image, -128 * pose, 0);
-          const pixels = ctx.getImageData(0, 123, 128, 5).data;
+          ctx.clearRect(0, 0, 256, 256);
+          ctx.drawImage(image, -256 * pose, 0);
+          const pixels = ctx.getImageData(0, 247, 256, 9).data;
           const last = pixels.findLastIndex((value, i) => i % 4 === 3 && value >= 127);
-          if (last < 0 || last >= 128 * 4) throw Error(view + ' foot line, pose ' + pose);
+          if (last < 0 || last >= 256 * 4) throw Error(view + ' foot line, pose ' + pose);
         }
       }
       const pair = await load(snapshot('thalla'), snapshot('lomie'));
@@ -102,11 +102,13 @@ for (const mode of ['production', 'closed-pilot', 'home-field-test']) {
     for (const id of heroes) for (const side of ['left', 'right']) {
       const { file, sha256, finals } = sources[id][side];
       const strip = readFileSync(path.join(dir, finals.file));
+      expect(strip.toString('ascii', 12, 16)).toBe('VP8L');
       expect(createHash('sha256').update(strip).digest('hex')).toBe(finals.sha256);
-      expect(result.urls[id + '/' + side + '/finals'] === 'data:image/png;base64,' + strip.toString('base64')).toBe(true);
+      expect(result.urls[id + '/' + side + '/finals'] === 'data:image/webp;base64,' + strip.toString('base64')).toBe(true);
       const bytes = readFileSync(path.join(dir, file));
+      expect(bytes.toString('ascii', 12, 16)).toBe('VP8L');
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256);
-      expect(result.urls[id + '/' + side] === 'data:image/png;base64,' + bytes.toString('base64')).toBe(true);
+      expect(result.urls[id + '/' + side] === 'data:image/webp;base64,' + bytes.toString('base64')).toBe(true);
     }
     expect(result.unexpected).toEqual([]);
   });

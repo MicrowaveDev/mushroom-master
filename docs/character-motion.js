@@ -22,8 +22,8 @@ const sheets = {
     status: 'Закрытый пилот B3. В игре видны центральные 48 × 64 px.'
   },
   arena: {
-    path: '../web/src/home-field/duel/thalla.png',
-    cell: 128,
+    path: '../web/src/home-field/duel/thalla.webp',
+    cell: 256,
     status: 'Пять боевых поз. Показаны без перемещения по арене.'
   }
 };
@@ -87,7 +87,7 @@ function resize() {
   const actors = byId('actors');
   actors.style.setProperty('--size', sizes[scale] ?? Number(scale) * 64 / 56 + 'px');
   idle.hidden = !byId('compare').checked;
-  // y=124/128 and y=62/64 share the same distance from the bottom.
+  // y=248/256 and y=62/64 share the same distance from the bottom.
   actors.style.setProperty('--baseline', pose.getBoundingClientRect().height / 32 + 'px');
 }
 
@@ -224,7 +224,7 @@ function showFinals() {
   const id = byId('final-hero').value;
   const prefix = '../web/src/home-field/duel/finals/' + id;
   for (const side of ['left', 'right']) {
-    byId('final-' + side).src = prefix + '-' + side + '.png';
+    byId('final-' + side).src = prefix + '-' + side + '.webp';
   }
 }
 byId('final-hero').addEventListener('change', showFinals);

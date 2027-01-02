@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import { build } from 'vite';
 import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
@@ -11,7 +12,6 @@ import { repoRoot } from '../../app/shared/repo-root.js';
 import registry from '../../app/shared/home-field/home-field-assets.json' with { type: 'json' };
 import reviews from '../../docs/home-field-asset-review.json' with { type: 'json' };
 import { encodeDeterministicPng } from '../../app/scripts/lib/bitmap-image-toolkit.js';
-import { readPngRgba } from '@microwavedev/backpack-game-core/tooling/image';
 import sources from '../../web/src/home-field/duel/sources.json' with { type: 'json' };
 import { releaseHeroes, releaseSheets } from '../../app/scripts/lib/home-field-release.js';
 import { mushrooms, PORTRAIT_VARIANTS } from '../../app/server/game-data.js';
@@ -237,18 +237,19 @@ test('[Req 13-E, 14-F/G, 15-V] release covers the catalog and rejects incomplete
   }), 'static');
 });
 
-test('[Req 15-V] Corven uses the seven approved exports with fixed ground contact', async () => {
+test('[Req 15-V] Corven uses approved field exports and their companion arena poses with fixed ground contact', async () => {
   const plan = readFileSync(path.join(repoRoot, 'docs/corven-plan.md'), 'utf8');
   const approved = new Map([...plan.matchAll(/^([a-f0-9]{64})  (\S+\.png)$/gm)].map(([, hash, name]) => [name, hash]));
   const { default: duel } = await productionModule('duel/sheets');
   assert.deepEqual(Object.keys(duel).sort(), [...releaseHeroes].sort());
   assert.deepEqual(Object.keys(sources).sort(), [...releaseHeroes].sort());
 
-  function check(name, file, size, cols = 1, rows = 1, foot) {
-    const png = path.join(repoRoot, file);
-    const bytes = readFileSync(png);
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), approved.get(name), file);
-    const { width, height, rgba } = readPngRgba(png);
+  async function check(name, file, size, cols = 1, rows = 1, foot, expected = approved.get(name)) {
+    const asset = path.join(repoRoot, file);
+    const bytes = readFileSync(asset);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file);
+    const { data: rgba, info: { width, height, channels } } = await sharp(bytes).raw().toBuffer({ resolveWithObject: true });
+    assert.equal(channels, 4, file);
     assert.deepEqual([width, height], [size * cols, size * rows], file);
     for (let frame = 0; frame < cols * rows; frame++) {
       let bottom = -1;
@@ -263,18 +264,18 @@ test('[Req 15-V] Corven uses the seven approved exports with fixed ground contac
       assert.ok(bottom >= 0);
       if (foot !== undefined) assert.equal(bottom, foot, file + '#' + frame);
     }
-    return 'data:image/png;base64,' + bytes.toString('base64');
+    return 'data:image/' + path.extname(file).slice(1) + ';base64,' + bytes.toString('base64');
   }
 
-  check('field/spritesheet.png', 'web/public/home-field/characters/corven/spritesheet.png', 64, 8, 4, 61);
-  check('field/pick/corven.png', 'web/src/home-field/pick/corven.png', 532);
-  check('field/road/corven.png', 'web/src/home-field/road/corven.png', 528);
+  await check('field/spritesheet.png', 'web/public/home-field/characters/corven/spritesheet.png', 64, 8, 4, 61);
+  await check('field/pick/corven.png', 'web/src/home-field/pick/corven.png', 532);
+  await check('field/road/corven.png', 'web/src/home-field/road/corven.png', 528);
   for (const side of ['left', 'right']) {
     const source = sources.corven[side];
     for (const [group, entry, key, count] of [['duel', source, 'src', 5], ['finals', source.finals, 'finals', 3]]) {
       const name = group + '/' + side + '.png';
-      assert.equal(entry.sha256, approved.get(name));
-      const url = check(name, 'web/src/home-field/duel/' + entry.file, 128, count, 1, 123);
+      assert.equal(entry.sourceSha256, approved.get(name));
+      const url = await check(name, 'web/src/home-field/duel/' + entry.file, 256, count, 1, 247, entry.sha256);
       assert.ok(duel.corven.default[side][key] === url, name);
     }
   }

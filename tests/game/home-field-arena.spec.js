@@ -172,7 +172,8 @@ test('[Req 13-B/D] H10 reload, unavailable data and standalone Home', async ({pa
   await expect(page.getByTestId('error-notification')).toHaveCount(0);
   await shot(page,'retry');
   await page.locator('.arena button').first().tap();
-  await page.locator('.replay-speed-btn').last().tap();
+  // Retry restores the saved speed. Tapping the active 8× button selects 1×.
+  await expect(page.locator('.replay-speed-btn--active')).toHaveText('8×');
   const home = page.locator('.arena .replay-result-button-full');
   await expect(home).toHaveText(/Home|Домой/,{timeout:30000});
   await expect(page.getByTestId('replay-rewards')).toHaveCount(0);
@@ -193,7 +194,7 @@ async function checkCast(page, request, art) {
   const url = '/replay/'+lastRound.battleId;
   const heroes = Object.keys(PORTRAIT_VARIANTS);
   if (art === 'portraits') {
-    await page.route(new RegExp('/assets/('+heroes.join('|')+')-[^/]+[.]png$'), route => route.abort());
+    await page.route(new RegExp('/assets/('+heroes.join('|')+')-[^/]+[.]webp$'), route => route.abort());
   }
   let actor, hero, portrait, skip = false;
   await page.route('**/api/battles/*', async r=>{
@@ -451,8 +452,8 @@ test('[Req 6-G, 13-E/G] B3 hit before a pending skip keeps damage and stun separ
 
 // Use the normal H10 route, actual pilot bitmaps and unfiltered simulator timeline.
 const sheetHashes = {
-  thalla:'bee5ded74ddc60c2a793f6d33c0902b11d62128fd4a4dadd5cbd575896d5a38a',
-  lomie:'51a991cb6b2c41c5791e9a484fbac40e081c4f2c00823f2676b197684b79ca7f'
+  thalla:'29ceb08a1d8efc7532dcae7513c76cc40ce34f45fc95b6b80a180213f4bafe67',
+  lomie:'15fa336a9a365c974e724284679ef28ec99f29e712b1469d94ceb8f00f4f0cef'
 };
 async function duel(page, request, tagged=false) {
   const {call, route} = await solo(page,request);
@@ -605,12 +606,18 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
         const pose=await scene.evaluate(el=>{
           const lane=name=>el.querySelector('[data-action='+name+']');
           const sprite=name=>getComputedStyle(lane(name).querySelector('.arena-sprite')).backgroundPositionX;
-          const center=name=>lane(name).querySelector('.arena-actor').getBoundingClientRect().x;
-          return [sprite('attack'),sprite('guard'),center('guard')-center('attack')];
+          const actor=name=>lane(name).querySelector('.arena-actor').getBoundingClientRect();
+          const attacker=actor('attack');
+          return [sprite('attack'),sprite('guard'),actor('guard').x-attacker.x,attacker.width];
         });
         expect(pose.slice(0,2)).toEqual({wind:['25%','0%'],contact:['50%','75%'],
           recoil:['50%','100%'],return:['0%','0%']}[frame]);
-        if(frame==='contact') expect(pose[2]).toBeLessThan(80);
+        if(frame==='contact') {
+          // Lunge closes to 64% of a responsive cell. The defender recoils up to 10%.
+          const gap = pose[2] / pose[3];
+          expect(gap).toBeGreaterThanOrEqual(.64);
+          expect(gap).toBeLessThanOrEqual(.74);
+        }
         if(frame==='return') expect(pose[2]).toBeGreaterThan(150);
         await shot(page,'duel-'+frame);
       }
@@ -646,7 +653,7 @@ test('[Req 13-E/G] ARENA-1 seed-0 scene, breakdown and playback', async ({page,r
 test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portraits',async({page,request})=>{
   const battle=await duel(page,request);
   const stage=page.locator('.arena-stage');
-  const png=/\/assets\/lomie-[^/]+\.png$/;
+  const strip=/\/assets\/lomie-[^/]+\.webp$/;
   delete battle.snapshots.right.portraitId;
   await page.reload();
   await expect(stage).toHaveAttribute('data-art','sheets');
@@ -663,9 +670,9 @@ test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portrait
   };
   for (const bad of [
     {path:path.join(repoRoot,'web/src/home-field/dev/thalla-draft.png')},
-    {contentType:'image/png',body:Buffer.from('corrupt')}
+    {contentType:'image/webp',body:Buffer.from('corrupt')}
   ]) {
-    await page.route(png,r=>r.fulfill(bad),{times:1});
+    await page.route(strip,r=>r.fulfill(bad),{times:1});
     await page.reload();
     await portraits();
     await page.clock.runFor(replayMs);
@@ -687,7 +694,7 @@ test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portrait
   battle.snapshots.left.mushroomId='thalla';
 
   let misses=0;
-  await page.route(png,r=>{misses++;return r.abort();});
+  await page.route(strip,r=>{misses++;return r.abort();});
   for(const portraitId of ['default','unknown',null]){
     Object.assign(battle.snapshots.right,{portraitId,activePortrait:portraitId});
     await page.reload();
@@ -696,7 +703,7 @@ test('[Req 13-E/G] ARENA-1 missing sheet or unsupported look keeps both portrait
   }
 });
 
-test('[Req 13-E] ARENA-1 slow PNG preserves event zero, pause and timeout',async({page,request})=>{
+test('[Req 13-E] ARENA-1 slow WebP preserves event zero, pause and timeout',async({page,request})=>{
   const battle=await duel(page,request);
   battle.events=battle.events.slice(2);
   const stage=page.locator('.arena-stage');
@@ -704,9 +711,9 @@ test('[Req 13-E] ARENA-1 slow PNG preserves event zero, pause and timeout',async
     const timeout=mode==='timeout';
     let release;
     const pending=new Promise(resolve=>{release=resolve;});
-    const png=/\/assets\/lomie-[^/]+\.png$/;
-    const started=page.waitForRequest(png);
-    await page.route(png,async route=>{await pending;await route.continue();},{times:1});
+    const strip=/\/assets\/lomie-[^/]+\.webp$/;
+    const started=page.waitForRequest(strip);
+    await page.route(strip,async route=>{await pending;await route.continue();},{times:1});
     await page.reload({waitUntil:'domcontentloaded'});
     await started;
     await expect(stage).toHaveAttribute('data-art','loading');
@@ -726,7 +733,7 @@ test('[Req 13-E] ARENA-1 slow PNG preserves event zero, pause and timeout',async
       await stage.locator('.arena-log-toggle').tap();
       await expect(page.getByTestId('battle-log')).toBeVisible();
     }
-    const done=page.waitForResponse(png);
+    const done=page.waitForResponse(strip);
     release();
     await done;
     await expect(stage).toHaveAttribute('data-art',timeout?'portraits':'sheets');
@@ -1443,8 +1450,8 @@ test('[Req 13-C] FIN: corrupt final strip leaves only its own fighter idle', asy
   const battle = await duel(page,request);
   const start = battle.events[0];
   battle.events = [start,{ ...battle.events.at(-1), winnerSide:'left', state:start.state }];
-  await page.route(/\/assets\/lomie-right-[^/]+\.png$/, route =>
-    route.fulfill({ contentType:'image/png', body:Buffer.from('corrupt') }));
+  await page.route(/\/assets\/lomie-right-[^/]+\.webp$/, route =>
+    route.fulfill({ contentType:'image/webp', body:Buffer.from('corrupt') }));
   await page.reload();
   await expect(page.locator('.arena-stage')).toHaveAttribute('data-art','sheets');
   await page.clock.runFor(1000);

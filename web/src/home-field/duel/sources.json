@@ -1,156 +1,184 @@
 {
   "thalla": {
     "left": {
-      "file": "thalla.png",
+      "file": "thalla.webp",
       "source": "arena-art/thalla.png",
-      "sha256": "bee5ded74ddc60c2a793f6d33c0902b11d62128fd4a4dadd5cbd575896d5a38a",
+      "sha256": "29ceb08a1d8efc7532dcae7513c76cc40ce34f45fc95b6b80a180213f4bafe67",
       "finals": {
-        "file": "finals/thalla-left.png",
-        "sha256": "85a7f6aa691ca5bac106179422c25741735bf390d9c6d4c0c252162b459092d7",
-        "source": "arena-finale/thalla/left.png"
-      }
+        "file": "finals/thalla-left.webp",
+        "sha256": "a94bab365174f95a7b48fe4c3fcf14c9398eff8af5693e3248857115ddcbaaec",
+        "source": "arena-finale/thalla/left.png",
+        "sourceSha256": "85a7f6aa691ca5bac106179422c25741735bf390d9c6d4c0c252162b459092d7"
+      },
+      "sourceSha256": "bee5ded74ddc60c2a793f6d33c0902b11d62128fd4a4dadd5cbd575896d5a38a"
     },
     "right": {
-      "file": "thalla-right.png",
+      "file": "thalla-right.webp",
       "source": "next-wave/orientation/thalla/right.png",
-      "sha256": "bc73a6e176454529fedb7f0009fa906369a01f9580938cf3074d94ffb09e900d",
+      "sha256": "abe22e2901927a898aebe11d568888b7542b3ec1df07a876eddda99f2e0da82b",
       "finals": {
-        "file": "finals/thalla-right.png",
-        "sha256": "35ae0d4a6d338c6ac19e1e4ec8571cd5469397a1fa13bd80a03b7d635e15d052",
-        "source": "arena-finale/thalla/right.png"
-      }
+        "file": "finals/thalla-right.webp",
+        "sha256": "711e4a987e94e537e338a207c1d6515e1af6bda8d3fc0d57b65eb0e6842b290d",
+        "source": "arena-finale/thalla/right.png",
+        "sourceSha256": "35ae0d4a6d338c6ac19e1e4ec8571cd5469397a1fa13bd80a03b7d635e15d052"
+      },
+      "sourceSha256": "bc73a6e176454529fedb7f0009fa906369a01f9580938cf3074d94ffb09e900d"
     }
   },
   "lomie": {
     "left": {
-      "file": "lomie-left.png",
+      "file": "lomie-left.webp",
       "source": "next-wave/orientation/lomie/left.png",
-      "sha256": "5e6551e70b729ad82c89b7308cd613e4be0e052c69ca6f5ae751fd91759640d1",
+      "sha256": "36d46cf68c141d4b78e2b3d4ec6799fde06b282a30dcf5b7acfea0aa8959ba7e",
       "finals": {
-        "file": "finals/lomie-left.png",
-        "sha256": "b50f25763345ee064813470502881de5a5d1733f0ef4c69a8cffbf20ed001c5a",
-        "source": "arena-finale/lomie/left.png"
-      }
+        "file": "finals/lomie-left.webp",
+        "sha256": "0b2569e6e5fc5514ee1feb4e92fae9e1255886bcbe44a73ba393eeea39595ab7",
+        "source": "arena-finale/lomie/left.png",
+        "sourceSha256": "b50f25763345ee064813470502881de5a5d1733f0ef4c69a8cffbf20ed001c5a"
+      },
+      "sourceSha256": "5e6551e70b729ad82c89b7308cd613e4be0e052c69ca6f5ae751fd91759640d1"
     },
     "right": {
-      "file": "lomie.png",
+      "file": "lomie.webp",
       "source": "arena-art/lomie.png",
-      "sha256": "51a991cb6b2c41c5791e9a484fbac40e081c4f2c00823f2676b197684b79ca7f",
+      "sha256": "15fa336a9a365c974e724284679ef28ec99f29e712b1469d94ceb8f00f4f0cef",
       "finals": {
-        "file": "finals/lomie-right.png",
-        "sha256": "a1fbdcf8cb8c2c21b1a01ed142e84f22baf457dec5d915ebd085382fe8195a78",
-        "source": "arena-finale/lomie/right.png"
-      }
+        "file": "finals/lomie-right.webp",
+        "sha256": "a8fdb41da76be3860789e496e0a1fe581fa6794dbe0af3a830bbfeeb504f5a94",
+        "source": "arena-finale/lomie/right.png",
+        "sourceSha256": "a1fbdcf8cb8c2c21b1a01ed142e84f22baf457dec5d915ebd085382fe8195a78"
+      },
+      "sourceSha256": "51a991cb6b2c41c5791e9a484fbac40e081c4f2c00823f2676b197684b79ca7f"
     }
   },
   "axilin": {
     "left": {
-      "file": "axilin-left.png",
+      "file": "axilin-left.webp",
       "source": "motion-wave/axilin/aligned/arena.png",
-      "sha256": "4a44194642e56fc2723309939fa852dc8dd466f7c2078d5ebe0d0189eb93658b",
+      "sha256": "5a4263d9d6f576cafef63c82fef23ca323df5b8d2ef95d44c56c210f61f9eaef",
       "finals": {
-        "file": "finals/axilin-left.png",
-        "sha256": "6cac5ec952dd3f46f5daafa351f73c5c96b219ebc78751311db20e5de4b6e355",
-        "source": "arena-finale/axilin/left.png"
-      }
+        "file": "finals/axilin-left.webp",
+        "sha256": "95ad936a1194a787e440732a04fda3882deced4a1ef76e1e71e4dd36a5052f1d",
+        "source": "arena-finale/axilin/left.png",
+        "sourceSha256": "6cac5ec952dd3f46f5daafa351f73c5c96b219ebc78751311db20e5de4b6e355"
+      },
+      "sourceSha256": "4a44194642e56fc2723309939fa852dc8dd466f7c2078d5ebe0d0189eb93658b"
     },
     "right": {
-      "file": "axilin-right.png",
+      "file": "axilin-right.webp",
       "source": "refine-wave/axilin/right.png",
-      "sha256": "6f8fda24baf43cbc45d277c978dc8397ebf594dfa2132eccef0ce7e0c3b96b9a",
+      "sha256": "6fc871c56eb6e1a90da8db12a02f5291e507390a47299877639fda495dbb2e8b",
       "finals": {
-        "file": "finals/axilin-right.png",
-        "sha256": "b007adace6ee8df310f0b099cfd200b89ac5a010d50f37a273fe726e003cbc9d",
-        "source": "arena-finale/axilin/right.png"
-      }
+        "file": "finals/axilin-right.webp",
+        "sha256": "a9ae85af956a841baf1cd17edce16a6b8fb23e54b1008226412678ff30e0c389",
+        "source": "arena-finale/axilin/right.png",
+        "sourceSha256": "b007adace6ee8df310f0b099cfd200b89ac5a010d50f37a273fe726e003cbc9d"
+      },
+      "sourceSha256": "6f8fda24baf43cbc45d277c978dc8397ebf594dfa2132eccef0ce7e0c3b96b9a"
     }
   },
   "kirt": {
     "left": {
-      "file": "kirt-left.png",
+      "file": "kirt-left.webp",
       "source": "motion-wave/kirt/duel/arena.png",
-      "sha256": "6a46330b52ac6dd1090ee1a8d5cc12d47188505568c5e6ff8dc14d01c9d398e5",
+      "sha256": "9d46c2a9e425a9fb11046fe925a1d31a85589973e2a71d349f2c1875b5efcf50",
       "finals": {
-        "file": "finals/kirt-left.png",
-        "sha256": "ded8350ce2659af03d27e14acad1287cab71a692e4330ecd252777b663cc1fc3",
-        "source": "arena-finale/kirt/left.png"
-      }
+        "file": "finals/kirt-left.webp",
+        "sha256": "49be24f3c1222a39337cf20140be0c5e8fd6a64505a9292798cfe33b2836e79d",
+        "source": "arena-finale/kirt/left.png",
+        "sourceSha256": "ded8350ce2659af03d27e14acad1287cab71a692e4330ecd252777b663cc1fc3"
+      },
+      "sourceSha256": "6a46330b52ac6dd1090ee1a8d5cc12d47188505568c5e6ff8dc14d01c9d398e5"
     },
     "right": {
-      "file": "kirt-right.png",
+      "file": "kirt-right.webp",
       "source": "refine-wave/kirt/right.png",
-      "sha256": "60bc1ee530b643059c2fa54192634fbf584f2176d8dcea4cfe76deee79f6d558",
+      "sha256": "bf6e556505ab0e4cee1e9e90af0e145351fd31f0e7b9f2c1d2cd58e232197d13",
       "finals": {
-        "file": "finals/kirt-right.png",
-        "sha256": "af6f6bad04e1ad2c4f8b969a26c25c8e3e35113f62fca12718b6516f69990432",
-        "source": "arena-finale/kirt/right.png"
-      }
+        "file": "finals/kirt-right.webp",
+        "sha256": "775b953e1750c7b71777512ba55cc4e90f88cc82dcea3e11dda08c2c86cce38c",
+        "source": "arena-finale/kirt/right.png",
+        "sourceSha256": "af6f6bad04e1ad2c4f8b969a26c25c8e3e35113f62fca12718b6516f69990432"
+      },
+      "sourceSha256": "60bc1ee530b643059c2fa54192634fbf584f2176d8dcea4cfe76deee79f6d558"
     }
   },
   "morra": {
     "left": {
-      "file": "morra-left.png",
+      "file": "morra-left.webp",
       "source": "motion-wave/morra/arena.png",
-      "sha256": "b4a6a1500dc6492411e4a19fb3fc5bec72c4d06ca4373a323caa11f2ddbdfbe1",
+      "sha256": "c0f7ac88c8b6a3de2dbfede1db3d2abed6ba08040174aaa97b5b940d5010c77d",
       "finals": {
-        "file": "finals/morra-left.png",
-        "sha256": "cf34ef74a96ff949f00a756b280aba305959916eeffa9d72a9bbd9650cc9100f",
-        "source": "arena-finale/morra/left.png"
-      }
+        "file": "finals/morra-left.webp",
+        "sha256": "97a8b2cd4794529575b0d0653b0e60c4a68c75dd4f232ae9f06452d8350cbb2c",
+        "source": "arena-finale/morra/left.png",
+        "sourceSha256": "cf34ef74a96ff949f00a756b280aba305959916eeffa9d72a9bbd9650cc9100f"
+      },
+      "sourceSha256": "b4a6a1500dc6492411e4a19fb3fc5bec72c4d06ca4373a323caa11f2ddbdfbe1"
     },
     "right": {
-      "file": "morra-right.png",
+      "file": "morra-right.webp",
       "source": "next-wave/morra/right.png",
-      "sha256": "c97578ba228fbfa75ee78bdfedb67542fe9f973b59aeb64acf631e10bffe0e47",
+      "sha256": "a37ad1482108cb46975d0c2beee8f0a329a2327987ca5b878eb6b47ce330cfc9",
       "finals": {
-        "file": "finals/morra-right.png",
-        "sha256": "17b9a9037e65439f63cd2abf99dd00ca5cd80dea963b1a601351b399b7405ed0",
-        "source": "arena-finale/morra/right.png"
-      }
+        "file": "finals/morra-right.webp",
+        "sha256": "345c781e132de3d2ea6defd120947629d312a3fdd9bb27e0eda1150f5fb9ca61",
+        "source": "arena-finale/morra/right.png",
+        "sourceSha256": "17b9a9037e65439f63cd2abf99dd00ca5cd80dea963b1a601351b399b7405ed0"
+      },
+      "sourceSha256": "c97578ba228fbfa75ee78bdfedb67542fe9f973b59aeb64acf631e10bffe0e47"
     }
   },
   "dalamar": {
     "left": {
-      "file": "dalamar-left.png",
+      "file": "dalamar-left.webp",
       "source": "refine-wave/dalamar/left.png",
-      "sha256": "8b30ff2bdb4043eecf2c30eb2fde658c95b0bcc1e4cd770445a771fab122139e",
+      "sha256": "b885674ed41e408c3c244ec045c6c3a657a15741df713ccc44fa76c6ba02156e",
       "finals": {
-        "file": "finals/dalamar-left.png",
-        "sha256": "b6bf1f7b31790111a28622052aefdfb76a09033e94e13f6dc0521fc494c8cb0e",
-        "source": "arena-finale/dalamar/left.png"
-      }
+        "file": "finals/dalamar-left.webp",
+        "sha256": "a0e994fde45636c6b096498540a550a6894b2ab438a38564939e6049c0d75c2e",
+        "source": "arena-finale/dalamar/left.png",
+        "sourceSha256": "b6bf1f7b31790111a28622052aefdfb76a09033e94e13f6dc0521fc494c8cb0e"
+      },
+      "sourceSha256": "8b30ff2bdb4043eecf2c30eb2fde658c95b0bcc1e4cd770445a771fab122139e"
     },
     "right": {
-      "file": "dalamar-right.png",
+      "file": "dalamar-right.webp",
       "source": "refine-wave/dalamar/right.png",
-      "sha256": "5162f09c17bd282af412436f1fc2944632b4ded931b9d8b6afb974ef59652a96",
+      "sha256": "a7d37732f766e751f01702bbe8752a5f7886935e15485eed403ef7b5aabb316d",
       "finals": {
-        "file": "finals/dalamar-right.png",
-        "sha256": "e24a01a6ffba862a810f507c64475261308aa352ea21359ddc17a532b9f24a44",
-        "source": "arena-finale/dalamar/right.png"
-      }
+        "file": "finals/dalamar-right.webp",
+        "sha256": "2c9e005588a4ad5b20628fab47903fc301078d3b68e2bd95770e28f6d690f5fc",
+        "source": "arena-finale/dalamar/right.png",
+        "sourceSha256": "e24a01a6ffba862a810f507c64475261308aa352ea21359ddc17a532b9f24a44"
+      },
+      "sourceSha256": "5162f09c17bd282af412436f1fc2944632b4ded931b9d8b6afb974ef59652a96"
     }
   },
   "corven": {
     "left": {
-      "file": "corven-left.png",
+      "file": "corven-left.webp",
       "source": "corven-graphic-6ac74d02/Corven/duel/left.png",
-      "sha256": "cb6720a608fa5ec0ef478038aeff82e6136171856cfd9b7e7bdaa94f7678ce95",
+      "sha256": "76cf394c2a8b7050dd95801db6bd51c5e9a18963ea6406a1460a9b9c63c7cc80",
       "finals": {
-        "file": "finals/corven-left.png",
+        "file": "finals/corven-left.webp",
         "source": "corven-graphic-6ac74d02/Corven/finals/left.png",
-        "sha256": "af69272c3f223ab128be2241636754d4d379ef7159ab690c165f64050bdfb889"
-      }
+        "sha256": "6be938ab3d3242ae71fbee7b9c7a830b8494ae5d508a7d61813ec8febf78919b",
+        "sourceSha256": "af69272c3f223ab128be2241636754d4d379ef7159ab690c165f64050bdfb889"
+      },
+      "sourceSha256": "cb6720a608fa5ec0ef478038aeff82e6136171856cfd9b7e7bdaa94f7678ce95"
     },
     "right": {
-      "file": "corven-right.png",
+      "file": "corven-right.webp",
       "source": "corven-graphic-6ac74d02/Corven/duel/right.png",
-      "sha256": "cde4e109c273628c279a691f75527da445d103db77bfafca86d8b805861063b6",
+      "sha256": "95a3be4b3ab27675cb2cb3a49f1c239c91f07e6227784d3494bf28c636de53bf",
       "finals": {
-        "file": "finals/corven-right.png",
+        "file": "finals/corven-right.webp",
         "source": "corven-graphic-6ac74d02/Corven/finals/right.png",
-        "sha256": "d6cc27b6617b75a812f1915f29745657cd7a866f7c45eeed24ea83c60171b935"
-      }
+        "sha256": "1cdac34cd54e40ab63e9b107c8bdeb30401dd651eb1dd60603cd661fe63b7dbc",
+        "sourceSha256": "d6cc27b6617b75a812f1915f29745657cd7a866f7c45eeed24ea83c60171b935"
+      },
+      "sourceSha256": "cde4e109c273628c279a691f75527da445d103db77bfafca86d8b805861063b6"
     }
   }
 }

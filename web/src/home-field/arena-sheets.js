@@ -1,11 +1,12 @@
 import { replayPortraitConfigByMushroom } from '../replay-portrait-config.js';
 
-// Register only reviewed orientations here. Five 128px cells, foot line y=124:
+// Register only reviewed orientations here. Five 256px cells, foot line y=248:
 // idle, wind-up, contact, guard, recoil. A side never implies a CSS mirror.
+const cellSize = 256;
 const poses = ['idle', 'wind', 'contact', 'guard', 'recoil'];
 
 export async function loadArenaSheets(snapshots) {
-  // Field admission belongs to the caller. Bound both the lazy chunk and PNGs.
+  // Field admission belongs to the caller. Bound both the lazy chunk and WebPs.
   let timer;
   try {
     return await Promise.race([
@@ -43,7 +44,7 @@ async function decodePair(snapshots) {
       const image = new Image();
       image.src = sheet.src;
       await image.decode();
-      if (image.naturalWidth !== poses.length * 128 || image.naturalHeight !== 128) {
+      if (image.naturalWidth !== poses.length * cellSize || image.naturalHeight !== cellSize) {
         throw new Error('Invalid arena sheet dimensions');
       }
     }));
@@ -61,7 +62,7 @@ export async function prepareFinalPose(sheet) {
   image.src = sheet.finals;
   try {
     await image.decode();
-    sheet.finalReady = image.naturalWidth === 384 && image.naturalHeight === 128;
+    sheet.finalReady = image.naturalWidth === 3 * cellSize && image.naturalHeight === cellSize;
   } catch {
     sheet.finalReady = false;
   }

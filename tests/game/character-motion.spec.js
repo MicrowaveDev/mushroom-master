@@ -35,7 +35,7 @@ test('Motion review · compare a field stride and step through a guarded hit off
   await page.click('#arena');
   await page.selectOption('#cycle', 'guard');
   await expect(film).toHaveCount(4);
-  await expect(page.locator('#pose')).toHaveAttribute('width', '128');
+  await expect(page.locator('#pose')).toHaveAttribute('width', '256');
   await expect(film).toHaveText(['Стойка', 'Защита', 'Отдача', 'Стойка']);
   await film.nth(1).click();
   await page.click('#next');
@@ -87,11 +87,11 @@ test('Motion review · compare both final views offline for all seven heroes', a
     for (const side of ['left', 'right']) {
       const strip = page.locator('#final-' + side);
       const prefix = 'finals/' + id;
-      await expect(strip).toHaveAttribute('src', new RegExp(prefix + '-' + side + '\\.png$'));
+      await expect(strip).toHaveAttribute('src', new RegExp(prefix + '-' + side + '\\.webp$'));
       expect(await strip.evaluate(async img => {
         await img.decode();
         return [img.naturalWidth, img.naturalHeight];
-      })).toEqual([384, 128]);
+      })).toEqual([768, 256]);
     }
   }
   await assertNoHorizontalOverflow(page);
