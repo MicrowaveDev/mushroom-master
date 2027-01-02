@@ -1,3 +1,4 @@
+import { visitOpenVapor } from './openvapor.js';
 import { syncShopHints } from './components/prep/shopHints.js';
 import { prepareSaleFlight } from './components/prep/sale-flight.js';
 import { authStorage } from './composables/authStorage.js';
@@ -733,6 +734,9 @@ const App = {
       emitPrepTutorial,
       { immediate: true }
     );
+    void visitOpenVapor().then(language => {
+      if (language && !readPreferredLanguage() && !state.sessionKey) state.lang = language;
+    });
     let languageSaveTimer = null;
     watch(() => state.lang, (lang, oldLang) => {
       if (oldLang === undefined) {

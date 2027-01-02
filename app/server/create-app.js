@@ -1,3 +1,4 @@
+import { openVaporCard } from './openvapor.js';
 import { autoPlacementDetail } from './lib/auto-placement-events.js';
 import { servePortraits } from './lib/portrait-delivery.js';
 import { googleReturnCsp, googleReturnHtml } from './google-return.js';
@@ -736,6 +737,7 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
     }
   }));
   app.use(securityHeaders());
+  app.get('/_gamer/platform', (_req, res) => res.json(openVaporCard));
   // Normalize old clients before a route can persist an obsolete hero ID.
   app.use('/api', (req, _res, next) => {
     if (req.body?.mushroomId === 'morga') req.body.mushroomId = 'morra';
@@ -1968,6 +1970,11 @@ export async function createApp({ testFrameCatalog, testHomeShop } = {}) {
   );
   app.get('/marketing/social-preview.png', (_req, res) => {
     res.redirect(301, '/marketing/social-preview.jpg');
+  });
+  app.get('/', (_req, res, next) => {
+    res.removeHeader('X-Frame-Options');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://openvapor.app");
+    next();
   });
   app.use(express.static(webDist, {
     setHeaders(res, filePath) {
