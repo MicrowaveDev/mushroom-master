@@ -8,6 +8,6 @@ export const openVaporCard = {
     description: 'Выберите героя и соберите рюкзак для грибной арены. Что взять в бой — ещё один клинок или щит? Поверните артефакты, и, может быть, поместятся оба. Герой сражается сам, а вы можете помочь ему уклониться или усилить удар. Между раундами заглядывайте в мастерскую и меняйте сборку. Сражайтесь со сборками других игроков или вызовите друга на дуэль.',
     genres: ['Стратегии', 'Мультиплеер'],
     developer: 'MicrowaveDev',
-    pictures: ['arena', 'backpack', 'heroes'].map(name => `/marketing/openvapor/${name}.jpg`)
+    pictures: ['campfire', 'arena', 'backpack', 'heroes', 'kingdom'].map(name => `/marketing/openvapor/${name}.jpg`)
   }
 };
